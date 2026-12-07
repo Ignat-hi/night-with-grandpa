@@ -167,7 +167,7 @@ import sys
 # PATHS
 # =============================================================================
 
-ENGINE_ROOT = r"C:\Users\Ignat\UE5.8\UE_5.8"
+ENGINE_ROOT = r"E:\fortnite\UE_5.9"
 PROJECT_DIR = r"E:\GNight"
 
 MS_SRC = os.path.join(

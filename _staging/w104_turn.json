@@ -1,0 +1,508 @@
+{
+ "frame": 245,
+ "phase": "done",
+ "errors": [],
+ "notes": [
+  "tick callback registered"
+ ],
+ "shots": [
+  {
+   "label": "w104_az000",
+   "png": "E:/GNight/Saved/shots\\w104_az000.png",
+   "azimuth": 0.0,
+   "dist": 300.0,
+   "pawn": [
+    300.0,
+    2600.0
+   ],
+   "cam_loc": [
+    300.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 83
+  },
+  {
+   "label": "w104_az045",
+   "png": "E:/GNight/Saved/shots\\w104_az045.png",
+   "azimuth": 45.0,
+   "dist": 300.0,
+   "pawn": [
+    212.1,
+    2812.1
+   ],
+   "cam_loc": [
+    212.13,
+    2812.13,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 106
+  },
+  {
+   "label": "w104_az090",
+   "png": "E:/GNight/Saved/shots\\w104_az090.png",
+   "azimuth": 90.0,
+   "dist": 300.0,
+   "pawn": [
+    0.0,
+    2900.0
+   ],
+   "cam_loc": [
+    0.0,
+    2900.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 118
+  },
+  {
+   "label": "w104_az135",
+   "png": "E:/GNight/Saved/shots\\w104_az135.png",
+   "azimuth": 135.0,
+   "dist": 300.0,
+   "pawn": [
+    -212.1,
+    2812.1
+   ],
+   "cam_loc": [
+    -212.13,
+    2812.13,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 130
+  },
+  {
+   "label": "w104_az180",
+   "png": "E:/GNight/Saved/shots\\w104_az180.png",
+   "azimuth": 180.0,
+   "dist": 300.0,
+   "pawn": [
+    -300.0,
+    2600.0
+   ],
+   "cam_loc": [
+    -300.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 142
+  },
+  {
+   "label": "w104_az225",
+   "png": "E:/GNight/Saved/shots\\w104_az225.png",
+   "azimuth": 225.0,
+   "dist": 300.0,
+   "pawn": [
+    -212.1,
+    2387.9
+   ],
+   "cam_loc": [
+    -212.13,
+    2387.87,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 154
+  },
+  {
+   "label": "w104_az270",
+   "png": "E:/GNight/Saved/shots\\w104_az270.png",
+   "azimuth": 270.0,
+   "dist": 300.0,
+   "pawn": [
+    -0.0,
+    2300.0
+   ],
+   "cam_loc": [
+    -0.0,
+    2300.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 166
+  },
+  {
+   "label": "w104_az315",
+   "png": "E:/GNight/Saved/shots\\w104_az315.png",
+   "azimuth": 315.0,
+   "dist": 300.0,
+   "pawn": [
+    212.1,
+    2387.9
+   ],
+   "cam_loc": [
+    212.13,
+    2387.87,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 178
+  },
+  {
+   "label": "w104_head_front",
+   "png": "E:/GNight/Saved/shots\\w104_head_front.png",
+   "azimuth": 0.0,
+   "dist": 150.0,
+   "pawn": [
+    150.0,
+    2600.0
+   ],
+   "cam_loc": [
+    150.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 190
+  },
+  {
+   "label": "w104_head_3q",
+   "png": "E:/GNight/Saved/shots\\w104_head_3q.png",
+   "azimuth": 40.0,
+   "dist": 150.0,
+   "pawn": [
+    114.9,
+    2696.4
+   ],
+   "cam_loc": [
+    114.91,
+    2696.42,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 202
+  },
+  {
+   "label": "w104_head_side",
+   "png": "E:/GNight/Saved/shots\\w104_head_side.png",
+   "azimuth": 90.0,
+   "dist": 150.0,
+   "pawn": [
+    0.0,
+    2750.0
+   ],
+   "cam_loc": [
+    0.0,
+    2750.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+   },
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 214
+  }
+ ],
+ "bounds": {},
+ "bones": {},
+ "scale": [
+  0.5906,
+  0.5906,
+  0.5906
+ ],
+ "editor_world": "L_ParkNight",
+ "bounds_at_scale": {
+  "scale": [
+   0.5906,
+   0.5906,
+   0.5906
+  ],
+  "bounds": {
+   "error": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+  },
+  "bones": {
+   "root": [
+    0.0,
+    2600.0,
+    20.0
+   ],
+   "head": [
+    7.74,
+    2607.74,
+    111.57
+   ],
+   "foot_l": [
+    11.11,
+    2603.25,
+    27.1
+   ],
+   "_head_above_root_cm": 91.57
+  }
+ }
+}

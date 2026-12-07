@@ -1,0 +1,107 @@
+{
+ "phase": "done",
+ "frame": 68,
+ "errors": [],
+ "shots": [
+  {
+   "tag": "a",
+   "side": "front",
+   "threat": [
+    -609.57,
+    3196.94,
+    113.98
+   ],
+   "frame_info": {
+    "side": "front",
+    "want": [
+     -369.0,
+     3553.35,
+     200.0
+    ],
+    "aim": [
+     1.2,
+     -124.02,
+     0.0
+    ],
+    "want_dist": 430
+   },
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-609.6,3196.9,18.0) buf_min=(-27.62,-29.78,-33.14) buf_max=(28.46,114.18,95.43) buf_center=(0.42,42.20,31.14) buf_span=(56.08,143.96,128.57) world_center=(-644.8,3221.2,49.5) raw=[0=(25.3,109.2,31.9)] [1=(25.0,108.0,30.8)] [2=(25.1,110.3,31.1)] ",
+   "plain": "E:/GNight/Saved/shots/w221_a_front.png",
+   "cam": [
+    1.2,
+    -124.02,
+    0.0
+   ],
+   "cam_loc": [
+    -368.32,
+    3554.35,
+    203.54
+   ],
+   "threat_at_shot": [
+    -703.5,
+    3260.34,
+    113.98
+   ]
+  },
+  {
+   "tag": "a",
+   "side": "back",
+   "threat": [
+    -759.87,
+    3298.39,
+    113.98
+   ],
+   "frame_info": {
+    "side": "back",
+    "want": [
+     -1000.43,
+     2941.98,
+     200.0
+    ],
+    "aim": [
+     1.2,
+     55.98,
+     -0.0
+    ],
+    "want_dist": 430
+   },
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-759.9,3298.4,18.0) buf_min=(-27.80,-29.78,-33.14) buf_max=(28.79,114.63,98.27) buf_center=(0.50,42.42,32.56) buf_span=(56.59,144.40,131.41) world_center=(-795.2,3322.8,51.0) raw=[0=(23.3,109.3,31.6)] [1=(22.8,108.1,30.1)] [2=(22.8,110.7,29.9)] ",
+   "plain": "E:/GNight/Saved/shots/w221_a_back.png",
+   "cam": [
+    1.2,
+    55.98,
+    -0.0
+   ],
+   "cam_loc": [
+    -1001.11,
+    2940.97,
+    203.54
+   ],
+   "threat_at_shot": [
+    -931.21,
+    3414.04,
+    113.98
+   ]
+  }
+ ],
+ "loc_before_freeze": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "ctrl_class": "AIController",
+ "freeze": {
+  "stop_movement": true
+ },
+ "loc_after_5": [
+  139.26,
+  2691.5,
+  113.98
+ ],
+ "loc_after_20": [
+  -562.6,
+  3165.23,
+  113.98
+ ],
+ "drift_cm_15_frames": 846.8
+}

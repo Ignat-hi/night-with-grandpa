@@ -1,0 +1,6 @@
+=== stopping editor ===
+=== pre-arm RestoreEnabled=false ===
+armed
+DLL 4408832 bytes  07.10.2026 8:59:24
+=== launch ===
+MCP serving (HTTP 200)

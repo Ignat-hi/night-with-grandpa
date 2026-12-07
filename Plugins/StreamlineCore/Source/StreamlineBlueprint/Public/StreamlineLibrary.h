@@ -166,7 +166,7 @@ bool ValidateEnumValue(UE Value, const char* CallSite)
 #if !UE_BUILD_SHIPPING
 	if (!bIsValid)
 	{
-		const FString ValidationMessage = FString::Printf(TEXT("%s should not be called with an invalid enum value (%d) \"%s\""),
+		const FString ValidationMessage = FString::Printf(TEXT("%s should not be called with an invalid enum value (%lld) \"%s\""),
 			ANSI_TO_TCHAR(CallSite), int64(Value), *Enum->GetDisplayNameTextByValue(int64(Value)).ToString());
 		FFrame::KismetExecutionMessage(*ValidationMessage, ELogVerbosity::Error);
 #if UE_VERSION_NEWER_THAN(5,4,0)
@@ -200,7 +200,7 @@ bool ValidateEnumBitFlags(UE Value, const char* CallSite)
 	if (!bIsValid)
 	{
 		FFrame::KismetExecutionMessage(*FString::Printf(
-			TEXT("%s should not be called with an invalid enum bitflags (%d) \"%s\""),
+			TEXT("%s should not be called with an invalid enum bitflags (%lld) \"%s\""),
 			ANSI_TO_TCHAR(CallSite), int64(Value), *Enum->GetDisplayNameTextByValue(int64(Value)).ToString()),
 			ELogVerbosity::Error);
 	}

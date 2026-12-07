@@ -1,0 +1,1024 @@
+{
+ "winner": {
+  "basis": "AIM_LOCKED (control)",
+  "h_cm": 96.0,
+  "flip": [
+   1.0,
+   -1.0
+  ],
+  "mean_err_px": 39.2,
+  "n": 32
+ },
+ "ranked": [
+  {
+   "basis": "AIM_LOCKED (control)",
+   "h": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "err": 39.2,
+   "n": 32
+  },
+  {
+   "basis": "yaw_XZ, pitch on Z",
+   "h": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "err": 39.2,
+   "n": 32
+  },
+  {
+   "basis": "yaw_ZY-, pitch on Z",
+   "h": 96.0,
+   "flip": [
+    -1.0,
+    1.0
+   ],
+   "err": 42.7,
+   "n": 32
+  },
+  {
+   "basis": "AIM_LOCKED (control)",
+   "h": 150.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "err": 81.2,
+   "n": 32
+  },
+  {
+   "basis": "yaw_XZ, pitch on Z",
+   "h": 150.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "err": 81.2,
+   "n": 32
+  },
+  {
+   "basis": "yaw_ZY-, pitch on Z",
+   "h": 150.0,
+   "flip": [
+    -1.0,
+    1.0
+   ],
+   "err": 82.6,
+   "n": 32
+  },
+  {
+   "basis": "AIM_LOCKED (control)",
+   "h": 192.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "err": 116.1,
+   "n": 32
+  },
+  {
+   "basis": "yaw_XZ, pitch on Z",
+   "h": 192.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "err": 116.1,
+   "n": 32
+  }
+ ],
+ "frames": [
+  {
+   "file": "AFTER1_W22_g000.png",
+   "t": 0.223,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "head_px": [
+    209.1,
+    86.3
+   ],
+   "crop": [
+    144,
+    36
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    179,
+    84,
+    260,
+    154
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g014.png",
+   "t": 0.623,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "head_px": [
+    209.1,
+    86.3
+   ],
+   "crop": [
+    144,
+    36
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    201,
+    83,
+    210,
+    110
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g020.png",
+   "t": 1.023,
+   "threat_loc": [
+    680.0,
+    1164.8,
+    348.2
+   ],
+   "head_px": [
+    192.4,
+    85.4
+   ],
+   "crop": [
+    127,
+    35
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    167,
+    83,
+    183,
+    111
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g021.png",
+   "t": 1.356,
+   "threat_loc": [
+    729.2,
+    1136.6,
+    348.2
+   ],
+   "head_px": [
+    176.3,
+    84.6
+   ],
+   "crop": [
+    111,
+    34
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    149,
+    82,
+    164,
+    114
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g022.png",
+   "t": 1.69,
+   "threat_loc": [
+    778.3,
+    1108.4,
+    348.2
+   ],
+   "head_px": [
+    158.9,
+    83.6
+   ],
+   "crop": [
+    93,
+    33
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    64,
+    111,
+    100,
+    117
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g023.png",
+   "t": 2.023,
+   "threat_loc": [
+    827.5,
+    1080.2,
+    348.2
+   ],
+   "head_px": [
+    139.9,
+    82.6
+   ],
+   "crop": [
+    74,
+    32
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    130,
+    77,
+    142,
+    113
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g024.png",
+   "t": 2.356,
+   "threat_loc": [
+    876.6,
+    1052.0,
+    348.2
+   ],
+   "head_px": [
+    119.2,
+    81.5
+   ],
+   "crop": [
+    54,
+    31
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    86,
+    78,
+    102,
+    113
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g025.png",
+   "t": 2.69,
+   "threat_loc": [
+    925.8,
+    1023.7,
+    348.2
+   ],
+   "head_px": [
+    96.5,
+    80.3
+   ],
+   "crop": [
+    31,
+    30
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    56,
+    76,
+    79,
+    111
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g026.png",
+   "t": 3.023,
+   "threat_loc": [
+    974.9,
+    995.5,
+    348.2
+   ],
+   "head_px": [
+    71.4,
+    78.9
+   ],
+   "crop": [
+    6,
+    28
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    55,
+    71,
+    71,
+    112
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g027.png",
+   "t": 3.356,
+   "threat_loc": [
+    1024.0,
+    967.3,
+    348.2
+   ],
+   "head_px": [
+    43.6,
+    77.4
+   ],
+   "crop": [
+    0,
+    27
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    0,
+    70,
+    96,
+    135
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g028.png",
+   "t": 3.709,
+   "threat_loc": [
+    1026.8,
+    907.4,
+    348.2
+   ],
+   "head_px": [
+    73.4,
+    76.1
+   ],
+   "crop": [
+    8,
+    26
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    0,
+    73,
+    99,
+    139
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g029.png",
+   "t": 4.043,
+   "threat_loc": [
+    1026.8,
+    907.4,
+    348.2
+   ],
+   "head_px": [
+    73.4,
+    76.1
+   ],
+   "crop": [
+    8,
+    26
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    0,
+    73,
+    100,
+    145
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g030.png",
+   "t": 4.376,
+   "threat_loc": [
+    1026.8,
+    907.4,
+    348.2
+   ],
+   "head_px": [
+    73.4,
+    76.1
+   ],
+   "crop": [
+    8,
+    26
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    38,
+    71,
+    142,
+    173
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g031.png",
+   "t": 4.709,
+   "threat_loc": [
+    1003.7,
+    955.4,
+    348.2
+   ],
+   "head_px": [
+    67.8,
+    77.6
+   ],
+   "crop": [
+    2,
+    27
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    28,
+    72,
+    102,
+    173
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g032.png",
+   "t": 5.043,
+   "threat_loc": [
+    979.1,
+    1006.4,
+    348.2
+   ],
+   "head_px": [
+    62.4,
+    79.0
+   ],
+   "crop": [
+    0,
+    29
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    58,
+    79,
+    78,
+    143
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g033.png",
+   "t": 5.376,
+   "threat_loc": [
+    945.1,
+    1051.8,
+    348.2
+   ],
+   "head_px": [
+    67.6,
+    80.4
+   ],
+   "crop": [
+    2,
+    30
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    77,
+    81,
+    83,
+    130
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g034.png",
+   "t": 5.709,
+   "threat_loc": [
+    911.1,
+    1097.1,
+    348.2
+   ],
+   "head_px": [
+    72.4,
+    81.6
+   ],
+   "crop": [
+    7,
+    31
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    63,
+    79,
+    73,
+    159
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g035.png",
+   "t": 6.043,
+   "threat_loc": [
+    877.1,
+    1142.4,
+    348.2
+   ],
+   "head_px": [
+    76.8,
+    82.8
+   ],
+   "crop": [
+    11,
+    32
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    69,
+    79,
+    90,
+    160
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g036.png",
+   "t": 6.376,
+   "threat_loc": [
+    843.1,
+    1187.8,
+    348.2
+   ],
+   "head_px": [
+    80.7,
+    83.8
+   ],
+   "crop": [
+    15,
+    33
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    56,
+    84,
+    91,
+    175
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g037.png",
+   "t": 6.709,
+   "threat_loc": [
+    843.1,
+    1187.8,
+    348.2
+   ],
+   "head_px": [
+    80.7,
+    83.8
+   ],
+   "crop": [
+    15,
+    33
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    72,
+    87,
+    91,
+    178
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g038.png",
+   "t": 7.043,
+   "threat_loc": [
+    843.1,
+    1187.8,
+    348.2
+   ],
+   "head_px": [
+    80.7,
+    83.8
+   ],
+   "crop": [
+    15,
+    33
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    80,
+    81,
+    128,
+    176
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g039.png",
+   "t": 7.376,
+   "threat_loc": [
+    795.6,
+    1211.9,
+    348.2
+   ],
+   "head_px": [
+    101.9,
+    84.7
+   ],
+   "crop": [
+    36,
+    34
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    85,
+    83,
+    118,
+    175
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g040.png",
+   "t": 7.709,
+   "threat_loc": [
+    795.6,
+    1211.9,
+    348.2
+   ],
+   "head_px": [
+    101.9,
+    84.7
+   ],
+   "crop": [
+    36,
+    34
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    69,
+    83,
+    127,
+    174
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g041.png",
+   "t": 8.043,
+   "threat_loc": [
+    795.6,
+    1211.9,
+    348.2
+   ],
+   "head_px": [
+    101.9,
+    84.7
+   ],
+   "crop": [
+    36,
+    34
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    80,
+    84,
+    120,
+    173
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g042.png",
+   "t": 8.376,
+   "threat_loc": [
+    795.6,
+    1211.9,
+    348.2
+   ],
+   "head_px": [
+    101.9,
+    84.7
+   ],
+   "crop": [
+    36,
+    34
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    66,
+    80,
+    137,
+    173
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g043.png",
+   "t": 8.709,
+   "threat_loc": [
+    795.6,
+    1211.9,
+    348.2
+   ],
+   "head_px": [
+    101.9,
+    84.7
+   ],
+   "crop": [
+    36,
+    34
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    68,
+    82,
+    173,
+    171
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g044.png",
+   "t": 9.043,
+   "threat_loc": [
+    806.7,
+    1159.8,
+    348.2
+   ],
+   "head_px": [
+    117.1,
+    83.9
+   ],
+   "crop": [
+    52,
+    33
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    101,
+    81,
+    174,
+    171
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g045.png",
+   "t": 9.376,
+   "threat_loc": [
+    818.6,
+    1104.3,
+    348.2
+   ],
+   "head_px": [
+    134.5,
+    83.1
+   ],
+   "crop": [
+    69,
+    33
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    113,
+    78,
+    197,
+    112
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g046.png",
+   "t": 9.709,
+   "threat_loc": [
+    830.4,
+    1048.9,
+    348.2
+   ],
+   "head_px": [
+    153.2,
+    82.1
+   ],
+   "crop": [
+    88,
+    32
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    122,
+    78,
+    171,
+    108
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g047.png",
+   "t": 10.043,
+   "threat_loc": [
+    842.3,
+    993.5,
+    348.2
+   ],
+   "head_px": [
+    173.5,
+    81.1
+   ],
+   "crop": [
+    108,
+    31
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    183,
+    75,
+    208,
+    109
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g048.png",
+   "t": 10.376,
+   "threat_loc": [
+    854.1,
+    938.1,
+    348.2
+   ],
+   "head_px": [
+    195.5,
+    80.0
+   ],
+   "crop": [
+    130,
+    30
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    209,
+    75,
+    249,
+    109
+   ]
+  },
+  {
+   "file": "AFTER1_W22_g049.png",
+   "t": 10.709,
+   "threat_loc": [
+    866.0,
+    882.7,
+    348.2
+   ],
+   "head_px": [
+    219.4,
+    78.9
+   ],
+   "crop": [
+    154,
+    28
+   ],
+   "h_cm": 96.0,
+   "flip": [
+    1.0,
+    -1.0
+   ],
+   "basis": "AIM_LOCKED (control)",
+   "located": [
+    307,
+    169,
+    339,
+    210
+   ]
+  }
+ ]
+}

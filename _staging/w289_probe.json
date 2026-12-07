@@ -1,0 +1,416 @@
+{
+ "errors": [],
+ "v4": {
+  "objects": [
+   [
+    "GN_Endo",
+    "ARMATURE"
+   ],
+   [
+    "GN_ShotCam",
+    "CAMERA"
+   ],
+   [
+    "GN_KEY",
+    "LIGHT"
+   ],
+   [
+    "GN_FILL",
+    "LIGHT"
+   ],
+   [
+    "GN_BOUNCE",
+    "LIGHT"
+   ],
+   [
+    "GN_Cloth_Source",
+    "MESH"
+   ],
+   [
+    "Camera",
+    "CAMERA"
+   ],
+   [
+    "GN_Grandpa",
+    "MESH"
+   ]
+  ],
+  "actions": [
+   "GN_Charge",
+   "GN_Grab",
+   "GN_Idle",
+   "GN_Walk"
+  ],
+  "GN_Cloth_Source": {
+   "name": "GN_Cloth_Source",
+   "type": "MESH",
+   "verts": 16631,
+   "polys": 32449,
+   "edges": 49109,
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_euler_deg": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "parent": "GN_Endo",
+   "materials": [
+    "GN_Cloth"
+   ],
+   "faces_per_slot": {
+    "GN_Cloth": 32449
+   },
+   "modifiers": [
+    [
+     "ARMATURE",
+     "GN_Endo"
+    ]
+   ],
+   "vertex_groups": 24,
+   "group_names_sample": [
+    "GN_ClothPin",
+    "clavicle.L",
+    "clavicle.R",
+    "fingers.L",
+    "fingers.R",
+    "foot.L",
+    "foot.R",
+    "forearm.L",
+    "forearm.R",
+    "hand.L",
+    "hand.R",
+    "head",
+    "jaw",
+    "neck",
+    "pelvis",
+    "shin.L",
+    "shin.R",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "thigh.L",
+    "thigh.R",
+    "upperarm.L",
+    "upperarm.R"
+   ],
+   "uv_layers": [
+    "GN_Cloth_UV0_TrimChart",
+    "GN_Cloth_UV1_Cylindrical"
+   ],
+   "verts_without_weights": 0,
+   "worst_weight_sum_deviation": 1.0,
+   "bounds": {
+    "x": [
+     -0.547,
+     0.538
+    ],
+    "y": [
+     -0.284,
+     0.366
+    ],
+    "z": [
+     0.127,
+     1.819
+    ]
+   },
+   "islands": [
+    {
+     "verts": 10259,
+     "z_min": 0.127,
+     "z_max": 1.44
+    },
+    {
+     "verts": 6372,
+     "z_min": 1.436,
+     "z_max": 1.819
+    }
+   ],
+   "island_count": 2,
+   "has_custom_normals": false,
+   "shade_smooth_faces": 0
+  },
+  "GN_Grandpa": {
+   "name": "GN_Grandpa",
+   "type": "MESH",
+   "verts": 25987,
+   "polys": 40953,
+   "edges": 66877,
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_euler_deg": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "parent": "GN_Endo",
+   "materials": [
+    "GN_Face",
+    "GN_Metal",
+    "GN_Cloth"
+   ],
+   "faces_per_slot": {
+    "GN_Face": 863,
+    "GN_Metal": 7452,
+    "GN_Cloth": 32638
+   },
+   "modifiers": [
+    [
+     "ARMATURE",
+     "GN_Endo"
+    ]
+   ],
+   "vertex_groups": 23,
+   "group_names_sample": [
+    "clavicle.L",
+    "clavicle.R",
+    "fingers.L",
+    "fingers.R",
+    "foot.L",
+    "foot.R",
+    "forearm.L",
+    "forearm.R",
+    "hand.L",
+    "hand.R",
+    "head",
+    "jaw",
+    "neck",
+    "pelvis",
+    "shin.L",
+    "shin.R",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "thigh.L",
+    "thigh.R",
+    "upperarm.L",
+    "upperarm.R"
+   ],
+   "uv_layers": [
+    "UVMap"
+   ],
+   "verts_without_weights": 0,
+   "worst_weight_sum_deviation": 0.0,
+   "bounds": {
+    "x": [
+     -0.344,
+     0.369
+    ],
+    "y": [
+     -0.264,
+     0.253
+    ],
+    "z": [
+     -0.025,
+     1.896
+    ]
+   },
+   "islands": [
+    {
+     "verts": 10343,
+     "z_min": 0.127,
+     "z_max": 1.44
+    },
+    {
+     "verts": 6372,
+     "z_min": 1.474,
+     "z_max": 1.896
+    },
+    {
+     "verts": 1774,
+     "z_min": 1.515,
+     "z_max": 1.738
+    },
+    {
+     "verts": 576,
+     "z_min": 0.93,
+     "z_max": 0.97
+    },
+    {
+     "verts": 576,
+     "z_min": 1.075,
+     "z_max": 1.089
+    },
+    {
+     "verts": 576,
+     "z_min": 1.17,
+     "z_max": 1.184
+    }
+   ],
+   "island_count": 54,
+   "has_custom_normals": false,
+   "shade_smooth_faces": 40953
+  },
+  "GN_Endo": {
+   "name": "GN_Endo",
+   "type": "ARMATURE",
+   "bones": 24
+  }
+ },
+ "fbx": {
+  "objects": [
+   [
+    "GN_Endo",
+    "ARMATURE"
+   ],
+   [
+    "GN_Grandpa",
+    "MESH"
+   ]
+  ],
+  "actions": [
+   "GN_Endo|GN_Endo|GN_Charge",
+   "GN_Endo|GN_Endo|GN_Grab",
+   "GN_Endo|GN_Endo|GN_Idle",
+   "GN_Endo|GN_Endo|GN_Walk"
+  ],
+  "scene_unit_scale": 1.0,
+  "armatures": {
+   "GN_Endo": {
+    "bones": 24,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "meshes": {
+   "GN_Grandpa": {
+    "name": "GN_Grandpa",
+    "type": "MESH",
+    "verts": 26335,
+    "polys": 41307,
+    "edges": 67577,
+    "loc": [
+     0.0,
+     0.0,
+     -0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rot_euler_deg": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "parent": "GN_Endo",
+    "materials": [
+     "GN_Face",
+     "GN_Metal",
+     "GN_Cloth"
+    ],
+    "faces_per_slot": {
+     "GN_Face": 957,
+     "GN_Metal": 7760,
+     "GN_Cloth": 32590
+    },
+    "modifiers": [
+     [
+      "ARMATURE",
+      "GN_Endo"
+     ]
+    ],
+    "vertex_groups": 23,
+    "group_names_sample": [
+     "clavicle.L",
+     "clavicle.R",
+     "fingers.L",
+     "fingers.R",
+     "foot.L",
+     "foot.R",
+     "forearm.L",
+     "forearm.R",
+     "hand.L",
+     "hand.R",
+     "head",
+     "jaw",
+     "neck",
+     "pelvis",
+     "shin.L",
+     "shin.R",
+     "spine_01",
+     "spine_02",
+     "spine_03",
+     "thigh.L",
+     "thigh.R",
+     "upperarm.L",
+     "upperarm.R"
+    ],
+    "uv_layers": [
+     "UVMap"
+    ],
+    "verts_without_weights": 0,
+    "worst_weight_sum_deviation": 0.0,
+    "bounds": {
+     "x": [
+      -0.344,
+      0.369
+     ],
+     "y": [
+      -0.254,
+      0.253
+     ],
+     "z": [
+      0.0,
+      1.896
+     ]
+    },
+    "islands": [
+     {
+      "verts": 10309,
+      "z_min": 0.127,
+      "z_max": 1.44
+     },
+     {
+      "verts": 6384,
+      "z_min": 1.42,
+      "z_max": 1.896
+     },
+     {
+      "verts": 1868,
+      "z_min": 1.515,
+      "z_max": 1.738
+     },
+     {
+      "verts": 576,
+      "z_min": 0.93,
+      "z_max": 0.97
+     },
+     {
+      "verts": 576,
+      "z_min": 1.075,
+      "z_max": 1.089
+     },
+     {
+      "verts": 576,
+      "z_min": 1.17,
+      "z_max": 1.184
+     }
+    ],
+    "island_count": 54,
+    "has_custom_normals": true,
+    "shade_smooth_faces": 41307
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+armed PackageRestoreData
+log: E:\GNight\_staging\w17_pie_L_ParkNight_185857.log
+waiting 400s for the night to play out...
+log lines: 3260
+
+=== JOB 4: playerstart ===
+
+=== JOB 5: cloth ===
+  'Failed to write back clothing simulation data' : 0
+  ensure/NaN/non-finite lines (separate)          : 20
+
+=== night outcome ===
+
+DONE. log preserved at E:\GNight\_staging\w17_pie_L_ParkNight_185857.log

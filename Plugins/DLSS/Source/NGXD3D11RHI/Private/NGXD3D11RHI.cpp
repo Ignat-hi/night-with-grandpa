@@ -116,11 +116,20 @@ NVSDK_NGX_Result FNGXD3D11RHI::Init_NGX_D3D11(const FNGXRHICreateArguments& InAr
 FNGXD3D11RHI::FNGXD3D11RHI(const FNGXRHICreateArguments& Arguments)
 	: NGXRHI(Arguments)
 	, D3D11RHI(CastDynamicRHI<ID3D11DynamicRHI>(Arguments.DynamicRHI))
-	, Direct3DDevice(D3D11RHI->RHIGetDevice())
-	, Direct3DDeviceIMContext(D3D11RHI->RHIGetDeviceContext())
 {
 	ensure(D3D11RHI);
+	if (D3D11RHI == nullptr)
+	{
+		return;
+	}
+
+	Direct3DDevice = D3D11RHI->RHIGetDevice();
+	Direct3DDeviceIMContext = D3D11RHI->RHIGetDeviceContext();
 	ensure(Direct3DDevice);
+	if (Direct3DDevice == nullptr)
+	{
+		return;
+	}
 
 	bIsIncompatibleAPICaptureToolActive = IsIncompatibleAPICaptureToolActive(Direct3DDevice);
 	
@@ -237,9 +246,8 @@ void FNGXD3D11RHI::ExecuteDLSS(FRHICommandList& CmdList, const FRHIDLSSArguments
 		InDLSSState->DLSSFeature = nullptr;
 	}
 
-	if (InArguments.bReset)
+	if (InArguments.bReset && !InDLSSState->DLSSFeature)
 	{
-		check(!InDLSSState->DLSSFeature);
 		InDLSSState->DLSSFeature = FindFreeFeature(InArguments);
 	}
 

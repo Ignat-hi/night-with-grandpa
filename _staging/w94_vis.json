@@ -1,0 +1,21 @@
+{
+ "errors": [
+  "vis shot never appeared"
+ ],
+ "phase": "done",
+ "frame": 633,
+ "editor_world": "L_ParkNight",
+ "mesh_before": "GN_Grandpa",
+ "mesh_after": "GN_Grandpa_v43",
+ "comp_probes": {
+  "is_visible": "callable",
+  "is_in_editor": "NOATTR 'SkeletalMeshComponent' object has no attribute 'is_in_editor'",
+  "hidden_in_game": "False"
+ },
+ "comp_is_visible_ret": true,
+ "prop_hidden_in_game": "False",
+ "prop_hidden_in_editor": "EXC SkeletalMeshComponent: Failed to find property 'hidden_in_editor' for attribute 'hidden_in_editor' on 'SkeletalMeshCompo",
+ "prop_visibility_based_anim_tick_option": "<VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE: 1>",
+ "actor_hidden": "EXC 'GNThreat' object has no attribute 'is_hidden'",
+ "forced": "set_visibility(True, True) ok"
+}

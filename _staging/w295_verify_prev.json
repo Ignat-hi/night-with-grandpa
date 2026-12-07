@@ -1,0 +1,108 @@
+{
+ "errors": [],
+ "gates": {
+  "garment_identity_under_1mm": true,
+  "garment_is_not_a_mirror": true,
+  "body_untouched_under_1mm": true,
+  "verts_match_expectation": true,
+  "polys_match_expectation": true,
+  "three_materials_in_order": true,
+  "four_actions": true,
+  "single_uv": true,
+  "bones_24": true,
+  "all_smooth": true,
+  "height_in_range": true
+ },
+ "nn": {
+  "staged_cloth_vs_v4": {
+   "n": 16631,
+   "mean_cm": 0.0,
+   "p90_cm": 0.0001,
+   "max_cm": 0.0001
+  },
+  "staged_cloth_vs_v4_mirrorY": {
+   "n": 16631,
+   "mean_cm": 6.0229,
+   "p90_cm": 15.9145,
+   "max_cm": 47.7286
+  },
+  "staged_body_vs_shipped_body": {
+   "n": 9642,
+   "mean_cm": 0.0,
+   "p90_cm": 0.0,
+   "max_cm": 0.0
+  },
+  "v4_cloth_vs_shipped_cloth": {
+   "n": 16631,
+   "mean_cm": 2.4335,
+   "p90_cm": 7.1879,
+   "max_cm": 24.9178
+  }
+ },
+ "staged": {
+  "object": "GN_Grandpa",
+  "verts": 26273,
+  "polys": 41166,
+  "materials": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "groups": 23,
+  "uv_layers": [
+   "UVMap"
+  ],
+  "armatures": [
+   "GN_Endo"
+  ],
+  "bones": 24,
+  "actions": [
+   "GN_Endo|GN_Endo|GN_Charge",
+   "GN_Endo|GN_Endo|GN_Grab",
+   "GN_Endo|GN_Endo|GN_Idle",
+   "GN_Endo|GN_Endo|GN_Walk"
+  ],
+  "custom_normals": true,
+  "smooth_faces": 41166,
+  "cloth_verts": 16631,
+  "body_verts": 9642,
+  "z_cm": [
+   -0.0,
+   181.87
+  ]
+ },
+ "shipped": {
+  "object": "GN_Grandpa",
+  "verts": 26335,
+  "polys": 41307,
+  "materials": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "groups": 23,
+  "uv_layers": [
+   "UVMap"
+  ],
+  "armatures": [
+   "GN_Endo"
+  ],
+  "bones": 24,
+  "actions": [
+   "GN_Endo|GN_Endo|GN_Charge",
+   "GN_Endo|GN_Endo|GN_Grab",
+   "GN_Endo|GN_Endo|GN_Idle",
+   "GN_Endo|GN_Endo|GN_Walk"
+  ],
+  "custom_normals": true,
+  "smooth_faces": 41307,
+  "cloth_verts": 16693,
+  "body_verts": 9642,
+  "z_cm": [
+   -0.0,
+   189.56
+  ]
+ },
+ "v4_cloth_verts": 16631,
+ "blocking": []
+}

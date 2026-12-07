@@ -1,0 +1,49 @@
+w93: the chase makes itself heard, and a beat can no longer lose a player it never had
+
+Two defects, one shape: the night's scheduled chases were announcements.
+
+1. A beat told the antagonist nothing. AGNThreat only moves on what it
+   perceives, and the only noise sources were the player's own footsteps, so a
+   silent player could not be hunted by a beat scheduled to hunt them. Run E
+   (w92) won the whole night by walking 19 m back from spawn and standing still.
+
+2. A beat could resolve LosesHim - a SUCCESS outcome - before ever being in
+   contact. Measured in the packaged build: CHASE_1 opened at contact=6676cm
+   against lose=4500cm/3.0s and resolved LosesHim at exactly 3.00s with the gap
+   still at 6279cm (_staging/w93_lure_run1.log:2048, :2060). The same run's
+   CHASE_2 is sharper: he DID hear that one and was CHARGING, and the beat still
+   scored it as lost (:2186, :2195, :2209).
+
+Fixes:
+
+- bChaseEmitsLure (defaulted on) reports a noise at the player's position
+  through the real UAISense_Hearing path via AGNCharacter::ReportChaseLureNoise.
+  The AI still decides; the "declared, not forced" contract is untouched.
+- ChaseLureReachCm = 8000, with loudness DERIVED from it (reach / HearingRange),
+  because the first version authored the loudness at 1.65 -> 6600cm and the beat
+  opened at 6676cm: 76cm short, i.e. silent in practice while looking correct in
+  the table.
+- bChaseContactEstablished gates the out-of-contact clock: the grace period only
+  means something if there was contact to break.
+
+Proof (packaged, same input that used to win): chase start contact=4825cm ->
+chase lure loudness=2.00 reach=8000cm -> threat state -> Charge 103ms later ->
+move request state=Charge dist=4747cm accept=220cm -> 12.0s charge ->
+chase end outcome=Timeout elapsed=20.01s contact=1951cm outOfContact=0.00s
+(NOT LosesHim) -> threat state -> Attack -> night failed outcome=Caught
+elapsed_s=90.506 (_staging/w93_lure_run.log:2045-2119). Frames:
+_staging/w93_lure_chase1_open.png, w93_lure_chase1_late.png.
+
+Load-bearing by revert, both halves:
+- ChaseLureReachCm = 2000 -> 6 red assertions, including
+  'the lure carries to the worst opening distance measured in a packaged run
+  (6676 cm)' (_staging/testrun_w93_reach_revert.log:2629-2634).
+- reset flipped to true -> 'and nothing has been recorded as LosesHim' to be 0,
+  but it was 2 (_staging/testrun_w93_latch_revert.log:2663-2665).
+
+Tests: 258 found / 257 Success / 1 Fail under -nullrhi, the one red still the
+deliberate EscapeAndLoseGatesResolveAgainstRealLevels
+(_staging/testrun_w93_full3_nullrhi.log). +2 is the new lure test and the new
+contact test. Editor/Dev/Shipping all build; both cooks exit 0.
+
+Receipt: Research/w93_chase_lure_2026-11-05.md

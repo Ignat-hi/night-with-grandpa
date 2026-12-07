@@ -125,11 +125,19 @@ FNGXD3D12RHI::FNGXD3D12RHI(const FNGXRHICreateArguments& Arguments)
 	, D3D12RHI(CastDynamicRHI<ID3D12DynamicRHI>(Arguments.DynamicRHI))
 
 {
+	ensure(D3D12RHI);
+	if (D3D12RHI == nullptr)
+	{
+		return;
+	}
+
 	// TODO: adapter index
 	ID3D12Device* Direct3DDevice = D3D12RHI->RHIGetDevice(0);
-
-	ensure(D3D12RHI);
 	ensure(Direct3DDevice);
+	if (Direct3DDevice == nullptr)
+	{
+		return;
+	}
 	bIsIncompatibleAPICaptureToolActive = IsIncompatibleAPICaptureToolActive(Direct3DDevice);
 
 	const FString NGXLogDir = GetNGXLogDirectory();
@@ -303,9 +311,8 @@ void FNGXD3D12RHI::ExecuteDLSS(FRHICommandList& CmdList, const FRHIDLSSArguments
 		InDLSSState->DLSSFeature = nullptr;
 	}
 
-	if (InArguments.bReset)
+	if (InArguments.bReset && !InDLSSState->DLSSFeature)
 	{
-		check(!InDLSSState->DLSSFeature);
 		InDLSSState->DLSSFeature = FindFreeFeature(InArguments);
 	}
 

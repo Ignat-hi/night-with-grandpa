@@ -1,0 +1,185 @@
+{
+  "job2_cloth": {
+    "path": "/Game/GN_Character/GN_Cloth",
+    "class": "Material",
+    "MaterialUsage_class": "ok",
+    "enumerators": [
+      "MATUSAGE_CLOTHING"
+    ],
+    "all_usage_names": [
+      "MATUSAGE_BEAM_TRAILS",
+      "MATUSAGE_CLOTHING",
+      "MATUSAGE_CURVES",
+      "MATUSAGE_EDITOR_COMPOSITING",
+      "MATUSAGE_GEOMETRY_CACHE",
+      "MATUSAGE_GEOMETRY_COLLECTIONS",
+      "MATUSAGE_HAIR_STRANDS",
+      "MATUSAGE_HETEROGENEOUS_VOLUMES",
+      "MATUSAGE_INSTANCED_SKINNED_MESH",
+      "MATUSAGE_INSTANCED_STATIC_MESHES",
+      "MATUSAGE_LIDAR_POINT_CLOUD",
+      "MATUSAGE_MESH_DEFORMER",
+      "MATUSAGE_MESH_PARTICLES",
+      "MATUSAGE_MORPH_TARGETS",
+      "MATUSAGE_NANITE",
+      "MATUSAGE_NEURAL_NETWORKS",
+      "MATUSAGE_NIAGARA_MESH_PARTICLES",
+      "MATUSAGE_NIAGARA_RIBBONS",
+      "MATUSAGE_NIAGARA_SPRITES",
+      "MATUSAGE_PARTICLE_SPRITES",
+      "MATUSAGE_SKELETAL_MESH",
+      "MATUSAGE_SPLINE_MESH",
+      "MATUSAGE_STATIC_LIGHTING",
+      "MATUSAGE_STATIC_MESH",
+      "MATUSAGE_VIRTUAL_HEIGHTFIELD_MESH",
+      "MATUSAGE_VOLUMETRIC_CLOUD",
+      "MATUSAGE_VOXELS",
+      "MATUSAGE_WATER"
+    ],
+    "has_set_material_usage": [
+      "ok",
+      false
+    ],
+    "has_check_material_usage": [
+      "ok",
+      false
+    ],
+    "check_before": null,
+    "prop_read_used_with_clothing": {
+      "status": "ok",
+      "value": false
+    },
+    "prop_write_used_with_clothing": {
+      "status": "ok"
+    },
+    "route_used": "set_editor_property(used_with_clothing)",
+    "save": {
+      "status": "ok",
+      "ret": "True"
+    },
+    "cold_read": {
+      "prop_used_with_clothing_after_reload": true
+    },
+    "VERIFIED": true
+  },
+  "job3_physmat": {
+    "slot_enum_name": "GNSurfaceSlot",
+    "slot_enumerators": [
+      "DEFAULT",
+      "GRAVEL",
+      "METAL_GRATE",
+      "WET_CONCRETE",
+      "cast",
+      "get_display_name",
+      "name",
+      "static_enum",
+      "value"
+    ],
+    "specs_status": "ok",
+    "specs": [
+      {
+        "slot": "<GNSurfaceSlot.WET_CONCRETE: 1>",
+        "ordinal": 1,
+        "asset_path": "/Game/GrandpaNight/PhysicalMaterials/PM_GN_WetConcrete",
+        "display_name": "WetConcrete"
+      },
+      {
+        "slot": "<GNSurfaceSlot.GRAVEL: 2>",
+        "ordinal": 2,
+        "asset_path": "/Game/GrandpaNight/PhysicalMaterials/PM_GN_Gravel",
+        "display_name": "Gravel"
+      },
+      {
+        "slot": "<GNSurfaceSlot.METAL_GRATE: 3>",
+        "ordinal": 3,
+        "asset_path": "/Game/GrandpaNight/PhysicalMaterials/PM_GN_MetalGrate",
+        "display_name": "MetalGrate"
+      }
+    ],
+    "author_status": "ok",
+    "author_result": {},
+    "assets": {
+      "PM_GN_WetConcrete": {
+        "loaded": true,
+        "class": "PhysicalMaterial",
+        "surface_type_readback": "TypeError: PhysicalMaterial: Failed to convert property 'SurfaceType' (ByteProperty) for attribute 'surface_type' on 'PhysicalMaterial'\n  TypeError: PythonizeProperty: Cannot pythonize 'SurfaceType' (ByteProperty)\n    TypeError: Py",
+        "file_bytes": 1243
+      },
+      "PM_GN_Gravel": {
+        "loaded": true,
+        "class": "PhysicalMaterial",
+        "surface_type_readback": "TypeError: PhysicalMaterial: Failed to convert property 'SurfaceType' (ByteProperty) for attribute 'surface_type' on 'PhysicalMaterial'\n  TypeError: PythonizeProperty: Cannot pythonize 'SurfaceType' (ByteProperty)\n    TypeError: Py",
+        "file_bytes": 1223
+      },
+      "PM_GN_MetalGrate": {
+        "loaded": true,
+        "class": "PhysicalMaterial",
+        "surface_type_readback": "TypeError: PhysicalMaterial: Failed to convert property 'SurfaceType' (ByteProperty) for attribute 'surface_type' on 'PhysicalMaterial'\n  TypeError: PythonizeProperty: Cannot pythonize 'SurfaceType' (ByteProperty)\n    TypeError: Py",
+        "file_bytes": 1239
+      }
+    },
+    "assignments_ordinal_1": {
+      "/Game/Art/Park/SM_Ground_Park_Geo": {
+        "status": "ok",
+        "result": {
+          "result": {},
+          "failures_out": ""
+        }
+      },
+      "/Game/Art/Factory/SM_FactoryFloor_v2": {
+        "status": "ok",
+        "result": {
+          "result": {},
+          "failures_out": ""
+        }
+      },
+      "/Game/Art/Tower/SM_Tower_Ground": {
+        "status": "ok",
+        "result": {
+          "result": {},
+          "failures_out": ""
+        }
+      },
+      "/Game/Art/Home/SM_Home_Ground": {
+        "status": "ok",
+        "result": {
+          "result": {},
+          "failures_out": ""
+        }
+      }
+    },
+    "save_art": "ok",
+    "shared_material_refusal_probe": {
+      "mesh": "/Game/Art/Tower/SM_Tower_Tank",
+      "status": "ok",
+      "result": {
+        "result": {},
+        "failures_out": ""
+      }
+    },
+    "catwalk_probe": {
+      "status": "ok",
+      "result": {},
+      "asset_present_on_disk": false
+    },
+    "census": {
+      "/Game/Art/Park/SM_Ground_Park_Geo": {
+        "status": "ok",
+        "result": {}
+      },
+      "/Game/Art/Factory/SM_FactoryFloor_v2": {
+        "status": "ok",
+        "result": {}
+      },
+      "/Game/Art/Tower/SM_Tower_Ground": {
+        "status": "ok",
+        "result": {}
+      },
+      "/Game/Art/Home/SM_Home_Ground": {
+        "status": "ok",
+        "result": {}
+      }
+    }
+  },
+  "errors": []
+}

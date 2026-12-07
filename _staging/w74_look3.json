@@ -1,0 +1,75 @@
+{
+ "notes": [
+  "mesh now GN_Grandpa_v43",
+  "get_num_cloth_simulation_models: 'ChaosClothAsset' object has no attribute 'get_num_cloth_simulation_models'",
+  "export candidates: 5 of 5",
+  "key light at [-2350, 1380, 296]",
+  "v3_front_400 cam=[-2217, 1783, 136] aim=[-2500, 1500, 136]",
+  "v3_front_400 cam=[-2217, 1783, 136] aim=[-2500, 1500, 136]",
+  "v3_front_400 cam=[-2217, 1783, 136] aim=[-2500, 1500, 136]",
+  "v3_front_400 cam=[-2217, 1783, 136] aim=[-2500, 1500, 136]",
+  "v3_front_400 cam=[-2217, 1783, 136] aim=[-2500, 1500, 136]",
+  "v3_front_400 cam=[-2217, 1783, 136] aim=[-2500, 1500, 136]",
+  "v3_front_400 cam=[-2217, 1783, 136] aim=[-2500, 1500, 136]",
+  "v3_front_400 cam=[-2217, 1783, 136] aim=[-2500, 1500, 136]",
+  "v3_front_400 cam=[-2217, 1783, 136] aim=[-2500, 1500, 136]",
+  "landed v3_front_400 (1634253 bytes)",
+  "v3_front_250 cam=[-2323, 1677, 136] aim=[-2500, 1500, 136]",
+  "v3_front_250 cam=[-2323, 1677, 136] aim=[-2500, 1500, 136]",
+  "v3_front_250 cam=[-2323, 1677, 136] aim=[-2500, 1500, 136]",
+  "v3_head_200 cam=[-2359, 1641, 186] aim=[-2500, 1500, 186]",
+  "v3_threequarter_300 cam=[-2474, 1799, 136] aim=[-2500, 1500, 136]"
+ ],
+ "errors": [
+  "component location: 'SkeletalMeshComponent' object has no attribute 'get_component_location'",
+  "shot v3_front_250 never appeared",
+  "shot v3_head_200 never appeared"
+ ],
+ "shots": [
+  "E:/GNight/Saved/shots\\v3_front_400.png"
+ ],
+ "exports": [
+  {
+   "asset": "/Game/GN_Character/antag_face_4k.antag_face_4k",
+   "png": "E:/GNight/Saved/shots/tex\\antag_face_4k.png",
+   "exists": false
+  },
+  {
+   "asset": "/Game/GN_Character/T_GNCloth_BaseColor_Dark.T_GNCloth_BaseColor_Dark",
+   "png": "E:/GNight/Saved/shots/tex\\T_GNCloth_BaseColor_Dark.png",
+   "exists": false
+  },
+  {
+   "asset": "/Game/GN_Character/T_GNCloth_Normal.T_GNCloth_Normal",
+   "png": "E:/GNight/Saved/shots/tex\\T_GNCloth_Normal.png",
+   "exists": false
+  },
+  {
+   "asset": "/Game/GN_Character/T_GNCloth_ORM.T_GNCloth_ORM",
+   "png": "E:/GNight/Saved/shots/tex\\T_GNCloth_ORM.png",
+   "exists": false
+  },
+  {
+   "asset": "/Game/GN_Character/T_GNMetal_BaseColor.T_GNMetal_BaseColor",
+   "png": "E:/GNight/Saved/shots/tex\\T_GNMetal_BaseColor.png",
+   "exists": false
+  }
+ ],
+ "phase": "shoot",
+ "cloth": {
+  "class": "ChaosClothAsset",
+  "materials": [
+   {
+    "material": "CameraLitDoubleSided",
+    "path": "/Engine/EditorMaterials/Cloth/CameraLitDoubleSided.CameraLitDoubleSided"
+   }
+  ],
+  "num_materials": 1
+ },
+ "editor_world": "L_ParkNight",
+ "actor_loc": [
+  -2500.0,
+  1500.0,
+  116.0
+ ]
+}

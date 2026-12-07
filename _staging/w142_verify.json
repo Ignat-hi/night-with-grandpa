@@ -1,0 +1,85 @@
+{
+ "orig": {
+  "mesh_name": "GN_Grandpa",
+  "verts": 25999,
+  "polys": 40977,
+  "materials": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "uv_layers": [
+   "UVMap"
+  ],
+  "vgroups": 23,
+  "bounds": {
+   "x": [
+    -0.3435,
+    0.369
+   ],
+   "y": [
+    -0.2636,
+    0.253
+   ],
+   "z": [
+    -0.0249,
+    1.8956
+   ]
+  },
+  "islands": 55,
+  "cloth_faces": 32662,
+  "bones": 24,
+  "bone_fingerprint": "66ed40e5a3e24ae6",
+  "bone_scale_not_one": 0,
+  "actions": [
+   "GN_Endo|GN_Endo|GN_Charge",
+   "GN_Endo|GN_Endo|GN_Grab",
+   "GN_Endo|GN_Endo|GN_Idle",
+   "GN_Endo|GN_Endo|GN_Walk"
+  ]
+ },
+ "staged": {
+  "mesh_name": "GN_Grandpa",
+  "verts": 25965,
+  "polys": 40905,
+  "materials": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "uv_layers": [
+   "UVMap"
+  ],
+  "vgroups": 23,
+  "bounds": {
+   "x": [
+    -0.3435,
+    0.369
+   ],
+   "y": [
+    -0.2636,
+    0.253
+   ],
+   "z": [
+    -0.0249,
+    1.8956
+   ]
+  },
+  "islands": 55,
+  "cloth_faces": 32590,
+  "bones": 24,
+  "bone_fingerprint": "66ed40e5a3e24ae6",
+  "bone_scale_not_one": 0,
+  "actions": [
+   "GN_Endo|GN_Endo|GN_Charge",
+   "GN_Endo|GN_Endo|GN_Grab",
+   "GN_Endo|GN_Endo|GN_Idle",
+   "GN_Endo|GN_Endo|GN_Walk"
+  ]
+ },
+ "errors": [
+  "verts differs: orig=25999 staged=25965",
+  "polys differs: orig=40977 staged=40905"
+ ],
+ "ok": false
+}

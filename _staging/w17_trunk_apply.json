@@ -1,0 +1,211 @@
+{
+ "step": "trunks",
+ "items": {
+  "AAA_DeadTrunk_01": {
+   "ref": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_69",
+   "target_yaw": 0.0,
+   "pre_rot": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "post_rot": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "pre_scale": {
+    "x": 100,
+    "y": 100,
+    "z": 100
+   },
+   "post_scale": {
+    "x": 1.2,
+    "y": 1.2,
+    "z": 1.2
+   },
+   "pre_size_cm": [
+    30510.2,
+    2775.3,
+    2904.3
+   ],
+   "post_size_cm": [
+    366.1,
+    33.3,
+    34.9
+   ],
+   "loc_unchanged": true,
+   "OK_rot": true,
+   "OK_scale": true,
+   "OK_size_under_500cm": true,
+   "post_bounds": {
+    "min": {
+     "x": -1204.6920593261718,
+     "y": -542.4963455200195,
+     "z": -3.3280237197875984
+    },
+    "max": {
+     "x": -838.5702575683595,
+     "y": -509.1930438995362,
+     "z": 31.523762512207032
+    },
+    "isValid": true
+   }
+  },
+  "AAA_DeadTrunk_02": {
+   "ref": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_70",
+   "target_yaw": 37.0,
+   "pre_rot": {
+    "pitch": 37.000000000000014,
+    "yaw": 0,
+    "roll": 0
+   },
+   "post_rot": {
+    "pitch": 0,
+    "yaw": 37.000000000000014,
+    "roll": 0
+   },
+   "pre_scale": {
+    "x": 100,
+    "y": 100,
+    "z": 100
+   },
+   "post_scale": {
+    "x": 1.2,
+    "y": 1.2,
+    "z": 1.2
+   },
+   "pre_size_cm": [
+    26114.4,
+    2775.3,
+    20681.0
+   ],
+   "post_size_cm": [
+    312.4,
+    246.9,
+    34.9
+   ],
+   "loc_unchanged": true,
+   "OK_rot": true,
+   "OK_scale": true,
+   "OK_size_under_500cm": true,
+   "post_bounds": {
+    "min": {
+     "x": 864.7909444162501,
+     "y": -649.519565317866,
+     "z": -3.3280237197875984
+    },
+    "max": {
+     "x": 1177.231243538305,
+     "y": -402.58476544058476,
+     "z": 31.523762512207032
+    },
+    "isValid": true
+   }
+  },
+  "AAA_DeadTrunk_03": {
+   "ref": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_71",
+   "target_yaw": 74.0,
+   "pre_rot": {
+    "pitch": 74,
+    "yaw": 0,
+    "roll": 0
+   },
+   "post_rot": {
+    "pitch": 0,
+    "yaw": 73.99999999999999,
+    "roll": 0
+   },
+   "pre_scale": {
+    "x": 100,
+    "y": 100,
+    "z": 100
+   },
+   "post_scale": {
+    "x": 1.2,
+    "y": 1.2,
+    "z": 1.2
+   },
+   "pre_size_cm": [
+    11201.5,
+    2775.3,
+    30128.8
+   ],
+   "post_size_cm": [
+    132.9,
+    361.1,
+    34.9
+   ],
+   "loc_unchanged": true,
+   "OK_rot": true,
+   "OK_scale": true,
+   "OK_size_under_500cm": true,
+   "post_bounds": {
+    "min": {
+     "x": -1083.2188672140019,
+     "y": 688.8130393427336,
+     "z": -3.3280237197875984
+    },
+    "max": {
+     "x": -950.2888336744716,
+     "y": 1049.9315374190876,
+     "z": 31.523762512207032
+    },
+    "isValid": true
+   }
+  },
+  "AAA_DeadTrunk_04": {
+   "ref": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_72",
+   "target_yaw": 111.0,
+   "pre_rot": {
+    "pitch": 68.9999999999999,
+    "yaw": 180,
+    "roll": 180
+   },
+   "post_rot": {
+    "pitch": 0,
+    "yaw": 111.00000000000003,
+    "roll": 0
+   },
+   "pre_scale": {
+    "x": 100,
+    "y": 100,
+    "z": 100
+   },
+   "post_scale": {
+    "x": 1.2,
+    "y": 1.2,
+    "z": 1.2
+   },
+   "pre_size_cm": [
+    13645.3,
+    2775.3,
+    29524.5
+   ],
+   "post_size_cm": [
+    162.3,
+    353.7,
+    34.9
+   ],
+   "loc_unchanged": true,
+   "OK_rot": true,
+   "OK_scale": true,
+   "OK_size_under_500cm": true,
+   "post_bounds": {
+    "min": {
+     "x": 943.0250716798389,
+     "y": 694.985505885986,
+     "z": -3.3280237197875984
+    },
+    "max": {
+     "x": 1105.3227015902332,
+     "y": 1048.72448963579,
+     "z": 31.523762512207032
+    },
+    "isValid": true
+   }
+  }
+ },
+ "assert_current_level": "/Game/GrandpaNight/Maps/L_ParkNight",
+ "all_ok": true
+}

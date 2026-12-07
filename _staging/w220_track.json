@@ -1,0 +1,198 @@
+{
+ "phase": "done",
+ "frame": 187,
+ "errors": [],
+ "samples": [
+  {
+   "tag": "t002",
+   "frames": 6,
+   "threat_loc": [
+    300.41,
+    2208.37,
+    113.98
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(300.4,2208.4,18.0) buf_min=(-34.79,-29.99,-33.07) buf_max=(37.37,107.71,50.13) buf_center=(1.29,38.86,8.53) buf_span=(72.17,137.70,83.20) world_center=(337.6,2195.4,26.6) raw=[0=(36.2,102.7,19.2)] [1=(37.0,100.3,20.6)] [2=(37.4,100.4,22.8)] ",
+   "front": {
+    "wanted": [
+     172.48,
+     1797.84,
+     200.0
+    ],
+    "side": "front",
+    "aim": [
+     1.2,
+     72.69,
+     -0.0
+    ],
+    "png": "E:/GNight/Saved/shots/w220_t002_front.png",
+    "cam": [
+     1.2,
+     72.5,
+     -0.0
+    ]
+   },
+   "back": {
+    "wanted": [
+     428.33,
+     2618.9,
+     200.0
+    ],
+    "side": "back",
+    "aim": [
+     1.2,
+     -107.31,
+     0.0
+    ],
+    "png": "E:/GNight/Saved/shots/w220_t002_back.png",
+    "cam": [
+     1.2,
+     72.5,
+     -0.0
+    ]
+   },
+   "threat_now": [
+    300.41,
+    2208.37,
+    113.98
+   ],
+   "pawn_now": [
+    428.33,
+    2618.9,
+    200.0
+   ],
+   "cam_now": [
+    17.26,
+    1851.06,
+    203.54
+   ]
+  },
+  {
+   "tag": "t100",
+   "frames": 40,
+   "threat_loc": [
+    2944.18,
+    -1801.18,
+    114.73
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(2944.2,-1801.2,18.7) buf_min=(-28.32,-29.83,-33.14) buf_max=(29.83,110.33,74.98) buf_center=(0.76,40.25,20.92) buf_span=(58.15,140.16,108.12) world_center=(2907.5,-1819.0,39.9) raw=[0=(21.9,104.5,42.1)] [1=(21.4,103.7,40.1)] [2=(20.9,106.4,39.8)] ",
+   "front": {
+    "wanted": [
+     2748.93,
+     -1418.06,
+     200.0
+    ],
+    "side": "front",
+    "aim": [
+     1.3,
+     -62.99,
+     0.0
+    ],
+    "png": "E:/GNight/Saved/shots/w220_t100_front.png",
+    "cam": [
+     1.26,
+     -0.08,
+     0.0
+    ]
+   },
+   "back": {
+    "wanted": [
+     3139.44,
+     -2184.29,
+     200.0
+    ],
+    "side": "back",
+    "aim": [
+     1.3,
+     117.01,
+     -0.0
+    ],
+    "png": "E:/GNight/Saved/shots/w220_t100_back.png",
+    "cam": [
+     1.26,
+     -0.08,
+     0.0
+    ]
+   },
+   "threat_now": [
+    2944.18,
+    -1801.18,
+    114.73
+   ],
+   "pawn_now": [
+    3139.44,
+    -2184.29,
+    200.0
+   ],
+   "cam_now": [
+    2664.33,
+    -1801.58,
+    257.99
+   ]
+  },
+  {
+   "tag": "t300",
+   "frames": 120,
+   "threat_loc": [
+    275.03,
+    565.44,
+    114.81
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(275.0,565.4,18.8) buf_min=(-28.53,-30.00,-33.07) buf_max=(29.96,119.15,32.78) buf_center=(0.72,44.57,-0.14) buf_span=(58.49,149.15,65.84) world_center=(299.1,527.3,18.7) raw=[0=(22.4,113.9,10.6)] [1=(22.0,112.6,9.0)] [2=(21.4,115.0,8.1)] ",
+   "front": {
+    "wanted": [
+     -84.93,
+     330.23,
+     200.0
+    ],
+    "side": "front",
+    "aim": [
+     1.31,
+     33.16,
+     -0.0
+    ],
+    "png": "E:/GNight/Saved/shots/w220_t300_front.png",
+    "cam": [
+     1.31,
+     33.16,
+     -0.0
+    ]
+   },
+   "back": {
+    "wanted": [
+     634.99,
+     800.66,
+     200.0
+    ],
+    "side": "back",
+    "aim": [
+     1.31,
+     -146.84,
+     0.0
+    ],
+    "png": "E:/GNight/Saved/shots/w220_t300_back.png",
+    "cam": [
+     1.31,
+     33.16,
+     -0.0
+    ]
+   },
+   "threat_now": [
+    275.03,
+    565.44,
+    114.81
+   ],
+   "pawn_now": [
+    634.99,
+    800.66,
+    200.0
+   ],
+   "cam_now": [
+    -86.04,
+    438.25,
+    257.98
+   ]
+  }
+ ],
+ "paused_before": true,
+ "pawn_lights": 1
+}

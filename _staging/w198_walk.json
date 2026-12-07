@@ -1,0 +1,1164 @@
+{
+ "phase": "done",
+ "frame": 447,
+ "errors": [],
+ "samples": [
+  {
+   "label": "w198_00",
+   "png": "E:/GNight/Saved/shots/w198_00.png",
+   "loc": [
+    148.66,
+    2762.16,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      17.9,
+      5.66,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.54,
+      1.12,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_01",
+   "png": "E:/GNight/Saved/shots/w198_01.png",
+   "loc": [
+    310.63,
+    2803.36,
+    113.73
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      17.82,
+      5.9,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.52,
+      1.17,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_02",
+   "png": "E:/GNight/Saved/shots/w198_02.png",
+   "loc": [
+    421.43,
+    2831.54,
+    113.73
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      18.18,
+      4.63,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.59,
+      0.91,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_03",
+   "png": "E:/GNight/Saved/shots/w198_03.png",
+   "loc": [
+    537.82,
+    2854.48,
+    113.73
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      18.69,
+      1.69,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.69,
+      0.34,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_04",
+   "png": "E:/GNight/Saved/shots/w198_04.png",
+   "loc": [
+    661.24,
+    2865.6,
+    113.73
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      18.69,
+      1.69,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.69,
+      0.33,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_05",
+   "png": "E:/GNight/Saved/shots/w198_05.png",
+   "loc": [
+    778.19,
+    2876.13,
+    113.48
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      18.69,
+      1.69,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.69,
+      0.33,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_06",
+   "png": "E:/GNight/Saved/shots/w198_06.png",
+   "loc": [
+    892.23,
+    2895.98,
+    113.48
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      16.73,
+      8.49,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.31,
+      1.68,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_07",
+   "png": "E:/GNight/Saved/shots/w198_07.png",
+   "loc": [
+    996.68,
+    2949.28,
+    113.48
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      16.73,
+      8.49,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.31,
+      1.67,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_08",
+   "png": "E:/GNight/Saved/shots/w198_08.png",
+   "loc": [
+    1105.73,
+    3004.92,
+    113.23
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      16.73,
+      8.49,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.31,
+      1.68,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_09",
+   "png": "E:/GNight/Saved/shots/w198_09.png",
+   "loc": [
+    1211.92,
+    3059.11,
+    113.23
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      16.74,
+      8.48,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      -0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.3,
+      1.67,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_10",
+   "png": "E:/GNight/Saved/shots/w198_10.png",
+   "loc": [
+    1314.57,
+    3113.64,
+    113.23
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      16.01,
+      9.79,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.16,
+      1.93,
+      23.21
+     ]
+    }
+   }
+  },
+  {
+   "label": "w198_11",
+   "png": "E:/GNight/Saved/shots/w198_11.png",
+   "loc": [
+    1412.43,
+    3173.53,
+    112.98
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "dir": [
+    1.0,
+    0.0
+   ],
+   "pose": {
+    "head": {
+     "e": null,
+     "l": [
+      16.01,
+      9.79,
+      61.04
+     ]
+    },
+    "pelvis": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "e": null,
+     "l": [
+      0.0,
+      -0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "e": null,
+     "l": [
+      3.17,
+      1.93,
+      23.21
+     ]
+    }
+   }
+  }
+ ],
+ "notes": [
+  "tick registered"
+ ],
+ "nav": {
+  "polls": [
+   {
+    "t": 1.0,
+    "ok": true
+   }
+  ],
+  "ready_after_s": 1.0
+ },
+ "legs": [
+  {
+   "dir_deg": 0.0,
+   "dest": [
+    970.73,
+    2622.0,
+    135.35
+   ],
+   "result": "<PathFollowingRequestResult.REQUEST_SUCCESSFUL: 2>"
+  },
+  {
+   "dir_deg": 0.0,
+   "dest": [
+    1272.71,
+    2730.51,
+    20.0
+   ],
+   "result": "<PathFollowingRequestResult.REQUEST_SUCCESSFUL: 2>"
+  },
+  {
+   "dir_deg": 0.0,
+   "dest": [
+    1760.4,
+    2883.53,
+    20.0
+   ],
+   "result": "<PathFollowingRequestResult.REQUEST_SUCCESSFUL: 2>"
+  },
+  {
+   "dir_deg": 0.0,
+   "dest": [
+    2128.0,
+    3100.0,
+    20.0
+   ],
+   "result": "<PathFollowingRequestResult.REQUEST_SUCCESSFUL: 2>"
+  }
+ ],
+ "editor_world": "L_ParkNight",
+ "edwait": [
+  {
+   "t": 0.6,
+   "ok": 0
+  },
+  {
+   "t": 1.3,
+   "ok": 0
+  },
+  {
+   "t": 1.9,
+   "ok": 9
+  }
+ ],
+ "editor_nav_ok": 9,
+ "editor_nav_wait_s": 1.9,
+ "world": "L_ParkNight",
+ "paused_before": true,
+ "paused_after": false,
+ "first_leg": [
+  970.73,
+  2622.0,
+  135.35
+ ],
+ "reissues": [
+  {
+   "frame": 272,
+   "leg": true
+  },
+  {
+   "frame": 333,
+   "leg": true
+  },
+  {
+   "frame": 394,
+   "leg": true
+  }
+ ]
+}

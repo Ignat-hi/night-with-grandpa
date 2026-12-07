@@ -68,9 +68,9 @@ namespace GNUIStaticsPrivate
 	 * The first enabled Grandpa in the level.
 	 *
 	 * AGrandpaNightGameMode keeps its threat in a `private` UPROPERTY with no
-	 * getter (GrandpaNightGameMode.h:131-132), so the walk below is the only
+	 * getter (GrandpaNightGameMode.h:1210), so the walk below is the only
 	 * route — and it is the same walk the GameMode itself performs when no
-	 * placed BP_Threat was found (GrandpaNightGameMode.cpp:43-45). The game
+	 * placed BP_Threat was found (GrandpaNightGameMode.cpp:984-988). The game
 	 * spawns exactly one AGNThreat, so the first enabled match is the right
 	 * one. A disabled threat (IsThreatEnabled() false, which
 	 * NotifyPlayerDied() sets) counts as absent, so a death overlay reads
@@ -88,7 +88,7 @@ namespace GNUIStaticsPrivate
 		{
 			if (AGNThreat* Candidate = *It)
 			{
-				// AGNThreat::IsThreatEnabled() const — GNThreat.h:160
+				// AGNThreat::IsThreatEnabled() const — GNThreat.h:176
 				if (Candidate->IsThreatEnabled())
 				{
 					return Candidate;
@@ -110,7 +110,7 @@ namespace GNUIStaticsPrivate
 		}
 
 		// No string-table entry yet. The action objects are named GNIA_* by
-		// GNCharacter::InitializeInputBootstrap (GNCharacter.cpp:160-166);
+		// GNCharacter::InitializeInputBootstrap (GNCharacter.cpp:177-322);
 		// strip the prefix rather than showing the programmer name, so the
 		// Controls tab is reviewable before the table asset exists.
 		FString Fallback = ActionName.ToString();
@@ -125,25 +125,27 @@ namespace GNUIStaticsPrivate
 
 float UGNUIStatics::GetBatteryNormalized(const UObject* WorldContextObject)
 {
-	// Deliberately constant. There is no battery in AGNCharacter: no charge
-	// variable, no drain rate, no pickup, and no accessor. Verified by grepping
-	// the whole module for Battery/Батаре — one hit, and it is a prose comment
-	// in GNSubtitleWidget.h:147. GDD.md:42 and GDD.md:139 both want one, so
-	// this is a gameplay-lane gap filed in the spec's NOT YET IMPLEMENTED
-	// table, not something this library may paper over by making a number up.
-	//
-	// The world context is resolved anyway so the log line below is emitted
-	// once per session with real context rather than never.
-	(void)GNUIStaticsPrivate::ResolveWorld(WorldContextObject);
-	return 0.0f;
+	const AGNCharacter* Character = GNUIStaticsPrivate::ResolvePlayerCharacter(WorldContextObject);
+	if (!Character)
+	{
+		// Full, not empty, for the same reason as GetStaminaNormalized below:
+		// an absent pawn means nothing is draining the cell. 1.0 also matches
+		// AGNCharacter's own zero-capacity contract, so the two are monotonic.
+		return 1.0f;
+	}
+
+	// AGNCharacter::GetFlashlightBatteryNormalized() const — GNCharacter.h:228-247,
+	// BlueprintPure and zero-safe (a zero capacity returns 1.0, because nothing
+	// is draining a battery that does not exist; GNCharacter.cpp:1938-1952).
+	return Character->GetFlashlightBatteryNormalized();
 }
 
-bool UGNUIStatics::IsBatteryDataAvailable()
+bool UGNUIStatics::IsBatteryDataAvailable(const UObject* WorldContextObject)
 {
-	// Hard-coded false, and it stays false until GetBatteryNormalized() has a
-	// real source. It exists so the battery gauge can be Collapsed instead of
-	// showing a permanently empty element wired to a placeholder.
-	return false;
+	// Availability is a property of the pawn, not of the build: the gauge is
+	// only meaningful while an AGNCharacter is alive to drain a cell. A
+	// different pawn class resolves to null and hides the gauge.
+	return GNUIStaticsPrivate::ResolvePlayerCharacter(WorldContextObject) != nullptr;
 }
 
 float UGNUIStatics::GetStaminaNormalized(const UObject* WorldContextObject)
@@ -158,9 +160,9 @@ float UGNUIStatics::GetStaminaNormalized(const UObject* WorldContextObject)
 		return 1.0f;
 	}
 
-	// AGNCharacter::GetStaminaNormalized() const — GNCharacter.h:95,
+	// AGNCharacter::GetStaminaNormalized() const — GNCharacter.h:567,
 	// BlueprintPure, and already zero-safe on a zero-sized pool
-	// (GNCharacter.cpp:511-518).
+	// (GNCharacter.cpp:1752-1761).
 	return Character->GetStaminaNormalized();
 }
 
@@ -181,9 +183,9 @@ float UGNUIStatics::GetDawnProgress01(const UObject* WorldContextObject)
 		return 0.0f;
 	}
 
-	// AGrandpaNightGameMode::GetNightProgress() const — GameMode.h:40,
+	// AGrandpaNightGameMode::GetNightProgress() const — GrandpaNightGameMode.h:424,
 	// BlueprintPure, and literally Clamp(CurrentGameHour / 6.0f, 0, 1)
-	// (GameMode.cpp:120-123), so it is already in progress-bar space.
+	// (GrandpaNightGameMode.cpp:2237), so it is already in progress-bar space.
 	return GameMode->GetNightProgress();
 }
 
@@ -204,14 +206,14 @@ FText UGNUIStatics::GetCurrentSubtitleText(const UObject* WorldContextObject)
 		return FText::GetEmpty();
 	}
 
-	// UGNVoiceSubsystem::GetActiveSubtitle() const — GNVoiceSubsystem.h:109,
+	// UGNVoiceSubsystem::GetActiveSubtitle() const — GNVoiceSubsystem.h:156,
 	// BlueprintPure. Returns the text in ActiveLang, the language of the line
 	// actually playing. Empty when no line is active, and empty is exactly the
 	// condition the subtitle widget hides on, so the failure mode is an
 	// invisible line rather than an empty box.
 	//
 	// Do not gate the caller on UGNVoiceSubsystem::IsPlaying()
-	// (ActiveAudio != nullptr, GNVoiceSubsystem.h:106): during a cutscene the
+	// (ActiveAudio != nullptr, GNVoiceSubsystem.h:152): during a cutscene the
 	// line is playing and timed but has no audio component, so IsPlaying() is
 	// false exactly where a subtitle matters most. See GNSubtitleWidget.cpp:132.
 	return Voice->GetActiveSubtitle();
@@ -230,12 +232,12 @@ EGNThreatState UGNUIStatics::GetThreatStateForHUD(const UObject* WorldContextObj
 		// read together with IsThreatPresent(). Returning a distinct sentinel
 		// would mean adding an enumerator to EGNThreatState, and that enum is
 		// persisted-adjacent design surface — a new state would reach the AI
-		// Blueprint's SwitchEnum on OnStateChanged (GNThreat.h:231) and break
+		// Blueprint's SwitchEnum on OnStateChanged (GNThreat.h:303) and break
 		// a graph that is already wired to five branches.
 		return EGNThreatState::Wander;
 	}
 
-	// AGNThreat::GetThreatState() const — GNThreat.h:157, BlueprintPure.
+	// AGNThreat::GetThreatState() const — GNThreat.h:173, BlueprintPure.
 	//
 	// ⛔ DIAGNOSTIC ONLY. This value must not reach the player-facing HUD;
 	// see the header and the spec's DO NOT BUILD list.
@@ -373,7 +375,7 @@ FText UGNUIStatics::FormatControlsList(const UObject* WorldContextObject)
 	}
 
 	// AGNCharacter::DefaultMappingContext is a public BlueprintReadOnly
-	// UPROPERTY (GNCharacter.h:33-34). This is the SAME object
+	// UPROPERTY (GNCharacter.h:121). This is the SAME object
 	// SetupPlayerInputComponent binds, so this list cannot disagree with the
 	// actual controls.
 	const UInputMappingContext* MappingContext = Character->DefaultMappingContext;
@@ -388,7 +390,7 @@ FText UGNUIStatics::FormatControlsList(const UObject* WorldContextObject)
 	// (:94) and `FKey Key` (:98).
 	//
 	// MapKey() appends (:228) and InitializeInputBootstrap maps in a fixed
-	// sequence (GNCharacter.cpp:168-187: WASD, arrows, mouse, F, Ctrl, C,
+	// sequence (GNCharacter.cpp:177-322: WASD, arrows, mouse, F, Ctrl, C,
 	// Shift, Space), so iteration order is the declaration order and the output
 	// is deterministic — the list does not reshuffle between runs or machines.
 	const TArray<FEnhancedActionKeyMapping>& Mappings = MappingContext->GetMappings();
@@ -411,7 +413,14 @@ FText UGNUIStatics::FormatControlsList(const UObject* WorldContextObject)
 
 		const FName ActionName = Action->GetFName();
 
-		if (!KeysByAction.Contains(ActionName))
+		// FindOrAdd, not FindChecked: the map starts EMPTY, so a lookup cannot
+		// succeed on the first mapping of an action. TMap::FindChecked is
+		// check(Pair) followed by a dereference (Map.h.inl:648-653), so the old
+		// line was a crash on the first key of the first action, not a lookup.
+		// An action enters the map only through this line and every entry gets
+		// at least one key, so an empty array means "first sighting".
+		TArray<FString>& Keys = KeysByAction.FindOrAdd(ActionName);
+		if (Keys.Num() == 0)
 		{
 			ActionOrder.Add(ActionName);
 		}
@@ -420,7 +429,7 @@ FText UGNUIStatics::FormatControlsList(const UObject* WorldContextObject)
 		// — InputCore/Classes/InputCoreTypes.h:198. Already localized by the
 		// engine, so "Left Shift" arrives in the player's language and this
 		// function needs to know nothing about languages.
-		KeysByAction.FindChecked(ActionName).Add(Mapping.Key.GetDisplayName().ToString());
+		Keys.Add(Mapping.Key.GetDisplayName().ToString());
 	}
 
 	if (ActionOrder.IsEmpty())
@@ -436,9 +445,14 @@ FText UGNUIStatics::FormatControlsList(const UObject* WorldContextObject)
 		// One line per action, keys joined, so Move reads
 		// "Move — W / A / S / D / Up / Down / Left / Right" instead of
 		// occupying eight rows.
+		const TArray<FString>* Keys = KeysByAction.Find(ActionName);
+		if (Keys == nullptr)
+		{
+			continue;
+		}
 		Lines.Add(FString::Printf(TEXT("%s — %s"),
 			*GNUIStaticsPrivate::ResolveActionLabel(ActionName).ToString(),
-			*FString::Join(KeysByAction.FindChecked(ActionName), TEXT(" / "))));
+			*FString::Join(*Keys, TEXT(" / "))));
 	}
 
 	// AsCultureInvariant, because these are key NAMES and an em-dash — a clock

@@ -1,0 +1,47 @@
+w299: import the v4 cloak, repair the cloth budget, fix the Shipping link
+
+The garment was right and the solver was wrong. The v4 mesh imports at
+26 273 v / 41 166 f with the cloak faces correctly in the GN_Cloth slot
+(32 449 faces, z 12.73..181.87 cm), and the regenerated sim sheet is
+5 198 v / 9 258 tris. Re-authoring the cloth then restored the C++ budget
+defaults -- MaxDistance high 100 cm -- which is the configuration that
+collapses the sheet: buffer span x fell to 78.15 cm against an authored
+108.51, and the garment rendered as a narrow plank with the body exposed.
+
+ApplyClothMaxDistance(asset, 0, 12) restores it: span x 78.15 -> 108.61 cm
+(authored 108.51). Six fresh frames at three angles now read as a hooded
+shroud with the sim live (blend read back 1.0). Evidence in
+Research/evidence/w299_cloak_*.png.
+
+Three tests repaired, and one of them was measuring nothing:
+
+- SimSheetProvenance compared the sidecar to a hardcoded table and never
+  touched the asset, so it went red on a correct art change and would have
+  gone green on a 100x unit error. It now reads the asset's own sim bounds
+  and compares per axis (worst delta 0.000006 cm).
+- RenderMeshIsPopulatedAndSkinned re-pinned 5153/9199 -> 5198/9258, with
+  the derivation recorded; the contract assertions beside it still hold.
+- The compact-JSON tripwire keyed on the deleted table's numbers, so it
+  could only ever fire on the OLD garment. It now keys on layout, which is
+  what its own comment always claimed it did.
+
+Shipping had been unlinkable since 14.11. RebindClothSectionMapping is
+declared unconditionally in the header with UFUNCTION(BlueprintCallable),
+but its body lives under #if WITH_EDITOR, so UHT's exec thunk referenced a
+symbol a non-editor build never defines (LNK2001). Every gate in the loop
+is an Editor target, so nothing caught it. Added the refusal stub to the
+!WITH_EDITOR arm, matching the two stubs beside it.
+
+Verified: Editor build Succeeded; suite 262 found / 261 Success / 1 Fail
+with the one red being the intentional EscapeAndLoseGates test; Shipping
+cook BUILD SUCCESSFUL with EXITCODE=0; the archived exe is byte-identical
+to the built one (180 968 960 B, sha256 13349323...CED259); the archive
+boots, holds a window, and leaves no crash event and no minidump.
+
+Still open, measured: the cloak renders near-white while the design says
+black -- the slot is right, so it is the material; 1-3 grey patches on the
+skirt that are present at blend 0 too, so they are authored geometry or
+body poke-through, not a sim tear; the shoulder band is reduced 62% but
+not gone; the face plate is still a flat mask.
+
+Receipt: Research/w299_cloak_budget_2026-11-22.md

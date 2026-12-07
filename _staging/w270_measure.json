@@ -1,0 +1,130 @@
+{
+ "errors": [],
+ "stage": {
+  "pawn": [
+   0.0,
+   -1000.0,
+   101.28
+  ],
+  "cam_loc": [
+   0.0,
+   -1000.0,
+   159.28
+  ],
+  "cam_rot": [
+   0.0,
+   90.0,
+   -0.0
+  ],
+  "threat_spawn": [
+   0.0,
+   2600.0,
+   116.0
+  ],
+  "ai": {
+   "class": "AIController",
+   "stop_movement": "ok",
+   "destroyed_via": "destroy_actor"
+  },
+  "threat_tick": {
+   "set": false,
+   "readback": "unreadable"
+  },
+  "mesh": "<Object '/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43' (0x00000001BDF68C00) Class 'SkeletalMesh'>"
+ },
+ "pairs": {
+  "lamp": {
+   "area_px": 75452,
+   "bbox": [
+    0,
+    139,
+    1525,
+    861
+   ],
+   "mask_thresh": 3.0,
+   "frac_of_frame": 5.736,
+   "figure": {
+    "p50": 79.92,
+    "p90": 161.67,
+    "max": 243.7
+   },
+   "ring": {
+    "p50": 7.63,
+    "n": 61040
+   },
+   "figure_over_ring": 10.474
+  },
+  "game": {
+   "area_px": 66842,
+   "bbox": [
+    0,
+    52,
+    1525,
+    861
+   ],
+   "mask_thresh": 3.0,
+   "frac_of_frame": 5.081,
+   "figure": {
+    "p50": 64.09,
+    "p90": 148.82,
+    "max": 240.5
+   },
+   "ring": {
+    "p50": 4.77,
+    "n": 61040
+   },
+   "figure_over_ring": 13.436
+  }
+ },
+ "ab": {
+  "sim_vs_rigid": {
+   "placement_delta_cm": 0.0,
+   "stats": {
+    "n": 75452,
+    "mean": 19.12,
+    "p50": 5.65,
+    "p99": 143.99,
+    "max": 190.66,
+    "pct": {
+     ">8": 42.887,
+     ">32": 19.834
+    }
+   }
+  },
+  "sim_vs_nocloth": {
+   "placement_delta_cm": 0.0,
+   "stats": {
+    "n": 75452,
+    "mean": 19.135,
+    "p50": 5.72,
+    "p99": 144.38,
+    "max": 190.66,
+    "pct": {
+     ">8": 42.954,
+     ">32": 19.879
+    }
+   }
+  },
+  "game_sim_vs_nocloth": {
+   "placement_delta_cm": 0.0,
+   "stats": {
+    "n": 66842,
+    "mean": 13.703,
+    "p50": 3.28,
+    "p99": 111.83,
+    "max": 229.09,
+    "pct": {
+     ">8": 34.965,
+     ">32": 13.762
+    }
+   }
+  }
+ },
+ "verdicts": [
+  "lamp: subject measured, mask=75452 px (5.74% of frame), bbox=[0, 139, 1525, 861], figure p50=79.9 vs ring p50=7.6 (x10.47)",
+  "game: subject measured, mask=66842 px (5.08% of frame), bbox=[0, 52, 1525, 861], figure p50=64.1 vs ring p50=4.8 (x13.44)",
+  "sim_vs_rigid: inside the figure mask, mean |delta| = 19.120/255, p99 = 143.99, 42.887 of pixels over 8",
+  "sim_vs_nocloth: inside the figure mask, mean |delta| = 19.135/255, p99 = 144.38, 42.954 of pixels over 8",
+  "game_sim_vs_nocloth: inside the figure mask, mean |delta| = 13.703/255, p99 = 111.83, 34.965 of pixels over 8"
+ ]
+}

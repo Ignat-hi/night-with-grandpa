@@ -71,8 +71,15 @@ HRESULT STDMETHODCALLTYPE FStreamlineDXGISwapChainProxy::QueryInterface(REFIID r
 		static_cast<IUnknown*>(*ppvObj)->Release();
 	}
 
-	// For swap chain interfaces, return ourselves as the proxy
-	if (IsSwapChainInterface(riid) || (riid == __uuidof(FStreamlineDXGISwapChainProxy)))
+	// For swap chain interfaces, return ourselves as the proxy. The base IIDs are included
+	// because this class implements them: COM requires QI(IID_IUnknown) to always yield the
+	// same physical pointer, and letting it fall through to the wrapped swapchain would hand
+	// callers a path to the native object that bypasses the proxy's Present hooks.
+	if (IsSwapChainInterface(riid)
+		|| (riid == __uuidof(IUnknown))
+		|| (riid == __uuidof(IDXGIObject))
+		|| (riid == __uuidof(IDXGIDeviceSubObject))
+		|| (riid == __uuidof(FStreamlineDXGISwapChainProxy)))
 	{
 		AddRef();
 		*ppvObj = this;
@@ -144,8 +151,9 @@ bool FStreamlineDXGISwapChainProxy::IsEnabled()
 
 bool FStreamlineDXGISwapChainProxy::WrapSwapChain(IDXGISwapChain** ppSwapChain, FStreamlineRHI* InStreamlineRHI, bool bIsStreamlineProxy)
 {
-	check(ppSwapChain && *ppSwapChain);
-
+	// No check() here: the header contract is "false if the swap chain was left unchanged",
+	// and a failed CreateSwapChain leaves the out-pointer null. Asserting first would turn a
+	// reportable creation failure into a Development-build crash.
 	if (ppSwapChain == nullptr || *ppSwapChain == nullptr)
 	{
 		return false;

@@ -1,0 +1,814 @@
+{
+ "frame": 185,
+ "phase": "done",
+ "errors": [],
+ "notes": [
+  "tick callback registered"
+ ],
+ "shots": [
+  {
+   "label": "w102_all_600",
+   "png": "E:/GNight/Saved/shots\\w102_all_600.png",
+   "dist": 600.0,
+   "cloth": true,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 83,
+   "view_target": "GNCharacter(already)",
+   "bones": {
+    "_fn": "get_socket_location",
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "pelvis": [
+     0.0,
+     2600.0,
+     76.1
+    ],
+    "spine_01": [
+     0.0,
+     2600.0,
+     80.24
+    ],
+    "spine_02": [
+     1.53,
+     2601.53,
+     89.51
+    ],
+    "spine_03": [
+     3.85,
+     2603.85,
+     98.45
+    ],
+    "neck_01": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "upperarm_l": [
+     12.38,
+     2597.35,
+     106.68
+    ],
+    "lowerarm_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ],
+    "thigh_l": [
+     4.18,
+     2596.66,
+     74.92
+    ],
+    "calf_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57,
+    "_head_above_foot_cm": 84.47,
+    "_bone_x_spread_cm": 12.38,
+    "_bone_z_span_cm": 91.57
+   },
+   "cam_loc": [
+    0.0,
+    2000.0,
+    159.28
+   ],
+   "cam_rot": [
+    -0.0,
+    0.0,
+    90.0
+   ]
+  },
+  {
+   "label": "w102_all_600_nocloth",
+   "png": "E:/GNight/Saved/shots\\w102_all_600_nocloth.png",
+   "dist": 600.0,
+   "cloth": false,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 106,
+   "view_target": "GNCharacter(already)",
+   "bones": {
+    "_fn": "get_socket_location",
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "pelvis": [
+     0.0,
+     2600.0,
+     76.1
+    ],
+    "spine_01": [
+     0.0,
+     2600.0,
+     80.24
+    ],
+    "spine_02": [
+     1.53,
+     2601.53,
+     89.51
+    ],
+    "spine_03": [
+     3.85,
+     2603.85,
+     98.45
+    ],
+    "neck_01": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "upperarm_l": [
+     12.38,
+     2597.35,
+     106.68
+    ],
+    "lowerarm_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ],
+    "thigh_l": [
+     4.18,
+     2596.66,
+     74.92
+    ],
+    "calf_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57,
+    "_head_above_foot_cm": 84.47,
+    "_bone_x_spread_cm": 12.38,
+    "_bone_z_span_cm": 91.57
+   },
+   "cam_loc": [
+    0.0,
+    2000.0,
+    159.28
+   ],
+   "cam_rot": [
+    -0.0,
+    0.0,
+    90.0
+   ]
+  },
+  {
+   "label": "w102_all_300",
+   "png": "E:/GNight/Saved/shots\\w102_all_300.png",
+   "dist": 300.0,
+   "cloth": true,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 118,
+   "view_target": "GNCharacter(already)",
+   "bones": {
+    "_fn": "get_socket_location",
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "pelvis": [
+     0.0,
+     2600.0,
+     76.1
+    ],
+    "spine_01": [
+     0.0,
+     2600.0,
+     80.24
+    ],
+    "spine_02": [
+     1.53,
+     2601.53,
+     89.51
+    ],
+    "spine_03": [
+     3.85,
+     2603.85,
+     98.45
+    ],
+    "neck_01": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "upperarm_l": [
+     12.38,
+     2597.35,
+     106.68
+    ],
+    "lowerarm_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ],
+    "thigh_l": [
+     4.18,
+     2596.66,
+     74.92
+    ],
+    "calf_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57,
+    "_head_above_foot_cm": 84.47,
+    "_bone_x_spread_cm": 12.38,
+    "_bone_z_span_cm": 91.57
+   },
+   "cam_loc": [
+    0.0,
+    2300.0,
+    159.28
+   ],
+   "cam_rot": [
+    -0.0,
+    0.0,
+    90.0
+   ]
+  },
+  {
+   "label": "w102_all_300_nocloth",
+   "png": "E:/GNight/Saved/shots\\w102_all_300_nocloth.png",
+   "dist": 300.0,
+   "cloth": false,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 130,
+   "view_target": "GNCharacter(already)",
+   "bones": {
+    "_fn": "get_socket_location",
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "pelvis": [
+     0.0,
+     2600.0,
+     76.1
+    ],
+    "spine_01": [
+     0.0,
+     2600.0,
+     80.24
+    ],
+    "spine_02": [
+     1.53,
+     2601.53,
+     89.51
+    ],
+    "spine_03": [
+     3.85,
+     2603.85,
+     98.45
+    ],
+    "neck_01": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "upperarm_l": [
+     12.38,
+     2597.35,
+     106.68
+    ],
+    "lowerarm_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ],
+    "thigh_l": [
+     4.18,
+     2596.66,
+     74.92
+    ],
+    "calf_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57,
+    "_head_above_foot_cm": 84.47,
+    "_bone_x_spread_cm": 12.38,
+    "_bone_z_span_cm": 91.57
+   },
+   "cam_loc": [
+    0.0,
+    2300.0,
+    159.28
+   ],
+   "cam_rot": [
+    -0.0,
+    0.0,
+    90.0
+   ]
+  },
+  {
+   "label": "w102_all_900",
+   "png": "E:/GNight/Saved/shots\\w102_all_900.png",
+   "dist": 900.0,
+   "cloth": true,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 142,
+   "view_target": "GNCharacter(already)",
+   "bones": {
+    "_fn": "get_socket_location",
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "pelvis": [
+     0.0,
+     2600.0,
+     76.1
+    ],
+    "spine_01": [
+     0.0,
+     2600.0,
+     80.24
+    ],
+    "spine_02": [
+     1.53,
+     2601.53,
+     89.51
+    ],
+    "spine_03": [
+     3.85,
+     2603.85,
+     98.45
+    ],
+    "neck_01": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "upperarm_l": [
+     12.38,
+     2597.35,
+     106.68
+    ],
+    "lowerarm_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ],
+    "thigh_l": [
+     4.18,
+     2596.66,
+     74.92
+    ],
+    "calf_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57,
+    "_head_above_foot_cm": 84.47,
+    "_bone_x_spread_cm": 12.38,
+    "_bone_z_span_cm": 91.57
+   },
+   "cam_loc": [
+    0.0,
+    1700.0,
+    159.28
+   ],
+   "cam_rot": [
+    -0.0,
+    0.0,
+    90.0
+   ]
+  },
+  {
+   "label": "w102_all_1500",
+   "png": "E:/GNight/Saved/shots\\w102_all_1500.png",
+   "dist": 1500.0,
+   "cloth": true,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 154,
+   "view_target": "GNCharacter(already)",
+   "bones": {
+    "_fn": "get_socket_location",
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "pelvis": [
+     0.0,
+     2600.0,
+     76.1
+    ],
+    "spine_01": [
+     0.0,
+     2600.0,
+     80.24
+    ],
+    "spine_02": [
+     1.53,
+     2601.53,
+     89.51
+    ],
+    "spine_03": [
+     3.85,
+     2603.85,
+     98.45
+    ],
+    "neck_01": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "upperarm_l": [
+     12.38,
+     2597.35,
+     106.68
+    ],
+    "lowerarm_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ],
+    "thigh_l": [
+     4.18,
+     2596.66,
+     74.92
+    ],
+    "calf_l": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "_head_above_root_cm": 91.57,
+    "_head_above_foot_cm": 84.47,
+    "_bone_x_spread_cm": 12.38,
+    "_bone_z_span_cm": 91.57
+   },
+   "cam_loc": [
+    0.0,
+    1100.0,
+    159.28
+   ],
+   "cam_rot": [
+    -0.0,
+    0.0,
+    90.0
+   ]
+  }
+ ],
+ "api": {
+  "bone_socket_names": [
+   "bone_is_child_of",
+   "defer_kinematic_bone_update",
+   "does_socket_exist",
+   "find_closest_bone_k2",
+   "find_constraint_bone_name",
+   "get_all_socket_names",
+   "get_attach_socket_name",
+   "get_bone_index",
+   "get_bone_linear_velocity",
+   "get_bone_mass",
+   "get_bone_name",
+   "get_bone_transform",
+   "get_num_bones",
+   "get_parent_bone",
+   "get_socket_bone_name",
+   "get_socket_location",
+   "get_socket_quaternion",
+   "get_socket_rotation",
+   "get_socket_transform",
+   "hide_bone_by_name",
+   "is_bone_hidden_by_name",
+   "kinematic_bones_update_type",
+   "match_ref_bone",
+   "per_bone_motion_blur",
+   "transform_from_bone_space",
+   "transform_to_bone_space",
+   "un_hide_bone_by_name"
+  ],
+  "pc_view_names": [
+   "client_clear_camera_lens_effects",
+   "client_play_camera_shake",
+   "client_play_camera_shake_from_source",
+   "client_spawn_generic_camera_lens_effect",
+   "client_start_camera_shake",
+   "client_start_camera_shake_from_source",
+   "client_stop_camera_shake",
+   "client_stop_camera_shakes_from_source",
+   "find_camera_component_when_view_target",
+   "get_actor_eyes_view_point",
+   "get_player_view_point",
+   "get_view_target",
+   "get_viewport_size",
+   "on_become_view_target",
+   "on_end_view_target",
+   "player_camera",
+   "player_camera_class",
+   "player_camera_manager",
+   "player_camera_manager_class",
+   "set_view_target_with_blend",
+   "smooth_target_view_rotation_speed"
+  ],
+  "has_set_view_target_with_blend": true,
+  "has_get_view_target": true
+ },
+ "bone_reads": {
+  "attempts": {
+   "get_socket_location": "answered",
+   "get_socket_transform": "answered",
+   "get_bone_transform": "answered"
+  },
+  "values": {
+   "_fn": "get_socket_location",
+   "root": [
+    0.0,
+    2600.0,
+    20.0
+   ],
+   "pelvis": [
+    0.0,
+    2600.0,
+    76.1
+   ],
+   "spine_01": [
+    0.0,
+    2600.0,
+    80.24
+   ],
+   "spine_02": [
+    1.53,
+    2601.53,
+    89.51
+   ],
+   "spine_03": [
+    3.85,
+    2603.85,
+    98.45
+   ],
+   "neck_01": [
+    0.0,
+    2600.0,
+    20.0
+   ],
+   "head": [
+    7.74,
+    2607.74,
+    111.57
+   ],
+   "upperarm_l": [
+    12.38,
+    2597.35,
+    106.68
+   ],
+   "lowerarm_l": [
+    0.0,
+    2600.0,
+    20.0
+   ],
+   "hand_l": [
+    9.22,
+    2587.79,
+    73.93
+   ],
+   "thigh_l": [
+    4.18,
+    2596.66,
+    74.92
+   ],
+   "calf_l": [
+    0.0,
+    2600.0,
+    20.0
+   ],
+   "foot_l": [
+    11.11,
+    2603.25,
+    27.1
+   ],
+   "_head_above_root_cm": 91.57,
+   "_head_above_foot_cm": 84.47,
+   "_bone_x_spread_cm": 12.38,
+   "_bone_z_span_cm": 91.57
+  }
+ },
+ "view": {
+  "before": {
+   "forced": "GNCharacter(already)",
+   "cam_loc": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "cam_rot": [
+    -0.0,
+    0.0,
+    90.0
+   ]
+  }
+ },
+ "cloth_toggles": [
+  {
+   "want": true,
+   "readback": "1"
+  },
+  {
+   "want": false,
+   "readback": "0"
+  },
+  {
+   "want": true,
+   "readback": "1"
+  },
+  {
+   "want": false,
+   "readback": "0"
+  },
+  {
+   "want": true,
+   "readback": "1"
+  },
+  {
+   "want": true,
+   "readback": "1"
+  },
+  {
+   "want": true,
+   "readback": "1"
+  }
+ ],
+ "teleport_test": {
+  "before": {
+   "pawn": [
+    0.0,
+    -1000.0,
+    101.28
+   ],
+   "cam_loc": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "cam_rot": [
+    -0.0,
+    0.0,
+    90.0
+   ]
+  },
+  "dest": [
+   0.0,
+   2000.0,
+   101.28
+  ],
+  "after": {
+   "pawn": [
+    0.0,
+    2000.0,
+    101.28
+   ],
+   "cam_loc": [
+    0.0,
+    2000.0,
+    159.28
+   ],
+   "cam_rot": [
+    -0.0,
+    0.0,
+    90.0
+   ]
+  },
+  "pawn_moved": true,
+  "cam_moved": true
+ },
+ "editor_world": "L_ParkNight",
+ "threat_loc": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "pawn_loc": [
+  0.0,
+  -1000.0,
+  101.28
+ ]
+}

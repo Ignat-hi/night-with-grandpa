@@ -1,0 +1,48 @@
+{
+ "v43": {
+  "materials": [
+   {
+    "slot": 0,
+    "imported_name": "None",
+    "material": "/Game/GN_Character/GN_Face.GN_Face"
+   },
+   {
+    "slot": 1,
+    "imported_name": "None",
+    "material": "/Game/GN_Character/GN_Metal.GN_Metal"
+   },
+   {
+    "slot": 2,
+    "imported_name": "None",
+    "material": "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   }
+  ],
+  "clothing": [
+   "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0"
+  ],
+  "errors": [],
+  "clothing_prop": "mesh_clothing_assets"
+ },
+ "old": {
+  "materials": [
+   {
+    "slot": 0,
+    "imported_name": "GN_Face",
+    "material": "/Game/GN_Character/GN_Face.GN_Face"
+   },
+   {
+    "slot": 1,
+    "imported_name": "GN_Metal",
+    "material": "/Game/GN_Character/GN_Metal.GN_Metal"
+   },
+   {
+    "slot": 2,
+    "imported_name": "GN_Cloth",
+    "material": "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   }
+  ],
+  "clothing": [],
+  "errors": [],
+  "clothing_prop": "mesh_clothing_assets"
+ }
+}

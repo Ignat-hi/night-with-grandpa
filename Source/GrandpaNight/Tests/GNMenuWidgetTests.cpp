@@ -14,18 +14,26 @@
 // machine. Each one would still pass if the state machine were perfect and the
 // widgets were missing, which is exactly the bug, so each one counts widgets.
 //
-//   EGNMenuWidget_LaysOutTheCanvas - the root, the backdrop, the title and the
-//       page box exist. This is the "it renders nothing" tripwire.
+//   LaysOutTheCanvas - the root, the backdrop, the title and the page box
+//       exist. This is the "it renders nothing" tripwire.
 //
-//   EGNMenuWidget_MainAndPausePagesHaveTheirRows - the main menu is 3 rows and
-//       the pause menu is 3 rows, matching the action set each screen is
-//       specified to have (UI_SPEC.md 5: Play / Settings / Quit, and
-//       Resume / Settings / Abandon Night).
+//   MainAndPausePagesHaveTheirRows - the main menu is 3 rows and the pause menu
+//       is 3 rows, matching the action set each screen is specified to have
+//       (UI_SPEC.md 5: Play / Settings / Quit, and Resume / Settings / Abandon
+//       Night).
 //
-//   EGNMenuWidget_EveryRowIsOpaque - a row that built 0 widgets is an invisible
-//       line, so every row must carry at least a button and a label.
+//   ⛔ "EGNMenuWidget_EveryRowIsOpaque" WAS NEVER A TEST IN THIS FILE (L6).
+//       This header listed it as one, and no IMPLEMENT_SIMPLE_AUTOMATION_TEST by
+//       that name exists anywhere in Source/. The opacity claim is carried by
+//       SettingsPageEnumeratesEveryRow's per-row built-widget count and by
+//       SettingsRowHasAValueColumn, both of which fail on a row that built
+//       nothing. Recorded rather than deleted, because an index that names a
+//       test nobody can run is the same defect as a comment describing code that
+//       is not there. (The three other entries in this list had an
+//       "EGNMenuWidget_" prefix that no test has ever had; they now carry the
+//       names the automation framework actually reports.)
 //
-//   EGNMenuWidget_RowCarriesItsOwnAction - the data-driven-list premise itself:
+//   RowCarriesItsOwnAction - the data-driven-list premise itself:
 //       two rows on one page carry different actions, which is only possible if
 //       each row reads its OWN fields rather than a shared current-selection.
 //
@@ -48,8 +56,10 @@
 //       the only test that drives the actual click handler.
 //
 //   SettingsPageEnumeratesEveryRow - the page-level value column, with a real
-//       model behind it, so "18 rows each with a value" is asserted rather than
-//       hoped for.
+//       model behind it, so "every model row carries a value" is asserted rather
+//       than hoped for. The row count is read from the model, never typed here:
+//       the number this comment used to carry (18) described a page that no
+//       longer exists.
 //
 //   RowPaletteMeetsWCAAG - the shipped row label measured about 2.24:1 against
 //       the slab it actually rendered on. Contrast is arithmetic, so it is
@@ -98,10 +108,12 @@
 #include "Character/GNCharacter.h"	// AGNCharacter::ControlLegend - the legend's only source
 #include "Components/Border.h"
 #include "Components/Button.h"
+#include "Components/OverlaySlot.h"	// UOverlaySlot::GetPadding - the label/value band partition
 #include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"	// UVerticalBoxSlot::GetPadding - the band-policy assertion
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -241,7 +253,7 @@ namespace GNMenuWidgetTestsPrivate
 	 *      TestTrue(TEXT("the menu built widgets rather than an empty tree"),
 	 *               Widget->GetBuiltWidgetCount() >= 2);
 	 *
-	 *  which is the exact pattern this file's own header forbids at :69-74 - a
+	 *  which is the exact pattern this file's own header forbids at :86-93 - a
 	 *  comment claiming an identity, an assertion that counts. `>= 2` cannot
 	 *  tell the title from the backdrop, and the backdrop is the one widget that
 	 *  exists on a menu with nothing else on it. Reading a name CAN tell them
@@ -416,7 +428,7 @@ bool FGNMenuWidgetMainAndPausePagesHaveTheirRows::RunTest(const FString& Paramet
 	//                    Row->GetBuiltWidgetCount() >= 2); }
 	//     }
 	//
-	// Two failures, and they are the two this file's header names at :69-74:
+	// Two failures, and they are the two this file's header rule names:
 	//
 	//   * The comment claims an IDENTITY - "a button and a label" - and the
 	//     assertion counts. `>= 2` is satisfied by a row holding a button and a
@@ -506,9 +518,15 @@ bool FGNMenuWidgetRowCarriesItsOwnAction::RunTest(const FString& Parameters)
 	// All three must be DIFFERENT, which is the assertion that actually catches
 	// a shared-selection regression; the three above would still pass if all
 	// three rows somehow read one field that happened to match.
+	//
+	// ⛔ AND IT MUST COMPARE ALL THREE PAIRS (L3). The first version compared
+	// Row0/Row1 and Row1/Row2 and called that "all three different" - it never
+	// compared Row0 against Row2, so the one collision a two-pair loop cannot see
+	// was the one it was named to catch.
 	TestTrue(TEXT("the three rows carry three different actions"),
 		Row0->GetAction() != Row1->GetAction()
-		&& Row1->GetAction() != Row2->GetAction());
+		&& Row1->GetAction() != Row2->GetAction()
+		&& Row0->GetAction() != Row2->GetAction());
 
 	// And every one of them says what it is, read off the built tree rather than
 	// off the enum. A row that dispatches correctly and renders the wrong word is
@@ -785,9 +803,6 @@ bool FGNMenuSettingsBackRowNavigatesInsteadOfCycling::RunTest(const FString& Par
 {
 	using namespace GNMenuWidgetTestsPrivate;
 
-#if !WITH_DEV_AUTOMATION_TESTS
-	return true;
-#else
 	// The decisive test for Defect A, and the one the spec could not run: it
 	// needs a world, because HandleClicked begins at ResolveMenu() and
 	// ResolveMenu() needs GetWorld()->GetGameInstance(). The other two halves of
@@ -921,7 +936,6 @@ bool FGNMenuSettingsBackRowNavigatesInsteadOfCycling::RunTest(const FString& Par
 
 	Fixture.Destroy();
 	return true;
-#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -939,9 +953,6 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 {
 	using namespace GNMenuWidgetTestsPrivate;
 
-#if !WITH_DEV_AUTOMATION_TESTS
-	return true;
-#else
 	// ? THE LANGUAGE IS PINNED, AND IT HAD TO BE.
 	//
 	// This test builds a WORLD-backed widget (NewObject<UGNMenuWidget>
@@ -963,7 +974,7 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 	// this machine's voice-subsystem default, which is exactly the shape of bug
 	// that only shows up on someone else's machine. Both languages are still
 	// covered elsewhere in this file, by the tests that pass EGNMenuLanguage
-	// explicitly (see :2167-2220).
+	// explicitly rather than taking its default.
 	FScopedLanguage Pinned(EGNMenuLanguage::English);
 	const EGNMenuLanguage PageLanguage = GNMenuLoc::GetOverride();
 
@@ -1010,6 +1021,13 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 		UGNMenuRowWidget* const Row = RowPtr.Get();
 		if (Row == nullptr)
 		{
+			// ⛔ REPORTED, NOT SKIPPED (M1). The old `continue` made a null row
+			// invisible: the loop simply visited one fewer row and every count
+			// below was computed from the rows that happened to exist, so a page
+			// that built a null entry passed. The census exists to enumerate the
+			// page; a row it cannot read is a failure of that enumeration.
+			AddError(TEXT("the settings page holds a null row - ShowPage built an entry "
+						  "with no widget behind it"));
 			continue;
 		}
 		if (Row->GetAction() != EGNMenuAction::None)
@@ -1057,18 +1075,27 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 	// family at once: if two rows on a page claim the same name, one of them is
 	// lying about what it is.
 	TArray<FString> Labels;
+	int32 LabelRows = 0;
 	for (const TObjectPtr<UGNMenuRowWidget>& RowPtr : Widget->GetRows())
 	{
-		const FString Label = RenderedLabel(RowPtr.Get());
+		UGNMenuRowWidget* const Row = RowPtr.Get();
+		if (Row == nullptr)
+		{
+			// Already reported by the census loop above. Calling RenderedLabel on
+			// a null pointer here would be a crash reached from a second place.
+			continue;
+		}
+		++LabelRows;
+		const FString Label = RenderedLabel(Row);
 		TestFalse(FString::Printf(TEXT("row '%s' says what it is"), *Label), Label.IsEmpty());
 		Labels.AddUnique(Label);
 	}
 	AddInfo(FString::Printf(
 		TEXT("%d rows produced %d distinct labels: %s"),
-		Widget->GetRows().Num(), Labels.Num(),
+		LabelRows, Labels.Num(),
 		*FString::Join(Labels, TEXT(" | "))));
 	TestEqual(TEXT("every row on the settings page has its own name"),
-		Labels.Num(), Widget->GetRows().Num());
+		Labels.Num(), LabelRows);
 
 	// And the specific one the render gate photographed: the last row is the
 	// player's way out, and it says so.
@@ -1113,6 +1140,64 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 			ScalarRowsSeen, ScalarKinds.Num());
 	}
 
+	// ⛔ THE ROUTING HALF, WHICH NO NAME ASSERTION CAN SEE (H6). The block above
+	// proves every scalar row is NAMED from its own enum. It cannot prove the row
+	// is WIRED to its own enum - and those were two separate shipped defects. The
+	// wiring one: AddScalarRow passed EGNSettingKind::DisplayMode down as the
+	// row's discrete kind, HandleClicked asked the discrete list first, every
+	// scalar row matched it, and a click on "HDR Paper White (nits)" silently
+	// changed the player's display mode.
+	//
+	// So this clicks a scalar row and asserts BOTH halves in one place: the
+	// scalar it names moves, and the display mode does not. The click goes
+	// through the ROW, because HandleClicked is the whole dispatcher - the
+	// action/settings split, the discrete/scalar split and the selectable gate
+	// only meet there - and it reads ResolveMenu(), which is why this test is
+	// world-backed.
+	//
+	// MusicVolume and not an HDR row: the three HDR scalars are (correctly)
+	// greyed on this machine's SDR output, and a click on a greyed row is
+	// designed to do nothing, so it could not tell "the wiring works" from "the
+	// gate works".
+	UGNMenuRowWidget* VolumeRow = nullptr;
+	const FString VolumeName =
+		GNMenuTextForScalar(EGNScalarKind::MusicVolume, PageLanguage).ToString();
+	for (const TObjectPtr<UGNMenuRowWidget>& RowPtr : Widget->GetRows())
+	{
+		UGNMenuRowWidget* const Row = RowPtr.Get();
+		if (Row != nullptr && RenderedLabel(Row).StartsWith(VolumeName))
+		{
+			VolumeRow = Row;
+			break;
+		}
+	}
+	if (TestNotNull(TEXT("the Music Volume row is on the page"), VolumeRow))
+	{
+		const FGNScalarSetting VolumeBefore =
+			Menu->DescribeScalar(EGNScalarKind::MusicVolume);
+		const int32 DisplayModeBefore =
+			Menu->DescribeSetting(EGNSettingKind::DisplayMode).SelectedIndex;
+		if (TestTrue(TEXT("the Music Volume row is selectable on this machine, so the click "
+						   "reaches the model at all"), VolumeBefore.bSelectable))
+		{
+			VolumeRow->HandleClickedForAutomation();
+			const FGNScalarSetting VolumeAfter =
+				Menu->DescribeScalar(EGNScalarKind::MusicVolume);
+			TestTrue(TEXT("a click on the Music Volume row moves the Music Volume row"),
+				!FMath::IsNearlyEqual(VolumeAfter.Value, VolumeBefore.Value));
+			TestEqual(TEXT("and a click on the Music Volume row did not touch the display mode"),
+				Menu->DescribeSetting(EGNSettingKind::DisplayMode).SelectedIndex,
+				DisplayModeBefore);
+
+			// Leave the machine as the test found it: the settings object behind
+			// the fixture is the engine's own, and a test that moves the player's
+			// music trim one step per run is a real change to a real machine.
+			Menu->SetScalar(EGNScalarKind::MusicVolume, VolumeBefore.Value);
+			TestEqual(TEXT("and the value can be put back, so the run leaves nothing changed"),
+				Menu->DescribeScalar(EGNScalarKind::MusicVolume).Value, VolumeBefore.Value);
+		}
+	}
+
 	// The menu pages must be UNCHANGED by any of this. A fix that gave every row
 	// a value column would pass the assertion above and ruin both of these.
 	Widget->ShowPage(EGNMenuPage::MainMenu);
@@ -1126,7 +1211,6 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 
 	Fixture.Destroy();
 	return true;
-#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -1194,8 +1278,16 @@ bool FGNMenuRowPaletteMeetsWCAAG::RunTest(const FString& Parameters)
 		Row->AdvanceAppearance(0.6f, 30);
 		const FGNMenuButtonAnim::FAppearance Look = Row->GetAppearance();
 
-		const float LabelRatio = GNMenuButtonAnim::ContrastRatio(Look.Label, Look.Slab);
-		const float ValueRatio = GNMenuButtonAnim::ContrastRatio(Look.Value, Look.Slab);
+		// ⛔ THE WASH SITS BETWEEN THE SLAB AND THE TEXT (H1). ContrastRatio(
+		// Look.Label, Look.Slab) measures the text against the slab colour BEFORE
+		// the hover wash is composited over it - a frame nobody ever sees, and one
+		// that reads HIGHER than the real one in exactly the states that carry a
+		// wash. The product owns the on-screen pair; ask it rather than rebuild
+		// the composition here and get the order wrong.
+		const float LabelRatio = GNMenuButtonAnim::LabelContrastOnScreen(
+			Row->GetPalette(), Row->GetAnimState());
+		const float ValueRatio = GNMenuButtonAnim::ValueContrastOnScreen(
+			Row->GetPalette(), Row->GetAnimState());
 		AddInfo(FString::Printf(
 			TEXT("%s: label on the slab %.2f:1, value on the slab %.2f:1, "
 				 "wash alpha %.3f, accent alpha %.3f"),
@@ -1230,8 +1322,29 @@ bool FGNMenuRowPaletteMeetsWCAAG::RunTest(const FString& Parameters)
 	// whose two text colours are indistinguishable is legible and useless. The
 	// value column is a cooler hue than the label on purpose, so a player can see
 	// at a glance which side of the row is the name and which is the data.
-	TestTrue(TEXT("the value colour is distinguishable from the label colour"),
-		GNMenuButtonAnim::ContrastRatio(Palette.Value, Palette.Label) < 4.0f);
+	//
+	// ⛔ THE OLD ASSERTION WAS BACKWARDS (H2). It demanded the two text colours be
+	// WITHIN 4:1 of each other, i.e. it failed when they were too easy to tell
+	// apart, while its message said "distinguishable" - the sentence asserting
+	// the opposite of the design note two lines above it. A high ratio between a
+	// warm grey and a cool grey is a normal, legible pair. What the design
+	// actually claims is two things, and both are asserted: the colours differ,
+	// and the VALUE is the cooler of the two (blue over red), which is what makes
+	// the column split read as name-then-data.
+	AddInfo(FString::Printf(
+		TEXT("value vs label: contrast %.2f:1, blue-minus-red %.3f (value) vs %.3f (label)"),
+		GNMenuButtonAnim::ContrastRatio(Palette.Value, Palette.Label),
+		Palette.Value.B - Palette.Value.R, Palette.Label.B - Palette.Label.R));
+	// Exact inequality, NOT !Equals(..., 0.0f): FLinearColor::Equals compares with
+	// a STRICT `<` against its tolerance (Color.h:342-345), so Equals(..., 0.0f) is
+	// false even for identical colours and its negation was ALWAYS TRUE - an
+	// assertion that could not fail. operator!= is the per-channel exact
+	// comparison this check means (Color.h:336-339).
+	TestTrue(TEXT("the value colour and the label colour are not the same colour"),
+		Palette.Value != Palette.Label);
+	TestTrue(TEXT("the value colour is the cooler of the two, which is what the "
+				   "column split is for"),
+		(Palette.Value.B - Palette.Value.R) > (Palette.Label.B - Palette.Label.R));
 
 	return true;
 }
@@ -1351,15 +1464,14 @@ bool FGNMenuTextComesFromTheEnums::RunTest(const FString& Parameters)
 {
 	using namespace GNMenuWidgetTestsPrivate;
 
-	// ⛔ THE LANGUAGE IS NOW STATED, BECAUSE IT IS NO LONGER AN ACCIDENT.
-	//
-	// The label functions take a language and default it to English, which is
-	// right for a no-world context and wrong for a test that means to pin a
-	// specific English WORD: a bare call pins "whatever the default happens to
-	// be", and a future change to that default would silently turn this
-	// assertion into a test of the default rather than of the copy. The scope
-	// guard restores the previous state on every exit path.
-	FScopedLanguage const English(EGNMenuLanguage::English);
+	// ⛔ THE SCOPE GUARD THAT USED TO SIT HERE WAS INERT (L1), AND THE COMMENT ON
+	// IT CLAIMED OTHERWISE. Every label call below takes its Language parameter
+	// DEFAULTED, and a default argument is a compile-time English - it is not a
+	// read of the GNMenuLoc override the guard sets. So `FScopedLanguage const
+	// English(...)` changed nothing any assertion in this test could see:
+	// deleting it leaves every comparison identical. What actually pins the copy
+	// is the default in GNMenuWidget.h, and what actually guards it is this test
+	// going red if that default moves to another language.
 
 	// Every label the screen can show. An empty one means the DisplayName
 	// lookup broke, and a screen full of empty rows is invisible - which is the
@@ -1408,8 +1520,8 @@ bool FGNMenuTextComesFromTheEnums::RunTest(const FString& Parameters)
 		FString(TEXT("NVIDIA Reflex")));
 	// And it must be DISTINCT from the two siblings, or the settings page has
 	// three rows competing for one name - which is the defect the settings-page
-	// distinctness assertion (GNMenuWidgetTests.cpp:1032) exists to catch, and it
-	// can only catch it if the labels really are different.
+	// distinctness assertion in SettingsPageEnumeratesEveryRow exists to catch,
+	// and it can only catch it if the labels really are different.
 	TestNotEqual(TEXT("the Reflex row does not collide with Frame Generation"),
 		GNMenuTextForSetting(EGNSettingKind::Reflex).ToString(),
 		GNMenuTextForSetting(EGNSettingKind::FrameGeneration).ToString());
@@ -1550,8 +1662,10 @@ bool FGNMenuPagesAreTitledWithTheGame::RunTest(const FString& Parameters)
 	// assertion for the reason it is not. A settings screen headlined with the
 	// game's name in 46px above a list of frame-rate options is a splash screen
 	// wearing a menu's clothes - and the eyebrow and subtitle are omitted there
-	// because every pixel above 18 rows is a pixel taken from a page that already
-	// does not fit in 1080p. Both halves are load-bearing.
+	// because every pixel above the settings rows is a pixel taken from a page
+	// that already does not fit in 1080p (the live height is printed by the
+	// settings test; the "18 rows" this comment used to say is stale). Both
+	// halves are load-bearing.
 	{
 		FScopedLanguage const Scope(EGNMenuLanguage::English);
 		Widget->ShowPage(EGNMenuPage::Settings);
@@ -1576,11 +1690,33 @@ bool FGNMenuPagesAreTitledWithTheGame::RunTest(const FString& Parameters)
 	// The pause page says "paused" and the main page does not. A title screen
 	// that says "paused" above Play / Settings / Quit is a lie: the player is not
 	// in a paused game, they are at the front door.
-	TestEqual(TEXT("the pause page's eyebrow says paused"),
-		GNMenuTextForPaused(EGNMenuLanguage::English).ToString(), FString(TEXT("Paused")));
-	TestNotEqual(TEXT("and the main page's eyebrow does not say paused"),
-		GNMenuTextForPaused(EGNMenuLanguage::English).ToString(),
-		FString(TEXT("1979")));
+	//
+	// ⛔ THE PAGE ITSELF, NOT THE COPY TABLE (H5). The two assertions that used to
+	// sit here compared GNMenuTextForPaused(English) against "Paused" and "1979" -
+	// three constants and a literal, with the WIDGET nowhere in the expression.
+	// Deleting the eyebrow, or wiring the pause page to the main page's eyebrow,
+	// left both green: they were a pinned copy table wearing a page assertion's
+	// name. What the design claims is about what the PAGE draws, so the page is
+	// asked - and the two pages are compared to EACH OTHER, which is the half
+	// neither constant pin could ever state.
+	{
+		FScopedLanguage const Scope(EGNMenuLanguage::English);
+		Widget->ShowPage(EGNMenuPage::MainMenu);
+		const FString MainEyebrow = Widget->GetRenderedText(TEXT("GNMenuEyebrow"));
+		Widget->ShowPage(EGNMenuPage::PauseMenu);
+		const FString PauseEyebrow = Widget->GetRenderedText(TEXT("GNMenuEyebrow"));
+		AddInfo(FString::Printf(TEXT("eyebrows: main='%s' pause='%s'"),
+			*MainEyebrow, *PauseEyebrow));
+
+		// The main menu is the front door at 1979, the year the game is set.
+		TestEqual(TEXT("the main page's eyebrow is the year, drawn on the page"),
+			MainEyebrow, FString(TEXT("1979")));
+		// The pause menu is the same night, paused.
+		TestEqual(TEXT("the pause page's eyebrow is the paused word, drawn on the page"),
+			PauseEyebrow, GNMenuTextForPaused(EGNMenuLanguage::English).ToString());
+		TestTrue(TEXT("and the two pages do not share one eyebrow"),
+			MainEyebrow != PauseEyebrow);
+	}
 
 	return true;
 }
@@ -1817,14 +1953,57 @@ bool FGNMenuSpacingIsOnAFourPixelModule::RunTest(const FString& Parameters)
 	// AttachRow ever stops asking SlotTopPaddingFor, this is what notices - and
 	// it notices because the assertion and the production call are the same
 	// function, so the test is asking the policy, not a copy of it.
+	//
+	// ⛔ AND IT USED TO ASK NOTHING (M6). The "anti-drift assertion" was
+	//     TestEqual(..., GetContentHeight() > 0.0f ? 1 : 0, 1);
+	// - a tautology that fails only when the content height is zero, and that
+	// never calls SlotTopPaddingFor, never reads GetRowBand and never looks at a
+	// slot. AttachRow could have stopped consulting the policy entirely and this
+	// stayed green while its own comment said it would notice. What it does now
+	// is walk the BUILT box, take each row's real UVerticalBoxSlot padding, and
+	// compare it against the policy applied to that row's real band - so a widget
+	// that skips the function, or applies it to the wrong band, goes red by row
+	// index and by measured pixel.
 	UGNMenuWidget* Widget = MakeWidget(nullptr);
 	if (!TestNotNull(TEXT("the menu widget is constructed"), Widget))
 	{
 		return false;
 	}
 	Widget->ShowPage(EGNMenuPage::MainMenu);
-	TestEqual(TEXT("the main menu's rows are all selectable, so it has a content height"),
-		Widget->GetContentHeight() > 0.0f ? 1 : 0, 1);
+	TestTrue(TEXT("the main menu has a content height"), Widget->GetContentHeight() > 0.0f);
+
+	const UVerticalBox* const RowBox = Widget->WidgetTree != nullptr
+		? Cast<UVerticalBox>(Widget->WidgetTree->FindWidget(TEXT("GNMenuRowBox")))
+		: nullptr;
+	if (TestNotNull(TEXT("the page box is a vertical box named GNMenuRowBox"), RowBox))
+	{
+		int32 Checked = 0;
+		for (int32 Index = 0; Index < Widget->GetRows().Num(); ++Index)
+		{
+			const UGNMenuRowWidget* const Row = Widget->GetRows()[Index].Get();
+			if (Row == nullptr)
+			{
+				continue;
+			}
+			const UVerticalBoxSlot* const Slot = RowBox->GetSlots().IsValidIndex(Index)
+				? Cast<UVerticalBoxSlot>(RowBox->GetSlots()[Index]) : nullptr;
+			if (!TestNotNull(FString::Printf(
+				TEXT("row %d has a vertical-box slot"), Index), Slot))
+			{
+				continue;
+			}
+			const EGNMenuRowBand Band = Widget->GetRowBand(Index);
+			const float Expected = GNMenuLayout::SlotTopPaddingFor(Band);
+			AddInfo(FString::Printf(TEXT("row %d band %d: top padding %.2f, policy %.2f"),
+				Index, static_cast<int32>(Band), Slot->GetPadding().Top, Expected));
+			TestTrue(FString::Printf(
+				TEXT("row %d's top padding is the policy for its own band"), Index),
+				FMath::IsNearlyEqual(Slot->GetPadding().Top, Expected, 0.01f));
+			++Checked;
+		}
+		TestEqual(TEXT("every row on the page was checked against the band policy"),
+			Checked, Widget->GetRows().Num());
+	}
 
 	return true;
 }
@@ -2158,9 +2337,6 @@ bool FGNMenuNightResultOwnsTheInputMode::RunTest(const FString& Parameters)
 {
 	using namespace GNMenuWidgetTestsPrivate;
 
-#if !WITH_DEV_AUTOMATION_TESTS
-	return true;
-#else
 	FStandaloneMenuFixture Fixture;
 	if (!Fixture.Create(*this))
 	{
@@ -2204,16 +2380,33 @@ bool FGNMenuNightResultOwnsTheInputMode::RunTest(const FString& Parameters)
 	TestEqual(TEXT("a conflicting second result does not replace the first"),
 		Menu->GetNightResult(), EGNMenuResult::Survived);
 
-	// Leaving must hand the game its input back, or the front end would keep the
-	// cursor and the world would stay deaf.
+	// ⛔ THE RESULT PAGE IS EXITED THROUGH ITS OWN ROWS, NOT A BARE CLOSE (B13-06).
+	// This assertion used to be the other way round - CloseMenu() was expected to
+	// leave the menu - and that expectation WAS the defect: on a finished night a
+	// close does not "resume" anything. The world is not paused under the page
+	// (SetScreen exempts NightResult from RequestPause), the night clock has
+	// stopped, and both OpenPauseMenu and AbandonNight refuse once the night has
+	// a result - so the old contract described a close that strands the player on
+	// the frame the page was covering, with no reachable row anywhere.
+	//
+	// The sanctioned exits are the page's two rows: ReturnToMenu (which closes
+	// under a scoped latch inside LeaveNight) and Quit (same latch inside
+	// ConfirmQuit). NEITHER IS REACHABLE FROM THIS FIXTURE - LeaveNight refuses
+	// at GetAbandonBlocker before it gets anywhere near the close (a standalone
+	// world has no DestinationLevelName), and ConfirmQuit asks the engine to
+	// exit. So what this test asserts is the GUARD; the sanctioned path itself is
+	// proven in packaged runs (Research/w73_settings_back_fix_2026-11-01.md,
+	// _staging/w92_runB.log:2306 'menu leave action=ReturnToMenu'), and that
+	// residual is reported rather than papered over with a second fixture.
 	Menu->CloseMenu();
-	TestEqual(TEXT("closing the result page leaves the menu"),
-		Menu->GetActiveScreen(), EGNMenuScreen::Closed);
-	TestFalse(TEXT("and the game gets its input back"), Menu->WantsUiOnlyInput());
+	TestEqual(TEXT("a bare close is refused on the result page"),
+		Menu->GetActiveScreen(), EGNMenuScreen::NightResult);
+	TestTrue(TEXT("and the page keeps the input it owns"), Menu->WantsUiOnlyInput());
+	TestEqual(TEXT("a refused close does not consume the recorded outcome"),
+		Menu->GetNightResult(), EGNMenuResult::Survived);
 
 	Fixture.Destroy();
 	return true;
-#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -2784,19 +2977,48 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 	// EVERY member is checked, including None and NitsCalibration which the
 	// main and pause pages never show and which are therefore exactly the two a
 	// reader would forget.
-	static const EGNMenuAction AllActions[] = {
-		EGNMenuAction::None, EGNMenuAction::Play, EGNMenuAction::OpenSettings,
-		EGNMenuAction::Quit, EGNMenuAction::Resume, EGNMenuAction::AbandonNight,
-		EGNMenuAction::Back, EGNMenuAction::NitsCalibration };
-	for (const EGNMenuAction Action : AllActions)
+	//
+	// ⛔ THE HAND LIST WAS ONE MEMBER SHORT (M2). It held eight of the nine and
+	// omitted EGNMenuAction::ReturnToMenu - appended, ordinal 8, reachable only
+	// from the end-of-night screen, which is exactly the row a hand list forgets.
+	// A missing Russian label on it shipped green. The walk is over the reflected
+	// enum now: a member with no Russian arm fails HERE, by name, in the run that
+	// adds it.
 	{
-		const FString Ru = GNMenuTextForAction(Action, EGNMenuLanguage::Russian).ToString();
-		const FString En = GNMenuTextForAction(Action, EGNMenuLanguage::English).ToString();
-		TestFalse(*FString::Printf(TEXT("action '%s' has a Russian label"), *En), Ru.IsEmpty());
-		// A translation that is the source string is a missing translation that
-		// happens to be spelled correctly. Every one of these is a genuine
-		// different word, so equality is a failure rather than a tolerance.
-		TestNotEqual(*FString::Printf(TEXT("action '%s' is actually translated"), *En), Ru, En);
+		const UEnum* const ActionEnum = StaticEnum<EGNMenuAction>();
+		int32 ActionSentinels = 0;
+		bool bSawReturnToMenu = false;
+		for (int32 Index = 0; Index < ActionEnum->NumEnums(); ++Index)
+		{
+			const FName Name = ActionEnum->GetNameByIndex(Index);
+			// Same skip rule as the EGNSettingKind census below: matched by
+			// SUFFIX, because the reflected spelling is the enum's own name plus
+			// _MAX and an exact-string skip rots silently.
+			if (Name == FName(TEXT("MAX")) || Name == FName(TEXT("MAXHidden"))
+				|| Name.ToString().EndsWith(TEXT("_MAX")))
+			{
+				++ActionSentinels;
+				continue;
+			}
+			const EGNMenuAction Action =
+				static_cast<EGNMenuAction>(ActionEnum->GetValueByIndex(Index));
+			bSawReturnToMenu |= (Action == EGNMenuAction::ReturnToMenu);
+			const FString Ru = GNMenuTextForAction(Action, EGNMenuLanguage::Russian).ToString();
+			const FString En = GNMenuTextForAction(Action, EGNMenuLanguage::English).ToString();
+			TestFalse(*FString::Printf(TEXT("action '%s' has a Russian label"), *En), Ru.IsEmpty());
+			// A translation that is the source string is a missing translation that
+			// happens to be spelled correctly. Every one of these is a genuine
+			// different word, so equality is a failure rather than a tolerance.
+			TestNotEqual(*FString::Printf(TEXT("action '%s' is actually translated"), *En), Ru, En);
+		}
+		// A skip that stops matching fails OPEN - it translates the sentinel and
+		// goes red with the sentinel's name - so this count is a diagnostic, not
+		// the guard. It is asserted so a build that reflects a different sentinel
+		// count is visible here rather than as a mystery extra row.
+		TestEqual(TEXT("this build reflects exactly one EGNMenuAction sentinel"),
+			ActionSentinels, 1);
+		TestTrue(TEXT("the action census reached ReturnToMenu, the member the hand list omitted"),
+			bSawReturnToMenu);
 	}
 
 	// -- settings, every member -----------------------------------------------
@@ -2942,12 +3164,38 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 		"names - so a fourth one appearing means a real gap"), Delegated, 3);
 
 	// -- scalars and blockers -------------------------------------------------
-	for (const EGNScalarKind Kind : { EGNScalarKind::HDRPaperWhiteNits,
-		EGNScalarKind::HDRPeakNits, EGNScalarKind::HDRUILevel })
+	// ⛔ THE SCALAR LIST WAS THREE OF FIVE (H3). HDRPaperWhiteNits, HDRPeakNits and
+	// HDRUILevel were walked; MusicVolume and MasterVolume - appended at ordinals
+	// 3 and 4, and the two rows a player actually touches on an SDR display -
+	// were looked at by no assertion here. A missing Russian label on the volume
+	// rows shipped green. Walked from the enum now.
 	{
-		const FString En = GNMenuTextForScalar(Kind, EGNMenuLanguage::English).ToString();
-		TestNotEqual(*FString::Printf(TEXT("scalar '%s' is actually translated"), *En),
-			GNMenuTextForScalar(Kind, EGNMenuLanguage::Russian).ToString(), En);
+		const UEnum* const ScalarEnum = StaticEnum<EGNScalarKind>();
+		int32 ScalarSentinels = 0;
+		bool bSawMusicVolume = false;
+		bool bSawMasterVolume = false;
+		for (int32 Index = 0; Index < ScalarEnum->NumEnums(); ++Index)
+		{
+			const FName Name = ScalarEnum->GetNameByIndex(Index);
+			if (Name == FName(TEXT("MAX")) || Name == FName(TEXT("MAXHidden"))
+				|| Name.ToString().EndsWith(TEXT("_MAX")))
+			{
+				++ScalarSentinels;
+				continue;
+			}
+			const EGNScalarKind Kind =
+				static_cast<EGNScalarKind>(ScalarEnum->GetValueByIndex(Index));
+			bSawMusicVolume |= (Kind == EGNScalarKind::MusicVolume);
+			bSawMasterVolume |= (Kind == EGNScalarKind::MasterVolume);
+			const FString Ru = GNMenuTextForScalar(Kind, EGNMenuLanguage::Russian).ToString();
+			const FString En = GNMenuTextForScalar(Kind, EGNMenuLanguage::English).ToString();
+			TestFalse(*FString::Printf(TEXT("scalar '%s' has a Russian label"), *En), Ru.IsEmpty());
+			TestNotEqual(*FString::Printf(TEXT("scalar '%s' is actually translated"), *En), Ru, En);
+		}
+		TestEqual(TEXT("this build reflects exactly one EGNScalarKind sentinel"),
+			ScalarSentinels, 1);
+		TestTrue(TEXT("the scalar census reached the two volume rows the hand list skipped"),
+			bSawMusicVolume && bSawMasterVolume);
 	}
 	// ⛔ FIVE, NOT FOUR. This loop used to stop at QueryFailed, so the one blocker
 	// that had NO Russian arm - NotInThisBuild, which PathTracing carries - was the
@@ -3027,8 +3275,8 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 	// boolean reaches EnumText(nullptr, ...), which returns the BARE NUMBER; a
 	// row reading "0 1 2" instead of "Off On Boost" is a real defect that every
 	// existing assertion passes, because "2" is not empty. That is also why
-	// SettingsPageEnumeratesEveryRow's WithRenderedValue == SettingRows check
-	// (GNMenuWidgetTests.cpp:1010-1011) cannot be the thing that notices.
+	// SettingsPageEnumeratesEveryRow's "every value column has text in it"
+	// assertion cannot be the thing that notices.
 	//
 	// It is written against EGN_ReflexMode and EGN_FrameGenMode BY NAME rather
 	// than against "whatever row happens to be newest", because those two are
@@ -3426,8 +3674,85 @@ bool FGNMenuOptionColumnNamesEveryEnumRow::RunTest(const FString& Parameters)
 	// The census count itself. Seven, named explicitly, so that adding an eighth
 	// enum-backed row without extending this list is a red test rather than a row
 	// that quietly escapes coverage.
-	TestEqual(TEXT("seven setting rows are backed by an option enum, and this test names all seven"),
-		static_cast<int32>(UE_ARRAY_COUNT(EnumRows)), 7);
+	//
+	// ⛔ THIS LINE WAS A TAUTOLOGY (H4):
+	//     TestEqual(..., UE_ARRAY_COUNT(EnumRows), 7);
+	// EnumRows is the literal seven lines above, so it counted its own
+	// initialiser list and could not fail no matter what the PRODUCT did. The
+	// claim it appeared to make - "these seven are all the enum-backed rows there
+	// are" - has two halves, and they are handled differently:
+	//   * "every row the model offers is a row this census knows about", which is
+	//     asserted below against the product's own row tables - it goes red when a
+	//     kind is added to EGNSettingKind and not to the census;
+	//   * "every model row with options is one of these seven", which needs
+	//     OptionEnumFor - cpp-only and unexported, so it stays stated, not
+	//     pretended.
+	// What is checkable about the table itself is asserted here too: the seven
+	// entries are seven DIFFERENT rows, so a duplicate entry cannot quietly test
+	// one row twice while another goes uncovered.
+	for (int32 Left = 0; Left < static_cast<int32>(UE_ARRAY_COUNT(EnumRows)); ++Left)
+	{
+		for (int32 Right = Left + 1; Right < static_cast<int32>(UE_ARRAY_COUNT(EnumRows)); ++Right)
+		{
+			TestTrue(FString::Printf(TEXT("%s and %s are different rows"),
+				EnumRows[Left].EnumName, EnumRows[Right].EnumName),
+				EnumRows[Left].Kind != EnumRows[Right].Kind);
+		}
+	}
+
+	// ⛔ AND THE MODEL COVERS THE ENUM (H4, the half that IS assertable).
+	// The subsystem is constructible after all. The obstacle is the base class's
+	// `UCLASS(Abstract, Within = GameInstance)` (GameInstanceSubsystem.h:14):
+	// `NewObject<UGNMenuSystem>()` under the transient package violates ClassWithin
+	// and trips the editor's own check (UObjectGlobals.cpp:3320-3325, warning +
+	// ensureMsgf) on every run. Given a UGameInstance outer it constructs cleanly,
+	// and GetDiscreteSettingRows / GetScalarSettingRows are plain returned tables -
+	// no world, no settings object, no subsystem collection. Mutation that reddens
+	// each assertion below: add a member to EGNSettingKind or EGNScalarKind without
+	// listing it in the corresponding row table.
+	{
+		UGameInstance* const ModelOuter = NewObject<UGameInstance>();
+		UGNMenuSystem* const Model =
+			ModelOuter != nullptr ? NewObject<UGNMenuSystem>(ModelOuter) : nullptr;
+		if (TestNotNull(TEXT("the settings model was constructed to census its row tables"),
+			Model))
+		{
+			const TArray<EGNSettingKind> ModelDiscrete = Model->GetDiscreteSettingRows();
+			const TArray<EGNScalarKind> ModelScalar = Model->GetScalarSettingRows();
+
+			const UEnum* const SettingEnum = StaticEnum<EGNSettingKind>();
+			for (int32 Index = 0; Index < SettingEnum->NumEnums(); ++Index)
+			{
+				const FName Name = SettingEnum->GetNameByIndex(Index);
+				if (Name.ToString().EndsWith(TEXT("_MAX")))
+				{
+					continue;
+				}
+				const EGNSettingKind Kind =
+					static_cast<EGNSettingKind>(SettingEnum->GetValueByIndex(Index));
+				TestTrue(FString::Printf(
+					TEXT("the settings model lists a discrete row for %s"), *Name.ToString()),
+					ModelDiscrete.Contains(Kind));
+			}
+			const UEnum* const ScalarEnum = StaticEnum<EGNScalarKind>();
+			for (int32 Index = 0; Index < ScalarEnum->NumEnums(); ++Index)
+			{
+				const FName Name = ScalarEnum->GetNameByIndex(Index);
+				if (Name.ToString().EndsWith(TEXT("_MAX")))
+				{
+					continue;
+				}
+				const EGNScalarKind Kind =
+					static_cast<EGNScalarKind>(ScalarEnum->GetValueByIndex(Index));
+				TestTrue(FString::Printf(
+					TEXT("the settings model lists a scalar row for %s"), *Name.ToString()),
+					ModelScalar.Contains(Kind));
+			}
+			TestTrue(TEXT("and the model's two tables are non-empty, so the walk above "
+						  "cannot pass by enumerating nothing"),
+				ModelDiscrete.Num() > 0 && ModelScalar.Num() > 0);
+		}
+	}
 
 	for (const FEnumRow& Row : EnumRows)
 	{
@@ -3695,8 +4020,25 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 		{ EGNSettingKind::FrameGeneration, StaticEnum<EGN_FrameGenMode>() },
 		{ EGNSettingKind::Reflex, StaticEnum<EGN_ReflexMode>() },
 	};
-	TestEqual(TEXT("seven setting rows are backed by an option enum, and this test walks all seven"),
-		static_cast<int32>(UE_ARRAY_COUNT(EnumRows)), 7);
+	// ⛔ THE SECOND COPY OF THE SAME TAUTOLOGY (H4):
+	//     TestEqual(..., UE_ARRAY_COUNT(EnumRows), 7);
+	// The array is the seven entries immediately above, so the line counted its
+	// own literal. "These are ALL the enum-backed product rows" needs
+	// OptionEnumFor, which is cpp-only, so that half is stated and not pretended -
+	// the model-vs-enum half of the same claim IS asserted in
+	// OptionColumnNamesEveryEnumRow, which constructs the subsystem with a
+	// GameInstance outer (the base class's Within; see the note there). What is
+	// checkable about THIS table is that its entries are seven DIFFERENT rows: a
+	// duplicate would size the width contract against one row twice and leave
+	// another unmeasured.
+	for (int32 Left = 0; Left < static_cast<int32>(UE_ARRAY_COUNT(EnumRows)); ++Left)
+	{
+		for (int32 Right = Left + 1; Right < static_cast<int32>(UE_ARRAY_COUNT(EnumRows)); ++Right)
+		{
+			TestTrue(FString::Printf(TEXT("census rows %d and %d are different settings"),
+				Left, Right), EnumRows[Left].Kind != EnumRows[Right].Kind);
+		}
+	}
 
 	int32 LongestValueChars = 0;
 	FString LongestValueString;
@@ -3862,18 +4204,111 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 	const FGNMenuSpacing& Space = GNMenuLayout::Spacing();
 	const float RowContent =
 		static_cast<float>(DesignFrameWidth) - 2.0f * Space.BackdropX;
-	const float LabelBand = RowContent - Space.RowLabelInsetX - Cap;
-	AddInfo(FString::Printf(
-		TEXT("at %dpx wide: row content %.0fpx, label band [%.0f .. %.0f], value band [%.0f .. %.0f]"),
-		DesignFrameWidth, RowContent, Space.RowLabelInsetX, Space.RowLabelInsetX + LabelBand,
-		RowContent - Cap, RowContent));
-	TestTrue(TEXT("the label keeps a positive band at the design frame, so it is not erased "
-		"by reserving the value's width"), LabelBand > 0.0f);
+	// The 1280 label band, kept in scope because the font-bound AddInfo further
+	// down reports it; the loop below re-derives it at the other two widths.
+	const float LabelBand =
+		RowContent - Space.RowLabelInsetX - Space.RowValueInsetX - Cap;
+
+	// ⛔ THE BANDS ARE DISJOINT ONLY WITH RowValueInsetX IN THE ARITHMETIC (M3).
+	// The old `LabelBand = RowContent - RowLabelInsetX - Cap` left out the value
+	// slot's 20px right inset, so it over-stated the label's band by exactly that
+	// much - 469px where the product's own comment above LabelSlot->SetPadding
+	// (GNMenuWidget.cpp, "the label band [19, W - (648 + 20)]") says 449. The
+	// product's two bands are:
+	//   label  [RowLabelInsetX                .. W - RowValueInsetX - Cap]
+	//   value  [W - RowValueInsetX - Cap      .. W - RowValueInsetX]
+	// They MEET, and the value stops one inset short of the row's right edge.
+	// Printed and asserted at the three widths this project actually draws,
+	// because a partition that holds at 1280 and inverts at 3840 is not one.
+	const auto ReportPartition = [&](int32 Width)
+	{
+		const float Content = static_cast<float>(Width) - 2.0f * Space.BackdropX;
+		const float Band = Content - Space.RowLabelInsetX - Space.RowValueInsetX - Cap;
+		const float LabelLeft = Space.RowLabelInsetX;
+		const float LabelRight = LabelLeft + Band;
+		const float ValueLeft = Content - Space.RowValueInsetX - Cap;
+		const float ValueRight = Content - Space.RowValueInsetX;
+		AddInfo(FString::Printf(
+			TEXT("at %dpx wide: row content %.0fpx, label band [%.0f .. %.0f] (%.0fpx), "
+				 "value band [%.0f .. %.0f] (%.0fpx)"),
+			Width, Content, LabelLeft, LabelRight, Band, ValueLeft, ValueRight, Cap));
+		TestTrue(FString::Printf(
+			TEXT("the label keeps a positive band at %dpx, so it is not erased by "
+				 "reserving the value's width"), Width), Band > 0.0f);
+		TestTrue(FString::Printf(
+			TEXT("at %dpx the label's band ends exactly where the value's begins - the two "
+				 "partition the row rather than overlap"), Width),
+			FMath::IsNearlyEqual(LabelRight, ValueLeft, 0.01f));
+		TestTrue(FString::Printf(
+			TEXT("at %dpx the value's band ends one RowValueInsetX short of the row's right "
+				 "edge, which is the inset its own slot reserves"), Width),
+			FMath::IsNearlyEqual(ValueRight, Content - Space.RowValueInsetX, 0.01f));
+	};
+	ReportPartition(DesignFrameWidth);
+	ReportPartition(1920);
+	ReportPartition(3840);
+
+	// ⛔ AND THE PRODUCT APPLIES IT (RV03 F4). Everything above is arithmetic on
+	// this test's own numbers, and it would stay green if the two overlay slots
+	// kept the pre-fix padding - which is the defect this test is named for: the
+	// label slot's right padding was 0.0f, so the label was allotted the row's
+	// whole width and only the copy's own length kept it off the value. These
+	// read the slots the row actually BUILT, and each names its mutation:
+	//   * label slot Right -> 0.0f (the RV03 F4 regression) reddens the second;
+	//   * label slot Left -> 0.0f (label against the row edge) reddens the first;
+	//   * value slot Right -> 0.0f (value band ending at the row edge, the 20px
+	//     overlap) reddens the third;
+	//   * value slot alignment -> Fill (band no longer right-anchored) reddens
+	//     the fourth.
+	UTextBlock* const BuiltLabel = Cast<UTextBlock>(
+		Row->WidgetTree->FindWidget(FName(TEXT("GNMenuRowLabel"))));
+	if (TestNotNull(TEXT("the row's label is in the built tree, so its allotment is readable"),
+		BuiltLabel))
+	{
+		const UOverlaySlot* const LabelSlot = Cast<UOverlaySlot>(BuiltLabel->Slot.Get());
+		if (TestNotNull(TEXT("the label sits in an overlay slot, which is what carries its band"),
+			LabelSlot))
+		{
+			AddInfo(FString::Printf(
+				TEXT("label slot padding: left %.1f, right %.1f (RowLabelInsetX %.1f, "
+					 "cap %.1f + RowValueInsetX %.1f)"),
+				LabelSlot->GetPadding().Left, LabelSlot->GetPadding().Right,
+				Space.RowLabelInsetX, Cap, Space.RowValueInsetX));
+			TestTrue(FString::Printf(
+				TEXT("the label's slot starts at RowLabelInsetX (%.1f), not at the row's edge "
+					 "(%.1f)"), Space.RowLabelInsetX, LabelSlot->GetPadding().Left),
+				FMath::IsNearlyEqual(LabelSlot->GetPadding().Left, Space.RowLabelInsetX, 0.01f));
+			TestTrue(FString::Printf(
+				TEXT("the label's slot reserves the cap plus the value's inset on the right "
+					 "(%.1f) - a 0.0f here is the overlap this test exists for (%.1f)"),
+				Cap + Space.RowValueInsetX, LabelSlot->GetPadding().Right),
+				FMath::IsNearlyEqual(LabelSlot->GetPadding().Right,
+					Cap + Space.RowValueInsetX, 0.01f));
+		}
+	}
+	const UOverlaySlot* const ValueSlot = Cast<UOverlaySlot>(ValueBox->Slot.Get());
+	if (TestNotNull(TEXT("the value column sits in an overlay slot"), ValueSlot))
+	{
+		TestTrue(TEXT("the value column is right-aligned, which is what anchors its band"),
+			ValueSlot->GetHorizontalAlignment() == HAlign_Right);
+		TestTrue(FString::Printf(
+			TEXT("the value's slot reserves RowValueInsetX (%.1f) on the right, the edge of "
+				 "its band (%.1f)"), Space.RowValueInsetX, ValueSlot->GetPadding().Right),
+			FMath::IsNearlyEqual(ValueSlot->GetPadding().Right, Space.RowValueInsetX, 0.01f));
+		// Zero on the left BY DESIGN, stated in the product beside the call: the
+		// band's left edge is implied by the fixed cap, and a left padding here
+		// would move the text off the right margin instead.
+		TestTrue(FString::Printf(
+			TEXT("the value's left padding is 0.0f, so its band's left edge is the cap's "
+				 "and not a second inset (%.1f)"), ValueSlot->GetPadding().Left),
+			FMath::IsNearlyEqual(ValueSlot->GetPadding().Left, 0.0f, 0.01f));
+	}
 	// The widest label, in the same no-font bound, REPORTED and not asserted -
 	// because asserting it would be asserting a font measurement this
 	// environment cannot make. Roboto's real advances put the longest Russian
 	// label ("Вертикальная синхронизация", 26 characters) near 282px against
-	// this 469px band, so it fits with room to spare; the 1-em bound is roughly
+	// this 449px band (1136 - 19 - 20 - 648, the M3 partition above), so it fits
+	// with room to spare; the 1-em bound is roughly
 	// twice as pessimistic as the real thing, which is exactly why this is
 	// reported rather than asserted - an assertion here would either be a lie
 	// about the font or a gate that goes red the day the theme changes.
@@ -3939,7 +4374,7 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 		static_cast<int32>(ValuePolicy), static_cast<int32>(LabelPolicy)));
 	TestTrue(TEXT("the value column replaces an overflow with an ellipsis rather than "
 		"silently clipping it"),
-		ValuePolicy == ETextOverflowPolicy::Ellipsis);
+		ValuePolicy == ETextOverflowPolicy::MiddleEllipsis);
 	TestTrue(TEXT("the label replaces an overflow with an ellipsis rather than silently "
 		"clipping it"),
 		LabelPolicy == ETextOverflowPolicy::Ellipsis);
@@ -3952,9 +4387,9 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 
 	// ---- 5. A LONG VALUE DOES NOT SILENTLY RENDER EMPTY ------------------
 	//
-	// The failure this names is quoted from this file at :1354 - "a screen full
-	// of empty rows is invisible - which is the same failure as a missing tree,
-	// reached a different way". A width cap is exactly the kind of change that
+	// The failure this names is quoted from TextComesFromTheEnums in this file -
+	// "a screen full of empty rows is invisible - which is the same failure as a
+	// missing tree, reached a different way". A width cap is exactly the kind of change that
 	// could introduce it, so the cap's own worst case is asserted rather than
 	// assumed: an absurdly long value must still CARRY its text.
 	//
@@ -3973,9 +4408,14 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 		"empty row"), CarriedValue.IsEmpty());
 	TestEqual(TEXT("and carries all of it: the cap bounds the drawing, not the string"),
 		CarriedValue.Len(), AbsurdValue.Len());
-	TestTrue(TEXT("so what a player would lose is an announced ellipsis, not a silent blank"),
-		CarriedValue.Len() == AbsurdValue.Len()
-			&& Value->GetTextOverflowPolicy() == ETextOverflowPolicy::Ellipsis);
+	// ⛔ THE COMPOUND ASSERTION THAT USED TO SIT HERE IS GONE (L4). It restated
+	// its own two premises:
+	//     CarriedValue.Len() == AbsurdValue.Len()
+	//       && Value->GetTextOverflowPolicy() == ETextOverflowPolicy::MiddleEllipsis
+	// The length half is asserted two lines up and the policy half in section 4,
+	// verbatim, so the line could only ever repeat a failure already reported -
+	// under a message that named neither half. A conclusion is not a third
+	// assertion.
 	// The label is the other half of the same row and gets the same treatment.
 	const FString AbsurdLabel(TEXT(
 		"Overly long diagnostic label BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"));
@@ -4208,9 +4648,6 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuControlsLegendMatchesTheRealBindings,
 
 bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Parameters)
 {
-#if !WITH_DEV_AUTOMATION_TESTS
-	return true;
-#else
 	// The CDO, not a spawned pawn: the constructor is what builds the mapping
 	// context, and it runs once, for the CDO.
 	const AGNCharacter* const CDO = GetDefault<AGNCharacter>();
@@ -4251,10 +4688,22 @@ bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Paramet
 	// and Bound from the mapping context, so "every key of THESE NINE actions is
 	// claimed" passes for a TENTH action nobody wrote a line for: its key is in
 	// Bound, never in Claimed, and the loop never looks at it. Adding a verb is
-	// exactly how this project grows - peek was added as one MapKey call. The
-	// two cardinalities below close it: Claimed subset-of Bound is asserted
-	// above, so equal size means equal sets, and one line per action means two
-	// verbs cannot be merged into one row and lose a verb between them.
+	// exactly how this project grows - peek was added as one MapKey call.
+	//
+	// The FIRST cardinality below closes that hole exactly: Claimed is asserted
+	// subset-of Bound above, so equal sizes mean equal sets, and a new action's
+	// key cannot be bound without being claimed.
+	//
+	// ⛔ THE SECOND CARDINALITY IS STILL A COUNT, NOT A PAIRING, AND THIS COMMENT
+	// USED TO SAY IT WAS (M5). `ControlLegend().Num() == Actions.Num()` compares
+	// a row count against a hand-listed action count, so two verbs merged into
+	// one row PLUS one row duplicated elsewhere keeps it green while a verb
+	// disappears from the screen - the exact failure the line claimed to prevent.
+	// A count cannot pair a row to an action, and until this pass the row struct
+	// carried no action identity, so no pairing test could be written at all.
+	// FGNControlLegendRow::ActionName is that identity now and the per-row loop
+	// below asserts it against the mapping context; the count stays as the cheap
+	// roster check it always was.
 	const TArray<UInputAction*> Actions = {
 		CDO->MoveAction, CDO->LookAction, CDO->FlashlightAction, CDO->ListenAction,
 		CDO->PeekAction, CDO->CrouchAction, CDO->SprintAction, CDO->JumpAction,
@@ -4298,15 +4747,78 @@ bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Paramet
 			Bound.Contains(Key));
 	}
 
+	// ? AND NOW THE PAIRING ITSELF (M4). Every assertion above compares SETS, and
+	// a set cannot see which verb a line belongs to: swapping MappedKeys between
+	// the crouch and the sprint rows changes neither Claimed nor Bound, so this
+	// whole test stayed green while the settings screen told a player that C
+	// sprints and Shift crouches. That was verified NOT FIXED in review. The row
+	// struct now carries ActionName, the action's own "GNIA_..." name, and each
+	// row is paired with the mapping context in both directions:
+	//
+	//   forward - every key the row claims is bound to the row's OWN action (and
+	//             to no other), which is the M4 mutation;
+	//   reverse - every key that action is bound to is claimed by the row, which
+	//             is the M5 shape one level down: a row that names the right
+	//             action while silently dropping one of its keys.
+	TSet<FName> PairedActions;
+	for (const FGNControlLegendRow& Row : AGNCharacter::ControlLegend())
+	{
+		bOk &= TestFalse(FString::Printf(
+			TEXT("'%s' carries the name of the input action it describes"), *Row.Keys),
+			Row.ActionName.IsNone());
+		bOk &= TestTrue(FString::Printf(
+			TEXT("action %s is paired with exactly one legend row"), *Row.ActionName.ToString()),
+			!PairedActions.Contains(Row.ActionName));
+		PairedActions.Add(Row.ActionName);
+
+		for (const FKey& Key : Row.MappedKeys)
+		{
+			bool bKeyBound = false;
+			for (const FEnhancedActionKeyMapping& Mapping : IMC->GetMappings())
+			{
+				if (Mapping.Key != Key)
+				{
+					continue;
+				}
+				bKeyBound = true;
+				bOk &= TestTrue(FString::Printf(
+					TEXT("'%s' claims %s, and %s is bound to %s, not to another action"),
+					*Row.Keys, *Key.ToString(), *Key.ToString(), *Row.ActionName.ToString()),
+					Mapping.Action != nullptr && Mapping.Action->GetFName() == Row.ActionName);
+			}
+			bOk &= TestTrue(FString::Printf(TEXT("'%s' claims %s, which is bound at all"),
+				*Row.Keys, *Key.ToString()), bKeyBound);
+		}
+
+		TArray<FKey> ActionKeys;
+		for (const FEnhancedActionKeyMapping& Mapping : IMC->GetMappings())
+		{
+			if (Mapping.Action != nullptr && Mapping.Action->GetFName() == Row.ActionName)
+			{
+				ActionKeys.Add(Mapping.Key);
+			}
+		}
+		bOk &= TestEqual(FString::Printf(
+			TEXT("%s is bound to exactly the keys '%s' claims"),
+			*Row.ActionName.ToString(), *Row.Keys), Row.MappedKeys.Num(), ActionKeys.Num());
+		for (const FKey& Key : ActionKeys)
+		{
+			bOk &= TestTrue(FString::Printf(
+				TEXT("'%s' claims %s, which %s really binds"),
+				*Row.Keys, *Key.ToString(), *Row.ActionName.ToString()),
+				Row.MappedKeys.Contains(Key));
+		}
+	}
+
 	bOk &= TestEqual(
 		TEXT("the legend claims exactly the keys the pawn binds (subset is asserted above, so equal size is equal sets)"),
 		Claimed.Num(), Bound.Num());
 	bOk &= TestEqual(
-		TEXT("one legend line per bound verb (a merged pair would hide a verb)"),
+		TEXT("the legend's row count equals the hand-listed action count (the pairing "
+			 "itself is asserted per row above)"),
 		AGNCharacter::ControlLegend().Num(), Actions.Num());
 
 	return bOk;
-#endif
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuControlsLegendIsBilingualAndHasNoNumerals,
@@ -4315,9 +4827,6 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuControlsLegendIsBilingualAndHasNoNumeral
 
 bool FGNMenuControlsLegendIsBilingualAndHasNoNumerals::RunTest(const FString& Parameters)
 {
-#if !WITH_DEV_AUTOMATION_TESTS
-	return true;
-#else
 	// UI_SPEC.md 1.2: the ONLY numerals permitted in the HUD are the night clock
 	// and the settings menu's values. A legend is neither, so "1 - flashlight"
 	// would be a rule break - and it is the kind of rule break that arrives as a
@@ -4388,7 +4897,6 @@ bool FGNMenuControlsLegendIsBilingualAndHasNoNumerals::RunTest(const FString& Pa
 			bHasCyrillic);
 	}
 	return bOk;
-#endif
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuSettingsPageCarriesTheControlsLegend,
@@ -4399,9 +4907,6 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 {
 	using namespace GNMenuWidgetTestsPrivate;
 
-#if !WITH_DEV_AUTOMATION_TESTS
-	return true;
-#else
 	FStandaloneMenuFixture Fixture;
 	if (!Fixture.Create(*this))
 	{
@@ -4494,8 +4999,18 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 
 	// And it belongs to the page that built it. A legend left behind on the main
 	// menu would be a paragraph under Play.
+	//
+	// ⛔ READ FROM THE TREE, NOT FROM THE MEMBER (L2). Both assertions here used
+	// to ask GetControlsLegendBody() and GetControlsLegendLineCount() - the
+	// members - while the claim in the sentence above is about what is ON THE
+	// PAGE. That is the same one-indirection-short mistake the top of this test
+	// documents: a block left in the page box while the member was cleared would
+	// have passed. GetRenderedText asks the tree.
 	Widget->ShowPage(EGNMenuPage::MainMenu);
-	bOk &= TestTrue(TEXT("the legend is gone when the page is"), Widget->GetControlsLegendBody().IsEmpty());
+	bOk &= TestTrue(TEXT("the legend is gone from the TREE when the page is"),
+		Widget->GetRenderedText(TEXT("GNMenuControlsLegend")).IsEmpty());
+	bOk &= TestTrue(TEXT("and its heading went with it"),
+		Widget->GetRenderedText(TEXT("GNMenuControlsHeading")).IsEmpty());
 	bOk &= TestEqual(TEXT("and its line count went with it"),
 		Widget->GetControlsLegendLineCount(), 0);
 
@@ -4531,7 +5046,6 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 
 	Fixture.Destroy();
 	return bOk;
-#endif
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuPausePageStatesTheObjective,

@@ -1,0 +1,42 @@
+{
+ "errors": [
+  "raw ORIG: ImportError: attempted relative import with no known parent package",
+  "raw CM29: ImportError: attempted relative import with no known parent package",
+  "raw CM33: ImportError: attempted relative import with no known parent package"
+ ],
+ "ORIG": {
+  "half_extent": [
+   35.62,
+   25.83,
+   96.03
+  ],
+  "origin": [
+   1.27,
+   0.53,
+   93.54
+  ],
+  "z_up": true,
+  "bad_scales": [
+   [
+    "GN_Endo",
+    100.0
+   ]
+  ],
+  "bones": 25
+ },
+ "CM33": {
+  "half_extent": [
+   35.62,
+   96.03,
+   25.83
+  ],
+  "origin": [
+   1.27,
+   93.54,
+   -0.53
+  ],
+  "z_up": false,
+  "bad_scales": [],
+  "bones": 25
+ }
+}

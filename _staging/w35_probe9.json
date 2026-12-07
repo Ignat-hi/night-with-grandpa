@@ -1,0 +1,356 @@
+{
+ "steps": {
+  "Q4_live_anim_pose": {
+   "Idle": {
+    "api": "instance",
+    "max_scale": 100.0,
+    "watch": {
+     "GN_Endo": {
+      "s": [
+       100.0,
+       100.0,
+       100.0
+      ],
+      "t": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "root": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "pelvis": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.95,
+       0.0
+      ]
+     },
+     "spine_01": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.07,
+       0.0
+      ]
+     },
+     "spine_02": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.1612,
+       0.0
+      ]
+     },
+     "head": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.1005,
+       -0.0
+      ]
+     }
+    }
+   },
+   "Walk": {
+    "api": "instance",
+    "max_scale": 100.0,
+    "watch": {
+     "GN_Endo": {
+      "s": [
+       100.0,
+       100.0,
+       100.0
+      ],
+      "t": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "root": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "pelvis": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.95,
+       0.0
+      ]
+     },
+     "spine_01": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.07,
+       0.0
+      ]
+     },
+     "spine_02": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.1612,
+       0.0
+      ]
+     },
+     "head": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.1005,
+       -0.0
+      ]
+     }
+    }
+   },
+   "Charge": {
+    "api": "instance",
+    "max_scale": 100.0,
+    "watch": {
+     "GN_Endo": {
+      "s": [
+       100.0,
+       100.0,
+       100.0
+      ],
+      "t": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "root": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "pelvis": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.95,
+       0.0
+      ]
+     },
+     "spine_01": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.07,
+       0.0
+      ]
+     },
+     "spine_02": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.1612,
+       0.0
+      ]
+     },
+     "head": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.1005,
+       -0.0
+      ]
+     }
+    }
+   },
+   "Grab": {
+    "api": "instance",
+    "max_scale": 100.0,
+    "watch": {
+     "GN_Endo": {
+      "s": [
+       100.0,
+       100.0,
+       100.0
+      ],
+      "t": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "root": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "pelvis": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.95,
+       0.0
+      ]
+     },
+     "spine_01": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.07,
+       0.0
+      ]
+     },
+     "spine_02": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.1612,
+       0.0
+      ]
+     },
+     "head": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.1005,
+       -0.0
+      ]
+     }
+    }
+   }
+  },
+  "Q1_anim_only_v43": {
+   "prefix": "Probe_W35I_v43",
+   "anims": [],
+   "mesh": null,
+   "skel": null,
+   "anim_count": 0
+  },
+  "Q2_anim_only_animprefix": {
+   "prefix": "Probe_W35I_Anim_",
+   "anims": [],
+   "mesh": null,
+   "skel": null,
+   "anim_count": 0
+  },
+  "Q3_mesh_then_anim": {
+   "before": {
+    "prefix": "Probe_W35I_live",
+    "anims": [],
+    "mesh": "/Game/TempW35i/Probe_W35I_live.Probe_W35I_live",
+    "skel": "/Game/TempW35i/Probe_W35I_live_Skeleton.Probe_W35I_live_Skeleton",
+    "anim_count": 0
+   },
+   "after": {
+    "prefix": "Probe_W35I_live",
+    "anims": [],
+    "mesh": "/Game/TempW35i/Probe_W35I_live.Probe_W35I_live",
+    "skel": "/Game/TempW35i/Probe_W35I_live_Skeleton.Probe_W35I_live_Skeleton",
+    "anim_count": 0
+   }
+  },
+  "Q3_pose": {}
+ },
+ "errors": [],
+ "gates": {
+  "Q3_four_anims": false,
+  "Q3_lengths_match": false,
+  "Q3_all_bound_to_imported_skeleton": true,
+  "Q3_frame0_scales_one": false
+ }
+}

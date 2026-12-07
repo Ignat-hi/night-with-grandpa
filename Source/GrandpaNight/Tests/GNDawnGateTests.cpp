@@ -49,7 +49,7 @@
 //
 // The gate has a `PlayerIsDead` branch, and there is no test for it, on purpose.
 // The only way to set `bDead` through public API is AGNCharacter::TriggerDeath(),
-// and TriggerDeath calls GM->NotifyPlayerDied() (GNCharacter.cpp:1755), which
+// and TriggerDeath calls GM->NotifyPlayerDied() (GNCharacter.cpp:2349), which
 // latches bNotifiedDeath — so the night clock STOPS at Tick's early-out and the
 // dawn gate is never reached at all. A test that "covered" the dead-player branch
 // would therefore be asserting the DEATH PATH'S result, not the gate's, and
@@ -61,17 +61,19 @@
 // THE CONFLICT WITH EXISTING GREEN TESTS
 // ===========================================================================
 //
-// ⛔ REPORTED, NOT WORKED AROUND. `NightWithGrandpa.GNTerminal.*` in
-// GNTerminalStateTests.cpp asserts Win in four places, and EVERY one of its
-// worlds is built by FScopedTerminalWorld, which spawns ONLY the game mode
-// (GNTerminalStateTests.cpp:810) and never a pawn — the game mode overrides only
-// BeginPlay and Tick, so nothing else spawns one either. Those tests therefore
-// win a night in a world with no player in it, which is precisely the defect
-// this file fixes. They will fail, and they SHOULD fail: each of them is the
-// assertion that the empty world wins.
+// ⛔ STALE CONFLICT NOTE, CORRECTED 2026-12-07 (w99 lane B2). This block used to
+// say that every `NightWithGrandpa.GNTerminal.*` world "spawns ONLY the game
+// mode and never a pawn", so those tests won an empty world and "will fail, and
+// they SHOULD fail". That was TRUE when this file was written and is FALSE now:
+// FScopedTerminalWorld gained a required player-pawn block (spawn plus the
+// FGNGameModeTestAccessor latch AFTER BeginPlay), which the fixture's own
+// comment calls "not optional" — GNTerminalStateTests.cpp:836-897. So the
+// terminal tests win their nights WITH a live pawn at the origin inside the
+// world, which the gate admits, and the two suites agree on what a win is.
 //
-// This file owns no path in GNTerminalStateTests.cpp and has not touched it.
-// The conflict, and the exact assertion list, is in the lane report.
+// This file still owns no path in GNTerminalStateTests.cpp; the correction is
+// recorded here because a reader who trusts the old paragraph would expect a
+// failing suite that does not fail.
 // ===========================================================================
 
 #include "Misc/AutomationTest.h"
@@ -91,16 +93,19 @@
 
 namespace GNDawnGateTestPrivate
 {
-	// Quoted in the file header. Exactly one filter (ProductFilter,
-	// AutomationTest.h:133), at least one application context (:144).
+	// Quoted in the file header. The macro's own static asserts enforce exactly
+	// one filter, compared against EAutomationTestFlags_FilterMask
+	// (AutomationTest.h:156; the asserts are :4602-4608), and at least one
+	// application context, compared against EAutomationTestFlags_
+	// ApplicationContextMask (:151; the assert is :4601).
 	static constexpr EAutomationTestFlags GNDawnGateTestFlags =
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
 
 	// 10 s per game hour, so a night is 60 s of wall time. Matches
-	// GNTerminalStateTests.cpp:1338 so the two files' frame counts are
-	// directly comparable — 120 frames is 12 game hours, which crosses dawn on
-	// frame ~61 and keeps going, exactly as the sibling file's long comment at
-	// :1862-1889 explains it must.
+	// GNTerminalStateTests.cpp:1434 (GNTestSecondsPerGameHour) so the two files'
+	// frame counts are directly comparable — 120 frames is 12 game hours, which
+	// crosses dawn on frame ~61 and keeps going, exactly as the sibling file's
+	// long comment at :1290-1315 explains it must.
 	static constexpr float SecondsPerGameHour = 10.0f;
 	static constexpr int32 Frames = 120;
 	static constexpr float FrameSeconds = 1.0f;
@@ -115,7 +120,7 @@ namespace GNDawnGateTestPrivate
 	static constexpr double AuthoredStartZ = 124.0;
 
 	// Ledger tokens. The leading space is load-bearing and is not decoration —
-	// GrandpaNightGameMode.h:885-887 explains that the tokens carry it so they
+	// GrandpaNightGameMode.h:1158-1160 explains that the tokens carry it so they
 	// cannot be matched as a substring of "current_state=", which is what a
 	// refusal line prints.
 	static const TCHAR* StateWinToken = TEXT(" state=Win");
@@ -145,14 +150,15 @@ namespace GNDawnGateTestPrivate
 	 *   * a real UGameInstance, Init()'d and attached BEFORE the game mode is
 	 *     spawned, because GNMenuSystem and UGNAudioDirector are
 	 *     UGameInstanceSubsystems and resolve through
-	 *     UGameplayStatics::GetGameInstance() (GrandpaNightGameMode.cpp:274).
+	 *     UGameplayStatics::GetGameInstance() (GrandpaNightGameMode.cpp:942).
 	 *     Without it, BeginPlay logs resolve failures on three subsystems.
-	 *   * World->SetBegunPlay(true) AFTER the game mode is spawned, because
-	 *     AActor::PostActorConstruction gates BeginPlay on
-	 *     World->HasBegunPlay() and not on AreActorsInitialized() — see
-	 *     GNTerminalStateTests.cpp:705-714. Without it the game mode is tested
-	 *     pre-BeginPlay, which is the "reading pre-BeginPlay state silently"
-	 *     trap that fixture already had to fix once.
+	 *   * World->SetBegunPlay(true) BEFORE the game mode is spawned, because
+	 *     AActor::PostActorConstruction dispatches BeginPlay only when
+	 *     World->HasBegunPlay() is already true (Actor.cpp:4546) — see
+	 *     GNTerminalStateTests.cpp:717 (SetBegunPlay) then :813 (the spawn).
+	 *     Spawning first, as this fixture used to, tested the game mode
+	 *     pre-BeginPlay — the "reading pre-BeginPlay state silently" trap the
+	 *     sibling fixture already had to fix once.
 	 *
 	 * NO PLAY PAWN IS SPAWNED HERE, and that is the point of the fixture rather
 	 * than an omission: it makes "no player pawn" the default state, which is
@@ -167,31 +173,31 @@ namespace GNDawnGateTestPrivate
 		}
 
 		/**
-		 * Skip rather than silently pass.
+		 * FAIL rather than warn-and-pass when the fixture cannot build its world.
 		 *
-		 * ⛔ THIS IS NOT COSMETIC. An assertion that cannot run must be reported
-		 * as NOT RUN, not as a pass — the project's rule is that "a green run is a
-		 * statement about the tests that were FOUND, never about the tests that
-		 * exist". A fixture that swallowed its own inability to build a world and
-		 * returned true would turn three missing contracts into three green ones.
+		 * ⛔ THIS RETURNS false, AND IT USED TO RETURN true (RV26-11). The old
+		 * shape — `Test.AddWarning("CONTRACT NOT EXERCISED ...")` + `return true` —
+		 * reports `Result={Success}` in the automation log, because the tally in
+		 * `_staging/run_suite.ps1` counts `Test Completed ... Result={Success}`
+		 * lines and a warning is not part of that token. The run proves it:
+		 * CoverageNeedsTheLevel reported Success while emitting that warning
+		 * (testrun_w98b_nullrhi.log:6858 and :6860). "NOT RUN, not a pass" was in
+		 * the comment and not in the mechanism.
 		 *
-		 * ⛔ AND IT IS THE FIXTURE'S OWN METHOD, NOT FAutomationTestBase's. It
-		 * reads so much like an engine call that it is worth saying: the sibling
-		 * fixture defines `SkipWithReason` on itself
-		 * (GNTerminalStateTests.cpp:919-925) and it is
-		 * `Test.AddWarning(...)` + `return true`. Calling
-		 * `FAutomationTestBase::SkipWithReason` here would not compile, and the
-		 * warning text below is the project's convention on purpose: the prefix
-		 * is the same string GNChaseTests.cpp uses, so one
-		 * `grep "CONTRACT NOT EXERCISED"` over the automation log finds every
-		 * unexercised contract in the project in a single command.
+		 * A fixture that cannot build its world is now a NAMED FAILURE, which is
+		 * what D5 of the w99 dispatch requires of any batch whose report
+		 * identifies a warn-and-pass guard. The warning is kept as well, so a
+		 * reader of the failure still sees the one-line reason and the project's
+		 * greppable "CONTRACT NOT EXERCISED" prefix.
 		 */
 		bool Skip(const FString& Reason) const
 		{
 			Test.AddWarning(FString::Printf(
-				TEXT("CONTRACT NOT EXERCISED (this is not a pass): %s. This needs a headless UWorld; see "
+				TEXT("CONTRACT NOT EXERCISED (this is a FAILURE, not a skip): %s. This needs a headless UWorld; see "
 					 "FScopedDawnGateWorld in this file."), *Reason));
-			return true;
+			Test.AddError(FString::Printf(
+				TEXT("the dawn-gate fixture could not build a world: %s"), *Reason));
+			return false;
 		}
 
 		FString UnusableReason() const
@@ -213,13 +219,13 @@ namespace GNDawnGateTestPrivate
 		 * onto the game mode.
 		 *
 		 * ORDER IS THE WHOLE SUBJECT AND IT IS NOT SUBTLE. BeginPlay assigns
-		 * PlayerCharacter unconditionally (GrandpaNightGameMode.cpp:242, from
+		 * PlayerCharacter unconditionally (GrandpaNightGameMode.cpp:690, from
 		 * UGameplayStatics::GetPlayerCharacter(this, 0)), so a latch written
-		 * BEFORE SetBegunPlay is silently overwritten with null and the test
+		 * BEFORE BeginPlay runs is silently overwritten with null and the test
 		 * would then be measuring Block B while claiming to measure A. The
-		 * fixture therefore calls SetBegunPlay in its constructor and the latch
-		 * happens here, afterwards. GameplayHomeTests.cpp:475-479 documents the
-		 * same trap after hitting it.
+		 * fixture therefore calls SetBegunPlay before the game-mode spawn and the
+		 * latch happens here, afterwards — the order both sibling fixtures use.
+		 * GameplayHomeTests.cpp:475-490 documents the same trap after hitting it.
 		 */
 		AGNCharacter* SpawnAndLatch(double InZ)
 		{
@@ -262,7 +268,7 @@ namespace GNDawnGateTestPrivate
 		~FScopedDawnGateWorld()
 		{
 			// The game instance goes before the world, for the ordering reason
-			// GNTerminalStateTests.cpp:840-844 gives: Shutdown() tears down the
+			// GNTerminalStateTests.cpp:906-910 gives: Shutdown() tears down the
 			// subsystem collection the director's pooled components are
 			// parented to, and destroying the world first would leave those alive
 			// until the next GC — a cross-test leak a pool invites.
@@ -278,16 +284,16 @@ namespace GNDawnGateTestPrivate
 				return;
 			}
 
-			if (World->AreActorsInitialized())
-			{
-				for (AActor* const Actor : TActorRange<AActor>(World))
-				{
-					if (Actor)
-					{
-						Actor->RouteEndPlay(EEndPlayReason::LevelTransition);
-					}
-				}
-			}
+			// ⛔ UWorld::EndPlay, NOT A HAND-ROLLED RouteEndPlay LOOP (RV26-07).
+			// The loop this replaces iterated actors and called RouteEndPlay on
+			// each, which is only the first of the three things a world teardown
+			// owes: EndPlay also calls OnWorldEndPlay on every UWorldSubsystem
+			// (World.cpp:6210-6213) and clears bBegunPlay (:6215), which is what
+			// silences the engine's "missing call to EndPlay" warning. Its own
+			// guard skips worlds that never began play (World.cpp:6199-6203), so
+			// this fixture — which calls SetBegunPlay(true) in Build() — always
+			// takes the full path.
+			World->EndPlay(EEndPlayReason::LevelTransition);
 
 			if (GEngine != nullptr)
 			{
@@ -311,7 +317,7 @@ namespace GNDawnGateTestPrivate
 		UGameInstance* GameInstance = nullptr;
 		FWorldContext* WorldContext = nullptr;
 
-		/** The test object, held only so Skip() can reach SkipWithReason. */
+		/** The test object, held so Skip() can emit its warning and its failure. */
 		FAutomationTestBase& Test;
 
 		bool Build()
@@ -344,7 +350,7 @@ namespace GNDawnGateTestPrivate
 				// Init(), NOT InitializeStandalone(): the latter creates its own
 				// world context and a dummy world, which would give this fixture
 				// a second context and make every later subsystem lookup resolve
-				// against the wrong world (GNTerminalStateTests.cpp:775-792).
+				// against the wrong world (GNTerminalStateTests.cpp:778-794).
 				GameInstance->Init();
 
 				if (WorldContext != nullptr)
@@ -354,6 +360,20 @@ namespace GNDawnGateTestPrivate
 				World->SetGameInstance(GameInstance);
 			}
 
+			// ⛔ BEFORE THE SPAWN, AND THIS ORDER IS THE FIX (RV26-02) — the
+			// comment here used to say "AFTER the game mode, so BeginPlay actually
+			// runs", which is exactly backwards. AActor::PostActorConstruction
+			// dispatches BeginPlay only when World->HasBegunPlay() is already true
+			// (Actor.cpp:4546, the `bRunBeginPlay` line; the dispatch is :4566), so
+			// spawning first and calling SetBegunPlay afterwards produced a game
+			// mode whose BeginPlay NEVER RAN. UWorld::SetBegunPlay itself only
+			// assigns bBegunPlay and broadcasts the event (World.cpp:4947-4959); it
+			// does not iterate actors. The sibling fixture does it in this order —
+			// GNTerminalStateTests.cpp:717 (SetBegunPlay) then :813 (the spawn) —
+			// and records why. The latch in SpawnAndLatch() still happens after
+			// BeginPlay, which is what keeps it from being overwritten with null.
+			World->SetBegunPlay(true);
+
 			FActorSpawnParameters SpawnParams;
 			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 			GameMode = World->SpawnActor<AGrandpaNightGameMode>(SpawnParams);
@@ -361,10 +381,6 @@ namespace GNDawnGateTestPrivate
 			{
 				return false;
 			}
-
-			// AFTER the game mode, so BeginPlay actually runs — and so the
-			// PlayerCharacter latch below survives it.
-			World->SetBegunPlay(true);
 
 			// A positive rate for every block. Set explicitly rather than relying
 			// on the member's 60.0 default so a night is 60 s in this file no
@@ -474,8 +490,10 @@ bool FGNDawnGateRequiresASurvivorTest::RunTest(const FString& Parameters)
 	// BLOCK B — no player pawn at all. The "empty world wins" case, which is
 	// the shape the project has already been fooled by twice.
 	//
-	// Nothing is spawned and nothing is latched, so this is byte-for-byte the
-	// world GNTerminalStateTests.cpp's FScopedTerminalWorld builds.
+	// Nothing is spawned and nothing is latched. This used to be byte-for-byte
+	// the world GNTerminalStateTests.cpp's FScopedTerminalWorld builds; that
+	// fixture now spawns its own required pawn (GNTerminalStateTests.cpp:836-897),
+	// so this block is the only place the no-player case is exercised.
 	// -----------------------------------------------------------------------
 	{
 		FScopedDawnGateWorld World(*this);
@@ -544,7 +562,7 @@ bool FGNDawnGateRequiresASurvivorTest::RunTest(const FString& Parameters)
 			World.Count(StateLoseToken), 0);
 
 		// The earned win keeps the ORIGINAL trigger. An existing green
-		// assertion in GNTerminalStateTests.cpp:1583 requires the literal
+		// assertion in GNTerminalStateTests.cpp:1687 requires the literal
 		// "trigger=dawn_timer" on the win line, and the gate must not have
 		// changed that contract for a night that genuinely was survived.
 		TestEqual(TEXT("CONTROL: an earned win still carries trigger=dawn_timer, unchanged"),

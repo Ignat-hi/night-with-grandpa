@@ -1,0 +1,352 @@
+[
+ {
+  "label": "LIVE",
+  "group": 0,
+  "t": 0.158,
+  "dist": 1457.4,
+  "px": 209.4,
+  "py": 152.6,
+  "silhouette_px": 130.7,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g000.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 0,
+  "t": 0.158,
+  "dist": 1457.4,
+  "px": 209.4,
+  "py": 152.6,
+  "silhouette_px": 130.7,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g000.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 0,
+  "t": 0.158,
+  "dist": 1457.4,
+  "px": 209.4,
+  "py": 152.6,
+  "silhouette_px": 130.7,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g000.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 0,
+  "t": 0.158,
+  "dist": 1457.4,
+  "px": 209.4,
+  "py": 152.6,
+  "silhouette_px": 130.7,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g000.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 1,
+  "t": 0.558,
+  "dist": 1392.3,
+  "px": 191.9,
+  "py": 154.8,
+  "silhouette_px": 136.8,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g001.png"
+ },
+ {
+  "label": "A",
+  "group": 1,
+  "t": 1.03,
+  "dist": 1092.0,
+  "px": 6.9,
+  "py": 161.2,
+  "silhouette_px": 174.5,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\A_W21_g001.png"
+ },
+ {
+  "label": "C",
+  "group": 1,
+  "t": 1.384,
+  "dist": 1260.4,
+  "px": 150.1,
+  "py": 143.8,
+  "silhouette_px": 151.2,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\C_W21_g001.png"
+ },
+ {
+  "label": "G",
+  "group": 1,
+  "t": 1.753,
+  "dist": 974.8,
+  "px": -138.8,
+  "py": 152.3,
+  "silhouette_px": 195.4,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\G_W21_g001.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 2,
+  "t": 2.078,
+  "dist": 1143.0,
+  "px": 106.5,
+  "py": 165.3,
+  "silhouette_px": 166.7,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g002.png"
+ },
+ {
+  "label": "A",
+  "group": 2,
+  "t": 2.404,
+  "dist": 866.2,
+  "px": -140.9,
+  "py": 177.3,
+  "silhouette_px": 219.9,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\A_W21_g002.png"
+ },
+ {
+  "label": "C",
+  "group": 2,
+  "t": 2.731,
+  "dist": 1040.9,
+  "px": 62.1,
+  "py": 164.4,
+  "silhouette_px": 183.0,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\C_W21_g002.png"
+ },
+ {
+  "label": "G",
+  "group": 2,
+  "t": 3.044,
+  "dist": 770.7,
+  "px": -194.9,
+  "py": 185.8,
+  "silhouette_px": 247.2,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\G_W21_g002.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 3,
+  "t": 3.37,
+  "dist": 932.7,
+  "px": 67.6,
+  "py": 178.6,
+  "silhouette_px": 204.3,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g003.png"
+ },
+ {
+  "label": "A",
+  "group": 3,
+  "t": 3.815,
+  "dist": 744.7,
+  "px": -144.3,
+  "py": 189.9,
+  "silhouette_px": 255.8,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\A_W21_g003.png"
+ },
+ {
+  "label": "C",
+  "group": 3,
+  "t": 4.134,
+  "dist": 1013.8,
+  "px": 151.4,
+  "py": 167.6,
+  "silhouette_px": 187.9,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\C_W21_g003.png"
+ },
+ {
+  "label": "G",
+  "group": 3,
+  "t": 4.468,
+  "dist": 872.1,
+  "px": -33.6,
+  "py": 167.2,
+  "silhouette_px": 218.5,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\G_W21_g003.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 4,
+  "t": 4.793,
+  "dist": 1094.4,
+  "px": 230.0,
+  "py": 167.9,
+  "silhouette_px": 174.1,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g004.png"
+ },
+ {
+  "label": "A",
+  "group": 4,
+  "t": 5.127,
+  "dist": 883.0,
+  "px": 52.6,
+  "py": 176.8,
+  "silhouette_px": 215.8,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\A_W21_g004.png"
+ },
+ {
+  "label": "C",
+  "group": 4,
+  "t": 5.454,
+  "dist": 1142.8,
+  "px": 210.5,
+  "py": 153.9,
+  "silhouette_px": 166.7,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\C_W21_g004.png"
+ },
+ {
+  "label": "G",
+  "group": 4,
+  "t": 5.787,
+  "dist": 1006.6,
+  "px": -0.3,
+  "py": 148.2,
+  "silhouette_px": 189.3,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\G_W21_g004.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 5,
+  "t": 6.107,
+  "dist": 1232.9,
+  "px": 257.7,
+  "py": 161.0,
+  "silhouette_px": 154.5,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g005.png"
+ },
+ {
+  "label": "A",
+  "group": 5,
+  "t": 6.454,
+  "dist": 1066.1,
+  "px": 150.8,
+  "py": 177.4,
+  "silhouette_px": 178.7,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\A_W21_g005.png"
+ },
+ {
+  "label": "C",
+  "group": 5,
+  "t": 6.78,
+  "dist": 1337.8,
+  "px": 301.6,
+  "py": 138.1,
+  "silhouette_px": 142.4,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\C_W21_g005.png"
+ },
+ {
+  "label": "G",
+  "group": 5,
+  "t": 7.107,
+  "dist": 1226.5,
+  "px": 80.5,
+  "py": 126.2,
+  "silhouette_px": 155.3,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\G_W21_g005.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 6,
+  "t": 7.441,
+  "dist": 1434.4,
+  "px": 338.5,
+  "py": 153.4,
+  "silhouette_px": 132.8,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g006.png"
+ },
+ {
+  "label": "A",
+  "group": 6,
+  "t": 7.788,
+  "dist": 1268.5,
+  "px": 271.5,
+  "py": 181.9,
+  "silhouette_px": 150.2,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\A_W21_g006.png"
+ },
+ {
+  "label": "C",
+  "group": 6,
+  "t": 8.121,
+  "dist": 1483.0,
+  "px": 384.8,
+  "py": 129.1,
+  "silhouette_px": 128.5,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\C_W21_g006.png"
+ },
+ {
+  "label": "G",
+  "group": 6,
+  "t": 8.474,
+  "dist": 1360.7,
+  "px": 189.4,
+  "py": 116.3,
+  "silhouette_px": 140.0,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\G_W21_g006.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 7,
+  "t": 8.795,
+  "dist": 1464.9,
+  "px": 463.2,
+  "py": 152.4,
+  "silhouette_px": 130.0,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g007.png"
+ },
+ {
+  "label": "A",
+  "group": 7,
+  "t": 9.149,
+  "dist": 1234.2,
+  "px": 450.3,
+  "py": 190.0,
+  "silhouette_px": 154.4,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\A_W21_g007.png"
+ },
+ {
+  "label": "C",
+  "group": 7,
+  "t": 9.517,
+  "dist": 1450.2,
+  "px": 548.7,
+  "py": 131.0,
+  "silhouette_px": 131.4,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\C_W21_g007.png"
+ },
+ {
+  "label": "G",
+  "group": 7,
+  "t": 9.857,
+  "dist": 1398.0,
+  "px": 323.6,
+  "py": 113.9,
+  "silhouette_px": 136.3,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\G_W21_g007.png"
+ },
+ {
+  "label": "LIVE",
+  "group": 8,
+  "t": 10.211,
+  "dist": 1456.6,
+  "px": 513.2,
+  "py": 152.6,
+  "silhouette_px": 130.8,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\LIVE_W21_g008.png"
+ },
+ {
+  "label": "A",
+  "group": 8,
+  "t": 10.572,
+  "dist": 1249.2,
+  "px": 277.8,
+  "py": 190.1,
+  "silhouette_px": 152.5,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\A_W21_g008.png"
+ },
+ {
+  "label": "C",
+  "group": 8,
+  "t": 10.955,
+  "dist": 1477.7,
+  "px": 433.8,
+  "py": 129.4,
+  "silhouette_px": 128.9,
+  "shot": "E:\\GNight\\_staging\\w16_pie\\C_W21_g008.png"
+ }
+]

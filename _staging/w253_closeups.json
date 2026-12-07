@@ -1,0 +1,715 @@
+{
+ "phase": "done",
+ "frame": 352,
+ "errors": [],
+ "shots": [
+  {
+   "tag": "full",
+   "side": 0.0,
+   "dist": 330.0,
+   "blend": 1.0,
+   "feature_z": 159.28,
+   "frame": 52,
+   "light_intensity": 12000.0,
+   "slots_painted": {},
+   "place": {
+    "side": 0.0,
+    "dist": 330.0,
+    "pitch_want": 0.0,
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": -0.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     0.0,
+     90.0,
+     -0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 0.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    0.0,
+    90.0,
+    -0.0
+   ],
+   "pitch_err_deg": 0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_full.png"
+  },
+  {
+   "tag": "face",
+   "side": 0.0,
+   "dist": 110.0,
+   "blend": 1.0,
+   "feature_z": 171.0,
+   "frame": 76,
+   "light_intensity": 1333.3,
+   "slots_painted": {},
+   "place": {
+    "side": 0.0,
+    "dist": 110.0,
+    "pitch_want": 6.08,
+    "want": [
+     0.0,
+     -890.0,
+     116.0
+    ],
+    "want_yaw": -0.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     0.0,
+     90.0,
+     -0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -890.0,
+    116.0
+   ],
+   "actual_yaw": 0.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    0.0,
+    94.12,
+    -0.0
+   ],
+   "pitch_err_deg": -6.08,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_face.png"
+  },
+  {
+   "tag": "face34",
+   "side": 34.0,
+   "dist": 110.0,
+   "blend": 1.0,
+   "feature_z": 171.0,
+   "frame": 100,
+   "light_intensity": 1333.3,
+   "slots_painted": {},
+   "place": {
+    "side": 34.0,
+    "dist": 110.0,
+    "pitch_want": 6.08,
+    "want": [
+     0.0,
+     -890.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     0.0,
+     94.12,
+     -0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -890.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    6.08,
+    90.0,
+    0.0
+   ],
+   "pitch_err_deg": 0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_face34.png"
+  },
+  {
+   "tag": "shoulders",
+   "side": 0.0,
+   "dist": 150.0,
+   "blend": 1.0,
+   "feature_z": 143.0,
+   "frame": 124,
+   "light_intensity": 2479.3,
+   "slots_painted": {},
+   "place": {
+    "side": 0.0,
+    "dist": 150.0,
+    "pitch_want": -6.19,
+    "want": [
+     0.0,
+     -850.0,
+     116.0
+    ],
+    "want_yaw": -0.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     6.08,
+     90.0,
+     0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -850.0,
+    116.0
+   ],
+   "actual_yaw": 0.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    -6.19,
+    90.0,
+    0.0
+   ],
+   "pitch_err_deg": -0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_shoulders.png"
+  },
+  {
+   "tag": "shoulders34",
+   "side": 34.0,
+   "dist": 150.0,
+   "blend": 1.0,
+   "feature_z": 143.0,
+   "frame": 148,
+   "light_intensity": 2479.3,
+   "slots_painted": {},
+   "place": {
+    "side": 34.0,
+    "dist": 150.0,
+    "pitch_want": -6.19,
+    "want": [
+     0.0,
+     -850.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     -6.19,
+     90.0,
+     0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -850.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    -6.19,
+    90.0,
+    0.0
+   ],
+   "pitch_err_deg": -0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_shoulders34.png"
+  },
+  {
+   "tag": "shoulders_side",
+   "side": 90.0,
+   "dist": 150.0,
+   "blend": 1.0,
+   "feature_z": 143.0,
+   "frame": 172,
+   "light_intensity": 2479.3,
+   "slots_painted": {},
+   "place": {
+    "side": 90.0,
+    "dist": 150.0,
+    "pitch_want": -6.19,
+    "want": [
+     0.0,
+     -850.0,
+     116.0
+    ],
+    "want_yaw": 90.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     -6.19,
+     90.0,
+     0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -850.0,
+    116.0
+   ],
+   "actual_yaw": 90.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    -6.19,
+    90.0,
+    0.0
+   ],
+   "pitch_err_deg": -0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_shoulders_side.png"
+  },
+  {
+   "tag": "feet",
+   "side": 0.0,
+   "dist": 110.0,
+   "blend": 1.0,
+   "feature_z": 12.0,
+   "frame": 196,
+   "light_intensity": 1333.3,
+   "slots_painted": {},
+   "place": {
+    "side": 0.0,
+    "dist": 110.0,
+    "pitch_want": -53.24,
+    "want": [
+     0.0,
+     -890.0,
+     116.0
+    ],
+    "want_yaw": -0.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     -6.19,
+     90.0,
+     0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -890.0,
+    116.0
+   ],
+   "actual_yaw": 0.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    -53.24,
+    90.0,
+    0.0
+   ],
+   "pitch_err_deg": -0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_feet.png"
+  },
+  {
+   "tag": "feet34",
+   "side": 34.0,
+   "dist": 110.0,
+   "blend": 1.0,
+   "feature_z": 12.0,
+   "frame": 220,
+   "light_intensity": 1333.3,
+   "slots_painted": {},
+   "place": {
+    "side": 34.0,
+    "dist": 110.0,
+    "pitch_want": -53.24,
+    "want": [
+     0.0,
+     -890.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     -53.24,
+     90.0,
+     0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -890.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    -53.24,
+    90.0,
+    0.0
+   ],
+   "pitch_err_deg": -0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_feet34.png"
+  },
+  {
+   "tag": "abl_slot2_metal_shoulders",
+   "side": 0.0,
+   "dist": 150.0,
+   "blend": 1.0,
+   "feature_z": 143.0,
+   "frame": 244,
+   "light_intensity": 2479.3,
+   "slots_painted": {
+    "2": "GN_Metal"
+   },
+   "place": {
+    "side": 0.0,
+    "dist": 150.0,
+    "pitch_want": -6.19,
+    "want": [
+     0.0,
+     -850.0,
+     116.0
+    ],
+    "want_yaw": -0.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     -53.24,
+     90.0,
+     0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -850.0,
+    116.0
+   ],
+   "actual_yaw": 0.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    -6.19,
+    90.0,
+    0.0
+   ],
+   "pitch_err_deg": -0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_abl_slot2_metal_shoulders.png"
+  },
+  {
+   "tag": "abl_slot0_metal_shoulders",
+   "side": 0.0,
+   "dist": 150.0,
+   "blend": 1.0,
+   "feature_z": 143.0,
+   "frame": 268,
+   "light_intensity": 2479.3,
+   "slots_painted": {
+    "0": "GN_Metal"
+   },
+   "place": {
+    "side": 0.0,
+    "dist": 150.0,
+    "pitch_want": -6.19,
+    "want": [
+     0.0,
+     -850.0,
+     116.0
+    ],
+    "want_yaw": -0.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     -6.19,
+     90.0,
+     0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -850.0,
+    116.0
+   ],
+   "actual_yaw": 0.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    -6.19,
+    90.0,
+    0.0
+   ],
+   "pitch_err_deg": -0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_abl_slot0_metal_shoulders.png"
+  },
+  {
+   "tag": "abl_slot2_metal_feet",
+   "side": 0.0,
+   "dist": 110.0,
+   "blend": 1.0,
+   "feature_z": 12.0,
+   "frame": 292,
+   "light_intensity": 1333.3,
+   "slots_painted": {
+    "2": "GN_Metal"
+   },
+   "place": {
+    "side": 0.0,
+    "dist": 110.0,
+    "pitch_want": -53.24,
+    "want": [
+     0.0,
+     -890.0,
+     116.0
+    ],
+    "want_yaw": -0.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     -6.19,
+     90.0,
+     0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -890.0,
+    116.0
+   ],
+   "actual_yaw": 0.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    -53.24,
+    90.0,
+    0.0
+   ],
+   "pitch_err_deg": -0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_abl_slot2_metal_feet.png"
+  },
+  {
+   "tag": "abl_slot0_metal_feet",
+   "side": 0.0,
+   "dist": 110.0,
+   "blend": 1.0,
+   "feature_z": 12.0,
+   "frame": 316,
+   "light_intensity": 1333.3,
+   "slots_painted": {
+    "0": "GN_Metal"
+   },
+   "place": {
+    "side": 0.0,
+    "dist": 110.0,
+    "pitch_want": -53.24,
+    "want": [
+     0.0,
+     -890.0,
+     116.0
+    ],
+    "want_yaw": -0.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot_before": [
+     -53.24,
+     90.0,
+     0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -890.0,
+    116.0
+   ],
+   "actual_yaw": 0.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "cam_actual": [
+    -53.24,
+    90.0,
+    0.0
+   ],
+   "pitch_err_deg": -0.0,
+   "screen_head": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feature": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "screen_feet": {
+    "err": "cannot unpack non-iterable Vector2D object"
+   },
+   "png": "E:/GNight/Saved/shots/w253_abl_slot0_metal_feet.png"
+  }
+ ],
+ "slots": {
+  "count": 3,
+  "names": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "base_color_refs": [
+   null,
+   null,
+   null
+  ]
+ },
+ "metal_asset": "GN_Metal",
+ "pin": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "scene": {
+  "cam_loc": [
+   0.0,
+   -1000.0,
+   159.28
+  ],
+  "cam_rot": [
+   0.0,
+   90.0,
+   -0.0
+  ],
+  "pawn": [
+   0.0,
+   -1000.0,
+   101.28
+  ],
+  "cam_z": 159.28
+ },
+ "blend_readback": {
+  "1.0": 1.0
+ }
+}

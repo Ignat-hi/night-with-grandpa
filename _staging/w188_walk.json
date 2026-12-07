@@ -1,0 +1,731 @@
+{
+ "frame": 442,
+ "phase": "done",
+ "errors": [],
+ "shots": [
+  {
+   "label": "w188_walk_a",
+   "png": "E:/GNight/Saved/shots\\w188_walk_a.png"
+  },
+  {
+   "label": "w188_walk_b",
+   "png": "E:/GNight/Saved/shots\\w188_walk_b.png"
+  },
+  {
+   "label": "w188_walk_c",
+   "png": "E:/GNight/Saved/shots\\w188_walk_c.png"
+  },
+  {
+   "label": "w188_walk_d",
+   "png": "E:/GNight/Saved/shots\\w188_walk_d.png"
+  },
+  {
+   "label": "w188_pin_a",
+   "png": "E:/GNight/Saved/shots\\w188_pin_a.png"
+  },
+  {
+   "label": "w188_pin_b",
+   "png": "E:/GNight/Saved/shots\\w188_pin_b.png"
+  },
+  {
+   "label": "w188_pin_c",
+   "png": "E:/GNight/Saved/shots\\w188_pin_c.png"
+  }
+ ],
+ "samples": [
+  {
+   "label": "w188_walk_a",
+   "png": "E:/GNight/Saved/shots\\w188_walk_a.png",
+   "frame": 281,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "dist": 320.0,
+   "azimuth": 0.0,
+   "pose_local": {
+    "head": [
+     18.77,
+     0.0,
+     61.04
+    ],
+    "neck": [
+     14.68,
+     0.0,
+     51.72
+    ],
+    "spine_03": [
+     9.33,
+     0.0,
+     38.55
+    ],
+    "spine_02": [
+     3.71,
+     0.0,
+     23.22
+    ],
+    "spine_01": [
+     0.0,
+     0.0,
+     7.31
+    ],
+    "pelvis": [
+     0.0,
+     0.0,
+     0.22
+    ],
+    "hand.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "hand.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.R": [
+     0.0,
+     0.0,
+     -96.0
+    ]
+   }
+  },
+  {
+   "label": "w188_walk_b",
+   "png": "E:/GNight/Saved/shots\\w188_walk_b.png",
+   "frame": 303,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "dist": 320.0,
+   "azimuth": 0.0,
+   "pose_local": {
+    "head": [
+     18.77,
+     0.0,
+     61.04
+    ],
+    "neck": [
+     14.68,
+     0.0,
+     51.72
+    ],
+    "spine_03": [
+     9.33,
+     0.0,
+     38.55
+    ],
+    "spine_02": [
+     3.71,
+     0.0,
+     23.22
+    ],
+    "spine_01": [
+     0.0,
+     0.0,
+     7.31
+    ],
+    "pelvis": [
+     0.0,
+     0.0,
+     0.22
+    ],
+    "hand.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "hand.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.R": [
+     0.0,
+     0.0,
+     -96.0
+    ]
+   }
+  },
+  {
+   "label": "w188_walk_c",
+   "png": "E:/GNight/Saved/shots\\w188_walk_c.png",
+   "frame": 325,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "dist": 320.0,
+   "azimuth": 0.0,
+   "pose_local": {
+    "head": [
+     18.77,
+     0.0,
+     61.04
+    ],
+    "neck": [
+     14.68,
+     0.0,
+     51.72
+    ],
+    "spine_03": [
+     9.33,
+     0.0,
+     38.55
+    ],
+    "spine_02": [
+     3.71,
+     0.0,
+     23.22
+    ],
+    "spine_01": [
+     0.0,
+     0.0,
+     7.31
+    ],
+    "pelvis": [
+     0.0,
+     0.0,
+     0.22
+    ],
+    "hand.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "hand.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.R": [
+     0.0,
+     0.0,
+     -96.0
+    ]
+   }
+  },
+  {
+   "label": "w188_walk_d",
+   "png": "E:/GNight/Saved/shots\\w188_walk_d.png",
+   "frame": 347,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "dist": 320.0,
+   "azimuth": 0.0,
+   "pose_local": {
+    "head": [
+     18.77,
+     0.0,
+     61.04
+    ],
+    "neck": [
+     14.68,
+     0.0,
+     51.72
+    ],
+    "spine_03": [
+     9.33,
+     0.0,
+     38.55
+    ],
+    "spine_02": [
+     3.71,
+     0.0,
+     23.22
+    ],
+    "spine_01": [
+     0.0,
+     0.0,
+     7.31
+    ],
+    "pelvis": [
+     0.0,
+     0.0,
+     0.22
+    ],
+    "hand.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "hand.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.R": [
+     0.0,
+     0.0,
+     -96.0
+    ]
+   }
+  },
+  {
+   "label": "w188_pin_a",
+   "png": "E:/GNight/Saved/shots\\w188_pin_a.png",
+   "frame": 383,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "dist": 320.0,
+   "azimuth": 0.0,
+   "pose_local": {
+    "head": [
+     18.77,
+     0.0,
+     61.04
+    ],
+    "neck": [
+     14.67,
+     0.0,
+     51.72
+    ],
+    "spine_03": [
+     9.33,
+     0.0,
+     38.55
+    ],
+    "spine_02": [
+     3.71,
+     0.0,
+     23.22
+    ],
+    "spine_01": [
+     -0.0,
+     0.0,
+     7.31
+    ],
+    "pelvis": [
+     -0.0,
+     0.0,
+     0.22
+    ],
+    "hand.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "hand.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.R": [
+     0.0,
+     0.0,
+     -96.0
+    ]
+   }
+  },
+  {
+   "label": "w188_pin_b",
+   "png": "E:/GNight/Saved/shots\\w188_pin_b.png",
+   "frame": 397,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "dist": 320.0,
+   "azimuth": 0.0,
+   "pose_local": {
+    "head": [
+     18.77,
+     0.0,
+     61.04
+    ],
+    "neck": [
+     14.67,
+     0.0,
+     51.72
+    ],
+    "spine_03": [
+     9.33,
+     0.0,
+     38.55
+    ],
+    "spine_02": [
+     3.71,
+     0.0,
+     23.22
+    ],
+    "spine_01": [
+     -0.0,
+     0.0,
+     7.31
+    ],
+    "pelvis": [
+     -0.0,
+     0.0,
+     0.22
+    ],
+    "hand.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "hand.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.R": [
+     0.0,
+     0.0,
+     -96.0
+    ]
+   }
+  },
+  {
+   "label": "w188_pin_c",
+   "png": "E:/GNight/Saved/shots\\w188_pin_c.png",
+   "frame": 411,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "dist": 320.0,
+   "azimuth": 0.0,
+   "pose_local": {
+    "head": [
+     18.77,
+     0.0,
+     61.04
+    ],
+    "neck": [
+     14.67,
+     0.0,
+     51.72
+    ],
+    "spine_03": [
+     9.33,
+     0.0,
+     38.55
+    ],
+    "spine_02": [
+     3.71,
+     0.0,
+     23.22
+    ],
+    "spine_01": [
+     -0.0,
+     0.0,
+     7.31
+    ],
+    "pelvis": [
+     -0.0,
+     0.0,
+     0.22
+    ],
+    "hand.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "hand.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.R": [
+     0.0,
+     0.0,
+     -96.0
+    ]
+   }
+  }
+ ],
+ "notes": [
+  "tick callback registered"
+ ],
+ "branch": "forced_clip",
+ "editor_world": "L_ParkNight",
+ "component_api": {
+  "get_cloth_physics_enabled": false,
+  "cloth_physics_enabled": false,
+  "get_num_materials": true,
+  "get_anim_instance": true,
+  "num_materials": 3
+ },
+ "settle_start_loc": [
+  0.0,
+  2600.0,
+  122.83
+ ],
+ "settle_moved_cm": 0.0,
+ "forced_clip": {
+  "tried": true,
+  "mode_set": false,
+  "play_called": false,
+  "asset": null,
+  "attrs": {
+   "play_animation": true,
+   "set_animation": true,
+   "set_animation_mode": true,
+   "get_editor_property": true,
+   "set_editor_property": true
+  }
+ },
+ "pin_loc": [
+  0.0,
+  2600.0,
+  122.83
+ ]
+}

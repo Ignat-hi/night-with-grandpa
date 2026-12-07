@@ -1,0 +1,90 @@
+{
+ "prefix": "w193",
+ "world_advances": true,
+ "branch": "ai_locomotion",
+ "settle_moved_cm": 8.85,
+ "pairs": {
+  "w193_00->w193_01": {
+   "clock_delta_s": 1.059,
+   "locomotion_cm": 0.0,
+   "pose_max_delta_cm": 0.69,
+   "pose_worst_bone": "head"
+  },
+  "w193_01->w193_02": {
+   "clock_delta_s": 0.815,
+   "locomotion_cm": 0.0,
+   "pose_max_delta_cm": 1.41,
+   "pose_worst_bone": "head"
+  },
+  "w193_02->w193_03": {
+   "clock_delta_s": 0.835,
+   "locomotion_cm": 0.0,
+   "pose_max_delta_cm": 0.06,
+   "pose_worst_bone": "head"
+  },
+  "w193_03->w193_04": {
+   "clock_delta_s": 0.841,
+   "locomotion_cm": 0.0,
+   "pose_max_delta_cm": 1.34,
+   "pose_worst_bone": "head"
+  },
+  "w193_04->w193_05": {
+   "clock_delta_s": 0.886,
+   "locomotion_cm": 0.0,
+   "pose_max_delta_cm": 0.67,
+   "pose_worst_bone": "head"
+  },
+  "w193_05->w193_06": {
+   "clock_delta_s": 0.849,
+   "locomotion_cm": 0.0,
+   "pose_max_delta_cm": 0.75,
+   "pose_worst_bone": "head"
+  },
+  "w193_06->w193_07": {
+   "clock_delta_s": 0.821,
+   "locomotion_cm": 0.0,
+   "pose_max_delta_cm": 1.21,
+   "pose_worst_bone": "head"
+  },
+  "w193_05_vs_w193_06": {
+   "cape_changed_px": 14144,
+   "cape_pct": 15.928,
+   "head_changed_px": 1165,
+   "cloth_changed_px": 15080,
+   "cloth_pct": 27.171,
+   "control_bg_px": 0,
+   "control_ground_px": 0
+  },
+  "w193_06_vs_w193_07": {
+   "cape_changed_px": 18437,
+   "cape_pct": 20.762,
+   "head_changed_px": 2587,
+   "cloth_changed_px": 17938,
+   "cloth_pct": 32.321,
+   "control_bg_px": 0,
+   "control_ground_px": 34394
+  },
+  "w193_00_vs_w193_07": {
+   "cape_changed_px": 13901,
+   "cape_pct": 15.654,
+   "head_changed_px": 784,
+   "cloth_changed_px": 15263,
+   "cloth_pct": 27.501,
+   "control_bg_px": 0,
+   "control_ground_px": 34405
+  }
+ },
+ "verdict": {
+  "pixel_pair_used": "w193_05_vs_w193_06",
+  "pixels_pair_controls_zero": true,
+  "locomotion_total_cm": 0.0,
+  "pose_max_delta_cm": 1.41,
+  "cape_changed_px": 14144,
+  "cloth_band_changed_px": 15080,
+  "head_changed_px": 1165,
+  "control_noise_px": 0,
+  "rig_animates": true,
+  "actor_translates": false,
+  "cape_moves": true
+ }
+}

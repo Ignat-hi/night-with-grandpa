@@ -1,0 +1,55 @@
+{
+ "errors": [
+  "the hole is still see-through after the fill (1067 cells) -- not exporting"
+ ],
+ "steps": {
+  "cloth_slot": 2,
+  "open_cells_before": 1067,
+  "cells_tested": 2109,
+  "hole_box": [
+   -0.15,
+   0.106,
+   0.76,
+   1.136
+  ],
+  "lip_faces": 137,
+  "boundary_edges": 90,
+  "loops_filled": [
+   {
+    "edges": 30,
+    "uv_n": 90,
+    "z": 1.074
+   },
+   {
+    "edges": 27,
+    "uv_n": 81,
+    "z": 1.068
+   },
+   {
+    "edges": 2,
+    "uv_n": 6,
+    "z": 1.033
+   },
+   {
+    "edges": 15,
+    "uv_n": 45,
+    "z": 1.056
+   },
+   {
+    "edges": 1,
+    "uv_n": 3,
+    "z": 0.981
+   },
+   {
+    "edges": 15,
+    "uv_n": 45,
+    "z": 1.056
+   }
+  ],
+  "verts_after": 25974,
+  "polys_after": 40842,
+  "open_cells_after": 1067
+ },
+ "shot": "E:/GNight/Saved/shots/w133_patched_cloth.png",
+ "ok": false
+}

@@ -96,6 +96,48 @@ def _tick(delta_seconds):
         break
 
 
-unreal.register_slate_post_tick_callback(_tick)
-emit("REPL READY qdir=%s" % QDIR)
+# KEEP THE EDITOR ALIVE.
+# -ExecutePythonScript runs this file and then calls RequestExit(), which defers
+# `QUIT_EDITOR` onto the game thread, UNLESS KeepPythonScriptAlive is set. Without this
+# the editor died ~25 s after launch -- right after UI init, the first tick after this
+# script returned -- with a clean
+#   Cmd: QUIT_EDITOR
+#   LogCore: Engine exit requested (reason: UUnrealEdEngine::CloseEditor())
+# and no crash bundle, which reads like an external kill and is not one.
+# (EditorPythonExecuter.cpp:71-78; the same fix is applied in
+#  _staging/build/capture_run5.py:2423 and _staging/build/w9_cloth_shot.py:162.)
+_KEEPALIVE = None
+for _name in ("EditorPythonScripting", "EditorPythonScriptingLibrary"):
+    _cls = getattr(unreal, _name, None)
+    if _cls is None:
+        emit("KEEPALIVE: unreal.%s absent" % _name)
+        continue
+    try:
+        _cls.set_keep_python_script_alive(True)
+    except Exception as _e:
+        emit("KEEPALIVE: unreal.%s.set_keep_python_script_alive(True) raised %s: %s"
+             % (_name, type(_e).__name__, _e))
+        continue
+    _KEEPALIVE = _name
+    break
+emit("KEEPALIVE = %s" % _KEEPALIVE)
+
+# KEEP THE POLL ALIVE.
+# The delegate returned by register_slate_post_tick_callback MUST be kept. A handle that is
+# dropped is collectable, and a collected poll is a REPL that silently stops answering: on
+# 2026-10-17 cmd_005.py (written 22:46:05) never produced res_005.txt, while cmd_004's own
+# callback was still firing at n=1000 phase=done precisely because IT stored its handle
+# (unreal._W41LAMP4_HANDLES, cmd_004.py:287-297). The failure is silent in both directions --
+# no exception, no log line, nothing to grep -- so the handle is pinned on the `unreal`
+# module, which outlives this function's frame and every exec'd script's globals.
+_prev = getattr(unreal, "_GNQ_TICK_HANDLE", None)
+if _prev is not None:
+    try:
+        unreal.unregister_slate_post_tick_callback(_prev)
+        emit("REPL: released previous poll handle")
+    except Exception as _e:
+        emit("REPL: previous handle release raised %s: %s" % (type(_e).__name__, _e))
+_handle = unreal.register_slate_post_tick_callback(_tick)
+unreal._GNQ_TICK_HANDLE = _handle
+emit("REPL READY qdir=%s handle=%r" % (QDIR, _handle))
 flush("boot")

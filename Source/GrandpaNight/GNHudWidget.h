@@ -28,7 +28,7 @@
 // packaged run. This class follows that pattern; the GameMode creates it.
 //
 // ── Tick contract ──
-// Same as GNSubtitleWidget.h:67-81 and for the same reason. The clock is a PULL
+// Same as GNSubtitleWidget.h:64-75 and for the same reason. The clock is a PULL
 // from AGrandpaNightGameMode::GetCurrentGameHour() in NativeTick, because
 // UI_SPEC.md §3.2 measured that OnGameHourPassed has never been observed firing
 // in PIE. This class must NOT carry meta=(DisableNativeTick).
@@ -46,7 +46,7 @@ class UTextBlock;
  *
  * Deliberately absent, per UI_SPEC.md §1.2-§1.4: no health bar, no stamina bar,
  * no minimap, no compass, no proximity readout. EGNProximity is not included
- * here and must never be (GNSubtitleWidget.h:40-49 argues the same point from
+ * here and must never be (GNSubtitleWidget.h:34-44 argues the same point from
  * the other side: a "how close is he" number converts a listening problem into
  * a reading problem, and the listening problem is the game).
  *
@@ -89,12 +89,14 @@ public:
 	static FLinearColor NightClockColour(float NightProgress);
 
 	/**
-	 * The objective line's opacity for a time `Seconds` into its 4 s life.
-	 * 0.6 s fade in, 2.8 s hold, 0.6 s fade out; 0 outside [0, 4).
-	 * Exposed as a function of time rather than driven from a stored curve so a
-	 * test can walk it without a tick.
+	 * The objective line's opacity for a time `Seconds` into a life of
+	 * `LifetimeSeconds`. The curve is 15 % fade in, 70 % hold, 15 % fade out —
+	 * at the default 4 s that is 0.6 / 2.8 / 0.6 (UI_SPEC.md §5.2); 0 outside
+	 * [0, LifetimeSeconds). Scaling by the property is what makes the fade and
+	 * the clear one rule. Exposed as a function of time rather than driven from
+	 * a stored curve so a test can walk it without a tick.
 	 */
-	static float ObjectiveOpacityAt(float Seconds);
+	static float ObjectiveOpacityAt(float Seconds, float LifetimeSeconds = 4.0f);
 
 	/** Bilingual objective copy. No digits (UI_SPEC.md §1.2). */
 	static FText ObjectiveTextForLanguage(bool bRussian);
@@ -133,8 +135,14 @@ public:
 
 	/** Phase 1 (L_ParkNight) renders the clock at 50 %: present and readable,
 	 *  not a countdown the player is being timed against (UI_SPEC.md §3.2).
-	 *  Set by the owner of the level's rules — the GameMode — not by a branch
-	 *  on the level's name inside this class. */
+	 *
+	 * ⛔ The implemented route is ONE value for every map: the GameMode applies
+	 * its CDO property `HudClockOpacity = 0.5f` (GrandpaNightGameMode.h:637-638)
+	 * at widget creation (GrandpaNightGameMode.cpp:3140). UI_SPEC.md:126 asks
+	 * for a per-level parameter "set by the level Blueprint"; that mechanism is
+	 * NOT implemented. A level wanting a different opacity must override the
+	 * GameMode class or call this setter from its own Blueprint. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|HUD")
 	void SetClockOpacity(float InOpacity);
 
 protected:

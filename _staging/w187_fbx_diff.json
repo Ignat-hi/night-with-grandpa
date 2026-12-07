@@ -1,0 +1,17 @@
+{
+ "new_verts": 5153,
+ "old_verts": 5153,
+ "new_poly_indices": 27597,
+ "old_poly_indices": 27597,
+ "same_vertex_multiset": true,
+ "verts_only_new": 0,
+ "verts_only_old": 0,
+ "same_polygon_multiset": true,
+ "polygons": {
+  "new": 9199,
+  "old": 9199
+ },
+ "same_surface": true,
+ "skirt_untouched": true,
+ "verdict": "IDENTICAL_SURFACE"
+}

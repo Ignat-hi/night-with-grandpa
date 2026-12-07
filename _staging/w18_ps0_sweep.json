@@ -1,0 +1,32 @@
+{
+ "C1_ApronTree_07": [
+  "SM_Ground_Park (PersistentLevel.StaticMeshActor_0)",
+  "AAA_ApronTree_07 (PersistentLevel.StaticMeshActor_162)"
+ ],
+ "C2_PlayerStart_1": [],
+ "query_worldstatic": [
+  "AAA_Treeline_05 (PersistentLevel.StaticMeshActor_137)"
+ ],
+ "query_no_filter": [
+  "WorldSettings (PersistentLevel.WorldSettings)",
+  "Brush0 (PersistentLevel.Brush_0)",
+  "SM_Gazebo (PersistentLevel.StaticMeshActor_8)",
+  "SM_Carousel (PersistentLevel.StaticMeshActor_9)",
+  "SkyAtmo (PersistentLevel.SkyAtmosphere_0)",
+  "Skylight_Night (PersistentLevel.SkyLight_0)",
+  "NightFog (PersistentLevel.ExponentialHeightFog_0)",
+  "NavMeshBounds_Park (PersistentLevel.NavMeshBoundsVolume_0)",
+  "SM_Ground_Park (PersistentLevel.StaticMeshActor_0)",
+  "PPV_NightGrade (PersistentLevel.PostProcessVolume_0)",
+  "RecastNavMesh-Default (PersistentLevel.RecastNavMesh-Default)",
+  "PZ_Open_Ground (PersistentLevel.AudioVolume_0)",
+  "PZ_Gazebo (PersistentLevel.AudioVolume_1)",
+  "PZ_Carousel (PersistentLevel.AudioVolume_2)",
+  "BuoyancyManager0 (PersistentLevel.BuoyancyManager_0)",
+  "DefaultPhysicsVolume0 (PersistentLevel.DefaultPhysicsVolume_0)",
+  "GameplayDebuggerPlayerManager0 (PersistentLevel.GameplayDebuggerPlayerManager_0)",
+  "Actor (PersistentLevel.ChaosDebugDrawActor)",
+  "AbstractNavData-Default (PersistentLevel.AbstractNavData-Default)"
+ ],
+ "instrument": "TRUSTED"
+}

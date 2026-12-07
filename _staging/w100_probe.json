@@ -1,0 +1,74 @@
+{
+ "frame": 31,
+ "phase": "failed",
+ "errors": [
+  "make_camera: eback (most recent call last):\n  File \"E:/GNight/_staging/w100_probe.py\", line 202, in make_camera\n    cap = unreal.GameplayStatics.spawn_actor_from_class(\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: type object 'GameplayStatics' has no attribute 'spawn_actor_from_class'\n"
+ ],
+ "notes": [
+  "tick callback registered"
+ ],
+ "shots": [],
+ "bones": {
+  "_error": "no get_bone_names: 'SkeletalMeshComponent' object has no attribute 'get_bone_names'",
+  "_num_bones": 15,
+  "_bone_names_head": [
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck_01",
+   "head",
+   "clavicle_l",
+   "upperarm_l",
+   "lowerarm_l",
+   "hand_l",
+   "thigh_l",
+   "calf_l",
+   "foot_l",
+   "ball_l"
+  ],
+  "root": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "pelvis": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "spine_01": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "spine_02": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "spine_03": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "neck_01": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "head": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "clavicle_l": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "upperarm_l": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "lowerarm_l": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "hand_l": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "thigh_l": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "calf_l": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "foot_l": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo",
+  "ball_l": "err 'SkeletalMeshComponent' object has no attribute 'get_bone_lo"
+ },
+ "scale": {
+  "actor_scale3d": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "comp_world_scale3d": "err 'SkeletalMeshComponent' object has no attribute 'get_component_transform'",
+  "relative_scale3d": [
+   0.59,
+   0.59,
+   0.59
+  ]
+ },
+ "cloth_toggles": [],
+ "capture_api": {},
+ "editor_world": "L_ParkNight",
+ "pawn": [
+  0.0,
+  -1000.0,
+  101.28
+ ],
+ "threat_loc": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "camera_ok": false
+}

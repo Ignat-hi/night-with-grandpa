@@ -1,0 +1,156 @@
+{
+ "phase": "done",
+ "frame": 102,
+ "errors": [],
+ "samples": [
+  {
+   "tag": "t003",
+   "at_s": 1.68,
+   "threat_loc": [
+    -805.69,
+    3662.21,
+    113.73
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-805.7,3662.2,17.7) world_min=(-28.4,-29.8,-33.1) world_max=(30.1,114.8,91.5) world_center=(0.8,42.5,29.2) dist_from_comp_cm=3708.5 local_min=(-3631.06,801.36,-50.23) local_span=(143.62,102.24,123.06) world_span=(58.49,144.58,124.64) raw=[0=(23.5,109.3,31.5)] [1=(23.3,108.1,30.1)] [2=(22.7,110.7,29.8)] ",
+   "png": "E:/GNight/Saved/shots/w217_t003.png",
+   "actor_bounds": [
+    154.8,
+    124.54,
+    96.0
+   ]
+  },
+  {
+   "tag": "t003",
+   "at_s": 1.47,
+   "threat_loc": [
+    -805.69,
+    3662.21,
+    113.73
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-805.7,3662.2,17.7) world_min=(-28.4,-29.8,-33.1) world_max=(30.1,114.8,91.5) world_center=(0.8,42.5,29.2) dist_from_comp_cm=3708.5 local_min=(-3631.06,801.36,-50.23) local_span=(143.62,102.24,123.06) world_span=(58.49,144.58,124.64) raw=[0=(23.5,109.3,31.5)] [1=(23.3,108.1,30.1)] [2=(22.7,110.7,29.8)] ",
+   "png": "E:/GNight/Saved/shots/w217_t003.png",
+   "actor_bounds": [
+    154.8,
+    124.54,
+    96.0
+   ]
+  },
+  {
+   "tag": "t003",
+   "at_s": 1.26,
+   "threat_loc": [
+    -805.69,
+    3662.21,
+    113.73
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-805.7,3662.2,17.7) world_min=(-28.4,-29.8,-33.1) world_max=(30.1,114.8,91.5) world_center=(0.8,42.5,29.2) dist_from_comp_cm=3708.5 local_min=(-3631.06,801.36,-50.23) local_span=(143.62,102.24,123.06) world_span=(58.49,144.58,124.64) raw=[0=(23.5,109.3,31.5)] [1=(23.3,108.1,30.1)] [2=(22.7,110.7,29.8)] ",
+   "png": "E:/GNight/Saved/shots/w217_t003.png",
+   "actor_bounds": [
+    154.8,
+    124.54,
+    96.0
+   ]
+  },
+  {
+   "tag": "t003",
+   "at_s": 1.05,
+   "threat_loc": [
+    -805.69,
+    3662.21,
+    113.73
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-805.7,3662.2,17.7) world_min=(-28.4,-29.8,-33.1) world_max=(30.1,114.8,91.5) world_center=(0.8,42.5,29.2) dist_from_comp_cm=3708.5 local_min=(-3631.06,801.36,-50.23) local_span=(143.62,102.24,123.06) world_span=(58.49,144.58,124.64) raw=[0=(23.5,109.3,31.5)] [1=(23.3,108.1,30.1)] [2=(22.7,110.7,29.8)] ",
+   "png": "E:/GNight/Saved/shots/w217_t003.png",
+   "actor_bounds": [
+    154.8,
+    124.54,
+    96.0
+   ]
+  },
+  {
+   "tag": "t003",
+   "at_s": 0.84,
+   "threat_loc": [
+    -805.69,
+    3662.21,
+    113.73
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-805.7,3662.2,17.7) world_min=(-28.4,-29.8,-33.1) world_max=(30.1,114.8,91.5) world_center=(0.8,42.5,29.2) dist_from_comp_cm=3708.5 local_min=(-3631.06,801.36,-50.23) local_span=(143.62,102.24,123.06) world_span=(58.49,144.58,124.64) raw=[0=(23.5,109.3,31.5)] [1=(23.3,108.1,30.1)] [2=(22.7,110.7,29.8)] ",
+   "png": "E:/GNight/Saved/shots/w217_t003.png",
+   "actor_bounds": [
+    154.8,
+    124.54,
+    96.0
+   ]
+  },
+  {
+   "tag": "t003",
+   "at_s": 0.64,
+   "threat_loc": [
+    -805.69,
+    3662.21,
+    113.73
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-805.7,3662.2,17.7) world_min=(-28.4,-29.8,-33.1) world_max=(30.1,114.8,91.5) world_center=(0.8,42.5,29.2) dist_from_comp_cm=3708.5 local_min=(-3631.06,801.36,-50.23) local_span=(143.62,102.24,123.06) world_span=(58.49,144.58,124.64) raw=[0=(23.5,109.3,31.5)] [1=(23.3,108.1,30.1)] [2=(22.7,110.7,29.8)] ",
+   "png": "E:/GNight/Saved/shots/w217_t003.png",
+   "actor_bounds": [
+    154.8,
+    124.54,
+    96.0
+   ]
+  },
+  {
+   "tag": "t003",
+   "at_s": 0.44,
+   "threat_loc": [
+    -805.69,
+    3662.21,
+    113.73
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-805.7,3662.2,17.7) world_min=(-28.4,-29.8,-33.1) world_max=(30.1,114.8,91.5) world_center=(0.8,42.5,29.2) dist_from_comp_cm=3708.5 local_min=(-3631.06,801.36,-50.23) local_span=(143.62,102.24,123.06) world_span=(58.49,144.58,124.64) raw=[0=(23.5,109.3,31.5)] [1=(23.3,108.1,30.1)] [2=(22.7,110.7,29.8)] ",
+   "png": "E:/GNight/Saved/shots/w217_t003.png",
+   "actor_bounds": [
+    154.8,
+    124.54,
+    96.0
+   ]
+  },
+  {
+   "tag": "t003",
+   "at_s": 0.43,
+   "threat_loc": [
+    -805.69,
+    3662.21,
+    113.73
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-805.7,3662.2,17.7) world_min=(-28.4,-29.8,-33.1) world_max=(30.1,114.8,91.5) world_center=(0.8,42.5,29.2) dist_from_comp_cm=3708.5 local_min=(-3631.06,801.36,-50.23) local_span=(143.62,102.24,123.06) world_span=(58.49,144.58,124.64) raw=[0=(23.5,109.3,31.5)] [1=(23.3,108.1,30.1)] [2=(22.7,110.7,29.8)] ",
+   "png": "E:/GNight/Saved/shots/w217_t003.png",
+   "actor_bounds": [
+    154.8,
+    124.54,
+    96.0
+   ]
+  },
+  {
+   "tag": "t003",
+   "at_s": 0.33,
+   "threat_loc": [
+    -805.69,
+    3662.21,
+    113.73
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(-805.7,3662.2,17.7) world_min=(-28.4,-29.8,-33.1) world_max=(30.1,114.8,91.5) world_center=(0.8,42.5,29.2) dist_from_comp_cm=3708.5 local_min=(-3631.06,801.36,-50.23) local_span=(143.62,102.24,123.06) world_span=(58.49,144.58,124.64) raw=[0=(23.5,109.3,31.5)] [1=(23.3,108.1,30.1)] [2=(22.7,110.7,29.8)] ",
+   "png": "E:/GNight/Saved/shots/w217_t003.png",
+   "actor_bounds": [
+    154.8,
+    124.54,
+    96.0
+   ]
+  }
+ ],
+ "notes": [],
+ "editor_world": "L_ParkNight",
+ "paused_before": true,
+ "wait_for_cloth_applied_via": "bWaitForParallelClothTask",
+ "wait_for_cloth_readback": true
+}

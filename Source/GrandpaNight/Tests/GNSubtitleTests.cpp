@@ -736,14 +736,19 @@ bool FGNVoiceSubtitleWindowWithinAudioTest::RunTest(const FString& Parameters)
 	// Tolerance is the manifest's OWN quantisation, not a sample count.
 	// subtitles.json stores durations to three decimals, so the largest
 	// representable rounding error is +/- 0.5 ms and the assertion bound is set
-	// at 1 ms. Measured against the 44 real files the worst deviation is 0.5 ms
-	// and the manifest sits LONG — subtitle over audio — on exactly 22 of the
-	// 44, which is the signature of rounding rather than of estimation.
+	// at 1 ms.
 	//
-	// This distinction is the whole answer to "is sync real or approximate":
-	// sample-exact at runtime, and agreeing with the audio to within half of the
-	// data file's last printed digit in the data itself. A hand-typed or
-	// estimated duration would miss by hundreds of milliseconds, not by 0.5.
+	// ⛔ THE MEASURED BASELINE IS 0.000 ms, NOT 0.5 ms (RV26-08). This comment
+	// used to say "the worst deviation is 0.5 ms and the manifest sits LONG on
+	// exactly 22 of the 44" - true when written, and falsified by the Beta 1
+	// conform that rewrote every delivered file to round(dur x 48000) frames
+	// (AGENTS.md section 6 item 7, _staging/w49_voice_conform.py). The current
+	// run says `worst_over= +0.000000 s worst_under= 0.000000 s`
+	// (_staging/testrun_w98b_nullrhi.log:4045). Leaving the old numbers here
+	// would teach a maintainer to treat a 0.5 ms drift as the normal baseline,
+	// and to re-derive the 1 ms bound as "2x the observed 0.5" instead of "2x
+	// the data file's own quantum". The BOUND is unchanged and still right;
+	// only the measurement of what this build actually does was stale.
 	constexpr double ManifestQuantumSeconds = 0.001; // three-decimal field, so +/- 0.5 ms
 	const double ToleranceSeconds = ManifestQuantumSeconds;
 
@@ -866,9 +871,19 @@ bool FGNVoiceLanguageSwitchTest::RunTest(const FString& Parameters)
 		FPaths::GetCleanFilename(Subsystem->ResolveVoiceFile(Probe, EGNAudioLanguage::English)),
 		FPaths::GetCleanFilename(RuPath));
 
-	// IDEMPOTENT. The second call must be a no-op. It matters because
-	// SetLanguage restarts a live line, so a redundant call is an audible
-	// stutter — the early-out is what stops it.
+	// IDEMPOTENT AS OBSERVED FROM A WORLDLESS SUBSYSTEM (RV26-09). The second
+	// call must leave the stored language and its resolution unchanged.
+	//
+	// ⛔ WHAT THIS DOES NOT TEST, said out loud so the name stops implying it. The
+	// audible half of the contract - SetLanguage restarts a live line, so a
+	// redundant call would be a stutter - cannot run here: MakeWorldlessSubsystem
+	// never starts a line, so ActiveLineId is EGNVoiceLineId::None and the restart
+	// branch (GNVoiceSubsystem.cpp:303-308) is never entered. Delete the early-out
+	// at :275-282 and every assertion below still passes: SetLanguage would assign
+	// the same language, re-persist it, log, and with no active line do nothing
+	// else. What is asserted here is the STORED value, which is what this fixture
+	// can decide; the stutter contract needs a live line and a world, and is not
+	// claimed by this test.
 	Subsystem->SetLanguage(EGNAudioLanguage::English);
 	TestEqual(TEXT("repeat call leaves the language alone"),
 		LangName(Subsystem->GetLanguage()), LangName(EGNAudioLanguage::English));

@@ -1,0 +1,87 @@
+w76: make the park playable - spawn inside, gate open, antagonist inside, navmesh re-baked
+
+The 2026-11-02 playtest report was two sentences: "where is the gameplay,
+and why can't I get into the park?" Both were one level-placement defect,
+not a code defect. Three authored transforms disagreed with the level they
+serve; the GameMode's centroid spawn rule, CanPawnFitAt, the chase beats
+and the AI were all working correctly on the wrong inputs.
+
+L_ParkNight edits (applied by _staging/w76_park_fix.py):
+
+  PlayerStart_0 (PS_Ignat)   (2100,-2100,200) yaw 0  ->  (-240,-1050,103.1) yaw 90
+    Was 2975 cm from the centroid, 340 cm past the east inner face and
+    990 cm south of the south one, facing away from the park. Correct
+    centroid pick, empty moonlit slab, park 30 m behind the player.
+
+  ParkGate                   (0,-1150,0) yaw 0      ->  (-147.5,-1297.5,0) yaw -90
+    The leaf filled the 330 cm opening and left 17.5 cm a side against a
+    44 cm agent radius, so the park was sealed to the navmesh too. Swung
+    90 degrees outward about its west edge: 306.3 cm clear doorway.
+
+  BP_Threat_C_0              (-2500,1500,116)       ->  (300,900,103.1)
+    Was 741 cm outside the wall ring, so his WanderRadius=1800 disc
+    covered only the north-west corner of a park nobody could enter.
+    Now 2023 cm from the spawn - inside his own level, not a jumpscare.
+
+Census unchanged: 289 StaticMeshActor, 2 PlayerStart, 11 PointLight,
+1 BP_Threat_C, 1 TargetPoint, 3 AudioVolume.
+
+Navmesh regression found and repaired. The level save ran before the
+load-time Recast bake finished, so no nav tiles were serialised: the map
+came back 77 559 B smaller (669675 -> 592116) and the packaged build drew
+the red on-screen "NAVMESH NEEDS TO BE REBUILT" (NavigationSystem.cpp:6254,
+gated by SupportsNavigationGeneration, false in a game build - a shipped
+build can report this but never repair it). Unbaked navmesh is this
+project's silent AI blocker. Root causes measured, not guessed:
+
+  - Build() is refused while ENavigationBuildLock::AsyncLoadLock (0x20,
+    NavigationSystem.h:110) is held during async map load, and the release
+    path is NoRebuild (NavigationSystem.cpp:1453), so nothing re-bakes.
+  - the editor quits on the next tick after -ExecutePythonScript unless
+    keep-alive is set (EditorPythonExecuter.cpp:74, :128) - not -unattended.
+
+_staging/w76_nav_rebuild.py sets keep-alive, retries RebuildNavigation
+every 15 frames, and decides completion on the navmesh itself (explicit
+non-zero query_extent; 6 standing points, needs >= 3 hits) instead of a
+clock. before 6/6 miss, after 5/6 hit - a negative control, and the one
+remaining miss is reported rather than smoothed over.
+L_ParkNight.umap 592116 B (17:54:34) -> 669981 B (18:41:24), +77865 B.
+
+Tests: GameplayParkTests.cpp constants are measurements of the level and
+now carry dated provenance; the file gains its load-bearing assertion -
+"the spawn the game uses is INSIDE the walled park" - which is the claim
+the playtest made. Three CHARACTERISATION TestFalse assertions that
+documented the old broken state were re-pointed at the shipped one.
+GrandpaNightGameMode.cpp gets a dated CORRECTION block; the rule is
+unchanged and the old coordinates are kept as history.
+
+Load-bearing: six constants reverted to the pre-fix values -> 243 Success
+/ 3 Fail, the two extra reds exactly TheDesignSpawnIsInsideThePark and
+PatrolDiscMissesThePlazaAndTheObjective.
+
+Gates: builds Editor Dev / Game Dev / Game Ship all Succeeded; suite
+246/245/1 (-nullrhi) and 253/252/1 (RHI), MISSING 0 in both, the single
+red being the intentional EscapeAndLoseGatesResolveAgainstRealLevels;
+both cooks exit 0; archive exes byte-identical to the built binaries.
+
+Packaged proof, fresh processes, real mouse and keyboard input:
+  - the red navmesh warning is gone from the menu frame;
+  - playerstart SELECTED label=PlayerStart_0 loc=(-240,-1050,103.1)
+    pawn_fits=1 engine_would_have_picked=PlayerStart_0, and the floor
+    datum latches at loc=(-240.0,-1050.0,101.3) (w76_run2.log:1749/:1896);
+  - the gate is open and passable both ways: w76_run4.log:2026
+    player=(10,-1074,101) inside the doorway -> :2086 player=(-3,-2029,101)
+    900 cm outside it, then walked back in;
+  - the AI patrols the whole park on the new navmesh (threat_nav=on-mesh,
+    cause=ok, five Wander destinations across the map), CHASE_1 at 60 s,
+    threat state -> Attack, outcome=Caught elapsed_s=109.132, and a second
+    night ending night survived state=Win elapsed_s=359.966.
+
+Receipt: Research/w76_park_playable_2026-11-02.md
+Frames: Research/evidence/w76_{menu_navmesh_ok,park_spawn_inside,
+        park_walk_gazebo,park_gate_open_from_outside,night_survived}.png
+
+Still open, untouched: TargetPoint_0 at (-2100,-2100) is outside the walls
+so the objective is never patrolled (documented open in a test rather than
+asserted away); the 100x bone-scale cloak bind; the non-finite Chaos cloth
+sim; the missing camera-cut track in the three Sequencers; r.AllowHDR.

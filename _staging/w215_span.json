@@ -1,0 +1,36 @@
+{
+ "phase": "done",
+ "frame": 103,
+ "errors": [],
+ "steps": [
+  {
+   "tag": "base",
+   "frames_waited": 30,
+   "elapsed_s": 14.11,
+   "action": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 local_min=(1795.24,-26.35,-50.72) local_max=(1939.38,44.05,82.97) local_span=(144.14,70.40,133.69) world_span=(58.60,143.06,135.41)",
+   "interactor": {
+    "class": "ChaosClothAssetSKMClothingSimulationInteractor",
+    "num_substeps": 1,
+    "num_iterations": 2,
+    "num_cloths": 1,
+    "num_kinematic_particles": 1369,
+    "num_dynamic_particles": 3784,
+    "simulation_time": 1.8855953216552734
+   },
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 local_min=(1795.24,-26.35,-50.72) local_max=(1939.38,44.05,82.97) local_span=(144.14,70.40,133.69) world_span=(58.60,143.06,135.41)",
+   "png": "E:/GNight/Saved/shots/w215_base.png"
+  }
+ ],
+ "notes": [],
+ "editor_world": "L_ParkNight",
+ "paused_before": true,
+ "interactor_before": {
+  "class": "ChaosClothAssetSKMClothingSimulationInteractor",
+  "num_substeps": 1,
+  "num_iterations": 2,
+  "num_cloths": 1,
+  "num_kinematic_particles": 1369,
+  "num_dynamic_particles": 3784,
+  "simulation_time": 1.9312199354171753
+ }
+}

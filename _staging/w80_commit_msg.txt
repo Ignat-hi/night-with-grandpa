@@ -1,0 +1,31 @@
+Park: spawn in the doorway, court cleared, and the antagonist moved off the spawn
+
+The owner's complaint was "where is the gameplay, and why can't I get into the park".
+The 11-02 pass got the pawn inside the walls, but the packaged first frame was a flat
+teal surface: the spawn sat inside a conifer's branch volume, and a spruce stood dead
+centre in the park's only doorway.
+
+Read-only probe first (_staging/w77_art_probe.py -> .json, 314 actors / 289 mesh AABBs,
+.umap SHA unchanged): ZERO clearance from (-240,-1050) to AAA_Canopy_14's foliage AABB.
+A clearance sweep of the whole gate approach found no usable ground at all, so the fix
+is the level, not the spawn constant: fir -> (900,-1600), spruce -> (400,-1500), and
+PlayerStart_0 -> (0,-1000,103.1) yaw 90, the centre of the doorway (opening X[-165,165]).
+Walk-axis clearance 0 -> 158 cm outside / 151 cm inside; nav hits 0 -> 6; .umap +264 B,
+not the -77 KB that a save-before-bake leaves.
+
+That exposed the real pacing defect: GN_Grandpa_Threat was authored at (300,900), 1924 cm
+from the spawn, so the first packaged night ended in a jumpscare at 11.255 s -- 49 s
+before CHASE_1 was even due. Moved to (0,2600): 3600 cm, projects on-mesh at
+(0,2600,20), 6 of 7 nav bake hits. Same input-free packaged night now reaches CHASE_1 at
+60.0 s, resolves it (outcome=LosesHim, 12.62 s of 20 s, outOfContact=3.02 s) and ends at
+143.244 s -- Witnessed in two preserved logs, not asserted.
+
+Tests now pin the doorway span, not just a point: reverting the spawn constant turns
+GameplayParkTests RED. Suite stays at baseline 246/245/1 -nullrhi; the one red is the
+deliberate EscapeAndLoseGatesResolveAgainstRealLevels. Editor Dev / Game Dev / Game Ship
+all Result: Succeeded; DEV and SHIP cooks exit 0.
+
+Frames eyes-gated: _staging/w79_a_3s.png ... w79_d_75s.png (park renders from inside it,
+no teal, no foliage in the lens), _staging/w78_t6.png (catch screen legible).
+
+Receipt: Research/w77_gate_court_2026-11-03.md sections 1-10.7.

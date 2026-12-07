@@ -1,0 +1,40 @@
+menu: stop printing "not set" over a DLSS mode that is running
+
+Found by opening the whole-page settings render, not by a test - every
+assertion in GNMenuWidgetTests was green while the Anti-Aliasing row read
+"not set" on a machine whose config says AAMode=DLSSUltraPerf
+(Saved\Config\WindowsEditor\GameUserSettings.ini:42).
+
+The collapse is deliberate: GetSelectableAAModes offers ONE row per delivered
+behaviour, so five of the six DLSS ordinals are aliases that appear in no list,
+and the menu's FindIndex on the raw stored ordinal returns INDEX_NONE, which
+GNMenuTextForOption renders as "not set" (GNMenuWidget.cpp:875-881). The
+rendering was right; the model was missing the operation that turns an alias
+into the row that represents it.
+
+- UGNGameUserSettings::GetRepresentativeAAMode(): every DLSS ordinal -> the DLSS
+  representative, every FSR ordinal -> FSRQuality, native rows and ordinals that
+  name no row returned unchanged. It lives in the settings class because that
+  class owns the collapse rule; re-deriving it in the menu is the drift the
+  existing comment there exists to prevent.
+- GetSelectableAAModes now reads it for both plugin arms, so there is still one
+  definition of the collapse.
+- The AA row falls back to it ONLY when the raw ordinal matched nothing, so a
+  hand-edited garbage ordinal still renders "not set" - that placeholder is
+  honest and must survive.
+
+Two tests: the mapping is total (6 DLSS rows, 3 FSR rows, native rows
+unchanged, 200 stays 200), and the real row built by the real builder from the
+real settings object names a stored alias and still names TSR as TSR.
+
+Before: 62d1ca0's Saved\shots\gn_settings_full.png, "Anti-Aliasing / Upscaling
+... not set". After: same file re-rendered, "DLSS Super Resolution"; logged
+"_staging\testrun_w52_aa_alias_rhi.log.copy" "config holds DLSSUltraPerf (6),
+row shows 'DLSS Super Resolution'". Suite 246 found / 245 Success / 1 Fail
+(the intentional EscapeAndLoseGates red).
+
+The other three suspicious values are NOT lies and are recorded as readability
+notes instead: Reflex "Off" matches ReflexMode=Off; Nanite "1" is
+bNaniteEnabled=True as a raw bool; Resolution Scale "0" follows
+bUseDynamicResolution=False and GetResolutionScaleInformationEx's
+GetScreenResolution() dependency, which a headless renderer lacks.

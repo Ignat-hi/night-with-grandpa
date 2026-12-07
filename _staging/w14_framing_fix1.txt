@@ -1,0 +1,435 @@
+==============================================================================
+STAGE 0  PREFLIGHT  --  writes nothing, needs no editor, imports no `unreal`
+==============================================================================
+
+  python      : C:\Program Files\Python313\python.exe
+  manifest    : E:\GNight\Audio\Voice\subtitles.json
+  destination : /Game/GrandpaNight/Cutscenes   (this script writes HERE and nowhere else)
+  display rate: 30 fps, tick resolution 24000
+
+------------------------------------------------------------------------------
+[0a] THE VOICE MANIFEST  --  every line id below is read out of this file, not invented
+------------------------------------------------------------------------------
+  22 lines, 3 speakers.  keys are the manifest's own ids, built the way GNVoiceSubsystem.cpp:394 builds them.
+  KEY            SPEAKER    DUR_RU TEXT_EN
+  grandma_01     Grandma    3.35   Ignat, sweetheart. I'm on my night shift, back in the morning.
+  grandma_02     Grandma    1.96   Don't sit by the window, please.
+  grandma_03     Grandma    2.04   Your grandpa's flashlight is in the closet. Just in case.
+  grandma_04     Grandma    1.76   Kisses. Sleep tight, dear.
+  grandpa_01     Grandpa    0.87   Shhh...
+  grandpa_02     Grandpa    1.05   Little Ignat...
+  grandpa_03     Grandpa    1.53   Come here, darling. Don't be afraid.
+  grandpa_04     Grandpa    2.36   I always check the carousel. Always.
+  grandpa_05     Grandpa    1.58   The rain... my rain.
+  grandpa_06     Grandpa    2.11   My boots are soaked. Been soaked for years.
+  grandpa_07     Grandpa    2.02   It's dark in the workshop. Like back then.
+  grandpa_08     Grandpa    2.46   Six a.m.? You won't live to see it.
+  ignat_01       Ignat      1.84   Grandpa?.. Is that you?
+  ignat_02       Ignat      2.24   Don't make noise... he hunts by sound.
+  ignat_03       Ignat      2.80   Six more hours... just six hours till dawn.
+  ignat_04       Ignat      2.68   The flashlight... just never point it at his face.
+  ignat_05       Ignat      3.88   I can hear his boots. Splashing through the water.
+  ignat_06       Ignat      2.25   The carousel is turning... all by itself.
+  ignat_07       Ignat      1.69   The rain hides my footsteps.
+  ignat_08       Ignat      2.29   He stopped. He's listening.
+  ignat_09       Ignat      3.52   Grandma, pick up... please pick up...
+  ignat_10       Ignat      2.92   Leather. He worked here. Half a century.
+
+------------------------------------------------------------------------------
+[0b] LINE-ID VALIDATION  --  the plan against the manifest, both directions
+------------------------------------------------------------------------------
+  9 distinct line ids used across 3 cutscenes
+  grandpa_01     Grandpa    dur_ru=0.87s
+  ignat_02       Ignat      dur_ru=2.24s
+  ignat_03       Ignat      dur_ru=2.80s
+  grandpa_02     Grandpa    dur_ru=1.05s
+  ignat_05       Ignat      dur_ru=3.88s
+  ignat_08       Ignat      dur_ru=2.29s
+  grandpa_04     Grandpa    dur_ru=2.36s
+  grandma_03     Grandma    dur_ru=2.04s
+  grandpa_08     Grandpa    dur_ru=2.46s
+  every line id resolves.  A refused id is silent, not an error, which is exactly why this is a hard FAIL here.
+  9 of 22 manifest lines are used.  The rest stay available for gameplay triggers -- this file does not consume the pack.
+
+------------------------------------------------------------------------------
+[0c] CUE-ID VALIDATION  --  the plan against GNAudioDirector's GClipTable, both directions
+------------------------------------------------------------------------------
+  61 registry rows in GNAudioDirector.cpp: 49 Generated, 12 Music.  This is the whole valid id set -- KnownClips is PRIVATE (GNAudioDirector.h:1043) with no public 'is this id known' query, so the table is the only statement of what exists.
+  row count 61 matches the 61 the receiver names in its own refusal message, so the parse did not miss a row shape.
+
+  #  CUEID                      IN REG LANE    LOOPED    USED AT
+  1  CS_INTRO_Arrival           yes    Music   False     CS_01_Gate f48
+  2  CS_MIDPOINT_Discovery      yes    Music   False     CS_02_Factory f80
+  3  CS_FINALE_Escape_Dawn      yes    Music   False     CS_03_Dawn f100
+
+  every CueId the plan emits is a real registry row.
+  and the receiver's prefix test (MUS_/CS_/STG_ -> PlayMusicOneShot, GNCutsceneReceiver.cpp:501) agrees with every id above on its lane, so no key would reach the wrong function.
+
+  3 distinct CueIds of 61 registry rows.  The rest are reachable from gameplay (GNAudioPlayMap wires the MUS_/STG_ beds and the threat-state stingers) -- this file does not consume the registry.
+  NOTE  CS_01_Gate f48: CS_INTRO_Arrival is a ~60 s bed and CS_01_Gate is 9.0 s, so the cue runs about 53 s PAST the end of the sequence.  UGNCutsceneReceiver routes it to PlayMusicOneShot with no fade (GNCutsceneReceiver.cpp:503-505), so it will be heard over gameplay.  That may be intended -- a cutscene bed bleeding into the level is normal -- but it is the owner's call, not a default.  Lengths are comment-derived, not measured: GNAudioPlayMap.cpp:260 -- '60 s cue for a ~60 s beat'
+  NOTE  CS_02_Factory f80: CS_MIDPOINT_Discovery is a ~45 s bed and CS_02_Factory is 10.0 s, so the cue runs about 38 s PAST the end of the sequence.  UGNCutsceneReceiver routes it to PlayMusicOneShot with no fade (GNCutsceneReceiver.cpp:503-505), so it will be heard over gameplay.  That may be intended -- a cutscene bed bleeding into the level is normal -- but it is the owner's call, not a default.  Lengths are comment-derived, not measured: GNAudioPlayMap.cpp:260 -- '45 for 45'
+  NOTE  CS_03_Dawn f100: CS_FINALE_Escape_Dawn is a ~86 s bed and CS_03_Dawn is 11.0 s, so the cue runs about 78 s PAST the end of the sequence.  UGNCutsceneReceiver routes it to PlayMusicOneShot with no fade (GNCutsceneReceiver.cpp:503-505), so it will be heard over gameplay.  That may be intended -- a cutscene bed bleeding into the level is normal -- but it is the owner's call, not a default.  Lengths are comment-derived, not measured: GNAudioDirector.cpp:314 -- 'a 86 s credits cue'
+
+------------------------------------------------------------------------------
+[0d] RECEIVER CONTRACT  --  actions, flags and payload pins read out of GNCutsceneReceiver
+------------------------------------------------------------------------------
+  ACTION   the receiver dispatches on: PlayVoiceLine, PlaySting, SetGameplayFlag
+  FLAG     the receiver recognises: GN_InputLocked, GN_InputFree, GN_CarouselTurning, GN_ChaseArmed, GN_ScareArmed, GN_Dawn
+  PINS     OnCutsceneEvent takes: Action, LineId, CueId, Flag, Value, IntArg
+
+  every Action this plan emits is dispatched by the receiver.  3 of the 3 it dispatches on are used; the unused ones cost nothing and are left in place.
+  NOTE  declared but not emitted by any of the three sequences: GN_CarouselTurning.  They are valid receiver names and are kept for the level/Blueprint side, so this is a NOTE, not a FAIL
+  5 of the 6 receiver flags are emitted.  GN_InputFree/GN_InputLocked have a real C++ target (SetPlayerInputLocked, GNCutsceneReceiver.cpp:548-557); GN_ChaseArmed/GN_Dawn/GN_ScareArmed are recognised and broadcast on OnGameplayFlag with no C++ target, so they only do something if a Blueprint is listening.
+
+  PAYLOAD KEYS MATCH THE RECEIVER EXACTLY, in order: Action, LineId, CueId, Flag, Value, IntArg
+  This is the check with the worst failure mode in the pipeline -- a stale key is a Blueprint Message Log NOTE, not an error -- so it is compared against the receiver's own signature rather than against a list typed here.
+  6 of 8 payload keys used (MovieSceneDirectorBlueprintUtils.cpp:293 refuses an array pin outright), and every value is a String, which is what FMovieSceneEventPayloadVariable::Value forces.
+
+------------------------------------------------------------------------------
+[0e] THE THREE CUTSCENES, AS AUTHORED
+------------------------------------------------------------------------------
+
+  CS_01_Gate   [I -- opening]   270 frames = 9.0 s at 30 fps
+     /Game/GrandpaNight/Cutscenes/CS_01_Gate
+     The player has not seen him yet. No sting, no chase, no scare --
+     the sequence's whole job is to put a shape in the dark behind the
+     gate and let Ignat's own warning do the work. The camera never
+     approaches him.
+
+     camera  (4 keys: frame, x, y, z cm, roll, pitch, yaw)
+       f0     loc(   -1121,     829,   180)  rot(  0.0,  -2.2, 144.4)
+       f90    loc(   -1322,     979,   176)  rot(  0.0,  -2.5, 144.6)
+       f180   loc(   -1522,    1128,   172)  rot(  0.0,  -2.6, 144.5)
+       f269   loc(   -1522,    1128,   172)  rot(  0.0,  -2.3, 142.0)
+
+     events  (7 keys)
+       FRAME  ACTION         PAYLOAD
+       f0     SetGameplayFlag {'Action': 'SetGameplayFlag', 'Flag': 'GN_InputLocked'}
+             lock the player before frame 0 evaluates, not after
+       f12    PlayVoiceLine  {'Action': 'PlayVoiceLine', 'LineId': 'grandpa_01'}
+             the hush. 0.87 s RU, so it is over well before the next key
+       f30    SetGameplayFlag {'Action': 'SetGameplayFlag', 'Flag': 'GN_InputFree'}
+             hand the player back EARLY, before the cut ends: he is
+             walking, not a cutscene
+       f48    PlaySting      {'Action': 'PlaySting', 'CueId': 'CS_INTRO_Arrival'}
+             one low swell under the push, not on the line.
+             CS_INTRO_Arrival is the act's own cue
+             (GNAudioPlayMap.cpp:262 wires EGNBeatCue::CutsceneIntro to
+             exactly this id, and GDD.md:167 is this beat -- the camera
+             arrives and he is behind it). The SFX-lane Stinger_Approach
+             was the other candidate and is the WRONG one:
+             GNAudioDirector.cpp:587 already plays it on
+             EGNThreatAudioState::Stalk, so a cutscene key would double
+             it
+       f96    PlayVoiceLine  {'Action': 'PlayVoiceLine', 'LineId': 'ignat_02'}
+             he hunts by sound. the instruction, before the player can
+             act on it
+       f150   PlayVoiceLine  {'Action': 'PlayVoiceLine', 'LineId': 'ignat_03'}
+             six hours till dawn. the goal, stated once, never repeated
+       f210   PlayVoiceLine  {'Action': 'PlayVoiceLine', 'LineId': 'grandpa_02'}
+             Little Ignat. first time he uses a name -- the frame does
+             not move for it
+
+  CS_02_Factory   [II -- mid-night escalation]   300 frames = 10.0 s at 30 fps
+     /Game/GrandpaNight/Cutscenes/CS_02_Factory
+     Midpoint. He crosses the room. This is the first beat where the
+     camera TRACKS a moving threat and the first flag that changes what
+     the AI is allowed to do. The escalation is a rule change
+     (GN_ChaseArmed), not a louder noise.
+
+     camera  (4 keys: frame, x, y, z cm, roll, pitch, yaw)
+       f0     loc(   -3243,    3784,   180)  rot(  0.0,  -1.5, 142.4)
+       f120   loc(   -3461,    3940,   176)  rot(  0.0,  -1.8, 147.0)
+       f210   loc(   -3840,    4149,   172)  rot(  0.0,  -2.3, 150.1)
+       f299   loc(   -3840,    4149,   172)  rot(  0.0,  -2.5, 161.1)
+
+     events  (7 keys)
+       FRAME  ACTION         PAYLOAD
+       f0     SetGameplayFlag {'Action': 'SetGameplayFlag', 'Flag': 'GN_InputLocked'}
+             lock
+       f20    PlayVoiceLine  {'Action': 'PlayVoiceLine', 'LineId': 'ignat_05'}
+             his boots in the water. the sound cue the player is being
+             trained to listen for
+       f80    PlaySting      {'Action': 'PlaySting', 'CueId': 'CS_MIDPOINT_Discovery'}
+             the room gets louder so the whisper has to work harder.
+             CS_MIDPOINT_Discovery is the midpoint's own cue
+             (GNAudioPlayMap.cpp:264 pairs EGNBeatCue::CutsceneMidpoint
+             with it, over GDD.md:168's factory beat). NOTE: there is no
+             press clip in the registry -- nothing under
+             Metal_Creak_*/Ratchet_Clank/Valve_Hiss is one -- so this key
+             raises the act, it does not start a machine. Add a SECOND
+             PlaySting beat on a real prop id if the press itself is
+             wanted. Stinger_Whisper is not it either:
+             GNAudioDirector.cpp:598 already plays that one on Charge
+       f140   SetGameplayFlag {'Action': 'SetGameplayFlag', 'Flag': 'GN_ChaseArmed', 'IntArg': '1'}
+             THE gameplay beat. IntArg is the chase level, 0..3; 1 =
+             Wander->Stalk only. The AI stays legible at midpoint -- full
+             Charge arrives in act III
+       f170   PlayVoiceLine  {'Action': 'PlayVoiceLine', 'LineId': 'ignat_08'}
+             he stopped, he is listening. pairs with the sting: the room
+             noise stops mattering
+       f215   PlayVoiceLine  {'Action': 'PlayVoiceLine', 'LineId': 'grandpa_04'}
+             I always check the carousel. the lie, stated as routine,
+             which is what makes it work: it is not a threat, it is a
+             habit
+       f270   SetGameplayFlag {'Action': 'SetGameplayFlag', 'Flag': 'GN_InputFree'}
+             hand the player back
+
+  CS_03_Dawn   [III -- dawn]   330 frames = 11.0 s at 30 fps
+     /Game/GrandpaNight/Cutscenes/CS_03_Dawn
+     Dawn. The scare is armed but never fired: this is the version
+     where the player makes it. The final beat is the ONLY flag that
+     mirrors a terminal state, and it carries no new information -- the
+     player already knows they survived, and the sequence exists to let
+     the body catch up to that.
+
+     camera  (4 keys: frame, x, y, z cm, roll, pitch, yaw)
+       f0     loc(    1550,      60,   415)  rot(  0.0,  -4.2, 135.4)
+       f110   loc(    1550,      60,   415)  rot(  0.0,  -4.2, 135.4)
+       f220   loc(    1550,      60,   415)  rot(  0.0,  -4.2, 135.4)
+       f329   loc(    1550,      60,   415)  rot(  0.0,  -4.2, 135.4)
+
+     events  (7 keys)
+       FRAME  ACTION         PAYLOAD
+       f0     SetGameplayFlag {'Action': 'SetGameplayFlag', 'Flag': 'GN_InputLocked'}
+             lock
+       f24    PlayVoiceLine  {'Action': 'PlayVoiceLine', 'LineId': 'grandma_03'}
+             his flashlight is in the closet. the object the whole night
+             was about, named once
+       f100   PlaySting      {'Action': 'PlaySting', 'CueId': 'CS_FINALE_Escape_Dawn'}
+             the only rising cue in the project, and the act's own:
+             GNAudioPlayMap.cpp:269 wires EGNBeatCue::CutsceneFinale to
+             it over GDD.md:169's dawn. There is NO stinger that fits --
+             the four are Approach/Whisper/Jumpscare/Death
+             (GNAudioDirector.cpp:280-283) and three of those are owned
+             by the AI state machine. The name is a lie the audio lane
+             already flagged (GNAudioPlayMap.cpp:265-267: the suffix
+             'Escape' names a different game; this finale is Ignat at a
+             window and nothing violent), but the FILE is right and the
+             registry is the only place an id can come from. The id is
+             validated against GNAudioDirector.cpp at preflight, so the
+             name cannot be quietly 'corrected' into an id that does not
+             exist
+       f140   SetGameplayFlag {'Action': 'SetGameplayFlag', 'Flag': 'GN_Dawn'}
+             terminal mirror. receiver: GetNightOutcome() -> Survived
+       f170   SetGameplayFlag {'Action': 'SetGameplayFlag', 'Flag': 'GN_ScareArmed', 'Value': '0.75'}
+             armed but NOT fired. the scare is reachable here and
+             deliberately left to the player; Value is its duration in
+             seconds if the receiver chooses to take it
+       f205   PlayVoiceLine  {'Action': 'PlayVoiceLine', 'LineId': 'grandpa_08'}
+             you won't live to see it. the last thing he says, and it is
+             wrong, which is the point: the sun is already up
+       f280   SetGameplayFlag {'Action': 'SetGameplayFlag', 'Flag': 'GN_InputFree'}
+             hand the player back, then end
+
+------------------------------------------------------------------------------
+[0f] STRUCTURAL SELF-CHECKS  --  the things that would only fail at runtime
+------------------------------------------------------------------------------
+
+  deriving camera aim from the measured subject path (no hand-guessed angles):
+     CS_01_Gate     f0    cam(  -1121,    829,  180)  ->  subject(  -2500,   1816,  114)  dist 16.97 m   rot(roll 0.0, pitch -2.25, yaw +144.42)
+     CS_01_Gate     f90   cam(  -1322,    979,  176)  ->  subject(  -2500,   1816,  114)  dist 14.46 m   rot(roll 0.0, pitch -2.48, yaw +144.62)
+     CS_01_Gate     f180  cam(  -1522,   1128,  172)  ->  subject(  -2585,   1887,  114)  dist 13.07 m   rot(roll 0.0, pitch -2.55, yaw +144.47)
+     CS_01_Gate     f269  cam(  -1522,   1128,  172)  ->  subject(  -2628,   1993,  115)  dist 14.05 m   rot(roll 0.0, pitch -2.31, yaw +141.96)
+     CS_02_Factory  f0    cam(  -3243,   3784,  180)  ->  subject(  -5600,   5600,  103)  dist 29.76 m   rot(roll 0.0, pitch -1.49, yaw +142.39)
+     CS_02_Factory  f120  cam(  -3461,   3940,  176)  ->  subject(  -5412,   5207,  103)  dist 23.27 m   rot(roll 0.0, pitch -1.81, yaw +147.00)
+     CS_02_Factory  f210  cam(  -3840,   4149,  172)  ->  subject(  -5310,   4995,  103)  dist 16.98 m   rot(roll 0.0, pitch -2.34, yaw +150.07)
+     CS_02_Factory  f299  cam(  -3840,   4149,  172)  ->  subject(  -5319,   4656,  103)  dist 15.65 m   rot(roll 0.0, pitch -2.54, yaw +161.10)
+     CS_03_Dawn     f0    cam(   1550,     60,  415)  ->  subject(    700,    700,  348)  dist 10.66 m   rot(roll 0.0, pitch -4.19, yaw +135.44)
+     CS_03_Dawn     f110  cam(   1550,     60,  415)  ->  subject(    700,    700,  348)  dist 10.66 m   rot(roll 0.0, pitch -4.19, yaw +135.44)
+     CS_03_Dawn     f220  cam(   1550,     60,  415)  ->  subject(    426,   1001,  348)  dist 14.67 m   rot(roll 0.0, pitch -4.19, yaw +135.44)
+     CS_03_Dawn     f329  cam(   1550,     60,  415)  ->  subject(     42,   1025,  348)  dist 17.91 m   rot(roll 0.0, pitch -4.19, yaw +135.44)
+
+  FRAMING CERTIFICATION -- is the antagonist inside the frustum on EVERY frame,
+     at EVERY position he has ever actually been observed at?
+     (this is the check the old hand-guessed angles could not express: 0/27, 0/29 and
+      15/32-into-a-wall were all discovered in PIE, three runs and two editors later)
+     CS_01_Gate     AUTHORED PATH  in-frame 1084 / 1084  (4 distinct positions)   worst off-axis   3.44 deg at f269   margin 14.26 deg
+                      AXES: horizontal   3.42 deg (1084/1084)   vertical   0.49 deg against a 10.18 deg half-height (1084/1084)   BOTH 1084/1084
+                      worst case at (-2570,1851,113)   range 16.97 .. 19.07 m
+     CS_01_Gate     FRAMEWISE     in-frame  271 /  271  (one position per FRAME, the shot's own claim)   worst off-axis   1.98 deg at f198   margin 15.72 deg
+                      AXES: horizontal   1.97 deg   vertical   0.19 deg against a 10.18 deg half-height   aim derived per key (tracks the walk)
+                    OBSERVED ENVELOPE in-frame  813 /  813  (3 positions ever seen)   worst   2.98 deg   -> all observed routes
+                      AXES: horizontal   2.94 deg   vertical   0.49 deg
+                    range 16.97 .. 19.07 m   yaw 141.96..144.62 (spread 2.67)  pitch -2.55..-2.25   vertical half-FOV 20.4 deg
+                      closest  16.97 m -> frame is  6.09 m tall, a 2 m figure is 32.8% of it
+                      furthest 19.07 m -> frame is  6.85 m tall, a 2 m figure is 29.2% of it
+  NOTE  CS_01_Gate: yaw pans 2.7 deg across the cut. That is now INTENTIONAL and derived -- it is what 'pans with him' means when the subject walks -- but it does mean the offline check interpolates the rotation channels rather than slerping between key quaternions. See _eval_camera for the bound.
+     CS_02_Factory  AUTHORED PATH  in-frame 1480 / 1505  (5 distinct positions)   worst off-axis  20.60 deg at f299   margin -2.90 deg
+                      AXES: horizontal  20.60 deg (1480/1505)   vertical   0.80 deg against a 10.18 deg half-height (1505/1505)   BOTH 1480/1505
+                      worst case at (-5600,5600,102)   range 22.53 .. 29.76 m
+     CS_02_Factory  FRAMEWISE     in-frame  301 /  301  (one position per FRAME, the shot's own claim)   worst off-axis   5.08 deg at f258   margin 12.62 deg
+                      AXES: horizontal   5.08 deg   vertical   0.09 deg against a 10.18 deg half-height   aim derived per key (tracks the walk)
+                    OBSERVED ENVELOPE in-frame 1179 / 1204  (4 positions ever seen)   worst  20.60 deg   -> PARTIAL
+                      AXES: horizontal  20.60 deg   vertical   1.40 deg
+  NOTE  CS_02_Factory: the frame does NOT contain every route the antagonist has been observed to take -- worst 20.6 deg off axis at (-5600,5600,102). He is an AI and his wander route is not reproducible across nights, so no FIXED key can promise this; the authored path still passes and is what the shot is aimed at. (W10: a vantage that DOES contain the envelope from inside the flat now exists -- (1550,60,415) at 12.22 deg, 44 interior positions clear 15 deg -- and CS_03_Dawn uses it. If this line still fires on CS_03_Dawn the shipped vantage and this search have diverged and one of them is wrong.) Established by RENDER, not by arithmetic: at (700,-600,415) the shot certifies 51/51 in frustum and the PNG after_w5/L_HomeDawn_CS_03_Dawn_cut_020.png shows a featureless wall with no antagonist in it. A frame that is in-frustum and behind a wall is not a shot.
+                    range 22.53 .. 29.76 m   yaw 142.39..161.10 (spread 18.71)  pitch -2.54..-1.49   vertical half-FOV 20.4 deg
+                      closest  22.53 m -> frame is  8.09 m tall, a 2 m figure is 24.7% of it
+                      furthest 29.76 m -> frame is 10.69 m tall, a 2 m figure is 18.7% of it
+  WARN  PRE-EXISTING, NOT AUTHORED THIS RUN -- standing debt, not introduced here: CS_02_Factory: the antagonist is inside BOTH frustum axes on only 1480 of 1505 frame x position tests against the AUTHORED path, and is 20.6 deg off axis (horizontal 20.6, vertical 0.8 against a 10.2 deg half-height) at frame 299. The aim is DERIVED, so this means the camera PATH crosses him or passes through geometry. Move the camera; do not adjust an angle.
+  NOTE  CS_02_Factory: yaw pans 18.7 deg across the cut. That is now INTENTIONAL and derived -- it is what 'pans with him' means when the subject walks -- but it does mean the offline check interpolates the rotation channels rather than slerping between key quaternions. See _eval_camera for the bound.
+     CS_03_Dawn     AUTHORED PATH  in-frame 4965 / 4965  (15 distinct positions)   worst off-axis  12.11 deg at f0   margin  5.59 deg
+                      AXES: horizontal  11.95 deg (4965/4965)   vertical   2.05 deg against a 10.18 deg half-height (4965/4965)   BOTH 4965/4965
+                      worst case at (42,1024,348)   range 10.66 .. 17.91 m
+     CS_03_Dawn     FRAMEWISE     in-frame  331 /  331  (one position per FRAME, the shot's own claim)   worst off-axis  12.11 deg at f330   margin  5.59 deg
+                      AXES: horizontal  11.95 deg   vertical   2.05 deg against a 10.18 deg half-height   aim LOCKED to (900.0, 700.0, 348.2)
+                    OBSERVED ENVELOPE in-frame 3972 / 3972  (12 positions ever seen)   worst  12.22 deg   -> all observed routes
+                      AXES: horizontal  12.25 deg   vertical   7.39 deg
+                    range 10.66 .. 17.91 m   yaw 135.44..135.44 (spread 0.00)  pitch -4.19..-4.19   vertical half-FOV 20.4 deg
+                      closest  10.66 m -> frame is  3.83 m tall, a 2 m figure is 52.3% of it
+                      furthest 17.91 m -> frame is  6.43 m tall, a 2 m figure is 31.1% of it
+                      LOCK TRADE: envelope declared load-bearing  3231 -> 3972 of 3972 (+741 tests)   framewise worst   5.24 ->  12.11 deg (+6.87)   -> ADMISSIBLE
+  NOTE  CS_03_Dawn: aim_locked trades +6.87 deg of framewise aim accuracy (5.24 deg tracked -> 12.11 deg locked) for +741 tests of envelope containment against a declared load-bearing envelope. That is the intended direction of the trade -- he is an AI and the route is not reproducible -- and it is still inside the frustum on every frame, but it is a real cost and it is named here so it cannot be spent silently again.
+
+  NOTE  CS_01_Gate: the final camera key differs from the one before it, so the last beat is a PAN with the position held -- 2 keys share (-1522,1128,172), so the frame drifts because `_look_at` re-aims it and not because the lens moves.  Intentional if you want the drift.
+  CS_01_Gate        7 event keys,  4 camera keys, 270 frames (9.0 s)
+  NOTE  CS_02_Factory: the final camera key differs from the one before it, so the last beat is a PAN with the position held -- 2 keys share (-3840,4149,172), so the frame drifts because `_look_at` re-aims it and not because the lens moves.  Intentional if you want the drift.
+  CS_02_Factory     7 event keys,  4 camera keys, 300 frames (10.0 s)
+  CS_03_Dawn        7 event keys,  4 camera keys, 330 frames (11.0 s)
+
+------------------------------------------------------------------------------
+[0g] THE PAYLOAD CONTRACT  --  what a receiver has to parse
+------------------------------------------------------------------------------
+  KEY        MEANING                                        TYPE
+  Action     which receiver to call: PlayVoiceLine / PlaySting / SetGameplayFlag String
+  LineId     UGNVoiceSubsystem::PlayVoiceLine id == the manifest key String
+  CueId      a GClipTable row id (GNAudioDirector.cpp:252-332), validated in [0c] String
+  Flag       gameplay flag name; receiver maps it to AGrandpaNightGameMode state String
+  Value      scalar argument; the receiver parses it to float String
+  IntArg     integer argument; the receiver parses it to int String
+
+  EVERY VALUE IS A STRING, and that is a hard engine limit, not a style choice:
+    FMovieSceneEventPayloadVariable (Channels/MovieSceneEvent.h:37-42) has two fields.
+      ObjectValue : FSoftObjectPath  UPROPERTY()          <- NOT exposed to python
+      Value       : FString          UPROPERTY(EditAnywhere) <- `value`, the only one
+    So a USoundWave CANNOT travel in an event payload from python on this build.
+    Voice lines therefore travel as an IDENTIFIER and are resolved at runtime by
+    UGNVoiceSubsystem::PlayVoiceLine (GNVoiceSubsystem.h:134), which is already
+    BlueprintCallable and already keyed off exactly these strings.
+    An int is written "3", a float "0.75", a bool "1"/"0". The receiver parses.
+
+  THE RECEIVER ALREADY EXISTS.  It is not a Blueprint graph this file has to propose any
+  more: UGNCutsceneReceiver (GNCutsceneReceiver.h:116-140) is a BlueprintSpawnable
+  UActorComponent whose OnCutsceneEvent is exactly
+      OnCutsceneEvent(Action:String, LineId:String, CueId:String,
+                        Flag:String, Value:String, IntArg:String)   -> void
+  BlueprintNativeEvent, so a Director Blueprint may override it and still work.  The six
+  pin names above are compared against that signature in [0d], not against a list here.
+
+  WHAT IS STILL INERT, and it is not this file's job.  A payload does nothing until the
+  sequence's Event track is bound to an Event Endpoint on an object carrying that
+  component (GNCutsceneReceiver.h:19-42, with the engine's own line numbers).  Until an
+  editor lane does that, these keys are correct data that nothing reads.
+
+  Dispatch on Action, all in the receiver already:
+      PlayVoiceLine   -> UGNVoiceSubsystem::PlayVoiceLine, keyed off LineId
+      PlaySting       -> UGNAudioDirector, CueId, lane chosen from the id's PREFIX
+                        (GNCutsceneReceiver.cpp:501: MUS_/CS_/STG_ -> PlayMusicOneShot,
+                        everything else -> PlayOneShot)
+      SetGameplayFlag -> the flag table below
+
+  FLAG NAMES this file authors (names, not paths; the receiver resolves them):
+      GN_InputLocked     cutscene takes the player; the receiver calls SetIgnoreLookInput etc.
+      GN_InputFree       cutscene hands the player back. every cutscene pairs these two
+      GN_CarouselTurning level-side prop: the carousel is turning (GDD act I)
+      GN_ChaseArmed      the AI may leave Wander. IntArg is the level, 0..3
+      GN_ScareArmed      scare reachable; Value is its duration in seconds if taken
+      GN_Dawn            terminal mirror: GetNightOutcome() == Survived
+
+------------------------------------------------------------------------------
+[0h] ENGINE SYMBOLS  --  each read out of C:\Users\Ignat\UE5.8\UE_5.8 this session
+------------------------------------------------------------------------------
+  [29 symbols this file calls, each with the engine file:line it was read from]
+    unreal.MovieSceneEventTrack                                   
+      MovieSceneTracks/Public/Tracks/MovieSceneEventTrack.h:32
+    unreal.MovieSceneEventTriggerSection                          
+      MovieSceneTracks/Public/Sections/MovieSceneEventTriggerSection.h:15
+    unreal.MovieSceneScriptingEventChannel                        
+      Plugins/MovieScene/SequencerScripting/Source/SequencerScripting/Private/KeysAndChannels/MovieSceneScriptingEvent.h:60
+    unreal.MovieSceneScriptingEventChannel.add_key                
+      same file :76 AddKey(FFrameNumber, FMovieSceneEvent, float
+      SubFrame, EMovieSceneTimeUnit)
+    unreal.MovieSceneScriptingEventKey.get_value                  
+      same file :43 FMovieSceneEvent GetValue()
+    unreal.MovieSceneEvent                                        
+      MovieSceneTracks/Public/Channels/MovieSceneEvent.h:64
+    unreal.MovieSceneEvent.payload_variables                      
+      same file :84 TMap<FName,
+      FMovieSceneEventPayloadVariable>, inside
+      WITH_EDITORONLY_DATA
+    unreal.MovieSceneEventPayloadVariable                         
+      same file :33 ONLY `value` (FString) is EditAnywhere;
+      ObjectValue is not exposed
+    unreal.FrameNumber                                            
+      Runtime/Core/Public/Misc/FrameNumber.h:18
+    unreal.MovieSceneTimeUnit.DISPLAY_RATE                        
+      Runtime/MovieScene/Public/MovieSceneTimeUnit.h:15
+    track.add_event_trigger_section()                             
+      Plugins/.../SequencerScripting/Public/ExtensionLibraries/MovieSceneEventTrackExtensions.h:42
+    section.set_range(start, end)                                 
+      Plugins/.../MovieSceneSectionExtensions.h:145 UFUNCTION
+      meta=(ScriptMethod)
+    section.get_channels_by_type(type)                            
+      Plugins/.../MovieSceneSectionExtensions.h:231
+      -> the Event branch of the above                            
+      Plugins/.../Private/ExtensionLibraries/MovieSceneSectionExtensions.cpp:540
+      LOAD BEARING
+    section.get_all_channels()                                    
+      Plugins/.../MovieSceneSectionExtensions.h:220
+    unreal.LevelSequence                                          
+      Runtime/LevelSequence/Public/LevelSequence.h
+    unreal.LevelSequenceFactoryNew                                
+      Plugins/MovieScene/LevelSequenceEditor/Source/LevelSequenceEditor/Private/Factories/LevelSequenceFactoryNew.h:11
+    unreal.AssetToolsHelpers                                      
+      Editor/UnrealEd/Public/AssetToolsHelpers.h
+    unreal.EditorAssetLibrary                                     
+      Editor/UnrealEd/Public/EditorAssetLibrary.h
+    unreal.EditorLoadingAndSavingUtils                            
+      Editor/UnrealEd/Public/EditorLoadingAndSavingUtils.h
+    unreal.LevelSequenceEditorBlueprintLibrary.refresh_current_level_sequence
+      Plugins/.../Public/LevelSequenceEditorBlueprintLibrary.h:254
+    unreal.LevelSequenceEditorSubsystem                           
+      Plugins/.../Public/LevelSequenceEditorSubsystem.h:103,
+      add_spawnable_from_class :158
+    unreal.CineCameraActor                                        
+      Runtime/CinematicCamera/Public/CineCameraActor.h:73
+    unreal.MovieScene3DTransformTrack                             
+      MovieSceneTracks/Public/Tracks/MovieScene3DTransformTrack.h:57
+    unreal.MovieSceneScriptingDoubleChannel / DoubleKey           
+      Plugins/.../Private/KeysAndChannels/MovieSceneScriptingDouble.h:226
+      / :24, add_key :245
+    unreal.MovieSceneCameraCutTrack                               
+      MovieSceneTracks/Public/Tracks/MovieSceneCameraCutTrack.h:24
+    seq.add_track(track_class)                                    
+      Runtime/MovieScene/Public/MovieScene.h:540
+    seq.set_display_rate(rate)                                    
+      Plugins/.../MovieSceneSequenceExtensions.h:107
+    seq.set_playback_start / set_playback_end                     
+      Plugins/.../MovieSceneSequenceExtensions.h:210 / :228
+
+  [3 classes that do NOT exist in 5.8.3, so nobody writes 5.0-era code against them]
+    unreal.MovieSceneCinematicCameraTrack
+      ZERO hits for 'CinematicCameraTrack' under Engine/Source on this
+      build. Use the binding-bound MovieScene3DTransformTrack on a
+      spawned CineCameraActor instead.
+    unreal.MovieSceneScriptingSection
+      Does not exist in 5.8. Channels are reached THROUGH the section.
+      Research/sequencer_event_58_2026-09-29.md section 1.
+    unreal.SequencerScriptingUtility
+      Same as above -- 404 on the 5.8 docs index.
+
+==============================================================================
+PREFLIGHT COMPLETE  --  1 warnings, 0 failures
+==============================================================================
+
+DRY RUN COMPLETE  --  0.0 s, nothing written
+
+This was a DRY run: no `unreal` module was imported and no file was written.
+To author the sequences, set MODE = "REAL" in this file and run:
+  UnrealEditor.exe E:\GNight\NightWithGrandpa.uproject ^
+    -ExecutePythonScript=E:/GNight/_staging/build/author_cutscenes.py
+
+Then bind the payloads: each sequence needs a Director Blueprint event endpoint
+on an object carrying UGNCutsceneReceiver, with the six String pins its
+OnCutsceneEvent already declares (Action, LineId, CueId, Flag, Value, IntArg).
+Until that is done the keys are correct data that nothing reads.

@@ -1,0 +1,48 @@
+{
+ "errors": [],
+ "ops": {
+  "hood_verts": 6372,
+  "moved": 3230,
+  "max_push_cm": 7.5,
+  "hood_y_before_cm": [
+   -1.7,
+   16.4
+  ],
+  "hood_y_after_cm": [
+   -9.2,
+   16.4
+  ],
+  "face_plate_y_cm": [
+   -7.9,
+   -2.6
+  ],
+  "recess_cm": -1.3
+ },
+ "shots": [
+  {
+   "tag": "cloak_front",
+   "png": "E:/GNight/_staging\\w286_cloak_front.png",
+   "bytes": 763584
+  },
+  {
+   "tag": "cloak_three_quarter",
+   "png": "E:/GNight/_staging\\w286_cloak_three_quarter.png",
+   "bytes": 751251
+  },
+  {
+   "tag": "body_front",
+   "png": "E:/GNight/_staging\\w286_body_front.png",
+   "bytes": 801935
+  },
+  {
+   "tag": "head_front",
+   "png": "E:/GNight/_staging\\w286_head_front.png",
+   "bytes": 815574
+  },
+  {
+   "tag": "head_three_quarter",
+   "png": "E:/GNight/_staging\\w286_head_three_quarter.png",
+   "bytes": 804030
+  }
+ ]
+}

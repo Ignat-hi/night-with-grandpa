@@ -1,0 +1,181 @@
+{
+ "frame": 338,
+ "phase": "done",
+ "errors": [],
+ "notes": [
+  "tick callback registered"
+ ],
+ "shots": [
+  {
+   "label": "color_full",
+   "png": "E:/GNight/Saved/shots\\w99p2_color_full_f157.png",
+   "dist": 400.0,
+   "which": "all",
+   "isolate_result": "ok",
+   "frame": 157
+  },
+  {
+   "label": "color_torso",
+   "png": "E:/GNight/Saved/shots\\w99p2_color_torso_f182.png",
+   "dist": 180.0,
+   "which": "all",
+   "isolate_result": "ok",
+   "frame": 182
+  },
+  {
+   "label": "color_head",
+   "png": "E:/GNight/Saved/shots\\w99p2_color_head_f207.png",
+   "dist": 110.0,
+   "which": "all",
+   "isolate_result": "ok",
+   "frame": 207
+  },
+  {
+   "label": "only_face",
+   "png": "E:/GNight/Saved/shots\\w99p2_only_face_f232.png",
+   "dist": 180.0,
+   "which": "s0",
+   "isolate_result": "ok",
+   "frame": 232
+  },
+  {
+   "label": "only_metal",
+   "png": "E:/GNight/Saved/shots\\w99p2_only_metal_f257.png",
+   "dist": 180.0,
+   "which": "s1",
+   "isolate_result": "ok",
+   "frame": 257
+  },
+  {
+   "label": "only_cloth_geo",
+   "png": "E:/GNight/Saved/shots\\w99p2_only_cloth_geo_f282.png",
+   "dist": 180.0,
+   "which": "s2",
+   "isolate_result": "ok",
+   "frame": 282
+  },
+  {
+   "label": "only_face_far",
+   "png": "E:/GNight/Saved/shots\\w99p2_only_face_far_f307.png",
+   "dist": 400.0,
+   "which": "s0",
+   "isolate_result": "ok",
+   "frame": 307
+  }
+ ],
+ "mi": {
+  "MI_GN_Red": {
+   "path": "/Game/GN_Debug/MI_GN_Red",
+   "color_readback": [
+    1.0,
+    0.02,
+    0.02,
+    1.0
+   ],
+   "wanted": [
+    1.0,
+    0.02,
+    0.02
+   ]
+  },
+  "MI_GN_Green": {
+   "path": "/Game/GN_Debug/MI_GN_Green",
+   "color_readback": [
+    0.02,
+    1.0,
+    0.02,
+    1.0
+   ],
+   "wanted": [
+    0.02,
+    1.0,
+    0.02
+   ]
+  },
+  "MI_GN_Blue": {
+   "path": "/Game/GN_Debug/MI_GN_Blue",
+   "color_readback": [
+    0.05,
+    0.25,
+    1.0,
+    1.0
+   ],
+   "wanted": [
+    0.05,
+    0.25,
+    1.0
+   ]
+  }
+ },
+ "section_api": {
+  "show_material_section": true,
+  "set_material": true,
+  "get_num_sections": false,
+  "get_num_materials": true,
+  "get_material": true
+ },
+ "readbacks": [
+  {
+   "at": "before",
+   "sections": [
+    {
+     "i": 0,
+     "material": "/Game/GN_Character/GN_Face.GN_Face"
+    },
+    {
+     "i": 1,
+     "material": "/Game/GN_Character/GN_Metal.GN_Metal"
+    },
+    {
+     "i": 2,
+     "material": "/Game/GN_Character/GN_Cloth.GN_Cloth"
+    }
+   ]
+  },
+  {
+   "at": "after_paint",
+   "sections": [
+    {
+     "i": 0,
+     "material": "/Game/GN_Debug/MI_GN_Red.MI_GN_Red"
+    },
+    {
+     "i": 1,
+     "material": "/Game/GN_Debug/MI_GN_Green.MI_GN_Green"
+    },
+    {
+     "i": 2,
+     "material": "/Game/GN_Debug/MI_GN_Blue.MI_GN_Blue"
+    }
+   ]
+  },
+  {
+   "at": "end",
+   "sections": [
+    {
+     "i": 0,
+     "material": "/Game/GN_Debug/MI_GN_Red.MI_GN_Red"
+    },
+    {
+     "i": 1,
+     "material": "/Game/GN_Debug/MI_GN_Green.MI_GN_Green"
+    },
+    {
+     "i": 2,
+     "material": "/Game/GN_Debug/MI_GN_Blue.MI_GN_Blue"
+    }
+   ]
+  }
+ ],
+ "mi_ok": {
+  "MI_GN_Red": true,
+  "MI_GN_Green": true,
+  "MI_GN_Blue": true
+ },
+ "editor_world": "L_ParkNight",
+ "painted_sections": [
+  0,
+  1,
+  2
+ ]
+}

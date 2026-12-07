@@ -1,0 +1,170 @@
+{
+  "target_fov_h": 35.4,
+  "target_half_fov_h": 17.7,
+  "target_focal_mm": 37.225,
+  "tolerance": 0.05,
+  "enumeration": {
+    "template_found": true,
+    "template_path": "/Game/GrandpaNight/Cutscenes/CS_01_Gate.CS_01_Gate:MovieScene_0.CineCameraActor_0",
+    "outer_chain": [
+      "/Game/GrandpaNight/Cutscenes/CS_01_Gate.CS_01_Gate:MovieScene_0",
+      "/Game/GrandpaNight/Cutscenes/CS_01_Gate.CS_01_Gate",
+      "/Game/GrandpaNight/Cutscenes/CS_01_Gate"
+    ],
+    "routes": [],
+    "prop_camera_component": {
+      "status": "ok",
+      "value": "/Game/GrandpaNight/Cutscenes/CS_01_Gate.CS_01_Gate:MovieScene_0.CineCameraActor_0.CameraComponent"
+    },
+    "prop_camera": {
+      "status": "err",
+      "value": "Exception: CineCameraActor: Failed to find property 'camera' for attribute 'camera' on 'CineCameraActor'"
+    },
+    "prop_CameraComponent": {
+      "status": "ok",
+      "value": "/Game/GrandpaNight/Cutscenes/CS_01_Gate.CS_01_Gate:MovieScene_0.CineCameraActor_0.CameraComponent"
+    },
+    "prop_component": {
+      "status": "err",
+      "value": "Exception: CineCameraActor: Failed to find property 'component' for attribute 'component' on 'CineCameraActor'"
+    }
+  },
+  "sequences": {
+    "CS_01_Gate": {
+      "cameras": [
+        {
+          "binding": "CS_01_Gate_Cam",
+          "route": "get_editor_property(camera_component)",
+          "before": {
+            "field_of_view": 37.4974,
+            "current_focal_length": 35.0,
+            "current_horizontal_fov": 37.4974,
+            "get_horizontal_field_of_view": 37.4974
+          },
+          "write_focal": {
+            "status": "ok",
+            "value": 37.225
+          },
+          "write_fov": {
+            "status": "ok",
+            "value": 35.4
+          },
+          "after": {
+            "field_of_view": 35.4,
+            "current_focal_length": 37.225,
+            "current_horizontal_fov": 35.4,
+            "get_horizontal_field_of_view": 35.4
+          }
+        }
+      ]
+    },
+    "CS_02_Factory": {
+      "cameras": [
+        {
+          "binding": "CS_02_Factory_Cam",
+          "route": "get_editor_property(camera_component)",
+          "before": {
+            "field_of_view": 37.4974,
+            "current_focal_length": 35.0,
+            "current_horizontal_fov": 37.4974,
+            "get_horizontal_field_of_view": 37.4974
+          },
+          "write_focal": {
+            "status": "ok",
+            "value": 37.225
+          },
+          "write_fov": {
+            "status": "ok",
+            "value": 35.4
+          },
+          "after": {
+            "field_of_view": 35.4,
+            "current_focal_length": 37.225,
+            "current_horizontal_fov": 35.4,
+            "get_horizontal_field_of_view": 35.4
+          }
+        }
+      ]
+    },
+    "CS_03_Dawn": {
+      "cameras": [
+        {
+          "binding": "CS_03_Dawn_Cam",
+          "route": "get_editor_property(camera_component)",
+          "before": {
+            "field_of_view": 37.4974,
+            "current_focal_length": 35.0,
+            "current_horizontal_fov": 37.4974,
+            "get_horizontal_field_of_view": 37.4974
+          },
+          "write_focal": {
+            "status": "ok",
+            "value": 37.225
+          },
+          "write_fov": {
+            "status": "ok",
+            "value": 35.4
+          },
+          "after": {
+            "field_of_view": 35.4,
+            "current_focal_length": 37.225,
+            "current_horizontal_fov": 35.4,
+            "get_horizontal_field_of_view": 35.4
+          }
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "save": {
+    "status": "ok",
+    "msg": "True"
+  },
+  "cold": {
+    "CS_01_Gate": [
+      {
+        "binding": "CS_01_Gate_Cam",
+        "route": "get_editor_property(camera_component)",
+        "state": {
+          "field_of_view": 35.4,
+          "current_focal_length": 37.225,
+          "current_horizontal_fov": 35.4,
+          "get_horizontal_field_of_view": 35.4
+        },
+        "fov_is_35_4": true,
+        "implied_half_angle": 17.7,
+        "verdict": "PASS"
+      }
+    ],
+    "CS_02_Factory": [
+      {
+        "binding": "CS_02_Factory_Cam",
+        "route": "get_editor_property(camera_component)",
+        "state": {
+          "field_of_view": 35.4,
+          "current_focal_length": 37.225,
+          "current_horizontal_fov": 35.4,
+          "get_horizontal_field_of_view": 35.4
+        },
+        "fov_is_35_4": true,
+        "implied_half_angle": 17.7,
+        "verdict": "PASS"
+      }
+    ],
+    "CS_03_Dawn": [
+      {
+        "binding": "CS_03_Dawn_Cam",
+        "route": "get_editor_property(camera_component)",
+        "state": {
+          "field_of_view": 35.4,
+          "current_focal_length": 37.225,
+          "current_horizontal_fov": 35.4,
+          "get_horizontal_field_of_view": 35.4
+        },
+        "fov_is_35_4": true,
+        "implied_half_angle": 17.7,
+        "verdict": "PASS"
+      }
+    ]
+  }
+}

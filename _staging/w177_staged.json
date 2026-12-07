@@ -1,0 +1,233 @@
+{
+ "fbx": "E:/GNight/_staging/w174_patched.fbx",
+ "verts": 26335,
+ "polys": 41306,
+ "slots": [
+  "GN_Face",
+  "GN_Metal",
+  "GN_Cloth"
+ ],
+ "boundary_edges": 950,
+ "non_manifold": 0,
+ "loops": [
+  {
+   "verts": 289,
+   "edges": 296,
+   "degrees": [
+    2,
+    4
+   ],
+   "bbox_cm": [
+    10.6,
+    36.9,
+    -1.0,
+    22.9,
+    13.0,
+    27.9
+   ],
+   "faces_by_slot": {
+    "GN_Cloth": 815
+   }
+  },
+  {
+   "verts": 142,
+   "edges": 144,
+   "degrees": [
+    2,
+    4
+   ],
+   "bbox_cm": [
+    -12.8,
+    8.7,
+    20.7,
+    25.3,
+    13.1,
+    27.9
+   ],
+   "faces_by_slot": {
+    "GN_Cloth": 398
+   }
+  },
+  {
+   "verts": 94,
+   "edges": 94,
+   "degrees": [
+    2
+   ],
+   "bbox_cm": [
+    -8.0,
+    7.9,
+    -1.1,
+    1.3,
+    152.0,
+    173.2
+   ],
+   "faces_by_slot": {
+    "GN_Face": 188
+   }
+  },
+  {
+   "verts": 62,
+   "edges": 64,
+   "degrees": [
+    2,
+    4
+   ],
+   "bbox_cm": [
+    27.8,
+    30.3,
+    -13.8,
+    -8.1,
+    13.7,
+    27.8
+   ],
+   "faces_by_slot": {
+    "GN_Cloth": 182
+   }
+  },
+  {
+   "verts": 64,
+   "edges": 64,
+   "degrees": [
+    2
+   ],
+   "bbox_cm": [
+    -24.4,
+    -14.8,
+    14.7,
+    22.2,
+    15.3,
+    27.9
+   ],
+   "faces_by_slot": {
+    "GN_Cloth": 174
+   }
+  },
+  {
+   "verts": 56,
+   "edges": 56,
+   "degrees": [
+    2
+   ],
+   "bbox_cm": [
+    -33.4,
+    -30.9,
+    -15.0,
+    -8.6,
+    12.7,
+    27.8
+   ],
+   "faces_by_slot": {
+    "GN_Cloth": 163
+   }
+  },
+  {
+   "verts": 48,
+   "edges": 48,
+   "degrees": [
+    2
+   ],
+   "bbox_cm": [
+    -29.0,
+    -23.9,
+    9.7,
+    15.1,
+    13.0,
+    27.8
+   ],
+   "faces_by_slot": {
+    "GN_Cloth": 140
+   }
+  },
+  {
+   "verts": 48,
+   "edges": 48,
+   "degrees": [
+    2
+   ],
+   "bbox_cm": [
+    29.9,
+    35.7,
+    -7.4,
+    -2.0,
+    13.1,
+    27.8
+   ],
+   "faces_by_slot": {
+    "GN_Cloth": 133
+   }
+  },
+  {
+   "verts": 48,
+   "edges": 48,
+   "degrees": [
+    2
+   ],
+   "bbox_cm": [
+    -33.4,
+    -30.0,
+    -3.9,
+    1.7,
+    14.0,
+    27.6
+   ],
+   "faces_by_slot": {
+    "GN_Cloth": 145
+   }
+  },
+  {
+   "verts": 40,
+   "edges": 40,
+   "degrees": [
+    2
+   ],
+   "bbox_cm": [
+    -34.4,
+    -32.2,
+    2.4,
+    6.6,
+    14.7,
+    27.8
+   ],
+   "faces_by_slot": {
+    "GN_Cloth": 116
+   }
+  },
+  {
+   "verts": 32,
+   "edges": 32,
+   "degrees": [
+    2
+   ],
+   "bbox_cm": [
+    -31.3,
+    -30.5,
+    -7.4,
+    -5.1,
+    15.4,
+    27.9
+   ],
+   "faces_by_slot": {
+    "GN_Cloth": 95
+   }
+  },
+  {
+   "verts": 16,
+   "edges": 16,
+   "degrees": [
+    2
+   ],
+   "bbox_cm": [
+    4.2,
+    6.3,
+    -4.6,
+    -0.6,
+    160.2,
+    167.1
+   ],
+   "faces_by_slot": {
+    "GN_Metal": 28
+   }
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "frame": 452,
+ "phase": "done",
+ "notes": [
+  "tick callback registered",
+  "PIE start requested",
+  "v43_scaled: what ships today: derived component scale, cloth bound",
+  "old_mesh: same skeleton, same anim, no cloth, scale 1.0",
+  "v43_restored: v43 again, to prove the swap is reversible"
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "label": "v43_scaled",
+   "png": "E:/GNight/Saved/shots\\w97_ab_v43_scaled_f241.png",
+   "comp": {
+    "mesh": "GN_Grandpa_v43",
+    "scale_error": "'SkeletalMeshComponent' object has no attribute 'get_relative_scale3d'"
+   },
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "aim": {
+    "cam_z": 110.0,
+    "pitch": 0.0,
+    "ray_z": 110.0,
+    "zoff": -0.0
+   }
+  },
+  {
+   "label": "old_mesh",
+   "png": "E:/GNight/Saved/shots\\w97_ab_old_mesh_f301.png",
+   "comp": {
+    "mesh": "GN_Grandpa",
+    "scale_error": "'SkeletalMeshComponent' object has no attribute 'get_relative_scale3d'"
+   },
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "aim": {
+    "cam_z": 159.3,
+    "pitch": 0.0,
+    "ray_z": 159.3,
+    "zoff": -49.3
+   }
+  },
+  {
+   "label": "v43_restored",
+   "png": "E:/GNight/Saved/shots\\w97_ab_v43_restored_f361.png",
+   "comp": {
+    "mesh": "GN_Grandpa_v43",
+    "scale_error": "'SkeletalMeshComponent' object has no attribute 'get_relative_scale3d'"
+   },
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "aim": {
+    "cam_z": 159.3,
+    "pitch": 0.0,
+    "ray_z": 159.3,
+    "zoff": -49.3
+   }
+  }
+ ],
+ "editor_world": "L_ParkNight",
+ "map_name": "L_ParkNight",
+ "threat": {
+  "label": "GN_Grandpa_Threat",
+  "bounds": {
+   "origin": [
+    82.0,
+    2682.0,
+    122.8
+   ],
+   "extent": [
+    144.2,
+    144.2,
+    96.0
+   ]
+  },
+  "comp_before": {
+   "mesh": "GN_Grandpa_v43",
+   "scale_error": "'SkeletalMeshComponent' object has no attribute 'get_relative_scale3d'"
+  }
+ },
+ "shipped_scale": null,
+ "last_aim": {
+  "cam_z": 159.3,
+  "pitch": 0.0,
+  "ray_z": 159.3,
+  "zoff": -49.3
+ }
+}

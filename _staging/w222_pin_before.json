@@ -1,0 +1,166 @@
+{
+ "phase": "done",
+ "frame": 183,
+ "errors": [
+  "max_walk_speed: 'GNThreat' object has no attribute 'get_character_movement'"
+ ],
+ "shots": [
+  {
+   "tag": "s1_front",
+   "at_frames": 30,
+   "side": "front",
+   "threat": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame_info": {
+    "side": "front",
+    "want": [
+     135.37,
+     3008.14,
+     200.0
+    ],
+    "aim": [
+     1.47,
+     -108.35,
+     0.0
+    ]
+   },
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,2600.0,20.0) buf_min=(-29.52,-29.78,-33.14) buf_max=(30.96,113.88,54.72) buf_center=(0.72,42.05,10.79) buf_span=(60.48,143.66,87.86) world_center=(-40.2,2614.1,30.9) raw=[0=(28.8,109.1,32.3)] [1=(29.1,107.5,32.1)] [2=(28.7,109.7,33.0)] ",
+   "png": "E:/GNight/Saved/shots/w222_s1_front_front.png",
+   "cam": [
+    0.0,
+    90.0,
+    -0.0
+   ],
+   "cam_loc": [
+    0.0,
+    -1000.0,
+    159.28
+   ]
+  },
+  {
+   "tag": "s1_back",
+   "at_frames": 31,
+   "side": "back",
+   "threat": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame_info": {
+    "side": "back",
+    "want": [
+     -135.36,
+     2191.87,
+     200.0
+    ],
+    "aim": [
+     1.47,
+     71.65,
+     -0.0
+    ]
+   },
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,2600.0,20.0) buf_min=(-29.70,-29.78,-33.14) buf_max=(31.18,113.91,55.13) buf_center=(0.74,42.06,11.00) buf_span=(60.88,143.68,88.28) world_center=(-40.2,2614.1,31.1) raw=[0=(29.3,109.1,32.4)] [1=(29.7,107.4,32.3)] [2=(29.4,109.6,33.3)] ",
+   "png": "E:/GNight/Saved/shots/w222_s1_back_back.png",
+   "cam": [
+    1.47,
+    -108.35,
+    0.0
+   ],
+   "cam_loc": [
+    135.84,
+    3009.55,
+    257.98
+   ]
+  },
+  {
+   "tag": "s4_front",
+   "at_frames": 120,
+   "side": "front",
+   "threat": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame_info": {
+    "side": "front",
+    "want": [
+     326.06,
+     2319.67,
+     200.0
+    ],
+    "aim": [
+     1.47,
+     139.31,
+     -0.0
+    ]
+   },
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,2600.0,20.0) buf_min=(-29.92,-29.78,-33.14) buf_max=(31.59,114.95,105.53) buf_center=(0.83,42.59,36.19) buf_span=(61.51,144.73,138.67) world_center=(28.8,2632.2,56.7) raw=[0=(30.3,110.2,29.0)] [1=(30.8,108.6,28.8)] [2=(30.6,110.5,30.6)] ",
+   "png": "E:/GNight/Saved/shots/w222_s4_front_front.png",
+   "cam": [
+    1.47,
+    71.65,
+    -0.0
+   ],
+   "cam_loc": [
+    -135.83,
+    2190.46,
+    158.24
+   ]
+  },
+  {
+   "tag": "s4_back",
+   "at_frames": 121,
+   "side": "back",
+   "threat": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame_info": {
+    "side": "back",
+    "want": [
+     -326.05,
+     2880.34,
+     200.0
+    ],
+    "aim": [
+     1.47,
+     -40.69,
+     0.0
+    ]
+   },
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,2600.0,20.0) buf_min=(-30.07,-29.78,-33.14) buf_max=(31.79,115.24,102.07) buf_center=(0.86,42.73,34.46) buf_span=(61.86,145.02,135.21) world_center=(28.9,2632.3,54.9) raw=[0=(30.8,110.4,28.3)] [1=(31.3,108.8,28.2)] [2=(31.1,110.7,30.0)] ",
+   "png": "E:/GNight/Saved/shots/w222_s4_back_back.png",
+   "cam": [
+    1.47,
+    139.31,
+    -0.0
+   ],
+   "cam_loc": [
+    327.18,
+    2318.7,
+    257.98
+   ]
+  }
+ ],
+ "pin": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "yaw": 45.00000000000003,
+ "loc_after_10": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "loc_after_20": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "drift_cm_10_frames": 0.0
+}

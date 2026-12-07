@@ -25,7 +25,7 @@ public class DLSS : ModuleRules
 				"NGXVulkanRHI"
 			};
 		}
-		return new string[] { "" };
+		return new string[] { };
 	}
 
 	public DLSS(ReadOnlyTargetRules Target) : base(Target)

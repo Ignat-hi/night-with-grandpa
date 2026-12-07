@@ -1,0 +1,142 @@
+{
+ "phase": "done",
+ "frame": 283,
+ "errors": [],
+ "steps": [
+  {
+   "tag": "gs_1000",
+   "png": "E:/GNight/Saved/shots/w203_gs_1000.png",
+   "md_requested": 1.0,
+   "md_applied_via": "prop:cloth_geometry_scale",
+   "md_read_back": 1.0,
+   "sim_flag": "disable_cloth_simulation",
+   "bounds": {
+    "origin": [
+     78.66,
+     2681.51,
+     113.98
+    ],
+    "extent": [
+     147.62,
+     144.76,
+     96.0
+    ],
+    "max_cm": 147.6
+   }
+  },
+  {
+   "tag": "gs_0100",
+   "png": "E:/GNight/Saved/shots/w203_gs_0100.png",
+   "md_requested": 0.01,
+   "md_applied_via": "prop:cloth_geometry_scale",
+   "md_read_back": 0.009999999776482582,
+   "sim_flag": "disable_cloth_simulation",
+   "bounds": {
+    "origin": [
+     82.03,
+     2682.03,
+     89.88
+    ],
+    "extent": [
+     144.25,
+     144.25,
+     120.1
+    ],
+    "max_cm": 144.2
+   }
+  },
+  {
+   "tag": "gs_0010",
+   "png": "E:/GNight/Saved/shots/w203_gs_0010.png",
+   "md_requested": 0.001,
+   "md_applied_via": "prop:cloth_geometry_scale",
+   "md_read_back": 0.0010000000474974513,
+   "sim_flag": "disable_cloth_simulation",
+   "bounds": {
+    "origin": [
+     80.67,
+     2681.49,
+     89.73
+    ],
+    "extent": [
+     145.6,
+     144.79,
+     120.25
+    ],
+    "max_cm": 145.6
+   }
+  },
+  {
+   "tag": "gs_0010b",
+   "png": "E:/GNight/Saved/shots/w203_gs_0010b.png",
+   "md_requested": 0.1,
+   "md_applied_via": "prop:cloth_geometry_scale",
+   "md_read_back": 0.10000000149011612,
+   "sim_flag": "disable_cloth_simulation",
+   "bounds": {
+    "origin": [
+     82.03,
+     2682.03,
+     111.77
+    ],
+    "extent": [
+     144.25,
+     144.25,
+     98.2
+    ],
+    "max_cm": 144.2
+   }
+  },
+  {
+   "tag": "gs_10000",
+   "png": "E:/GNight/Saved/shots/w203_gs_10000.png",
+   "md_requested": 100.0,
+   "md_applied_via": "prop:cloth_geometry_scale",
+   "md_read_back": 100.0,
+   "sim_flag": "disable_cloth_simulation",
+   "bounds": {
+    "origin": [
+     80.33,
+     2681.19,
+     113.98
+    ],
+    "extent": [
+     145.95,
+     145.08,
+     96.0
+    ],
+    "max_cm": 145.9
+   }
+  },
+  {
+   "tag": "sim_off",
+   "png": "E:/GNight/Saved/shots/w203_sim_off.png",
+   "md_requested": null,
+   "md_applied_via": null,
+   "md_read_back": 100.0,
+   "sim_flag": "disable_cloth_simulation",
+   "bounds": {
+    "origin": [
+     82.03,
+     2682.03,
+     113.98
+    ],
+    "extent": [
+     144.25,
+     144.25,
+     96.0
+    ],
+    "max_cm": 144.2
+   }
+  }
+ ],
+ "notes": [],
+ "editor_world": "L_ParkNight",
+ "paused_before": true,
+ "wrappers": {
+  "mesh": "GN_Grandpa_v43",
+  "wrapper_count": 3
+ },
+ "md_initial": 1.0,
+ "sim_running_interactor": "True"
+}

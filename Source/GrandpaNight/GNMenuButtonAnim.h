@@ -23,10 +23,10 @@
 //      checkable in CI. It is not a thing to eyeball.
 //
 //   3. THE ROW WAS BRICK-RED ON HOVER, AND THE REASON IS STRUCTURAL, NOT A TASTE
-//      CALL. UGNMenuRowWidget::ApplyAppearance (GNMenuWidget.cpp:1069-1088)
+//      CALL. UGNMenuRowWidget::ApplyAppearance (GNMenuWidget.cpp:1991-2010)
 //      paints four things: Accent, HoverWash, Label, Value. It does NOT paint
 //      the slab - the slab is a STATIC FButtonStyle installed once at build
-//      (GNMenuWidget.cpp:172-189, applied at :894). So the slab-lift term in
+//      (GNMenuWidget.cpp:276-293, applied at :1688 and :1975). So the slab-lift term in
 //      FAppearance::Slab reached no widget at all, and THE HOVER WASH WAS THE
 //      ONLY ANIMATED HOVER SIGNAL ON THE ROW. At alpha 0.34 of Palette.Accent
 //      over Slate's own SlabHovered it composited to sRGB #926366 - brick. Fixing
@@ -80,9 +80,10 @@
 //   (b) IT IS EXACT IN dt, NOT MERELY MONOTONE. The critical solution is closed
 //       form, so one 0.5 s step and thirty 1/60 s steps agree to float precision
 //       - IN THE VALUE *AND* IN THE VELOCITY. That matters concretely:
-//       AdvanceAppearance(0.6f, 30) is what the render test photographs and
-//       AdvanceAppearance(0.6f) is what the unit test asserts, and if those two
-//       disagree then the render gate is photographing a state no test holds.
+//       AdvanceAppearance(0.5f, 30) is what the render test photographs
+//       (GNMenuWidgetRenderTests.cpp:862) and AdvanceAppearance(0.6f) is what
+//       the unit test asserts, and if those two disagree then the render gate
+//       is photographing a state no test holds.
 //   (c) DAMPING IS A STATED CONSTRAINT, NOT A LUCKY NUMBER. A spring rings unless
 //       you damp it; zeta is the damping ratio and 1.0 is "as fast as possible
 //       with no overshoot". An exponential smoothing constant has no such
@@ -129,11 +130,31 @@ namespace GNMenuButtonAnim
 	/** The golden ratio, as the breath's detune AND as the stagger's stride. */
 	inline constexpr float Golden = 1.6180339887498949f;
 
+	/** Its reciprocal, declared HERE so a phase scatter and a length multiplier
+	 *  cannot drift apart. UGNMenuWidget::AnimPhaseForRow multiplies by this;
+	 *  before it existed the reciprocal was a second hardcoded literal in
+	 *  GNMenuWidget.cpp and changing Golden moved nothing. */
+	inline constexpr float InvGolden = 1.0f / Golden;
+
+	/** The page backdrop: (0.02, 0.02, 0.03) linear at alpha 0.88, the
+	 *  measured-correct value. THIS is the one production copy — the widget's
+	 *  default member and FGNMenuStyle::Backdrop() both read it, so a change here
+	 *  moves the painted page and every contrast measurement together. The
+	 *  render/unit tests carry their own literal copies today; they should read
+	 *  this constant instead (test lane). */
+	inline constexpr FLinearColor BackdropColor(0.02f, 0.02f, 0.03f, 0.88f);
+
 	/** The stagger between two consecutive rows' entrances, in seconds. At
 	 *  0.055 s a nine-row page is fully in by ~0.5 s, which is under the 0.5 s
 	 *  the eye needs to read a title, so the stagger is felt as a page assembling
 	 *  rather than as a delay. Anything above ~0.12 s stops reading as one motion
-	 *  and starts reading as lag. */
+	 *  and starts reading as lag.
+	 *
+	 *  ⛔ NOT THE LIVE STAGGER. Every shipped row's EntranceCountdown is 0, so
+	 *  this system has no production writer; the page staggers with
+	 *  UGNMenuWidget::RevealRowStagger (35 ms/item, uncapped). Removing this
+	 *  API requires editing the tests that pin it (deferred, test lane); until
+	 *  then do not tune a stagger here and expect the screen to move. */
 	inline constexpr float StaggerStep = 0.055f;
 
 	/** The shake a refused row makes. 21 Hz is above the point where a 3px mark
@@ -169,15 +190,16 @@ namespace GNMenuButtonAnim
 	/** Resting alpha of the accent bar. 0.22 was invisible enough to read as
 	 *  "unbuilt" against a near-black slab; 0.32 is a mark you can find without
 	 *  the menu feeling lit. The measured non-text contrast of this mark against
-	 *  Palette.Slab is 1.77:1, and that number is reported rather than hidden:
-	 *  WCAG 1.4.11 asks 3:1 of a graphical object only where it is REQUIRED TO
-	 *  UNDERSTAND THE CONTENT, and this bar is decorative - the row is
-	 *  understood by its label. 3:1 is in fact unreachable for this mark at ANY
-	 *  alpha, because Palette.Accent's own luminance only reaches 2.93:1 against
-	 *  Palette.Slab at full opacity. The honest statement is that a dark red mark
-	 *  cannot be a boundary on a near-black slab, which is why the boundary work
-	 *  on this screen is done by a LIGHT element (FGNMenuStyle::Rule, 4.76:1)
-	 *  and not by this one. */
+	 *  Palette.Slab is 1.77:1, reported rather than hidden: WCAG 1.4.11 asks 3:1
+	 *  of a graphical object only where it is REQUIRED TO UNDERSTAND THE
+	 *  CONTENT, and this bar is decorative - the row is understood by its label.
+	 *  At full opacity the SHIPPED accent reaches 3.39:1 against Slab, so 3:1 is
+	 *  reachable for this mark; it is the resting alpha that lands it at 1.77:1.
+	 *  The boundary work on this screen is done by the light 1px rule
+	 *  (FGNMenuStyle::Rule, 4.955:1 against the live backdrop), not by this
+	 *  mark. ⛔ The earlier "unreachable at any alpha" text quoted the OLD
+	 *  (0.640, 0.145, 0.120) accent and is superseded by the palette block at
+	 *  :347. */
 	inline constexpr float AccentRestAlpha		= 0.32f;
 	/** At full hover / press / focus. */
 	inline constexpr float AccentHoverAlpha		= 0.98f;
@@ -191,8 +213,9 @@ namespace GNMenuButtonAnim
 	 *  onto Palette.WashBase, which is neutral. Measured composited label
 	 *  contrast on a hovered row: 4.63:1 before, 6.37:1 after, against an AA floor
 	 *  of 4.5:1. The bar at 0.28 also keeps the existing cross-lane assertion
-	 *  (GNMenuWidgetTests.cpp:1177, "a hovered row's wash alpha > 0.2") passing
-	 *  with 40% headroom, so no file this lane does not own had to change. */
+	 *  (GNMenuWidgetTests.cpp:1385, "hovering raises the wash's alpha" -
+	 *  `Hovered.Wash.A > 0.2f`) passing with 40% headroom, so no file this lane
+	 *  does not own had to change. */
 	inline constexpr float WashStrength		= 0.28f;
 
 	/** A focused row gets this fraction of the hover wash, not the whole of it.
@@ -279,6 +302,18 @@ enum class EGNMenuRowVisualState : uint8
 	Refused
 };
 
+/** sRGB bytes to a linear FLinearColor, with an explicit render alpha.
+ *
+ *  The one conversion this file allows: FLinearColor IS linear light, so a
+ *  byte/255 literal is gamma-encoded twice. WCAG's relative luminance wants
+ *  linear, which is why ContrastRatio can consume the result directly. */
+inline FLinearColor SpecSRGB(uint8 R, uint8 G, uint8 B, float A = 1.0f)
+{
+	FLinearColor C = FLinearColor::FromSRGBColor(FColor(R, G, B, 255));
+	C.A = A;
+	return C;
+}
+
 /** Every colour the row draws, in LINEAR light. Not sRGB, not a hex literal:
  *  FLinearColor IS linear-light, which is also exactly what WCAG's relative
  *  luminance wants, so ContrastRatio below needs no conversion and cannot get
@@ -289,9 +324,9 @@ struct FGNMenuButtonPalette
 	 *  backdrop has no edge, and a row the player cannot see the extent of is a
 	 *  row they will not click.
 	 *  ⛔ THESE FOUR ARE PAINTED BY SLATE, NOT BY THIS ANIMATION. They are the
-	 *  static FButtonStyle brushes built at GNMenuWidget.cpp:172-189 and
-	 *  installed once at :894, so they are the compositing base for every
-	 *  contrast number below - but no channel in here animates them. */
+	 *  static FButtonStyle brushes built at GNMenuWidget.cpp:276-293, so they
+	 *  are the compositing base for every contrast number below - but no
+	 *  channel in here animates them. */
 	FLinearColor Slab			= FLinearColor(0.048f, 0.052f, 0.062f, 1.0f);
 	FLinearColor SlabHovered	= FLinearColor(0.105f, 0.116f, 0.140f, 1.0f);
 	FLinearColor SlabPressed	= FLinearColor(0.024f, 0.026f, 0.032f, 1.0f);
@@ -324,7 +359,7 @@ struct FGNMenuButtonPalette
 	/** The hover wash. ⛔ THIS USED TO BE `Accent`, AND THAT IS THE BRICK-RED.
 	 *  A wash is a full-row overlay painted UNDER the text (the wash border is
 	 *  added first to the overlay precisely so it is behind the label -
-	 *  GNMenuWidget.cpp:906-910), so its hue is seen across the entire width of
+	 *  GNMenuWidget.cpp:1715-1716), so its hue is seen across the entire width of
 	 *  the row, not as a 3px mark. It is now a near-neutral veil: the row lifts
 	 *  because Slate's own SlabHovered brush lifts it, and the wash's job is to
 	 *  soften that lift and to carry the destructive tint and the refusal flash.
@@ -350,6 +385,14 @@ struct FGNMenuButtonPalette
 	/** The page title and the hairline under it. */
 	FLinearColor Title			= FLinearColor(0.870f, 0.880f, 0.910f, 1.0f);
 	FLinearColor TitleRule		= FLinearColor(0.640f, 0.145f, 0.120f, 0.55f);
+
+	/** The eyebrow / date line. A TEXT colour, so it has to clear AA 4.5:1 at
+	 *  the alpha it is drawn with. It used TitleRule, which at 0.55 measured
+	 *  2.855:1 — and even at full alpha TitleRule is 4.373:1, below the floor,
+	 *  so opacity was not the only problem. This is bone #C8C2B4 at 0.55:
+	 *  composited over the live backdrop it measures 5.22:1, dimmer than the
+	 *  title (13.63:1) so it still reads as supporting copy. */
+	FLinearColor Eyebrow		= SpecSRGB(0xC8, 0xC2, 0xB4, 0.55f);
 };
 
 /** The animated scalars. All 0..1, all of them read by Evaluate, none of
@@ -456,7 +499,7 @@ namespace GNMenuButtonAnim
 	 *  Not used by any channel in this file any more - the springs replaced it.
 	 *  It stays exported because UGNMenuWidget::AdvanceReveal and
 	 *  UGNMenuWidget::NativeTick call it at their own RevealInRate for the
-	 *  PAGE-level fade (GNMenuWidget.cpp:2275, :2290), and that page fade is a
+	 *  PAGE-level fade (GNMenuWidget.cpp:3623, :3638), and that page fade is a
 	 *  different motion from a row's entrance. Removing the function would mean
 	 *  editing a file this lane does not own, and duplicating the kernel in
 	 *  there is exactly the second-source drift the function exists to prevent.
@@ -533,12 +576,12 @@ namespace GNMenuButtonAnim
 
 	/** Arm the refusal shake by hand.
 	 *
-	 *  Step ALSO arms it automatically, from the one signal that needs no
-	 *  cooperation: a press input on a row whose bEnabled is false. That is why
-	 *  a refused row moves today with no change to any file outside this lane.
-	 *  This entry point exists for the case where the press never arrives -
-	 *  a settings value the MODEL refused rather than the row, which has no press
-	 *  to intercept - and for a test that wants the shake without a press. */
+	 *  Step also arms it automatically from an observed press on a row whose
+	 *  bEnabled is false; the row widget keeps blocked rows Slate-enabled so
+	 *  that press can arrive (see UGNMenuRowWidget::ApplyState). This entry
+	 *  point covers the paths with no Slate press to observe - the keyboard
+	 *  handler (UGNMenuRowWidget::HandleClicked calls it for a blocked row) and
+	 *  a model refusal with no press at all - and tests. */
 	GRANDPANIGHT_API void TriggerRefusal(FGNMenuButtonAnim& Anim);
 
 	/** The entrance delay for the row at `Index` on a page of `Count` rows.
@@ -550,7 +593,13 @@ namespace GNMenuButtonAnim
 	 *  page that assembles top-to-bottom is what a reader expects and a
 	 *  scrambled arrival order reads as random. Spreading by a count alone would
 	 *  make the window depend on how many rows a page happens to have, which is
-	 *  why MaxEntranceWindow caps it. */
+	 *  why MaxEntranceWindow caps it.
+	 *
+	 *  ⛔ NO PRODUCTION CALLER. The live page-level stagger is
+	 *  UGNMenuWidget::RevealRowStagger; this function and the
+	 *  EntranceDelay/EntranceCountdown consumption in Step are exercised only by
+	 *  tests today. It is reported rather than deleted because the deletion
+	 *  lands in the test lane. */
 	GRANDPANIGHT_API float EntranceDelayFor(int32 Index, int32 Count);
 
 	/** The one place "what state is this row in" is decided.
@@ -589,12 +638,14 @@ namespace GNMenuButtonAnim
 	 *  answers "how do these two RGB values read against each other", not "how
 	 *  does this row read". A hovered row's real background is its Slate slab
 	 *  COMPOSITED WITH the wash, and a caller that measures the wash and the slab
-	 *  separately will report a ratio the screen never shows - which is exactly
-	 *  what the existing cross-lane contrast test does at
-	 *  GNMenuWidgetTests.cpp:1102-1103: it compares Look.Label against
-	 *  Look.Slab and never mixes the wash in, so its hovered 7.05:1 is a number
-	 *  about an unpainted field. ComposeOver below is the compositing step, and
-	 *  the measurement to quote is the composited one. */
+	 *  separately will report a ratio the screen never shows - which was the
+	 *  cross-lane contrast test's defect, recorded and fixed at
+	 *  GNMenuWidgetTests.cpp:1281-1290: it used to compare Look.Label against
+	 *  Look.Slab and never mix the wash in, so its hovered 7.05:1 was a number
+	 *  about an unpainted field. It now asks the product for the on-screen pair
+	 *  through LabelContrastOnScreen / ValueContrastOnScreen
+	 *  (GNMenuWidgetTests.cpp:1287-1290), which are the callers ComposeOver
+	 *  below exists for. The measurement to quote is the composited one. */
 	GRANDPANIGHT_API float ContrastRatio(const FLinearColor& A, const FLinearColor& B);
 
 	/** `Over` composited onto `Base` at `Alpha`, the way a UBorder's

@@ -4,9 +4,7 @@
 
 #include "GNAudioDirector.h" // LogGNLog — the project's single [GNLog] category
 #include "AudioDefines.h"    // MAX_AUDIOCHANNELS
-#include "Misc/App.h"        // FApp::CanEverRenderAudio
 #include "Misc/FileHelper.h"
-#include "Misc/Paths.h"
 
 // =========================================================================
 // Chunk walk
@@ -289,10 +287,16 @@ namespace
 		}
 
 		const int32 FrameBytes = OutInfo.NumChannels * (OutInfo.BitsPerSample / 8);
-		if (BlockAlign < FrameBytes)
+		// EQUALITY, not "at least". BlockAlign is the stride a decoder must walk,
+		// and the decode below walks FrameBytes. A 24-bit-in-32-bit container (a
+		// legal layout: BlockAlign = 4*channels, BitsPerSample = 24) would pass a
+		// `<` test and then read every sample after the first from the wrong
+		// offset, silently. No shipped master has padding, so refusing costs
+		// nothing today.
+		if (BlockAlign != FrameBytes)
 		{
 			return Fail(OutError, FString::Printf(
-				TEXT("block align %d cannot hold a %d-channel %d-bit frame (%d bytes)"),
+				TEXT("block align %d does not equal the %d-channel %d-bit frame size (%d bytes); padded frames are not decoded"),
 				BlockAlign, OutInfo.NumChannels, OutInfo.BitsPerSample, FrameBytes));
 		}
 
@@ -445,115 +449,4 @@ Audio::EAudioMixerStreamDataFormat::Type UGNFloatProceduralWave::GetGeneratedPCM
 	// comment on the base declaration notes the legacy engine was int16-only;
 	// there is no such engine left to fall back to.
 	return Audio::EAudioMixerStreamDataFormat::Float;
-}
-
-// =========================================================================
-// UGNAudio24Subsystem
-// =========================================================================
-
-void UGNAudio24Subsystem::Deinitialize()
-{
-	// The cache is the only thing holding a queued voice against the collector,
-	// so it is emptied here and nowhere earlier.
-	VoiceCache.Empty();
-	Super::Deinitialize();
-}
-
-int32 UGNAudio24Subsystem::GetGNEngineMaxChannels()
-{
-	// MAX_AUDIOCHANNELS, AudioDefines.h:10, described there as the maximum
-	// channel count settable through ini. The live device count is a different
-	// number: FAudioDevice::GetMaxChannels() (AudioDevice.h:652) is scaled by
-	// AudioChannelCountCVar and MaxChannelsScale at call time, and reaching it
-	// would mean going through the global engine pointer this module does not
-	// use.
-	return MAX_AUDIOCHANNELS;
-}
-
-bool UGNAudio24Subsystem::IsHighPrecisionPathAvailable()
-{
-	// The float sink is FMixerSourceBuffer::DoProceduralRendering, which is
-	// compiled unconditionally into the mixer, so there is no build
-	// configuration in which this path is unavailable. What can be unavailable
-	// is the process rendering audio at all.
-	return FApp::CanEverRenderAudio();
-}
-
-bool UGNAudio24Subsystem::GetWaveInfo(const FString& FilePath, FGNWaveInfo& OutInfo, FString& OutError) const
-{
-	return FGNWaveReader::ReadHeader(FilePath, OutInfo, OutError);
-}
-
-USoundWaveProcedural* UGNAudio24Subsystem::CreateFloatVoiceFrom24BitWave(const FString& FilePath, FString& OutError, float& OutDurationSeconds)
-{
-	OutError.Reset();
-	OutDurationSeconds = 0.0f;
-
-	if (const TObjectPtr<USoundWaveProcedural>* const Cached = VoiceCache.Find(FilePath))
-	{
-		if (USoundWaveProcedural* const Voice = Cached->Get())
-		{
-			OutDurationSeconds = Voice->Duration;
-			// No rate here: USoundWave exposes no public sample-rate getter (the
-			// GetSampleRate() at SoundWave.h:1629 belongs to FSoundWaveData), and
-			// the rate was already logged when the voice was built.
-			UE_LOG(LogGNLog, Log, TEXT("[GNLog] audio24 cache hit file=%s seconds=%.4f ch=%d"),
-				*FPaths::GetCleanFilename(FilePath), OutDurationSeconds, Voice->NumChannels);
-			return Voice;
-		}
-		VoiceCache.Remove(FilePath);
-	}
-
-	if (!IsHighPrecisionPathAvailable())
-	{
-		OutError = TEXT("this process cannot render audio (FApp::CanEverRenderAudio() is false)");
-		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] audio24 refuse file=%s reason=%s"), *FPaths::GetCleanFilename(FilePath), *OutError);
-		return nullptr;
-	}
-
-	FGNWaveInfo Info;
-	if (!FGNWaveReader::ReadHeader(FilePath, Info, OutError))
-	{
-		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] audio24 refuse file=%s reason=%s"),
-			*FPaths::GetCleanFilename(FilePath), *OutError);
-		return nullptr;
-	}
-
-	TArray<float> Samples;
-	if (!FGNWaveReader::ReadInterleavedFloats(FilePath, Info, Samples, OutError))
-	{
-		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] audio24 refuse file=%s reason=%s"),
-			*FPaths::GetCleanFilename(FilePath), *OutError);
-		return nullptr;
-	}
-
-	if (!FMath::IsNearlyEqual(static_cast<float>(Info.SampleRate), TargetSampleRate))
-	{
-		// The wave is built at the file's own rate. Converting to
-		// TargetSampleRate here would throw away the high-rate detail the
-		// 24-bit source was kept for, and the mixer resamples on its own terms
-		// anyway.
-		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] audio24 rate-mismatch file_hz=%d target_hz=%.0f file=%s"),
-			Info.SampleRate, TargetSampleRate, *FPaths::GetCleanFilename(FilePath));
-	}
-
-	UGNFloatProceduralWave* const Voice = NewObject<UGNFloatProceduralWave>(this);
-	Voice->SetSampleRate(static_cast<uint32>(Info.SampleRate));
-	Voice->NumChannels = Info.NumChannels;
-	Voice->Duration = static_cast<float>(Info.NumFrames) / static_cast<float>(Info.SampleRate);
-	Voice->SoundGroup = SOUNDGROUP_Voice;
-	Voice->bCanProcessAsync = true;
-	// Queued as float: QueueAudio copies the bytes into its own TArray, so the
-	// local Samples array is free the moment this returns. ReadInterleavedFloats
-	// already bounded the count so the byte total cannot overflow the int32.
-	Voice->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()),
-		static_cast<int32>(Samples.Num() * sizeof(float)));
-
-	OutDurationSeconds = Voice->Duration;
-	VoiceCache.Add(FilePath, Voice);
-
-	UE_LOG(LogGNLog, Log, TEXT("[GNLog] audio24 voice ok file=%s rate=%d ch=%d bits=%d float=%d frames=%d seconds=%.4f samples=%d"),
-		*FPaths::GetCleanFilename(FilePath), Info.SampleRate, Info.NumChannels, Info.BitsPerSample,
-		Info.bIsFloat ? 1 : 0, Info.NumFrames, OutDurationSeconds, Samples.Num());
-	return Voice;
 }

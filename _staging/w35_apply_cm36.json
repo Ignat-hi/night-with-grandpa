@@ -1,0 +1,194 @@
+{
+ "before": {
+  "mesh_loaded": true,
+  "bounds": {
+   "half": [
+    35.62,
+    25.83,
+    96.03
+   ],
+   "origin": [
+    1.27,
+    0.53,
+    93.54
+   ]
+  },
+  "skeleton_ptr": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "skeleton_loaded": true,
+  "bone_count": 25,
+  "bad_scales": [
+   [
+    "GN_Endo",
+    100.0
+   ]
+  ],
+  "max_abs_translation": 0.95,
+  "watch": {
+   "GN_Endo": {
+    "t": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "s": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "root": {
+    "t": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "pelvis": {
+    "t": [
+     0.0,
+     -0.95,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "spine_01": {
+    "t": [
+     0.0,
+     -0.07,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "spine_02": {
+    "t": [
+     0.0,
+     -0.1612,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "scales_all_one": false,
+  "cloth": {
+   "mesh_clothing_assets": [
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0"
+   ],
+   "count": 1,
+   "sections": {}
+  }
+ },
+ "after": {
+  "mesh_loaded": true,
+  "bounds": {
+   "half": [
+    35.62,
+    25.83,
+    96.03
+   ],
+   "origin": [
+    1.27,
+    0.53,
+    93.54
+   ]
+  },
+  "skeleton_ptr": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "skeleton_loaded": true,
+  "bone_count": 25,
+  "bad_scales": [
+   [
+    "GN_Endo",
+    100.0
+   ]
+  ],
+  "max_abs_translation": 0.95,
+  "watch": {
+   "GN_Endo": {
+    "t": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "s": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "root": {
+    "t": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "pelvis": {
+    "t": [
+     0.0,
+     -0.95,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "spine_01": {
+    "t": [
+     0.0,
+     -0.07,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "spine_02": {
+    "t": [
+     0.0,
+     -0.1612,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "scales_all_one": false,
+  "cloth": {
+   "mesh_clothing_assets": [
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0"
+   ],
+   "count": 1,
+   "sections": {}
+  }
+ },
+ "errors": [],
+ "save": false
+}

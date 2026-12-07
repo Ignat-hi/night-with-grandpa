@@ -1,0 +1,116 @@
+{
+  "fresh_process": true,
+  "packages": {
+    "PM_GN_Default": {
+      "file_exists": true,
+      "file_bytes": 1269,
+      "loaded": true,
+      "class": "PhysicalMaterial"
+    },
+    "PM_GN_WetConcrete": {
+      "file_exists": true,
+      "file_bytes": 1243,
+      "loaded": true,
+      "class": "PhysicalMaterial"
+    },
+    "PM_GN_Gravel": {
+      "file_exists": true,
+      "file_bytes": 1223,
+      "loaded": true,
+      "class": "PhysicalMaterial"
+    },
+    "PM_GN_MetalGrate": {
+      "file_exists": true,
+      "file_bytes": 1239,
+      "loaded": true,
+      "class": "PhysicalMaterial"
+    }
+  },
+  "census": {
+    "/Game/Art/Park/SM_Ground_Park_Geo": {
+      "bLoaded": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'bLoaded'>",
+      "MeshPath": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'MeshPath'>",
+      "SlotCount": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'SlotCount'>",
+      "DistinctOrdinals": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'DistinctOrdinals'>",
+      "DistinctSurfaces": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'DistinctSurfaces'>",
+      "Numbers": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'Numbers'>",
+      "slot_materials": [
+        {
+          "material": "M_Asphalt002",
+          "is_instance": false,
+          "phys_material": "PM_GN_WetConcrete"
+        }
+      ]
+    },
+    "/Game/Art/Factory/SM_FactoryFloor_v2": {
+      "bLoaded": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'bLoaded'>",
+      "MeshPath": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'MeshPath'>",
+      "SlotCount": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'SlotCount'>",
+      "DistinctOrdinals": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'DistinctOrdinals'>",
+      "DistinctSurfaces": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'DistinctSurfaces'>",
+      "Numbers": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'Numbers'>",
+      "slot_materials": [
+        {
+          "material": "M_Concrete002_Ground",
+          "is_instance": false,
+          "phys_material": "PM_GN_WetConcrete"
+        }
+      ]
+    },
+    "/Game/Art/Tower/SM_Tower_Ground": {
+      "bLoaded": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'bLoaded'>",
+      "MeshPath": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'MeshPath'>",
+      "SlotCount": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'SlotCount'>",
+      "DistinctOrdinals": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'DistinctOrdinals'>",
+      "DistinctSurfaces": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'DistinctSurfaces'>",
+      "Numbers": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'Numbers'>",
+      "slot_materials": [
+        {
+          "material": "M_Tower_Concrete",
+          "is_instance": false,
+          "phys_material": "PM_GN_WetConcrete"
+        }
+      ]
+    },
+    "/Game/Art/Home/SM_Home_Ground": {
+      "bLoaded": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'bLoaded'>",
+      "MeshPath": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'MeshPath'>",
+      "SlotCount": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'SlotCount'>",
+      "DistinctOrdinals": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'DistinctOrdinals'>",
+      "DistinctSurfaces": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'DistinctSurfaces'>",
+      "Numbers": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'Numbers'>",
+      "slot_materials": [
+        {
+          "material": "M_Home_Courtyard_Gravel",
+          "is_instance": false,
+          "phys_material": "PM_GN_WetConcrete"
+        }
+      ]
+    }
+  },
+  "refusal": {
+    "SM_Tower_Tank_census": {
+      "bLoaded": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'bLoaded'>",
+      "MeshPath": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'MeshPath'>",
+      "SlotCount": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'SlotCount'>",
+      "DistinctOrdinals": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'DistinctOrdinals'>",
+      "DistinctSurfaces": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'DistinctSurfaces'>",
+      "Numbers": "<AttributeError: 'GNSurfaceCensus' object has no attribute 'Numbers'>"
+    },
+    "assign_attempt": {
+      "result": {
+        "bPassed": "<AttributeError: 'GNPhysicalMaterialResult' object has no attribute 'bPassed'>",
+        "Lines": "<AttributeError: 'GNPhysicalMaterialResult' object has no attribute 'Lines'>",
+        "Failures": "<AttributeError: 'GNPhysicalMaterialResult' object has no attribute 'Failures'>",
+        "Numbers": "<AttributeError: 'GNPhysicalMaterialResult' object has no attribute 'Numbers'>"
+      },
+      "failures_out": ""
+    },
+    "catwalk": {
+      "path": "/Game/Art/Tower/SM_IndCatwalk",
+      "file_on_disk": false,
+      "loaded": false
+    }
+  },
+  "errors": []
+}

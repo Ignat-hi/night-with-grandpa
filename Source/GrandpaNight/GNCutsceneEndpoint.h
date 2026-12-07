@@ -148,7 +148,9 @@ struct FGNCutsceneScriptEvent
  * duplicate-direction bug the per-key guard exists to make impossible for the
  * SEQUENCER path but cannot prevent for two actors.
  */
-UCLASS(ClassGroup = (Grandpa), meta = (BlueprintSpawnableComponent))
+// No meta= here: BlueprintSpawnableComponent is meaningful on a UActorComponent and
+// is wrong on an AActor (RV12-F11). The endpoint is spawned by the game mode only.
+UCLASS(ClassGroup = (Grandpa))
 class GRANDPANIGHT_API AGNCutsceneEndpoint : public AActor
 {
 	GENERATED_BODY()
@@ -209,7 +211,15 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene|Endpoint")
 	int32 ScriptTableEventCount = 0;
 
-	/** Name of the cutscene most recently asked for, NAME_None before the first. */
+	/** Name of the cutscene whose playback this endpoint owns, NAME_None before the first.
+	 *
+	 *  ⛔ Assigned once the request has cleared the world/name/asset checks and BEFORE any
+	 *  plan line is logged. The PLAN line used to name the PREVIOUS cutscene (or 'None')
+	 *  because the assignment came after it (RV12-F4); a PIE run carried the receipt at
+	 *  _staging/testrun_w98b_nullrhi.log:4113 - `PLAN cutscene='None'` for CS_01_Gate.
+	 *  A refusal that leaves an earlier cutscene still playing (no-world / name-none /
+	 *  no-such-asset, all of which happen before the stop) therefore does not overwrite
+	 *  that playback's identity. */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene|Endpoint")
 	FName ActiveCutsceneName = NAME_None;
 
@@ -296,11 +306,20 @@ public:
 
 	/**
 	 * Parses a cutscene's script table. Returns the number of events read, 0 when the
-	 * table is absent or unusable, with OutRefusal naming which (`script-table-missing`,
-	 * `script-table-unreadable`, `script-table-malformed`, `script-table-empty`).
+	 * table is absent or unusable, with OutRefusal naming which:
+	 * `script-table-name-none`, `script-table-missing`, `script-table-malformed`
+	 * (unparseable file, or no `events` array), `script-table-empty`,
+	 * `script-table-row-dropped` (a row without a numeric index/time_seconds - a dropped
+	 * GN_InputFree row would soft-lock the player for the rest of the night), and
+	 * `script-table-count-mismatch` (the parsed rows disagree with the table's own
+	 * declared `event_keys`). PlayCutsceneByName adds `script-table-asset-mismatch` when
+	 * an otherwise-valid table disagrees with the sequence's CountEventKeys.
 	 *
 	 * A BlueprintCallable static so the packaged route has a headless test: the parse is
-	 * the part that can be wrong in a build no log can inspect.
+	 * the part that can be wrong in a build no log can inspect. That test now exists -
+	 * `NightWithGrandpa.Cutscene.ScriptTableMatchesTheAssets` drives this parse against
+	 * the three committed tables and cross-checks every row against the sequence's own
+	 * payload map (RV12-F10 previously recorded the claim with zero test hits).
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Cutscene|Endpoint")
 	static int32 LoadScriptTable(FName CutsceneName,
@@ -362,6 +381,16 @@ private:
 
 	/** Logs the one-line plan for the current playback. Never silent. */
 	void LogPlaybackPlan(const FString& Path, int32 EventKeys, int32 EngineBound) const;
+
+	/**
+	 * Destroys the engine-spawned ALevelSequenceActor and clears both pointers.
+	 *
+	 * CreateLevelSequencePlayer spawns it RF_Transient into the world
+	 * (LevelSequencePlayer.cpp:64-85); Stop() only stops playback, so every refusal and
+	 * every replay used to leave one alive until level unload (RV12-F6). Destroy() is
+	 * the only call that removes it from the level.
+	 */
+	void DestroySequenceActor();
 
 	/**
 	 * UObject* and not ULevelSequence* / UMovieSceneSequencePlayer* because no

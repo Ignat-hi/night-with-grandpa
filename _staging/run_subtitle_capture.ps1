@@ -4,7 +4,7 @@ param(
   [int]$TimeoutS = 3300
 )
 $ErrorActionPreference = 'Continue'
-$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $prj = 'E:\GNight\NightWithGrandpa.uproject'
 $log = 'E:\GNight\Saved\Logs\NightWithGrandpa.log'
 $keep = "E:\GNight\_staging\$Tag`_session.copy.log"

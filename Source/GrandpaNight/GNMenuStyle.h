@@ -4,17 +4,19 @@
 // WHY THIS FILE EXISTS AT ALL, AND WHY IT IS NO LONGER A PALETTE
 // ===========================================================================
 // It was one, and it was a SECOND one, which is the failure the project has
-// already paid for twice. Measured this session: `FGNMenuStyle` has ZERO C++
-// consumers. Every identifier in it - `FGNMenuStyle`, `EGNMenuTextRole`,
-// `EGNMenuFontSize`, `EGNMenuRowState` - returns no call site outside this header
-// and GNMenuStyle.cpp. The project has 0 WidgetBlueprint assets (measured:
+// already paid for twice. Measured 2026-12-06: `FGNMenuStyle` has ZERO
+// PRODUCTION consumers. Every reference is in Tests/GNMenuButtonAnimTests.cpp
+// (:1492, :1507, :1518, :1544, :1551, :1570, :1582); `RuleBrush`,
+// `ButtonStyle`, `ApplyToButton`, `ApplyToBorder` and `ApplyToText` have zero
+// call sites anywhere. The project has 0 WidgetBlueprint assets (measured:
 // nothing under Content/ matches *Widget*.uasset), so nothing can hold a
 // reference to its enums either.
 //
-// Meanwhile the LIVE palette is `FGNMenuButtonPalette` (GNMenuButtonAnim.h:59),
-// which is what UGNMenuRowWidget actually paints from - see
-// GNMenuWidget.cpp:172-189 for the row's brushes and :1069-1088 for the animated
-// ones. And the live type scale is `FGNMenuTypeScale` (GNMenuWidget.h:167).
+// Meanwhile the LIVE palette is `FGNMenuButtonPalette`
+// (GNMenuButtonAnim.h:320-395), which is what UGNMenuRowWidget actually paints
+// from - see GNMenuWidget.cpp:276-293 for the row's brushes and :1991-2010 for
+// the animated read. And the live type scale is `FGNMenuTypeScale`
+// (GNMenuWidget.h:179).
 //
 // ⛔ TWO COMPETING SOURCES FOR ONE SCREEN IS THE DEFECT, NOT A STYLE CHOICE. The
 // two did not even agree on the rows: this file's RowFill(Normal) was
@@ -22,18 +24,23 @@
 // linear light. A title set in this file's colour at the layout lane's size is a
 // third combination that nobody chose.
 //
-// THE RESOLUTION, AND IT IS NOT "DELETE IT"
-// =========================================
-// Deleting the file would break _staging/build/author_ui_style.py, which emits
-// it (measured: includes GNMenuStyle.h at :52, palette at :370, emit at :605,
-// :617, :633), and would leave Research/ui_style_assets_2026-09-30.md describing
-// something that no longer exists. Neither file belongs to the lane that would
-// have to fix the reference, so a deletion here buys tidiness and costs two
-// dangling documents in other people's files.
+// THE RESOLUTION, AND WHY DELETION IS NOT DONE HERE
+// ==================================================
+// Deleting the file would break Tests/GNMenuButtonAnimTests.cpp, which is not
+// this lane's to edit, and it would NOT survive the generator:
+// `_staging/build/author_ui_style.py` rewrites both files unconditionally
+// (emit_cpp, :604-641, `open(path, "w")` at :636) with the PRE-REWRITE template
+// — opaque FromSRGB(0x24,0x28,0x30) backdrop at :480, literal RowFill/Text at
+// :491-513, and the deleted FontSize/EGNMenuFontSize API at :469-470/:515-525.
+// It has no --check guard. Running it would revert every derivation below, and
+// its generated .cpp says "edit the palette there ... then re-run". ⛔ DO NOT.
+// Both the tests and the generator belong to other lanes; a deletion waits for
+// them and is recorded as deferred, not silently done.
 //
-// So the palette MOVES OUT instead. Every colour below is now DERIVED from
-// FGNMenuButtonPalette, by name, with no literal of its own anywhere in the file.
-// There is exactly one set of numbers in the project, and this one is it.
+// So the palette MOVES OUT instead. Every colour below is DERIVED from
+// FGNMenuButtonPalette, by name. (That is the claim this file can support; the
+// old "there is exactly one set of numbers and this one is it" was rhetoric —
+// the live palette is the anim header.)
 //
 //   RowFill(Normal)    ->  Palette.Slab            RowFill(Hovered)  -> Palette.SlabHovered
 //   RowFill(Pressed)   ->  Palette.SlabPressed     RowFill(Disabled) -> Palette.SlabDisabled
@@ -103,7 +110,7 @@ class UTextBlock;
 /**
  * What a colour in this header is FOR. ⛔ There is deliberately no
  * EGNMenuFontSize any more - see the header. A role is a colour question, and
- * the size that goes with it lives in FGNMenuTypeScale (GNMenuWidget.h:167),
+ * the size that goes with it lives in FGNMenuTypeScale (GNMenuWidget.h:179),
  * which is the only type scale any code calls.
  */
 UENUM(BlueprintType)
@@ -140,14 +147,14 @@ struct FGNMenuStyle
 	 *
 	 *  They were very nearly the same colour and the difference was the alpha:
 	 *  this returned sRGB #242830 opaque, and UGNMenuWidget::BackdropColor
-	 *  (GNMenuWidget.h:716) is (0.020, 0.020, 0.030) at alpha 0.88 - measured,
+	 *  (GNMenuWidget.h:905) is (0.020, 0.020, 0.030) at alpha 0.88 - measured,
 	 *  and left alone deliberately by the menu lane because a translucent
 	 *  backdrop lets the scene read through it behind the panel.
 	 *
 	 *  ⛔ THE LIVE COPY IS `UGNMenuWidget::BackdropColor`, IN A FILE THIS LANE
 	 *  DOES NOT OWN, AND THIS FUNCTION IS NOT HOW THE PAGE GETS ITS BACKDROP.
 	 *  It is restated here, equal to that value, so the two cannot disagree -
-	 *  and the assertion NightWithGrandpa.Menu.ButtonAnim.EveryReachableState-
+	 *  and the assertion GrandpaNight.Menu.ButtonAnim.EveryReachableState-
 	 *  MeetsWCAAG checks the title against it for exactly that reason. If the two
 	 *  ever diverge, the page is right and this function is a stale copy: fix it
 	 *  here, but believe the page. */
@@ -159,18 +166,24 @@ struct FGNMenuStyle
 	 *  2.0 while Lhi <= 0.05. A dark UI therefore CANNOT get its component
 	 *  boundary from the fill and needs an explicit rule.
 	 *
-	 *  ⛔ RETRACTED AND RE-MEASURED: THIS COMMENT USED TO CLAIM "4.76:1 AGAINST THE
-	 *  BACKDROP" AND THAT NUMBER IS NOT REPRODUCIBLE AGAINST ANY BACKDROP IN
-	 *  THIS PROJECT. Measured against the opaque sRGB #242830 this file used to
-	 *  return: 1.73:1. Measured against the live backdrop composited over the
-	 *  black clear colour, which is what the screen actually shows: 12.18:1.
-	 *  4.76:1 would require a backdrop of luminance 0.1246, and there is no such
-	 *  colour here. A figure in a comment is a figure nobody re-checks, and this
-	 *  one survived a rewrite; the claim it supported - that this element
-	 *  carries the boundary - SURVIVES it, at 12.18:1, four times the 3:1 that
-	 *  WCAG 1.4.11 asks. NightWithGrandpa.Menu.ButtonAnim.MenuStyleIsADerivation-
-	 *  NotASecondPalette prints the figure and asserts the floor, so the next
-	 *  person to change a colour finds out. */
+	 *  ⛔ RETRACTED TWICE, AND THE FIRST RETRACTION WAS THE WRONG ONE. The
+	 *  original 4.76:1 was CORRECT. It was then "corrected" to 1.73:1 and
+	 *  12.18:1; both are instrument errors. 1.73:1 double-linearises a value
+	 *  that is already linear, and 12.18:1 computes luminance in BYTES. WCAG's
+	 *  denominator floor is 0.05, so a colour of this luminance tops out at
+	 *  6.76:1 against pure black — 12.18:1 cannot exist on any backdrop.
+	 *
+	 *  Measured (WCAG 2.x relative luminance, sRGB transfer applied to the
+	 *  bytes). Rule #8A93A0 has L = 0.28809:
+	 *      old opaque #242830            L = 0.02106 -> 4.758:1
+	 *      live backdrop x 0.88 on black L = 0.01824 -> 4.955:1
+	 *      pure black                    L = 0.00000 -> 6.762:1 (maximum)
+	 *
+	 *  The live backdrop is the number to quote: 4.955:1, 1.65x the 3:1 floor,
+	 *  not four times it. The claim it supports — that this element carries the
+	 *  boundary — SURVIVES. GrandpaNight.Menu.ButtonAnim.MenuStyleIsADerivation-
+	 *  NotASecondPalette asserts only the >= 3.0 floor, so the figure exists
+	 *  nowhere but a comment: keep it measured or stop quoting one. */
 	static FLinearColor Rule();
 
 	/** How thick the rule is, in pixels. Named, and exported, so a construction
@@ -201,7 +214,7 @@ struct FGNMenuStyle
 	/** Gives a UBorder the one-pixel rule. ⛔ NO PADDING - see RuleThickness. */
 	static void ApplyToBorder(UBorder& Border);
 	/** ⛔ NO SIZE PARAMETER. The type scale that goes with a role lives in
-	 *  FGNMenuTypeScale (GNMenuWidget.h:167), which is the only one any code
+	 *  FGNMenuTypeScale (GNMenuWidget.h:179), which is the only one any code
 	 *  calls; this file's own 34/18/18/14 had zero call sites and was a second
 	 *  scale on one screen. */
 	static void ApplyToText(UTextBlock& Block, EGNMenuTextRole Role);

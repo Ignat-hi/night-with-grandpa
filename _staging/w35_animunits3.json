@@ -1,0 +1,51 @@
+{
+ "control": {
+  "skel_loaded": true,
+  "mesh_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton"
+ },
+ "anims": {
+  "GN_Grandpa_Anim_GN_Endo_GN_Idle": {
+   "loaded": true,
+   "num_frames": "89",
+   "length": "2.9666666984558105",
+   "root_motion": "False",
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "dm_class": "NoneType",
+   "bones": {}
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Walk": {
+   "loaded": true,
+   "num_frames": "39",
+   "length": "1.2999999523162842",
+   "root_motion": "False",
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "dm_class": "NoneType",
+   "bones": {}
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Charge": {
+   "loaded": true,
+   "num_frames": "44",
+   "length": "1.4666666984558105",
+   "root_motion": "False",
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "dm_class": "NoneType",
+   "bones": {}
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Grab": {
+   "loaded": true,
+   "num_frames": "23",
+   "length": "0.7666666507720947",
+   "root_motion": "False",
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "dm_class": "NoneType",
+   "bones": {}
+  }
+ },
+ "errors": [
+  "control.ref_pose: TypeError: 'AnimPose' object is not iterable",
+  "GN_Grandpa_Anim_GN_Endo_GN_Idle: AttributeError: 'NoneType' object has no attribute 'get_bone_track_names'",
+  "GN_Grandpa_Anim_GN_Endo_GN_Walk: AttributeError: 'NoneType' object has no attribute 'get_bone_track_names'",
+  "GN_Grandpa_Anim_GN_Endo_GN_Charge: AttributeError: 'NoneType' object has no attribute 'get_bone_track_names'",
+  "GN_Grandpa_Anim_GN_Endo_GN_Grab: AttributeError: 'NoneType' object has no attribute 'get_bone_track_names'"
+ ]
+}

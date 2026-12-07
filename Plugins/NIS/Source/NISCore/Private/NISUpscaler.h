@@ -34,7 +34,6 @@ public:
 
 class FNVImageUpscaler final : public ISpatialUpscaler
 {
-	friend class FNISModule;
 public:
 	FNVImageUpscaler();
 	virtual ~FNVImageUpscaler();

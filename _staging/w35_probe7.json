@@ -1,0 +1,652 @@
+{
+ "variants": {
+  "cm36": {
+   "mesh": true,
+   "skel": true,
+   "gates": {
+    "scales_all_one": true,
+    "names_match": true,
+    "composed_118": true,
+    "mesh_z_up_cm": true
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "bad_scales": [],
+   "max_abs_translation": 95.0,
+   "watch": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0356,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "composed_spine02_cm": 118.12,
+   "mesh_half_extent": [
+    35.62,
+    25.83,
+    96.03
+   ],
+   "mesh_origin": [
+    1.27,
+    0.53,
+    93.54
+   ],
+   "PASS": true,
+   "desc": "GOOD control: node path, GN_Endo R=0, no anims",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cm36.fbx"
+  },
+  "cm29": {
+   "mesh": true,
+   "skel": true,
+   "gates": {
+    "scales_all_one": false,
+    "names_match": true,
+    "composed_118": false,
+    "mesh_z_up_cm": false
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "bad_scales": [
+    [
+     "root",
+     100.0
+    ]
+   ],
+   "max_abs_translation": 0.95,
+   "watch": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -0.95,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -0.07,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -0.1612,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -0.1612,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -0.1404,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -0.1005,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "composed_spine02_cm": 1.18,
+   "mesh_half_extent": [
+    35.62,
+    96.03,
+    25.83
+   ],
+   "mesh_origin": [
+    1.27,
+    93.54,
+    -0.53
+   ],
+   "PASS": false,
+   "desc": "cm node locals + pose records, no anims, bounds never measured",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cm29.fbx"
+  },
+  "cmanim": {
+   "mesh": true,
+   "skel": true,
+   "gates": {
+    "scales_all_one": true,
+    "names_match": true,
+    "composed_118": true,
+    "mesh_z_up_cm": false
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "bad_scales": [],
+   "max_abs_translation": 95.0,
+   "watch": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0357,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "composed_spine02_cm": 118.12,
+   "mesh_half_extent": [
+    49.22,
+    66.17,
+    162.55
+   ],
+   "mesh_origin": [
+    0.0,
+    18.68,
+    172.03
+   ],
+   "PASS": false,
+   "desc": "TALL control: GN_Endo node R=0 vs anim R curve=-90 (DISAGREE)",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cmanim.fbx"
+  },
+  "cmanim2": {
+   "mesh": true,
+   "skel": true,
+   "gates": {
+    "scales_all_one": true,
+    "names_match": true,
+    "composed_118": true,
+    "mesh_z_up_cm": false
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "bad_scales": [],
+   "max_abs_translation": 95.0,
+   "watch": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0357,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "composed_spine02_cm": 118.12,
+   "mesh_half_extent": [
+    49.22,
+    162.55,
+    66.17
+   ],
+   "mesh_origin": [
+    0.0,
+    172.03,
+    -18.68
+   ],
+   "PASS": false,
+   "desc": "repaired by CURVES: GN_Endo R curve -> 0 (agrees with node, cm36 design)",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cmanim2.fbx"
+  },
+  "cmanim3": {
+   "mesh": true,
+   "skel": true,
+   "gates": {
+    "scales_all_one": true,
+    "names_match": true,
+    "composed_118": true,
+    "mesh_z_up_cm": false
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "bad_scales": [],
+   "max_abs_translation": 95.0,
+   "watch": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0357,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "composed_spine02_cm": 118.12,
+   "mesh_half_extent": [
+    49.22,
+    66.17,
+    162.55
+   ],
+   "mesh_origin": [
+    0.0,
+    18.68,
+    172.03
+   ],
+   "PASS": false,
+   "desc": "repaired by NODE: GN_Endo node R -> -90 (agrees with curve, ORIG design)",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cmanim3.fbx"
+  }
+ },
+ "errors": [],
+ "live_control": {
+  "mesh_half_extent": [
+   35.62,
+   25.83,
+   96.03
+  ],
+  "mesh_origin": [
+   1.27,
+   0.53,
+   93.54
+  ]
+ }
+}

@@ -14,9 +14,9 @@ namespace
 	/**
 	 * Resolves a subtitles.json key ("grandma_01") to the enum that
 	 * UGNVoiceSubsystem::PlayVoiceLine takes. The inverse of VoiceIdToKey at
-	 * GNVoiceSubsystem.cpp:98-126, which is file-local and so not linkable from
+	 * GNVoiceSubsystem.cpp:208-236, which is file-local and so not linkable from
 	 * here; the key strings themselves are the manifest's, built at
-	 * GNVoiceSubsystem.cpp:231-233.
+	 * GNVoiceSubsystem.cpp:340-488.
 	 */
 	EGNVoiceLineId GNNumberedLine(const FString& Number, EGNVoiceLineId First, int32 Count)
 	{
@@ -29,9 +29,10 @@ namespace
 		{
 			return EGNVoiceLineId::None;
 		}
-		// Contiguity of each run is a property the subsystem already relies on:
-		// TickVoice recovers the id it is playing with
-		// static_cast<EGNVoiceLineId>(ActiveIndex + 1) at GNVoiceSubsystem.cpp:423.
+		// Contiguity of each run is a property this enum mapping relies on. The
+		// subsystem no longer relies on it: it stores ActiveLineId, and the old
+		// `static_cast<EGNVoiceLineId>(ActiveIndex + 1)` survives only as a
+		// comment at GNVoiceSubsystem.cpp:327 and :782.
 		return static_cast<EGNVoiceLineId>(static_cast<uint8>(First) + Offset);
 	}
 
@@ -49,7 +50,7 @@ namespace
 			return EGNVoiceLineId::None;
 		}
 
-		// Run lengths and first members from the enum at GNVoiceSubsystem.h:52-54.
+		// Run lengths and first members from the enum at GNVoiceSubsystem.h:64-69.
 		if (Speaker == TEXT("ignat"))
 		{
 			return GNNumberedLine(Number, EGNVoiceLineId::Ignat01, 10);
@@ -217,8 +218,9 @@ void AGNShotDirectorActor::StopCutscene(bool bRestorePlayerInput)
 
 	RestoreViewTarget();
 
-	// Props die here even when the cutscene ends naturally, so a cutscene that
-	// has not been re-entered leaves the level exactly as it found it.
+	// Props die and placed actors go back where the level author put them, so a
+	// cutscene that is not re-entered leaves the level exactly as it found it.
+	RestoreAttachedActors();
 	DestroyActorsPendingShotEnd();
 	DestroyLiveSpawnedActors();
 
@@ -229,7 +231,9 @@ void AGNShotDirectorActor::StopCutscene(bool bRestorePlayerInput)
 
 void AGNShotDirectorActor::SkipCutscene()
 {
-	if (!bPlaying || !ActiveShotList)
+	// An empty list would make LastIndex -1 below. PlayCutscene() already refuses
+	// one, but SkipCutscene is BlueprintCallable and the guard is one line.
+	if (!bPlaying || !ActiveShotList || ActiveShotList->Shots.Num() == 0)
 	{
 		return;
 	}
@@ -240,7 +244,6 @@ void AGNShotDirectorActor::SkipCutscene()
 	const int32 LastIndex = ActiveShotList->Shots.Num() - 1;
 	const FGNShot& LastShot = ActiveShotList->Shots[LastIndex];
 	StartShot(LastShot);
-	NextShotIndex = LastIndex + 1;
 
 	UE_LOG(LogTemp, Log, TEXT("[GNShot] SKIP cutscene='%s' last shot '%s' at %.2fs"),
 		*ActiveCutsceneName.ToString(), *LastShot.ShotName.ToString(), LastShot.StartTime);
@@ -287,7 +290,7 @@ void AGNShotDirectorActor::Tick(float DeltaSeconds)
 	// hitch therefore plays the cutscene forward instead of dropping beats: the
 	// viewer would have seen those beats too, and the camera lands on the last
 	// one due. Skipping instead would silently lose a beat the GDD requires —
-	// the grandmother's call at GDD.md:162, or the head turn at :163.
+	// the grandmother's call at GDD.md:225, or the head turn at :226.
 	while (NextShotIndex < ShotList.Shots.Num() && ShotList.Shots[NextShotIndex].StartTime <= CutsceneTime)
 	{
 		StartShot(ShotList.Shots[NextShotIndex]);
@@ -369,9 +372,9 @@ void AGNShotDirectorActor::PlayShotVoice(const FGNShot& Shot)
 	}
 
 	// UGNVoiceSubsystem::PlayVoiceLine(EGNVoiceLineId LineId) — declared at
-	// GNVoiceSubsystem.h:102, defined at GNVoiceSubsystem.cpp:271. It loads the
-	// manifest on demand (:273) and returns false for an id the manifest does not
-	// know (:279-284) or a missing WAV (:302-306), so false is a normal
+	// GNVoiceSubsystem.h:141, defined at GNVoiceSubsystem.cpp:537. It loads the
+	// manifest on demand (:539) and returns false for an id the manifest does not
+	// know (:553-561) or a missing WAV (:596-600), so false is a normal
 	// outcome here and never a reason to abort a cutscene.
 	if (!Voice->PlayVoiceLine(LineId))
 	{
@@ -404,6 +407,19 @@ void AGNShotDirectorActor::HandleShotDressing(const FGNShot& Shot)
 		return;
 	}
 
+	// Save the placement BEFORE parenting: KeepWorldTransform only fixes the
+	// relative transform at attach time, and from then on the actor's world
+	// transform is composed from the camera every frame. RestoreAttachedActors()
+	// needs the pre-cutscene value to undo that.
+	FGNShotAttachedActorState State;
+	State.Actor = Target;
+	if (const USceneComponent* Root = Target->GetRootComponent())
+	{
+		State.OriginalParent = Root->GetAttachParent();
+		State.OriginalParentSocket = Root->GetAttachSocketName();
+	}
+	State.OriginalWorldTransform = Target->GetActorTransform();
+
 	if (!Target->AttachToComponent(CineCamera, FAttachmentTransformRules::KeepWorldTransform))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[GNShot] shot '%s': could not parent '%s' to the cinematic camera — attach skipped."),
@@ -411,11 +427,19 @@ void AGNShotDirectorActor::HandleShotDressing(const FGNShot& Shot)
 		return;
 	}
 
-	// Parked in world space, not as a relative offset: a subject framed relative
-	// to the camera would swing around as the shot rotates, which is the opposite
-	// of what GDD.md:163 asks for («Дед МЕДЛЕННО поворачивает голову В КАМЕРУ»).
+	// A one-time placement, not world-space parking: the actor is now a child of
+	// the camera, so this world position is stored camera-relative and every
+	// later cut carries the subject with it. That is what "rides the shot" means.
+	// The rotation is the shot's framing rotation, which is what turns Grandpa
+	// toward the lens (GDD.md:226).
 	Target->SetActorLocationAndRotation(
 		CineCamera->GetComponentLocation() + Shot.AttachOffset, Shot.CameraRotation, false, nullptr, ETeleportType::TeleportPhysics);
+
+	if (!AttachedActorStates.ContainsByPredicate(
+			[Target](const FGNShotAttachedActorState& Entry) { return Entry.Actor.Get() == Target; }))
+	{
+		AttachedActorStates.Add(State);
+	}
 
 	if (Shot.bDestroyAttachedOnEnd)
 	{
@@ -526,6 +550,43 @@ void AGNShotDirectorActor::DestroyLiveSpawnedActors()
 	}
 }
 
+void AGNShotDirectorActor::RestoreAttachedActors()
+{
+	int32 Restored = 0;
+
+	for (const FGNShotAttachedActorState& State : AttachedActorStates)
+	{
+		AActor* Actor = State.Actor.Get();
+		if (!Actor)
+		{
+			// Destroyed by gameplay or by bDestroyAttachedOnEnd — nothing left
+			// to put back.
+			continue;
+		}
+
+		Actor->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+
+		if (USceneComponent* OriginalParent = State.OriginalParent.Get())
+		{
+			// Re-parent first, keeping the world transform, then write the saved
+			// world transform. The write makes the result exact whether or not
+			// the original parent moved during the cutscene.
+			Actor->AttachToComponent(
+				OriginalParent, FAttachmentTransformRules::KeepWorldTransform, State.OriginalParentSocket);
+		}
+
+		Actor->SetActorTransform(State.OriginalWorldTransform, false, nullptr, ETeleportType::TeleportPhysics);
+		++Restored;
+	}
+
+	AttachedActorStates.Reset();
+
+	if (Restored > 0)
+	{
+		UE_LOG(LogTemp, Log, TEXT("[GNShot] RESTORE %d placed actor(s) to their pre-cutscene transform"), Restored);
+	}
+}
+
 void AGNShotDirectorActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	// Teardown only, deliberately not StopCutscene(): that broadcasts
@@ -538,6 +599,7 @@ void AGNShotDirectorActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	CutsceneTime = 0.0f;
 
 	UnlockPlayerInput();
+	RestoreAttachedActors();
 	DestroyActorsPendingShotEnd();
 	DestroyLiveSpawnedActors();
 	SavedViewTarget.Reset();
@@ -557,6 +619,21 @@ void AGNShotDirectorActor::RestoreViewTarget()
 		if (AActor* Target = SavedViewTarget.Get())
 		{
 			PC->SetViewTarget(Target);
+		}
+		else
+		{
+			// The saved target died mid-cutscene (typically the pawn was
+			// destroyed). Doing nothing used to leave the view on this director
+			// with no log at all, so the player was stuck looking through the
+			// last framing with no way to tell why.
+			APawn* Pawn = PC->GetPawn();
+			UE_LOG(LogTemp, Warning, TEXT("[GNShot] saved view target is stale — %s"),
+				Pawn ? TEXT("falling back to the controller's pawn.")
+					: TEXT("and the controller has no pawn; the view target is unchanged."));
+			if (Pawn)
+			{
+				PC->SetViewTarget(Pawn);
+			}
 		}
 	}
 	SavedViewTarget.Reset();

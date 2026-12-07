@@ -3,7 +3,7 @@
 #include "GNThreat.h"
 
 #include "Character/GNCharacter.h"
-#include "GNAudioDirector.h"
+#include "GNLog.h"
 #include "GNVoiceSubsystem.h"
 #include "GrandpaNightGameMode.h"
 #include "AIController.h"
@@ -55,7 +55,7 @@ static const TCHAR* GNThreatStateName(EGNThreatState State)
 // `threat nav projection FAILED ... snap_radius=200cm` from the GameMode's
 // BeginPlay projection — and then every scripted chase ended
 // `chase end ... outcome=Timeout ... threatState=Wander` with no line anywhere
-// connecting the two. GrandpaNightGameMode.cpp:405 now says why, but it can only
+// connecting the two. GrandpaNightGameMode.cpp:1318-1336 now says why, but it can only
 // speak for its own projection, at its own moment, from its own call site: it
 // cannot see a request that fails later, from mid-night, for a different reason.
 // This block closes the gap at the point of failure so the line and the
@@ -158,11 +158,11 @@ static void GNNavRequestCauseText(EGNNavRequestCause Cause, const TCHAR*& OutNam
 
 /** Probe radius for the three states that do not have a nav radius of their own
  *  (Wander, Stalk, Charge). 200 cm is not a guess: it is the same rung 0 the
- *  GameMode's projection ladder searches (GrandpaNightGameMode.cpp:386) and the
+ *  GameMode's projection ladder searches (GrandpaNightGameMode.cpp:1390-1391) and the
  *  same 200 the PIE line reported as `snap_radius=200cm`, so `threat_nav=off-mesh`
  *  here means exactly what `FAILED ... snap_radius=200cm` meant there. Deliberately
  *  a constant and not RetreatNavSnapRadius: that knob governs where a RETREAT
- *  destination is allowed to land (GNThreat.h:137-141), and a designer retuning
+ *  destination is allowed to land (GNThreat.h:136-140), and a designer retuning
  *  the retreat snap must not silently redefine what "on the navmesh" means for
  *  Wander. */
 static constexpr float GNNavProbeExtentCm = 200.0f;
@@ -210,7 +210,7 @@ static constexpr float GNNavProbeExtentCm = 200.0f;
  *    3. The engine's slab is a safety net, not this project's specification.
  *
  *  200 cm is the project's own number and not a round one chosen here:
- *  GNThreat.h:137-141 states the intent verbatim - "Deliberately tight so a
+ *  GNThreat.h:136-140 states the intent verbatim - "Deliberately tight so a
  *  projection grabs the floor of the deck he is standing on and not the deck
  *  above" - and RetreatNavSnapRadius ships at 200.0f, so this is the value the
  *  codebase already chose for exactly this predicate and has run in the field.
@@ -466,8 +466,8 @@ static void GNLogNavRequest(const AActor& Threat, EGNThreatState State,
 		// actor origin (the capsule CENTRE for ACharacter). GetNavAgentLocation()
 		// is the agent's own navigation reference — APawn.h:336 returns
 		// GetActorLocation() - BaseEyeHeight, and BaseEyeHeight is 64 for a pawn
-		// (Pawn.cpp:90), which is NOT the 96 half-height InitCapsuleSize set at
-		// GNThreat.cpp:383. So the two are 32 cm apart BY CONSTRUCTION and their
+		// (Pawn.cpp:90), which is NOT the 98 half-height InitCapsuleSize set at
+		// GNThreat.cpp:890. So the two are 34 cm apart BY CONSTRUCTION and their
 		// difference is not evidence of anything. What is evidence is that value
 		// against the mesh: GetCurrentNavLocation() is the path following
 		// component's own projection of him onto a polygon, and printing it next
@@ -702,12 +702,32 @@ namespace GNThreatNavProbe
 static void GNNoteNavSnapRefusal(const AActor& Threat, const FVector& Desired,
 	float VerticalTravel, bool bProjectedOffFloor)
 {
+	// PER WORLD, not per process. These used to be plain process-wide statics, so
+	// a refusal in the editor world (or in an earlier PIE/test world whose clock
+	// had already run) folded the FIRST `nav snap refused` line of the next
+	// world's run - the one line the instrument exists to print. That is the same
+	// mistake case 6 in AGENTS.md section 3 names: the instrument reports silence
+	// where there was a refusal. The sibling FGNNavRequestGate carries its world
+	// per gate for the same reason.
+	// The pointer comparison alone is not enough: a fresh UWorld can land on a
+	// freed world's address, so a clock that moved BACKWARDS is treated as a new
+	// world too and restarts the throttle.
+	static const UWorld* LastWorld = nullptr;
 	static float LastLogTime = -1.0f;
 	static uint32 Folded = 0;
 
 	const UWorld* const World = Threat.GetWorld();
 	const float Now = World ? World->GetTimeSeconds() : 0.0f;
-	if (Now - LastLogTime < GNMoveRequestLogPeriod)
+	const bool bNewWorld = (World != LastWorld) || (Now < LastLogTime);
+	if (bNewWorld)
+	{
+		LastWorld = World;
+		LastLogTime = -1.0f;
+		Folded = 0;
+	}
+	// The first refusal in a world always prints, because that line is exactly
+	// the one the old process-wide statics swallowed.
+	if (!bNewWorld && Now - LastLogTime < GNMoveRequestLogPeriod)
 	{
 		++Folded;
 		return;
@@ -830,7 +850,10 @@ static void GNApplyFaceYawCompensation(AActor& Threat)
 		Cast<USkeletalMeshComponent>(Threat.GetComponentByClass(USkeletalMeshComponent::StaticClass()));
 	if (!ThreatMesh)
 	{
-		UE_LOG(LogTemp, Warning,
+		// LogGNLog, not LogTemp: this is the one diagnostic that says the face
+		// compensation did not run, and the project's receipts capture by
+		// category. A LogTemp line is invisible to them.
+		UE_LOG(LogGNLog, Warning,
 			TEXT("[GNLog] threat face yaw SKIPPED: no USkeletalMeshComponent on %s"),
 			*Threat.GetName());
 		return;
@@ -851,12 +874,15 @@ AGNThreat::AGNThreat()
 	//
 	// This one number is the WHOLE height change, and it is the reason the mesh follows for
 	// free. The mesh component's scale is derived at BeginPlay as
-	//   TargetHeightCm = 2 * GetScaledCapsuleHalfHeight()      (GNThreat.cpp:1242)
+	//   TargetHeightCm = 2 * GetScaledCapsuleHalfHeight()      (GNThreat.cpp:1281)
 	//   Scale          = TargetHeightCm / MeshHeightCm          = 196 / 325.1 = 0.60289
 	// so raising the capsule raises the RENDERED height by exactly the same amount, with the
-	// feet still on the ground: the derivation maps the mesh's half-height onto the capsule's,
-	// and a UE capsule is centred on the actor origin, so the mesh's lowest point lands on the
-	// capsule's bottom at any scale. Nothing about the mesh, its weights or the cloth bind is
+	// feet still on the ground. The feet clause is the ORIGIN half of that derivation, and it
+	// was wrong before RV07-F2: mapping the half-height alone matches the SPAN but not its
+	// placement, because a mesh's bounds origin is not its pivot (v43's sits 9.48 cm above its
+	// lowest point). The same BeginPlay block therefore also derives the component's relative
+	// Z as -(Bounds.Origin.Z * Scale), which lands the scaled bottom on the capsule bottom at
+	// any scale. Nothing about the mesh, its weights or the cloth bind is
 	// touched -- the 325.1 cm asset is unchanged and the 0.5906 -> 0.60289 factor absorbs it.
 	//
 	// The scale is a COMPONENT scale, not an actor scale, so movement speed and the AI's turn
@@ -1032,7 +1058,7 @@ void AGNThreat::ApplyEndoskeletonCollision()
 	// The narrowed table. One interaction added, none removed:
 	//
 	//   Pawn -> BLOCK is the entire point of this change. It is what makes a limb
-	//   rod stop the player's R34/H82 capsule (GNCharacter.cpp:23) during a
+	//   rod stop the player's R34/H82 capsule (GNCharacter.cpp:47) during a
 	//   Charge, which is the behaviour PHYSICS_REBUILD.md 7 V2.3 asks for and
 	//   which the 2-body physics asset could not deliver.
 	//
@@ -1213,40 +1239,60 @@ void AGNThreat::BeginPlay()
 	// w94 reimported this rig to remove a 100x metre->cm bake (626d964) and the
 	// reimport landed at the wrong size. Measured 2026-11-08 by loading the assets
 	// and reading USkeletalMesh::GetBounds() (receipt _staging/w95_mesh_cmp.json):
-	//   GN_Grandpa_v43   BoxExtent.Z 162.554 -> 325.1 cm tall
+	//   GN_Grandpa_v43   BoxExtent.Z 162.554 -> 325.1 cm tall, Bounds.Origin.Z 172.03
 	//   GN_Grandpa       BoxExtent.Z  95.830 -> 191.7 cm tall   (same character)
 	//   the FBX          authored for 187.6 cm (Research/w94_anim_fix_2026-11-07.md)
-	//   THIS ACTOR       InitCapsuleSize(44, 96) -> 192 cm       (GNThreat.cpp:850)
+	//   THIS ACTOR       InitCapsuleSize(44, 98) -> 196 cm       (GNThreat.cpp:890)
 	// Actor and component scale at runtime were both 1.0, so nothing compensated.
 	// In PIE the result was a figure whose head sat above a 300 cm frame aimed at
 	// his chest, and a jumpscare that framed his shins rather than his face.
 	//
-	// SO THE CORRECTION IS DERIVED, NEVER TYPED. The factor is recomputed from the
-	// asset's own bounds against this actor's capsule height, which buys two things
-	// a hard-coded 0.59 cannot:
-	//   * it repairs the asset that ships today (325.1 -> 192) without carrying a
+	// SO THE CORRECTION IS DERIVED, NEVER TYPED, AND IT HAS TWO HALVES. The factor is
+	// recomputed from the asset's own bounds against this actor's capsule height, which
+	// buys two things a hard-coded 0.59 cannot:
+	//   * it repairs the asset that ships today (325.1 -> 196) without carrying a
 	//     constant that would silently shrink a correct one, and
 	//   * if the asset is ever reimported at the right size the factor becomes 1.0
 	//     on its own instead of turning a 1.9 m antagonist into a 1.1 m one.
+	// The half that was missing until RV07-F2: matching the SPAN is not the same as
+	// landing the span. The bounds origin is not the pivot - v43's sits 172.03 cm up
+	// its own axis, 9.48 cm above the mesh's lowest point - so with the component at
+	// the authored -96 and only the scale written, the rendered Z span was
+	// [-90.28, +105.72] against the 196 cm capsule's [-98, +98]: the whole body floated
+	// 7.72 cm, feet off the floor and head above the collision top. The Z offset is
+	// therefore derived too:
+	//   RelZ = -(Bounds.Origin.Z * Scale) = -(172.03 * 0.60289) = -103.715
+	// which puts the scaled bottom at -Scale*Extent.Z (the capsule bottom) and the top
+	// at +Scale*Extent.Z (the capsule top) for any asset and any capsule size, including
+	// a correct reimport at scale 1.0 (RelZ = -origin, bottom = -extent). X and Y are
+	// left exactly as authored: there is no second measurement to derive them from.
 	// Scale lives on the COMPONENT, not the actor: scaling the actor would scale the
-	// capsule and the movement speed with it, and 192 cm of collision is correct.
+	// capsule and the movement speed with it, and 196 cm of collision is correct.
 	// Gated by NightWithGrandpa.GNThreat.Mesh.RenderedHeightMatchesTheCapsule, which
-	// is proven load-bearing by deleting this block.
+	// is proven load-bearing by deleting this block. That test checks the SPAN only;
+	// the placement half has no assertion (RV07-F2) and is a render-gate item.
 	{
 		USkeletalMeshComponent* const MeshComp = GetMesh();
 		const USkeletalMesh* const MeshAsset = MeshComp ? MeshComp->GetSkeletalMeshAsset() : nullptr;
 		const UCapsuleComponent* const Capsule = GetCapsuleComponent();
 		if (MeshComp != nullptr && MeshAsset != nullptr && Capsule != nullptr)
 		{
-			const double MeshHeightCm = 2.0 * MeshAsset->GetBounds().BoxExtent.Z;
+			const FBoxSphereBounds MeshBounds = MeshAsset->GetBounds();
+			const double MeshHeightCm = 2.0 * MeshBounds.BoxExtent.Z;
 			const double TargetHeightCm = 2.0 * Capsule->GetScaledCapsuleHalfHeight();
 			if (MeshHeightCm > 1.0 && TargetHeightCm > 1.0)
 			{
 				const double Scale = TargetHeightCm / MeshHeightCm;
 				MeshComp->SetRelativeScale3D(FVector(Scale));
+
+				const FVector AuthoredRel = MeshComp->GetRelativeLocation();
+				const double RelZ = -MeshBounds.Origin.Z * Scale;
+				MeshComp->SetRelativeLocation(FVector(AuthoredRel.X, AuthoredRel.Y, RelZ));
+
 				UE_LOG(LogGNLog, Display,
-					TEXT("[GNLog] threat mesh scale %.4f: mesh %.1f cm -> capsule %.1f cm"),
-					Scale, MeshHeightCm, TargetHeightCm);
+					TEXT("[GNLog] threat mesh scale %.4f: mesh %.1f cm -> capsule %.1f cm, "
+						 "origin_z %.2f -> rel_z %.2f"),
+					Scale, MeshHeightCm, TargetHeightCm, MeshBounds.Origin.Z, RelZ);
 			}
 		}
 	}
@@ -1570,11 +1616,11 @@ void AGNThreat::SetState(EGNThreatState NewState)
 
 	// The animation gets the same treatment, for the same reason, and this is
 	// the fix for Grab. SetState(Attack) runs the entire death path before the
-	// switch below: TriggerDeath (GNCharacter.cpp:564) calls
-	// GM->NotifyPlayerDied (GNCharacter.cpp:601) -> FinishNight(false)
-	// (GrandpaNightGameMode.cpp:138) -> SetThreatEnabled(false)
-	// (GrandpaNightGameMode.cpp:189) -> SetActorHiddenInGame(true)
-	// (GNThreat.cpp:148). Playing the sequence after the switch therefore handed
+	// switch below: TriggerDeath (GNCharacter.cpp:2294) calls
+	// GM->NotifyPlayerDied (GNCharacter.cpp:2348) -> FinishNight(false)
+	// (GrandpaNightGameMode.cpp:2219) -> SetThreatEnabled(false)
+	// (GrandpaNightGameMode.cpp:2941) -> SetActorHiddenInGame(true)
+	// (GNThreat.cpp:1519). Playing the sequence after the switch therefore handed
 	// the lunge to an actor that had already been hidden in the same frame, so
 	// the one-shot could never be rendered. Hoisting it beside the voice cue
 	// puts every presentation channel ahead of the state-specific work.
@@ -1609,17 +1655,18 @@ void AGNThreat::SetState(EGNThreatState NewState)
 
 		// The player's own death path runs FIRST and in full, before the
 		// GameMode is told anything. SetState(Attack) is the single funnel both
-		// kill routes pass through — the lethal beam at :737 and the proximity
-		// check at :770 — so wiring the player here is what makes the death beat
+		// kill routes pass through — the lethal beam at :2257-2263 and the proximity
+		// check at :2308-2310 — so wiring the player here is what makes the death beat
 		// reachable at all. Calling GM->NotifyPlayerDied() directly, as this
 		// used to, ended the night while leaving bDead false: the player kept
 		// walking, kept emitting footstep noise that drew Grandpa to a corpse,
-		// and OnDeath() never fired, so GDD.md:45 had no hook to hang on.
+		// and OnDeath() never fired, so the Blueprint death presentation had no
+		// hook to hang on.
 		//
-		// TriggerDeath() calls GM->NotifyPlayerDied() itself (GNCharacter.cpp:601),
+		// TriggerDeath() calls GM->NotifyPlayerDied() itself (GNCharacter.cpp:2348),
 		// so the call below is normally a no-op — GrandpasNightGameMode::
 		// NotifyPlayerDied is guarded by bNotifiedDeath
-		// (GrandpaNightGameMode.cpp:137) and OnNightFailed() cannot fire twice.
+		// (GrandpaNightGameMode.cpp:2841-2846) and OnNightFailed() cannot fire twice.
 		// It is kept as the authority for the case where there is no player pawn
 		// to resolve (a null GM->GetPlayerCharacter()).
 		if (GM)
@@ -1677,7 +1724,7 @@ void AGNThreat::PlayAnimForState(EGNThreatState NewState)
 		// CurrentTime reaches GetPlayLength and leaves its last pose up
 		// (AnimSingleNodeInstanceProxy.cpp:606-614 - "if it's not looping, just
 		// set play to be false when reached to end"). Charge is a 12 s state
-		// (GNThreat.cpp:810) and GDD.md:168 puts a 20-second chase in it, so a
+		// (GNThreat.cpp:2350) and GDD.md:231 puts a 20-second chase in it, so a
 		// ~45-frame sequence played once and then held its final frame for the
 		// rest of the charge: Grandpa slid to the player frozen in the wind-up.
 		bLooping = true;
@@ -1914,10 +1961,22 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 	// moving already has a request; handing it a fresh one every frame at 60 Hz
 	// restarts the move each time, so the agent never actually arrives, never
 	// stops, and an unreachable target pins it for the full state duration. That
-	// is the same mechanism as the retreat bug already fixed below, and it was
-	// still live in Stalk and Charge. Wander has always guarded on it; this is
-	// that same guard, hoisted so all four moving states share it.
-	const EPathFollowingStatus::Type PathStatus = AIC->GetPathFollowingComponent()->GetStatus();
+	// was live in Stalk and Charge, and in Retreat it survived even after this
+	// very comment claimed it fixed - the branch re-issued unconditionally while
+	// saying it did not. Wander has always guarded on it; all four moving states
+	// use bMoveIdle now.
+	// THE COMPONENT IS NULLABLE, and the same file already treats it that way
+	// (:456 on GetMoveStatus, :1492 before GetCurrentNavLocation). The stock
+	// AAIController creates one as an optional default subobject
+	// (AIController.cpp:44), but a custom/test controller may suppress it, and a
+	// null dereference in Tick is not a diagnostic. With no path following there
+	// is no movement to update, so no-opping is the whole correct behaviour.
+	const UPathFollowingComponent* const PFC = AIC->GetPathFollowingComponent();
+	if (PFC == nullptr)
+	{
+		return;
+	}
+	const EPathFollowingStatus::Type PathStatus = PFC->GetStatus();
 	const bool bMoveIdle = (PathStatus == EPathFollowingStatus::Idle);
 
 	// --- THE WANDER ROW PLAYS A REAL GAIT, NOT IDLE -------------------------------------
@@ -2032,6 +2091,21 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 
 	case EGNThreatState::Retreat:
 	{
+		// THE GUARD THIS BRANCH WAS MISSING. The hoisted comment above claimed
+		// all four moving states shared it; Retreat did not, and it re-issued on
+		// every tick - FindRetreatDestination costs a ladder of projections, and
+		// RequestMove on a non-idle component aborts, resets and replans
+		// (PathFollowingComponent.cpp:385-404; there is no same-goal early-out).
+		// The destination also tracks the player's live position, so at 60 Hz the
+		// goal itself changed every frame. The observable was the flee stuttering
+		// on the spot instead of covering RetreatDistance.
+		// The destination is computed INSIDE the guard so the null-player random
+		// fallback direction is not drawn per frame either.
+		if (!bMoveIdle)
+		{
+			break;
+		}
+
 		// Back away from the light, toward the far side of the anchor.
 		const FVector AwayFromPlayer = Player
 			? (MyLoc - Player->GetActorLocation()).GetSafeNormal2D()
@@ -2049,9 +2123,9 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 			GNLogNavRequest(*this, State, AIC->MoveToLocation(Destination, -1.0f),
 				Destination, -1.0f, RetreatNavSnapRadius);
 		}
-		// Otherwise issue nothing: the path following component keeps whatever
-		// request it already had, instead of being handed a fresh hopeless one
-		// and standing frozen in the player's face for the whole RetreatDuration.
+		// Otherwise issue nothing this tick: a failed projection is never handed
+		// to the PFC as a replacement request, and with the component idle it is
+		// simply re-measured on the next tick.
 		break;
 	}
 	}
@@ -2062,7 +2136,7 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
  * the one-token bug it replaced actually did to the animation.
  *
  * GetCurrentAnimSequence() is the project's own read-back for this question
- * (GNThreat.h:272, whose doc comment says UAnimSingleNodeInstance::CurrentAsset
+ * (GNThreat.h:298, whose doc comment says UAnimSingleNodeInstance::CurrentAsset
  * is private and unreachable from the MCP property bridge).
  * USkeletalMeshComponent has no GetAnimation(), so this is the accessor, not a
  * convenience.
@@ -2083,7 +2157,7 @@ bool AGNThreat::UpdateWanderAnimHysteresis(float DeltaSeconds, bool bMoveIdle)
 	const bool bWasPatrolling = (GetCurrentAnimSequence() == AnimPatrol);
 	// The OFF delay must be gated on IDLE time and the ON delay on MOVING time.
 	// The shipped code read WanderMovingSeconds in BOTH arms, so
-	// WanderIdleSeconds was written at :1405 and :1411 and read nowhere.
+	// WanderIdleSeconds was written above and read nowhere.
 	const bool bShouldPatrol = bWasPatrolling
 		? (WanderIdleSeconds < WanderIdleAnimDelay)
 		: (WanderMovingSeconds >= WanderMovingAnimDelay);
@@ -2154,8 +2228,24 @@ void AGNThreat::TransitionCheck(float DeltaSeconds)
 		// where the light was pointing. A 3D cone closes "looking sideways and
 		// dying"; FlashlightVerticalLethalRange closes "deliberately aiming down
 		// a shaft and dying", which is what the old 900 cm range still allows.
+		//
+		// ⛔ AND THE FIRST OPERAND WAS STILL WRONG UNTIL 2026-12-06. It read
+		// `GetActorForwardVector()`, which is YAW-ONLY, while the visible spot is a
+		// child of the first-person camera and the camera sets its world rotation
+		// from `OwningPawn->GetViewRotation()` when `bUsePawnControlRotation` is
+		// true (`CameraComponent.cpp:418-460`). Controller PITCH never reaches the
+		// actor (`bUseControllerRotationPitch` is false, `Pawn.cpp:98`), so pitching
+		// down over a deck edge moved the visible spot off him while this dot kept
+		// scoring the horizontal bearing - the exact "aiming lies to the player"
+		// failure `GNThreat.h:107-111` exists to prevent.
+		//
+		// `GetViewRotation()` is the SAME source the camera uses: controller
+		// rotation when controlled, actor rotation when not (`Pawn.cpp:360-380`), so
+		// a possessed pawn scores where the light actually points and a headless
+		// fixture keeps the actor-forward answer it always had.
+		const FVector AimDirection = Player->GetViewRotation().Vector();
 		const FVector ToGrandpa = (MyLoc - PlayerLoc).GetSafeNormal();
-		const bool bInBeam = FVector::DotProduct(Player->GetActorForwardVector(), ToGrandpa) > FlashlightBeamDotThreshold
+		const bool bInBeam = FVector::DotProduct(AimDirection, ToGrandpa) > FlashlightBeamDotThreshold
 			&& DistToPlayer < Player->GetFlashlightRange();
 
 		if (bInBeam)
@@ -2174,6 +2264,21 @@ void AGNThreat::TransitionCheck(float DeltaSeconds)
 				SetState(EGNThreatState::Attack);
 				return;
 			}
+
+			// A HELD BEAM PINS HIM IN RETREAT, BUT IT MUST NOT SPEND THE DORMANCY.
+			// SetState(Retreat) is a no-op once the state already is Retreat, so it
+			// never resets StateTimer on the following beamed frames - and the
+			// duration switch below is `return`ed before on every one of them. The
+			// timer therefore kept growing during the hold, and the frame the player
+			// released the light he dropped straight to Wander: zero dormancy, on a
+			// value GNThreat.h:128-130 defines as "after a retreat, Grandpa is dormant
+			// this long before hunting again". Reset while beamed so the full
+			// RetreatDuration starts when the light goes off.
+			if (State == EGNThreatState::Retreat)
+			{
+				StateTimer = 0.0f;
+			}
+
 			if (FlashlightExposureTimer >= FlashlightScareTime)
 			{
 				// Beam at range: he shields his face and retreats.

@@ -1,0 +1,239 @@
+{
+ "frame": 169,
+ "phase": "done",
+ "errors": [],
+ "notes": [
+  "tick callback registered"
+ ],
+ "shots": [
+  {
+   "label": "w106_anim_az000",
+   "png": "E:/GNight/Saved/shots\\w106_anim_az000.png",
+   "azimuth": 0.0,
+   "bind_pose": false,
+   "cam_loc": [
+    200.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ]
+   },
+   "frame": 85
+  },
+  {
+   "label": "w106_bind_az000",
+   "png": "E:/GNight/Saved/shots\\w106_bind_az000.png",
+   "azimuth": 0.0,
+   "bind_pose": true,
+   "cam_loc": [
+    200.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ]
+   },
+   "frame": 110
+  },
+  {
+   "label": "w106_anim_az090",
+   "png": "E:/GNight/Saved/shots\\w106_anim_az090.png",
+   "azimuth": 90.0,
+   "bind_pose": false,
+   "cam_loc": [
+    0.0,
+    2800.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ]
+   },
+   "frame": 124
+  },
+  {
+   "label": "w106_bind_az090",
+   "png": "E:/GNight/Saved/shots\\w106_bind_az090.png",
+   "azimuth": 90.0,
+   "bind_pose": true,
+   "cam_loc": [
+    0.0,
+    2800.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ]
+   },
+   "frame": 138
+  }
+ ],
+ "anim_api": {
+  "names": [
+   "allow_anim_curve_evaluation",
+   "anim_blueprint_generated_class",
+   "anim_class",
+   "animation_blueprint",
+   "animation_data",
+   "animation_mode",
+   "default_animating_rig_override",
+   "enable_animation",
+   "get_allow_anim_dynamics_anim_node",
+   "get_allow_rigid_body_anim_node",
+   "get_allowed_anim_curve_evaluate",
+   "get_anim_instance",
+   "get_animation_mode",
+   "get_default_animating_rig",
+   "get_disable_anim_curves",
+   "get_linked_anim_graph_instance_by_tag",
+   "get_linked_anim_graph_instances_by_tag",
+   "get_linked_anim_layer_instance_by_class",
+   "get_linked_anim_layer_instance_by_group",
+   "global_anim_rate_scale",
+   "has_valid_animation_instance",
+   "k2_set_anim_instance_class",
+   "link_anim_class_layers",
+   "link_anim_graph_by_tag",
+   "on_anim_initialized",
+   "override_animation_data",
+   "pause_anims",
+   "play_animation",
+   "post_process_anim_bplod_threshold",
+   "reinitialize_anim_nodes",
+   "reset_allowed_anim_curve_evaluation",
+   "reset_anim_instance_dynamics",
+   "set_allow_anim_curve_evaluation",
+   "set_allow_anim_dynamics_anim_node",
+   "set_allow_rigid_body_anim_node",
+   "set_allowed_anim_curves_evaluation",
+   "set_anim_blueprint",
+   "set_anim_class",
+   "set_anim_instance_class",
+   "set_animation",
+   "set_animation_mode",
+   "set_disable_anim_curves",
+   "set_enable_animation",
+   "set_override_post_process_anim_bp",
+   "set_update_animation_in_editor",
+   "unlink_anim_class_layers",
+   "update_joints_from_animation",
+   "visibility_based_anim_tick_option"
+  ],
+  "animation_mode": "<AnimationMode.ANIMATION_SINGLE_NODE: 1>",
+  "anim_instance_class": "err 'SkeletalMeshComponent' object has no attribute 'get_anim_instance_class'"
+ },
+ "mode_attempts": [
+  {
+   "step": "set_animation_mode(AnimationSingleNode)",
+   "ok": true
+  },
+  {
+   "step": "set_anim_instance_class(None)",
+   "ok": true
+  },
+  {
+   "step": "set_play_rate(0)",
+   "ok": true
+  },
+  {
+   "step": "set_skeletal_mesh_asset(same)",
+   "ok": true
+  }
+ ],
+ "editor_world": "L_ParkNight"
+}

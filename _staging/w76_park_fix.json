@@ -1,0 +1,271 @@
+{
+ "notes": [
+  "map assert: L_ParkNight | L_ParkNight | /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+  "before: starts=[{\"name\": \"PlayerStart_0\", \"label\": \"PS_Ignat\", \"loc\": [-240.0, -1050.0, 103.1], \"yaw\": 90.0}, {\"name\": \"PlayerStart_1\", \"label\": \"PlayerStart_PIEGate\", \"loc\": [-2500.0, 4400.0, 124.0], \"yaw\": 180.0}] threats=[{\"name\": \"BP_Threat_C_0\", \"loc\": [-300.0, -900.0, 103.1]}] gates=[{\"name\": \"StaticMeshActor_15\", \"label\": \"ParkGate\", \"mesh\": \"SM_large_iron_gate\", \"loc\": [-147.5, -1297.5, 0.0], \"yaw\": -90.0}] walls=17 lights=11",
+  "G1 ground plane top z=7.1 (bounds [0.0, 0.0, -4.0] / [6000.0, 6000.0, 11.1])",
+  "G2 chosen spawn (-240.0, -1050.0) after 4 probe(s)",
+  "G1 spawn projects onto navmesh: NOT BUILT YET (not a gate)",
+  "PHASE3 moved PlayerStart_0 (PS_Ignat) -> (-240.0, -1050.0, 103.1) yaw 90",
+  "PHASE3 gate swung: loc=[-147.5, -1297.5, 0.0] yaw=-90.0",
+  "G3 doorway free width 306.3 cm (segments [[-165.0, -151.1], [-141.3, 165.0]]), leaf bounds origin [-146.2, -1297.5, 145.6] extent [4.9, 147.5, 146.4]",
+  "PHASE4 threat at [-300.0, -900.0, 103.1] outside_park=False dist_to_player=162 too_close=True",
+  "PHASE4 threat moved -> [300.0, 900.0, 103.1]",
+  "after: {\"StaticMeshActor\": 289, \"PlayerStart\": 2, \"_starts\": [{\"name\": \"PlayerStart_0\", \"label\": \"PS_Ignat\", \"loc\": [-240.0, -1050.0, 103.1], \"yaw\": 90.0}, {\"name\": \"PlayerStart_1\", \"label\": \"PlayerStart_PIEGate\", \"loc\": [-2500.0, 4400.0, 124.0], \"yaw\": 180.0}], \"TargetPoint\": 1, \"PointLight\": 11, \"DirectionalLight\": 1, \"SkyAtmosphere\": 1, \"SkyLight\": 1, \"ExponentialHeightFog\": 1, \"NavMeshBoundsVolume\": 1, \"PostProcessVolume\": 1, \"RecastNavMesh\": 1, \"AudioVolume\": 3, \"BP_Threat_C\": 1, \"_threat\": [300.0, 900.0, 103.1]}",
+  "PHASE5 save routes: {\"level_editor_subsystem.save_current_level\": true, \"level_editor_subsystem.save_all_dirty_levels\": true, \"EditorLoadingAndSavingUtils.save_map\": true, \"EditorAssetLibrary.save_asset\": true, \"EditorAssetLibrary.save_loaded_asset\": true}",
+  "PHASE5 saved=True  <<< the LAUNCHER re-checks the .umap on disk; this line is only the API's own claim"
+ ],
+ "map": "/Game/GrandpaNight/Maps/L_ParkNight",
+ "assert_map": {
+  "world_name": "L_ParkNight",
+  "current_level_name": "L_ParkNight",
+  "level_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel"
+ },
+ "before": {
+  "playerstarts": [
+   {
+    "name": "PlayerStart_0",
+    "label": "PS_Ignat",
+    "loc": [
+     -240.0,
+     -1050.0,
+     103.1
+    ],
+    "yaw": 90.0
+   },
+   {
+    "name": "PlayerStart_1",
+    "label": "PlayerStart_PIEGate",
+    "loc": [
+     -2500.0,
+     4400.0,
+     124.0
+    ],
+    "yaw": 180.0
+   }
+  ],
+  "threats": [
+   {
+    "name": "BP_Threat_C_0",
+    "loc": [
+     -300.0,
+     -900.0,
+     103.1
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "name": "StaticMeshActor_15",
+    "label": "ParkGate",
+    "mesh": "SM_large_iron_gate",
+    "loc": [
+     -147.5,
+     -1297.5,
+     0.0
+    ],
+    "yaw": -90.0
+   }
+  ],
+  "wall_count": 17,
+  "pointlight_count": 11
+ },
+ "ground": {
+  "origin": [
+   0.0,
+   0.0,
+   -4.0
+  ],
+  "extent": [
+   6000.0,
+   6000.0,
+   11.1
+  ],
+  "floor_z": 7.1
+ },
+ "object_type_query_members": [
+  "ECC_DESTRUCTIBLE",
+  "ECC_PAWN",
+  "ECC_PHYSICS_BODY",
+  "ECC_VEHICLE",
+  "ECC_WORLD_DYNAMIC",
+  "ECC_WORLD_STATIC",
+  "OBJECT_TYPE_QUERY1",
+  "OBJECT_TYPE_QUERY2",
+  "OBJECT_TYPE_QUERY3",
+  "OBJECT_TYPE_QUERY4",
+  "OBJECT_TYPE_QUERY5",
+  "OBJECT_TYPE_QUERY6",
+  "cast",
+  "get_display_name",
+  "name",
+  "static_enum",
+  "value"
+ ],
+ "overlap_instrument": "capsule_overlap_actors",
+ "spawn_search": [
+  {
+   "xy": [
+    0.0,
+    -1050.0
+   ],
+   "by": "engine",
+   "blocked_by": [
+    "SM_ParkSpruce_Canopy"
+   ]
+  },
+  {
+   "xy": [
+    -120.0,
+    -1050.0
+   ],
+   "by": "engine",
+   "blocked_by": [
+    "SM_ParkSpruce_Canopy"
+   ]
+  },
+  {
+   "xy": [
+    120.0,
+    -1050.0
+   ],
+   "by": "engine",
+   "blocked_by": [
+    "SM_ParkSpruce_Canopy"
+   ]
+  },
+  {
+   "xy": [
+    -240.0,
+    -1050.0
+   ],
+   "by": "engine",
+   "blocked_by": []
+  }
+ ],
+ "spawn": {
+  "xy": [
+   -240.0,
+   -1050.0
+  ],
+  "floor_z": 7.1,
+  "inside_ground_aabb": true,
+  "nav_projection": null
+ },
+ "nav_accessor": "static_get",
+ "playerstart_moved": [
+  {
+   "name": "PlayerStart_0",
+   "label": "PS_Ignat",
+   "loc": [
+    -240.0,
+    -1050.0,
+    103.1
+   ],
+   "yaw": 90.0
+  }
+ ],
+ "gate_after": {
+  "name": "StaticMeshActor_15",
+  "loc": [
+   -147.5,
+   -1297.5,
+   0.0
+  ],
+  "yaw": -90.0
+ },
+ "gate_bounds_after": {
+  "origin": [
+   -146.2,
+   -1297.5,
+   145.6
+  ],
+  "extent": [
+   4.9,
+   147.5,
+   146.4
+  ]
+ },
+ "gate_free_segments": [
+  [
+   -165.0,
+   -151.1
+  ],
+  [
+   -141.3,
+   165.0
+  ]
+ ],
+ "gate_free_width_cm": 306.3,
+ "threat_before": {
+  "loc": [
+   -300.0,
+   -900.0,
+   103.1
+  ],
+  "outside_park": false,
+  "dist_to_player_cm": 161.6,
+  "too_close": true
+ },
+ "threat_after": {
+  "loc": [
+   300.0,
+   900.0,
+   103.1
+  ],
+  "candidate": [
+   300.0,
+   900.0
+  ]
+ },
+ "after": {
+  "StaticMeshActor": 289,
+  "PlayerStart": 2,
+  "_starts": [
+   {
+    "name": "PlayerStart_0",
+    "label": "PS_Ignat",
+    "loc": [
+     -240.0,
+     -1050.0,
+     103.1
+    ],
+    "yaw": 90.0
+   },
+   {
+    "name": "PlayerStart_1",
+    "label": "PlayerStart_PIEGate",
+    "loc": [
+     -2500.0,
+     4400.0,
+     124.0
+    ],
+    "yaw": 180.0
+   }
+  ],
+  "TargetPoint": 1,
+  "PointLight": 11,
+  "DirectionalLight": 1,
+  "SkyAtmosphere": 1,
+  "SkyLight": 1,
+  "ExponentialHeightFog": 1,
+  "NavMeshBoundsVolume": 1,
+  "PostProcessVolume": 1,
+  "RecastNavMesh": 1,
+  "AudioVolume": 3,
+  "BP_Threat_C": 1,
+  "_threat": [
+   300.0,
+   900.0,
+   103.1
+  ]
+ },
+ "save_routes": {
+  "level_editor_subsystem.save_current_level": true,
+  "level_editor_subsystem.save_all_dirty_levels": true,
+  "EditorLoadingAndSavingUtils.save_map": true,
+  "EditorAssetLibrary.save_asset": true,
+  "EditorAssetLibrary.save_loaded_asset": true
+ },
+ "level_saved": true,
+ "verdict": "spawn moved inside the park to [-240.0, -1050.0] yaw 90; gate swung open (free doorway 306.3 cm); level save reported True"
+}

@@ -67,6 +67,53 @@ struct FGNCharacterTestAccessor
 		return Character.GetListenStaminaDrainRate();
 	}
 
+	/** The flashlight tunables, read LIVE off the instance or CDO.
+	 *
+	 *  WHY THESE EXIST. GNFearToolsTests.cpp transcribes the shipped numbers as
+	 *  local constants and passes them as ARGUMENTS to AGNCharacter's static
+	 *  model functions - so a designer retuning the header changed nothing the
+	 *  Tier-1 tests observed: they kept passing on their own copy, while a
+	 *  comment claimed "changing a tunable in GNCharacter.h BREAKS this file".
+	 *  These accessors give that file something to compare its transcription
+	 *  against, which is the difference between a tripwire and a comment saying
+	 *  one exists. `FlashlightBatteryCapacity` already has a public getter;
+	 *  these are the rest. */
+	static float GetFlashlightBatteryDrainRate(const AGNCharacter& Character)
+	{
+		return Character.FlashlightBatteryDrainRate;
+	}
+	static float GetFlashlightBatteryRecovery(const AGNCharacter& Character)
+	{
+		return Character.FlashlightBatteryRecovery;
+	}
+	static float GetBatteryLowFraction(const AGNCharacter& Character)
+	{
+		return Character.BatteryLowFraction;
+	}
+	static float GetBatteryCriticalFraction(const AGNCharacter& Character)
+	{
+		return Character.BatteryCriticalFraction;
+	}
+	static float GetBatteryRearmFraction(const AGNCharacter& Character)
+	{
+		return Character.BatteryRearmFraction;
+	}
+	static float GetBatteryFlickerFloor(const AGNCharacter& Character)
+	{
+		return Character.BatteryFlickerFloor;
+	}
+	static float GetFlashlightIntensity(const AGNCharacter& Character)
+	{
+		return Character.FlashlightIntensity;
+	}
+	/** Loudness of the dying bulb (GNCharacter.h:929). Read live by the test that
+	 *  measures it against the antagonist's live thresholds, so the two files'
+	 *  tunes cannot drift apart behind a hard-typed literal. */
+	static float GetDyingFlashlightNoiseLoudness(const AGNCharacter& Character)
+	{
+		return Character.DyingFlashlightNoiseLoudness;
+	}
+
 	/** Drive the real move handler.
 	 *
 	 *  WHY THE HANDLER AND NOT ONLY THE HELPER. `ComputeCameraRelativeMove` is
@@ -93,7 +140,7 @@ struct FGNGameModeTestAccessor
 	/** Latch the player character the way BeginPlay does.
 	 *
 	 *  WHY THIS EXISTS. AGrandpaNightGameMode::BeginPlay resolves its pawn with
-	 *  UGameplayStatics::GetPlayerCharacter(this, 0) (GrandpaNightGameMode.cpp:233),
+	 *  UGameplayStatics::GetPlayerCharacter(this, 0) (GrandpaNightGameMode.cpp:690),
 	 *  which resolves through GetFirstLocalPlayerController. Measured 2026-10-01:
 	 *  on a synthesized UWorld::CreateWorld(EWorldType::Game) a real
 	 *  ULocalPlayer with a possessed pawn does NOT satisfy it - the latch came
@@ -141,7 +188,7 @@ struct FGNGameModeTestAccessor
 	/** Forget the latched threat, to exercise the "he failed to adopt or spawn"
 	 *  path. A headless world cannot produce a null Threat any other way: the
 	 *  GameMode spawns its own when a level placed none
-	 *  (GrandpaNightGameMode.cpp:985). */
+	 *  (GrandpaNightGameMode.cpp:1022). */
 	static void ClearThreat(AGrandpaNightGameMode& GameMode)
 	{
 		GameMode.Threat = nullptr;
@@ -158,15 +205,15 @@ struct FGNGameModeTestAccessor
  *  here now, and the anim file was reduced to using it. */
 struct FGNThreatTestAccessor
 {
-	/** Step the real wander-animation gate with the path status supplied by hand. */
-	static void UpdateWanderAnimHysteresis(AGNThreat& Threat, float DeltaSeconds, bool bMoveIdle)
-	{
-		Threat.UpdateWanderAnimHysteresis(DeltaSeconds, bMoveIdle);
-	}
-
 	/** Deliver a hearing stimulus to the antagonist's perception handler.
 	 *
-	 *  WHY THIS EXISTS. OnPerceptionUpdated (GNThreat.cpp:1266) is where every
+	 *  `UpdateWanderAnimHysteresis` is NOT wrapped here any more. It is PUBLIC on
+	 *  AGNThreat (GNThreat.h:252) - "Public so the gate is testable, not because a
+	 *  Blueprint should call it" - so the anim test calls it directly. The
+	 *  wrapper existed only because a comment in that file claimed the member was
+	 *  private; the claim was false and the indirection was dead.
+	 *
+	 *  WHY THIS ONE EXISTS. OnPerceptionUpdated (GNThreat.cpp:1862) is where every
 	 *  escalation in the game happens - Wander -> Stalk on a walk, Wander/Stalk
 	 *  -> Charge on a sprint - and it is private, so it was untestable. Three of
 	 *  the five antagonist states had never been observed executing, and from the
@@ -187,13 +234,14 @@ struct FGNThreatTestAccessor
 	 *  ⛔ AND IT MUST BE BUILT WITH THE SENSE-TAKING CONSTRUCTOR. The obvious
 	 *  three-field version -
 	 *      FAIStimulus S; S.Strength = L; S.bSuccessfullySensed = true;
-	 *  - does not compile: `bSuccessfullySensed` is PROTECTED in 5.8, alongside
-	 *  `bExpired` (AIPerceptionTypes.h:178 initialises both in the ctor init
-	 *  list, which reads like visibility but is not). There is no public setter;
+	 *  - does not compile: `bSuccessfullySensed` is PROTECTED in 5.9, alongside
+	 *  `bExpired` (`AIPerceptionTypes.h:163`/`:167`, under `protected:`; the
+	 *  default constructor's init list at `:178` initialises both, which reads
+	 *  like visibility but is not). There is no public setter;
 	 *  `MarkNoLongerSensed()` only goes the other way. The five-argument
 	 *  constructor takes a UAISense and DEFAULTS its FResult to SensingSucceeded
 	 *  (:172), which is exactly the "successfully sensed" the handler gates on
-	 *  first at :1273. */
+	 *  first at GNThreat.cpp:1869 (`if (Stimulus.WasSuccessfullySensed())`). */
 	static void ReportNoise(AGNThreat& Threat, AActor* Source, float Loudness,
 		const FVector& Location)
 	{

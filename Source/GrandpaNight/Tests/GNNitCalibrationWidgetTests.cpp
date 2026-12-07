@@ -38,8 +38,33 @@
 //   EGNCalibWidget_MeasureFailsCleanlyOutsideAWindow - MeasurePatchNits in a
 //       test window has no Slate widget, so it must return false and clear the
 //       displayed number rather than leaving a stale one that reads as current.
+//
+//   EGNCalibWidget_PagesDoNotInheritMeasurements - a page that was skipped files
+//       zero, not the previous page's number, and the verify page reports the
+//       three readings it exists for (RV11-M1, M4).
+//
+//   EGNCalibWidget_ManualEntryCommitsOnEnter - the typed fallback is wired: the
+//       box's commit delegate is bound and Enter submits through the clamp
+//       (RV11-M3).
+//
+//   EGNCalibWidget_FinishedSessionDoesNotRestart - after Cancel (same end state
+//       as Apply) no setter, measure or advance re-opens the wizard (RV11-M6).
+//
+//   EGNCalibWidget_ApplyAndCancelCloseTheScreen - both functions remove the
+//       widget from its parent, because "close" is in both contracts (RV11-H5).
 
 #include "Misc/AutomationTest.h"
+
+// The tests below read the real widget TREE — a button's enablement and a label's
+// text are properties of UWidget objects, not of the widget class's own fields,
+// and the defect class this file exists for ("a button that looks live and does
+// nothing") is only visible through them.
+#include "Blueprint/WidgetTree.h"
+#include "Components/Button.h"
+#include "Components/EditableTextBox.h"
+#include "Components/PanelWidget.h"
+#include "Components/TextBlock.h"
+#include "Components/VerticalBox.h"
 
 #include "GNNitCalibration.h"
 
@@ -127,11 +152,94 @@ bool FGNCalibWidgetButtonsGreyUntilActive::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// Before BeginCalibration the session is not running, so Next / Measure /
-	// Apply must all refuse. This is the assertion that a screen cannot offer an
-	// action the model has not started.
-	TestFalse(TEXT("calibration is not active before BeginCalibration"),
+	// THE PRE-START GUARD IS WIDGET ENABLEMENT, NOT HANDLER REFUSAL, and the
+	// difference matters. HandleNext -> AdvanceToNextStep, HandleMeasure ->
+	// MeasurePatchNits and HandleManualSubmit -> SubmitManualNits all call
+	// EnsureSessionStarted (GNNitCalibration.cpp:972-993, :1243, :1111, :1223), so
+	// they START a session by design; HandleApply -> ApplyCalibrationAndClose alone
+	// refuses one (GNNitCalibration.cpp:1311-1314, and only from Done, RV11-L3).
+	// What must therefore hold is that a player cannot CLICK Next / Measure / Apply /
+	// Cancel before the session starts: RefreshDisplay owns SetIsEnabled for all four
+	// (GNNitCalibrationWidget.inl:642-658) and EnsureTree ends by calling it (:466).
+	//
+	// ⛔ The previous version of this test asserted only IsCalibrationActive() ==
+	// false and never touched a button, so it passed with every button live. That
+	// is the facade this file exists to catch.
+	Widget->EnsureTree();
+	if (!TestNotNull(TEXT("the widget tree exists"), Widget->WidgetTree.Get()))
+	{
+		return false;
+	}
+
+	auto ButtonEnabled = [this, Widget](const TCHAR* Name) -> bool
+	{
+		UButton* const Button = Cast<UButton>(Widget->WidgetTree->FindWidget(FName(Name)));
+		if (!TestNotNull(*FString::Printf(TEXT("button %s exists in the built tree"), Name), Button))
+		{
+			return false;
+		}
+		return Button->GetIsEnabled();
+	};
+
+	TestFalse(TEXT("Next is greyed before the session starts"),
+		ButtonEnabled(TEXT("GNCalibNext")));
+	TestFalse(TEXT("Measure is greyed before the session starts"),
+		ButtonEnabled(TEXT("GNCalibMeasure")));
+	TestFalse(TEXT("Apply is greyed before the session starts"),
+		ButtonEnabled(TEXT("GNCalibApply")));
+	TestFalse(TEXT("Cancel is greyed before the session starts - there is nothing to cancel"),
+		ButtonEnabled(TEXT("GNCalibCancel")));
+
+	Widget->BeginCalibration();
+	TestTrue(TEXT("the session is active after BeginCalibration"),
 		Widget->IsCalibrationActive());
+	TestTrue(TEXT("Next becomes live once the session is active"),
+		ButtonEnabled(TEXT("GNCalibNext")));
+	TestTrue(TEXT("Measure becomes live once the session is active"),
+		ButtonEnabled(TEXT("GNCalibMeasure")));
+	TestFalse(TEXT("Apply stays greyed away from the last page"),
+		ButtonEnabled(TEXT("GNCalibApply")));
+	TestTrue(TEXT("Cancel is live while the session can still be abandoned"),
+		ButtonEnabled(TEXT("GNCalibCancel")));
+
+	// Walk to the last page. The step COUNT is branch-dependent (four SDR steps,
+	// three HDR steps before Done), so the loop is bounded by the state machine
+	// rather than by a literal, and the bound is generous enough for either.
+	int32 Advances = 0;
+	while (Widget->GetCurrentStep() != EGNCalibStep::Done && Advances < 8)
+	{
+		Widget->HandleNext();
+		++Advances;
+	}
+	TestTrue(TEXT("the wizard reached its last page in a bounded number of steps"),
+		Advances < 8);
+	TestEqual(TEXT("the wizard really is on Done"),
+		static_cast<int32>(Widget->GetCurrentStep()),
+		static_cast<int32>(EGNCalibStep::Done));
+
+	TestFalse(TEXT("Next is greyed on the last page"),
+		ButtonEnabled(TEXT("GNCalibNext")));
+	TestFalse(TEXT("Measure is greyed on the last page"),
+		ButtonEnabled(TEXT("GNCalibMeasure")));
+	TestTrue(TEXT("Apply is live on the last page"),
+		ButtonEnabled(TEXT("GNCalibApply")));
+	// W99/RV11-H5, CORRECTED. The defect H5 named is Cancel remaining ENABLED
+	// after the session is over — after Apply (GNNitCalibration.cpp:1430) or
+	// Cancel (:1504) — where CancelCalibration early-returns on !bCalibrationActive
+	// (:1472-1475) and the button would look live and do nothing. Done reached by
+	// Next is NOT that state: AdvanceToNextStep deliberately keeps the session
+	// active so reaching the end is not consent (:1284-1287), and Cancel must
+	// still restore. The earlier revision of this assertion demanded greyed-on-Done
+	// and a forced commit; that was the test's error, not the product's — an
+	// assertion written against a claim the code does not make (AGENTS §3 trap 8).
+	TestTrue(TEXT("Cancel stays live on the Done page until the values are committed — reaching the end is not consent"),
+		ButtonEnabled(TEXT("GNCalibCancel")));
+
+	// The REAL H5 state, pinned in the same fixture: CancelCalibration early-returns
+	// once the session is inactive, so a live Cancel there is the dead button.
+	Widget->CancelCalibration();
+	TestFalse(TEXT("Cancel is greyed once the session is over — the live-looking button RV11-H5 named"),
+		ButtonEnabled(TEXT("GNCalibCancel")));
 
 	return true;
 }
@@ -142,6 +250,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCalibWidgetStepLabelsComeFromTheEnum,
 
 bool FGNCalibWidgetStepLabelsComeFromTheEnum::RunTest(const FString& Parameters)
 {
+	using namespace GNCalibWidgetTestsPrivate;
+
 	// Every page the screen can show must have authored copy of its own. EGNCalibStep
 	// carries it in UMETA(DisplayName), and RefreshDisplay reads it from there
 	// rather than typing it - a retyped page title is a second source to drift.
@@ -178,6 +288,44 @@ bool FGNCalibWidgetStepLabelsComeFromTheEnum::RunTest(const FString& Parameters)
 		!= Enum->GetDisplayNameTextByValue(
 			static_cast<int64>(EGNCalibStep::HDR_SetPaperWhite)).ToString());
 
+	// ⛔ AND THE WIDGET ITSELF, which the block above never checked (W99/RV11-H1).
+	// Reading the enum's DisplayNames proves the copy exists; it says nothing about
+	// whether the screen shows it. StepText used to be written once at tree-build
+	// time and never again, so every page displayed "SDR 1/4" — while this test
+	// stayed green. The label must FOLLOW the state.
+	UGNNitCalibrationWidget* Widget = Make(nullptr);
+	if (Widget == nullptr)
+	{
+		AddError(TEXT("the calibration widget could not be constructed"));
+		return false;
+	}
+	Widget->EnsureTree();
+	if (!TestNotNull(TEXT("the widget tree exists"), Widget->WidgetTree.Get()))
+	{
+		return false;
+	}
+
+	UTextBlock* const StepLabelWidget = Cast<UTextBlock>(
+		Widget->WidgetTree->FindWidget(TEXT("GNCalibStepText")));
+	if (!TestNotNull(TEXT("the step title label exists in the built tree"), StepLabelWidget))
+	{
+		return false;
+	}
+
+	Widget->BeginCalibration();
+	const EGNCalibStep FirstPage = Widget->GetCurrentStep();
+	TestEqual(TEXT("the title starts on the page the session opened on"),
+		StepLabelWidget->GetText().ToString(),
+		Enum->GetDisplayNameTextByValue(static_cast<int64>(FirstPage)).ToString());
+
+	Widget->HandleNext();
+	const EGNCalibStep SecondPage = Widget->GetCurrentStep();
+	TestTrue(TEXT("the session really advanced a page"),
+		static_cast<int32>(SecondPage) != static_cast<int32>(FirstPage));
+	TestEqual(TEXT("the title advanced with it"),
+		StepLabelWidget->GetText().ToString(),
+		Enum->GetDisplayNameTextByValue(static_cast<int64>(SecondPage)).ToString());
+
 	return true;
 }
 
@@ -211,18 +359,39 @@ bool FGNCalibWidgetHDRGateDistinguishesItsTwoReasons::RunTest(const FString& Par
 					 "display. That is the correct copy for this machine."));
 	}
 
-	// The implication the screen's copy depends on: if the project has HDR
-	// compiled out, the display gate is irrelevant and the screen must not blame
-	// the panel.
+	// The implication the screen's copy depends on: a project that switches HDR
+	// off can never report it available, on ANY machine. That is not a convention
+	// this test hopes for — IsHDRAvailable() refuses before it ever consults the
+	// display, `if (!IsHDRAllowed()) { return false; }`
+	// (GNNitCalibration.cpp:732-735), so the relation is
+	// deterministic and the "either answer is acceptable" wording this test used
+	// to carry was wrong. A gate that could return true here would make the
+	// notice name the display while the project is the reason.
+	TestFalse(
+		*FString::Printf(TEXT("project policy blocks HDR (%d), so the display gate must not report "
+			"it available (IsHDRAvailable=%d)"), bProjectBlocks ? 1 : 0, bHDRAvailable ? 1 : 0),
+		bProjectBlocks && bHDRAvailable);
+
+	// And the COPY itself, read out of the built tree — the assertion above says
+	// the gate cannot lie, this one says the sentence the player reads credits the
+	// right cause. Only asserted on a project-blocked machine; on an HDR-enabled
+	// build the notice is legitimately a different sentence.
 	if (bProjectBlocks)
 	{
-		// Built as an FString rather than by concatenating TCHAR*: "+" on two
-		// pointers is C2110, and TEXT("x") + TEXT("y") is not a thing.
-		const FString Verdict = FString::Printf(
-			TEXT("project policy blocks HDR; IsHDRAvailable() = %s - either answer "
-				 "is acceptable because the notice reports the PROJECT reason first."),
-			bHDRAvailable ? TEXT("true") : TEXT("false"));
-		AddInfo(Verdict);
+		Widget->EnsureTree();
+		if (!TestNotNull(TEXT("the widget tree exists"), Widget->WidgetTree.Get()))
+		{
+			return false;
+		}
+		UTextBlock* const Notice = Cast<UTextBlock>(Widget->WidgetTree->FindWidget(TEXT("GNCalibNoticeText")));
+		if (TestNotNull(TEXT("the notice label exists in the tree"), Notice))
+		{
+			const FString Copy = Notice->GetText().ToString();
+			TestTrue(*FString::Printf(TEXT("the notice blames the project configuration, not the "
+				"display: '%s'"), *Copy), Copy.Contains(TEXT("configuration")));
+			TestFalse(*FString::Printf(TEXT("the notice does not use the display-blaming sentence: "
+				"'%s'"), *Copy), Copy.Contains(TEXT("This display reports no HDR output")));
+		}
 	}
 
 	// Read-back needs a live Slate window, and there is none in a test. This is
@@ -251,13 +420,32 @@ bool FGNCalibWidgetMeasureFailsCleanlyOutsideAWindow::RunTest(const FString& Par
 	Widget->EnsureTree();
 
 	// There is no Slate window, so this MUST refuse rather than inventing a
-	// number. The class documents that it first proves reachability with the
-	// non-asserting GeneratePathToWidgetUnchecked and bails if the widget is not
-	// found (GNNitCalibration.h:744-749) - this test is that contract.
+	// number. In a commandlet it refuses at IsReadBackAvailable()
+	// (GNNitCalibration.cpp:1116-1119), before the non-asserting
+	// GeneratePathToWidgetUnchecked reachability check documented at
+	// GNNitCalibration.h:822-830 is ever reached — so this test covers the
+	// read-back gate, and the reachability bail is a different contract.
 	const bool bMeasured = Widget->MeasurePatchNits(FVector2D(210.0f, 150.0f),
 													FVector2D(120.0f, 90.0f));
 	TestFalse(TEXT("a measurement with no live window returns false"), bMeasured);
+	// The zero below is guaranteed by BeginCalibration, which resets
+	// LastMeasuredNits (GNNitCalibration.cpp:877) and which MeasurePatchNits
+	// reaches through EnsureSessionStarted. It is asserted as the visible end
+	// state, NOT as evidence of clearing — see the next block for that.
 	TestEqual(TEXT("and reports no number at all"),
+		Widget->GetLastMeasuredNits(), 0.0f);
+
+	// ⛔ THE STALE-NUMBER CONTRACT LIVES ONE LEVEL UP, and the call above cannot
+	// test it: MeasurePatchNits returns false WITHOUT clearing a number that is
+	// already on screen, so if a previous value existed this function alone would
+	// leave it displayed as though it were current. HandleMeasure is what clears
+	// it (GNNitCalibrationWidget.inl:710-713). Put a real number back, then fail a
+	// measurement through the handler and assert the screen is not left stale.
+	Widget->SubmitManualNits(180.0f);
+	TestTrue(TEXT("a typed number is on screen before the failed re-measure"),
+		Widget->GetLastMeasuredNits() > 0.0f);
+	Widget->HandleMeasure();
+	TestEqual(TEXT("HandleMeasure clears the stale number when the read-back fails"),
 		Widget->GetLastMeasuredNits(), 0.0f);
 
 	// Manual entry is the documented fallback, and on THIS machine it is the only
@@ -267,7 +455,7 @@ bool FGNCalibWidgetMeasureFailsCleanlyOutsideAWindow::RunTest(const FString& Par
 	// was wrong about that: it asserted 180 in and 180 out and failed with
 	// "Expected 'a typed number is recorded' to be 180.000000, but it was
 	// 100.000000". SubmitManualNits clamps through the same
-	// ClampPaperWhiteNits policy the MEASURED path uses (GNNitCalibration.cpp:1128-1132)
+	// ClampPaperWhiteNits policy the MEASURED path uses (GNNitCalibration.cpp:1221-1236)
 	// precisely so a typed number and a measured one cannot land in different
 	// ranges. In a commandlet there is no display, so the ceiling is the SDR
 	// reference white of 100 and 180 is refused down to 100.
@@ -292,6 +480,297 @@ bool FGNCalibWidgetMeasureFailsCleanlyOutsideAWindow::RunTest(const FString& Par
 	Widget->SubmitManualNits(1.0f);
 	TestTrue(TEXT("a typed number below the floor is raised to it"),
 		Widget->GetLastMeasuredNits() >= GNNit::SDR_REFERENCE_WHITE_NITS - KINDA_SMALL_NUMBER);
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCalibWidgetPagesDoNotInheritMeasurements,
+	"NightWithGrandpa.Calibration.Widget.PagesDoNotInheritMeasurements",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNCalibWidgetPagesDoNotInheritMeasurements::RunTest(const FString& Parameters)
+{
+	using namespace GNCalibWidgetTestsPrivate;
+
+	// W99/RV11-M1. AdvanceToNextStep filed LastMeasuredNits under the page being
+	// left but never cleared it, so a page with no measurement of its own filed the
+	// PREVIOUS page's number under its own name: one 2-nit black-point reading
+	// became the paper white, then the peak, and Apply reported it three times. The
+	// code's own comment claimed the opposite. This test pins the contract in both
+	// directions: what was measured is filed once, and what was skipped stays zero.
+	UGNNitCalibrationWidget* Widget = Make(nullptr);
+	if (Widget == nullptr)
+	{
+		AddError(TEXT("the calibration widget could not be constructed"));
+		return false;
+	}
+	Widget->EnsureTree();
+	Widget->BeginCalibration();
+
+	if (Widget->IsUsingHDRBranch())
+	{
+		// The assertions below name the SDR page roster, and this project's policy
+		// gate (r.AllowHDR ReadOnly default 0) makes that branch the shipped one.
+		// On an HDR-enabled build the same file/clear contract holds, but the page
+		// names differ; that build does not exist on this machine.
+		AddInfo(TEXT("HDR branch is selected, so the SDR page roster does not apply; "
+					 "the file/clear contract is exercised by the widget code alone."));
+		return true;
+	}
+
+	TestEqual(TEXT("the SDR branch starts on the black-point page"),
+		static_cast<int32>(Widget->GetCurrentStep()),
+		static_cast<int32>(EGNCalibStep::SDR_SetBlackPoint));
+
+	// A real reading on page 1. SubmitManualNits clamps through ClampPaperWhiteNits,
+	// so 180 becomes the 100-nit floor in a commandlet; either way it is > 0 and is
+	// the number that must be filed EXACTLY once.
+	Widget->SubmitManualNits(180.0f);
+	const float FiledBlack = Widget->GetLastMeasuredNits();
+	TestTrue(TEXT("page 1 has a reading to file"), FiledBlack > 0.0f);
+
+	Widget->HandleNext();
+	TestEqual(TEXT("turning the page files the reading under the black point"),
+		Widget->GetMeasuredBlackNits(), FiledBlack);
+	TestEqual(TEXT("and clears the number it just filed"),
+		Widget->GetLastMeasuredNits(), 0.0f);
+	TestFalse(TEXT("the manual marker is cleared with the number"),
+		Widget->IsLastMeasurementManual());
+	TestEqual(TEXT("the paper-white page the player skipped inherited nothing"),
+		Widget->GetMeasuredPaperWhiteNits(), 0.0f);
+
+	Widget->HandleNext();
+	Widget->HandleNext();
+	TestEqual(TEXT("the wizard reached the SDR verify page"),
+		static_cast<int32>(Widget->GetCurrentStep()),
+		static_cast<int32>(EGNCalibStep::SDR_Verify));
+	TestEqual(TEXT("the peak page the player skipped inherited nothing either"),
+		Widget->GetMeasuredPeakNits(), 0.0f);
+
+	// W99/RV11-M4: the verify page must REPORT the three filed readings. It used to
+	// show LastMeasuredNits like every other page, and MeasuredBlackNits had no
+	// reader at all in C++ or Blueprint.
+	if (!TestNotNull(TEXT("the widget tree exists"), Widget->WidgetTree.Get()))
+	{
+		return false;
+	}
+	UTextBlock* const Value = Cast<UTextBlock>(
+		Widget->WidgetTree->FindWidget(TEXT("GNCalibValueText")));
+	if (!TestNotNull(TEXT("the value label exists in the built tree"), Value))
+	{
+		return false;
+	}
+	const FString Report = Value->GetText().ToString();
+	TestTrue(*FString::Printf(TEXT("the verify page names all three readings: '%s'"), *Report),
+		Report.Contains(TEXT("black"))
+		&& Report.Contains(TEXT("paper white"))
+		&& Report.Contains(TEXT("peak")));
+	TestTrue(*FString::Printf(TEXT("and marks the skipped pages as not measured: '%s'"), *Report),
+		Report.Contains(TEXT("not measured")));
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCalibWidgetManualEntryCommitsOnEnter,
+	"NightWithGrandpa.Calibration.Widget.ManualEntryCommitsOnEnter",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNCalibWidgetManualEntryCommitsOnEnter::RunTest(const FString& Parameters)
+{
+	using namespace GNCalibWidgetTestsPrivate;
+
+	// W99/RV11-M3: the entry box accepted a number and discarded it — nothing bound
+	// OnTextCommitted, HandleManualSubmit had no caller, and the UseTyped enum
+	// member never became a button. On a machine with no read-back, typing is the
+	// ONLY path to a number, so this was the fallback being dead UI.
+	UGNNitCalibrationWidget* Widget = Make(nullptr);
+	if (Widget == nullptr)
+	{
+		AddError(TEXT("the calibration widget could not be constructed"));
+		return false;
+	}
+	Widget->EnsureTree();
+	if (!TestNotNull(TEXT("the widget tree exists"), Widget->WidgetTree.Get()))
+	{
+		return false;
+	}
+	UEditableTextBox* const Entry = Cast<UEditableTextBox>(
+		Widget->WidgetTree->FindWidget(TEXT("GNCalibManualEntry")));
+	if (!TestNotNull(TEXT("the manual entry box exists in the built tree"), Entry))
+	{
+		return false;
+	}
+
+	// The wiring itself, before any value moves: this assertion is what fails on
+	// the pre-fix tree, where the delegate had no binding at all.
+	TestTrue(TEXT("the built entry has a commit handler bound"),
+		Entry->OnTextCommitted.IsBound());
+
+	Widget->BeginCalibration();
+	Entry->SetText(FText::FromString(TEXT("180")));
+	Widget->HandleManualTextCommitted(Entry->GetText(), ETextCommit::OnEnter);
+	TestTrue(TEXT("Enter submits the typed number"), Widget->GetLastMeasuredNits() > 0.0f);
+	TestTrue(TEXT("and it is marked as typed, never as measured"),
+		Widget->IsLastMeasurementManual());
+
+	const float AfterEnter = Widget->GetLastMeasuredNits();
+
+	// Clearing the box is not a submission; Escape must not calibrate to 0.
+	Entry->SetText(FText::FromString(TEXT("77")));
+	Widget->HandleManualTextCommitted(Entry->GetText(), ETextCommit::OnCleared);
+	TestEqual(TEXT("clearing the box leaves the number alone"),
+		Widget->GetLastMeasuredNits(), AfterEnter);
+
+	// A partial parse would silently calibrate to a value the player did not type.
+	Entry->SetText(FText::FromString(TEXT("not a number")));
+	Widget->HandleManualTextCommitted(Entry->GetText(), ETextCommit::OnEnter);
+	TestEqual(TEXT("a non-numeric entry leaves the number alone"),
+		Widget->GetLastMeasuredNits(), AfterEnter);
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCalibWidgetFinishedSessionDoesNotRestart,
+	"NightWithGrandpa.Calibration.Widget.FinishedSessionDoesNotRestart",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNCalibWidgetFinishedSessionDoesNotRestart::RunTest(const FString& Parameters)
+{
+	using namespace GNCalibWidgetTestsPrivate;
+
+	// W99/RV11-M6. Every working setter called EnsureSessionStarted, which called
+	// BeginCalibration whenever the session was inactive — and Apply/Cancel leave it
+	// inactive on the SAME widget. A WBP slider that ticked after Apply therefore
+	// reset the wizard to page 1 and discarded the reported result (HDR: took a new
+	// pre-session snapshot, so Cancel could never return to the original state).
+	UGNNitCalibrationWidget* Widget = Make(nullptr);
+	if (Widget == nullptr)
+	{
+		AddError(TEXT("the calibration widget could not be constructed"));
+		return false;
+	}
+	Widget->EnsureTree();
+	Widget->BeginCalibration();
+
+	int32 Advances = 0;
+	while (Widget->GetCurrentStep() != EGNCalibStep::Done && Advances < 8)
+	{
+		Widget->HandleNext();
+		++Advances;
+	}
+	if (!TestTrue(TEXT("the wizard reached Done in a bounded number of steps"), Advances < 8))
+	{
+		return false;
+	}
+
+	// Finish through Cancel: it restores the snapshot at the same values and takes
+	// the SAME inactive+Done end state Apply does, without persisting anything (the
+	// test has no world, and Apply would write the developer's Engine.ini).
+	Widget->CancelCalibration();
+	TestFalse(TEXT("Cancel ends the session"), Widget->IsCalibrationActive());
+	TestEqual(TEXT("and leaves the widget on Done"),
+		static_cast<int32>(Widget->GetCurrentStep()),
+		static_cast<int32>(EGNCalibStep::Done));
+
+	// Everything the Blueprint layer can call after Apply/Cancel. None of it may
+	// re-open the session.
+	Widget->SetWorkingExposureBiasEv(1.0f);
+	Widget->SetWorkingOutputTransfer(1);
+	Widget->SetWorkingPaperWhiteNits(150.0f);
+	Widget->SetWorkingPeakNits(1200);
+	Widget->SubmitManualNits(180.0f);
+	const bool bMeasured = Widget->MeasurePatchNits(
+		FVector2D(10.0f, 10.0f), FVector2D(8.0f, 8.0f));
+	Widget->AdvanceToNextStep();
+
+	TestFalse(TEXT("a measurement after the session finished refuses"), bMeasured);
+	TestFalse(TEXT("no setter re-activated the session"), Widget->IsCalibrationActive());
+	TestEqual(TEXT("no setter moved the wizard off Done"),
+		static_cast<int32>(Widget->GetCurrentStep()),
+		static_cast<int32>(EGNCalibStep::Done));
+	TestEqual(TEXT("no setter produced a measurement"), Widget->GetLastMeasuredNits(), 0.0f);
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCalibWidgetApplyAndCancelCloseTheScreen,
+	"NightWithGrandpa.Calibration.Widget.ApplyAndCancelCloseTheScreen",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNCalibWidgetApplyAndCancelCloseTheScreen::RunTest(const FString& Parameters)
+{
+	using namespace GNCalibWidgetTestsPrivate;
+
+	// W99/RV11-H5. Both contracts say "close" and neither function removed the
+	// widget: Apply left a Done page where every control was inert, and the only
+	// exit was Esc, which also closed the settings page behind the calibration.
+	// Parent into a real panel first, so "closed" is observable — a widget that was
+	// never parented has a null parent before the fix too, and the assertion would
+	// be vacuous.
+	//
+	// ⚠ This fixture has no UGNMenuSystem, so NotifyClosed takes its
+	// RemoveFromParent fallback. The menu-owned branch — calling the menu's
+	// CloseNitsCalibration so its CalibrationWidget pointer is cleared and the row
+	// can open a NEW screen later — is UNVERIFIED here and needs a PIE run.
+	AddInfo(TEXT("no UGNMenuSystem in this fixture: only the fallback close is exercised"));
+
+	UVerticalBox* const Host = NewObject<UVerticalBox>(GetTransientPackage());
+	if (!TestNotNull(TEXT("a host panel could be constructed"), Host))
+	{
+		return false;
+	}
+
+	UGNNitCalibrationWidget* ApplyWidget = Make(nullptr);
+	if (ApplyWidget == nullptr)
+	{
+		AddError(TEXT("the calibration widget could not be constructed"));
+		return false;
+	}
+	ApplyWidget->EnsureTree();
+	Host->AddChild(ApplyWidget);
+	TestTrue(TEXT("the widget starts parented to the host"),
+		ApplyWidget->GetParent() == Host);
+
+	ApplyWidget->BeginCalibration();
+	int32 Advances = 0;
+	while (ApplyWidget->GetCurrentStep() != EGNCalibStep::Done && Advances < 8)
+	{
+		ApplyWidget->HandleNext();
+		++Advances;
+	}
+	TestTrue(TEXT("the widget reached Done before Apply"), Advances < 8);
+
+	if (ApplyWidget->IsUsingHDRBranch())
+	{
+		// The HDR commit path drives real swapchain state and is unreachable on this
+		// project (r.AllowHDR ReadOnly default 0). The Cancel half below is
+		// branch-independent; the Apply half is not exercised here.
+		AddInfo(TEXT("HDR branch selected; the Apply half needs a real HDR panel."));
+	}
+	else
+	{
+		ApplyWidget->HandleApply();
+		TestTrue(TEXT("Apply removes the screen from its parent"),
+			ApplyWidget->GetParent() == nullptr);
+		TestFalse(TEXT("and the session is over"), ApplyWidget->IsCalibrationActive());
+	}
+
+	UGNNitCalibrationWidget* CancelWidget = Make(nullptr);
+	if (CancelWidget == nullptr)
+	{
+		AddError(TEXT("the second calibration widget could not be constructed"));
+		return false;
+	}
+	CancelWidget->EnsureTree();
+	Host->AddChild(CancelWidget);
+	TestTrue(TEXT("the second widget starts parented to the host"),
+		CancelWidget->GetParent() == Host);
+
+	CancelWidget->BeginCalibration();
+	CancelWidget->HandleCancel();
+	TestTrue(TEXT("Cancel removes the screen from its parent"),
+		CancelWidget->GetParent() == nullptr);
+	TestFalse(TEXT("and the session is over"), CancelWidget->IsCalibrationActive());
 
 	return true;
 }

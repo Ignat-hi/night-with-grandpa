@@ -1,0 +1,189 @@
+{
+ "frame": 262,
+ "phase": "done",
+ "errors": [],
+ "shots": [
+  {
+   "label": "w119_front_full",
+   "png": "E:/GNight/Saved/shots\\w119_front_full.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 92
+  },
+  {
+   "label": "w119_right_full",
+   "png": "E:/GNight/Saved/shots\\w119_right_full.png",
+   "azimuth": 90.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 119
+  },
+  {
+   "label": "w119_back_full",
+   "png": "E:/GNight/Saved/shots\\w119_back_full.png",
+   "azimuth": 180.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 135
+  },
+  {
+   "label": "w119_left_full",
+   "png": "E:/GNight/Saved/shots\\w119_left_full.png",
+   "azimuth": 270.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 151
+  },
+  {
+   "label": "w119_front_cloak",
+   "png": "E:/GNight/Saved/shots\\w119_front_cloak.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 167
+  },
+  {
+   "label": "w119_left_cloak",
+   "png": "E:/GNight/Saved/shots\\w119_left_cloak.png",
+   "azimuth": 270.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 183
+  },
+  {
+   "label": "w119_back_cloak",
+   "png": "E:/GNight/Saved/shots\\w119_back_cloak.png",
+   "azimuth": 180.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 199
+  },
+  {
+   "label": "w119_front_head",
+   "png": "E:/GNight/Saved/shots\\w119_front_head.png",
+   "azimuth": 0.0,
+   "dist": 120.0,
+   "aim_z": 62.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 215
+  },
+  {
+   "label": "w119_front_faceonly",
+   "png": "E:/GNight/Saved/shots\\w119_front_faceonly.png",
+   "azimuth": 0.0,
+   "dist": 120.0,
+   "aim_z": 62.0,
+   "hidden": [
+    1,
+    2
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 231
+  }
+ ],
+ "bones": {
+  "root": [
+   0.0,
+   2600.0,
+   26.83
+  ],
+  "head": [
+   18.53,
+   2600.0,
+   181.88
+  ],
+  "hand_l": [
+   -3.59,
+   2574.35,
+   118.14
+  ],
+  "foot_l": [
+   17.19,
+   2590.6,
+   38.86
+  ],
+  "spine_01": [
+   0.0,
+   2600.0,
+   128.83
+  ],
+  "_head_above_root_cm": 155.05
+ },
+ "yaw": {
+  "read": {
+   "roll": -0.0,
+   "pitch": 0.0,
+   "yaw": 45.0
+  },
+  "set": {
+   "roll": -0.0,
+   "pitch": 0.0,
+   "yaw": 0.0
+  }
+ },
+ "notes": [
+  "tick callback registered"
+ ],
+ "editor_world": "L_ParkNight"
+}

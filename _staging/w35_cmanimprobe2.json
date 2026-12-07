@@ -1,0 +1,676 @@
+{
+ "errors": [],
+ "imports": {
+  "A_orig_skel_anims": {
+   "found": {
+    "mesh": [
+     "/Game/TempW35h/Ref_Orig_Anims.Ref_Orig_Anims"
+    ],
+    "skel": [
+     "/Game/TempW35h/Ref_Orig_Anims_Skeleton.Ref_Orig_Anims_Skeleton"
+    ],
+    "anims": [
+     "/Game/TempW35h/Ref_Orig_AnimsGN_Endo_GN_Charge.Ref_Orig_AnimsGN_Endo_GN_Charge",
+     "/Game/TempW35h/Ref_Orig_AnimsGN_Endo_GN_Grab.Ref_Orig_AnimsGN_Endo_GN_Grab",
+     "/Game/TempW35h/Ref_Orig_AnimsGN_Endo_GN_Idle.Ref_Orig_AnimsGN_Endo_GN_Idle",
+     "/Game/TempW35h/Ref_Orig_AnimsGN_Endo_GN_Walk.Ref_Orig_AnimsGN_Endo_GN_Walk"
+    ],
+    "other": []
+   },
+   "anim_names": [
+    "Ref_Orig_AnimsGN_Endo_GN_Charge",
+    "Ref_Orig_AnimsGN_Endo_GN_Grab",
+    "Ref_Orig_AnimsGN_Endo_GN_Idle",
+    "Ref_Orig_AnimsGN_Endo_GN_Walk"
+   ],
+   "skel": {
+    "path": "/Game/TempW35h/Ref_Orig_Anims_Skeleton.Ref_Orig_Anims_Skeleton",
+    "loaded": true,
+    "n_bones": 25,
+    "rows": {
+     "GN_Endo": {
+      "s": [
+       100.0,
+       100.0,
+       100.0
+      ],
+      "t": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "root": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "pelvis": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.95,
+       0.0
+      ]
+     },
+     "spine_01": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.07,
+       0.0
+      ]
+     },
+     "spine_02": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -0.1612,
+       0.0
+      ]
+     }
+    },
+    "bad_scales": [
+     [
+      "GN_Endo",
+      [
+       100.0,
+       100.0,
+       100.0
+      ]
+     ]
+    ],
+    "composed_spine02": 1.18,
+    "gates": {
+     "bones_25": true,
+     "scales_all_one": false,
+     "composed_118": false
+    }
+   },
+   "bounds": [
+    {
+     "path": "/Game/TempW35h/Ref_Orig_Anims.Ref_Orig_Anims",
+     "class": "SkeletalMesh",
+     "get_bounds": {
+      "half": [
+       35.62,
+       25.83,
+       96.03
+      ],
+      "origin": [
+       1.27,
+       0.53,
+       93.54
+      ],
+      "sphere": 105.63
+     },
+     "imported_bounds": {
+      "err": "Exception"
+     },
+     "extended_bounds": {
+      "err": "Exception"
+     },
+     "bounds": {
+      "err": "Exception"
+     },
+     "negative_bounds_extension": "<Struct 'Vector' (0x0000000120576FF0) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+     "positive_bounds_extension": "<Struct 'Vector' (0x0000000120576FD8) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+     "get_num_vertices": {
+      "err": "AttributeError"
+     },
+     "get_num_triangles": {
+      "err": "AttributeError"
+     },
+     "lod_count": {
+      "err": "Exception"
+     }
+    }
+   ]
+  },
+  "B_cmanim_skel_noanim": {
+   "found": {
+    "mesh": [
+     "/Game/TempW35h/Probe_NoAnim.Probe_NoAnim"
+    ],
+    "skel": [
+     "/Game/TempW35h/Probe_NoAnim_Skeleton.Probe_NoAnim_Skeleton"
+    ],
+    "anims": [],
+    "other": []
+   },
+   "anim_names": [],
+   "skel": {
+    "path": "/Game/TempW35h/Probe_NoAnim_Skeleton.Probe_NoAnim_Skeleton",
+    "loaded": true,
+    "n_bones": 25,
+    "rows": {
+     "GN_Endo": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "root": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "pelvis": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -95.0,
+       0.0
+      ]
+     },
+     "spine_01": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -7.0,
+       0.0
+      ]
+     },
+     "spine_02": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -16.1245,
+       -0.0
+      ]
+     }
+    },
+    "bad_scales": [],
+    "composed_spine02": 118.12,
+    "gates": {
+     "bones_25": true,
+     "scales_all_one": true,
+     "composed_118": true
+    }
+   },
+   "bounds": [
+    {
+     "path": "/Game/TempW35h/Probe_NoAnim.Probe_NoAnim",
+     "class": "SkeletalMesh",
+     "get_bounds": {
+      "half": [
+       49.22,
+       66.17,
+       162.55
+      ],
+      "origin": [
+       0.0,
+       18.68,
+       172.03
+      ],
+      "sphere": 182.28
+     },
+     "imported_bounds": {
+      "err": "Exception"
+     },
+     "extended_bounds": {
+      "err": "Exception"
+     },
+     "bounds": {
+      "err": "Exception"
+     },
+     "negative_bounds_extension": "<Struct 'Vector' (0x00000001205797F0) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+     "positive_bounds_extension": "<Struct 'Vector' (0x00000001205797D8) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+     "get_num_vertices": {
+      "err": "AttributeError"
+     },
+     "get_num_triangles": {
+      "err": "AttributeError"
+     },
+     "lod_count": {
+      "err": "Exception"
+     }
+    }
+   ]
+  },
+  "C_cmanim_skel_anims": {
+   "found": {
+    "mesh": [
+     "/Game/TempW35h/Probe_WithAnim.Probe_WithAnim"
+    ],
+    "skel": [
+     "/Game/TempW35h/Probe_WithAnim_Skeleton.Probe_WithAnim_Skeleton"
+    ],
+    "anims": [
+     "/Game/TempW35h/Probe_WithAnimGN_Endo_GN_Charge.Probe_WithAnimGN_Endo_GN_Charge",
+     "/Game/TempW35h/Probe_WithAnimGN_Endo_GN_Grab.Probe_WithAnimGN_Endo_GN_Grab",
+     "/Game/TempW35h/Probe_WithAnimGN_Endo_GN_Idle.Probe_WithAnimGN_Endo_GN_Idle",
+     "/Game/TempW35h/Probe_WithAnimGN_Endo_GN_Walk.Probe_WithAnimGN_Endo_GN_Walk"
+    ],
+    "other": []
+   },
+   "anim_names": [
+    "Probe_WithAnimGN_Endo_GN_Charge",
+    "Probe_WithAnimGN_Endo_GN_Grab",
+    "Probe_WithAnimGN_Endo_GN_Idle",
+    "Probe_WithAnimGN_Endo_GN_Walk"
+   ],
+   "skel": {
+    "path": "/Game/TempW35h/Probe_WithAnim_Skeleton.Probe_WithAnim_Skeleton",
+    "loaded": true,
+    "n_bones": 25,
+    "rows": {
+     "GN_Endo": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "root": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "pelvis": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -95.0,
+       0.0
+      ]
+     },
+     "spine_01": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -7.0,
+       0.0
+      ]
+     },
+     "spine_02": {
+      "s": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "t": [
+       0.0,
+       -16.1245,
+       -0.0
+      ]
+     }
+    },
+    "bad_scales": [],
+    "composed_spine02": 118.12,
+    "gates": {
+     "bones_25": true,
+     "scales_all_one": true,
+     "composed_118": true
+    }
+   },
+   "bounds": [
+    {
+     "path": "/Game/TempW35h/Probe_WithAnim.Probe_WithAnim",
+     "class": "SkeletalMesh",
+     "get_bounds": {
+      "half": [
+       49.22,
+       66.17,
+       162.55
+      ],
+      "origin": [
+       0.0,
+       18.68,
+       172.03
+      ],
+      "sphere": 182.28
+     },
+     "imported_bounds": {
+      "err": "Exception"
+     },
+     "extended_bounds": {
+      "err": "Exception"
+     },
+     "bounds": {
+      "err": "Exception"
+     },
+     "negative_bounds_extension": "<Struct 'Vector' (0x00000000EE5CABF0) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+     "positive_bounds_extension": "<Struct 'Vector' (0x00000000EE5CABD8) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+     "get_num_vertices": {
+      "err": "AttributeError"
+     },
+     "get_num_triangles": {
+      "err": "AttributeError"
+     },
+     "lod_count": {
+      "err": "Exception"
+     }
+    }
+   ]
+  },
+  "D_orig_static": {
+   "found": {
+    "mesh": [
+     "/Game/TempW35h/Ref_Orig_Static.Ref_Orig_Static"
+    ],
+    "skel": [],
+    "anims": [],
+    "other": []
+   },
+   "anim_names": [],
+   "bounds": [
+    {
+     "path": "/Game/TempW35h/Ref_Orig_Static.Ref_Orig_Static",
+     "class": "StaticMesh",
+     "get_bounds": {
+      "half": [
+       35.62,
+       25.83,
+       96.03
+      ],
+      "origin": [
+       1.27,
+       0.53,
+       93.54
+      ],
+      "sphere": 100.1
+     },
+     "imported_bounds": {
+      "err": "Exception"
+     },
+     "extended_bounds": {
+      "err": "Exception"
+     },
+     "bounds": {
+      "err": "Exception"
+     },
+     "negative_bounds_extension": "<Struct 'Vector' (0x000000012C4F2670) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+     "positive_bounds_extension": "<Struct 'Vector' (0x000000012C4F2658) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+     "get_num_vertices": 27652,
+     "get_num_triangles": 50938,
+     "lod_count": {
+      "err": "Exception"
+     }
+    }
+   ]
+  },
+  "E_cmanim_static": {
+   "found": {
+    "mesh": [
+     "/Game/TempW35h/Probe_Stat.Probe_Stat"
+    ],
+    "skel": [],
+    "anims": [],
+    "other": []
+   },
+   "anim_names": [],
+   "bounds": [
+    {
+     "path": "/Game/TempW35h/Probe_Stat.Probe_Stat",
+     "class": "StaticMesh",
+     "get_bounds": {
+      "half": [
+       35.62,
+       25.83,
+       96.03
+      ],
+      "origin": [
+       1.27,
+       0.53,
+       93.54
+      ],
+      "sphere": 100.1
+     },
+     "imported_bounds": {
+      "err": "Exception"
+     },
+     "extended_bounds": {
+      "err": "Exception"
+     },
+     "bounds": {
+      "err": "Exception"
+     },
+     "negative_bounds_extension": "<Struct 'Vector' (0x000000012C4F8E70) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+     "positive_bounds_extension": "<Struct 'Vector' (0x000000012C4F8E58) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+     "get_num_vertices": 27663,
+     "get_num_triangles": 50938,
+     "lod_count": {
+      "err": "Exception"
+     }
+    }
+   ]
+  }
+ },
+ "control": {
+  "live_skeleton": {
+   "path": "/Game/GN_Character/GN_Grandpa_Skeleton",
+   "loaded": true,
+   "n_bones": 25,
+   "rows": {
+    "GN_Endo": {
+     "s": [
+      100.0,
+      100.0,
+      100.0
+     ],
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "root": {
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "pelvis": {
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "t": [
+      0.0,
+      -0.95,
+      0.0
+     ]
+    },
+    "spine_01": {
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "t": [
+      0.0,
+      -0.07,
+      0.0
+     ]
+    },
+    "spine_02": {
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "t": [
+      0.0,
+      -0.1612,
+      0.0
+     ]
+    }
+   },
+   "bad_scales": [
+    [
+     "GN_Endo",
+     [
+      100.0,
+      100.0,
+      100.0
+     ]
+    ]
+   ],
+   "composed_spine02": 1.18,
+   "gates": {
+    "bones_25": true,
+    "scales_all_one": false,
+    "composed_118": false
+   }
+  },
+  "CONTROL_OK": true
+ },
+ "verdict": {
+  "A_skel_anims": {
+   "half": [
+    35.62,
+    25.83,
+    96.03
+   ],
+   "origin": [
+    1.27,
+    0.53,
+    93.54
+   ],
+   "sphere": 105.63
+  },
+  "B_skel_noanim": {
+   "half": [
+    49.22,
+    66.17,
+    162.55
+   ],
+   "origin": [
+    0.0,
+    18.68,
+    172.03
+   ],
+   "sphere": 182.28
+  },
+  "C_skel_anims": {
+   "half": [
+    49.22,
+    66.17,
+    162.55
+   ],
+   "origin": [
+    0.0,
+    18.68,
+    172.03
+   ],
+   "sphere": 182.28
+  },
+  "D_static_orig": {
+   "half": [
+    35.62,
+    25.83,
+    96.03
+   ],
+   "origin": [
+    1.27,
+    0.53,
+    93.54
+   ],
+   "sphere": 100.1
+  },
+  "E_static_cmanim": {
+   "half": [
+    35.62,
+    25.83,
+    96.03
+   ],
+   "origin": [
+    1.27,
+    0.53,
+    93.54
+   ],
+   "sphere": 100.1
+  },
+  "cm36_probe6_reference": {
+   "half": [
+    35.62,
+    25.83,
+    96.03
+   ],
+   "origin": [
+    1.27,
+    0.53,
+    93.54
+   ]
+  },
+  "A_eq_C_reading_is_anims_flag_not_my_file": false,
+  "B_eq_cm36_reference": false,
+  "D_eq_E_geometry_identical_to_ORIG": true,
+  "verts_D": 27652,
+  "verts_E": 27663,
+  "tris_D": 50938,
+  "tris_E": 50938
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "Brush_0": {
+  "label": "Brush0",
+  "amin": [
+   -128,
+   -128,
+   -128
+  ],
+  "amax": [
+   128,
+   128,
+   128
+  ],
+  "touches": false,
+  "components": [
+   "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.Brush_0.BrushComponent0"
+  ]
+ },
+ "Brush": {
+  "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+ }
+}

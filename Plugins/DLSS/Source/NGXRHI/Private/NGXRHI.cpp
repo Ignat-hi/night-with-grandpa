@@ -257,7 +257,7 @@ NGXRHI::NGXRHI(const FNGXRHICreateArguments& Arguments)
 
 	}
 
-	if (!bDLSSRRBinaryWasFound)
+	if (!bDLSSSRBinaryWasFound)
 	{
 		UE_LOG(LogDLSSNGXRHI, Warning, TEXT("NVIDIA NGX DLSS-SR binary %s was not found in any known search path."), NGX_DLSS_SR_BINARY_NAME);
 	}
@@ -637,7 +637,6 @@ NVSDK_NGX_DLSSD_Create_Params FRHIDLSSArguments::GetNGXDLSSRRCreateParams() cons
 bool FDLSSState::RequiresFeatureRecreation(const FRHIDLSSArguments& InArguments)
 {
 	check(!IsRunningRHIInSeparateThread() || IsInRHIThread());
-	float NewUpscaleRatio = static_cast<float>(InArguments.SrcRect.Width()) / static_cast<float>(InArguments.DestRect.Width());
 	if (!DLSSFeature || DLSSFeature->Desc != InArguments.GetFeatureDesc())
 	{
 		return true;

@@ -19,7 +19,13 @@
 // the reason the project already gives at GNThreat.cpp:26-37: a fixed string
 // per value is what makes a log line greppable across a UHT rename.
 //
-// ENGINE SYMBOLS, all verified against the installed 5.8.3 tree before use
+// ENGINE SYMBOLS. ⛔ The heading used to read "all verified against the
+// installed 5.8.3 tree"; the project has since migrated to 5.9 (measured
+// 2026-12-07: E:\fortnite\UE_5.9\Engine\Build\Build.version = 5.9.0, CL
+// 60738873). The citations in the HARDWARE PROBES block below were re-read
+// against that 5.9 tree on 2026-12-07. The list in THIS block is 5.8.3-era and
+// was not re-pointed line by line — read a number here as a symbol name with a
+// date, not as a verified pointer.
 // -----------------------------------------------------------------------
 //   UGameInstanceSubsystem                          Subsystems/GameInstanceSubsystem.h:16
 //   USubsystem::ShouldCreateSubsystem               Subsystems/Subsystem.h:56
@@ -83,13 +89,17 @@
 //      HAL/PlatformMisc.h:8)
 //   IsRunningDedicatedServer                         Misc/CoreMisc.h:152
 //
-// SETTINGS ACCESS, and the one thing this file cannot reach
-// -------------------------------------------------------
-// UGNGameUserSettings opens `public:` at GNGameUserSettings.h:406 and closes it
-// at :1057, so everything from ApplyNonResolutionSettings (:1060) to the end of
-// the class (:1578) is PROTECTED. That includes the entire audio surface, which
-// is why there is no loudness row and no audio-tier row here. The header states
-// the full list; the plan file says what it would take to fix it.
+// SETTINGS ACCESS — HISTORY, because this file used to be unable to reach the
+// audio surface
+// ---------------------------------------------------------------------------
+// UGNGameUserSettings used to close `public:` at its graphics surface, which
+// left the entire audio API behind `protected:` — so this file could not bind a
+// loudness row and did not pretend to. ⛔ THAT GAP IS CLOSED: the class
+// re-opens `public:` before its audio API (measured 2026-12-07:
+// GNGameUserSettings.h:1612), and this file ships MusicVolume and MasterVolume
+// as scalar rows (GetScalarSettingRows, DescribeScalar, SetScalar). The header
+// states the full history and the one remaining caveat (there is still no
+// audio-quality-tier row here, and the specifier is no longer the reason).
 
 #include "GNMenuSystem.h"
 
@@ -236,6 +246,27 @@ namespace GNMenuPrivate
 		return Best;
 	}
 
+	/** Which page a menu screen draws. ONE mapping, used by SetScreen (on a
+	 *  screen change) and by PresentScreen (on a widget handoff) — before this
+	 *  existed only SetScreen paged the widget, so a re-presented menu kept
+	 *  whichever page was drawn last.
+	 *
+	 *  Closed has no page of its own: its widget is collapsed, so the default is
+	 *  a neutral MainMenu that is never shown. */
+	EGNMenuPage PageForScreen(EGNMenuScreen Screen)
+	{
+		switch (Screen)
+		{
+		case EGNMenuScreen::MainMenu:    return EGNMenuPage::MainMenu;
+		case EGNMenuScreen::PauseMenu:   return EGNMenuPage::PauseMenu;
+		case EGNMenuScreen::Settings:    return EGNMenuPage::Settings;
+		case EGNMenuScreen::NightResult: return EGNMenuPage::NightResult;
+		case EGNMenuScreen::Closed:
+		default:
+			return EGNMenuPage::MainMenu;
+		}
+	}
+
 	// =======================================================================
 	// Hardware probes. Six of them, one per fact, and every fact is read from
 	// a real engine query. NO DEVICE-NAME STRING MATCHING, which is the defect
@@ -265,8 +296,14 @@ namespace GNMenuPrivate
 	// "Gating the enable on IsHDRActive() would make HDR permanently
 	// unrequestable on a real panel that happens to be in SDR right now." Read it
 	// the other way and a player who has RT switched OFF can never switch it ON.
-	// The live-state probe (IsRayTracingUsableNow) exists for the SelectedIndex
-	// read-back instead, where it belongs.
+	//
+	// ⛔ AND THE LIVE-STATE PROBE IS NOT DEAD CODE — it is the COMMIT RECEIPT.
+	// This sentence used to say IsRayTracingUsableNow existed "for the
+	// SelectedIndex read-back", which was false (the row's SelectedIndex is
+	// computed from the STORED modes) and contradicted the HardwareRayTracing
+	// case below. The probe is now spent exactly where the Nanite probe is: the
+	// commit arm logs requested vs the renderer's own runtime answer, which is
+	// the only evidence that a click changed what the renderer does.
 	// =======================================================================
 
 	/** Is there an RHI to ask, and is its shader platform a real one?
@@ -274,11 +311,15 @@ namespace GNMenuPrivate
 	 *  ⛔ NOT DECORATION. This gate is load-bearing in a headless run and it was
 	 *  found by reading the probes, not by testing them:
 	 *    - FDataDrivenShaderPlatformInfo::GetSupportsPathTracing opens with
-	 *      `check(IsValid(Platform))`  (DataDrivenShaderPlatformInfo.h:431)
+	 *      `check(IsValid(Platform))`  (DataDrivenShaderPlatformInfo.h:446
+	 *      function, :448 check; measured in the 5.9 tree 2026-12-07 — the
+	 *      5.8.3 number was :431)
 	 *    - FDataDrivenShaderPlatformInfo::GetSupportsNanite opens with the same
-	 *      `check(IsValid(Platform))` (DataDrivenShaderPlatformInfo.h:539)
-	 *    - RenderUtils.cpp:1917 puts `checkf(GIsRHIInitialized, ...)` inside
-	 *      IsRayTracingAllowed(), which IsRayTracingEnabled() calls.
+	 *      `check(IsValid(Platform))` (DataDrivenShaderPlatformInfo.h:554
+	 *      function, :556 check; the 5.8.3 number was :539)
+	 *    - RenderUtils.cpp:2064 puts `checkf(GIsRHIInitialized, ...)` inside
+	 *      IsRayTracingAllowed(), which IsRayTracingEnabled() calls. (The
+	 *      5.8.3 number was :1917.)
 	 *  GMaxRHIShaderPlatform is SP_NumPlatforms before the RHI starts, and
 	 *  DescribeSetting runs during widget construction, so an ungated probe here
 	 *  would take down a dedicated server and every -nullrhi automation run in
@@ -292,13 +333,15 @@ namespace GNMenuPrivate
 	/** PROBE 1 of 6 - are there RT cores on this GPU?
 	 *
 	 *  GRHISupportsRayTracing is a macro for GRHIGlobals.RayTracing.Supported
-	 *  (RHIGlobals.h:907), the same global the ENGINE'S OWN boot-time gate reads:
+	 *  (RHIGlobals.h:934; the 5.8.3 number was :907), the same global the
+	 *  ENGINE'S OWN boot-time gate reads:
 	 *
 	 *      if (GRHISupportsRayTracing && bRayTracingAllowedOnCurrentPlatform)
 	 *      { GRayTracingMode = DesiredRayTracingMode; ... }
 	 *
-	 *  (Runtime/RenderCore/Private/RenderUtils.cpp:1028). Using it means the menu
-	 *  and the renderer cannot disagree about what this machine supports. */
+	 *  (Runtime/RenderCore/Private/RenderUtils.cpp:1217; the 5.8.3 number was
+	 *  :1028). Using it means the menu and the renderer cannot disagree about
+	 *  what this machine supports. */
 	static bool HasRayTracingCores()
 	{
 		return IsRHIAvailable() && GRHISupportsRayTracing;
@@ -308,10 +351,15 @@ namespace GNMenuPrivate
 	 *
 	 *  A GPU can have RT cores and no RT shader library: that is the exact
 	 *  combination the full pipeline needs and does not have. The engine keeps
-	 *  the two apart (RHIGlobals.h:907 vs :908) and VulkanRHI clears both plus
-	 *  inline RT on one AMD driver path (VulkanRHI.cpp:961-963), so a probe that
-	 *  reads only the cores answers true on hardware that cannot run a single RT
-	 *  pass. RR and the path tracer both need this half. */
+	 *  the two apart as two independent globals (RHIGlobals.h:934 vs :935;
+	 *  the 5.8.3 numbers were :907 vs :908), so a probe that reads only the
+	 *  cores answers true on a platform that exposes no RT shader library.
+	 *  ⛔ The 5.8-era citation "VulkanRHI.cpp:961-963 clears both on one AMD
+	 *  driver path" was REMOVED rather than re-pointed: it could not be found
+	 *  in the 5.9 tree (0 matches for SupportsShaders / RayTracing.Supported
+	 *  under Runtime/VulkanRHI), and an unverifiable pointer is worse than no
+	 *  pointer. The two-flag distinction itself is measured at the lines above.
+	 *  RR and the path tracer both need this half. */
 	static bool HasRayTracingShaders()
 	{
 		return IsRHIAvailable() && GRHISupportsRayTracingShaders;
@@ -320,16 +368,19 @@ namespace GNMenuPrivate
 	/** PROBE 3 of 6 - is RT RUNNING right now?
 	 *
 	 *  IsRayTracingEnabled(), declared `extern RENDERCORE_API bool
-	 *  IsRayTracingEnabled();` at Runtime/RenderCore/Public/RenderUtils.h:612,
-	 *  whose own doc comment reads: "Returns `true` when running on RT-capable
+	 *  IsRayTracingEnabled();` at Runtime/RenderCore/Public/RenderUtils.h:681
+	 *  (measured 2026-12-07 in the 5.9 tree; the 5.8.3 number was :612), whose
+	 *  own doc comment reads: "Returns `true` when running on RT-capable
 	 *  machine, RT support is enabled for the project and by game graphics
 	 *  options and RT is enabled with r.Raytracing.Enable. This function may only
 	 *  be called at runtime, never during cooking."
 	 *
-	 *  Body, Runtime/RenderCore/Private/RenderUtils.cpp:1903-1913, folds in
-	 *  GRayTracingMode and r.Raytracing.Enable. ⛔ SO IT IS NEVER A SELECTABILITY
-	 *  GATE - see the block comment above. It exists here for the row's
-	 *  SelectedIndex, i.e. "is the player looking at the state that is on". */
+	 *  Body at Runtime/RenderCore/Private/RenderUtils.cpp:2085 (the 5.8.3
+	 *  number was :1903-1913), folding in GRayTracingMode and
+	 *  r.Raytracing.Enable. ⛔ SO IT IS NEVER A SELECTABILITY GATE - see the block
+	 *  comment above. It is the COMMIT RECEIPT: CommitRow's HardwareRayTracing
+	 *  arm logs `runtime_now=`, i.e. whether the renderer is actually tracing,
+	 *  which no stored setting can answer. */
 	static bool IsRayTracingUsableNow()
 	{
 		return IsRHIAvailable() && IsRayTracingEnabled();
@@ -338,15 +389,18 @@ namespace GNMenuPrivate
 	/** PROBE 4 of 6 - can this shader platform run the PATH TRACER?
 	 *
 	 *  FDataDrivenShaderPlatformInfo::GetSupportsPathTracing(GMaxRHIShaderPlatform)
-	 *  (DataDrivenShaderPlatformInfo.h:429-433) is a two-flag AND:
+	 *  (DataDrivenShaderPlatformInfo.h:446-450, return at :449; the 5.8.3
+	 *  number was :429-433) is a two-flag AND:
 	 *
 	 *      return Infos[Platform].bSupportsRayTracing && Infos[Platform].bSupportsPathTracing;
 	 *
-	 *  and the header declares what the second flag means (DataDrivenShaderPlatformInfo.h:54):
+	 *  and the header declares what the second flag means
+	 *  (DataDrivenShaderPlatformInfo.h:68, where the 5.8.3 number was :54):
 	 *  "Whether real-time path tracer is supported on this platform (avoids
 	 *  compiling unnecessary shaders)". The engine asks it for exactly this
 	 *  purpose in the editor's own view-mode menu
-	 *  (Editor/UnrealEd/Private/ViewportToolbar/UnrealEdViewportToolbar.cpp:1897). */
+	 *  (Editor/UnrealEd/Private/ViewportToolbar/UnrealEdViewportToolbar.cpp:1897,
+	 *  re-checked and unchanged in 5.9). */
 	static bool IsPathTracingSupported()
 	{
 		return IsRHIAvailable()
@@ -356,9 +410,9 @@ namespace GNMenuPrivate
 	/** PROBE 5 of 6 - does this shader platform support NANITE at all?
 	 *
 	 *  FDataDrivenShaderPlatformInfo::GetSupportsNanite(GMaxRHIShaderPlatform)
-	 *  (DataDrivenShaderPlatformInfo.h:537-541, reading bSupportsNanite declared
-	 *  at :61). This is the hardware half, and it is NOT the whole answer - see
-	 *  probe 6. */
+	 *  (DataDrivenShaderPlatformInfo.h:554-558, reading bSupportsNanite declared
+	 *  at :75; the 5.8.3 numbers were :537-541 and :61). This is the hardware
+	 *  half, and it is NOT the whole answer - see probe 6. */
 	static bool IsNaniteSupported()
 	{
 		return IsRHIAvailable()
@@ -369,8 +423,9 @@ namespace GNMenuPrivate
 	 *
 	 *  UseNanite(), declared `RENDERCORE_API bool UseNanite(EShaderPlatform
 	 *  ShaderPlatform, bool bCheckForAtomicSupport = true, bool bCheckForProjectSetting = true);`
-	 *  at Runtime/RenderCore/Public/RenderUtils.h:448, and its body
-	 *  (RenderUtils.cpp:1478-1483) is the engine's own whole answer in one line:
+	 *  at Runtime/RenderCore/Public/RenderUtils.h:501 (the 5.8.3 number was
+	 *  :448), and its body (RenderUtils.cpp:1666-1673; the 5.8.3 number was
+	 *  :1478-1483) is the engine's own whole answer in one line:
 	 *
 	 *      static const auto EnableNaniteCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Nanite"));
 	 *      const bool bNaniteEnabled = (EnableNaniteCVar != nullptr) ? (EnableNaniteCVar->GetInt() != 0) : true;
@@ -378,14 +433,16 @@ namespace GNMenuPrivate
 	 *          && DoesRuntimeSupportNanite(ShaderPlatform, bCheckForAtomicSupport, bCheckForProjectSetting);
 	 *
 	 *  Which is cvar AND material-quality AND the runtime gate, and the runtime
-	 *  gate is DoesRuntimeSupportNanite (RenderUtils.cpp:1274-1327): the project
+	 *  gate is DoesRuntimeSupportNanite (RenderUtils.cpp:1613; the 5.8.3 number
+	 *  was :1274-1327): the project
 	 *  switch r.Nanite.ProjectEnabled, a valid DDPI entry, GPUScene, SupportsNanite,
 	 *  64-bit image atomics, and - on D3D12 - an SM 6.6 + Agility SDK driver.
 	 *
 	 *  ⛔ READ THIS ROW BEFORE CHANGING IT. UseNanite() reads `r.Nanite` through a
 	 *  function-local `static const auto`, i.e. it binds the POINTER ONCE on first
 	 *  call. RenderCore is a lower module than Engine, and `r.Nanite` is registered
-	 *  by the ENGINE module (Runtime/Engine/Private/StaticMeshSceneProxy.cpp:109-118)
+	 *  by the ENGINE module (Runtime/Engine/Private/StaticMeshSceneProxy.cpp:109-117
+	 *  in the 5.9 tree; the 5.8.3 range was :109-118)
 	 *  - so if the first UseNanite() call ever happened before the Engine module
 	 *  finished loading, this would cache nullptr and then report Nanite ON for
 	 *  the rest of the session no matter what the cvar says. UNVERIFIED whether
@@ -431,7 +488,12 @@ const TCHAR* UGNMenuSystem::GNMenuActionName(EGNMenuAction Action)
 	case EGNMenuAction::NitsCalibration:	return TEXT("NitsCalibration");
 	case EGNMenuAction::ReturnToMenu:		return TEXT("ReturnToMenu");
 	case EGNMenuAction::None:
-		break;
+		// ⛔ None is a KNOWN value of THIS build, not a value from a newer one.
+		// It is what every refusal that is not about a menu action passes
+		// (no-result, set-pause, pending-state, scalar), so the old
+		// `return TEXT("Unknown")` made routine refusals read as
+		// forward-compatibility noise. "Unknown" is kept for the default arm.
+		return TEXT("None");
 	}
 	// A value from a newer build. Saying so beats printing a name this build
 	// cannot vouch for.
@@ -518,14 +580,17 @@ const TCHAR* UGNMenuSystem::GNSettingKindName(EGNSettingKind Kind)
 // silent: a cvar in the snapshot that does not move across the apply is logged as
 // before == after, which is exactly the signal a drifted name would produce.
 
-/** One cvar, and its value at the moment it was read. */
+/** One cvar, and its value at the moment it was read.
+ *
+ *  ⛔ There used to be a `bRegistered` field here, set by Read() and read
+ *  nowhere. The registration fact IS logged, but `LogRowCVarEffect` re-queries
+ *  FindConsoleVariable for it, so the field was a second spelling of a fact the
+ *  log already answered — deleted rather than left as a hint that something
+ *  reads it. */
 struct FGNCVarReading
 {
 	const TCHAR* Name = nullptr;
 	int32 Value = 0;
-	/** False when the cvar is not registered in this build, which is itself a
-	 *  fact worth logging rather than a reason to skip the line. */
-	bool bRegistered = false;
 };
 
 /**
@@ -546,7 +611,6 @@ static TArray<FGNCVarReading> SnapshotRowCVars(EGNSettingKind Kind)
 		Reading.Name = CVarName;
 		if (const IConsoleVariable* const Var = IConsoleManager::Get().FindConsoleVariable(CVarName))
 		{
-			Reading.bRegistered = true;
 			Reading.Value = Var->GetInt();
 		}
 		return Reading;
@@ -577,10 +641,14 @@ static TArray<FGNCVarReading> SnapshotRowCVars(EGNSettingKind Kind)
 			TEXT("r.Lumen.TraceMeshSDFs.Allow") });
 
 	case EGNSettingKind::Reflections:
+		// The third entry is the SHARED Lumen backend switch in 5.9: 5.8's
+		// per-reflection r.Lumen.Reflections.HardwareRayTracing is not
+		// registered, and only the RayTraced branch moves this one, so the
+		// receipt still shows which cvars the chosen branch actually moved.
 		return ReadAll({
 			TEXT("r.ReflectionMethod"),
 			TEXT("r.Lumen.Reflections.Allow"),
-			TEXT("r.Lumen.Reflections.HardwareRayTracing") });
+			TEXT("r.Lumen.HardwareRayTracing") });
 
 	case EGNSettingKind::Shadows:
 		return ReadAll({
@@ -679,7 +747,24 @@ void UGNMenuSystem::Deinitialize()
 		PresentedWidget->RemoveFromParent();
 		PresentedWidget = nullptr;
 	}
-	CalibrationWidget = nullptr;
+
+	// ⛔ CANCEL the calibration, never just drop the pointer. CloseNitsCalibration's
+	// own comment says closing without cancelling would leave a calibration
+	// half-applied; the HDR/settings snapshot is restored by CancelCalibration
+	// (GNNitCalibration.h:625-634), and at game-instance shutdown this is the last
+	// chance to put it back.
+	//
+	// CloseNitsCalibration() itself is NOT called here, and that is deliberate:
+	// its tail re-applies the input mode and can ARM the retry ticker, and this
+	// method has just disarmed it — a ticker armed here would outlive the
+	// subsystem that owns it. The two calls that matter (cancel, detach) are
+	// the whole of the function without that tail.
+	if (CalibrationWidget)
+	{
+		CalibrationWidget->CancelCalibration();
+		CalibrationWidget->RemoveFromParent();
+		CalibrationWidget = nullptr;
+	}
 
 	Super::Deinitialize();
 }
@@ -745,6 +830,11 @@ void UGNMenuSystem::OpenPauseMenu()
 	switch (GetPauseBlocker())
 	{
 	case EGNMenuBlocker::Available:
+	case EGNMenuBlocker::NoDestinationLevel:
+		// ⛔ NoDestinationLevel is UNREACHABLE from GetPauseBlocker — the pause
+		// menu needs no destination level, and the accessor never answers this
+		// value. It shares this arm rather than owning a case, so the switch stays
+		// exhaustive without a dead arm.
 		break;
 
 	case EGNMenuBlocker::NoWorld:
@@ -766,12 +856,6 @@ void UGNMenuSystem::OpenPauseMenu()
 	case EGNMenuBlocker::NotANightLevel:
 		LogRefusal(EGNMenuAction::Resume, TEXT("OpenPauseMenu"), TEXT("not-a-night-level"));
 		return;
-
-	case EGNMenuBlocker::NoDestinationLevel:
-		// Unreachable for a pause and deliberately not folded into the cases
-		// above: the pause menu needs no destination level, and naming the
-		// reason keeps the next reader from "fixing" it by demanding one.
-		break;
 	}
 
 	SetScreen(EGNMenuScreen::PauseMenu);
@@ -817,7 +901,7 @@ void UGNMenuSystem::OpenNightResult(EGNMenuResult Result)
 	// night would freeze the presentation. But refusing THIS screen on the same
 	// answer is the soft-lock: the player is left on a black frame with no
 	// reachable row anywhere, since Abandon Night refuses on it too. The
-	// blocker's own comment (GetPauseBlocker:1384-1390) names "a win or a death
+	// blocker's own comment (GetPauseBlocker, :1590-1592) names "a win or a death
 	// screen" as the thing that owns this frame; this is that screen arriving.
 	if (ActiveScreen == EGNMenuScreen::NightResult)
 	{
@@ -832,8 +916,10 @@ void UGNMenuSystem::OpenNightResult(EGNMenuResult Result)
 			// page - the stored result would move and the sentence on screen
 			// would not, which is the one inconsistency this screen cannot
 			// afford. First result wins because the night ends once: ResolveWin
-			// and ResolveLose both latch bNightOver (GrandpaNightGameMode.cpp
-			// :1792-1796), so a conflicting second call is a bug upstream.
+			// and ResolveLose both latch bNightOver (FinishNight at
+			// GrandpaNightGameMode.cpp:2935 sets it at :2937; called from :2193
+			// and :2219, measured 2026-12-07 — the old pointer was :1792-1796),
+			// so a conflicting second call is a bug upstream.
 			LogRefusal(EGNMenuAction::None, TEXT("OpenNightResult"),
 				TEXT("result-already-shown"));
 		}
@@ -850,11 +936,63 @@ void UGNMenuSystem::OpenNightResult(EGNMenuResult Result)
 	SetScreen(EGNMenuScreen::NightResult);
 }
 
+namespace
+{
+	/** Sanctioned result-page teardowns in flight (B13-06).
+	 *
+	 *  ⛔ THE RESULT PAGE IS EXITED THROUGH ITS OWN ROWS, AND NOWHERE ELSE.
+	 *  CloseMenu() is the "resume the night" verb everywhere else in this file.
+	 *  On a finished night that verb is a lie, and not merely a stylistic one:
+	 *  the world is NOT paused under the result page (SetScreen exempts
+	 *  NightResult from RequestPause), the night clock has stopped, and both
+	 *  OpenPauseMenu and AbandonNight refuse once the night has a result
+	 *  (GetPauseBlocker answers NightAlreadyOver; GetAbandonBlocker answers the
+	 *  same without bAllowFinishedNight). So a bare close strands the player on
+	 *  the frame the page was covering, with no reachable row anywhere.
+	 *
+	 *  The shipped exits are the page's own two rows, and BOTH of them reach
+	 *  CloseMenu on their way out: ReturnToMenu -> ConfirmReturnToMenu ->
+	 *  LeaveNight, and Quit -> ConfirmQuit. The guard in CloseMenu therefore has
+	 *  to admit exactly those two calls and nothing else, and that is what this
+	 *  depth counter is for: it is set only around the CloseMenu calls in
+	 *  LeaveNight and ConfirmQuit, and its destructor runs on every exit path,
+	 *  so an early return cannot leave the door open.
+	 *
+	 *  A file-scope latch rather than a parameter or a CloseMenuCore(): the
+	 *  header is not this lane's to change, and a new parameter would change
+	 *  the signature of a function Blueprints can call. Neither exit path calls
+	 *  back into CloseMenu, so counting is enough, and it tolerates the one
+	 *  shape a bool does not: a future exit that legitimately closes twice. */
+	int32 GNSanctionedResultExitDepth = 0;
+
+	struct FGNScopedResultExit
+	{
+		FGNScopedResultExit() { ++GNSanctionedResultExitDepth; }
+		~FGNScopedResultExit() { --GNSanctionedResultExitDepth; }
+		FGNScopedResultExit(const FGNScopedResultExit&) = delete;
+		FGNScopedResultExit& operator=(const FGNScopedResultExit&) = delete;
+	};
+}
+
 void UGNMenuSystem::CloseMenu()
 {
 	if (ActiveScreen == EGNMenuScreen::Closed)
 	{
 		LogRefusal(EGNMenuAction::Resume, TEXT("CloseMenu"), TEXT("already-closed"));
+		return;
+	}
+
+	// ⛔ THE RESULT PAGE OWNS THE FRAME (B13-06). The refusal exists for the
+	// same reason ToggleMenuFromEscape's NightResult arm (:1105-1111) leaves Esc
+	// inert: the page requires a choice, and every alternative exit - pause,
+	// abandon, a bare resume - already refuses on a finished night. The two
+	// sanctioned calls, LeaveNight (:1426) and ConfirmQuit (:1460), set the
+	// latch above; anything else gets one refusal line instead of a black frame
+	// with no reachable row. */
+	if (ActiveScreen == EGNMenuScreen::NightResult && GNSanctionedResultExitDepth == 0)
+	{
+		LogRefusal(EGNMenuAction::Resume, TEXT("CloseMenu"),
+			TEXT("result-page-owns-the-frame"));
 		return;
 	}
 
@@ -901,16 +1039,83 @@ void UGNMenuSystem::BackFromSettings()
 	// STARTED THE NIGHT - CS_01_Gate planned and grandpa_01 played
 	// (_staging\w72_back_reach_run.log:1879, :1882-1883, :1885, :1896). The
 	// main menu is presented OVER the night level with the world paused
-	// (GrandpaNightGameMode.cpp:680-740), so there is no front end for a close
+	// (GrandpaNightGameMode.cpp:787-942, PresentMainMenu; the old pointer was
+	// :680-740), so there is no front end for a close
 	// to return to: unpausing here drops the player into the night they were
 	// reading a menu on top of.
 	//
 	// OpenMainMenu() rather than a bare SetScreen(MainMenu): it is the same
 	// entry point the game mode presents through
-	// (GrandpaNightGameMode.cpp:738), so the pause and the input mode are still
+	// (GrandpaNightGameMode.cpp:872; the old pointer was :738), so the pause and
+	// the input mode are still
 	// derived in exactly one place - which is the half of the old comment that
 	// was right.
 	OpenMainMenu();
+}
+
+void UGNMenuSystem::ToggleMenuFromEscape()
+{
+	// ⛔ THE POLICY LIVES HERE AND NOWHERE ELSE. GNCharacter::HandleMenuToggle
+	// resolves the subsystem and calls this; it holds no copy of the per-screen
+	// rules. The header states each arm and why.
+
+	if (!IsMenuOpen())
+	{
+		// OpenPauseMenu logs its own refusals and its own pending-controller
+		// line, so reporting the attempt here would duplicate both.
+		OpenPauseMenu();
+		return;
+	}
+
+	switch (ActiveScreen)
+	{
+	case EGNMenuScreen::Settings:
+		// Esc on a settings page is "go back", not "resume the night". This is
+		// the arm the decision exists for: the old toggle called CloseMenu()
+		// from every screen, which unpaused the world and started or resumed
+		// the night from under the player's settings page - the measured w72
+		// defect BackFromSettings was fixed for, reached by a second key.
+		UE_LOG(LogGNLog, Display,
+			TEXT("[GNLog] menu escape screen=Settings action=BackFromSettings"));
+		BackFromSettings();
+		break;
+
+	case EGNMenuScreen::PauseMenu:
+		// Esc means resume here, and only here. CloseMenu is the same call the
+		// Resume row makes through TriggerAction.
+		UE_LOG(LogGNLog, Display,
+			TEXT("[GNLog] menu escape screen=PauseMenu action=CloseMenu(resume)"));
+		CloseMenu();
+		break;
+
+	case EGNMenuScreen::MainMenu:
+		// ⛔ DOCUMENTED, NOT CHANGED, AND THE REASON IS THE BUILD'S ARRANGEMENT.
+		// The front end is layered OVER the already-running night
+		// (PresentMainMenu), so closing it does not return to a front-end map -
+		// it unpauses the night the player is standing in. That is the SAME
+		// OUTCOME as Play's already-started branch, and it is intended here.
+		// ConfirmPlay() is deliberately NOT called instead: on an arrangement
+		// where no night has started, ConfirmPlay travels to the destination
+		// level, and Escape must never travel.
+		UE_LOG(LogGNLog, Display,
+			TEXT("[GNLog] menu escape screen=MainMenu action=CloseMenu(night starts, same outcome as Play)"));
+		CloseMenu();
+		break;
+
+	case EGNMenuScreen::NightResult:
+		// INERT. The result page requires a choice, it is the one UIOnly screen
+		// (so this should never be reached), and a dismiss would leave a
+		// finished night with no reachable row - OpenPauseMenu and
+		// AbandonNight both refuse once the night has a result.
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] menu escape screen=NightResult ignored=1 reason=result-page-owns-the-frame"));
+		break;
+
+	case EGNMenuScreen::Closed:
+	default:
+		// Unreachable: guarded by IsMenuOpen() above.
+		break;
+	}
 }
 
 void UGNMenuSystem::TriggerAction(EGNMenuAction Action)
@@ -993,7 +1198,9 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 	//
 	// ⚠ The fade therefore runs BEHIND the page rather than in front of it: on a
 	// death, CommitDeath starts PlayDeathFadeToBlack and ResolveLose calls
-	// FinishNight in the same frame (GrandpaNightGameMode.cpp:1504-1524), so the
+	// FinishNight in the same frame (GrandpaNightGameMode.cpp:1885-1936 —
+	// CommitDeath starts PlayDeathFadeToBlack at :1918 and ResolveLose at :1936;
+	// the old pointer was :1504-1524), so the
 	// page is up on the fade's first frame and its own panel covers the middle of
 	// the frame. That is the intended presentation - the outcome arrives with the
 	// world darkening behind it - and it is stated here because "the fade must
@@ -1022,12 +1229,14 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 	// From outside that reads as "PLAY does nothing", which is how it read for
 	// four rounds of measurement.
 	//
-	// HIDDEN, NOT REMOVED, and that half is load-bearing. GNCharacter binds
-	// Escape to OpenPauseMenu() (Character/GNCharacter.cpp:774), so a pause has
-	// to be able to bring the SAME widget back: removing it here would trade a
-	// stale frame for a paused world with no menu and no cursor, i.e. a
-	// soft-lock. Collapsed is enough to take it out of layout, out of hit
-	// testing and off the screen.
+	// HIDDEN, NOT REMOVED, and that half is load-bearing. The Escape key
+	// reaches ToggleMenuFromEscape (Character/GNCharacter.cpp:930, inside
+	// HandleMenuToggle; bound at :869, key mapped at :319),
+	// and its Closed arm opens the pause menu — so the menu has to be able to
+	// bring the SAME widget back: removing it here would trade a stale frame
+	// for a paused world with no menu and no cursor, i.e. a soft-lock.
+	// Collapsed is enough to take it out of layout, out of hit testing and off
+	// the screen.
 	//
 	// The PAGE is derived from the screen for the same reason. Without it a
 	// pause would show whichever page was presented last - the main menu's
@@ -1042,15 +1251,7 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 
 		if (bWantVisible)
 		{
-			EGNMenuPage Page = EGNMenuPage::MainMenu;
-			switch (NewScreen)
-			{
-			case EGNMenuScreen::MainMenu:  Page = EGNMenuPage::MainMenu;  break;
-			case EGNMenuScreen::PauseMenu: Page = EGNMenuPage::PauseMenu; break;
-			case EGNMenuScreen::Settings:  Page = EGNMenuPage::Settings;  break;
-			case EGNMenuScreen::NightResult: Page = EGNMenuPage::NightResult; break;
-			default: break;
-			}
+			const EGNMenuPage Page = GNMenuPrivate::PageForScreen(NewScreen);
 
 			// Cast rather than a stored UGNMenuWidget*: PresentScreen() takes a
 			// UUserWidget*, and a caller that ever presents something else must
@@ -1213,8 +1414,16 @@ void UGNMenuSystem::LeaveNight(EGNMenuAction Action, bool bAllowFinishedNight)
 	// frame loop, so the player would be watching a frozen world during the one
 	// moment they are guaranteed to be reading it. The unpause also restores
 	// game-only input, which is what a freshly loaded map wants anyway.
+	//
+	// ⛔ THE SCOPED LATCH IS THE RESULT PAGE'S SANCTIONED EXIT (B13-06). This is
+	// the call ConfirmReturnToMenu reaches, and it is one of the two closes
+	// CloseMenu's NightResult guard must admit; anywhere else the latch is a
+	// no-op because the screen is not NightResult. It is scoped to the call
+	// rather than set on the object so no early return between here and the
+	// close can leave it behind.
 	if (IsMenuOpen())
 	{
+		const FGNScopedResultExit SanctionedExit;
 		CloseMenu();
 	}
 
@@ -1234,9 +1443,21 @@ void UGNMenuSystem::ConfirmQuit()
 	// Tear the menu down BEFORE asking to quit. ConfirmQuit can be called from
 	// inside a widget's click handler, and a widget that outlives the object
 	// that is tearing it down is a real crash shape.
-	CloseNitsCalibration();
+	//
+	// ⛔ CloseMenu() cancels the calibration modal itself (its first step), so
+	// the explicit CloseNitsCalibration() that used to sit here was the same
+	// close twice on one path. Nothing can be stranded by removing it: the
+	// modal can only be open under the settings screen (OpenNitsCalibration
+	// refuses elsewhere), and the settings screen means IsMenuOpen() is true.
+	//
+	// ⛔ QUIT IS THE RESULT PAGE'S OTHER SANCTIONED EXIT (B13-06), so it closes
+	// under the same scoped latch as LeaveNight. Without it this call would be
+	// refused on a finished night and the quit request below would ask the
+	// engine to exit while leaving a widget up over a dead menu - the crash
+	// shape the teardown-before-quit comment above exists to prevent.
 	if (IsMenuOpen())
 	{
+		const FGNScopedResultExit SanctionedExit;
 		CloseMenu();
 	}
 
@@ -1259,6 +1480,19 @@ void UGNMenuSystem::SetCalibrationWidgetClass(TSubclassOf<UGNNitCalibrationWidge
 
 bool UGNMenuSystem::OpenNitsCalibration()
 {
+	// ⛔ THE PREMISE IS ENFORCED, NOT ASSUMED (RV06-08). This function's own
+	// comment says "the world is already paused under the settings screen", and
+	// both the pause and the input mode come from that screen being up. A caller
+	// from anywhere else would switch the menu to GameAndUI over a LIVE world
+	// with nothing having requested a pause. The only shipped caller is the
+	// settings row, so this guard costs nothing and closes the hole.
+	if (ActiveScreen != EGNMenuScreen::Settings)
+	{
+		LogRefusal(EGNMenuAction::NitsCalibration,
+			GNMenuActionName(EGNMenuAction::NitsCalibration), TEXT("not-on-settings"));
+		return false;
+	}
+
 	if (CalibrationWidgetClass == nullptr)
 	{
 		LogRefusal(EGNMenuAction::NitsCalibration, GNMenuActionName(EGNMenuAction::NitsCalibration), TEXT("no-widget-class"));
@@ -1298,16 +1532,10 @@ bool UGNMenuSystem::OpenNitsCalibration()
 
 	// The calibration is a mouse-driven modal and the world is already paused
 	// under the settings screen, so GameAndUI costs nothing in gameplay terms
-	// and keeps the cursor where a player expects to find it.
+	// and keeps the cursor where a player expects to find it. The screen guard
+	// above is what makes "already paused" true rather than hoped for.
 	bInputModeDirty = true;
-	if (TryApplyPendingState())
-	{
-		DisarmPendingStateTicker();
-	}
-	else
-	{
-		ArmPendingStateTicker();
-	}
+	ApplyPendingStateOrArm();
 
 	UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu calibration opened hdr-branch=%d"),
 		Created->IsUsingHDRBranch() ? 1 : 0);
@@ -1324,7 +1552,7 @@ void UGNMenuSystem::CloseNitsCalibration()
 
 	// Cancel, never "just remove it": an HDR swapchain change can black-flash
 	// and the settings class holds the snapshot that has to be put back
-	// (GNNitCalibration.h:549). Closing the widget without cancelling would
+	// (GNNitCalibration.h:625-634). Closing the widget without cancelling would
 	// leave a calibration half-applied.
 	CalibrationWidget->CancelCalibration();
 	CalibrationWidget->RemoveFromParent();
@@ -1332,14 +1560,7 @@ void UGNMenuSystem::CloseNitsCalibration()
 
 	// Back to whatever the settings screen wants, which may be UI-only.
 	bInputModeDirty = true;
-	if (TryApplyPendingState())
-	{
-		DisarmPendingStateTicker();
-	}
-	else
-	{
-		ArmPendingStateTicker();
-	}
+	ApplyPendingStateOrArm();
 
 	UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu calibration closed"));
 }
@@ -1362,28 +1583,38 @@ bool UGNMenuSystem::PresentScreen(UUserWidget* InWidget, int32 ZOrder)
 		PresentedWidget->AddToViewport(ZOrder);
 	}
 
-	// A PRESENTED widget is visible by definition. SetScreen() collapses the
-	// front end when the screen closes and deliberately keeps the object alive
-	// for the next pause, so presenting it again has to undo that collapse
-	// explicitly - otherwise a front end that was closed once could never be
-	// shown a second time.
+	// ⛔ VISIBILITY AND PAGE ARE DERIVED FROM THE SCREEN, NOT ASSUMED.
+	// This used to force Visible unconditionally and never page the widget, and
+	// two failures followed: a widget presented while the screen was Closed was
+	// drawn over a running world with GameOnly input — visible, with no cursor
+	// and no click events — and a re-presented menu kept whichever page was
+	// drawn last, because only a screen CHANGE re-paged it. SetScreen derives
+	// both from ActiveScreen; this does the same, through the same mapping.
+	//
+	// The collapse still gets undone on a re-present while a screen is up, so a
+	// front end that was closed once can be shown again — it is now derived
+	// rather than forced, which is what makes the Closed case honest too.
 	if (PresentedWidget)
 	{
-		PresentedWidget->SetVisibility(ESlateVisibility::Visible);
+		const bool bWantVisible = (ActiveScreen != EGNMenuScreen::Closed);
+
+		PresentedWidget->SetVisibility(bWantVisible ? ESlateVisibility::Visible
+			: ESlateVisibility::Collapsed);
+
+		if (bWantVisible)
+		{
+			if (UGNMenuWidget* const MenuWidget = Cast<UGNMenuWidget>(PresentedWidget))
+			{
+				MenuWidget->ShowPage(GNMenuPrivate::PageForScreen(ActiveScreen));
+			}
+		}
 	}
 
 	// A new widget is the thing that should own keyboard focus, so the input
 	// mode has to be re-seated — through the same pending path the pause uses,
 	// because there may still be no controller to re-seat it on.
 	bInputModeDirty = true;
-	if (TryApplyPendingState())
-	{
-		DisarmPendingStateTicker();
-	}
-	else
-	{
-		ArmPendingStateTicker();
-	}
+	ApplyPendingStateOrArm();
 
 	OnScreenPresented(InWidget);
 
@@ -1425,7 +1656,7 @@ EGNMenuBlocker UGNMenuSystem::GetPauseBlocker() const
 	{
 		// The night has a result. A win or a death screen owns that frame, and
 		// pausing over it would freeze the presentation that exists to end the
-		// night. AGrandpaNightGameMode.h:501-507.
+		// night, and the beat needs real time on screen. AGrandpaNightGameMode.h:40-49.
 		return EGNMenuBlocker::NightAlreadyOver;
 	}
 
@@ -1510,6 +1741,14 @@ void UGNMenuSystem::RequestPause(bool bShouldBePaused)
 {
 	bPauseRequested = bShouldBePaused;
 
+	ApplyPendingStateOrArm();
+}
+
+void UGNMenuSystem::ApplyPendingStateOrArm()
+{
+	// The same "try, then arm or disarm" pair used to be written out four times
+	// (here, PresentScreen, OpenNitsCalibration, CloseNitsCalibration). One arm
+	// fixed and three missed was a real divergence risk, so it is one call.
 	if (TryApplyPendingState())
 	{
 		DisarmPendingStateTicker();
@@ -1540,8 +1779,9 @@ void UGNMenuSystem::ApplyInputMode(APlayerController& PC)
 	// GameAndUI safe for them: game input cannot reach anything. The result
 	// screen deliberately does not pause (SetScreen's NightResult arm), and on a
 	// WIN nothing disables the pawn either - DisableInput has exactly one call
-	// site in the whole character, GNCharacter.cpp:2078 inside TriggerDeath
-	// (:2041), which is the death path only. Under GameAndUI the
+	// site in the whole character, GNCharacter.cpp:2335 inside TriggerDeath
+	// (:2298); the old pointer was :2078 inside :2041. That is the death path
+	// only. Under GameAndUI the
 	// mouse would still turn the camera and WASD would still walk the park while
 	// the player reads the outcome, so the backdrop would slide under the words.
 	// UIOnly is the mode that matches the design: the page is the only thing the
@@ -1608,7 +1848,22 @@ bool UGNMenuSystem::TryApplyPendingState()
 		// needs one AND a GameMode before it will even try, so the intent is
 		// held and re-attempted instead of being reported as a failure.
 		bStatePending = true;
+		LastPendingFailureReason = TEXT("no-local-player-controller");
 		return false;
+	}
+
+	// ⛔ INPUT MODE FIRST, AND INDEPENDENTLY OF THE PAUSE OUTCOME (D12/RV06-03).
+	// The screen is open; that fact is what ApplyInputMode derives the mode
+	// from, and it is true whether or not SetPause is answerable yet. Applying
+	// it only after a successful pause left a visible menu with no cursor and
+	// live gameplay input for the whole retry window — a menu the player clicks
+	// straight through into the game. The dirty flag is cleared even when the
+	// pause below fails: re-applying an input mode re-seats keyboard focus, and
+	// the 0.1 s retry would then eat the keypress that opened the menu.
+	if (bInputModeDirty)
+	{
+		ApplyInputMode(*PC);
+		bInputModeDirty = false;
 	}
 
 	if (PC->IsPaused() != bPauseRequested)
@@ -1625,19 +1880,39 @@ bool UGNMenuSystem::TryApplyPendingState()
 			LogRefusal(EGNMenuAction::None, TEXT("set-pause"),
 				bPauseRequested ? TEXT("controller-refused-pause") : TEXT("controller-refused-resume"));
 			bStatePending = true;
+			LastPendingFailureReason = bPauseRequested
+				? TEXT("controller-refused-pause") : TEXT("controller-refused-resume");
+			return false;
+		}
+
+		// ⛔ VERIFY THE OBSERVED STATE; DO NOT TRUST THE RETURN VALUE
+		// (D12/RV06-02). SetPause returns true as long as the game mode's
+		// AllowPausing(PC) does, and GameModeBase::SetPause stores
+		// PC->PlayerState as the pauser WITH NO NULL GUARD and returns true
+		// regardless (GameModeBase.cpp:218-234, store :230, return :232). IsPaused() is
+		// `GetWorldSettings()->GetPauserPlayerState() != nullptr` (PlayerController.cpp:1964-1967), so a
+		// controller that exists without a PlayerState gets `true` from the
+		// call and an unpaused world. The menu would then log paused=1, arm
+		// GameAndUI over a running night and disarm the only retry loop — the
+		// exact "menu the player is playing straight through" this class
+		// exists to prevent.
+		const bool bObservedPaused = PC->IsPaused();
+		if (bObservedPaused != bPauseRequested)
+		{
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] menu pause verify requested=%d observed=%d retrying=1"),
+				bPauseRequested ? 1 : 0, bObservedPaused ? 1 : 0);
+			bStatePending = true;
+			LastPendingFailureReason = bPauseRequested
+				? TEXT("pause-not-observed") : TEXT("resume-not-observed");
 			return false;
 		}
 
 		UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu world paused=%d"), bPauseRequested ? 1 : 0);
 	}
 
-	if (bInputModeDirty)
-	{
-		ApplyInputMode(*PC);
-		bInputModeDirty = false;
-	}
-
 	bStatePending = false;
+	LastPendingFailureReason = nullptr;
 	return true;
 }
 
@@ -1679,9 +1954,20 @@ bool UGNMenuSystem::TickPendingState(float DeltaSeconds)
 
 	if (PendingStateSeconds >= GNMenuPrivate::PendingRetryTimeout)
 	{
-		// One line, then give up. A session that never gets a local player
-		// controller would otherwise spin this until the process exits.
-		LogRefusal(EGNMenuAction::None, TEXT("pending-state"), TEXT("no-local-player-controller-within-timeout"));
+		// One line, then give up. A session whose requested state never lands
+		// would otherwise spin this until the process exits.
+		//
+		// ⛔ THE REASON IS THE LAST OBSERVED FAILURE, carried from
+		// TryApplyPendingState. This line used to say
+		// `no-local-player-controller-within-timeout` on EVERY timeout, which
+		// sent the next reader looking for a missing controller even when one
+		// existed and the pause call itself was what refused (RV06-03, RV06-15).
+		const TCHAR* const Reason = (LastPendingFailureReason != nullptr)
+			? LastPendingFailureReason : TEXT("unknown");
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] menu pending-state gave up after %.1f s reason=%s"),
+			PendingStateSeconds, Reason);
+		LogRefusal(EGNMenuAction::None, TEXT("pending-state"), Reason);
 		PendingTickerHandle.Reset();
 		return false;
 	}
@@ -1730,8 +2016,10 @@ TArray<EGNSettingKind> UGNMenuSystem::GetDiscreteSettingRows() const
 		EGNSettingKind::HDROutput,
 		// ? APPENDED, AND THE ORDERING IS THE SPEC. The three rows below are
 		// appended LAST because EGNSettingKind's ordinals are written into configs
-		// already on player disks (GNMenuSystem.h:224-226) and inserting mid-enum
-		// would silently re-label every saved row above them. Read order is
+		// already on player disks (GNMenuSystem.h:260-267 — the EGNSettingKind
+		// doc block; the old pointer :224-226 landed in EGNMenuBlocker), and
+		// inserting mid-enum would silently re-label every saved row above
+		// them. Read order is
 		// features, then output: Reflex and Nanite are rendering features and
 		// belong with the RT block, and Path Tracing is last because it is the one
 		// row that can never be chosen.
@@ -1957,13 +2245,17 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 		// answered TRUE and offered a player on a no-RT card three ray-traced
 		// features. NotOnThisHardware is a claim about the GPU, and this now
 		// asks the GPU, through the same two globals the engine's own boot gate
-		// reads (RenderUtils.cpp:1028).
+		// reads (RenderUtils.cpp:1217; the 5.8.3 number was :1028).
 		//
-		// Probe 3 (is RT running RIGHT NOW) is deliberately not part of it. It
-		// gates nothing here; it is what SelectedIndex would need if the row
-		// reported runtime state rather than stored state, and folding it in here
-		// would grey the row out for a player who has RT switched off - i.e. it
-		// would make RT impossible to turn on.
+		// Probe 3 (is RT running RIGHT NOW) is deliberately not part of it: it
+		// gates nothing here, and folding it in would grey the row out for a
+		// player who has RT switched off - i.e. it would make RT impossible to
+		// turn on. The row reports the STORED modes (SelectedIndex above), and
+		// probe 3 is spent in CommitRow instead, as the pre-apply runtime
+		// receipt, so "the click changed nothing visible" is diagnosable from
+		// one log line. (This comment used to claim probe 3 was "what
+		// SelectedIndex would need", which was false and is why the probe read
+		// as dead code.)
 		//
 		// What this gate does NOT cover, and the reason the row is still not proof
 		// that RT runs: r.RayTracing.Scene.BuildMode is 0 at the dev box's own tier
@@ -2123,8 +2415,8 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 	{
 		// THE ROW THAT WAS MISSING IN THREE PLACES, NOT ONE.
 		//
-		// EGNSettingKind::Reflex is ordinal 14 (GNMenuSystem.h:248) and the enum
-		// member, GNSettingKindName's arm (GNMenuSystem.cpp:462) and the whole
+		// EGNSettingKind::Reflex is ordinal 14 (GNMenuSystem.h:298-307) and the enum
+		// member, GNSettingKindName's arm (GNMenuSystem.cpp:534) and the whole
 		// settings surface behind it - IsReflexAvailable, GetSupportedReflexModes,
 		// GetReflexMode, SetReflexMode, GetAppliedReflexMode, ApplyReflexSettings
 		// (GNGameUserSettings.h:789-862) - all existed and worked. What did not
@@ -2136,12 +2428,12 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 		//     never built a widget for it.
 //   * THIS switch had no arm either, and a switch with no default: means an
 	//     unhandled kind leaves Row with bSelectable=true and
-	//     Blocker=Available - both set unconditionally at :1550-1551 - and an
+	//     Blocker=Available - both set unconditionally at :2018-2019 - and an
 		//     EMPTY OptionValues. So the row would have reported itself as
 		//     AVAILABLE while offering no options at all: a dropdown with nothing
 		//     in it, claimed to be working.
 //   * CommitRow had no arm either, which is the fall-through the PathTracing
-	//     case below documents at :2218-2227: it would ApplyAndSaveSettings,
+	//     case below documents at :2728-2744: it would ApplyAndSaveSettings,
 	//     inherit the PREVIOUS row's DidLastApplyTakeEffect(), and log
 	//     `applied=1` for a setting it never wrote.
 		//
@@ -2190,7 +2482,9 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 		// measured this session in the installed 5.8.3 tree:
 		//
 		//   * r.Nanite IS a registered console variable, and it is NOT
-		//     read-only. Runtime/Engine/Private/StaticMeshSceneProxy.cpp:109-118:
+		//     read-only. Runtime/Engine/Private/StaticMeshSceneProxy.cpp:109-117
+		//     in the 5.9 tree (the 5.8.3 range was :109-118; the 5.9 text
+		//     differs only in the unused lambda parameter name):
 		//         TAutoConsoleVariable<int32> CVarRenderNaniteMeshes(
 		//             TEXT("r.Nanite"),
 		//             1,
@@ -2334,6 +2628,17 @@ bool UGNMenuSystem::SelectSetting(EGNSettingKind Kind, int32 OptionIndex)
 
 bool UGNMenuSystem::CommitRow(const TCHAR* What, UGNGameUserSettings& Settings, const FGNSettingsRow& Row, int32 OptionIndex)
 {
+	// ⛔ THE BOUNDS CHECK IS HERE, not only in SelectSetting (RV06-14). This
+	// function's header doc claimed a bounds-check it did not perform: the next
+	// statement indexes the array, and the only check lived in the single
+	// caller. A second caller, or a reorder, would have made that a silent
+	// out-of-range read in Shipping (checkSlow compiled out).
+	if (!Row.OptionValues.IsValidIndex(OptionIndex))
+	{
+		LogRefusal(EGNMenuAction::None, What, TEXT("commit-index-out-of-range"));
+		return false;
+	}
+
 	// The VALUE, not the index. The row was resolved from the settings object
 	// one call ago, and a row rebuilt from a stale read must not be able to
 	// write a value the list no longer offers.
@@ -2397,6 +2702,16 @@ bool UGNMenuSystem::CommitRow(const TCHAR* What, UGNGameUserSettings& Settings, 
 			Settings.SetReflectionsMode(GNMenuPrivate::ReflectionsNoRT);
 			Settings.SetShadowsMode(GNMenuPrivate::ShadowsNoRT);
 		}
+		// THE RECEIPT for this row, mirroring the Nanite arm below. The three
+		// stored switches say what was ASKED; IsRayTracingUsableNow() is the
+		// renderer's own answer to "is RT running right now". Before this the
+		// probe had zero call sites, so the row's runtime effect was
+		// unobservable and the probe read as dead design.
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] menu rt pre-apply requested=%d runtime_now=%d hardware=%d"),
+			Value,
+			GNMenuPrivate::IsRayTracingUsableNow() ? 1 : 0,
+			GNMenuPrivate::IsRTFeatureHardwareAvailable() ? 1 : 0);
 		break;
 
 	case EGNSettingKind::GlobalIllumination:
@@ -2457,7 +2772,7 @@ Settings.SetHDROutput(Value != 0, Settings.GetPeakNits());
 
 	case EGNSettingKind::Nanite:
 		// Not an inlined field write, for the same reason the AA and Ray
-		// Reconstruction rows are not (GNMenuSystem.h:429-434, :445-451): the
+		// Reconstruction rows are not (GNMenuSystem.h:288-293): the
 		// class has to own the cvar AND report whether the write landed, because
 		// ECVF_Scalability is 0x02 and DefaultScalability.ini can own
 		// r.Nanite.ProjectEnabled out from under a menu. SetNaniteEnabled() is
@@ -2849,7 +3164,19 @@ namespace
 FTSTicker::FDelegateHandle GNAutoplayHandle;
 	int32 GNAutoplayAttempts = 0;
 
-	bool GNNightAutoplayTick(float)
+	/** Seconds spent waiting for the requested dismissal to land. CloseMenu only
+	 *  RECORDS the intent when there is no PlayerController yet (the menu
+	 *  system's retry ticker applies it up to 0.1 s later), so reading the world
+	 *  on the same tick as the call and declaring GAVE UP reported a dismissal
+	 *  that was still in flight (RV06-15). */
+	float GNAutoplayStuckSeconds = 0.0f;
+
+	/** How long the dismissal may take before the run is reported as blocked.
+	 *  Well under the menu system's own 5 s pending timeout, so a REAL refusal
+	 *  is still reported by the GAVE UP line rather than swallowed. */
+	constexpr float GNAutoplayStuckGrace = 1.0f;
+
+	bool GNNightAutoplayTick(float DeltaSeconds)
 	{
 		++GNAutoplayAttempts;
 
@@ -2891,14 +3218,35 @@ FTSTicker::FDelegateHandle GNAutoplayHandle;
 
 		if (bMenuAfter || bPausedAfter)
 		{
-			// The dismissal did not take. Stop rather than spin, so the run is
-			// reported as blocked instead of as a night that quietly did nothing.
+			// The dismissal did not take YET. Give the menu system's own retry a
+			// moment before declaring the run blocked: on the no-PC path
+			// CloseMenu only RECORDS the intent, so the old code read the world
+			// on the same tick and gave up on a dismissal still in flight.
+			const bool bFirstStuck = (GNAutoplayStuckSeconds <= 0.0f);
+			GNAutoplayStuckSeconds += DeltaSeconds;
+
+			if (GNAutoplayStuckSeconds < GNAutoplayStuckGrace)
+			{
+				if (bFirstStuck)
+				{
+					UE_LOG(LogGNLog, Log,
+						TEXT("[GNLog] autoplay dismissal in flight menu_open=%d paused=%d"),
+						bMenuAfter ? 1 : 0, bPausedAfter ? 1 : 0);
+				}
+				return true; // keep ticking inside the grace
+			}
+
+			// Still not dismissed after the grace. Stop rather than spin, so the
+			// run is reported as blocked instead of as a night that quietly did
+			// nothing - and report the OBSERVED state rather than only "paused".
 			UE_LOG(LogGNLog, Warning,
-				TEXT("[GNLog] autoplay GAVE UP after %d attempts: the world is still paused, so the night clock cannot advance. Nothing below this line is gameplay."),
-				GNAutoplayAttempts);
+				TEXT("[GNLog] autoplay GAVE UP after %d attempts (%.1f s): menu_open=%d paused=%d, so the night clock cannot advance. Nothing below this line is gameplay."),
+				GNAutoplayAttempts, GNAutoplayStuckSeconds,
+				bMenuAfter ? 1 : 0, bPausedAfter ? 1 : 0);
 			return false;
 		}
 
+		GNAutoplayStuckSeconds = 0.0f;
 		UE_LOG(LogGNLog, Display,
 			TEXT("[GNLog] autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night."));
 		return false;
@@ -2915,6 +3263,7 @@ static FAutoConsoleCommand GNNightAutoplayCmd(
 	FConsoleCommandDelegate::CreateLambda([]()
 	{
 		GNAutoplayAttempts = 0;
+		GNAutoplayStuckSeconds = 0.0f;
 		if (!GNAutoplayHandle.IsValid())
 		{
 			// The CORE ticker, not the world's: a paused world does not tick its

@@ -1,0 +1,32 @@
+
+############ ARM 1 : RT on,  bindless ON  (shipped baseline) ############
+  cvars: r.RayTracing=1
+  ARM VERIFIED FROM LOG: SM6=Y Agility=Y bindlessOn=Y bindlessOff=N rtOn=Y rtOff=N
+  --- night 1/1 ---
+    map: {"returnValue":"/Game/GrandpaNight/Maps/L_ParkNight"}
+    elapsed=397s resolved=False samples=13 working=3 rates=6548,38,8,14,8,40,8,8,2,10,4,0,0
+
+  ===== ARM 1 VERDICT =====
+  nights run          : 1
+    - resolved=False;working=3/13;secs=397
+  nights resolved     : 0  (per-night, not outcome-line count)
+  outcome lines in log: 0
+  threat move requests: 40   (0 means the GPU had nothing to draw)
+  chase beats         : 4
+  RHIInterruptThread  : 0
+  crash markers       : 0
+  log lines           : 3344
+  VERDICT             : IDLE / no gameplay - proves nothing
+  wall-clock          : 8 min
+  GPU-ACTIVE minutes  : ~0   <-- the only number that is a soak
+  log: E:\GNight\_staging\soakpie_arm1_051153.log
+
+==================== ALL ARMS SUMMARY ====================
+
+Arm Name                                    Resolved Nights GpuMin MovReq Interrupt Crash Bindless RT
+--- ----                                    -------- ------ ------ ------ --------- ----- -------- --
+1   RT on,  bindless ON  (shipped baseline)        0      1   0,00     40         0     0 on       on
+
+ONLY cite an arm whose verdict is 'RAN CLEAN under sustained load'. An IDLE arm
+proves nothing no matter how long it ran, and that is exactly how a 17-hour
+claim ended up with no log.

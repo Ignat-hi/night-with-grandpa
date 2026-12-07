@@ -1,0 +1,143 @@
+{
+ "frame": 230,
+ "phase": "done",
+ "errors": [],
+ "shots": [
+  {
+   "label": "w118_full_front270",
+   "png": "E:/GNight/Saved/shots\\w118_full_front270.png",
+   "azimuth": 270.0,
+   "dist": 300.0,
+   "aim_z": 80.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 92
+  },
+  {
+   "label": "w118_cloak_front270",
+   "png": "E:/GNight/Saved/shots\\w118_cloak_front270.png",
+   "azimuth": 270.0,
+   "dist": 300.0,
+   "aim_z": 80.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 119
+  },
+  {
+   "label": "w118_body_front270",
+   "png": "E:/GNight/Saved/shots\\w118_body_front270.png",
+   "azimuth": 270.0,
+   "dist": 300.0,
+   "aim_z": 80.0,
+   "hidden": [
+    2
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 135
+  },
+  {
+   "label": "w118_full_side000",
+   "png": "E:/GNight/Saved/shots\\w118_full_side000.png",
+   "azimuth": 0.0,
+   "dist": 300.0,
+   "aim_z": 80.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 151
+  },
+  {
+   "label": "w118_cloak_side000",
+   "png": "E:/GNight/Saved/shots\\w118_cloak_side000.png",
+   "azimuth": 0.0,
+   "dist": 300.0,
+   "aim_z": 80.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 167
+  },
+  {
+   "label": "w118_body_side000",
+   "png": "E:/GNight/Saved/shots\\w118_body_side000.png",
+   "azimuth": 0.0,
+   "dist": 300.0,
+   "aim_z": 80.0,
+   "hidden": [
+    2
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 183
+  },
+  {
+   "label": "w118_head_full270",
+   "png": "E:/GNight/Saved/shots\\w118_head_full270.png",
+   "azimuth": 270.0,
+   "dist": 110.0,
+   "aim_z": 67.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 199
+  }
+ ],
+ "bones": {
+  "root": [
+   0.0,
+   2600.0,
+   26.83
+  ],
+  "head": [
+   4.25,
+   2604.25,
+   184.83
+  ],
+  "hand_l": [
+   15.21,
+   2584.09,
+   116.83
+  ],
+  "foot_l": [
+   9.2,
+   2595.05,
+   36.83
+  ],
+  "_head_above_root_cm": 158.0
+ },
+ "census": "<Struct 'GNClothAuthorResult' (0x0000000233E17800) {passed: True, asset_path: \"/Game/GN_Character/CA_GN_Cloak\", stages: ((Stage=\"load\",bPassed=True,Numbers=((\"is_chaos_cloth_asset\", 1.000000)),Notes=\"/Game/GN_Character/CA_GN_Cloak\"),(Stage=\"cast\",bPassed=True,Numbers=((\"num_simulation_models\", 1.000000),(\"num_collections\", 1.000000)),Notes=\"class=ChaosClothAsset\"),(Stage=\"collections\",bPassed=True,Numbers=((\"sim_verts\", 4586.000000),(\"tethers\", 4586.000000),(\"weight_maps\", 3.000000),(\"sim_data_valid\", 1.000000),(\"render_data_valid\", 1.000000)),Notes=\"PinWeights,MaxDistance,TearMask\")), failures: \"\"}>",
+ "notes": [
+  "tick callback registered"
+ ],
+ "editor_world": "L_ParkNight"
+}

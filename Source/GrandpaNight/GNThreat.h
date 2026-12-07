@@ -17,7 +17,6 @@ class AGrandpaNightGameMode;
 class UAIPerceptionComponent;
 class UAISenseConfig_Hearing;
 class UAIPerceptionStimuliSourceComponent;
-class UAudioComponent;
 class UAnimSequence;
 
 UCLASS()
@@ -45,7 +44,7 @@ public:
 	 *  LIVE as of the loudness wire: compared against FAIStimulus::Strength in
 	 *  OnPerceptionUpdated. The three gaits straddle it — crouch 0.2475 is
 	 *  below it and is therefore genuinely silent, walk 0.55 is above it. That
-	 *  asymmetry is GDD.md:40's «Тихо двигайся» made real; before the wire this
+	 *  asymmetry is GDD.md:90's «Тихо двигайся» made real; before the wire this
 	 *  value was declared and read by nobody. */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
 	float StalkHearingThreshold = 0.3f;
@@ -61,7 +60,7 @@ public:
 
 	/** If Grandpa hears a strong noise event, he runs at it.
 	 *  LIVE as of the loudness wire. Sprint emits 1.65 (0.55 x 3.0) and so
-	 *  crosses this on the spot, which is what makes GDD.md:40's «Бег — на
+	 *  crosses this on the spot, which is what makes GDD.md:90's «Бег — на
 	 *  120 м, почти самоубийство» literally true rather than decorative. */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
 	float ChargeHearingThreshold = 0.75f;
@@ -75,8 +74,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
 	bool bChargeOnLoudNoise = true;
 
-	/** Half the hearing model, promoted from a hard-coded literal at
-	 *  GNThreat.cpp:24 so a level can actually reach it.
+	/** Half the hearing model, promoted from a hard-coded literal in the
+	 *  constructor (the single-source assignment is `HearingConfig->HearingRange =
+	 *  HearingRange;` at GNThreat.cpp:907, re-applied in BeginPlay at :1474) so a
+	 *  level can actually reach it.
 	 *
 	 *  The engine's model is LINEAR in loudness, not a falloff curve —
 	 *  AISense_Hearing.cpp:147 tests
@@ -85,9 +86,9 @@ public:
 	 *  `HearingRange * Loudness`, and a per-event MaxRange can only ever narrow
 	 *  it further (it is tested second, in an `else if`).
 	 *
-	 *  GDD.md:40 states 40 m walk and 120 m sprint. Emitted loudness is 0.55
-	 *  walking (GNCharacter.h:225) and 0.55 x 3.0 = 1.65 sprinting
-	 *  (GNCharacter.h:172), so BOTH figures are delivered by one value:
+	 *  GDD.md:90 states 40 m walk and 120 m sprint. Emitted loudness is 0.55
+	 *  walking (GNCharacter.h:1312) and 0.55 x 3.0 = 1.65 sprinting
+	 *  (GNCharacter.h:971), so BOTH figures are delivered by one value:
 	 *  4000 / 0.55 = 7273, and 7273 x 1.65 = 12000. [PROPOSED] target 7273.
 	 *
 	 *  The default is deliberately still 4000. Raising it changes L_ParkNight's
@@ -386,8 +387,10 @@ private:
 	float StateTimer = 0.0f;
 	float FlashlightExposureTimer = 0.0f;
 	bool bEnabled = true;
-	bool bPlayerLitThisFrame = false;
-	bool bPlayerWasInBeam = false;
+	// bPlayerLitThisFrame / bPlayerWasInBeam stood here and were never read or
+	// written anywhere in Source/ - the live beam state is FlashlightExposureTimer
+	// above. Deleted per RV07-F4: their names promised a per-frame flag that did
+	// not exist.
 
 	// Random stream seeded per-instance so no two Grandpas wander alike.
 	FRandomStream RandStream;

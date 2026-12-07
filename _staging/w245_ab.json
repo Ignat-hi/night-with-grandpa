@@ -1,0 +1,113 @@
+{
+ "phase": "done",
+ "frame": 201,
+ "errors": [],
+ "shots": [
+  {
+   "tag": "s1",
+   "blend": 1.0,
+   "frame": 77,
+   "offset_cm": 0.0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "png": "E:/GNight/Saved/shots/w245_s1.png"
+  },
+  {
+   "tag": "s0",
+   "blend": 0.0,
+   "frame": 79,
+   "offset_cm": 0.0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "png": "E:/GNight/Saved/shots/w245_s0.png"
+  },
+  {
+   "tag": "s1b",
+   "blend": 1.0,
+   "frame": 83,
+   "offset_cm": 0.0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "png": "E:/GNight/Saved/shots/w245_s1b.png"
+  },
+  {
+   "tag": "s1c",
+   "blend": 1.0,
+   "frame": 87,
+   "offset_cm": 0.0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "png": "E:/GNight/Saved/shots/w245_s1c.png"
+  },
+  {
+   "tag": "imp_out",
+   "blend": 1.0,
+   "frame": 129,
+   "offset_cm": 120.0,
+   "actual": [
+    120.0,
+    -670.0,
+    116.0
+   ],
+   "png": "E:/GNight/Saved/shots/w245_imp_out.png"
+  },
+  {
+   "tag": "swing",
+   "blend": 1.0,
+   "frame": 137,
+   "offset_cm": 0.0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "png": "E:/GNight/Saved/shots/w245_swing.png"
+  },
+  {
+   "tag": "settled",
+   "blend": 1.0,
+   "frame": 142,
+   "offset_cm": 0.0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "png": "E:/GNight/Saved/shots/w245_settled.png"
+  }
+ ],
+ "pin": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "place": {
+  "want": [
+   0.0,
+   -670.0,
+   116.0
+  ],
+  "want_yaw": -0.0,
+  "cam": [
+   0.0,
+   -1000.0,
+   159.28
+  ]
+ },
+ "blend_readback": {
+  "1.0": 1.0,
+  "0.0": 0.0
+ }
+}

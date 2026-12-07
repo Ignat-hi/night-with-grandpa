@@ -1,0 +1,136 @@
+{
+ "source": {
+  "meshes": 1,
+  "armatures": 1,
+  "bones": 24,
+  "bone_names_sample": [
+   "clavicle.L",
+   "clavicle.R",
+   "fingers.L",
+   "fingers.R",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "head",
+   "jaw"
+  ],
+  "actions": [
+   "GN_Endo|GN_Endo|GN_Charge",
+   "GN_Endo|GN_Endo|GN_Grab",
+   "GN_Endo|GN_Endo|GN_Idle",
+   "GN_Endo|GN_Endo|GN_Walk"
+  ],
+  "action_frames": {
+   "GN_Endo|GN_Endo|GN_Charge": [
+    1.0,
+    45.0
+   ],
+   "GN_Endo|GN_Endo|GN_Grab": [
+    1.0,
+    24.0
+   ],
+   "GN_Endo|GN_Endo|GN_Idle": [
+    1.0,
+    90.0
+   ],
+   "GN_Endo|GN_Endo|GN_Walk": [
+    1.0,
+    40.0
+   ]
+  },
+  "vertex_groups": 23,
+  "modifiers": [
+   [
+    "ARMATURE",
+    "GN_Endo"
+   ]
+  ],
+  "uv_layers": [
+   "UVMap"
+  ],
+  "verts": 25965,
+  "polys": 40905,
+  "has_custom_normals": true,
+  "loop_normals_distinct_from_smooth": null,
+  "loop_vs_face_normal_deg": {
+   "median": 14.77,
+   "p95": 23.53,
+   "max": 85.27
+  }
+ },
+ "staged": {
+  "meshes": 1,
+  "armatures": 1,
+  "bones": 24,
+  "bone_names_sample": [
+   "clavicle.L",
+   "clavicle.R",
+   "fingers.L",
+   "fingers.R",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "head",
+   "jaw"
+  ],
+  "actions": [
+   "GN_Endo|GN_Endo|GN_Charge",
+   "GN_Endo|GN_Endo|GN_Grab",
+   "GN_Endo|GN_Endo|GN_Idle",
+   "GN_Endo|GN_Endo|GN_Walk"
+  ],
+  "action_frames": {
+   "GN_Endo|GN_Endo|GN_Charge": [
+    1.0,
+    45.0
+   ],
+   "GN_Endo|GN_Endo|GN_Grab": [
+    1.0,
+    24.0
+   ],
+   "GN_Endo|GN_Endo|GN_Idle": [
+    1.0,
+    90.0
+   ],
+   "GN_Endo|GN_Endo|GN_Walk": [
+    1.0,
+    40.0
+   ]
+  },
+  "vertex_groups": 23,
+  "modifiers": [
+   [
+    "ARMATURE",
+    "GN_Endo"
+   ]
+  ],
+  "uv_layers": [
+   "UVMap"
+  ],
+  "verts": 26335,
+  "polys": 41307,
+  "has_custom_normals": true,
+  "loop_normals_distinct_from_smooth": null,
+  "loop_vs_face_normal_deg": {
+   "median": 14.8,
+   "p95": 24.62,
+   "max": 88.72
+  }
+ },
+ "identical_except_geometry": {
+  "meshes": true,
+  "armatures": true,
+  "bones": true,
+  "actions": true,
+  "vertex_groups": true,
+  "uv_layers": true,
+  "verts": false,
+  "polys": false
+ }
+}

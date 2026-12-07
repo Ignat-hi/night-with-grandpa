@@ -1,0 +1,244 @@
+{
+ "phase": "done",
+ "frame": 196,
+ "errors": [],
+ "shots": [
+  {
+   "tag": "a_front",
+   "side": "front",
+   "blend": 0.0,
+   "frame": 52,
+   "place": {
+    "side": "front",
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": -0.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot": [
+     0.0,
+     90.0,
+     -0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 0.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "png": "E:/GNight/Saved/shots/w298_a_front.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5198 comp_loc=(0.0,-670.0,20.0) buf_min=(-53.11,-27.19,-30.18) buf_max=(55.50,120.23,60.15) buf_center=(1.19,46.52,14.98) buf_span=(108.61,147.42,90.33) world_center=(49.1,-671.3,35.8) raw=[0=(48.0,104.6,40.3)] [1=(49.3,104.0,37.7)] [2=(53.8,107.1,35.9)] "
+  },
+  {
+   "tag": "a_34",
+   "side": "34",
+   "blend": 0.0,
+   "frame": 74,
+   "place": {
+    "side": "34",
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot": [
+     0.0,
+     90.0,
+     -0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "png": "E:/GNight/Saved/shots/w298_a_34.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5198 comp_loc=(0.0,-670.0,20.0) buf_min=(-53.12,-27.19,-30.18) buf_max=(55.00,120.18,60.15) buf_center=(0.94,46.49,14.99) buf_span=(108.12,147.37,90.33) world_center=(41.2,-643.4,35.8) raw=[0=(48.0,104.6,40.3)] [1=(49.3,104.0,37.7)] [2=(53.5,107.0,35.9)] "
+  },
+  {
+   "tag": "a_side",
+   "side": "side",
+   "blend": 0.0,
+   "frame": 96,
+   "place": {
+    "side": "side",
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 90.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot": [
+     0.0,
+     90.0,
+     -0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 90.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "png": "E:/GNight/Saved/shots/w298_a_side.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5198 comp_loc=(0.0,-670.0,20.0) buf_min=(-53.12,-27.19,-30.18) buf_max=(55.02,120.18,60.15) buf_center=(0.95,46.49,14.99) buf_span=(108.14,147.37,90.33) world_center=(1.0,-620.9,35.8) raw=[0=(48.0,104.6,40.3)] [1=(49.3,104.0,37.7)] [2=(53.5,107.0,35.9)] "
+  },
+  {
+   "tag": "b_front",
+   "side": "front",
+   "blend": 1.0,
+   "frame": 118,
+   "place": {
+    "side": "front",
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": -0.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot": [
+     0.0,
+     90.0,
+     -0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 0.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "png": "E:/GNight/Saved/shots/w298_b_front.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5198 comp_loc=(0.0,-670.0,20.0) buf_min=(-53.11,-27.19,-30.18) buf_max=(55.50,120.23,60.15) buf_center=(1.19,46.52,14.98) buf_span=(108.61,147.42,90.33) world_center=(49.1,-671.3,35.8) raw=[0=(48.0,104.6,40.3)] [1=(49.3,104.0,37.7)] [2=(53.8,107.1,35.9)] "
+  },
+  {
+   "tag": "b_34",
+   "side": "34",
+   "blend": 1.0,
+   "frame": 140,
+   "place": {
+    "side": "34",
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot": [
+     0.0,
+     90.0,
+     -0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "png": "E:/GNight/Saved/shots/w298_b_34.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5198 comp_loc=(0.0,-670.0,20.0) buf_min=(-53.12,-27.19,-30.18) buf_max=(55.00,120.18,60.15) buf_center=(0.94,46.49,14.99) buf_span=(108.12,147.37,90.33) world_center=(41.2,-643.4,35.8) raw=[0=(48.0,104.6,40.3)] [1=(49.3,104.0,37.7)] [2=(53.5,107.0,35.9)] "
+  },
+  {
+   "tag": "b_side",
+   "side": "side",
+   "blend": 1.0,
+   "frame": 162,
+   "place": {
+    "side": "side",
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 90.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot": [
+     0.0,
+     90.0,
+     -0.0
+    ]
+   },
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 90.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "png": "E:/GNight/Saved/shots/w298_b_side.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5198 comp_loc=(0.0,-670.0,20.0) buf_min=(-53.12,-27.19,-30.18) buf_max=(55.02,120.18,60.15) buf_center=(0.95,46.49,14.99) buf_span=(108.14,147.37,90.33) world_center=(1.0,-620.9,35.8) raw=[0=(48.0,104.6,40.3)] [1=(49.3,104.0,37.7)] [2=(53.5,107.0,35.9)] "
+  }
+ ],
+ "light": "pawn spot raised to 12000",
+ "pin": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "scene": {
+  "cam_loc": [
+   0.0,
+   -1000.0,
+   159.28
+  ],
+  "cam_rot": [
+   0.0,
+   90.0,
+   -0.0
+  ],
+  "pawn": [
+   0.0,
+   -1000.0,
+   101.28
+  ]
+ },
+ "blend_readback": {
+  "0.0": 0.0,
+  "1.0": 1.0
+ }
+}

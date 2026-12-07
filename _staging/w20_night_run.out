@@ -1,0 +1,68 @@
+armed PackageRestoreData
+log: E:\GNight\_staging\w20_pie_L_ParkNight_085442.log
+MCP serving
+load_level /Game/GrandpaNight/Maps/L_ParkNight
+  get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_ParkNight"}
+J2 fresh-process trunk verification:
+  FRESH PROCESS -- L_ParkNight, family read live
+  
+  actor              mesh                   scale     AABB cm                    underside z
+  AAA_DeadTrunk_01   PH_dead_tree_trunk     1.200000  [366.12, 33.3, 34.85]         -3.33  (control, unmoved)
+  AAA_DeadTrunk_02   PH_dead_tree_trunk     1.200000  [312.44, 246.93, 34.85]       -3.33  (control, unmoved)
+  AAA_DeadTrunk_03   PH_dead_tree_trunk     1.200000  [132.93, 361.12, 34.85]       -3.33  (control, unmoved)
+  AAA_DeadTrunk_04   PH_dead_tree_trunk     1.200000  [162.3, 353.74, 34.85]        -3.33  (control, unmoved)
+  AAA_Dead_01        SM_Park_DeadLog        1.245493  [380.0, 34.57, 36.17]         -3.45  (control, unmoved)
+  AAA_Dead_02        SM_Park_DeadTrunk2     1.282842  [520.0, 135.55, 135.17]       -3.33  <-- FIXED
+  AAA_Dead_03_29     SM_Park_DeadLog        1.245493  [365.88, 34.57, 175.89]     -102.15  (control, unmoved)
+  AAA_Dead_04_15     SM_Park_DeadTrunk2     1.282842  [402.84, 135.55, 506.69]      -3.33  <-- FIXED
+  AAA_Dead_05_13     SM_Park_DeadLog        1.245493  [281.15, 34.57, 306.6]      -164.35  (control, unmoved)
+  AAA_Dead_06_19     SM_Park_DeadTrunk2     1.282842  [536.32, 135.55, 289.25]      -3.33  <-- FIXED
+  AAA_Dead_07        SM_Park_DeadLog        1.245493  [36.17, 34.57, 380.0]       -191.69  (control, unmoved)
+  AAA_Dead_08        SM_Park_DeadTrunk2     1.282842  [135.17, 135.55, 520.0]       -3.33  <-- FIXED
+  
+  named pair:
+     AAA_Dead_02 (fixed, SM_Park_DeadTrunk2)    [520.0, 135.55, 135.17]
+     AAA_Dead_01 (SM_Park_DeadLog sibling)      [380.0, 34.57, 36.17]
+     AAA_DeadTrunk_01 (PH_dead_tree_trunk)      [366.12, 33.3, 34.85]
+  
+  ALL_MATCH = True
+  wrote E:\GNight\_staging\w20_trunk_verify_fresh.json
+StartPIE (PlayMode_InViewPort)
+waiting for the night to finish (max 460s)...
+
+=== log lines: 3596 ===   night_finished=True
+Cmd: ENTRIES : 2
+  Cmd: gn.night.autoplay
+  Cmd: gn.night.verbdriver
+
+=== MAP, three independent ways ===
+  MAP_CONFIRM (UEDPIE / LogPlayLevel) : 5
+
+=== J1: THE SPAWN ===
+  E:\GNight\_staging\w20_pie_L_ParkNight_085442.log:3309
+      playerstart candidate label=PS_Ignat name=PlayerStart_0 loc=(2100.0,-2100.0,200.0) dist_to_centroid=2975.1cm pawn_fits=1 authored_meshes=289 centroid=(-44.4,-37.7)
+  E:\GNight\_staging\w20_pie_L_ParkNight_085442.log:3310
+      playerstart candidate label=PlayerStart_PIEGate name=PlayerStart_1 loc=(-2500.0,4400.0,124.0) dist_to_centroid=5071.8cm pawn_fits=1 authored_meshes=289 centroid=(-44.4,-37.7)
+  E:\GNight\_staging\w20_pie_L_ParkNight_085442.log:3311
+      playerstart SELECTED label=PS_Ignat name=PlayerStart_0 loc=(2100.0,-2100.0,200.0) dist_to_centroid=2975.1cm candidates=2 authored_meshes=289 engine_would_have_picked=PlayerStart_1
+  playerstart lines : 3
+  FindPlayerStart / Couldn't spawn   : 0
+  'pawn at start =' lines : 0
+
+=== J4: CLOTH (ClothSimulationProxy.cpp:988, NOT the :989 ensure) ===
+  :988 'Failed to write back clothing simulation data' : 6
+  :989 ensure(bSimDataIsFinite) line                   : 2   (dedupes - not counted)
+    [2026.10.08-03.56.08:355][300]LogChaosClothAsset: Warning: Failed to write back clothing simulation data for component CharacterMesh0 as simulation contains non-finite values.
+    [2026.10.08-03.58.13:233][321]LogChaosClothAsset: Warning: Failed to write back clothing simulation data for component CharacterMesh0 as simulation contains non-finite values.
+    [2026.10.08-03.58.55:661][ 75]LogChaosClothAsset: Warning: Failed to write back clothing simulation data for component CharacterMesh0 as simulation contains non-finite values.
+
+=== NIGHT ===
+  night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.002 event=OnNightSurvived
+  chase start/end : 4
+  threat anim play : 3
+  voice play : 7
+  errors/ensures : 2
+
+  log    : E:\GNight\_staging\w20_pie_L_ParkNight_085442.log
+  copy   : E:\GNight\_staging\w20_pie_L_ParkNight_085442.log.copy
+editor stopped

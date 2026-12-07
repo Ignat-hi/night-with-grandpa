@@ -1,0 +1,30 @@
+{
+ "errors": [
+  "sections: SkeletalMesh: Failed to find property 'lod_info' for attribute 'lod_info' on 'SkeletalMesh'"
+ ],
+ "wrappers": [
+  {
+   "i": 0,
+   "class": "ChaosClothAssetSKMClothingAsset",
+   "name": "ChaosClothAssetSKMClothingAsset_0",
+   "asset": "CA_GN_Cloak",
+   "dir_sample": []
+  },
+  {
+   "i": 1,
+   "class": "ChaosClothAssetSKMClothingAsset",
+   "name": "ChaosClothAssetSKMClothingAsset_1",
+   "asset": "CA_GN_Cloak",
+   "dir_sample": []
+  },
+  {
+   "i": 2,
+   "class": "ChaosClothAssetSKMClothingAsset",
+   "name": "ChaosClothAssetSKMClothingAsset_2",
+   "asset": "CA_GN_Cloak",
+   "dir_sample": []
+  }
+ ],
+ "sections": [],
+ "census": "<Struct 'GNClothAuthorResult' (0x0000000279C60F50) {passed: True, asset_path: \"/Game/GN_Character/CA_GN_Cloak\", stages: ((Stage=\"load\",bPassed=True,Numbers=((\"is_chaos_cloth_asset\", 1.000000)),Notes=\"/Game/GN_Character/CA_GN_Cloak\"),(Stage=\"cast\",bPassed=True,Numbers=((\"num_simulation_models\", 1.000000),(\"num_collections\", 1.000000)),Notes=\"class=ChaosClothAsset\"),(Stage=\"collections\",bPassed=True,Numbers=((\"sim_verts\", 4586.000000),(\"tethers\", 4586.000000),(\"weight_maps\", 3.000000),(\"sim_data_valid\", 1.000000),(\"render_data_valid\", 1.000000)),Notes=\"PinWeights,MaxDistance,TearMask\")), failures: \"\"}>"
+}

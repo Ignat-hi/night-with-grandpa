@@ -1,0 +1,121 @@
+{
+ "phase": "done",
+ "frame": 613,
+ "errors": [],
+ "steps": [
+  {
+   "tag": "on_030s",
+   "png": "E:/GNight/Saved/shots/w213_on_030s.png",
+   "sim_disabled_requested": false,
+   "sim_flag_applied_via": "disable_cloth_simulation",
+   "sim_flag_read_back": false,
+   "frames_waited": 18,
+   "elapsed_s": 21.13,
+   "bounds": {
+    "origin": [
+     2380.27,
+     1156.72,
+     113.47
+    ],
+    "extent": [
+     124.09,
+     155.46,
+     96.0
+    ],
+    "max_cm": 155.5
+   }
+  },
+  {
+   "tag": "on_100s",
+   "png": "E:/GNight/Saved/shots/w213_on_100s.png",
+   "sim_disabled_requested": false,
+   "sim_flag_applied_via": "disable_cloth_simulation",
+   "sim_flag_read_back": false,
+   "frames_waited": 42,
+   "elapsed_s": 34.94,
+   "bounds": {
+    "origin": [
+     3098.89,
+     -1081.87,
+     114.23
+    ],
+    "extent": [
+     80.22,
+     142.11,
+     96.0
+    ],
+    "max_cm": 142.1
+   }
+  },
+  {
+   "tag": "on_300s",
+   "png": "E:/GNight/Saved/shots/w213_on_300s.png",
+   "sim_disabled_requested": false,
+   "sim_flag_applied_via": "disable_cloth_simulation",
+   "sim_flag_read_back": false,
+   "frames_waited": 120,
+   "elapsed_s": 74.95,
+   "bounds": {
+    "origin": [
+     409.05,
+     658.03,
+     114.66
+    ],
+    "extent": [
+     137.74,
+     157.59,
+     96.0
+    ],
+    "max_cm": 157.6
+   }
+  },
+  {
+   "tag": "on_800s",
+   "png": "E:/GNight/Saved/shots/w213_on_800s.png",
+   "sim_disabled_requested": false,
+   "sim_flag_applied_via": "disable_cloth_simulation",
+   "sim_flag_read_back": false,
+   "frames_waited": 300,
+   "elapsed_s": 174.95,
+   "bounds": {
+    "origin": [
+     1074.07,
+     2881.24,
+     112.98
+    ],
+    "extent": [
+     153.18,
+     138.54,
+     96.0
+    ],
+    "max_cm": 153.2
+   }
+  },
+  {
+   "tag": "off_ref",
+   "png": "E:/GNight/Saved/shots/w213_off_ref.png",
+   "sim_disabled_requested": true,
+   "sim_flag_applied_via": "disable_cloth_simulation",
+   "sim_flag_read_back": true,
+   "frames_waited": 30,
+   "elapsed_s": 185.05,
+   "bounds": {
+    "origin": [
+     859.82,
+     1843.65,
+     113.99
+    ],
+    "extent": [
+     142.0,
+     80.0,
+     96.0
+    ],
+    "max_cm": 142.0
+   }
+  }
+ ],
+ "notes": [],
+ "editor_world": "L_ParkNight",
+ "paused_before": true,
+ "sim_flag_read_initial": false
+}

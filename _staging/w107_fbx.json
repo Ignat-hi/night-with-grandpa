@@ -1,0 +1,232 @@
+{
+ "fbx": "E:/GNight/Art/GN_Grandpa_v43.fbx",
+ "blender": "5.2.1 LTS",
+ "errors": [],
+ "objects": [
+  {
+   "name": "GN_Endo",
+   "type": "ARMATURE",
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bones": 24
+  },
+  {
+   "name": "GN_Grandpa",
+   "type": "MESH",
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verts": 25999,
+   "polys": 40977,
+   "materials": [
+    "GN_Face",
+    "GN_Metal",
+    "GN_Cloth"
+   ],
+   "world_bounds": {
+    "min": [
+     -0.344,
+     -0.264,
+     -0.025
+    ],
+    "max": [
+     0.369,
+     0.253,
+     1.896
+    ],
+    "size": [
+     0.712,
+     0.517,
+     1.921
+    ]
+   }
+  }
+ ],
+ "materials": [
+  {
+   "mesh": "GN_Grandpa",
+   "sections": {
+    "0": {
+     "material": "GN_Face",
+     "verts": 1774,
+     "bounds": {
+      "min": [
+       -0.084,
+       -0.079,
+       1.515
+      ],
+      "max": [
+       0.083,
+       -0.026,
+       1.738
+      ],
+      "size": [
+       0.167,
+       0.053,
+       0.224
+      ]
+     }
+    },
+    "1": {
+     "material": "GN_Metal",
+     "verts": 7498,
+     "bounds": {
+      "min": [
+       -0.258,
+       -0.264,
+       -0.025
+      ],
+      "max": [
+       0.258,
+       0.168,
+       1.745
+      ],
+      "size": [
+       0.516,
+       0.431,
+       1.77
+      ]
+     }
+    },
+    "2": {
+     "material": "GN_Cloth",
+     "verts": 16727,
+     "bounds": {
+      "min": [
+       -0.344,
+       -0.219,
+       0.127
+      ],
+      "max": [
+       0.369,
+       0.253,
+       1.896
+      ],
+      "size": [
+       0.712,
+       0.472,
+       1.768
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "islands": {
+  "count": 54,
+  "largest": [
+   10343,
+   6384,
+   1774,
+   576,
+   576,
+   576,
+   576,
+   576,
+   576,
+   576,
+   576,
+   178
+  ],
+  "verts": 25999,
+  "loose_verts_singletons": 0
+ },
+ "weights": {
+  "groups": [
+   "clavicle.L",
+   "clavicle.R",
+   "fingers.L",
+   "fingers.R",
+   "foot.L",
+   "foot.R",
+   "forearm.L",
+   "forearm.R",
+   "hand.L",
+   "hand.R",
+   "head",
+   "jaw",
+   "neck",
+   "pelvis",
+   "shin.L",
+   "shin.R",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "thigh.L",
+   "thigh.R",
+   "upperarm.L",
+   "upperarm.R"
+  ],
+  "verts": 25999,
+  "zero_weight": 0,
+  "partial_weight": 0,
+  "full_weight": 25999,
+  "sum_min": 1.0,
+  "sum_p50": 1.0,
+  "sum_max": 1.0
+ },
+ "armature": {
+  "object": "GN_Endo",
+  "bones": 24,
+  "bounds": {
+   "min": [
+    -0.242,
+    -0.418,
+    -0.06
+   ],
+   "max": [
+    0.242,
+    0.019,
+    1.735
+   ],
+   "size": [
+    0.484,
+    0.438,
+    1.795
+   ]
+  },
+  "names": [
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle.L",
+   "upperarm.L",
+   "forearm.L",
+   "hand.L",
+   "fingers.L",
+   "clavicle.R",
+   "upperarm.R",
+   "forearm.R",
+   "hand.R",
+   "fingers.R",
+   "thigh.L",
+   "shin.L",
+   "foot.L",
+   "thigh.R",
+   "shin.R",
+   "foot.R"
+  ],
+  "root_to_head": 1.58
+ },
+ "unit_scale": 1.0
+}

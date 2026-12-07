@@ -61,10 +61,16 @@
 // level Blueprint that has to remember to place an "audio manager" actor.
 //
 // FORMAT FACTS THIS FILE IS BUILT AGAINST (all verified, none assumed)
-//  * UE 5.8.3 caps an imported sound at SPEAKER_Count = 8 channels and REQUIRES
-//    16-bit per channel (Engine/Public/Audio/AudioSpeakers.h:5-16;
-//    Runtime/Engine/Private/SoundWave.cpp:1812-1817 `Expected 16bit audio`,
-//    :1822-1823 `check(ChannelOffsets.Num() == SPEAKER_Count)`). A 7.1.4 bed is
+//
+// ⛔ RE-VERIFIED 2026-12-06 AGAINST THE ENGINE THIS PROJECT ACTUALLY BUILDS
+// WITH: UE 5.9 Preview 2 (`NightWithGrandpa.uproject` EngineAssociation "5.9",
+// tree at E:\fortnite\UE_5.9). This block said "UE 5.8.3" and carried 5.8 line
+// numbers. The FACTS below did not change; every pointer did, so every pointer
+// was re-read rather than shifted by arithmetic.
+//  * UE 5.9 caps an imported sound at SPEAKER_Count = 8 channels and REQUIRES
+//    16-bit per channel (Engine/Public/Audio/AudioSpeakers.h:5-15;
+//    Runtime/Engine/Private/SoundWave.cpp:2057 `Expected 16bit audio`,
+//    :2066 `check(ChannelOffsets.Num() == SPEAKER_Count)`). A 7.1.4 bed is
 //    therefore NOT representable as a single UE sound, and 12-channel is not
 //    representable at all.
 //    ADDED 2026-09-28: the 49 generated clips are 1 ch / 48 kHz / 16-bit, and
@@ -75,27 +81,32 @@
 //    change to the masters on their way in, which is why it is reported per
 //    file rather than left as a silent step. Spatialisation is done per-source
 //    in engine, which is strictly more useful than a pre-baked channel bed.
-//  * `AudioMaxChannels=32` at DefaultEngine.ini:26 is a simultaneous-VOICE cap
-//    (WindowsTargetSettings.h:97), not a channel count. It is NOT touched here
-//    and no cvar is added to change it.
+//  * `AudioMaxChannels=32` at Config/DefaultEngine.ini:22 is a simultaneous-VOICE
+//    cap (WindowsTargetSettings.h:97), not a channel count. It is NOT touched
+//    here and no cvar is added to change it.
 //    ⚠ IT IS NOT, BY ITSELF, THE CAP YOU GET. That line is one half of a
 //    minimum: WindowsTargetSettings.h:97 says "The max channels used will be
 //    the minimum of this value and the global audio quality settings", and the
-//    [/script/Engine.AudioSettings] QualityLevels MaxChannels at :620 is that
-//    global quality setting. So the effective cap is min(32, :620) and the
-//    value at :620 decides it. This comment used to assert the cap "can never be
+//    [/script/Engine.AudioSettings] QualityLevels MaxChannels at :649 is that
+//    global quality setting. So the effective cap is min(32, :649) and the
+//    value at :649 decides it. This comment used to assert the cap "can never be
 //    the thing that silently eats a footstep" on the strength of the 32 alone,
-//    while :620 read 8 and the effective cap was therefore 8 - so that claim was
-//    false for as long as it was written, and nothing anywhere warned.
-//    ⚠ WHEN A VOICE IS CULLED, NOTHING IS REPORTED. AudioDevice.cpp:4286-4287
-//    computes FirstActiveIndex = WaveInstances.Num() - GetMaxChannels() and the
-//    device starts there, i.e. the oldest voices are dropped. No log line, no
-//    ensure. "We stay under the cap" is therefore the ONLY thing standing
-//    between the mix and a silently missing footstep, which is why the budget
-//    below is kept explicit rather than left to arithmetic.
+//    while the quality level still read 8 and the effective cap was therefore
+//    8 - so that claim was false for as long as it was written, and nothing
+//    anywhere warned. (An older revision of this comment cited that value at
+//    ":620"; that pointer never held it, and the 10-05 truth pass recorded the
+//    error. The setting lives inside the QualityLevels entry, which is what to
+//    grep for.)
+//    ⚠ WHEN A VOICE IS CULLED, NOTHING IS REPORTED. AudioDevice.cpp:4322-4323
+//    (GetSortedActiveWaveInstances) computes
+//    FirstActiveIndex = WaveInstances.Num() - GetMaxChannels() and the device
+//    starts there, i.e. the oldest voices are dropped. No log line, no ensure.
+//    "We stay under the cap" is therefore the ONLY thing standing between the
+//    mix and a silently missing footstep, which is why the budget below is kept
+//    explicit rather than left to arithmetic.
 //    It IS why the one-shot pool is a fixed ring rather than "NewObject per
 //    call": 3 beds x 2 voices (a crossfade needs the outgoing bed alive) +
-//    1 music bus x 2 + 12 one-shots = 20 concurrent sources. 20 < 32, and :620
+//    1 music bus x 2 + 12 one-shots = 20 concurrent sources. 20 < 32, and :649
 //    now reads 32 so the headroom is real rather than nominal. (The 18-source
 //    figure in the tests predates the music bus; 20 is the current number.)
 //  ⚠ THE OTHER 8 IN THIS FILE IS NOT THIS ONE. FGNDownmixMatrix::MaxChannels
@@ -104,15 +115,26 @@
 //    unrelated quantities that happen to share a number, and conflating them is
 //    what put MaxChannels=8 into the quality level in the first place.
 //  * Spatialisation is ALREADY configured project-wide:
-//    Config/DefaultEngine.ini:28 `SpatializationPlugin=Resonance Audio`,
-//    :30 `ReverbPlugin=Resonance Audio`, :471 `bSpatializeAllSources=True`.
-//    Nothing here re-enables any of it. That global flag is precisely why every
-//    non-spatial source below sets bAllowSpatialization/bIsUISound EXPLICITLY —
-//    the engine's own docs on the flag say spatialisation is otherwise applied
-//    to everything (AudioComponent.h:206-209).
+//    Config/DefaultEngine.ini:24 `SpatializationPlugin=Resonance Audio`,
+//    :26 `ReverbPlugin=Resonance Audio`.
+//    ⛔ THIS BULLET USED TO END ":471 `bSpatializeAllSources=True`" AND THAT
+//    WAS FALSE. Measured 2026-12-06 on the current 938-line config: the string
+//    occurs exactly ONCE, at :598, inside a comment listing properties that are
+//    not UAudioSettings properties at all — and no engine header declares it
+//    (recursive scan of Engine/Source). The setting is ABSENT, so the engine
+//    default applies; nothing here re-enables anything. The dry sources below
+//    still set `bAllowSpatialization = !bDry2D` on EVERY play, for the reason
+//    that survives: an attenuation override left on a pooled component would
+//    otherwise outlive the dry play that followed it. That is a per-play
+//    property write, not a reaction to a global flag — AudioComponent.h:207
+//    describes the property as overriding the attenuation asset's enablement,
+//    which is exactly the residual-override case. `bIsUISound` is a separate
+//    flag and does NOT mean "no spatialisation, no reverb": it is the pause/UI
+//    flag, and the full retraction with its seven engine consumers lives at
+//    GNAudioDirector.cpp's comment above `Component.bIsUISound = bDry2D`.
 //
 // VOICE STAYS DRY AND 2D — AND IS STRUCTURALLY UNREACHABLE FROM HERE
-// The 44 XTTS lines are owned by UGNVoiceSubsystem and must never enter the
+// The 44 VoxCPM2 voice lines are owned by UGNVoiceSubsystem and must never enter the
 // spatial bed: a REAPER audit of an earlier mix found exactly that bug, VO
 // sitting inside the ambience reverb bus. Two things enforce it here rather
 // than one comment:
@@ -148,6 +170,7 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Tickable.h"
 #include "GNGameTypes.h"
+#include "GNLog.h"
 // For SurfaceTypeToFootstepSurface's parameter type. EPhysicalSurface is an
 // UNSCOPED enum declared in Chaos/ChaosEngineInterface.h:20 and
 // PhysicalMaterial.h pulls it in at its own :5, so including the file is both
@@ -163,12 +186,12 @@ class AActor;
 class UAudioComponent;
 class USoundWaveProcedural;
 
-/**
- * The project's single audio log category. Every line is prefixed [GNLog] so a
- * PIE session can be grepped for `LogGNLog` or `\[GNLog\]` and the whole mixer
- * state recovered from Saved/Logs/NightWithGrandpa.log without a debugger.
- */
-DECLARE_LOG_CATEGORY_EXTERN(LogGNLog, Log, All);
+// LogGNLog — the project's single log category — is declared in GNLog.h
+// (included above) so a TU can log without pulling in this director. The
+// definition must stay at GNAudioDirector.cpp:35: DEFINE_LOG_CATEGORY may
+// appear exactly once in the module. Every line is prefixed [GNLog] so a PIE
+// session can be grepped for `LogGNLog` or `\[GNLog\]` and the whole mixer
+// state recovered from Saved/Logs/NightWithGrandpa.log without a debugger.
 
 /**
  * Audio-side mirror of EGNThreatState (GNGameTypes.h:9-16).
@@ -197,7 +220,16 @@ static_assert(static_cast<uint8>(EGNThreatAudioState::Stalk)   == static_cast<ui
 static_assert(static_cast<uint8>(EGNThreatAudioState::Charge)  == static_cast<uint8>(EGNThreatState::Charge),  "EGNThreatAudioState::Charge must equal EGNThreatState::Charge");
 static_assert(static_cast<uint8>(EGNThreatAudioState::Attack)  == static_cast<uint8>(EGNThreatState::Attack),  "EGNThreatAudioState::Attack must equal EGNThreatState::Attack");
 static_assert(static_cast<uint8>(EGNThreatAudioState::Retreat) == static_cast<uint8>(EGNThreatState::Retreat), "EGNThreatAudioState::Retreat must equal EGNThreatState::Retreat");
-static_assert(static_cast<uint8>(EGNThreatAudioState::Retreat) + 1u == static_cast<uint8>(EGNThreatState::Retreat) + 1u, "EGNThreatState must have no members past Retreat");
+// ⛔ THE ASSERTION THAT USED TO SIT HERE COULD NOT FAIL. It read
+//   static_assert(static_cast<uint8>(EGNThreatAudioState::Retreat) + 1u
+//              == static_cast<uint8>(EGNThreatState::Retreat) + 1u,
+//              "EGNThreatState must have no members past Retreat");
+// which is the same expression on both sides — its message named a property it
+// did not test, and it would have stayed green through any addition to either
+// enum. "No members past Retreat" is not expressible from outside the enum
+// while neither enum has a sentinel: the only way to make it testable is to add
+// a `Count` enumerator to EGNThreatState (GNGameTypes.h), which is not this
+// file's to add. Removed rather than left as reassurance.
 
 /**
  * Footstep surfaces. Exactly the three the generator produced
@@ -233,7 +265,7 @@ enum class EGNAmbienceChannel : uint8
  *
  * ADDED 2026-09-28. The registry used to be a single lane by construction —
  * ClipFilePath could only ever build a path under Audio/Generated/, and that
- * hard structural guarantee is exactly what kept the 44 XTTS lines out of the
+ * hard structural guarantee is exactly what kept the 44 VoxCPM2 voice lines out of the
  * spatial bed (see the header comment above). Widening the registry for the
  * music lane must NOT widen it to "any id", so the lane became an explicit
  * field rather than an open path:
@@ -293,7 +325,10 @@ enum class EGNVoiceRole : uint8
  *
  * The music lane makes this a bounded cache rather than "everything ever
  * played" — see MaxMusicCacheMb and TrimMusicCache. The 49 generated clips
- * (9.5 MB) are never evicted; the 12 music cues (~109 MB as 16-bit) are.
+ * (9.5 MB) are never evicted; the 12 music cues are, and each counts as BOTH
+ * its narrowed 16-bit Pcm AND its float FloatPcm (a 60 s stereo cue is
+ * ~34.5 MB resident), so the old "~109 MB as 16-bit" figure is half the
+ * footprint. MaxMusicCacheMb carries the arithmetic.
  */
 struct FGNDirectorClip
 {
@@ -311,7 +346,7 @@ struct FGNDirectorClip
 	 * The bit depth the FILE was in, which is not always the bit depth Pcm is.
 	 * All 49 generated clips are 16-bit; all 12 music cues are 24-bit and are
 	 * downconverted to 16 on load (the engine gate is
-	 * SoundWave.cpp:1812-1817 "Expected 16bit audio"). Recorded so the load log
+	 * SoundWave.cpp:2057 "Expected 16bit audio"). Recorded so the load log
 	 * line can report what was actually on disk, which is the only way a reader
 	 * can tell a 24-bit master from a 16-bit one after the fact.
 	 */
@@ -549,7 +584,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Audio|Ambience")
 	EGNThreatAudioState GetThreatState() const { return ThreatState; }
 
-	/** True while any bed is still ramping toward the current state's mix. */
+	/** True while any bed OR the music bus is still ramping (incoming or
+	 *  outgoing) toward the current mix. Music is included because it uses the
+	 *  same crossfade pair and its outgoing voice was otherwise invisible. */
 	UFUNCTION(BlueprintPure, Category = "Audio|Ambience")
 	bool IsCrossfading() const;
 
@@ -625,30 +662,42 @@ public:
 	 * EPhysicalSurface -> EGNSurface, as a pure table with no world and no trace.
 	 *
 	 * PUBLIC, and deliberately so. The trace that resolves a real step's surface
-	 * cannot be exercised in a headless fixture — there is no UPhysicalMaterial
-	 * to author and no .uasset to reference one from — so a mapping that lived
-	 * behind the trace would be a mapping that NOTHING can ever assert. Exposing
+	 * cannot be exercised in a headless fixture — it needs a world, a mesh and a
+	 * real physics scene — so a mapping that lived behind the trace would be a
+	 * mapping that NOTHING can ever assert. Exposing
 	 * it is what lets `GrandpaNight.AudioFootstep.Surface` check the table
 	 * directly, and it is the same reason SurfaceGainOffsetDb's siblings are
 	 * readable rather than buried.
 	 *
-	 * ⛔ AND THE HONEST LIMIT OF IT, measured 2026-10-06: THE PROJECT HAS ZERO
-	 * PhysicalMaterial ASSETS. A byte scan of all 643 .uasset under Content/
-	 * finds no PhysicalMaterial package, and DefaultEngine.ini's
-	 * [/Script/Engine.PhysicsSettings] (:750) sets no DefaultPhysicalMaterial, so
-	 * UPhysicalMaterial::DetermineSurfaceType(nullptr) falls back to
+	 * ⛔ AND THE HONEST LIMIT OF IT, re-measured 2026-12-07. The text here used
+	 * to say "THE PROJECT HAS ZERO PhysicalMaterial ASSETS", and that is FALSE
+	 * now: four .uasset files exist under Content/GrandpaNight/PhysicalMaterials/
+	 * — PM_GN_Default, PM_GN_WetConcrete, PM_GN_Gravel, PM_GN_MetalGrate (a
+	 * directory listing, alongside 669 .uasset under Content/ in total) — and
+	 * DefaultEngine.ini :794 sets the engine default
+	 * (DefaultPhysMaterialName=/Game/GrandpaNight/PhysicalMaterials/PM_GN_Default.PM_GN_Default).
+	 * That key lives in [/Script/Engine.Engine], not in
+	 * [/Script/Engine.PhysicsSettings] (:759), whose "DefaultPhysicalMaterial"
+	 * name the old citation used and which is not a config property at all.
+	 * PM_GN_Default carries SurfaceType_Default (ordinal 0; the config's own
+	 * note at Config/DefaultEngine.ini:786-787), and
+	 * UPhysicalMaterial::DetermineSurfaceType(nullptr) still falls back to
 	 * GEngineDefaultPhysMaterial and returns SurfaceType_Default
-	 * (PhysicalMaterial.cpp:186-193). CONSEQUENCE: today every step resolves to
-	 * WetConcrete on every level, and the three-surface bus is real but
-	 * UNDISCRIMINATING. That is a CONTENT gap, not a code one — the instant a
-	 * designer assigns a PhysicalMaterial to a mesh, SurfaceType1/2/3 below take
-	 * effect with no code change, which is the shape this was built to have. Only
-	 * the three surfaces with files behind them get slots: WetAsphalt, WoodPlank
-	 * and StandingWater are listed as still missing in
-	 * Audio/Generated/MANIFEST.md §7 and are NOT given enumerators, for the same
-	 * reason the puddle block refuses to invent a StandingWater set — a slot with
-	 * no files makes an ordinary step return false and the failure looks like a
-	 * broken gate.
+	 * (PhysicalMaterial.cpp:186-193). CONSEQUENCE: every step still resolves to
+	 * WetConcrete on every level — by ASSIGNMENT now, not by the absence of
+	 * assets: the physical-material lane's census records the floors of all four
+	 * levels at PM_GN_WetConcrete (ordinal 1, GNPhysicalMaterialAuthor.h:22-26),
+	 * and Gravel and MetalGrate are authored but remain UNASSIGNED (no
+	 * gravel-surface mesh; the only metal-grate mesh, SM_IndCatwalk, was never
+	 * imported). So the three-surface bus is real but still UNDISCRIMINATING.
+	 * That is a CONTENT gap, not a code one — the instant a designer assigns one
+	 * of the unassigned assets to a mesh, SurfaceType2/3 below take effect with
+	 * no code change, which is the shape this was built to have. Only the three
+	 * surfaces with files behind them get slots: WetAsphalt, WoodPlank and
+	 * StandingWater are listed as still missing in Audio/Generated/MANIFEST.md
+	 * §7 and are NOT given enumerators, for the same reason the puddle block
+	 * refuses to invent a StandingWater set — a slot with no files makes an
+	 * ordinary step return false and the failure looks like a broken gate.
 	 */
 	static EGNSurface SurfaceTypeToFootstepSurface(EPhysicalSurface SurfaceType);
 
@@ -743,7 +792,7 @@ public:
 	 * three cutscene cues, which are not beds.
 	 *
 	 * 24-bit stereo sources are downconverted to 16-bit on load, because the
-	 * engine gate is 16-bit-only (SoundWave.cpp:1812-1817). That is a real
+	 * engine gate is 16-bit-only (SoundWave.cpp:2057). That is a real
 	 * change to the masters, so it is logged with the source depth rather than
 	 * being silent about it.
 	 */
@@ -989,17 +1038,24 @@ public:
 	 * bound.
 	 *
 	 * ⚠ WHY A CAP EXISTS AT ALL. Audio/Generated/ is 9.5 MB, but Audio/Music/ is
-	 * 163.7 MB of 24-bit stereo — about 109 MB once narrowed to the 16 bits
-	 * USoundWaveProcedural accepts. The music cues are long (60-86 s each), so
+	 * 163.7 MB of 24-bit stereo. The music cues are long (60-86 s each), so
 	 * they cannot be trimmed at the source, and a looped bed re-queues from this
 	 * cache roughly once a second, so its PCM has to stay resident while it
-	 * plays. Without a cap, a night that touched every music cue would hold
-	 * ~109 MB of PCM for the whole game instance.
+	 * plays. Without a cap, a night that touched every music cue would keep ~2x
+	 * the source bytes resident for the whole game instance.
 	 *
-	 * 48 MB holds three concurrent music clips, which is the most that can be
-	 * live at once anyway: the music bus's Incoming and Outgoing, and whatever a
-	 * crossfade leaves behind. The rest is re-read from disk on next use, which
-	 * costs a one-off load of a file the player is about to hear.
+	 * ⛔ THE ACCOUNTING IS NOW BOTH COPIES, and that changed the arithmetic.
+	 * A 24-bit clip keeps its narrowed 16-bit Pcm AND its float FloatPcm, and
+	 * the cap used to count only the 16-bit copy — so 48 MB admitted roughly
+	 * 100-140 MB of real PCM. Measured per clip: a 60 s stereo cue is
+	 * 11 520 000 B as int16 plus 23 040 000 B as float, i.e. ~34.5 MB resident.
+	 * 48 MB therefore holds ONE such cue comfortably and a second only across a
+	 * crossfade's lifetime; the previous "three concurrent music clips" claim
+	 * was true only of the uncounted-float version. Three live 24-bit cues need
+	 * ~110 MB, which is a legitimate value to set — the OVER CAP warning exists
+	 * so this is a tuning decision rather than a silent one. The rest is
+	 * re-read from disk on next use, which costs a one-off load of a file the
+	 * player is about to hear.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "0.0", ClampMax = "512.0"))
 	float MaxMusicCacheMb = 48.0f;
@@ -1010,7 +1066,7 @@ private:
 	/**
 	 * The only door to audio data. Returns the cached clip, reading it off disk
 	 * on first use. A voice id has no registry entry — Audio/Voice/ is not a
-	 * lane at all — so the 44 XTTS lines are unreachable from this subsystem by
+	 * lane at all — so the 44 VoxCPM2 voice lines are unreachable from this subsystem by
 	 * construction, not by convention.
 	 */
 	const FGNDirectorClip* ResolveClip(FName ClipId);
@@ -1100,8 +1156,15 @@ private:
 	 */
 	void ApplyEarModeTo(UAudioComponent& Component, EGNVoiceRole Role);
 
-	/** The gain, in dB, that a role plays at while ear mode is ON. */
+	/** The gain, in dB, that a role plays at while ear mode is ON. Zero when the
+	 *  mode is off, so a start path can add it unconditionally. */
 	float EarModeGainAdjustmentDb(EGNVoiceRole Role) const;
+
+	/** The same per-role offset WITHOUT the bEarMode gate, in dB. Exists so a
+	 *  toggle can compute a signed delta for voices that are already playing:
+	 *  +Offset when enabling, -Offset when disabling. Its only callers are
+	 *  EarModeGainAdjustmentDb and ReapplyEarModeToLiveVoices. */
+	float EarModeRoleOffsetDb(EGNVoiceRole Role) const;
 
 	// --- player music trim (settings) ---------------------------------------
 
@@ -1128,10 +1191,16 @@ private:
 	float PlayerRoleTrimDb(EGNVoiceRole Role) const;
 
 	/**
-	 * Re-aims the voices that are already playing when the mode changes. Only
-	 * the long ones (three beds + the music bus, plus the outgoing voice of each
-	 * during a crossfade) can still be heard long enough for this to matter; a
-	 * one-shot is under 4 s and gets its transform at start.
+	 * Re-aims the voices that are already playing when the mode changes: the
+	 * FILTER and the LEVEL. Only the long ones (three beds + the music bus, plus
+	 * the outgoing voice of each during a crossfade) can still be heard long
+	 * enough for this to matter; a one-shot is under 4 s and gets its transform
+	 * at start.
+	 *
+	 * The level half was missing until w99: the filter was re-aimed but the
+	 * gain, which StartClipOnVoice folds into the start gain, was not, so
+	 * toggling listen mode left a playing bed filtered but NOT ducked (and, on
+	 * exit, left it ducked until its next restart). See the body.
 	 */
 	void ReapplyEarModeToLiveVoices();
 
@@ -1235,6 +1304,15 @@ private:
 	 */
 	UWorld* ResolveWorld() const;
 
+	/**
+	 * ResolveWorld plus the level-travel check: when the resolved world is not
+	 * MixWorld, forget every voice, reset bMixStarted, and adopt the new world.
+	 * Returns the current world (nullptr when there is none). Called at the top
+	 * of Tick, SetThreatState and SetMusicBed — the three entry points that can
+	 * be the FIRST caller in a fresh world.
+	 */
+	UWorld* SyncMixWorld();
+
 	APlayerController* ResolveLocalPlayerController() const;
 
 	// --- State ---
@@ -1258,8 +1336,9 @@ private:
 	 * Clip id -> decoded PCM. Not a UPROPERTY: raw sample data, not a UObject.
 	 *
 	 * BOUNDED, not "everything ever played". The generated lane is small enough
-	 * to keep (9.5 MB for all 49) but Audio/Music/ is ~109 MB as 16-bit PCM, so
-	 * TrimMusicCache drops the largest unused music clip past MaxMusicCacheMb.
+	 * to keep (9.5 MB for all 49), but one 60 s music cue is ~34.5 MB once both
+	 * its 16-bit Pcm and its float FloatPcm are counted (see MaxMusicCacheMb), so
+	 * TrimMusicCache drops the largest unused music clip past that cap.
 	 */
 	TMap<FName, TSharedPtr<const FGNDirectorClip>> ClipCache;
 
@@ -1267,8 +1346,8 @@ private:
 	 * The whitelist, two lanes wide. Built in Initialize() from the 49 generated
 	 * ids and the 12 music ids in the .cpp and never extended at runtime, so
 	 * ResolveClip() can only ever return a clip from Audio/Generated/ or
-	 * Audio/Music/. Audio/Voice/ has no lane, which is what keeps the 44 TTS
-	 * lines unreachable from this subsystem by construction.
+	 * Audio/Music/. Audio/Voice/ has no lane, which is what keeps the 44 VoxCPM2
+	 * voice lines unreachable from this subsystem by construction.
 	 *
 	 * Value is the clip's looped flag AND its lane.
 	 */
@@ -1285,10 +1364,21 @@ private:
 	/** Set between Initialize() and Deinitialize(); drives IsTickable(). */
 	bool bInitialized = false;
 
-	/** False until the first SetThreatState() has actually brought the beds up. */
+	/** False until the first SetThreatState() has actually brought the beds up.
+	 *  Reset by SyncMixWorld when the game instance's world changes: this
+	 *  subsystem belongs to the GAME INSTANCE and survives a level travel, while
+	 *  every component it created belongs to the world that was destroyed. */
 	bool bMixStarted = false;
 
 	EGNThreatAudioState ThreatState = EGNThreatAudioState::Wander;
+
+	/**
+	 * The world the current mix was built for. Weak, like every other world
+	 * reference in this class. When ResolveWorld() returns a different world,
+	 * SyncMixWorld forgets every voice and re-arms bMixStarted so the new
+	 * night's first SetThreatState actually brings its beds up.
+	 */
+	TWeakObjectPtr<UWorld> MixWorld;
 
 	/**
 	 * Whether the player is listening (GDD.md:45). Drives the low-pass on the

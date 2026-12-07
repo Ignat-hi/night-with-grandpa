@@ -1,0 +1,51 @@
+Beta0: package, verify and receipt the first shipping build
+
+Ships the first playable-beta archive and the evidence for what it does and does
+not prove. The archive itself is regenerated output and stays gitignored.
+
+Packaging fixes (all root-cause, none suppressed):
+
+  * DefaultEngine.ini: DefaultOcclusionCheckInterval is an FPerPlatformFloat, not
+    a float. A bare scalar is counted as an error by the cook commandlet and
+    aborted a 3h21m cook; it is now written as (Default=0.050000).
+  * NightWithGrandpa.uproject: OptiXDenoise disabled. Nothing stages its DLL, and
+    the packaged build died at 0 seconds with 0xC06D007E. 16 -> 15 delay-load
+    imports, all DELAYLOAD-OK.
+  * GrandpaNightGameMode.cpp: GNSpawnLabel() replaces GetActorLabel(), which is
+    WITH_EDITOR only and does not link in Shipping.
+  * GNClothCollectionAuthor.cpp: the per-section census table is editor-only, so
+    it is now behind #if WITH_EDITOR instead of failing to compile.
+  * GrandpaNight.Target.cs: records why bUseLoggingInShipping is unusable here
+    (LNK2001 FLogCategoryLogTemp vs FNoLoggingCategory). Shipping therefore
+    writes no log at all, and packaged evidence is screenshot-based by necessity.
+
+Verified this session, from a fresh process:
+
+  * BuildCookRun succeeded (174.56 s, exit 0); cook finished 813/813 packages
+    with all four maps on the command line.
+  * Archive verified STAGE-OK: exe 180,832,256 B SHA256 3BD1E11D..., IoStore
+    ucas 626,452,896 B, 0 loose .uasset, 44 voice WAVs (9,960,616 B).
+  * The packaged exe boots, renders the real front end over live park geometry,
+    and holds the world paused behind it (0 of 537,600 px changed over 3 s,
+    measured twice).
+  * All four authored maps boot and render in the packaged build, 339k-448k px
+    apart pairwise, each eyes-gated. The saved-config root is
+    %LOCALAPPDATA%\NightWithGrandpa\Saved, NOT the game directory - writing the
+    GameDefaultMap override to the game directory silently does nothing, which
+    is recorded as an instrument defect.
+  * Editor target rebuilt: Result Succeeded, 159/159 steps, so the WITH_EDITOR
+    branch of the cloth change compiles too.
+  * Suite: 234 found / 234 completed / 233 success / 1 fail / 0 missing. The one
+    red is EscapeAndLoseGatesResolveAgainstRealLevels, red on purpose.
+
+The packaged NIGHT is recorded as UNPROVEN, not as working. No synthetic input
+on this desktop activates a menu row: a posted press renders the pressed state
+(35,472 px) and the release clears it, but SButton.cpp:424 gates the click on
+IsHovered() and :431 refuses it; the hover-free keyboard path (SButton.cpp:296)
+reaches a focused row's logic but no key activates it (Escape does move 1,806
+px, so keys arrive). One real click from a human separates "synthetic input
+artefact" from "ConfirmPlay refuses" in about two seconds.
+
+Receipt: Research/beta0_receipt_2026-10-23.md, sections 6.1-6.7 and decisions
+1-12, with the evidence images force-added under Research/evidence/ because
+*.png is globally gitignored.

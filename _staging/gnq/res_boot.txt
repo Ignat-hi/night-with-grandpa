@@ -1,1 +1,2 @@
-REPL READY qdir=E:\GNight\_staging\gnq
+KEEPALIVE = EditorPythonScripting
+REPL READY qdir=E:\GNight\_staging\gnq handle=<_DelegateHandle object at 0x0000000262B45730>

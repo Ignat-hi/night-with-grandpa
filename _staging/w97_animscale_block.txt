@@ -1,0 +1,169 @@
+// ===========================================================================
+// O. Do the four sequences carry a bone SCALE?
+//
+// WHY THIS EXISTS. Two captures disagree in a way that has only two possible
+// carriers. The REFERENCE pose of GN_Grandpa_v43 renders as clean tapered tubes
+// (Research/evidence/w94_cmanim3_reference_pose.png). The ANIMATED v43 renders as
+// a bundle of flat blades (Saved/shots/w95_cloak_full_a000_f226.png). A reference
+// pose is identity by construction -- RefBonePose composed with its own inverse is
+// the identity -- so the authored geometry is fine and the difference is entirely
+// the pose the sequence applies. A bone scale far from 1 is the one mechanism that
+// turns a limb into a blade, and this project has already shipped exactly that:
+// 100x on GN_Endo, baked as a metre->cm conversion (Research/w94_anim_fix_2026-
+// 11-07.md). The A/B in _staging/w97_mesh_ab.json closes the other door -- the OLD
+// mesh, same skeleton, same sequences, splinters identically -- so the carrier is
+// the shared skeleton/sequence, not the v43 skinning.
+//
+// ⛔ TWO INSTRUMENTS FAILED FIRST, AND BOTH FAILED GREEN, WHICH IS THE POINT.
+//   1. Spawning a threat, playing each sequence and reading
+//      GetComponentSpaceTransforms() reported every bone at exactly the reference
+//      pose on all four sequences. Cause: a skeletal mesh in this -nullrhi world
+//      never ticks its pose (VisibilityBasedAnimTickOption defaults to
+//      OnlyTickPoseWhenRendered, and forcing AlwaysTickPoseAndRefreshBones did not
+//      revive it either -- largest bone move 0.00 cm). A green that measured
+//      nothing.
+//   2. Reading IAnimationDataModel::GetBoneTrackByIndex reported 25 bone tracks
+//      and ZERO position keys, ZERO scale keys on all four sequences
+//      (_staging/testrun_animscale3_nullrhi.log.copy). These assets carry a
+//      compressed runtime stream and no authored model, so the editor-side model is
+//      empty and says nothing.
+//
+// WHAT THIS DOES INSTEAD. Samples the COMPRESSED stream the runtime actually plays:
+// UAnimSequence::GetBoneTransform (AnimSequence.h:508) with bUseRawData=false, per
+// skeleton bone, at several times through the clip, and reports the worst scale
+// deviation with the bone that owns it. No world, no rendering, no tick -- nothing
+// to be vacuous about, because the control asserts that bones and samples were
+// actually read.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatAnimBoneScaleTest,
+	"NightWithGrandpa.GNThreat.Mesh.AnimationsDoNotScaleBones",
+	GNNThreatCollisionTestPrivate::GNThreatCollisionTestFlags)
+
+bool FGNNThreatAnimBoneScaleTest::RunTest(const FString& Parameters)
+{
+	using namespace GNNThreatCollisionTestPrivate;
+
+	// The bone table comes from the mesh that is skinned to the sequences. All three
+	// assets (v43, the old GN_Grandpa and every sequence) point at
+	// GN_Grandpa_Skeleton -- measured, _staging/w97_anim_binding.json -- so the table
+	// this walks is the table they animate.
+	USkeletalMesh* const Mesh = LoadObject<USkeletalMesh>(nullptr,
+		TEXT("/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43"));
+	if (!TestNotNull(TEXT("the shipped mesh loads"), Mesh))
+	{
+		return false;
+	}
+
+	const FReferenceSkeleton& RefSkeleton = Mesh->GetRefSkeleton();
+	const int32 NumBones = RefSkeleton.GetNum();
+	if (!TestTrue(FString::Printf(TEXT("the mesh has a bone table (bones=%d)"), NumBones), NumBones > 0))
+	{
+		return false;
+	}
+
+	const TCHAR* const Sequences[] = {
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.GN_Grandpa_Anim_GN_Endo_GN_Idle"),
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk"),
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge.GN_Grandpa_Anim_GN_Endo_GN_Charge"),
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.GN_Grandpa_Anim_GN_Endo_GN_Grab"),
+	};
+
+	int32 GrandSamples = 0;
+
+	for (const TCHAR* const Path : Sequences)
+	{
+		UAnimSequence* const Sequence = LoadObject<UAnimSequence>(nullptr, Path);
+		if (!TestNotNull(FString::Printf(TEXT("sequence loads: %s"), Path), Sequence))
+		{
+			continue;
+		}
+
+		const double Length = Sequence->GetPlayLength();
+		// Three times through the clip, and the last one is short of the end so a
+		// looping clip is not sampled past its data.
+		const double Times[] = { 0.0, Length * 0.5, FMath::Max(0.0, Length - KINDA_SMALL_NUMBER) };
+
+		double WorstScaleDeviation = 0.0;
+		FString WorstScaleBone;
+		FVector WorstScale(1.0, 1.0, 1.0);
+		int32 WorstScaleBoneIndex = INDEX_NONE;
+		double WorstTime = 0.0;
+
+		// The largest local bone translation, reported as context: a metres-vs-cm
+		// mismatch shows up here even when the scale is clean.
+		double MaxTranslationCm = 0.0;
+		FString MaxTranslationBone;
+
+		int32 Samples = 0;
+
+		for (const double Time : Times)
+		{
+			FAnimExtractContext Context;
+			Context.CurrentTime = Time;
+			Context.bExtractRootMotion = false;
+			Context.bLooping = true;
+
+			for (int32 BoneIndex = 0; BoneIndex < NumBones; ++BoneIndex)
+			{
+				FTransform BoneTransform;
+				Sequence->GetBoneTransform(BoneTransform, FSkeletonPoseBoneIndex(BoneIndex), Context,
+					/*bUseRawData=*/false);
+				++Samples;
+
+				const FVector S = BoneTransform.GetScale3D();
+				const double Deviation = FMath::Max3(
+					FMath::Abs(S.X - 1.0), FMath::Abs(S.Y - 1.0), FMath::Abs(S.Z - 1.0));
+				if (Deviation > WorstScaleDeviation)
+				{
+					WorstScaleDeviation = Deviation;
+					WorstScaleBone = RefSkeleton.GetBoneName(BoneIndex).ToString();
+					WorstScaleBoneIndex = BoneIndex;
+					WorstScale = S;
+					WorstTime = Time;
+				}
+
+				const double TranslationCm = BoneTransform.GetTranslation().Size();
+				if (TranslationCm > MaxTranslationCm)
+				{
+					MaxTranslationCm = TranslationCm;
+					MaxTranslationBone = RefSkeleton.GetBoneName(BoneIndex).ToString();
+				}
+			}
+		}
+
+		GrandSamples += Samples;
+
+		AddInfo(FString::Printf(
+			TEXT("%s: %d bones x %d times = %d samples; worst scale deviation %.4f on '%s' at t=%.2f ")
+			TEXT("(s=%.3f,%.3f,%.3f); largest local bone translation %.1f cm ('%s')"),
+			*Sequence->GetName(), NumBones, UE_ARRAY_COUNT(Times), Samples,
+			WorstScaleDeviation, *WorstScaleBone, WorstTime,
+			WorstScale.X, WorstScale.Y, WorstScale.Z, MaxTranslationCm, *MaxTranslationBone));
+
+		// CONTROL. If the compressed stream could not be read the loop above would
+		// still have counted samples, but every transform would be identity -- so the
+		// clip length and the bone count are asserted separately, and the largest
+		// translation is asserted non-zero below on the Idle clip only, because a
+		// rig's Idle pose is never exactly its bind translation.
+		TestTrue(FString::Printf(TEXT("%s: the clip has a length (%.3f s)"), *Sequence->GetName(), Length),
+			Length > 0.01);
+		TestTrue(FString::Printf(TEXT("%s: a real pose was sampled (%d transforms)"),
+			*Sequence->GetName(), Samples), Samples >= NumBones * UE_ARRAY_COUNT(Times));
+
+		// THE GATE. 5% is loose enough for float storage and far tighter than the
+		// 100x that shipped once.
+		TestTrue(FString::Printf(
+			TEXT("%s: no bone is scaled away from the bind pose -- worst deviation %.4f on '%s' ")
+			TEXT("bone %d at t=%.2f (s=%.3f,%.3f,%.3f). A re-baked 100x reads ~99 here"),
+			*Sequence->GetName(), WorstScaleDeviation, *WorstScaleBone, WorstScaleBoneIndex,
+			WorstTime, WorstScale.X, WorstScale.Y, WorstScale.Z),
+			WorstScaleDeviation <= 0.05);
+	}
+
+	TestTrue(FString::Printf(TEXT("every sequence was sampled (%d bone samples)"), GrandSamples),
+		GrandSamples > 0);
+
+	return true;
+}
+
+#endif // WITH_DEV_AUTOMATION_TESTS

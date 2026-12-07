@@ -1,0 +1,317 @@
+{
+ "bones": {
+  "root": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "pelvis": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.0,
+    0.0,
+    0.95
+   ]
+  },
+  "spine_01": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.0,
+    0.0,
+    1.02
+   ]
+  },
+  "spine_02": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "rest_head": [
+    0.0,
+    -0.02,
+    1.18
+   ]
+  },
+  "spine_03": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.0,
+    -0.04,
+    1.34
+   ]
+  },
+  "neck": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.0,
+    -0.05,
+    1.48
+   ]
+  },
+  "head": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.0,
+    -0.06,
+    1.58
+   ]
+  },
+  "jaw": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    -0.0,
+    -0.0
+   ],
+   "rest_head": [
+    0.0,
+    -0.062,
+    1.735
+   ]
+  },
+  "clavicle.L": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    -0.0,
+    -0.0
+   ],
+   "rest_head": [
+    0.02,
+    -0.04,
+    1.46
+   ]
+  },
+  "upperarm.L": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.18,
+    -0.02,
+    1.48
+   ]
+  },
+  "forearm.L": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.2,
+    -0.01,
+    1.18
+   ]
+  },
+  "hand.L": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.22,
+    0.005,
+    0.9
+   ]
+  },
+  "fingers.L": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.23,
+    0.012,
+    0.78
+   ]
+  },
+  "clavicle.R": {
+   "pose_identity": true,
+   "t": [
+    -0.0,
+    -0.0,
+    -0.0
+   ],
+   "rest_head": [
+    -0.02,
+    -0.04,
+    1.46
+   ]
+  },
+  "upperarm.R": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    -0.18,
+    -0.02,
+    1.48
+   ]
+  },
+  "forearm.R": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    -0.2,
+    -0.01,
+    1.18
+   ]
+  },
+  "hand.R": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    -0.22,
+    0.005,
+    0.9
+   ]
+  },
+  "fingers.R": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    -0.23,
+    0.012,
+    0.78
+   ]
+  },
+  "thigh.L": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "rest_head": [
+    0.09,
+    -0.01,
+    0.93
+   ]
+  },
+  "shin.L": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.1,
+    -0.02,
+    0.52
+   ]
+  },
+  "foot.L": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    0.1,
+    -0.03,
+    0.1
+   ]
+  },
+  "thigh.R": {
+   "pose_identity": true,
+   "t": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "rest_head": [
+    -0.09,
+    -0.01,
+    0.93
+   ]
+  },
+  "shin.R": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    -0.1,
+    -0.02,
+    0.52
+   ]
+  },
+  "foot.R": {
+   "pose_identity": true,
+   "t": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rest_head": [
+    -0.1,
+    -0.03,
+    0.1
+   ]
+  }
+ },
+ "pose_position": "POSE"
+}

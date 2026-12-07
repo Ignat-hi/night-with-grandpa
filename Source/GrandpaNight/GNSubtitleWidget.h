@@ -7,39 +7,34 @@
 // just never got a real widget to point at.
 //
 // -----------------------------------------------------------------------------
-// ⚠ LEGAL: THE TEXT THIS WIDGET DISPLAYS IS NOT SHIPPABLE AS IT STANDS
+// LEGAL: VoxCPM2 / Apache-2.0 — the old XTTS-v2/CPML block was REFUTED
 // -----------------------------------------------------------------------------
-// All 44 XTTS-v2 lines (22 entries x RU+EN in Audio/Voice/subtitles.json) were
-// produced by coqui/XTTS-v2, which is distributed under the Coqui Public Model
-// License (CPML). CPML clause 4 restricts "a machine learning model AND ITS
-// OUTPUTS" to non-commercial use. This is an OUTPUT-level restriction, so
-// re-licensing the audio files, or the model's own voice, does not clear it —
-// the lines must be RE-RECORDED by a voice actor before any commercial build.
-// Building this widget is correct engineering and is not blocked by that. The
-// content it displays is. See CLAIMS_LEDGER.md row 12 and AUDIO_SOURCES.md.
+// All 44 voice lines (22 entries x RU+EN in Audio/Voice/subtitles.json) are
+// VoxCPM2 output under Apache-2.0. There is no Coqui model and no CPML anywhere
+// on the playback path (AUDIO_SOURCES.md:17-23; GNVoiceSubsystem.h:6-12, which
+// keeps the XTTS baseline archived as non-shipping provenance). The earlier
+// block here claimed CPML output restrictions and demanded a re-recording pass;
+// both claims are withdrawn — see docs/topic/known-false-claims.md.
 //
 // -----------------------------------------------------------------------------
-// ⚠ PACKAGED BUILDS ARE SILENT — THIS WIDGET WILL LOOK PERFECT AND BE DEAF
+// PACKAGING: the WAVs ARE staged — the old "packaged builds are silent" block
+// was REFUTED
 // -----------------------------------------------------------------------------
-// UGNVoiceSubsystem streams its WAVs with FFileHelper::LoadFileToArray against
-// FPaths::ProjectDir() / TEXT("Audio/Voice") (GNVoiceSubsystem.cpp:277-287). It
-// does NOT reference them as a staged asset, so nothing puts them in the pak.
-// In PIE and in a launched editor build the absolute project path resolves and
-// audio plays. In a packaged build the path does not exist, PlayVoiceLine logs
-// "[GNVoice] WAV missing", and the night is MUTED while the subtitles keep
-// timing out perfectly from the manifest. A packaged-build audio pass will look
-// like a subtitle-timing bug and is not one.
-//
-// Fix, owned by the Config lane and NOT by this file: stage the folder, e.g. in
-// the packaging settings
-//     +DirectoriesToAlwaysStageAsNonUFS=(Path="Audio/Voice")
-// which also covers subtitles.json, without which LoadVoiceManifest() fails
-// outright and this widget has nothing to show.
+// UGNVoiceSubsystem streams its WAVs with FFileHelper::LoadFileToArray
+// (GNVoiceSubsystem.cpp:496) against FPaths::ProjectDir() / TEXT("Audio/Voice")
+// (the path is built at :358-359 and :533).
+// Config\DefaultGame.ini:70 stages that folder with the MANDATORY leading `..`:
+//     +DirectoriesToAlwaysStageAsNonUFS=(Path="../Audio/Voice")
+// The `..` is explained at DefaultGame.ini:34-51: `Audio/Voice` is resolved
+// relative to Content\, i.e. <Project>\Content\Audio\Voice, which does not
+// exist, and UAT logs only a warning and continues — a silent no-op that reads
+// like a fix. Do not "correct" the path by dropping the `..`; that is exactly
+// the form those lines warn about.
 //
 // -----------------------------------------------------------------------------
 // ⚠ HARD RULE: THIS WIDGET MUST NEVER SURFACE EGNProximity
 // -----------------------------------------------------------------------------
-// EGNProximity (GNGameTypes.h:29-35) is Far/Near/Close — a "how close is he"
+// EGNProximity (GNGameTypes.h:37-42) is Far/Near/Close — a "how close is he"
 // readout. Rendering it converts a LISTENING problem into a READING problem,
 // and the listening problem is the game (GDD §2.1: he hunts by sound; there is
 // no health bar). GAMEPLAY_LOOP.md §9.2 reached this independently from
@@ -66,8 +61,8 @@ class UTextBlock;
  * which fires once the line is already over — useless for showing it. So this
  * widget polls in NativeTick, which is why the tick contract below matters.
  *
- * ── Tick contract (verified in the installed UE 5.8 source) ──
- * UUserWidget::UpdateCanTick() (UserWidget.cpp:2348) computes
+ * ── Tick contract (verified in the engine source on this machine, UE 5.9) ──
+ * UUserWidget::UpdateCanTick() (UserWidget.cpp:2379) computes, at :2392,
  *     bCanTick |= !WidgetBPClass || WidgetBPClass->ClassRequiresNativeTick();
  * and UWidgetBlueprint::UpdateTickabilityStatsAndInputRegistration
  * (WidgetBlueprint.cpp:1563) sets that flag from
@@ -81,19 +76,21 @@ class UTextBlock;
  *
  * ── RU and EN run on separate timelines, and this class does not merge them ──
  * The manifest self-times: each row carries dur_ru and dur_en, and
- * GetSubtitleFade() (GNVoiceSubsystem.cpp:349-362) fades against the duration
+ * GetSubtitleFade() (GNVoiceSubsystem.cpp:707-721) fades against the duration
  * of ActiveLang — the language of the line actually playing, not of the current
  * setting. SetLanguage() restarts a mid-flight line from the top in the new
- * language (GNVoiceSubsystem.cpp:163-170), so the two timelines never overlap.
- * Measured off the real manifest (22 entries):
- *     RU  mean 3466 ms  min 1560  max 5930
- *     EN  mean 2827 ms  min 1050  max 4131
- *     |difference|  mean 798 ms  max 2857 ms   (grandpa_04: 5.930 s vs 3.073 s)
- * RU is the longer timeline across the board, so RU is what the layout has to
- * survive. CONSEQUENCE FOR THIS CLASS: never cache a duration, never keep a
- * local timer, never divide elapsed time by anything. Every timing number is
- * read from the subsystem in the language it is already expressed in. A single
- * shared timeline here would desync by up to 2.857 s.
+ * language (GNVoiceSubsystem.cpp:302-338), so the two timelines never overlap.
+ * Measured off the shipped manifest (22 entries, re-derived 2026-12-06):
+ *     RU  mean 2236 ms  min 870   max 3882
+ *     EN  mean 2479 ms  min 1258  max 3706
+ *     |difference|  mean 486 ms  max 1667 ms   (grandma_03: 2.039 s vs 3.706 s)
+ * EN is longer on 16 of 22 rows and RU on 6, so neither language is "the one
+ * the layout has to survive": it must survive the per-row maximum, and each row
+ * is timed in the language actually playing. CONSEQUENCE FOR THIS CLASS: never
+ * cache a duration, never keep a local timer, never divide elapsed time by
+ * anything. Every timing number is read from the subsystem in the language it is
+ * already expressed in (GetSubtitleFade(), GNVoiceSubsystem.cpp:707-721). A
+ * single shared timeline here would desync by up to 1.667 s.
  */
 // NOT UCLASS(Abstract). CreateInstanceInternal rejects CLASS_Abstract in every
 // non-shipping build ("Abstract, Deprecated or Replaced classes are not allowed

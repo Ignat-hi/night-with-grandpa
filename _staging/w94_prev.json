@@ -1,0 +1,11 @@
+{
+ "errors": [
+  "level: type object 'EditorAssetLibrary' has no attribute 'set_current_level'",
+  "select old: type object 'EditorAssetLibrary' has no attribute 'select_asset'",
+  "prevold shot never appeared"
+ ],
+ "phase": "shotnew",
+ "frame": 1761,
+ "exists_new": true,
+ "exists_old": true
+}

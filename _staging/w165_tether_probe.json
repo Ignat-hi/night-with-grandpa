@@ -1,0 +1,32 @@
+{
+  "verts": 5153,
+  "tris": 9199,
+  "nodes_in_mesh": 5153,
+  "unreferenced_verts": 0,
+  "kinematic": 2126,
+  "dynamic": 3027,
+  "author_said": {
+    "kinematic": 2126,
+    "dynamic": 3032,
+    "untethered": 5,
+    "source": "_staging/w164_author.log stage 6"
+  },
+  "seeds": 252,
+  "kinematic_without_dynamic_neighbour": 1874,
+  "dynamic_reachable": 3027,
+  "dynamic_unreachable": 0,
+  "replay_matches_author": false,
+  "unreachable_detail": [],
+  "cause_is_pocket": true,
+  "repair": {
+    "promoted": 0,
+    "promoted_z_cm": [],
+    "kinematic_after": 2126,
+    "dynamic_after": 3027,
+    "g_range_promoted_before": [],
+    "dynamic_after_reachable": 3027,
+    "dynamic_after_unreachable": 0,
+    "every_dynamic_has_dynamic_neighbour": true,
+    "replay_after_repair_matches_author_target": true
+  }
+}

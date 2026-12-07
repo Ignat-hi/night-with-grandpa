@@ -16,31 +16,34 @@
 // A correct hysteresis yields about 2 switches per patrol leg, so ~46 for the
 // night. It produced 24,831 - a factor of ~540.
 //
-// The cause is one identifier. GNThreat.cpp:1421 read
+// The cause is one identifier. The gate now lives at GNThreat.cpp:2142-2170,
+// with the fixed off-delay arm at :2160 and the moving arm at :2161. The
+// pre-fix version read
 //
 //     bWasPatrolling ? (WanderMovingSeconds < WanderIdleAnimDelay)   // WRONG
 //                     : (WanderMovingSeconds >= WanderMovingAnimDelay)
 //
 // `WanderMovingSeconds` is the accumulator that grows WHILE HE IS MOVING, so
 // during continuous patrol it climbs monotonically and is never reset (it is
-// zeroed at GNThreat.cpp:1410 only when the path following component reports
+// zeroed at GNThreat.cpp:2151 only when the path following component reports
 // Idle). Once it passes `WanderIdleAnimDelay` both branch tests become
 // constants in OPPOSITE directions:
 //
 //     was patrolling -> (M < 1.2) = false   -> play Idle
 //     was idle       -> (M >= 0.6) = true   -> play Walk
 //
-// so `bShouldPatrol == !bWasPatrolling` identically, the `!=` guard at :1424 is
-// unconditionally satisfied, and the gate fires every frame forever. The delay
-// the exit branch wanted was `WanderIdleSeconds`, which is written at :1405 and
-// :1411 and read NOWHERE in the codebase - dead state, and the reason
-// GNThreat.h:157-158 ("Accumulated time in each condition") describes a design
+// so `bShouldPatrol == !bWasPatrolling` identically, the guard at :2163
+// (`if (bShouldPatrol == bWasPatrolling) return false;`) is unconditionally
+// satisfied, and the gate fires every frame forever. The delay the exit branch
+// wanted was `WanderIdleSeconds`, which is written at :2146 and :2152 and was
+// read NOWHERE before the fix - dead state, and the reason
+// GNThreat.h:156-158 ("Accumulated time in each condition") describes a design
 // that was never written.
 //
 // It is not cosmetic. Every PlayAnim rewinds the sequence:
 // FAnimSingleNodeInstanceProxy::SetAnimationAsset sets `CurrentTime = 0.f` at
 // AnimSingleNodeInstanceProxy.cpp:217, reached via
-// SkeletalMeshComponent.cpp:4278 -> :4287 -> :4302. So a 1.30 s walk cycle
+// SkeletalMeshComponent.cpp:4281 -> :4294 -> :4305. So a 1.30 s walk cycle
 // survives one 13.3 ms frame and is rewound, forever: the pose is pinned to
 // ~1% of the cycle. Test 5 pins that rewind, because it is the fact that turns
 // a log-line count into a visible freeze.
@@ -72,10 +75,11 @@
 // ------------------------------------
 // The gate was welded to `AIC->GetPathFollowingComponent()->GetStatus()` inside
 // UpdateMovement, so no unit test could reach it. Rather than fake that status,
-// the gate is extracted verbatim into a private
-// `UpdateWanderAnimHysteresis(DeltaSeconds, bMoveIdle)` that UpdateMovement calls
-// with the real status. The test then drives the REAL shipping decision code,
-// supplying the one input by hand. That is a pure code move: no behaviour change,
+// the gate is extracted verbatim into a PUBLIC
+// `UpdateWanderAnimHysteresis(DeltaSeconds, bMoveIdle)` (GNThreat.h:252, public
+// so a test can reach it) that UpdateMovement calls with the real status. The
+// test then drives the REAL shipping decision code, supplying the one input by
+// hand. That is a pure code move: no behaviour change,
 // and the buggy lines are the lines under test.
 //
 // Faking the status was rejected for two measured reasons. `SetStatus` is
@@ -88,13 +92,15 @@
 // AAIController in every test - more moving parts, and the extraction is a
 // smaller diff.
 //
-// COMPILED BY NOTHING
-// -------------------
-// Phase A: no UBT, no editor. Every engine API called below was read out of the
-// installed 5.8.3 source and is cited at the call site, but a citation is not a
-// compile. UNVERIFIED: that this file compiles. What settles it: build the
-// module (GrandpaNight.Build.cs needs no change - see below) and run
-// `Automation RunTests NightWithGrandpa.GNThreat.Anim`.
+// COMPILED AND EXECUTED
+// ---------------------
+// This section used to be headed "COMPILED BY NOTHING" and said it was
+// UNVERIFIED that the file compiles. That was true only on the day it was
+// written, in a pass where the build was off limits; it is not true now. The
+// file is part of the module and its tests are on the automation roster, so
+// every full suite run compiles and executes it (the current counts live in
+// BUILD_REPORT.md, not here). The engine API citations below were re-read
+// against the installed UE 5.9 source for this revision.
 //
 // NO Build.cs CHANGE IS REQUIRED. GrandpaNight.Build.cs:32 already puts the flat
 // module root on the include path, which is why this file writes "GNThreat.h"
@@ -106,33 +112,36 @@
 //
 // ASSERTION TYPES, and why each call is shaped the way it is
 // ---------------------------------------------------------
-// Every overload used below was read out of AutomationTest.h this session, and
-// two of them are easy to get wrong:
+// Re-read against the installed UE 5.9 header for this revision. The previous
+// version quoted 5.8.3 line numbers and ONE claim that 5.9 has since made false:
 //
-//   * `TestEqual(const FString&, float, float, float Tolerance = ...)`
-//     (AutomationTest.h:2034) vs the unconstrained template
-//     `TestEqual(const TCHAR*, const ValueType&, const ValueType&)` (:2185).
-//     With a `TEXT("...")` first argument the TEMPLATE wins - exact match on
-//     `const TCHAR*` beats a user-defined FString conversion - and it compares
-//     floats with `!=`, i.e. NO tolerance. So every float comparison here passes
-//     an `FString` and an explicit tolerance, which forces :2034.
+//   * `TestEqual(const TCHAR*, float, float, float Tolerance = ...)` now EXISTS
+//     at AutomationTest.h:2127, so a `TEXT("...")` first argument plus two
+//     floats resolves to the TOLERANCE overload. (In 5.8.3 there was no TCHAR*
+//     float overload, so the generic template won and compared with `!=` -
+//     which is what the old text warned about.) Every float comparison here
+//     still passes an `FString` and an explicit tolerance, which is the
+//     `TestEqual(const FString&, float, float, float)` overload at :2173: not
+//     because the TCHAR* form is broken any more, but because spelling the
+//     tolerance is the one form whose meaning cannot change with an overload set.
 //
-//   * `TestEqual` / `TestNotEqual` deduce ONE `ValueType` from both arguments
-//     (:2185, :2412). `AnimWander` is `TObjectPtr<UAnimSequence>` while
+//   * The generic template is `TestEqual(const TCHAR*, const ValueType&,
+//     const ValueType&)` at :2325. It deduces ONE `ValueType` from both
+//     arguments. `AnimWander` is `TObjectPtr<UAnimSequence>` while
 //     `GetCurrentAnimSequence()` returns `UAnimSequence*`; passing one raw and
 //     one wrapped is a deduction failure, not a comparison. So every pointer
 //     comparison here calls `.Get()` on the TObjectPtr side.
 //
-//   * `TestNull` has both a `const TCHAR*` (:2530) and an `const FString&`
-//     (:2532) form; the first-argument type disambiguates them, so both spellings
-//     are safe. `TestNotNull` is a template on `const ValueType*` (:2449).
+//   * `TestNull` has both a `const TCHAR*` (:2669) and a `const FString&`
+//     (:2671) form; the first-argument type disambiguates them, so both spellings
+//     are safe. `TestNotNull` is a template on `const ValueType*` (:2588).
 //   * `FindFProperty<T>(const UStruct*, const TCHAR*, ...)` is
-//     UnrealType.h:7418 - that is the form used in test 3.
+//     UnrealType.h:7461 - that is the form used in test 3.
 //
 // WHY FScopedTestWorld IS DUPLICATED HERE
 // ---------------------------------------
 // The project's own fixture is `struct FScopedTestWorld` at
-// GNNThreatCollisionTests.cpp:233, in namespace GNNThreatCollisionTestPrivate
+// GNNThreatCollisionTests.cpp:255, in namespace GNNThreatCollisionTestPrivate (:157)
 // (:135) inside a .cpp - so it is NOT reachable from this translation unit.
 // Rather than edit another lane's file (WAVE_BRIEF section 1: file ownership is
 // absolute), this file carries its own copy under its own namespace. It is a
@@ -145,7 +154,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "GNThreat.h"
-#include "GNTestAccessors.h"
 
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -171,27 +179,31 @@
 // time. One struct per class, in the shared header, is the pattern the header's
 // own rationale describes.
 //
-// Only ONE member was unreachable here: `UpdateWanderAnimHysteresis` is
-// private (declared next to UpdateMovement, itself private since GNThreat.h:295).
-// Everything else this file touches is PUBLIC - GNThreat.h:28 opens `public:`
-// and it holds to :285, so AnimWander (:232), AnimPatrol (:246),
-// PlayAnim (:226), GetCurrentAnimSequence (:272), WanderMovingAnimDelay (:151),
-// WanderIdleAnimDelay (:155), WanderMovingSeconds (:160) and WanderIdleSeconds
-// (:161) are all read and written directly. If a member here stops compiling it
-// was made private on purpose - which is the right outcome.
+// NOTHING this file touches is unreachable. `UpdateWanderAnimHysteresis` is
+// PUBLIC (GNThreat.h:252, under a doc comment that says so: "Public so the gate
+// is testable"), so StepGate calls it directly and the accessor struct no longer
+// wraps it - that wrapper existed only because this comment used to claim the
+// member was private. Everything else is public too - `public:` opens at
+// GNThreat.h:27 and holds to :310 - so AnimWander (:258), AnimPatrol (:272),
+// PlayAnim (:225), GetCurrentAnimSequence (:298), WanderMovingAnimDelay (:150),
+// WanderIdleAnimDelay (:154), WanderMovingSeconds (:159) and WanderIdleSeconds
+// (:160) are all read and written directly. If a member here stops compiling it
+// was made private on purpose - which is the right outcome. The friend
+// declaration in GNThreat.h is still needed by GNThreatPerceptionTests.cpp for
+// the private perception handler; it is not needed here.
 // ===========================================================================
 
 namespace GNThreatAnimHysteresisTestPrivate
 {
-	// Quoted from the installed 5.8.3 header. Exactly one filter (ProductFilter,
-	// AutomationTest.h:133), at least one application context (:144). The
-	// static_asserts that force this are at AutomationTest.h:4127-4134.
+	// Quoted from the installed 5.9 header. Exactly one filter (ProductFilter,
+	// AutomationTest.h:140), at least one application context (:151). The
+	// static_asserts that force this are at AutomationTest.h:4601-4608.
 	//
 	// ProductFilter, not EngineFilter, because these assert a PROJECT design
 	// decision rather than engine behaviour - the same call
 	// GNAudioDirectorTests.cpp:89-92 makes. EditorContext | CommandletContext
 	// because the whole file is headless by construction. It does NOT set
-	// NonNullRHI (:105), so it stays runnable under -nullrhi.
+	// NonNullRHI (:106), so it stays runnable under -nullrhi.
 	static constexpr EAutomationTestFlags GNThreatAnimTestFlags =
 		EAutomationTestFlags::EditorContext
 		| EAutomationTestFlags::CommandletContext
@@ -199,12 +211,12 @@ namespace GNThreatAnimHysteresisTestPrivate
 
 	/** One tolerance for every float assertion, so the file has one number in
 	 *  it rather than five. UE_KINDA_SMALL_NUMBER is the same default
-	 *  AutomationTest.h:2034 uses. */
+	 *  AutomationTest.h:2173 uses. */
 	static constexpr float FloatTolerance = UE_KINDA_SMALL_NUMBER;
 
 	/**
-	 * A throwaway UWorld, transcribed from GNNThreatCollisionTests.cpp:233-339
-	 * (namespace GNNThreatCollisionTestPrivate, :135) - see the file header for
+	 * A throwaway UWorld, transcribed from GNNThreatCollisionTests.cpp:255-332
+	 * (namespace GNNThreatCollisionTestPrivate, :157) - see the file header for
 	 * why it is duplicated rather than shared.
 	 *
 	 * The world-creation sequence is the engine's own blessed headless pattern,
@@ -238,9 +250,11 @@ namespace GNThreatAnimHysteresisTestPrivate
 	 * BeginPlay leaves behind quietly reads the constructor's value instead.
 	 *
 	 * For THIS file that failure mode is not subtle, it is total: AnimWander and
-	 * AnimPatrol are resolved in BeginPlay (GNThreat.cpp:841-853), so without it
-	 * both are null, the gate's own guard at :1401 is false, and every test below
-	 * would pass while asserting nothing. That is why SpawnThreatWithAnim refuses
+	 * AnimPatrol are resolved in BeginPlay (GNThreat.cpp:1418-1456 - the
+	 * ResolveDefault lambda at :1418, AnimWander at :1428, AnimPatrol at :1435),
+	 * so without it both are null, the gate's call-site guard (State == Wander
+	 * && AnimWander && AnimPatrol, GNThreat.cpp:2009) is false, and every
+	 * test below would pass while asserting nothing. That is why SpawnThreatWithAnim refuses
 	 * to return an actor whose anim properties are still null.
 	 *
 	 * UWorld::BeginPlay() is the wrong door: World.h:3969-3971 says it "will
@@ -360,8 +374,9 @@ namespace GNThreatAnimHysteresisTestPrivate
 	 *
 	 * The null checks are not defensive boilerplate, they are what keeps these
 	 * tests honest: AnimWander and AnimPatrol are resolved in BeginPlay
-	 * (GNThreat.cpp:841-853) and the gate's own guard is
-	 * `State == Wander && AnimWander && AnimPatrol` (:1401). An actor with
+	 * (GNThreat.cpp:1418-1456) and the null guard is the CALL SITE's
+	 * `State == Wander && AnimWander && AnimPatrol` (:2009) - the gate
+	 * itself has no null check of its own. An actor with
 	 * either null SKIPS the gate completely, so every test below would pass while
 	 * asserting nothing. Better to fail loudly.
 	 */
@@ -387,11 +402,11 @@ namespace GNThreatAnimHysteresisTestPrivate
 			return nullptr;
 		}
 
-		if (!Test.TestNotNull(TEXT("AnimWander resolved (GNThreat.cpp:846)"), Grandpa->AnimWander.Get()))
+		if (!Test.TestNotNull(TEXT("AnimWander resolved (GNThreat.cpp:1428)"), Grandpa->AnimWander.Get()))
 		{
 			return nullptr;
 		}
-		if (!Test.TestNotNull(TEXT("AnimPatrol resolved (GNThreat.cpp:853)"), Grandpa->AnimPatrol.Get()))
+		if (!Test.TestNotNull(TEXT("AnimPatrol resolved (GNThreat.cpp:1435)"), Grandpa->AnimPatrol.Get()))
 		{
 			return nullptr;
 		}
@@ -435,10 +450,12 @@ namespace GNThreatAnimHysteresisTestPrivate
 	}
 
 	/** One step of the real gate, with the path status supplied by hand.
-	 *  bMoveIdle mirrors GNThreat.cpp:1370: false = MOVING, true = Idle. */
+	 *  bMoveIdle mirrors GNThreat.cpp:1978: false = MOVING, true = Idle. */
 	static void StepGate(AGNThreat& Threat, float DeltaSeconds, bool bMoveIdle)
 	{
-		FGNThreatTestAccessor::UpdateWanderAnimHysteresis(Threat, DeltaSeconds, bMoveIdle);
+		// Direct call: the gate is public (GNThreat.h:252). The old wrapper in
+		// GNTestAccessors.h was justified by a comment claiming it was private.
+		Threat.UpdateWanderAnimHysteresis(DeltaSeconds, bMoveIdle);
 	}
 
 	// =========================================================================
@@ -631,10 +648,11 @@ bool FGNThreatWanderHysteresisDoesNotFlipPerFrameTest::RunTest(const FString& Pa
 			, TotalSwitches),
 		TotalSwitches <= 8);
 
-	// --- the two end states, so a gate that never switched at all also fails --
-	// A gate that returned early, or whose guard (:1401) silently no-op'd, would
-	// score 0 switches and PASS the two assertions above. These pin that it
-	// actually reached both poses.
+	// --- the moving end state, so a gate that never switched at all also fails --
+	// A gate that returned early, or whose call-site guard (GNThreat.cpp:2009)
+	// silently no-op'd, would score 0 switches and PASS the two assertions above.
+	// This pins the MOVING end state; the idle direction is covered by test 2 and
+	// test 5, not here (this test's last block is moving, so it ends on the walk).
 	TestEqual(FString(TEXT("inside a steady MOVING block the pose is the walk cycle")),
 		Grandpa->GetCurrentAnimSequence(), Grandpa->AnimPatrol.Get());
 
@@ -658,7 +676,7 @@ bool FGNThreatWanderHysteresisDoesNotFlipPerFrameTest::RunTest(const FString& Pa
 // reproduction of the entire bug, and it isolates the single identifier rather
 // than the behaviour it produces.
 //
-// Step 1 FAILS TODAY. On a patrolling instance with WanderMovingSeconds = 5.0
+// Step 1 FAILED before the fix. On a patrolling instance with WanderMovingSeconds = 5.0
 // (far past the 1.2 s off-delay) and WanderIdleSeconds = 0.0, the shipped gate
 // reads 5.0 < 1.2, gets false, and drops to Idle on frame one with no reason -
 // the pose changes for a condition that never happened.
@@ -700,7 +718,7 @@ bool FGNThreatIdleAccumulatorDrivesTheOffDelayTest::RunTest(const FString& Param
 
 	TestEqual(FString(TEXT(
 			"WanderMovingSeconds past the off-delay must NOT end the walk: the off-delay is about being IDLE, "
-			"and WanderIdleSeconds is 0. GNThreat.cpp:1421 read the moving accumulator here.")),
+			"and WanderIdleSeconds is 0. The pre-fix gate (GNThreat.cpp:2159-2161) read the moving accumulator here.")),
 		Grandpa->GetCurrentAnimSequence(), Grandpa->AnimPatrol.Get());
 
 	TestEqual(FString(TEXT("the idle accumulator is 0, which is the state under test")),
@@ -717,8 +735,8 @@ bool FGNThreatIdleAccumulatorDrivesTheOffDelayTest::RunTest(const FString& Param
 
 	// --- step 3: it resets rather than latching ---------------------------
 	// A fresh idle period must not re-drop him every frame. This pins that the
-	// accumulator is zeroed by the opposite transition (GNThreat.cpp:1405) and
-	// that the guard at :1424 is doing real work.
+	// accumulator is zeroed by the opposite transition (GNThreat.cpp:2146/:2152)
+	// and that the guard at :2163 is doing real work.
 	Grandpa->WanderIdleSeconds = 0.0f;
 	StepGate(*Grandpa, FrameDt, /*bPathIdle=*/true);
 	TestEqual(FString(TEXT("a fresh idle period keeps him on the standstill sequence")),
@@ -769,12 +787,12 @@ bool FGNThreatDelaysAreReadFromTheLiveInstanceTest::RunTest(const FString& Param
 	}
 
 	// --- 1. the authored values, read off the instance, not the CDO ---------
-	TestEqual(FString(TEXT("WanderMovingAnimDelay on the live instance is the authored 0.6 s (GNThreat.h:151)")),
+	TestEqual(FString(TEXT("WanderMovingAnimDelay on the live instance is the authored 0.6 s (GNThreat.h:150)")),
 		Grandpa->WanderMovingAnimDelay, 0.6f, FloatTolerance);
-	TestEqual(FString(TEXT("WanderIdleAnimDelay on the live instance is the authored 1.2 s (GNThreat.h:155)")),
+	TestEqual(FString(TEXT("WanderIdleAnimDelay on the live instance is the authored 1.2 s (GNThreat.h:154)")),
 		Grandpa->WanderIdleAnimDelay, 1.2f, FloatTolerance);
 
-	// The 2:1 ratio IS the anti-thrash property, named at GNThreat.h:153-154:
+	// The 2:1 ratio IS the anti-thrash property, named at GNThreat.h:152-153:
 	// "Deliberately about twice the ON delay so the two thresholds cannot be
 	// crossed in a single frame and thrash."
 	TestTrue(FString(TEXT("the off-delay must exceed the on-delay, or one frame can cross both")),
@@ -786,10 +804,10 @@ bool FGNThreatDelaysAreReadFromTheLiveInstanceTest::RunTest(const FString& Param
 	// "read from the wrong place" failure takes.
 	TestNull(FString::Printf(TEXT(
 			"WanderMovingAnimDelay is a plain member, not a UPROPERTY: nothing outside C++ can retune it, "
-			"so the 'read from a config/UPROPERTY' mechanism is closed by construction (GNThreat.h:151)")),
+			"so the 'read from a config/UPROPERTY' mechanism is closed by construction (GNThreat.h:150)")),
 		FindFProperty<FProperty>(AGNThreat::StaticClass(), TEXT("WanderMovingAnimDelay")));
 
-	TestNull(FString(TEXT("WanderIdleAnimDelay is a plain member too (GNThreat.h:155)")),
+	TestNull(FString(TEXT("WanderIdleAnimDelay is a plain member too (GNThreat.h:154)")),
 		FindFProperty<FProperty>(AGNThreat::StaticClass(), TEXT("WanderIdleAnimDelay")));
 
 	// --- 3. the gate FOLLOWS a mutation of the instance ----------------------
@@ -804,6 +822,7 @@ bool FGNThreatDelaysAreReadFromTheLiveInstanceTest::RunTest(const FString& Param
 
 	float SwitchToWalkSeconds = -1.0f;
 	float SwitchToIdleSeconds = -1.0f;
+	int32 SwitchCount = 0;
 	UAnimSequence* Previous = Grandpa->GetCurrentAnimSequence();
 
 	// 0..1 idle, 1..9 moving (an 8 s leg), 9..14 idle.
@@ -820,9 +839,16 @@ bool FGNThreatDelaysAreReadFromTheLiveInstanceTest::RunTest(const FString& Param
 			continue;
 		}
 
-		// Time since the current block started, so both numbers are "seconds into
-		// the leg" and are directly comparable with the retuned delays.
-		const float SinceBlockStart = (Seconds < 1.0f) ? Seconds : (Seconds - 1.0f);
+		++SwitchCount;
+
+		// Time since the CURRENT block started, so both numbers are "seconds into
+		// the leg" and are directly comparable with the retuned delays. The start
+		// has to be looked up per block: the old form subtracted 1.0 for every
+		// second past the first, so a switch in the THIRD block read as 12 s into
+		// the leg instead of 4 s - which made the `>= 4.0` bound below true for
+		// every possible off-delay, including zero.
+		const float BlockStart = (Seconds < 1.0f) ? 0.0f : (Seconds < 9.0f) ? 1.0f : 9.0f;
+		const float SinceBlockStart = Seconds - BlockStart;
 		if (SwitchToWalkSeconds < 0.0f && Now == Grandpa->AnimPatrol.Get())
 		{
 			SwitchToWalkSeconds = SinceBlockStart;
@@ -852,19 +878,31 @@ bool FGNThreatDelaysAreReadFromTheLiveInstanceTest::RunTest(const FString& Param
 			, SwitchToWalkSeconds),
 		SwitchToWalkSeconds >= 2.0f - 2.0f * FrameDt && SwitchToWalkSeconds <= 2.0f + 2.0f * FrameDt);
 
-	// The off-delay was retuned to 4.0 s and the leg is 8.0 s, so the walk must
-	// be held for at least the off-delay.
+	// The off-delay was retuned to 4.0 s, so the walk must end ~4.0 s into the
+	// idle block - and the bound is TWO-SIDED. `>= 4.0` alone is satisfied by
+	// the pre-fix block arithmetic for EVERY off-delay (a gate with the off-delay
+	// removed switched at 8.0 s into the leg and passed), so the upper bound is
+	// what makes a wrong measurement fail instead of looking like a pass.
 	TestTrue(FString::Printf(
-			TEXT("with the off-delay retuned to 4.0 s the walk must hold for it, and the leg was 8.0 s "
-				 "(switch to idle at %.3f s into the leg)")
+			TEXT("with the off-delay retuned to 4.0 s the walk must end ~4.0 s into the idle block, "
+				 "not earlier and not later (measured %.3f s)")
 			, SwitchToIdleSeconds),
-		SwitchToIdleSeconds >= 4.0f);
+		SwitchToIdleSeconds >= 4.0f - 2.0f * FrameDt && SwitchToIdleSeconds <= 4.0f + 2.0f * FrameDt);
 
-	// Finally, the total is a property of the SCRIPT, not of the delay values.
-	// If retuning the delays changed HOW MANY switches happen, something is
-	// switching for a reason other than locomotion - which is the defect.
-	TestEqual(FString(TEXT("retuning the delays must not change how many times the pose changes, only when")),
-		SwitchToWalkSeconds >= 0.0f && SwitchToIdleSeconds >= 0.0f, true);
+	// Finally, the total is a property of the SCRIPT, not of the delay values:
+	// exactly two switches (walk at ~2 s into the moving block, idle at ~4 s into
+	// the third). If retuning the delays changed HOW MANY switches happen,
+	// something is switching for a reason other than locomotion - that is the
+	// defect, and the wrong-accumulator gate produces thousands here because it
+	// flips every frame once the moving accumulator passes the off-delay. A gate
+	// that IGNORED the off-delay still makes two, which is why the timing bound
+	// above is also required: this assertion catches the thrash, that one
+	// catches the no-op.
+	TestEqual(FString::Printf(
+			TEXT("retuning the delays must not change how many times the pose changes, only when "
+				 "(measured %d switches)")
+			, SwitchCount),
+		SwitchCount, 2);
 
 	return true;
 }
@@ -872,7 +910,7 @@ bool FGNThreatDelaysAreReadFromTheLiveInstanceTest::RunTest(const FString& Param
 // ===========================================================================
 // TEST 4 - the two sequences are distinct real assets.
 //
-// `bWasPatrolling` at GNThreat.cpp:1419 is a POINTER comparison
+// `bWasPatrolling` at GNThreat.cpp:2155 is a POINTER comparison
 // (GetCurrentAnimSequence() == AnimPatrol). If AnimWander and AnimPatrol ever
 // aliased - a level pointing both properties at one asset, say - the gate would
 // degenerate into a permanent no-op and every count-based test above would pass
@@ -901,7 +939,7 @@ bool FGNThreatPatrolAndStandstillAreDistinctAssetsTest::RunTest(const FString& P
 
 	TestNotEqual(FString::Printf(TEXT(
 			"AnimWander (standstill) and AnimPatrol (gait) must be different assets, or the gate's "
-			"pointer comparison at GNThreat.cpp:1419 is always true and the gate never switches (%s vs %s)")
+			"pointer comparison at GNThreat.cpp:2155 is always true and the gate never switches (%s vs %s)")
 			, *Grandpa->AnimWander->GetName()
 			, *Grandpa->AnimPatrol->GetName()),
 		Grandpa->AnimWander.Get(), Grandpa->AnimPatrol.Get());
@@ -941,11 +979,11 @@ bool FGNThreatPatrolAndStandstillAreDistinctAssetsTest::RunTest(const FString& P
 // This is the fact that turns a log-line count into a VISIBLE defect, and it is
 // the reason 24,831 calls is a bug rather than a curiosity.
 //
-// Chain, all verified against the installed 5.8.3 source this session:
+// Chain, all verified against the installed 5.9 source this session:
 //
-//   SkeletalMeshComponent.cpp:4278  USkeletalMeshComponent::PlayAnimation
-//   SkeletalMeshComponent.cpp:4287    SetAnimation(NewAnimToPlay)
-//   SkeletalMeshComponent.cpp:4302      SingleNodeInstance->SetAnimationAsset(...)
+//   SkeletalMeshComponent.cpp:4281  USkeletalMeshComponent::PlayAnimation
+//   SkeletalMeshComponent.cpp:4294    SetAnimation(NewAnimToPlay)
+//   SkeletalMeshComponent.cpp:4305      SingleNodeInstance->SetAnimationAsset(...)
 //   AnimSingleNodeInstanceProxy.cpp:213  FAnimSingleNodeInstanceProxy::SetAnimationAsset
 //   AnimSingleNodeInstanceProxy.cpp:217    CurrentTime = 0.f;        <-- THE REWIND
 //
@@ -984,7 +1022,7 @@ bool FGNThreatPlayAnimRewindsToZeroTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// PlayAnimation sets AnimationSingleNode itself at SkeletalMeshComponent.cpp:4286,
+	// PlayAnimation sets AnimationSingleNode itself at SkeletalMeshComponent.cpp:4289,
 	// so a single-node instance exists after the first PlayAnim regardless of what
 	// the Blueprint authored. Assert it rather than assume it.
 	ResetToStandstill(*Grandpa);
@@ -995,7 +1033,7 @@ bool FGNThreatPlayAnimRewindsToZeroTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	TestEqual(FString(TEXT("the mesh ended up in AnimationSingleNode (GNThreat.cpp:1190)")),
+	TestEqual(FString(TEXT("the mesh ended up in AnimationSingleNode (GNThreat.cpp:1786)")),
 		Mesh->GetAnimationMode(), EAnimationMode::AnimationSingleNode);
 
 	// GetCurrentTime is public at AnimSingleNodeInstance.h:114 and reads the
@@ -1020,7 +1058,7 @@ bool FGNThreatPlayAnimRewindsToZeroTest::RunTest(const FString& Parameters)
 		Instance->GetCurrentTime(), 0.0f, FloatTolerance);
 
 	// And the live asset is what PlayAnim asked for, NOT what the legacy
-	// AnimationData struct holds. GNThreat.cpp:1214-1264 is the whole correction:
+	// AnimationData struct holds. GNThreat.cpp:1812-1842 is the whole correction:
 	// PlayAnimation never writes AnimationData.AnimToPlay, which is why an
 	// earlier probe read None forever while the walk cycle was in fact playing.
 	// UAnimSingleNodeInstance::GetAnimationAsset() returns UAnimationAsset* while
@@ -1032,7 +1070,7 @@ bool FGNThreatPlayAnimRewindsToZeroTest::RunTest(const FString& Parameters)
 		static_cast<const UAnimationAsset*>(Grandpa->AnimPatrol.Get()));
 
 	// The last field of the log line, `live=`, is read from this same accessor at
-	// GNThreat.cpp:1204-1211, so this assertion is the one that makes the log's
+	// GNThreat.cpp:1800-1807, so this assertion is the one that makes the log's
 	// 24,831/24,831 `live=` agreement meaningful rather than self-reported.
 	TestEqual(FString(TEXT("the accessor the log uses agrees with the asset PlayAnim was given")),
 		Grandpa->GetCurrentAnimSequence(), Grandpa->AnimPatrol.Get());

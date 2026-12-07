@@ -1,5 +1,5 @@
 <#
-  unreal_mcp.ps1 — minimal streamable-HTTP MCP client for the UE 5.8 ModelContextProtocol plugin.
+  unreal_mcp.ps1 — minimal streamable-HTTP MCP client for the UE 5.9 ModelContextProtocol plugin.
 
   USAGE (one-shot, from PowerShell):
     .\unreal_mcp.ps1 -Method tools/list

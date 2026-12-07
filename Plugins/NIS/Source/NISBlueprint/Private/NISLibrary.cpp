@@ -24,13 +24,21 @@ DEFINE_LOG_CATEGORY_STATIC(LogNISBlueprint, Log, All);
 static const FName SetNISModeInvalidEnumValueError= FName("SetNISModeInvalidEnumValueError");
 static const FName IsNISModeSupportedInvalidEnumValueError = FName("IsNISModeSupportedInvalidEnumValueError");
 
-UNISSupport UNISLibrary::NISSupport = UNISSupport::Supported;
-
-FNISUpscaler* UNISLibrary::NISUpscaler = nullptr;
-
 float UNISLibrary::SavedCustomScreenPercentage = 100.0f;
 
 bool UNISLibrary::bIsCustomMode = false;
+
+// SetNISMode documents (NISLibrary.h) that it owns the upscaler cvars, so "Off" must put
+// back what was there before NIS was enabled. These remember that pre-NIS state; the
+// cvars themselves are engine-global and outlive PIE sessions.
+namespace
+{
+	bool bNISUpscalingActive = false;
+	float PreNISScreenPercentage = 100.0f;
+	int32 PreNISTemporalAAUpscaler = 0;
+	int32 PreNISTemporalAAUpsampling = 0;
+	float PreNISMipMapLODBias = 0.0f;
+}
 
 
 static TAutoConsoleVariable<int32> CVarNISUpscalingAutomaticMipMapLODBias(
@@ -49,7 +57,23 @@ static TAutoConsoleVariable<float> CVarNISUpscalingAutomaticMipMapLODBiasOffset(
 
 bool UNISLibrary::IsNISModeSupported(UNISMode NISMode)
 {
-	return true;
+	const UEnum* Enum = StaticEnum<UNISMode>();
+
+	// UEnums are strongly typed, but then one can also cast a byte to an UEnum ...
+	if (Enum->IsValidEnumValue(int64(NISMode)) && (Enum->GetMaxEnumValue() != int64(NISMode)))
+	{
+		// Off never needs the upscaler. Every other mode needs NIS support, otherwise
+		// GetSupportedNISModes() would offer modes this class itself says cannot run.
+		return NISMode == UNISMode::Off || IsNISSupported();
+	}
+
+#if !UE_BUILD_SHIPPING
+	FFrame::KismetExecutionMessage(*FString::Printf(
+		TEXT("IsNISModeSupported should not be called with an invalid NISMode enum value (%lld) \"%s\""),
+		int64(NISMode), *Enum->GetDisplayNameTextByValue(int64(NISMode)).ToString()),
+		ELogVerbosity::Error, IsNISModeSupportedInvalidEnumValueError);
+#endif
+	return false;
 }
 
 void UNISLibrary::GetNISScreenPercentageRange(float& MinScreenPercentage, float& MaxScreenPercentage)
@@ -105,7 +129,9 @@ float UNISLibrary::GetNISRecommendedScreenPercentage(UNISMode NISMode)
 	default:
 		checkf(false, TEXT("dear NIS plugin NVIDIA developer, please update this code to handle the new enum values"));
 	case UNISMode::Off:
-		return 1.0f;
+		// The rest of this function and GetNISScreenPercentageRange() are in percent
+		// (50..100). Off means no upscaling, i.e. 100%, not a 1% screen percentage.
+		return 100.0f;
 	case UNISMode::UltraQuality:
 		return 77.0f;
 	case UNISMode::Quality:
@@ -140,16 +166,34 @@ void UNISLibrary::SetNISMode(UNISMode NISMode)
 			const bool bNISUpscalingEnabled = bNISEnabled && ( NISMode != UNISMode::Off);
 			CVarNISUpscalingEnable->Set(bNISUpscalingEnabled ? 1 : 0, ECVF_SetByCommandline);
 
+			static const auto CVarTemporalAAUpscaler = IConsoleManager::Get().FindConsoleVariable(TEXT("r.TemporalAA.Upscaler"));
+			static const auto CVarTemporalAAUpsampling = IConsoleManager::Get().FindConsoleVariable(TEXT("r.TemporalAA.Upsampling"));
+			static auto CVarScreenPercentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
+			static auto CVarMipMapLodBias = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MipMapLODBias"));
+
 			if(bNISUpscalingEnabled)
 			{
+				if (!bNISUpscalingActive)
+				{
+					// First enable: remember what to restore when NIS is turned off again.
+					bNISUpscalingActive = true;
+					PreNISTemporalAAUpscaler = CVarTemporalAAUpscaler ? CVarTemporalAAUpscaler->GetInt() : 0;
+					PreNISTemporalAAUpsampling = CVarTemporalAAUpsampling ? CVarTemporalAAUpsampling->GetInt() : 0;
+					PreNISScreenPercentage = CVarScreenPercentage ? CVarScreenPercentage->GetFloat() : 100.0f;
+					PreNISMipMapLODBias = CVarMipMapLodBias ? CVarMipMapLodBias->GetFloat() : 0.0f;
+				}
+
 				// Temporal upscalers such as DLSS might set this to 1, but we need r.TemporalAA.Upscaler to be 0 for NIS to work.
-				static const auto CVarTemporalAAUpscaler = IConsoleManager::Get().FindConsoleVariable(TEXT("r.TemporalAA.Upscaler"));
-				CVarTemporalAAUpscaler->SetWithCurrentPriority(bNISUpscalingEnabled ? 0 : 1);
+				if (CVarTemporalAAUpscaler)
+				{
+					CVarTemporalAAUpscaler->SetWithCurrentPriority(0);
+				}
 
-				static const auto CVarTemporalAAUpsampling = IConsoleManager::Get().FindConsoleVariable(TEXT("r.TemporalAA.Upsampling"));
-				CVarTemporalAAUpsampling->SetWithCurrentPriority(bNISUpscalingEnabled ? 0 : 1);
+				if (CVarTemporalAAUpsampling)
+				{
+					CVarTemporalAAUpsampling->SetWithCurrentPriority(0);
+				}
 
-				static auto CVarScreenPercentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
 				if (ensure(CVarScreenPercentage))
 				{
 					const float ScreenPercentage = GetNISRecommendedScreenPercentage(NISMode);
@@ -157,7 +201,6 @@ void UNISLibrary::SetNISMode(UNISMode NISMode)
 
 					if (CVarNISUpscalingAutomaticMipMapLODBias.GetValueOnAnyThread())
 					{
-						static auto CVarMipMapLodBias = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MipMapLODBias"));
 						if (ensure(CVarMipMapLodBias))
 						{
 							const float EffectivePrimaryResolutionFraction = ScreenPercentage * 0.01f;
@@ -167,13 +210,37 @@ void UNISLibrary::SetNISMode(UNISMode NISMode)
 					}
 				}
 			}
+			else if (bNISUpscalingActive)
+			{
+				// NIS turned off after it was on: restore the pre-NIS values so Off leaves
+				// the renderer as it found it, instead of stranding it at the last NIS
+				// screen percentage with temporal upscaling disabled.
+				bNISUpscalingActive = false;
+
+				if (CVarTemporalAAUpscaler)
+				{
+					CVarTemporalAAUpscaler->SetWithCurrentPriority(PreNISTemporalAAUpscaler);
+				}
+				if (CVarTemporalAAUpsampling)
+				{
+					CVarTemporalAAUpsampling->SetWithCurrentPriority(PreNISTemporalAAUpsampling);
+				}
+				if (CVarScreenPercentage)
+				{
+					CVarScreenPercentage->SetWithCurrentPriority(PreNISScreenPercentage);
+				}
+				if (CVarMipMapLodBias)
+				{
+					CVarMipMapLodBias->SetWithCurrentPriority(PreNISMipMapLODBias);
+				}
+			}
 		}
 	}
 	else
 	{
 #if !UE_BUILD_SHIPPING
 		FFrame::KismetExecutionMessage(*FString::Printf(
-			TEXT("SetNISMode should not be called with an invalid NISMode enum value (%d) \"%s\""), 
+			TEXT("SetNISMode should not be called with an invalid NISMode enum value (%lld) \"%s\""), 
 			int64(NISMode), *StaticEnum<UNISMode>()->GetDisplayNameTextByValue(int64(NISMode)).ToString()),
 			ELogVerbosity::Error, SetNISModeInvalidEnumValueError);
 #endif 

@@ -7,7 +7,7 @@
 // Outcome #5 - proven `listen` / `peek` / flashlight-battery - has never been
 // closed, because an unattended PIE run cannot make a sound: the only
 // movement-driven emitter is gated on `GetVelocity().Size() > 40.0f`
-// (GNCharacter.cpp:308) and an unattended pawn has velocity 0. `AGNVerbDriver`
+// (GNCharacter.cpp:515) and an unattended pawn has velocity 0. `AGNVerbDriver`
 // is the seam that presses the verbs instead. This file is what makes that seam
 // trustworthy BEFORE anyone spends a PIE night on it.
 //
@@ -51,21 +51,22 @@
 // (a) THE LOW BAND IS 384 s AWAY, NOT 96. The plan multiplies
 //     `BatteryLowFraction` 0.20 by `FlashlightBatteryCapacity` 480 to get 96 and
 //     calls it "96 s of lit time". 96 is the CHARGE REMAINING at the band edge.
-//     `GetBatteryBand()` (GNCharacter.cpp:1333-1335) tests
+//     `GetBatteryBand()` (GNCharacter.cpp:1954-1957, delegating to
+//     `ClassifyBattery` at :1896-1899) tests
 //     `FlashlightBatterySeconds / 480 < 0.20`, i.e. it opens when the charge is
 //     BELOW 96, which from full at `FlashlightBatteryDrainRate` 1.0/s
-//     (GNCharacter.h:638) is `480 - 96` = 384 s. A night is
+//     (GNCharacter.h:864) is `480 - 96` = 384 s. A night is
 //     `6 * RealSecondsPerGameHour` = 360 s. So `bFlickering`
-//     (GNCharacter.cpp:1508) never becomes true in a standard night, the
-//     dying-torch noise at :1558 NEVER FIRES, and the plan's "hold the torch
+//     (GNCharacter.cpp:2143) never becomes true in a standard night, the
+//     dying-torch noise at GNCharacter.cpp:2193 NEVER FIRES, and the plan's "hold the torch
 //     for 96 s and get a 0.35 Stalk" DOES NOT EXIST.
 //     `BatteryBandStaysFullAcrossAnEntireNight` below is the falsifiable form.
 //
-// (b) `SetListening(true)` FORCES THE FLASHLIGHT OFF (GNCharacter.cpp:908-911)
-//     and ends any peek (:920-923). The plan's script lights the torch at t=10,
+// (b) `SetListening(true)` FORCES THE FLASHLIGHT OFF (GNCharacter.cpp:1503-1506)
+//     and ends any peek (GNCharacter.cpp:1508-1518). The plan's script lights the torch at t=10,
 //     listens at t=30, and then asserts a battery band crossing at t=106 - which
 //     its own listen would have prevented even setting (a) aside, because a dark
-//     torch makes `bSpending` (:1391) false and the battery RECOVERS.
+//     torch makes `bSpending` (GNCharacter.cpp:2026) false and the battery RECOVERS.
 //     `DefaultScriptOrdersListenAfterTheTorchItKills` asserts the ordering.
 //
 // ===========================================================================
@@ -73,8 +74,8 @@
 // ===========================================================================
 //
 // Same shape as every other file in Tests/: exactly one filter flag
-// (ProductFilter, AutomationTest.h:133) and at least one application context
-// (:144). EditorContext | CommandletContext and NO ClientContext, because the
+// (ProductFilter, AutomationTest.h:140) and at least one application context
+// (:151). EditorContext | CommandletContext and NO ClientContext, because the
 // whole file is headless by construction and must stay runnable under
 // -nullrhi - which is one of the two populations the suite is counted in.
 //
@@ -111,7 +112,7 @@ namespace GNVerbDriverTestPrivate
 	 * `GetWorld()` has to return something or every receipt reads zeros.
 	 *
 	 * Transcribed from the project's own `FScopedTestWorld`
-	 * (GNNThreatCollisionTests.cpp:233-307 and GNFarToolsTests.cpp:225-310), which
+	 * (GNNThreatCollisionTests.cpp:255-332 and GNFearToolsTests.cpp:247-312), which
 	 * are themselves transcriptions of Epic's CQTest ActorTestSpawner. It is
 	 * duplicated rather than shared because both of those live inside a .cpp and
 	 * are not reachable from another unit - the reason is written out at
@@ -123,7 +124,7 @@ namespace GNVerbDriverTestPrivate
 	 * gates BeginPlay on is `World->HasBegunPlay()` (Actor.cpp:4509). A fixture
 	 * that stops at step 1 leaves every spawned actor pre-BeginPlay, which
 	 * silently means `FlashlightBatterySeconds` is still the constructor's 0.0
-	 * instead of the capacity (GNCharacter.cpp:266) - so "the battery starts
+	 * instead of the capacity (GNCharacter.cpp:455) - so "the battery starts
 	 * full" reads zero and the battery tests below would be testing nothing.
 	 */
 	struct FScopedTestWorld
@@ -210,7 +211,7 @@ namespace GNVerbDriverTestPrivate
 
 	/** AlwaysSpawn: a hand-built world has no floor and no navmesh, so the default
 	 *  collision handling would refuse the spawn for reasons that have nothing to
-	 *  do with what is under test. Same call as GNFarToolsTests.cpp:337. */
+	 *  do with what is under test. Same call as GNFearToolsTests.cpp:355-359. */
 	static AGNCharacter* SpawnPlayer(FScopedTestWorld& World)
 	{
 		FActorSpawnParameters Params;
@@ -270,7 +271,8 @@ namespace GNVerbDriverTestPrivate
 
 	/** Real seconds at which CHASE_1 opens, read off the CDO rather than
 	 *  restated: `TriggerGameHour * RealSecondsPerGameHour`
-	 *  (GrandpaNightGameMode.cpp:136 and .h:328). A test that typed 60.0f would
+	 *  (GrandpaNightGameMode.h:129 reads the beat's TriggerGameHour; the beat rows
+	 *  are set up in GrandpaNightGameMode.cpp:152-171). A test that typed 60.0f would
 	 *  keep passing if a designer moved the beat to hour 2. */
 	static float ChaseWindowStartSeconds(int32 BeatIndex)
 	{
@@ -300,7 +302,7 @@ namespace GNVerbDriverTestPrivate
 // in the plan: `LandingNoiseLoudness` 0.9 >= `ChargeHearingThreshold` 0.75, so a
 // single `Jump()` promotes Wander -> Stalk -> Charge in a live night with the
 // pawn standing still - defeating the `velocity > 40` gate at
-// GNCharacter.cpp:308 by not using it.
+// GNCharacter.cpp:515 by not using it.
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNVerbDriverJumpProducesNoiseAboveChargeThresholdTest,
 	"NightWithGrandpa.GNVerbDriver.JumpProducesNoiseAboveChargeThreshold",
@@ -392,8 +394,8 @@ bool FGNVerbDriverJumpProducesNoiseAboveChargeThresholdTest::RunTest(const FStri
 	// what stops the next reader from grepping for a `chase noise` line that the
 	// game never writes.
 	TestFalse(TEXT("a landing makes NO [GNLog] line of its own (it goes through "
-				  "MakeNoiseForAI, GNCharacter.cpp:1649-1652) - only footsteps log, "
-				  "at :1639"),
+				  "MakeNoiseForAI, GNCharacter.cpp:2279-2282) - only footsteps log, "
+				  "at GNCharacter.cpp:2269"),
 		Jump.bProductLogsNoise);
 
 	return true;
@@ -571,8 +573,8 @@ bool FGNVerbDriverBeatPastNightEndIsRejectedTest::RunTest(const FString& Paramet
 // 4. CROUCH GETS A POSITIVE ASSERTION, AND SO DOES THE TORCH.
 //
 // ⛔ Crouch and jump are the only two verbs that log NOTHING about themselves
-// (crouch has no [GNLog] line in `HandleCrouch`, GNCharacter.cpp:1035; jump's
-// noise goes through a `MakeNoiseForAI` that has no log at all, :1649-1652).
+// (crouch has no [GNLog] line in `HandleCrouch`, GNCharacter.cpp:1643; jump's
+// noise goes through a `MakeNoiseForAI` that has no log at all, GNCharacter.cpp:2279-2282).
 // "Nothing broke" is therefore not a pass for either, and accepting it is how a
 // broken crouch ships looking like a working one.
 //
@@ -596,8 +598,8 @@ bool FGNVerbDriverBeatPastNightEndIsRejectedTest::RunTest(const FString& Paramet
 //       discriminates rather than merely existing.
 //
 // The torch gets a genuine `state_readback=1` assertion because `SetFlashlight`
-// writes `bFlashlightOn` unconditionally once past its two early-outs (:801 and
-// :818) and a freshly spawned pawn is neither dead nor exhausted - so this one is
+// writes `bFlashlightOn` unconditionally once past its two early-outs (:1381 and
+// :1398) and a freshly spawned pawn is neither dead nor exhausted - so this one is
 // deterministic in a headless world.
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNVerbDriverCrouchIsAssertedPositivelyTest,
@@ -674,7 +676,7 @@ bool FGNVerbDriverCrouchIsAssertedPositivelyTest::RunTest(const FString& Paramet
 		Crouch->NoiseLoudness < StalkAt);
 
 	TestTrue(TEXT("and unlike a landing, a crouch-walk IS a noise the product writes a "
-				  "line about (`chase noise gait=crouch`, GNCharacter.cpp:1639)"),
+				  "line about (`chase noise gait=crouch`, GNCharacter.cpp:2269)"),
 		Crouch->bProductLogsNoise);
 
 	// ---- the walk beside it, for contrast: the same verb, one threshold up. ----
@@ -704,9 +706,9 @@ bool FGNVerbDriverCrouchIsAssertedPositivelyTest::RunTest(const FString& Paramet
 	TorchDriver->SetScript(TorchScript);
 	TorchDriver->ResetRun();
 
-	// On a fresh pawn the battery starts at capacity (GNCharacter.cpp:266, which
+	// On a fresh pawn the battery starts at capacity (GNCharacter.cpp:455, which
 	// only happens because BeginPlay ran), so the exhausted latch is clear and
-	// SetFlashlight cannot refuse at :818.
+	// SetFlashlight cannot refuse at :1398.
 	TestEqual(TEXT("a freshly spawned pawn's torch is full"),
 		Pawn->GetFlashlightBatterySeconds(), Pawn->GetFlashlightBatteryCapacity());
 
@@ -740,7 +742,7 @@ bool FGNVerbDriverCrouchIsAssertedPositivelyTest::RunTest(const FString& Paramet
 // `AddMovementInput` accumulates into a pending vector that the movement
 // component consumes and clears every frame (Pawn.h:499 and :530). A ONE-SHOT
 // call therefore accelerates the pawn once and then coasts - and a coasting pawn
-// never crosses the 120 cm gate at GNCharacter.cpp:310-311, never emits a
+// never crosses the 120 cm gate at GNCharacter.cpp:517-518, never emits a
 // footstep, and produces a night that looks like a broken driver rather than a
 // broken game. Nothing else in this file would notice that.
 // ===========================================================================
@@ -783,7 +785,13 @@ bool FGNVerbDriverHoldReappliesMovementEveryTickTest::RunTest(const FString& Par
 	TestEqual(TEXT("ten ticks of one hold produce exactly ONE beat record"),
 		Driver->GetBeatResults().Num(), 1);
 
-	const FGNVerbDriverBeatResult& Hold = Driver->GetBeatResults()[0];
+	// A COPY, not a reference. `GetBeatResults()` returns a const reference to the
+	// live array, so with `&` the "the hold closed on its own duration" assertion
+	// below compared an element with itself and was true for every possible
+	// implementation. The copy is what gives the second read something independent
+	// to compare against: an implementation that kept re-applying the closed hold
+	// increments the live element and the assertion goes red.
+	const FGNVerbDriverBeatResult Hold = Driver->GetBeatResults()[0];
 
 	// THE ASSERTION. A one-shot implementation scores 1 here, or 2 at most; this
 	// requires one re-application per tick.
@@ -825,11 +833,11 @@ bool FGNVerbDriverHoldReappliesMovementEveryTickTest::RunTest(const FString& Par
 // against live product values rather than as restated numbers:
 //
 //   (a) the torch hold must END before listening starts, because
-//       `SetListening(true)` forces the flashlight off (GNCharacter.cpp:908-911)
+//       `SetListening(true)` forces the flashlight off (GNCharacter.cpp:1503-1506)
 //       - so a torch hold ending on the same tick would race it and produce a
 //       second, unexplained `flashlight off` line;
 //   (b) every peek must sit inside a lit window, or it is refused with
-//       `peek refused reason=light-off` (:970) and the receipt carries a refusal
+//       `peek refused reason=light-off` (GNCharacter.cpp:1578) and the receipt carries a refusal
 //       where it was supposed to carry a verb;
 //   (c) the sprint hold must sit inside a chase window, or `UpdateSprint` refuses
 //       it and the loudest verb in the game never fires. The window is read off
@@ -892,7 +900,7 @@ bool FGNVerbDriverDefaultScriptRespectsItsConstraintsTest::RunTest(const FString
 	TestTrue(FString::Printf(
 			TEXT("the torch hold ENDS (%.1f s) STRICTLY BEFORE listening starts "
 				 "(%.1f s): SetListening(true) forces the flashlight off "
-				 "(GNCharacter.cpp:908-911), so a torch hold that ended on the same "
+				 "(GNCharacter.cpp:1503-1506), so a torch hold that ended on the same "
 				 "tick would race it and log a second, unexplained switch"),
 			TorchEnds, Listen->StartTimeSeconds),
 		TorchEnds < Listen->StartTimeSeconds);
@@ -901,7 +909,7 @@ bool FGNVerbDriverDefaultScriptRespectsItsConstraintsTest::RunTest(const FString
 	TestTrue(FString::Printf(
 			TEXT("the peek (%.1f..%.1f s) is entirely inside the lit window "
 				 "(%.1f..%.1f s), so it is not refused with `peek refused "
-				 "reason=light-off` (GNCharacter.cpp:970)"),
+				 "reason=light-off` (GNCharacter.cpp:1578)"),
 			Peek->StartTimeSeconds, Peek->StartTimeSeconds + Peek->DurationSeconds,
 			Torch->StartTimeSeconds, TorchEnds),
 		Peek->StartTimeSeconds >= Torch->StartTimeSeconds
@@ -930,13 +938,28 @@ bool FGNVerbDriverDefaultScriptRespectsItsConstraintsTest::RunTest(const FString
 
 	// ---- and the jump is the FIRST thing in the night, because it is the
 	//      cheapest unblock and there is no reason to spend a later beat on it. ----
-	TestTrue(TEXT("the jump opens the Charge gate and is the earliest beat in the night"),
-		Jump->StartTimeSeconds <= Torch->StartTimeSeconds);
+	// "Earliest in the night" is a claim about the WHOLE table, so it is checked
+	// against the minimum over every installed row, not against one neighbour.
+	// Comparing it with the torch alone (the old form) would pass a new row
+	// placed before the jump at any time other than t=10.
+	float EarliestStart = TNumericLimits<float>::Max();
+	for (const FGNVerbDriverBeat& Row : Driver->GetScript())
+	{
+		EarliestStart = FMath::Min(EarliestStart, Row.StartTimeSeconds);
+	}
+	TestEqual(TEXT("the jump is the earliest beat in the night (against the minimum over the "
+				   "installed script, not against a single neighbour)"),
+		Jump->StartTimeSeconds, EarliestStart, 0.0f);
 
 	// ---- the jump really is a CHARGE, read live rather than typed. ----
+	// The message used to call this "the loudest gate-opener in the script", which
+	// is FALSE on the product's own values (the sprint's footstep is
+	// 0.55 * 3.0 = 1.65; the landing is 0.9) and was never asserted anyway. Say
+	// what is checked: the jump opens the Charge gate from a standstill, i.e.
+	// without needing the velocity gate.
 	TestTrue(FString::Printf(
-			TEXT("the jump's landing noise (%.4f) clears ChargeHearingThreshold (%.2f), so "
-				 "the early beat is the loudest gate-opener in the script"),
+			TEXT("the jump's landing noise (%.4f) clears ChargeHearingThreshold (%.2f), so the "
+				 "no-movement beat opens the Charge gate without the velocity gate"),
 			GetDefault<AGNCharacter>()->GetLandingNoiseLoudness(),
 			GetDefault<AGNThreat>()->ChargeHearingThreshold),
 		GetDefault<AGNCharacter>()->GetLandingNoiseLoudness()
@@ -949,9 +972,9 @@ bool FGNVerbDriverDefaultScriptRespectsItsConstraintsTest::RunTest(const FString
 // 7. THE BATTERY, IN BANDS - NOT IN EXHAUSTION.
 //
 // The trap this file exists partly to defuse: `battery exhausted darkFor=`
-// (GNCharacter.cpp:1466) CANNOT appear in a 360 s night, so a harness that waits
+// (GNCharacter.cpp:2101) CANNOT appear in a 360 s night, so a harness that waits
 // for it waits forever and then reports the torch as broken. The band crossing at
-// :1488 cannot appear either - see correction (a) in the header - and this is
+// GNCharacter.cpp:2123 cannot appear either - see correction (a) in the header - and this is
 // the falsifiable form of that claim, asserted against the SHIPPED integrator
 // rather than against arithmetic done in a comment.
 // ===========================================================================
@@ -982,7 +1005,7 @@ bool FGNVerbDriverBatteryBandStaysFullAcrossANightTest::RunTest(const FString& P
 		TEXT("capacity=%.1f, night=%.1f s, starts at band=%d"),
 		Capacity, NightSeconds, static_cast<int32>(Pawn->GetBatteryBand())));
 
-	TestEqual(TEXT("BeginPlay filled the battery to capacity (GNCharacter.cpp:266)"),
+	TestEqual(TEXT("BeginPlay filled the battery to capacity (GNCharacter.cpp:455)"),
 		Pawn->GetFlashlightBatterySeconds(), Capacity);
 
 	// Light the torch and drain it for a WHOLE night at 1 s per step.
@@ -991,7 +1014,7 @@ bool FGNVerbDriverBatteryBandStaysFullAcrossANightTest::RunTest(const FString& P
 
 	for (int32 Step = 0; Step < static_cast<int32>(NightSeconds); ++Step)
 	{
-		// Public and deliberate (GNCharacter.h:264-280): the one place the battery
+		// Public and deliberate (GNCharacter.h:316-334): the one place the battery
 		// changes, exposed so a test can drive it without a world tick.
 		Pawn->UpdateFlashlightBattery(1.0f);
 	}
@@ -1001,7 +1024,7 @@ bool FGNVerbDriverBatteryBandStaysFullAcrossANightTest::RunTest(const FString& P
 	// ---- the drain HAPPENED. Without this the three below pass vacuously. ----
 	TestTrue(FString::Printf(
 			TEXT("a whole night of lit torch burned real charge (%.2f left of %.2f) - the "
-				 "drain predicate is `bFlashlightOn || bPeeking` (GNCharacter.cpp:1391) "
+				 "drain predicate is `bFlashlightOn || bPeeking` (GNCharacter.cpp:2026) "
 				 "and nothing about it is gated on movement or on noise"),
 			Left, Capacity),
 		Left < Capacity);
@@ -1009,7 +1032,7 @@ bool FGNVerbDriverBatteryBandStaysFullAcrossANightTest::RunTest(const FString& P
 	// ---- the correction (a), asserted. ----
 	TestFalse(TEXT("the battery is NOT exhausted after a whole night of continuous "
 				   "burn: 480 units at 1.0/s needs 480 s and a night is 360 s, so "
-				   "`battery exhausted darkFor=` (GNCharacter.cpp:1466) is unreachable "
+				   "`battery exhausted darkFor=` (GNCharacter.cpp:2101) is unreachable "
 				   "in one night and a harness must not wait for it"),
 		Pawn->IsBatteryExhausted());
 
@@ -1017,8 +1040,8 @@ bool FGNVerbDriverBatteryBandStaysFullAcrossANightTest::RunTest(const FString& P
 			TEXT("the band after a whole night of burn is STILL `full` (value %d), because "
 				 "the low band opens at charge < 20%% of %.0f = %.1f, which from full is "
 				 "%.1f s of burn - more than the %.1f s night. `battery band full -> "
-				 "low` (:1488) is therefore ALSO unreachable in one standard night, and "
-				 "the dying-torch noise at :1558 never fires"),
+				 "low` (GNCharacter.cpp:2123) is therefore ALSO unreachable in one standard night, and "
+				 "the dying-torch noise at :2193 never fires"),
 			static_cast<int32>(Pawn->GetBatteryBand()),
 			Capacity, Capacity * 0.20f,
 			Capacity - (Capacity * 0.20f),
@@ -1120,7 +1143,7 @@ bool FGNVerbDriverTerminalLineIsAPollableContractTest::RunTest(const FString& Pa
 	// and the thing no field assertion would have caught.
 	TestTrue(FString::Printf(
 			TEXT("the default script requested movement %d times across the night, so a "
-				 "live run will cross the 120 cm footstep gate (GNCharacter.cpp:310-311) "
+				 "live run will cross the 120 cm footstep gate (GNCharacter.cpp:517-518) "
 				 "and emit `chase noise gait=`"),
 			Driver->GetMovementHoldTicks()),
 		Driver->GetMovementHoldTicks() > 0);

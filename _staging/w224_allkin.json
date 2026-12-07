@@ -1,0 +1,16 @@
+{
+ "errors": [],
+ "low_cm": 0.0,
+ "high_cm": 0.0,
+ "bytes_before": 1393093,
+ "out_arity": 2,
+ "out_extra": [
+  ""
+ ],
+ "result": "<Struct 'GNClothAuthorResult' (0x000000021822D140) {passed: True, asset_path: \"/Game/GN_Character/CA_GN_Cloak\", stages: ((Stage=\"before\",bPassed=True,Numbers=((\"low_cm\", 0.000000),(\"high_cm\", 12.000000)),Notes=\"MaxDistance 0.00..12.00 cm (weight map \\'MaxDistance\\')\"),(Stage=\"asset.lod0.write\",bPassed=True,Numbers=((\"lod\", 0.000000),(\"low_cm\", 0.000000),(\"high_cm\", 0.000000)),Notes=\"MaxDistance 0.00..0.00 cm via weight map \\'MaxDistance\\'\"),(Stage=\"asset.readback\",bPassed=True,Numbers=((\"sim_models\", 1.000000),(\"lods\", 1.000000),(\"lods_ok\", 1.000000)),Notes=\"[0.00..0.00 OK] \"),(Stage=\"save\",bPassed=True,Numbers=((\"saved\", 1.000000),(\"file_bytes_before\", 1393093.000000),(\"file_bytes_after\", 1393093.000000)),Notes=\"E:/GNight/Content/GN_Character/CA_GN_Cloak.uasset\")), failures: \"\"}>",
+ "result_failures": "",
+ "result_stages": "[{stage: \"before\", passed: True, numbers: ((\"low_cm\", 0.000000),(\"high_cm\", 12.000000)), notes: \"MaxDistance 0.00..12.00 cm (weight map \\'MaxDistance\\')\"}, {stage: \"asset.lod0.write\", passed: True, numbers: ((\"lod\", 0.000000),(\"low_cm\", 0.000000),(\"high_cm\", 0.000000)), notes: \"MaxDistance 0.00..0.00 cm via weight map \\'MaxDistance\\'\"}, {stage: \"asset.readback\", passed: True, numbers: ((\"sim_models\", 1.000000),(\"lods\", 1.000000),(\"lods_ok\", 1.000000)), notes: \"[0.00..0.00 OK] \"}, {stage: \"save\", passed: True, numbers: ((\"saved\", 1.000000),(\"file_bytes_before\", 1393093.000000),(\"file_bytes_after\", 1393093.000000)), notes: \"E:/GNight/Content/GN_Character/CA_GN_Cloak.uasset\"}]",
+ "result_passed": "True",
+ "result_asset_path": "/Game/GN_Character/CA_GN_Cloak",
+ "bytes_after": 1393093
+}

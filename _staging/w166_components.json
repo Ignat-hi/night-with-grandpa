@@ -1,0 +1,137 @@
+{
+  "verts": 5153,
+  "tris": 9199,
+  "components": 1,
+  "component_sizes": [
+    5153
+  ],
+  "detail": [
+    {
+      "verts": 5153,
+      "faces": 9199,
+      "z_cm": [
+        12.728,
+        144.015
+      ],
+      "bbox_cm": [
+        71.25,
+        47.227,
+        131.287
+      ],
+      "g_range": [
+        0.0,
+        0.6
+      ],
+      "kinematic": 2126,
+      "members": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        "..."
+      ]
+    }
+  ],
+  "suspects": {
+    "47": {
+      "component": 0,
+      "component_size": 5153,
+      "p_cm": [
+        29.1926,
+        -9.7409,
+        15.8905
+      ],
+      "g": 0.5837526372787795,
+      "neighbours": [
+        2347,
+        3731,
+        3734,
+        4985
+      ],
+      "component_members": null
+    },
+    "2134": {
+      "component": 0,
+      "component_size": 5153,
+      "p_cm": [
+        30.5514,
+        -6.8079,
+        13.1777
+      ],
+      "g": 0.5976904626937992,
+      "neighbours": [
+        2352,
+        4986
+      ],
+      "component_members": null
+    },
+    "2347": {
+      "component": 0,
+      "component_size": 5153,
+      "p_cm": [
+        29.06,
+        -10.1462,
+        15.6013
+      ],
+      "g": 0.5852383769314531,
+      "neighbours": [
+        47,
+        884,
+        2133,
+        3581,
+        3594,
+        3731,
+        4985
+      ],
+      "component_members": null
+    },
+    "3597": {
+      "component": 0,
+      "component_size": 5153,
+      "p_cm": [
+        31.7408,
+        -2.9614,
+        54.9898
+      ],
+      "g": 0.38286859737849804,
+      "neighbours": [
+        2140,
+        2487
+      ],
+      "component_members": null
+    },
+    "4989": {
+      "component": 0,
+      "component_size": 5153,
+      "p_cm": [
+        32.5677,
+        2.1477,
+        41.0163
+      ],
+      "g": 0.45466184796054704,
+      "neighbours": [
+        117,
+        2368,
+        3876
+      ],
+      "component_members": null
+    }
+  },
+  "components_with_no_kinematic_vertex": 0,
+  "verts_in_dead_components": 0,
+  "dead_component_sizes": [],
+  "dead_detail": [],
+  "sheet_without_dead": {
+    "verts": 5153,
+    "tris": 9199,
+    "dropped_verts": 0
+  }
+}

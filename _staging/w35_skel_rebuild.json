@@ -1,0 +1,18 @@
+{
+ "q1_mesh_bindpose": {},
+ "q2_after_delete": {
+  "skeleton_ptr": "/Game/GN_Character/GN_Grandpa_v43_Skeleton.GN_Grandpa_v43_Skeleton",
+  "mesh_bindpose": {}
+ },
+ "q3_assets": [
+  "/Game/GN_Character/GN_Grandpa_v43_Skeleton.GN_Grandpa_v43_Skeleton"
+ ],
+ "errors": [
+  "q1.get_ref_skeleton: Exception: SkeletalMesh: Failed to find property 'ref_skeleton' for attribute 'ref_skeleton' on 'SkeletalMesh'",
+  "list_assets: AttributeError: 'str' object has no attribute 'get_path_name'",
+  "list_assets: AttributeError: 'str' object has no attribute 'get_path_name'",
+  "q2.get_ref_skeleton: Exception: SkeletalMesh: Failed to find property 'ref_skeleton' for attribute 'ref_skeleton' on 'SkeletalMesh'",
+  "q2.skel./Game/GN_Character/GN_Grandpa_v43_Skeleton: Exception: Skeleton: Failed to find property 'reference_skeleton' for attribute 'reference_skeleton' on 'Skeleton'"
+ ],
+ "delete_asset": "True"
+}

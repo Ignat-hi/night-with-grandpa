@@ -17,16 +17,26 @@
 
 namespace GNHudPrivate
 {
+	// ⛔ THE SPEC COLOURS ARE sRGB BYTES, AND FLinearColor IS LINEAR LIGHT.
+	// Slate encodes an element colour linear->sRGB on output (ElementBatcher
+	// packs FLinearColor::ToFColor(true)), so a raw 200/255 float is displayed
+	// as sRGB 0.898 (~229), not 200 — near-white. FromSRGBColor decodes once
+	// and lands on the spec byte. This is the same conversion GNMenuStyle.cpp
+	// documents at :37-41.
+
 	/** UI_SPEC.md §3.2: #C8C2B4 dirty bone. Never pure white — pure white on a
 	 *  night scene reads as a UI overlay, which is the one thing this must not
 	 *  look like. */
-	static const FLinearColor ClockColourNormal(0.7843f, 0.7608f, 0.7059f, 1.0f);
+	static const FLinearColor ClockColourNormal =
+		FLinearColor::FromSRGBColor(FColor(0xC8, 0xC2, 0xB4, 0xFF));
 
 	/** UI_SPEC.md §3.2: #D8C89A sodium amber, the last hour only. */
-	static const FLinearColor ClockColourFinalHour(0.8471f, 0.7843f, 0.6039f, 1.0f);
+	static const FLinearColor ClockColourFinalHour =
+		FLinearColor::FromSRGBColor(FColor(0xD8, 0xC8, 0x9A, 0xFF));
 
 	/** UI_SPEC.md §5.2: #B0AA9C. */
-	static const FLinearColor ObjectiveColour(0.6902f, 0.6667f, 0.6118f, 1.0f);
+	static const FLinearColor ObjectiveColour =
+		FLinearColor::FromSRGBColor(FColor(0xB0, 0xAA, 0x9C, 0xFF));
 
 	/** The last hour is 05:00-06:00, i.e. progress 5/6 onward. Stated as the
 	 *  exact fraction rather than the spec's rounded 0.833, because 0.833 is
@@ -40,7 +50,7 @@ UGNHudWidget::UGNHudWidget(const FObjectInitializer& ObjectInitializer)
 {
 	// Deliberately empty: no TickFrequency, no meta=(DisableNativeTick). See the
 	// tick contract in the header — setting a frequency DISABLES native ticking
-	// for a WBP child (GNSubtitleWidget.h:69-81).
+	// for a WBP child (GNSubtitleWidget.h:64-75).
 }
 
 bool UGNHudWidget::Initialize()
@@ -114,7 +124,7 @@ void UGNHudWidget::BuildWidgetTree()
 		{
 			// A fixed band, not SetAutoSize(true): with auto-size plus auto-wrap
 			// the block is measured against its own desired width and wraps into
-			// a narrow column (GNSubtitleWidget.cpp:78-84 measured this).
+			// a narrow column (GNSubtitleWidget.cpp:78-82 measured this).
 			ObjectiveSlot->SetAnchors(FAnchors(0.5f, 0.0f, 0.5f, 0.0f));
 			ObjectiveSlot->SetAlignment(FVector2D(0.5f, 0.0f));
 			ObjectiveSlot->SetAutoSize(false);
@@ -191,7 +201,7 @@ void UGNHudWidget::UpdateObjective(float DeltaSeconds)
 	}
 
 	ObjectiveElapsed += DeltaSeconds;
-	ObjectiveOpacity = ObjectiveOpacityAt(ObjectiveElapsed);
+	ObjectiveOpacity = ObjectiveOpacityAt(ObjectiveElapsed, ObjectiveLifetimeSeconds);
 
 	if (ObjectiveTextBlock)
 	{
@@ -282,22 +292,30 @@ FLinearColor UGNHudWidget::NightClockColour(float NightProgress)
 		: GNHudPrivate::ClockColourNormal;
 }
 
-float UGNHudWidget::ObjectiveOpacityAt(float Seconds)
+float UGNHudWidget::ObjectiveOpacityAt(float Seconds, float LifetimeSeconds)
 {
-	// UI_SPEC.md §5.2: fade in 0.6 s, hold 2.8 s, fade out 0.6 s.
-	if (Seconds < 0.0f || Seconds >= 4.0f)
+	// UI_SPEC.md §5.2: fade 0.6 s, hold 2.8 s, fade 0.6 s — proportions 15/70/15
+	// of the lifetime. Scaling the curve by the property is what keeps the fade
+	// and the clear at ObjectiveLifetimeSeconds one rule instead of two numbers
+	// that agree only at the default of 4 s.
+	if (LifetimeSeconds <= 0.0f || Seconds < 0.0f || Seconds >= LifetimeSeconds)
 	{
 		return 0.0f;
 	}
-	if (Seconds < 0.6f)
+
+	const float FadeInEnd = LifetimeSeconds * 0.15f;
+	const float HoldEnd = LifetimeSeconds * 0.85f;
+	const float FadeLength = LifetimeSeconds * 0.15f;
+
+	if (Seconds < FadeInEnd)
 	{
-		return Seconds / 0.6f;
+		return Seconds / FadeLength;
 	}
-	if (Seconds < 3.4f)
+	if (Seconds < HoldEnd)
 	{
 		return 1.0f;
 	}
-	return (4.0f - Seconds) / 0.6f;
+	return (LifetimeSeconds - Seconds) / FadeLength;
 }
 
 FText UGNHudWidget::ObjectiveTextForLanguage(bool bRussian)
@@ -305,8 +323,8 @@ FText UGNHudWidget::ObjectiveTextForLanguage(bool bRussian)
 	// No digits anywhere in this string: UI_SPEC.md §1.2 permits numerals only
 	// in the night clock and the settings menu. Both lines say the same thing -
 	// survive to dawn, and do not be found - because that IS the loop the code
-	// runs: the win is the clock (GrandpaNightGameMode.cpp:950-961) and the loss
-	// is proximity (GNThreat.cpp:2141-2151).
+	// runs: the win is the clock (GrandpaNightGameMode.cpp:1767) and the loss
+	// is proximity (GNThreat.cpp:2302-2308).
 	if (bRussian)
 	{
 		return FText::FromString(TEXT("\u0414\u043E\u0436\u0434\u0438\u0441\u044C \u0440\u0430\u0441\u0441\u0432\u0435\u0442\u0430. \u041D\u0435 \u0434\u0430\u0439 \u0414\u0435\u0434\u0443 \u043D\u0430\u0439\u0442\u0438 \u0442\u0435\u0431\u044F."));

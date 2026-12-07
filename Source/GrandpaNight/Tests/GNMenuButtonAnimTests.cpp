@@ -22,9 +22,10 @@
 // disagreed with an earlier version of this code:
 //
 //   * LabelContrastOnScreen exists because the existing cross-lane contrast test
-//     (GNMenuWidgetTests.cpp:1102-1103) compares Look.Label against Look.Slab
-//     and never mixes the HOVER WASH in - and the wash is a full-row overlay
-//     painted under the text (GNMenuWidget.cpp:906-910). So its hovered 7.05:1
+//     (NightWithGrandpa.Menu.Widget.RowPaletteMeetsWCAAG) compares Look.Label
+//     against Look.Slab and never mixes the HOVER WASH in - and the wash is a
+//     full-row overlay painted under the text (UGNMenuRowWidget adds it to the
+//     overlay before the accent and the label). So its hovered 7.05:1
 //     is a number about a field that is never painted. The composited figure is
 //     6.37:1, and before the palette change in this lane it was 4.63:1 - which
 //     passes AA by 2.9% and fails on any palette nudge.
@@ -35,14 +36,15 @@
 //
 // ⛔ NO TEST HERE WEAKENS AN EXISTING EXPECTATION. Where an existing cross-lane
 // assertion and this lane's design disagreed, the palette moved, not the
-// assertion: GNMenuWidgetTests.cpp:1177 wants a hovered wash alpha above 0.2 and
-// WashStrength is 0.28, which clears it with 40% headroom. No file this lane
-// does not own was edited.
+// assertion: NightWithGrandpa.Menu.Widget.RowAppearanceFollowsItsState wants a
+// hovered wash alpha above 0.2 and WashStrength is 0.28, which clears it with
+// 40% headroom. No file this lane does not own was edited.
 
 #include "Misc/AutomationTest.h"
 
 #include "GNMenuButtonAnim.h"
 #include "GNMenuStyle.h"
+#include "GNMenuWidget.h"	// GetDefault<UGNMenuWidget>() - the page's own backdrop member
 
 namespace GNMenuButtonAnimTestsPrivate
 {
@@ -158,7 +160,6 @@ bool FGNSpringsAreExactInDeltaTime::RunTest(const FString& Parameters)
 	// is a claim about the integrator rather than about a number someone typed.
 	float ReferenceHover = -1.0f;
 	float ReferenceWash = -1.0f;
-	int32 Compared = 0;
 	for (int32 Steps : { 1, 2, 8, 30, 240 })
 	{
 		FGNMenuButtonAnim Anim;
@@ -195,11 +196,12 @@ bool FGNSpringsAreExactInDeltaTime::RunTest(const FString& Parameters)
 		// on "still at zero" and the whole comparison says nothing.
 		TestTrue(FString::Printf(TEXT("%d steps actually got the row there"), Steps),
 			Anim.Hover > 0.99f);
-		++Compared;
 	}
-	TestTrue(TEXT("the sweep actually compared several subdivisions"), Compared >= 5);
-	TestEqual(TEXT("and the reference subdivision was not the vacuous one"),
-		Compared, 5);
+	// ⛔ NO COUNTER ASSERTIONS HERE (RV25-12). `Compared` was incremented once per
+	// trip of a fixed `{ 1, 2, 8, 30, 240 }` loop, so `Compared >= 5` and
+	// `Compared == 5` were tautologies that could not fail for any product. The
+	// assertions inside the loop - each subdivision lands on the one-step value,
+	// and each actually arrives - are the real content and are unchanged.
 
 	// Velocity too, not just the value. A scheme that matches the value and not
 	// the derivative agrees with the assertion above and disagrees with the NEXT
@@ -498,10 +500,36 @@ bool FGNEveryReachableStateMeetsWCAAG::RunTest(const FString& Parameters)
 	}
 
 	// The page title, over the backdrop the page actually composites onto.
-	// Taken from the measured backdrop (UGNMenuWidget::BackdropColor,
-	// GNMenuWidget.h:716) rather than from a constant typed here, and composited
-	// over the clear colour the way the screen does.
-	const FLinearColor Backdrop(0.02f, 0.02f, 0.03f, 0.88f);
+	//
+	// ⛔ AND IT IS READ, NOT RETYPED (RV25-3). This used to be
+	// `const FLinearColor Backdrop(0.02f, 0.02f, 0.03f, 0.88f)` under a comment
+	// claiming it was "taken from UGNMenuWidget::BackdropColor, GNMenuWidget.h:716"
+	// - both halves wrong. The value was a constant typed here, the pointer landed
+	// on GetObjectiveLineCount(), and the live member is
+	// `UGNMenuWidget::BackdropColor`, which IS `GNMenuButtonAnim::BackdropColor`.
+	// That constant is the one production copy every reader uses, and its
+	// declaration asks the test lane to read it rather than carry a literal - so
+	// this is that read. A change to the backdrop now moves the painted page and
+	// this measurement together instead of leaving a test certifying a colour no
+	// code draws.
+	const FLinearColor Backdrop = GNMenuButtonAnim::BackdropColor;
+	// ⛔ AND THE PAGE'S MEMBER IS STILL THAT CONSTANT (RV25-3, second half).
+	// Reading the constant fixes the "second palette" half; this closes the other
+	// one, which the finding named explicitly: change the member's initialiser at
+	// GNMenuWidget.h:905 and the page repaints while this measurement keeps
+	// certifying the old colour. The CDO is enough - BackdropColor is a plain
+	// member with a default initialiser and GetBackdropColor() is inline, so no
+	// world, widget or Slate is involved.
+	const UGNMenuWidget* const PageCDO = GetDefault<UGNMenuWidget>();
+	if (TestNotNull(TEXT("the menu widget class default object exists"), PageCDO))
+	{
+		// Exact equality, NOT Equals(..., 0.0f): FLinearColor::Equals compares with
+		// a STRICT `<` against its tolerance (Color.h:342-345), so a zero tolerance
+		// is false even for identical colours - that form can never pass. operator==
+		// is the per-channel exact comparison this check means (Color.h:332-335).
+		TestTrue(TEXT("the page's own backdrop is the constant this ratio is measured against"),
+			PageCDO->GetBackdropColor() == GNMenuButtonAnim::BackdropColor);
+	}
 	const FLinearColor Composited(Backdrop.R * Backdrop.A, Backdrop.G * Backdrop.A,
 		Backdrop.B * Backdrop.A, 1.0f);
 	const float TitleRatio = GNMenuButtonAnim::ContrastRatio(Palette.Title, Composited);
@@ -522,13 +550,13 @@ bool FGNTheHoverWashIsNotTheAccentColour::RunTest(const FString& Parameters)
 	// #926366, which is brick. Two structural facts made that the wash's problem
 	// rather than a taste call:
 	//
-	//   1. UGNMenuRowWidget::ApplyAppearance (GNMenuWidget.cpp:1069-1088) paints
-	//      only Accent, HoverWash, Label and Value. The SLAB is a static
-	//      FButtonStyle installed once at build (GNMenuWidget.cpp:172-189, :894),
-	//      so the slab-lift term in FAppearance::Slab reached no widget at all.
-	//   2. The wash border is added FIRST to the overlay so it paints behind the
-	//      label (GNMenuWidget.cpp:906-910) - so its hue is seen across the whole
-	//      width of the row, not as a three-pixel mark.
+	//   1. UGNMenuRowWidget::ApplyAppearance paints only Accent, HoverWash, Label
+	//      and Value. The SLAB is a static FButtonStyle installed once when the
+	//      row is built, so the slab-lift term in FAppearance::Slab reached no
+	//      widget at all.
+	//   2. The wash border is added FIRST to the row's overlay - before the accent
+	//      and before the label - so it paints behind them, and its hue is seen
+	//      across the whole width of the row, not as a three-pixel mark.
 	//
 	// Together: the wash was the ONLY animated hover signal the row had, and it
 	// was red. This asserts it is not, by measuring warmth rather than by
@@ -669,8 +697,9 @@ bool FGNTheAccentBarIsReportedHonestly::RunTest(const FString& Parameters)
 	// REQUIRED TO UNDERSTAND THE CONTENT. This bar is decorative - the row is
 	// understood by its label, which is measured at 8.80:1 - so 1.4.11 does not
 	// bind here. What binds is that the claim is stated, because the project's
-	// own light boundary element (FGNMenuStyle::Rule, 4.76:1) shows it knows how
-	// to make a boundary visible, and the bar is not that element.
+	// own light boundary element (FGNMenuStyle::Rule, 4.96:1 against the live
+	// composited backdrop - see the rule test) shows it knows how to make a
+	// boundary visible, and the bar is not that element.
 	const FGNMenuButtonPalette Palette;
 	const float AtFull = GNMenuButtonAnim::ContrastRatio(Palette.Accent, Palette.Slab);
 	const FLinearColor AtRest = GNMenuButtonAnim::ComposeOver(Palette.Slab, Palette.Accent,
@@ -694,7 +723,8 @@ bool FGNTheAccentBarIsReportedHonestly::RunTest(const FString& Parameters)
 		GNMenuButtonAnim::AccentHoverAlpha - GNMenuButtonAnim::AccentRestAlpha >= 0.5f);
 
 	// And a hover wash at full hover must clear the existing cross-lane assertion
-	// with room. GNMenuWidgetTests.cpp:1177 wants > 0.2 on a row settled for
+	// with room. NightWithGrandpa.Menu.Widget.RowAppearanceFollowsItsState wants
+	// > 0.2 on a row settled for
 	// 0.5 s; the reason it is named here is that WashStrength is the single knob
 	// most likely to be turned down again, and this is the number that would stop
 	// it.
@@ -1156,57 +1186,59 @@ bool FGNTheBreathIsBoundedAndAperiodic::RunTest(const FString& Parameters)
 	TestTrue(TEXT("two rows with different phases are genuinely out of step"),
 		FMath::Abs(PhaseA - PhaseB) > 0.05f);
 
-	// The three partials must each be present, and the way to show that is not to
-	// count them in the source. A partial dropped to zero weight still passes the
-	// bounds check and the repeat check, and quietly returns the breath to
-	// something periodic. So: the composite's swing over a window must EXCEED the
-	// swing of the base partial alone over the same window, and it must also
-	// exceed what a single sine of the base period achieves.
-	const float Periods[3] = { GNMenuButtonAnim::BreathPeriod,
-		GNMenuButtonAnim::BreathPeriod * GNMenuButtonAnim::Golden,
-		GNMenuButtonAnim::BreathPeriod * GNMenuButtonAnim::Golden * GNMenuButtonAnim::Golden };
-	int32 MovingPartials = 0;
-	for (int32 Index = 0; Index < 3; ++Index)
+	// ⛔ THE PROJECTION (RV25-10). The block that used to be here never called
+	// ShimmerValue at all: it synthesised its own three sines at the three
+	// authored periods and counted how many swung above 0.5, which is 3 for ANY
+	// plausible BreathPeriod. Zeroing the third weight in ShimmerValue left it
+	// green, because the two-block composite assertion that followed
+	// ((High-Low) > 0.5) passes for a single sine, which swings 1.0.
+	//
+	// What follows projects the PRODUCT's own waveform onto each partial over
+	// 300 s: (2/N) * sum((S(t)-0.5) * sin(2*pi*t/T_i)). For incommensurate sines
+	// the cross-talk is O(1/(T*df)) - about 0.001 here - so a partial dropped to
+	// zero weight collapses its own coefficient to a few thousandths while the
+	// other two stay near their authored values. Expected coefficients are
+	// 0.25 / 0.15 / 0.10, half the authored 0.50/0.30/0.20 weights because
+	// ShimmerValue's outer 0.5 maps the weighted sum into 0..1.
+	//
+	// The floor is 0.02 - a fifth of the smallest authored weight and an order of
+	// magnitude above the cross-talk. It is deliberately NOT the exact weight:
+	// this test asks "present", and the exact weights are a taste decision that a
+	// future reweight may change without making a partial disappear.
+	struct FShimmerPartial
 	{
-		// The only partial still allowed to contribute when the other two are
-		// muted, reproduced here rather than exported: this is a property of the
-		// authored ratios, and asking the product for it would need another
-		// exported entry point that only exists for one assertion.
-		float Low = 1.0f;
-		float High = 0.0f;
-		const float Scale = 0.5f * FMath::InvSqrt(1.0f);   // normalise to one partial
-		for (float Time = 0.0f; Time < 30.0f; Time += 0.02f)
-		{
-			const float Value = 0.5f + Scale * FMath::Sin(2.0f * PI *
-				(Time / Periods[Index] + 0.0f));
-			Low = FMath::Min(Low, Value);
-			High = FMath::Max(High, Value);
-		}
-		if (High - Low > 0.5f)
-		{
-			++MovingPartials;
-		}
-		AddInfo(FString::Printf(TEXT("partial %d alone would swing %.4f"),
-			Index, High - Low));
-	}
-	TestEqual(TEXT("all three partials have a period the composite is built on, so a "
-		"retune of any one of them is visible"), MovingPartials, 3);
-
-	// The base partial's swing, against the composite's, over the same window.
-	// The composite must swing FURTHER, which is only possible if more than one
-	// partial is moving.
-	float CompositeLow = 1.0f;
-	float CompositeHigh = 0.0f;
-	for (float Time = 0.0f; Time < 30.0f; Time += 0.02f)
+		double Period;
+		const TCHAR* Name;
+	};
+	const FShimmerPartial ShimmerPartials[3] = {
+		{ GNMenuButtonAnim::BreathPeriod, TEXT("base (BreathPeriod)") },
+		{ GNMenuButtonAnim::BreathPeriod * GNMenuButtonAnim::Golden,
+			TEXT("golden-ratio detune") },
+		{ GNMenuButtonAnim::BreathPeriod * GNMenuButtonAnim::Golden * GNMenuButtonAnim::Golden,
+			TEXT("golden^2 detune") } };
+	constexpr double ShimmerWindow = 300.0;
+	constexpr int32 ShimmerSamples = 3000;
+	for (const FShimmerPartial& Partial : ShimmerPartials)
 	{
-		const float Value = GNMenuButtonAnim::ShimmerValue(Time, 0.0f);
-		CompositeLow = FMath::Min(CompositeLow, Value);
-		CompositeHigh = FMath::Max(CompositeHigh, Value);
+		double Coefficient = 0.0;
+		for (int32 Sample = 0; Sample < ShimmerSamples; ++Sample)
+		{
+			// Midpoint sampling, so the 300 s window is symmetric about 0.
+			const double Time = (Sample + 0.5) * (ShimmerWindow / ShimmerSamples);
+			const double Breath = static_cast<double>(GNMenuButtonAnim::ShimmerValue(
+				static_cast<float>(Time), 0.0f)) - 0.5;
+			Coefficient += Breath * FMath::Sin(2.0 * PI * Time / Partial.Period);
+		}
+		Coefficient *= 2.0 / ShimmerSamples;
+		AddInfo(FString::Printf(
+			TEXT("projection onto the %s partial: %.4f (authored 0.25 / 0.15 / 0.10)"),
+			Partial.Name, static_cast<float>(Coefficient)));
+		TestTrue(FString::Printf(
+				TEXT("the %s partial is present in the product's own waveform "
+					 "(projection %.4f, needed >= 0.02)"),
+				Partial.Name, static_cast<float>(Coefficient)),
+			Coefficient >= 0.02);
 	}
-	AddInfo(FString::Printf(TEXT("composite swing over 30 s: %.4f"),
-		CompositeHigh - CompositeLow));
-	TestTrue(TEXT("the composite swings further than one partial could, so the other "
-		"two are genuinely present"), (CompositeHigh - CompositeLow) > 0.5f);
 
 	return true;
 }
@@ -1344,7 +1376,20 @@ bool FGNTheEntranceNeverHidesText::RunTest(const FString& Parameters)
 	AddInfo(FString::Printf(
 		TEXT("entrance 0.0: accent alpha %.3f, wash %.3f | entrance 1.0: accent %.3f, wash %.3f"),
 		Early.Accent.A, Early.Wash.A, Late.Accent.A, Late.Wash.A));
-	TestTrue(TEXT("the accent bar does ramp in"), Late.Accent.A > Early.Accent.A + 0.2f);
+	// ⛔ NOT A MAGNITUDE FLOOR (RV25-12). The old form was
+	// `Late.Accent.A > Early.Accent.A + 0.2f`, which leaves a margin of 0.008 at
+	// the authored values (0.32 - 0.32 x 0.35 = 0.208). Retuning EntranceFloor to
+	// 0.40 - a legal floor - gives 0.192 and reddens the test while the property
+	// it is named for (the bar ramps in, and the text never moves) still holds.
+	// What is asserted instead is the shape: a strict increase, and that at a full
+	// entrance the bar lands exactly on the authored resting alpha (the breath is
+	// zero at Time 0, so the arithmetic is exact).
+	TestTrue(TEXT("the accent bar does ramp in"), Late.Accent.A > Early.Accent.A);
+	TestTrue(FString::Printf(
+			TEXT("and at a full entrance it lands on the authored resting alpha "
+				 "(%.4f vs %.4f)"), Late.Accent.A, GNMenuButtonAnim::AccentRestAlpha),
+		FMath::IsNearlyEqual(Late.Accent.A, GNMenuButtonAnim::AccentRestAlpha,
+			KINDA_SMALL_NUMBER));
 	// ⛔ THE FLOOR IS ON THE GATE, NOT ON THE ALPHA. The resting accent alpha is
 	// 0.32 and the entrance gate at Entrance = 0 is EntranceFloor = 0.35, so the
 	// resting painted alpha is 0.112 - not 0.35. The first version of this test
@@ -1373,10 +1418,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNContrastIsMeasuredOnTheCompositedRow,
 bool FGNContrastIsMeasuredOnTheCompositedRow::RunTest(const FString& Parameters)
 {
 	// WHAT IT CATCHS: a contrast number taken against the slab alone, which is
-	// what NightWithGrandpa.Menu.Widget.RowPaletteMeetsWCAAG does at
-	// GNMenuWidgetTests.cpp:1102-1103 - it compares Look.Label against Look.Slab
-	// and never mixes the hover wash in. The wash is a full-row overlay painted
-	// UNDER the text (GNMenuWidget.cpp:906-910), so that test's 7.05:1 for a
+	// what NightWithGrandpa.Menu.Widget.RowPaletteMeetsWCAAG does - it compares
+	// Look.Label against Look.Slab and never mixes the hover wash in. The wash is
+	// a full-row overlay painted UNDER the text (the row's overlay adds it
+	// first), so that test's 7.05:1 for a
 	// hovered row is a number about a field that is never painted.
 	//
 	// This asserts that the two numbers genuinely DIFFER and that the composited
@@ -1399,11 +1444,10 @@ bool FGNContrastIsMeasuredOnTheCompositedRow::RunTest(const FString& Parameters)
 		"between the text and the slab"), Composited < Naive);
 
 	// The reason, stated as an assertion: Look.Slab is a field no widget reads.
-	// UGNMenuRowWidget::ApplyAppearance (GNMenuWidget.cpp:1069-1088) sets Accent,
-	// HoverWash, Label and Value and nothing else; the slab is a static
-	// FButtonStyle installed once at build (GNMenuWidget.cpp:172-189, :894).
-	// So Look.Slab is NOT what is painted - the painted slab is Slate's own brush
-	// for the state, chosen by the raw inputs.
+	// UGNMenuRowWidget::ApplyAppearance sets Accent, HoverWash, Label and Value
+	// and nothing else; the slab is a static FButtonStyle installed once when the
+	// row is built. So Look.Slab is NOT what is painted - the painted slab is
+	// Slate's own brush for the state, chosen by the raw inputs.
 	const FLinearColor Painted = GNMenuButtonAnimTestsPrivate::PaintedSlab(Palette,
 		EGNMenuRowVisualState::Hover);
 	TestTrue(TEXT("the painted slab for a hovered row is Slate's SlabHovered, not the "
@@ -1510,7 +1554,7 @@ bool FGNMenuStyleIsADerivationNotASecondPalette::RunTest(const FString& Paramete
 	}
 
 	// THE BACKDROP. Two functions returned a backdrop: this one, opaque sRGB
-	// #242830, and UGNMenuWidget::BackdropColor at GNMenuWidget.h:716, which is
+	// #242830, and UGNMenuWidget::BackdropColor, which is
 	// (0.020, 0.020, 0.030) at 0.88 and is the MEASURED one. They were nearly
 	// the same colour and the difference was the alpha - the translucent one lets
 	// the scene read through behind the panel, which is the whole reason the menu
@@ -1555,25 +1599,34 @@ bool FGNMenuStyleIsADerivationNotASecondPalette::RunTest(const FString& Paramete
 		Brush.GetImageType() == ESlateBrushImageType::NoImage);
 	TestTrue(TEXT("and carries no resource object for an inherited brush to override"),
 		Brush.GetResourceObject() == nullptr);
-	// ⛔ AND THE FIGURE THE HEADER PREVIOUSLY QUOTED FOR THIS IS NOT
-	// REPRODUCIBLE AGAINST ANY BACKDROP IN THIS PROJECT. GNMenuStyle.h claimed
-	// "measured 4.76:1 against the backdrop". Measured against the opaque sRGB
-	// #242830 that file used to return: 1.73:1. Measured against the live
-	// backdrop composited over the black clear colour, which is what the screen
-	// shows: the figure printed above. 4.76:1 would need a backdrop of luminance
-	// 0.1246 and there is no such colour here. The CLAIM the number supported -
-	// that this light element carries the boundary on a screen whose fills cannot
-	// - survives, comfortably; the number did not. This is asserted rather than
-	// merely corrected, so the next person to change a colour finds out.
-	AddInfo(FString::Printf(TEXT("the rule measures %.2f:1 against the backdrop "
-		"(the header used to claim 4.76:1; the old opaque backdrop gives 1.73:1)"),
+	// ⛔ AND THE FIGURES AN EARLIER VERSION OF THIS COMMENT "CORRECTED" WERE
+	// THEMSELVES WRONG (RV25-8). GNMenuStyle.h claimed "measured 4.76:1 against
+	// the backdrop". Recomputed with the project's own ContrastRatio, the live
+	// composited backdrop gives the figure printed below, 4.96:1 - and 4.76:1 is
+	// exactly what the OLD opaque #242830 gives. So the header's number was not
+	// irreproducible; it measured a backdrop the style no longer returns, which is
+	// a pointer error and not a wrong constant.
+	//
+	// The retraction that replaced it was worse. "1.73:1 for #242830" is not
+	// reproducible: it needs a backdrop luminance of 0.1454, and no colour in this
+	// palette has one (1.77:1 is the accent at rest over the slab, a different
+	// pair). "12.18:1 against the live backdrop" is IMPOSSIBLE for this colour
+	// against ANY backdrop: the maximum is against pure black,
+	// (0.2881 + 0.05) / 0.05 = 6.76:1, and 12.18 would need a negative backdrop
+	// luminance. The CLAIM the number supported - that this light element carries
+	// the boundary on a screen whose fills cannot - survives comfortably at 4.96:1;
+	// the numbers did not. This is asserted rather than merely corrected, so the
+	// next person to change a colour finds out.
+	AddInfo(FString::Printf(TEXT("the rule measures %.2f:1 against the live composited "
+		"backdrop (the old opaque #242830 gives 4.76:1; the superseded retraction's "
+		"1.73 and 12.18 are both wrong - 6.76 is the maximum possible)"),
 		GNMenuButtonAnim::ContrastRatio(FGNMenuStyle::Rule(), Composited)));
 	TestTrue(TEXT("and the rule is a real boundary, unlike the accent bar"),
 		GNMenuButtonAnim::ContrastRatio(FGNMenuStyle::Rule(), Composited) >= 3.0f);
 
 	// THE TYPE SCALE COLLISION, RESOLVED BY REMOVAL. FGNMenuStyle's FontSize and
-	// EGNMenuFontSize are gone; FGNMenuTypeScale (GNMenuWidget.h:167) is the only
-	// type scale any code calls. There is nothing to compare here at runtime
+	// EGNMenuFontSize are gone; FGNMenuTypeScale is the only type scale any code
+	// calls. There is nothing to compare here at runtime
 	// because there is nothing left to compare - and that is the point, so the
 	// assertion is that the roles that USED to carry a size still resolve a
 	// colour, and resolve the live one.

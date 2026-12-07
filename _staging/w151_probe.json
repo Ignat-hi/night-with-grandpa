@@ -1,0 +1,155 @@
+{
+  "fbx": "E:\\GNight\\Art\\GN_Grandpa_v43.fbx",
+  "objects": [
+    {
+      "name": "GN_Endo",
+      "type": "ARMATURE",
+      "parent": null,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck",
+        "head",
+        "jaw",
+        "clavicle.L",
+        "upperarm.L",
+        "forearm.L",
+        "hand.L",
+        "fingers.L",
+        "clavicle.R",
+        "upperarm.R",
+        "forearm.R",
+        "hand.R",
+        "fingers.R",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R"
+      ],
+      "bone_count": 24
+    },
+    {
+      "name": "GN_Grandpa",
+      "type": "MESH",
+      "parent": "GN_Endo",
+      "location": [
+        -0.0,
+        0.0,
+        -0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "verts": 25965,
+      "polys": 40905,
+      "materials": [
+        "GN_Face",
+        "GN_Metal",
+        "GN_Cloth"
+      ],
+      "modifiers": [
+        {
+          "type": "ARMATURE",
+          "object": "GN_Endo"
+        }
+      ],
+      "vertex_groups": 23,
+      "bounds_local": {
+        "x": [
+          -0.3435,
+          0.369
+        ],
+        "y": [
+          -0.2636,
+          0.253
+        ],
+        "z": [
+          -0.0249,
+          1.8956
+        ]
+      }
+    }
+  ],
+  "material_groups": [
+    {
+      "object": "GN_Grandpa",
+      "material_index": 0,
+      "material": "GN_Face",
+      "polys": 863,
+      "verts": 1774,
+      "bounds_local": {
+        "x": [
+          -0.0839,
+          0.0829
+        ],
+        "y": [
+          -0.0792,
+          -0.0265
+        ],
+        "z": [
+          1.5145,
+          1.7382
+        ]
+      }
+    },
+    {
+      "object": "GN_Grandpa",
+      "material_index": 1,
+      "material": "GN_Metal",
+      "polys": 7452,
+      "verts": 7498,
+      "bounds_local": {
+        "x": [
+          -0.2578,
+          0.2578
+        ],
+        "y": [
+          -0.2636,
+          0.1678
+        ],
+        "z": [
+          -0.0249,
+          1.7455
+        ]
+      }
+    },
+    {
+      "object": "GN_Grandpa",
+      "material_index": 2,
+      "material": "GN_Cloth",
+      "polys": 32590,
+      "verts": 16693,
+      "bounds_local": {
+        "x": [
+          -0.3435,
+          0.369
+        ],
+        "y": [
+          -0.2193,
+          0.253
+        ],
+        "z": [
+          0.1273,
+          1.8956
+        ]
+      }
+    }
+  ]
+}

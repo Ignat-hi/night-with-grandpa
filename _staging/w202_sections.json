@@ -1,0 +1,97 @@
+{
+ "phase": "done",
+ "frame": 242,
+ "errors": [],
+ "shots": [
+  {
+   "tag": "all_simon",
+   "png": "E:/GNight/Saved/shots/w202_all_simon.png",
+   "sections_visible": [
+    0,
+    1,
+    2
+   ],
+   "loc": [
+    466.06,
+    2829.86,
+    113.73
+   ]
+  },
+  {
+   "tag": "only_s0",
+   "png": "E:/GNight/Saved/shots/w202_only_s0.png",
+   "sections_visible": [
+    0
+   ],
+   "loc": [
+    708.32,
+    4117.85,
+    112.97
+   ]
+  },
+  {
+   "tag": "only_s1",
+   "png": "E:/GNight/Saved/shots/w202_only_s1.png",
+   "sections_visible": [
+    1
+   ],
+   "loc": [
+    424.64,
+    3032.48,
+    113.48
+   ]
+  },
+  {
+   "tag": "only_s2",
+   "png": "E:/GNight/Saved/shots/w202_only_s2.png",
+   "sections_visible": [
+    2
+   ],
+   "loc": [
+    2309.95,
+    2147.0,
+    113.21
+   ]
+  },
+  {
+   "tag": "all_simoff",
+   "png": "E:/GNight/Saved/shots/w202_all_simoff.png",
+   "sections_visible": [
+    0,
+    1,
+    2
+   ],
+   "loc": [
+    4473.4,
+    1827.26,
+    111.93
+   ]
+  }
+ ],
+ "wrappers": [
+  {
+   "index": 0,
+   "class": "ChaosClothAssetSKMClothingAsset",
+   "props": {}
+  },
+  {
+   "index": 1,
+   "class": "ChaosClothAssetSKMClothingAsset",
+   "props": {}
+  },
+  {
+   "index": 2,
+   "class": "ChaosClothAssetSKMClothingAsset",
+   "props": {}
+  }
+ ],
+ "notes": [],
+ "editor_world": "L_ParkNight",
+ "paused_before": true,
+ "live_mesh": "GN_Grandpa_v43",
+ "cloth_props": {
+  "cloth_geometry_scale": "1.0",
+  "disable_cloth_simulation": "False",
+  "cloth_blend_weight": "1.0"
+ }
+}

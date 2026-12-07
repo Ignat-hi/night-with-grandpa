@@ -1,0 +1,55 @@
+Cloak: the tear was the MaxDistance budget, and it was still 0..100 cm
+
+The garment renders as a torn sheet when the cloth sim drives it. A three-way A/B on ONE
+placement separated the suspects (_staging/w271_cape_sep.py, 8/8 shots, errors=0, frame
+1002, no `night failed`):
+
+  f_frozen_sim      anim clock 0.0, no transform writes  -> three ragged rows of comb teeth
+  f_anim_sim        animation running                    -> same tears
+  f_hold_sim        per-tick teleport                    -> same tears
+  f_frozen_nocloth  bDisableClothSimulation              -> count=0, clean sheet
+
+Neither the teleport nor the skeleton is required to tear it, so the tear is the solver's
+own output. The sim buffer never explodes in any case (141-148 cm), which keeps the
+"exploding mesh" theory dead.
+
+Cause, and it is the value the project's own repair contract calls the defect: the shipped
+asset carried MaxDistance 0.00..100.00 cm. ApplyClothMaxDistance's contract
+(GNClothCollectionAuthor.h:387-397) says a hem vertex may then sit a metre from its
+animated position and that "the seam between [skinned and sheet-following vertices] is what
+renders as metre-scale plates". Applied 0..12:
+
+  before 0.00..100.00 -> after 0.00..12.00, readback [OK], saved=1
+  sim buffer 147.17 -> 141.02 cm
+  render: the three ragged rows are gone; two rows of small notches remain
+
+Same session also found the solver group reverted to engine defaults (dt 0.033, substeps 1)
+and restored it via ConfigureClothSolver (dt 0.016667, substeps 4, readback [OK]). Measured
+effect: NONE - median 0.00 luminance, 21 px > 8, 0 px > 32 of 174200. That is the correct
+negative result: with the clock frozen the cloth is at equilibrium, and integration accuracy
+cannot move an equilibrium. It is a moving-player improvement this instrument cannot see.
+
+Test correction, because the literal made the suite demand the tearing config: the cloth
+constraint test pinned High==100 and hem==60 exactly. It now asserts the invariant: Low==0
+exactly (pins must be kinematic), 0 < High <= 20 cm, 0 < hem <= 12 cm, with the asset's own
+High read back for the hem computation. At 0..100 the new assertion fails with "high is
+100.00 cm, outside (0, 20.00]".
+
+Suite: 262 found / 262 verdict / 261 Success + 1 Fail / MISSING 0
+(_staging/testrun_w274_nullrhi.log); the single red is the intentional
+GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels. Build: Result: Succeeded 36 s.
+
+Still not a cloak, and that is now a shape problem with numbers, not a sim problem: the
+torso band is a CLOSED ring (gap 0 deg), every opening is centred 195-210 deg while the face
+plate is at 269.7 deg (60-75 deg off), the hem radius is only 23-34.5 cm and the crown closes
+5.2-6.8 cm ABOVE the head. No solver setting adds a cut or a fold.
+
+Known inconsistency, stated: the authoring pipeline still writes 0..100
+(GNClothCollectionAuthor.cpp:585 default, :5583 hem from the sheet JSON), so a future
+re-author restores the tearing budget - and now turns the bounded test red, which is the
+point. The re-author itself is its own lane: :3112-3114 records the last one landing the
+asset back at the exploded state.
+
+Receipt: Research/w271_cloak_tear_2026-11-16.md
+Frames: Research/evidence/w271_sim_tears_frozen.png, w271_sim_tears_close.png,
+w271_nocloth_clean.png, w272_after_budget_330.png, w272_after_budget_230.png

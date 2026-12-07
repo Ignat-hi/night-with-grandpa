@@ -34,9 +34,17 @@
 namespace GNHudTestsPrivate
 {
 	/** #C8C2B4 and #D8C89A, restated as the SPEC's hex so a colour edit in the
-	 *  .cpp has to disagree with this file to pass. */
-	static const FLinearColor SpecBone(200.0f / 255.0f, 194.0f / 255.0f, 180.0f / 255.0f, 1.0f);
-	static const FLinearColor SpecAmber(216.0f / 255.0f, 200.0f / 255.0f, 154.0f / 255.0f, 1.0f);
+	 *  .cpp has to disagree with this file to pass. ⛔ THE HEX BYTES ARE THE
+	 *  SOURCE, NOT 200/194/180 RAW FLOATS: Slate encodes an element colour
+	 *  linear->sRGB on output, so a raw fraction renders ~229, not 200. The
+	 *  product decodes once with FromSRGBColor (GNHudWidget.cpp:20-35), and
+	 *  these fixtures take the same path from the same bytes. A one-byte edit
+	 *  to any channel moves the linear value by at least ~0.0046, so the 0.002
+	 *  tolerance below still fails it. */
+	static const FLinearColor SpecBone =
+		FLinearColor::FromSRGBColor(FColor(0xC8, 0xC2, 0xB4, 0xFF));
+	static const FLinearColor SpecAmber =
+		FLinearColor::FromSRGBColor(FColor(0xD8, 0xC8, 0x9A, 0xFF));
 
 	static bool ColoursAgree(const FLinearColor& A, const FLinearColor& B)
 	{

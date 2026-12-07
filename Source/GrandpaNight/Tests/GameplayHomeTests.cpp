@@ -50,17 +50,22 @@
 // every per-level behaviour has to be DATA or a per-instance override, and why
 // test 1 exists.
 //
-// HOME'S GEOMETRY, measured from Content/GrandpaNight/Maps/L_HomeDawn.umap
-// (145 245 B, mtime 2026-09-29 21:06:52) by extracting its name table and its
-// export table:
+// HOME'S GEOMETRY, measured from Content/GrandpaNight/Maps/L_HomeDawn.umap on
+// 2026-09-29 by extracting its name table and its export table. ⛔ The map size
+// and mtime that used to sit on this line are deliberately gone: the map has
+// been resaved several times since (it measured 200 583 B on 2026-10-17), and a
+// live .umap's byte count is not evidence about its geometry.
 //   19 static meshes across 20 StaticMeshActors (SM_Home_Walls is placed
 //   twice):
 //     Bed Ceiling Chest Courtyard Curtain Door DoorInt Floor FloorWet Glass
 //     Ground Radiator Roof Samovar Stove Table Walls Well WindowFrame
-//   and NO stairwell, landing, flight or corridor mesh. Content/Art/Home holds
-//   20 files: those 19 plus SM_Home_Ground_W3.uasset at 1 375 B, a near-empty
-//   asset and the most likely home of the unattributed WorldGridMaterial
-//   reference (not this lane's). A whole-tree name scan of Content/ for
+//   and NO dedicated stairwell, landing, flight or corridor MESH. ⛔ THE FLIGHT
+//   IS INSIDE SM_Home_Floor - the sentence that used to stand here said the
+//   level "ships neither" the corridor nor the stairwell, and test 8 itself
+//   retracts that: the 160-vertex, 30-height flight lives in the floor mesh and
+//   TP_Stairwell exists. Content/Art/Home holds 19 files, all SM_Home_*:
+//   SM_Home_Ground_W3.uasset and its two Tower siblings were DELETED, and test
+//   8 asserts the count of 19. A whole-tree name scan of Content/ for
 //   Stair|Landing|Corr|Hall returns 7 hits, all incidental
 //   (CorrugatedSteel textures, SM_TowerPumpHall, RE_GN_*_Hall).
 //
@@ -74,28 +79,29 @@
 //
 // ⛔ The five AudioVolume names above were WRONG until 2026-10-04 and read
 // "Zone_MainRoom, Zone_Bedroom, Zone_Corridor, Zone_Bathroom, Zone_Courtyard".
-// Those Zone_* names have never existed in this level; test 8's own comment at
-// :1355 had already recorded the correction and this header had not caught up,
-// so the file contradicted itself 1300 lines apart. Verified against
-// Content/GrandpaNight/Maps/L_HomeDawn.umap (147 520 B, 02.10 17:19) by a
-// byte-exact ASCII scan in test 10 below. The REST of this header block is a
-// 29.09 measurement and the map has been resaved twice since (01.10, 02.10),
-// so treat every other number in it as authored-and-probably-intact rather
-// than confirmed-current.
+// Those Zone_* names have never existed in this level; test 8's own comment had
+// already recorded the correction and this header had not caught up, so the
+// file contradicted itself 1300 lines apart. Verified against
+// Content/GrandpaNight/Maps/L_HomeDawn.umap by a byte-exact ASCII scan in test
+// 10 below. The REST of this header block is a 2026-09-29 measurement, so treat
+// every other number in it as authored-and-probably-intact rather than
+// confirmed-current.
 //
-// SO THE LEVEL NAMES A CORRIDOR AND A STAIRWELL BUT SHIPS NEITHER. That is the
-// single most important gameplay fact about this level, and test 8 pins it.
+// SO THE LEVEL NAMES A CORRIDOR AND A STAIRWELL, AND SHIPS BOTH: TP_Stairwell
+// exists and the flight is inside SM_Home_Floor. ⛔ The older sentence here said
+// it "ships NEITHER" and claimed test 8 pinned that - test 8 retracts exactly
+// that reading (2026-10-01). This header now states what the file proves.
 //
 // ---------------------------------------------------------------------------
 // VALUES THIS FILE COPIES RATHER THAN READS, AND WHY
 // ---------------------------------------------------------------------------
 // Three tuning members are `protected:` on AGNCharacter (the section opens at
-// GNCharacter.h:536) and have no public getter, so a world-free test cannot
+// GNCharacter.h:772) and have no public getter, so a world-free test cannot
 // read them off the CDO:
 //
-//   FlashlightBatteryDrainRate  = 1.0   GNCharacter.h:616
-//   DyingFlashlightNoiseLoudness = 0.35 GNCharacter.h:681
-//   DyingFlashlightNoiseInterval = 1.5  GNCharacter.h:688
+//   FlashlightBatteryDrainRate  = 1.0   GNCharacter.h:864
+//   DyingFlashlightNoiseLoudness = 0.35 GNCharacter.h:929
+//   DyingFlashlightNoiseInterval = 1.5  GNCharacter.h:936
 //
 // They are named as constants below with their source line, which means a
 // retune of any of them will NOT break these tests - a real, stated limitation.
@@ -193,18 +199,24 @@ namespace GNHomeTestPrivate
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
 
 	/**
-	 * A loud skip. FAutomationTestBase has no skip concept: RunTest returning
-	 * false reads as a failure and true reads as a pass, and both lie. The
-	 * warning is the only place a test can say "I did not run". The suite
-	 * convention (GNChaseTests.cpp:246) is to return true so that a real
-	 * regression is the only thing that turns the run red. This is a
-	 * COMPROMISE, not a pass - every reason below names what would close it.
+	 * A LOUD FAILURE, not a skip. FAutomationTestBase has no skip concept, and
+	 * the warn-and-return-true form this helper used to have was a silent pass:
+	 * AddWarning raises nothing, the test is counted Success, and a run in which
+	 * the fall-death contract was never exercised is indistinguishable from one
+	 * where it was. A green suite is a statement about the assertions that ran;
+	 * a test that reports "not exercised" and still counts green makes that
+	 * statement false.
+	 *
+	 * So every reason that leaves the contract unexercised is an ERROR and a
+	 * false return. If the world fixture cannot be built, or the pawn cannot be
+	 * latched, the test is red until the fixture is fixed - which is the only
+	 * state in which anyone will fix it.
 	 */
-	static bool SkipWithReason(FAutomationTestBase& Test, const FString& Reason)
+	static bool FailWithReason(FAutomationTestBase& Test, const FString& Reason)
 	{
-		Test.AddWarning(FString::Printf(
-			TEXT("CONTRACT NOT EXERCISED (this is not a pass): %s"), *Reason));
-		return true;
+		Test.AddError(FString::Printf(
+			TEXT("CONTRACT NOT EXERCISED: %s"), *Reason));
+		return false;
 	}
 
 	/** Absolute path to a project-relative path. */
@@ -371,34 +383,54 @@ namespace GNHomeTestPrivate
 	};
 
 	// Copied, not read - see the header block on why, with source lines.
-	static constexpr float GNBatteryDrainRateFromSource = 1.0f;   // GNCharacter.h:616
-	static constexpr float GNDyingNoiseLoudnessFromSource = 0.35f; // GNCharacter.h:681
-	static constexpr float GNDyingNoiseIntervalFromSource = 1.5f;  // GNCharacter.h:688
+	static constexpr float GNBatteryDrainRateFromSource = 1.0f;   // GNCharacter.h:864
+	static constexpr float GNDyingNoiseLoudnessFromSource = 0.35f; // GNCharacter.h:929
+	static constexpr float GNDyingNoiseIntervalFromSource = 1.5f;  // GNCharacter.h:936
 
 	// -------------------------------------------------------------------------
-	// A world fixture that DEFERS BeginPlay.
+	// A BARE-LATCH world fixture, and the name says exactly what it does.
 	//
-	// WHY THIS EXISTS, because the sibling fixtures cannot do what test 4 needs.
+	// ⛔ THE PREMISE THIS FIXTURE WAS BUILT ON WAS WRONG, and it is restated here
+	// because it changes what test 4 proves. The block used to say that
+	// `World->SetBegunPlay(true)` "dispatches BeginPlay to every actor the world
+	// owns", so a sibling fixture calling it in its constructor had already run
+	// BeginPlay and latched PlayerCharacter to null. It does not. In UE 5.9,
+	// `UWorld::SetBegunPlay` (World.cpp:4947-4959) only assigns `bBegunPlay` and
+	// broadcasts `OnBeginPlay`; it touches no actor. Actor BeginPlay is reached
+	// only through `UWorld::BeginPlay` (World.cpp:6155), which calls
+	// `GameMode->StartPlay()` (:6177) and arrives at
+	// `AWorldSettings::NotifyBeginPlay` (WorldSettings.cpp:336). This fixture
+	// calls neither, so NO BeginPlay runs in it at all.
 	//
-	// AGrandpaNightGameMode::PlayerCharacter is written in exactly one place,
-	// BeginPlay, by `Cast<AGNCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0))`
-	// at GrandpaNightGameMode.cpp:233. Both sibling fixtures call
-	// World->SetBegunPlay(true) in their CONSTRUCTOR (GNChaseTests.cpp:524,
-	// GNTerminalStateTests.cpp:714), so by the time a test body runs BeginPlay
-	// has already dispatched and latched PlayerCharacter to null - and there is
-	// no second writer.
+	// WHAT THAT MEANS FOR THE TEST. `AGrandpaNightGameMode::PlayerCharacter` is
+	// written in exactly one place - BeginPlay, at
+	// `Cast<AGNCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0))`,
+	// GrandpaNightGameMode.cpp:690 - and that line never executes here. The
+	// fixture therefore cannot obtain a pawn the way the shipping path does. It
+	// spawns an AGNCharacter directly and writes the field through
+	// FGNGameModeTestAccessor::SetPlayerCharacter, then VERIFIES the latch took
+	// (:499-503). The accessor is the seam; the test is a test of the latch's
+	// consumer, not of BeginPlay's producer.
 	//
-	// That is the real reason FallDeathEndsCHASE_2 has been skipped. But it is
-	// a FIXTURE-ORDER problem, not a missing product API, and this fixture
-	// solves it with no change to any shipping header: build the world, attach a
-	// game instance, spawn the game mode, create the local player (which creates
-	// the controller AND possesses the DefaultPawnClass pawn), and only THEN call
-	// SetBegunPlay(true). The latch then has a pawn to find.
+	// AND THAT IS STILL LOAD-BEARING, which is why the test exists rather than
+	// being deleted along with the wrong premise: UpdateChase polls
+	// `!PlayerCharacter || PlayerCharacter->IsDead()` at
+	// GrandpaNightGameMode.cpp:2733 BEFORE the success and lose gates, so a
+	// latched-but-dead pawn must resolve the open beat as Captured on the next
+	// tick regardless of position. Delete that poll and this test goes red.
+	//
+	// The LocalPlayer route is dead in both directions, and both halves were
+	// measured rather than assumed. UGameplayStatics::GetPlayerCharacter (the
+	// only writer at :690) resolves through GetFirstLocalPlayerController and
+	// came back NULL on a synthesized EWorldType::Game world even with a real
+	// ULocalPlayer and a possessed pawn; and UGameInstance::CreateLocalPlayer
+	// trips ensureMsgf(IsDedicatedServerInstance()) at GameInstance.cpp:856,
+	// which turned this test's documented skip into a counted Result={Fail}.
 	//
 	// Two things this fixture must NOT do, and does not:
 	//   * It does not tolerate a null PlayerCharacter. Test 4 asserts non-null
-	//     FIRST and skips loudly naming the step that failed, because
-	//     GrandpaNightGameMode.cpp:1602 treats a null PlayerCharacter as
+	//     FIRST and FAILS loudly naming the step that failed, because
+	//     GrandpaNightGameMode.cpp:2733 treats a null PlayerCharacter as
 	//     CAPTURED - an unwired test would go GREEN having verified nothing.
 	//   * It does not require a physics scene. The fall half needs a real fall;
 	//     this test only needs the reachable half (death latch -> beat resolves
@@ -451,8 +483,9 @@ namespace GNHomeTestPrivate
 				ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
 			// The constructor sets DefaultPawnClass = AGNCharacter::StaticClass()
-			// (GrandpaNightGameMode.cpp:59), so the possessed pawn below IS an
-			// AGNCharacter and the Cast in BeginPlay will succeed.
+			// (GrandpaNightGameMode.cpp:80) - the class a real spawn path would
+			// possess. This fixture spawns that same class directly instead,
+			// because the LocalPlayer route is dead (measured above).
 			GameMode = World->SpawnActor<AGrandpaNightGameMode>(SpawnParams);
 			if (GameMode == nullptr)
 			{
@@ -460,23 +493,18 @@ namespace GNHomeTestPrivate
 				return;
 			}
 
-			// The pawn the game mode will act on. Spawned directly rather than
-			// created through a LocalPlayer.
+			// The pawn the game mode will act on, spawned directly rather than
+			// through a LocalPlayer. Both LocalPlayer routes are dead by
+			// measurement - see the fixture header above for the two receipts.
 			//
-			// The LocalPlayer route is dead in both directions, and both halves
-			// were measured rather than assumed. UGameplayStatics::GetPlayerCharacter
-			// (the only writer at GrandpaNightGameMode.cpp:233) resolves through
-			// GetFirstLocalPlayerController and came back NULL on a synthesized
-			// EWorldType::Game world even with a real ULocalPlayer and a possessed
-			// pawn; and UGameInstance::CreateLocalPlayer trips
-			// ensureMsgf(IsDedicatedServerInstance()) at GameInstance.cpp:856, which
-			// turned this test's documented skip into a counted Result={Fail}.
-			//
-			// ORDER MATTERS, and getting it wrong is what the first attempt did.
-			// BeginPlay line :233 assigns PlayerCharacter unconditionally, so a
-			// latch written before SetBegunPlay is silently overwritten with null
-			// and the contract skips again. The latch therefore goes in AFTER
-			// BeginPlay has run, which is the only point at which it survives.
+			// The latch is written AFTER SetBegunPlay so the fixture keeps the
+			// shipping ORDER (the product's BeginPlay write at
+			// GrandpaNightGameMode.cpp:690 runs before anything reads the field).
+			// BeginPlay itself does not run in a bare-latch world, so a pre-latch
+			// would survive here today - but the order is preserved on purpose: a
+			// future fixture change that starts the real world path would
+			// otherwise silently overwrite the latch, and the test would pass
+			// while verifying a pawn the product never saw.
 			PlayerPawn = World->SpawnActor<AGNCharacter>(FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
 			if (PlayerPawn == nullptr)
 			{
@@ -484,9 +512,10 @@ namespace GNHomeTestPrivate
 				return;
 			}
 
-			// BeginPlay dispatches to every actor the world owns, so the game mode
-			// gets its real first frame here - including the unresolved latch, which
-			// is the shipping behaviour under test.
+			// SetBegunPlay flips the world flag and broadcasts OnBeginPlay; it does
+			// NOT dispatch actor BeginPlay (World.cpp:4947-4959). It is called for
+			// world-state fidelity, not to start the product's BeginPlay path -
+			// which is exactly why the latch below is written by hand.
 			World->SetBegunPlay(true);
 
 			FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, PlayerPawn);
@@ -522,6 +551,19 @@ namespace GNHomeTestPrivate
 			World->SetPhysicsScene(nullptr);
 			World->RemoveFromRoot();
 			World = nullptr;
+
+			// The constructor AddToRoot()s the GameInstance (above) and nothing
+			// ever unrooted it: a rooted UObject outlives the world context it was
+			// attached to and survives into the next test in the same process, so
+			// every run of this fixture left one behind. The world context pointer
+			// is dangling the moment DestroyWorldContext returns, so it is cleared
+			// in the same breath.
+			if (GameInstance != nullptr)
+			{
+				GameInstance->RemoveFromRoot();
+				GameInstance = nullptr;
+			}
+			WorldContext = nullptr;
 		}
 
 		FScopedDeferredBeginWorld(const FScopedDeferredBeginWorld&) = delete;
@@ -623,9 +665,11 @@ bool FGNHomeSceneAndLevelAgreeTest::RunTest(const FString& Parameters)
 	// a reason that has nothing to do with the product.
 	//
 	// Deliberately NO string comparison of the enumerator names. GetValueAsString
-	// decides for itself whether to keep the enum-class prefix, and the engine
-	// source is not on this machine, so asserting on its exact output would be a
-	// guess dressed as a check. The comparison below is done in VALUES, which is
+	// decides for itself whether to keep the enum-class prefix, and pinning that
+	// spelling would make this test fail on an engine cosmetic change instead of
+	// on a product change - a guess dressed as a check. (The engine source IS on
+	// this machine, at E:\fortnite\UE_5.9; the point is that the prefix policy
+	// is not the contract.) The comparison below is done in VALUES, which is
 	// unambiguous:
 	//
 	//   * count the real (non-sentinel) entries the REFLECTED enum has, via
@@ -702,14 +746,14 @@ bool FGNHomeSceneAndLevelAgreeTest::RunTest(const FString& Parameters)
 // ===========================================================================
 // 2. NO CHASE BEAT IS AUTHORED FOR THIS LEVEL, AND THE TABLE IS FIXED AT TWO.
 //
-//    `ChaseBeatRules.SetNum(2)` at GrandpaNightGameMode.cpp:131 is a hard
+//    `ChaseBeatRules.SetNum(2)` at GrandpaNightGameMode.cpp:152 is a hard
 //    two-row table written in the constructor. Row 0 is CHASE_1 (1.0 h, the
 //    Phase 1->2 handoff), row 1 is CHASE_2 (3.0 h, the Phase 3->4 handoff).
 //    Neither row belongs to Phase 4.
 //
 //    Not a defect in the table - a fact about it, and the report's central
 //    design claim depends on it. The level CAN still host a beat:
-//    StartChaseBeat is public (GrandpaNightGameMode.h:292) and a Blueprint can
+//    StartChaseBeat is public (GrandpaNightGameMode.h:381) and a Blueprint can
 //    call it. But there is no DATA row for Home and nothing in the .umap wires
 //    one, so no beat fires.
 // ===========================================================================
@@ -795,8 +839,19 @@ bool FGNHomeHasNoAuthoredBeatRowTest::RunTest(const FString& Parameters)
 			"sentinel, so the window below is a window and not an empty range"),
 		RealBeatNames.Num() > 0);
 
+	// The guard above is a non-fatal TestTrue, so execution would continue into
+	// arithmetic that is undefined when it failed: FirstRealBeat stays MAX_int64
+	// and LastRealBeat stays MIN_int64, so `LastRealBeat - FirstRealBeat + 1` is
+	// signed overflow. Stop here instead of reporting UB as a row count.
+	if (RealBeatNames.Num() == 0)
+	{
+		AddError(TEXT("the reflected EGNChaseBeat enum has no real beat values, so every assertion "
+			"below would be arithmetic over an empty range - stopping before it is computed"));
+		return false;
+	}
+
 	TestEqual(TEXT("EGNChaseBeat::None names no rule row - it is a SENTINEL, and FindChaseBeatRule "
-			"indexes rows with `ordinal - 1` precisely because of it [GrandpaNightGameMode.cpp:1321-1348]"),
+			"indexes rows with `ordinal - 1` precisely because of it [GrandpaNightGameMode.cpp:2366-2380]"),
 		GameModeCDO->FindChaseBeatRule(EGNChaseBeat::None),
 		static_cast<const FGNChaseBeatRule*>(nullptr));
 
@@ -831,19 +886,6 @@ bool FGNHomeHasNoAuthoredBeatRowTest::RunTest(const FString& Parameters)
 			GameModeCDO->FindChaseBeatRule(Beat));
 	}
 
-	// And every real beat must have its row, or the count above can pass while a
-	// beat is unreachable. This is the loop half of the same GNChaseTests pattern
-	// (its :355-363).
-	for (int32 BeatValue = FirstRealBeat; BeatValue <= LastRealBeat; ++BeatValue)
-	{
-		const EGNChaseBeat Beat = static_cast<EGNChaseBeat>(BeatValue);
-		TestNotNull(
-			*FString::Printf(TEXT("%s resolves to a rule row through the same accessor the runtime "
-				"uses - a null here means the beat can never be opened for this level"),
-				AGrandpaNightGameMode::GNChaseBeatName(Beat)),
-			GameModeCDO->FindChaseBeatRule(Beat));
-	}
-
 	// ⛔ BOUNDS GUARD, restored deliberately. The removed
 	// `if (... != 2) { AddError(...); return false; }` was not only an assertion:
 	// it was the ONLY thing stopping the three ChaseBeatRules[1] reads below (and
@@ -862,11 +904,19 @@ bool FGNHomeHasNoAuthoredBeatRowTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// Both rows fire in the first half of the night. The largest trigger hour
-	// is 3.0, so nothing is authored for 4.0-6.0 - which is this level.
-	const float MaxTriggerHour = FMath::Max(
-		GameModeCDO->ChaseBeatRules[0].TriggerGameHour,
-		GameModeCDO->ChaseBeatRules[1].TriggerGameHour);
+	// Both rows fire in the first half of the night. The largest trigger hour is
+	// 3.0, so nothing is authored for 4.0-6.0 - which is this level.
+	//
+	// ⛔ THE MAX IS TAKEN OVER EVERY ROW, not over rows 0 and 1. The two-row form
+	// this replaced was correct only while the table had exactly two rows - the
+	// same fact the count assertion above pins - so it could not have caught a
+	// THIRD row authored at 4.0 h, which is precisely the change this line is
+	// supposed to notice. It scans the whole table now.
+	float MaxTriggerHour = 0.0f;
+	for (const FGNChaseBeatRule& Rule : GameModeCDO->ChaseBeatRules)
+	{
+		MaxTriggerHour = FMath::Max(MaxTriggerHour, Rule.TriggerGameHour);
+	}
 
 	TestEqual(TEXT("CHASE_1 fires at the Phase 1->2 handoff, 1.0 h"),
 		GameModeCDO->ChaseBeatRules[0].TriggerGameHour, 1.0f);
@@ -891,7 +941,7 @@ bool FGNHomeHasNoAuthoredBeatRowTest::RunTest(const FString& Parameters)
 
 	AddInfo(TEXT(
 		"TRACKED DEFICIT: L_HomeDawn has no data-driven chase beat. StartChaseBeat is public "
-		"(GrandpaNightGameMode.h:292) so a Blueprint can author one per level, but no Blueprint "
+		"(GrandpaNightGameMode.h:381) so a Blueprint can author one per level, but no Blueprint "
 		"in the project calls it for Home and the .umap wires no beat. The final level has no "
 		"authored chase. Report section 4 has the row that has to be added - NEEDS-PHASE-B "
 		"item 4."));
@@ -933,9 +983,10 @@ bool FGNHomePacingBudgetTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// RealSecondsPerGameHour defaults to 60.0 (GrandpaNightGameMode.h:327).
-	// ⛔ NOT :321 - the note at GNTerminalStateTests.cpp:817 cites ":321" and :321
-	// is a comment about GetValueAsString; the declaration is at :327.
+	// RealSecondsPerGameHour defaults to 60.0 (GrandpaNightGameMode.h:416).
+	// ⛔ The declaration moved in the UE 5.9 migration: the ":327" and ":321"
+	// that older notes cite are historical and neither is the member today.
+	// GNTerminalStateTests.cpp's own note now cites a re-measured engine line.
 	const float SecondsPerHour = GameModeCDO->RealSecondsPerGameHour;
 	TestEqual(TEXT("one real minute is one game hour"), SecondsPerHour, 60.0f);
 
@@ -971,46 +1022,47 @@ bool FGNHomePacingBudgetTest::RunTest(const FString& Parameters)
 // ===========================================================================
 // 4. THE FALL-DEATH CONTRACT, HEADLESS-REACHABLE HALF.  <- the important one
 //
-//    GDD.md:169 «падение = смерть» is CHASE_2's other failure mode and it is
+//    GDD.md:232 «падение = смерть» is CHASE_2's other failure mode and it is
 //    fully implemented in the product:
 //
-//       AGNCharacter::Landed                    GNCharacter.cpp:722
-//       drop test against FallDeathHeight       GNCharacter.cpp:730
-//       FallDeathHeight = 150.0f                GNCharacter.h:1067
-//       -> TriggerDeath()                       GNCharacter.cpp:1628, declared
-//                                              public at GNCharacter.h:516
+//       AGNCharacter::Landed                    GNCharacter.cpp:958
+//       drop test against FallDeathHeight       GNCharacter.cpp:966
+//       FallDeathHeight = 150.0f                GNCharacter.h:1325
+//       -> TriggerDeath()                       GNCharacter.cpp:2298, declared
+//                                              public at GNCharacter.h:752
 //       -> UpdateChase resolves the beat as Captured off
-//          PlayerCharacter->IsDead()           GrandpaNightGameMode.cpp:1602-1606
+//          PlayerCharacter->IsDead()           GrandpaNightGameMode.cpp:2733
 //
 //    Those lines are the contract and none of them has ever executed in a test.
 //
-//    ⛔ FOUR CITATIONS IN THE EXISTING SKIP ARE WRONG. GNChaseTests.cpp:1894-1899
-//    says, and re-deriving them is most of the value of this test:
-//       "Landed GNCharacter.cpp:664-675" -> :664 is the closing brace of
-//                                          HandleJumpEnd; Landed is at :722.
-//       "FallDeathHeight 150 cm at GNCharacter.h:1043" -> :1043 is a comment about
-//                                          LastLoggedGaitLoudness; the member is
-//                                          at :1067.
-//       "UpdateChase ... GrandpaNightGameMode.cpp:1180-1183" -> :1180-1183 is a
-//                                          comment inside ResolveLose; the
-//                                          IsDead poll is at :1602.
-//       "single writer - BeginPlay at :148" -> the writer is at :233.
-//    A fifth, outside that block: GNTerminalStateTests.cpp:1869 cites
-//    "GrandpaNightGameMode.cpp:306 if (CurrentGameHour >= 6.0f)" - :306 is
-//    `UGameInstance* const GameInstance`; the dawn test is at :950.
+//    ⛔ EVERY POINTER ABOVE WAS RE-MEASURED ON 2026-12-07. The block this
+//    replaced cited :722, :730, :1067, :1628, :516 and :1602-1606 for the same
+//    six facts; all six had drifted (the tree moved under them during the 5.9
+//    migration and the wave-2 edits), which is why the values here are measured
+//    and the old ones are named only as stale.
 //
-//    ⛔ AND THE STATED BLOCKER IS NOT THE BLOCKER. The skip says closing this
-//    "needs one test-only setter in a header this lane does not own". There
+//    ⛔ FOUR CITATIONS IN THE SIBLING TEST'S OLD SKIP WERE ALSO WRONG, and
+//    re-deriving them was most of the value of writing this test. It cited
+//    "Landed GNCharacter.cpp:664-675", "FallDeathHeight 150 cm at
+//    GNCharacter.h:1043", "UpdateChase ... GrandpaNightGameMode.cpp:1180-1183"
+//    and "single writer - BeginPlay at :148". None of those lands on the thing
+//    it names. GNChaseTests.cpp has since been rewritten, but its current
+//    numbers (:955/:963/:965) are themselves three lines off the :958/:966/:968
+//    measured here - which is the whole lesson: a pointer is a claim, not
+//    evidence, and every file re-measures its own.
+//
+//    ⛔ AND THE STATED BLOCKER IS NOT THE BLOCKER. The old skip said closing
+//    this "needs one test-only setter in a header this lane does not own". There
 //    already IS a public read accessor - GetPlayerCharacter() at
-//    GrandpaNightGameMode.h:201 - and the missing half is a test FIXTURE, not a
-//    product API. FScopedDeferredBeginWorld above reverses the order and needs
-//    no shipping change.
+//    GrandpaNightGameMode.h:211 - and the missing half is a test FIXTURE, not a
+//    product API. FScopedDeferredBeginWorld above builds a bare-latch world and
+//    needs no shipping change.
 //
-//    ⛔ AND THE NULL-TRAP IS STILL LIVE. GrandpaNightGameMode.cpp:1602 reads
+//    ⛔ AND THE NULL-TRAP IS STILL LIVE. GrandpaNightGameMode.cpp:2733 reads
 //       if (!PlayerCharacter || PlayerCharacter->IsDead())
 //    so a NULL PlayerCharacter resolves the beat as CAPTURED. A test that did
 //    not verify the latch would go GREEN on outcome=Captured having verified
-//    nothing at all. Hence: assert non-null FIRST, skip loudly if it is not.
+//    nothing at all. Hence: assert non-null FIRST, and FAIL loudly if it is not.
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeFallDeathResolvesChaseTest,
 	"NightWithGrandpa.Home.Fall.FallDeathResolvesOpenBeatAsCaptured",
@@ -1023,25 +1075,25 @@ bool FGNHomeFallDeathResolvesChaseTest::RunTest(const FString& Parameters)
 	FScopedDeferredBeginWorld World(TEXT("home_fall_death"));
 	if (!World.IsUsable())
 	{
-		return SkipWithReason(*this, World.UnusableReason());
+		return FailWithReason(*this, World.UnusableReason());
 	}
 
 	// THE ASSERTION THAT HAS TO COME FIRST, for the reason written above.
 	AGNCharacter* const Player = World.GameMode->GetPlayerCharacter();
 	if (Player == nullptr)
 	{
-		return SkipWithReason(*this, FString::Printf(
+		return FailWithReason(*this, FString::Printf(
 			TEXT("AGrandpaNightGameMode::GetPlayerCharacter() is null even though the fixture latched "
 				 "it directly through FGNGameModeTestAccessor::SetPlayerCharacter and spawned a real "
-				 "AGNCharacter. THE FALL-DEATH CONTRACT REMAINS UNEXERCISED AND THIS IS NOT A PASS. "
-				 "The two LocalPlayer routes are now both excluded by measurement, not assumption: "
+				 "AGNCharacter. THE FALL-DEATH CONTRACT REMAINS UNEXERCISED AND THIS IS A FAILURE, "
+				 "NOT A SKIP. "
+				 "The two LocalPlayer routes are both excluded by measurement: "
 				 "UGameplayStatics::GetPlayerCharacter returned null on a synthesized world, and "
 				 "UGameInstance::CreateLocalPlayer trips ensureMsgf(IsDedicatedServerInstance()) at "
-				 "GameInstance.cpp:856. So if the direct latch is also null, BeginPlay is overwriting "
-				 "it - GrandpaNightGameMode.cpp:233 re-resolves unconditionally, and re-running that "
-				 "line after the fixture's latch is the thing to check. Do NOT remove this guard: "
-				 "without it the next assertion passes on a null latch and verifies nothing, because "
-				 "GrandpaNightGameMode.cpp:1602 reports Captured for a null player.")));
+				 "GameInstance.cpp:856. If the direct latch is also null, the accessor is no longer "
+				 "writing the field the runtime reads - fix the accessor, do not relax this guard. "
+				 "Without it the next assertion passes on a null latch and verifies nothing, because "
+				 "GrandpaNightGameMode.cpp:2733 reports Captured for a null player.")));
 	}
 
 	TestNotNull(TEXT("the possessed pawn resolved as an AGNCharacter, so the fixture's latch took"),
@@ -1054,7 +1106,7 @@ bool FGNHomeFallDeathResolvesChaseTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("no chase has resolved yet"),
 		World.GameMode->GetLastChaseOutcome(), EGNChaseOutcome::None);
 
-	// Open a real beat. StartChaseBeat is public (GrandpaNightGameMode.h:292).
+	// Open a real beat. StartChaseBeat is public (GrandpaNightGameMode.h:381).
 	World.GameMode->RealSecondsPerGameHour = 60.0f;
 	World.GameMode->StartChaseBeat(EGNChaseBeat::TowerClimb);
 	TestTrue(TEXT("CHASE_2 is open after StartChaseBeat"), World.GameMode->IsChaseActive());
@@ -1062,15 +1114,15 @@ bool FGNHomeFallDeathResolvesChaseTest::RunTest(const FString& Parameters)
 		World.GameMode->GetLastChaseOutcome(), EGNChaseOutcome::None);
 
 	// The fall, minus the fall. TriggerDeath() is exactly what
-	// AGNCharacter::Landed calls at GNCharacter.cpp:730+ once the drop exceeds
-	// FallDeathHeight. Calling it directly is what makes the REACHABLE half
+	// AGNCharacter::Landed calls at GNCharacter.cpp:966-968 once the drop
+	// exceeds FallDeathHeight. Calling it directly is what makes the REACHABLE half
 	// reachable; the PHYSICS half (a real 150 cm fall, which needs
 	// OnMovementModeChanged to have recorded FallStartZ) still needs PIE and is
 	// NEEDS-PHASE-B item 5.
 	Player->TriggerDeath();
 	TestTrue(TEXT("TriggerDeath latched the player's own death state"), Player->IsDead());
 
-	// One tick. UpdateChase polls IsDead() FIRST (GrandpaNightGameMode.cpp:1602),
+	// One tick. UpdateChase polls IsDead() FIRST (GrandpaNightGameMode.cpp:2733),
 	// ahead of the success gate and the lose gate, so the beat must close as
 	// Captured on this frame regardless of where the pawn is standing or how
 	// high it is. That ordering is the whole contract.
@@ -1229,15 +1281,16 @@ bool FGNHomeAgentFitsStairwellTest::RunTest(const FString& Parameters)
 	}
 
 	// ⛔ READ THROUGH THE ACCESSOR, NOT THE MEMBER. `SupportedAgents` is
-	// TArray<FNavDataConfig> at NavigationSystem.h:418 and it sits under the
-	// `protected:` that opens at :383, so `NavCDO->SupportedAgents` does not
-	// compile from a test. `GetSupportedAgents()` is public (:801, after the last
-	// specifier at :639) and returns the same array by const reference.
+	// TArray<FNavDataConfig> at NavigationSystem.h:423 and it sits under the
+	// `protected:` that opens at :384, so `NavCDO->SupportedAgents` does not
+	// compile from a test. `GetSupportedAgents()` is public (:824) and returns
+	// the same array by const reference.
 	//
 	// ⛔ AND THE FIELDS ARE AgentRadius / AgentHeight, NOT Radius. They are
 	// inherited by value: `struct FNavDataConfig : public FNavAgentProperties`
-	// (NavigationTypes.h:517) and the base declares `float AgentRadius` at :451
-	// and `float AgentHeight` at :455. There is no `Radius` member on either -
+	// (NavigationTypes.h:518) and the base declares `float AgentRadius` at :452
+	// and `float AgentHeight` at :456. (All re-read in E:\fortnite\UE_5.9 on
+	// 2026-12-07; the previous numbers were off by one or by five.) There is no `Radius` member on either -
 	// the editor's "Nav Agent Radius" is a DisplayName meta, not the field.
 	const TArray<FNavDataConfig>& Agents = NavCDO->GetSupportedAgents();
 
@@ -1317,7 +1370,7 @@ bool FGNHomeAgentFitsStairwellTest::RunTest(const FString& Parameters)
 // ===========================================================================
 // 7. THE PHASE 4 AUDIO ROWS EXIST AND ARE PINNED BY NAME.
 //
-//    GNAudioPlayMap.cpp:223-234 carries three Phase 4 rows, two of them
+//    GNAudioPlayMap.cpp:227-238 carries three Phase 4 rows, two of them
 //    HONESTLY SILENT, and their own comments say so:
 //
 //      FlatAmbience   SFX = NAME_None, voice = None
@@ -1329,7 +1382,7 @@ bool FGNHomeAgentFitsStairwellTest::RunTest(const FString& Parameters)
 //      PeepholeWatch  SFX = NAME_None, voice = None
 //
 //    UGNNAudioPlayMap exposes no row reader - only FireBeat, GetBeatName and
-//    GetBeatGddRef (GNAudioPlayMap.h:163-184) - so these tests pin the two
+//    GetBeatGddRef (GNAudioPlayMap.h:168-189) - so these tests pin the two
 //    things that ARE reachable and leave the silence to the source citation
 //    above. Pinning the name matters: a rename would desynchronise a log line
 //    from the report with nothing failing, and these are the rows a Phase B
@@ -1345,9 +1398,9 @@ bool FGNHomePhase4AudioRowsPinnedTest::RunTest(const FString& Parameters)
 
 	struct FRow { EGNBeatCue Cue; const TCHAR* Name; const TCHAR* GddRef; };
 	const TArray<FRow> Phase4Rows = {
-		{ EGNBeatCue::FlatAmbience,  TEXT("FlatAmbience"),  TEXT("GDD.md:163") },
-		{ EGNBeatCue::HoldTheDoor,   TEXT("HoldTheDoor"),   TEXT("GDD.md:163") },
-		{ EGNBeatCue::PeepholeWatch, TEXT("PeepholeWatch"), TEXT("GDD.md:163") },
+		{ EGNBeatCue::FlatAmbience,  TEXT("FlatAmbience"),  TEXT("GDD.md:208") },
+		{ EGNBeatCue::HoldTheDoor,   TEXT("HoldTheDoor"),   TEXT("GDD.md:208") },
+		{ EGNBeatCue::PeepholeWatch, TEXT("PeepholeWatch"), TEXT("GDD.md:208") },
 	};
 
 	for (const FRow& Row : Phase4Rows)
@@ -1359,7 +1412,7 @@ bool FGNHomePhase4AudioRowsPinnedTest::RunTest(const FString& Parameters)
 	}
 
 	// The dawn cue, because it is the last thing the player hears and it is a
-	// one-shot music cue rather than a bed (GNAudioPlayMap.cpp:266-269).
+	// one-shot music cue rather than a bed (GNAudioPlayMap.cpp:266-274).
 	TestEqual(TEXT("DawnWin resolves to a stable beat name"),
 		UGNAudioPlayMap::GetBeatName(EGNBeatCue::DawnWin), FName(TEXT("DawnWin")));
 
@@ -1381,7 +1434,7 @@ bool FGNHomePhase4AudioRowsPinnedTest::RunTest(const FString& Parameters)
 				 "TP_Stairwell with no reverb to match either. Flip this assertion when the "
 				 "spine lands. The corridor volume's real name is HZ_H2_Corridor, not "
 				 "'Zone_Corridor' - this label said Zone_Corridor until 2026-10-04 and was "
-				 "contradicting test 8's own correction at :1355, which had already recorded "
+				 "contradicting test 8's own header correction, which had already recorded "
 				 "that no actor in this level has ever carried the Zone_* names."), Missing),
 			IFileManager::Get().FileExists(*ProjectPath(
 				*FString::Printf(TEXT("Content/Audio/Reverb/%s.uasset"), Missing))));
@@ -1410,7 +1463,7 @@ bool FGNHomePhase4AudioRowsPinnedTest::RunTest(const FString& Parameters)
 //        spanning 30 distinct Z heights from 105.86 to 220.0 cm;
 //      - the steps alternate 7.00 cm nosing / 10.86 cm riser = 17.857 cm rise
 //        per 20.571 cm going, which is 40.9 deg - INSIDE the 44 deg
-//        agent_max_slope the navmesh is baked at, so a 44/192 agent can walk it.
+//        agent_max_slope the navmesh is baked at, so a 44/196 agent can walk it.
 //
 //    The corridor is likewise real: 593 vertices of SM_Home_Walls inside the H2
 //    rect x 320..1020, y 0..180, with soffit and floor over it. All eight spec
@@ -1522,7 +1575,7 @@ bool FGNHomeStairwellSpineIsAuthoredTest::RunTest(const FString& Parameters)
 	//
 	// ⛔ IT WOULD NOT HAVE GONE RED, and that is the reason it is quoted in full
 	// rather than paraphrased. `BufferContainsAscii` searches the raw package
-	// bytes, and a UE 5.8 package keeps every name it has ever referenced in its
+	// bytes, and a UE 5.9 package keeps every name it has ever referenced in its
 	// NAME TABLE: deleting the AudioVolume removes the object, not the string.
 	// This project has already been bitten by precisely that and written it
 	// down - the cutscene camera-cut investigation read `tracks=1 cut_tracks=0`
@@ -1552,7 +1605,7 @@ bool FGNHomeStairwellSpineIsAuthoredTest::RunTest(const FString& Parameters)
 	// reverb assets with a control pair, and test 11 does the containment
 	// arithmetic against the authored bounds.
 	TestTrue(TEXT("the string TP_Stairwell is present in the L_HomeDawn package. This is a NAME-TABLE "
-				 "claim and nothing more: 5.8 retains every name ever referenced, so it cannot "
+				 "claim and nothing more: 5.9 retains every name ever referenced, so it cannot "
 				 "distinguish a live TargetPoint from a deleted one. See the comment above and "
 				 "test 10 for the assertion that can fail."),
 		BufferContainsAscii(MapBytes, "TP_Stairwell"));
@@ -1593,8 +1646,8 @@ bool FGNHomeStairwellSpineIsAuthoredTest::RunTest(const FString& Parameters)
 //    watch instead of a number. The obvious candidate is the torch battery and
 //    it does not work unscaled:
 //
-//      FlashlightBatteryCapacity 480.0  GNCharacter.h:608
-//      FlashlightBatteryDrainRate 1.0   GNCharacter.h:616
+//      FlashlightBatteryCapacity 480.0  GNCharacter.h:856
+//      FlashlightBatteryDrainRate 1.0   GNCharacter.h:864
 //      = 480 s of continuous burn against a 360 s night.
 //
 //    480 > 360, so a player who holds the beam all night still has 120 s of
@@ -1604,10 +1657,10 @@ bool FGNHomeStairwellSpineIsAuthoredTest::RunTest(const FString& Parameters)
 //    pins the arithmetic so that whichever is chosen is a decision.
 //
 //    The BAND behaviour is already right and needs no change: the dying bulb
-//    emits at 0.35 loudness (GNCharacter.h:681) every 1.5 s (:688), and 0.35
+//    emits at 0.35 loudness (GNCharacter.h:929) every 1.5 s (:936), and 0.35
 //    sits ABOVE StalkHearingThreshold 0.30 and BELOW ChargeHearingThreshold
-//    0.75 (GNThreat.h:51, :67 - the reasoning is written out at
-//    GNCharacter.cpp:1527-1531). So a dying torch makes him COME and never makes
+//    0.75 (GNThreat.h:50, :66 - the reasoning is written out at
+//    GNCharacter.cpp:2132-2140). So a dying torch makes him COME and never makes
 //    him CHARGE. In a 7-metre flat that is the level's one honest warning
 //    system and the only sound the player gets before he arrives.
 //
@@ -1696,7 +1749,7 @@ bool FGNHomeBatteryIsNotAClockTest::RunTest(const FString& Parameters)
 // ⛔ WHAT IT REPLACES, AND WHY THE OLD SENTENCE WAS A LIE. Test 8 asserted
 //    BufferContainsAscii(MapBytes, "HZ_H2_Corridor") under the comment
 //    "delete or rename the corridor's reverb and it goes red". IT WOULD NOT.
-//    A UE 5.8 package keeps every name it has ever referenced in its NAME
+//    A UE 5.9 package keeps every name it has ever referenced in its NAME
 //    TABLE, so deleting the AudioVolume actor removes the object and leaves the
 //    string behind. This project has been bitten by exactly that and written it
 //    down - the cutscene camera-cut investigation read `tracks=1 cut_tracks=0`
@@ -1709,7 +1762,7 @@ bool FGNHomeBatteryIsNotAClockTest::RunTest(const FString& Parameters)
 //    * the CLASS   - "AudioVolume", plus "BrushComponent", which is the shape
 //      the engine's own inside-test actually reads: AAudioVolume is an AVolume
 //      -> ABrush whose root IS the brush (Brush.cpp:75
-//      `RootComponent = BrushComponent;`), and AudioDevice.cpp:3627 tests
+//      `RootComponent = BrushComponent;`), and AudioDevice.cpp:3663 tests
 //      `Proxy.BodyInstance->GetSquaredDistanceToBody(...)`. A zone re-classed
 //      away from AudioVolume fails this; a deleted volume fails the count.
 //    * the BINDING - "ReverbSettings", the member on AAudioVolume:
@@ -1727,10 +1780,11 @@ bool FGNHomeBatteryIsNotAClockTest::RunTest(const FString& Parameters)
 //              it and the other three MUST NOT. The first half proves the scan
 //              fires; the second proves it discriminates.
 //    NEGATIVE  ReverbVolume is NOT an invented junk token. It is the PRE-RENAME
-//              name of this very class: in the installed UE 5.8 engine source it
-//              occurs exactly twice, both in CoreRedirects.cpp:3945-3946 as
-//              CLASS_REDIRECT("ReverbVolume", "/Script/Engine.AudioVolume"). A
-//              5.8 reverb-volume package therefore does not carry the string,
+//              name of this very class: measured 2026-12-07 with rg over
+//              E:\fortnite\UE_5.9\Engine\Source, it occurs EXACTLY TWICE, both
+//              in CoreRedirects.cpp:3950-3951 as
+//              CLASS_REDIRECT("ReverbVolume", "/Script/Engine.AudioVolume").
+//              A 5.9 reverb-volume package therefore does not carry the string,
 //              and its ABSENCE proves the scan returns False. A junk token is
 //              asserted beside it for the same reason.
 //
@@ -1810,7 +1864,7 @@ static const FGNZoneTokenRow GNZoneClassTokens[] =
 	{ TEXT("AudioVolume"),
 	  TEXT("the class is what makes a zone a zone, and a name alone is not one") },
 	{ TEXT("BrushComponent"),
-	  TEXT("AAudioVolume's root IS the brush (Brush.cpp:75) and AudioDevice.cpp:3627 tests "
+	  TEXT("AAudioVolume's root IS the brush (Brush.cpp:75) and AudioDevice.cpp:3663 tests "
 		   "Proxy.BodyInstance, so this is the shape the engine's inside-test actually reads") },
 	{ TEXT("ReverbSettings"),
 	  TEXT("AudioVolume.h:168-170, 'Reverb settings to use for this volume' - so this is the "
@@ -1838,6 +1892,13 @@ bool FGNZoneExportCensusTest::RunTest(const FString& Parameters)
 	TArray<FLoadedMap> Maps;
 	Maps.Reserve(GNZoneLevelCount);
 
+	// ⛔ COUNT THE SUCCESSES, NOT THE ROWS. The list is populated with
+	// AddDefaulted_GetRef() BEFORE the load is attempted, so `Maps.Num()` is the
+	// row count and equals GNZoneLevelCount even when three of four reads fail -
+	// which made the "all four maps were read" assertion below unable to fail.
+	// LoadedCount is incremented only after a successful read.
+	int32 LoadedCount = 0;
+
 	for (int32 RowIndex = 0; RowIndex < GNZoneLevelCount; ++RowIndex)
 	{
 		const TCHAR* const* const Row = GNZonesByLevel[RowIndex];
@@ -1855,12 +1916,14 @@ bool FGNZoneExportCensusTest::RunTest(const FString& Parameters)
 			continue;
 		}
 
+		++LoadedCount;
 		AddInfo(FString::Printf(TEXT("  %-15s %d bytes"), Row[0], Loaded.Bytes.Num()));
 	}
 
-	TestEqual(TEXT("all four maps were read, so this census covers the whole project and not the "
-				  "three levels that happened to open"),
-		Maps.Num(), GNZoneLevelCount);
+	TestEqual(TEXT("all four maps were READ, so this census covers the whole project and not the "
+				  "three levels that happened to open - the counter is incremented only on a "
+				  "successful read, not by the list row count"),
+		LoadedCount, GNZoneLevelCount);
 
 	int32 ZonesFound = 0;
 
@@ -1890,14 +1953,14 @@ bool FGNZoneExportCensusTest::RunTest(const FString& Parameters)
 		}
 
 		// NEGATIVE. "ReverbVolume" is the pre-rename name of AudioVolume; in UE
-		// 5.8 engine source it survives only as a CLASS_REDIRECT
-		// (CoreRedirects.cpp:3945-3946) and is never serialised into a package.
+		// 5.9 engine source it survives only as a CLASS_REDIRECT
+		// (CoreRedirects.cpp:3950-3951) and is never serialised into a package.
 		// Its absence proves the scan returns False. The junk token is the same
 		// control with no history at all, so the negative control is not resting
 		// on one lucky string.
 		TestFalse(FString::Printf(
 				TEXT("CONTROL, NEGATIVE: 'ReverbVolume' is absent from %s - it is the UE4-era name of "
-					 "AudioVolume, kept in 5.8 only as a CLASS_REDIRECT (CoreRedirects.cpp:3945-3946) "
+					 "AudioVolume, kept in 5.9 only as a CLASS_REDIRECT (CoreRedirects.cpp:3950-3951) "
 					 "and never serialised into a package - so a zero from this scan is a real zero"),
 				*Map.Level),
 			BufferContainsAscii(Map.Bytes, "ReverbVolume"));
@@ -2022,14 +2085,15 @@ bool FGNZoneExportCensusTest::RunTest(const FString& Parameters)
 //
 // ⛔ WHY THIS IS NOT A SKIP, which is what the sibling Tower test used to be.
 //    The question "can the player hear this room" does not need a world. In UE
-//    5.8 reverb is resolved PER LISTENER and the test is a point-in-volume
-//    check, not a per-source property. Both halves, read in the installed
-//    engine source:
+//    5.9 reverb is resolved PER LISTENER and the test is a point-in-volume
+//    check, not a per-source property. All three halves, re-read on 2026-12-07
+//    in E:\fortnite\UE_5.9:
 //
-//      AudioDevice.cpp:4937  GetAudioVolumeSettings(Listener.WorldID,
-//                          Listener.Transform.GetLocation(), NewPlayerAudioVolumeSettings);
-//      AudioDevice.cpp:3627  if (Proxy.BodyInstance->GetSquaredDistanceToBody(
-//                          Location, DistanceSqr, Dummy) && DistanceSqr == 0.f)
+//      AudioDevice.cpp:5002  GetAudioVolumeSettings(Listener.WorldID,
+//                           Listener.Transform.GetLocation(), NewPlayerAudioVolumeSettings);
+//      AudioDevice.cpp:3652  void FAudioDevice::GetAudioVolumeSettings(...)
+//      AudioDevice.cpp:3663  if (Proxy.BodyInstance->GetSquaredDistanceToBody(
+//                           Location, DistanceSqr, Dummy) && DistanceSqr == 0.f)
 //
 //    So it is the LISTENER's position and never the source's, and DistanceSqr
 //    == 0.f is a STRICT-inside test: a zone that covers the room in plan but is
@@ -2189,8 +2253,8 @@ bool FGNHomeReverbReachabilityTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("exactly one of Home's five reverb zones covers the authored PlayerStart's "
 				  "footprint. Two would mean the listener's reverb is decided by AudioVolumeProxies "
 				  "TMap iteration order rather than by the authored Priority, because "
-				  "AudioDevice.cpp:3627 returns on the FIRST match and Priority is compared only "
-				  "ACROSS listeners, at :4942"),
+				  "AudioDevice.cpp:3663 returns on the FIRST match and Priority is compared only "
+				  "ACROSS listeners, at :5007"),
 		Covering, 1);
 
 	if (Covering == 1)
@@ -2210,21 +2274,27 @@ bool FGNHomeReverbReachabilityTest::RunTest(const FString& Parameters)
 			 "that is REPORTED here, not asserted, because this file does not own the resolution."),
 		StartX, StartY));
 
-	// ⛔ REPORTED, NOT ASSERTED, and the reason is worth being exact about:
-	// AGENTS.md section 4's Home pawn row records that this level spawns the pawn
-	// at the ENGINE FALLBACK (-94, -10, 80) rather than at its own authored start.
-	// That point falls inside NONE of the five zone footprints - HZ_H0_Courtyard
-	// starts at x 0, HZ_H2_Corridor at x 320 - so while the PlayerStart defect
-	// stands, Home's reverb is inaudible from where the player actually begins.
-	// It is not asserted because the fallback position is an ENGINE constant, and
-	// asserting its absence from every zone would turn the WRONG fix - widening a
-	// zone to swallow the fallback - into the thing that makes this test green.
+	// ⛔ REPORTED, NOT ASSERTED, and the reason is worth being exact about.
+	// AGENTS.md section 4's Home pawn row was updated on 2026-10-13: a live
+	// GNCharacter_0 pawn DOES spawn with zero warnings in two committed nights
+	// (AFTER2, NOTHREAT2), both ending OnNightSurvived. What is still UNVERIFIED
+	// is WHICH start produced it - the authored PlayerStart_0 or the engine's
+	// fallback (-94, -10, 80). The older reading, that Home "spawns the pawn at
+	// the engine fallback", is therefore no longer stated as fact here.
+	//
+	// IF the fallback is what happens, that point falls inside NONE of the five
+	// zone footprints - HZ_H0_Courtyard starts at x 0, HZ_H2_Corridor at x 320 -
+	// so Home's reverb would be inaudible from where the player actually begins.
+	// It is not asserted because the spawn point is not this file's to resolve,
+	// and asserting the fallback's absence from every zone would turn the WRONG
+	// fix - widening a zone to swallow the fallback - into what makes this green.
 	AddInfo(TEXT(
-		"OPEN AND REPORTED, NOT ASSERTED: while L_HomeDawn spawns the pawn at the engine fallback "
-		"(-94, -10, 80) instead of its authored PlayerStart_0, the player begins inside NO reverb "
-		"zone, so Home's reverb is inaudible from where the night actually starts. The fix is the "
-		"PlayerStart, not a zone. Asserting the fallback's absence here would reward widening a zone "
-		"to cover it, which is the wrong repair."));
+		"OPEN AND REPORTED, NOT ASSERTED: whether L_HomeDawn's live pawn starts at its authored "
+		"PlayerStart_0 or at the engine fallback (-94, -10, 80) is UNVERIFIED - a real pawn exists "
+		"in two committed nights with zero spawn warnings, but not which start produced it. IF it "
+		"is the fallback, the player begins inside NO reverb zone and Home's reverb is inaudible "
+		"from where the night starts. The fix would be the PlayerStart, not a zone; asserting it "
+		"here would reward widening a zone to cover it."));
 
 	AddInfo(TEXT(
 		"STILL TRUE, AND THIS TEST CANNOT SEE IT: the zone BOUNDS are transcribed from a 29.09 "

@@ -1,0 +1,2815 @@
+{
+ "ORIG": {
+  "version": 7400,
+  "size": 1797308,
+  "models": [
+   {
+    "name": "GN_Endo\u0000\u0001Model",
+    "type": "Null",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -90.000009,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      100.0,
+      100.0,
+      100.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "GN_Grandpa\u0000\u0001Model",
+    "type": "Mesh",
+    "props": {
+     "Lcl Rotation": [
+      -90.000009,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      100.0,
+      100.0,
+      100.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "root\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Lcl Rotation": [
+      90.000009,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "pelvis\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.95,
+      0.0
+     ],
+     "Lcl Rotation": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "spine_01\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.07,
+      0.0
+     ],
+     "Lcl Rotation": [
+      7.125019,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "spine_02\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.161245,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -5e-06,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "spine_03\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.161245,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -3.039396,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "neck\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.140357,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      1.624974,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "head\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.100499,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      -0.51616,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "jaw\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.154544,
+      -0.012041
+     ],
+     "Lcl Rotation": [
+      162.398157,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "clavicle.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.02,
+      0.119695,
+      -0.00855
+     ],
+     "Lcl Rotation": [
+      -68.246212,
+      -81.857529,
+      -15.350266
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "upperarm.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.162481,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -95.320317,
+      2.062085,
+      78.774792
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "forearm.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.300832,
+      0.0
+     ],
+     "Lcl Rotation": [
+      1.169299,
+      0.261705,
+      -0.188508
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "hand.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.0,
+      0.281114,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      0.316034,
+      0.642062,
+      -0.652505
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "fingers.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.120619,
+      0.0
+     ],
+     "Lcl Rotation": [
+      0.168326,
+      0.892619,
+      -0.931895
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "clavicle.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.02,
+      0.119695,
+      -0.00855
+     ],
+     "Lcl Rotation": [
+      -68.246212,
+      81.857529,
+      15.350266
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "upperarm.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.0,
+      0.162481,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -95.320317,
+      -2.062085,
+      -78.774792
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "forearm.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.0,
+      0.300832,
+      0.0
+     ],
+     "Lcl Rotation": [
+      1.169299,
+      -0.261705,
+      0.188508
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "hand.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.281114,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      0.316034,
+      -0.642062,
+      0.652505
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "fingers.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.0,
+      0.120619,
+      0.0
+     ],
+     "Lcl Rotation": [
+      0.168326,
+      -0.892619,
+      0.931895
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "thigh.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.09,
+      -0.02,
+      0.01
+     ],
+     "Lcl Rotation": [
+      178.602822,
+      -1.396754,
+      1.431244
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "shin.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.410244,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -0.001641,
+      -1.43082,
+      1.397201
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "foot.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.0,
+      0.420119,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      -66.255936,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "thigh.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.09,
+      -0.02,
+      0.01
+     ],
+     "Lcl Rotation": [
+      178.602822,
+      1.396754,
+      -1.431244
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "shin.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.0,
+      0.410244,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -0.001641,
+      1.43082,
+      -1.397201
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "foot.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      0.420119,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      -66.255936,
+      0.0,
+      -0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   }
+  ],
+  "pose": [
+   {
+    "node": 410166405,
+    "basis_max": 100.0,
+    "trans": [
+     100.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "node": 16577112,
+    "basis_max": 100.0,
+    "trans": [
+     100.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "node": 322726934,
+    "basis_max": 100.0,
+    "trans": [
+     0.0,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "node": 289777316,
+    "basis_max": 100.0,
+    "trans": [
+     0.0,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "node": 627066521,
+    "basis_max": 100.0,
+    "trans": [
+     -12.403476,
+     99.227783,
+     0.0
+    ]
+   },
+   {
+    "node": 874342904,
+    "basis_max": 100.0,
+    "trans": [
+     -12.403467,
+     99.227783,
+     0.0
+    ]
+   },
+   {
+    "node": 730085377,
+    "basis_max": 100.0,
+    "trans": [
+     -7.124706,
+     99.745872,
+     0.0
+    ]
+   },
+   {
+    "node": 564990854,
+    "basis_max": 100.0,
+    "trans": [
+     -9.950369,
+     99.503723,
+     0.0
+    ]
+   },
+   {
+    "node": 718952676,
+    "basis_max": 100.0,
+    "trans": [
+     -9.05358,
+     99.589325,
+     0.0
+    ]
+   },
+   {
+    "node": 284783791,
+    "basis_max": 100.0,
+    "trans": [
+     -21.486172,
+     -97.664482,
+     0.0
+    ]
+   },
+   {
+    "node": 952973875,
+    "basis_max": 98.473206,
+    "trans": [
+     98.650917,
+     12.309135,
+     0.0
+    ]
+   },
+   {
+    "node": 186706986,
+    "basis_max": 99.723366,
+    "trans": [
+     3.751889,
+     -99.723366,
+     0.0
+    ]
+   },
+   {
+    "node": 45832732,
+    "basis_max": 99.603783,
+    "trans": [
+     5.81645,
+     -99.603767,
+     0.0
+    ]
+   },
+   {
+    "node": 548649036,
+    "basis_max": 99.486626,
+    "trans": [
+     6.453024,
+     -99.48661,
+     0.0
+    ]
+   },
+   {
+    "node": 879992504,
+    "basis_max": 99.326881,
+    "trans": [
+     6.89071,
+     -99.326859,
+     0.0
+    ]
+   },
+   {
+    "node": 757336736,
+    "basis_max": 98.473206,
+    "trans": [
+     98.650917,
+     12.309135,
+     0.0
+    ]
+   },
+   {
+    "node": 1665066,
+    "basis_max": 99.723366,
+    "trans": [
+     3.751889,
+     -99.723366,
+     0.0
+    ]
+   },
+   {
+    "node": 903023577,
+    "basis_max": 99.603783,
+    "trans": [
+     5.81645,
+     -99.603767,
+     0.0
+    ]
+   },
+   {
+    "node": 592404094,
+    "basis_max": 99.486626,
+    "trans": [
+     6.453024,
+     -99.48661,
+     0.0
+    ]
+   },
+   {
+    "node": 987406666,
+    "basis_max": 99.326881,
+    "trans": [
+     6.89071,
+     -99.326859,
+     0.0
+    ]
+   },
+   {
+    "node": 765735347,
+    "basis_max": 99.940567,
+    "trans": [
+     -2.376672,
+     -99.94059,
+     0.0
+    ]
+   },
+   {
+    "node": 547402005,
+    "basis_max": 100.000038,
+    "trans": [
+     -2.380276,
+     -99.971695,
+     0.0
+    ]
+   },
+   {
+    "node": 750708715,
+    "basis_max": 100.000038,
+    "trans": [
+     -92.467827,
+     -38.075001,
+     0.0
+    ]
+   },
+   {
+    "node": 142779573,
+    "basis_max": 99.940567,
+    "trans": [
+     -2.376672,
+     -99.94059,
+     0.0
+    ]
+   },
+   {
+    "node": 201416832,
+    "basis_max": 100.000038,
+    "trans": [
+     -2.380276,
+     -99.971695,
+     0.0
+    ]
+   },
+   {
+    "node": 877719257,
+    "basis_max": 100.000038,
+    "trans": [
+     -92.467827,
+     -38.075001,
+     0.0
+    ]
+   }
+  ],
+  "global_settings": {
+   "UpAxis": 1.0,
+   "UpAxisSign": 1.0,
+   "FrontAxis": 2.0,
+   "FrontAxisSign": 1.0,
+   "CoordAxis": 0.0,
+   "CoordAxisSign": 1.0,
+   "OriginalUpAxis": -1.0,
+   "OriginalUpAxisSign": 1.0,
+   "UnitScaleFactor": 1.0,
+   "OriginalUnitScaleFactor": 1.0
+  }
+ },
+ "CM28": {
+  "version": 7400,
+  "size": 1457820,
+  "models": [
+   {
+    "name": "GN_Endo\u0000\u0001Model",
+    "type": "Null",
+    "props": {
+     "Lcl Rotation": [
+      -9e-06,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "GN_Grandpa\u0000\u0001Model",
+    "type": "Mesh",
+    "props": {
+     "Lcl Translation": [
+      -0.0,
+      0.000639,
+      -0.000172
+     ],
+     "Lcl Rotation": [
+      -8e-06,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "root\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Rotation": [
+      90.000016,
+      -0.0,
+      0.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "pelvis\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      9499.999881,
+      0.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "spine_01\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      699.999928,
+      0.0
+     ],
+     "Lcl Rotation": [
+      7.125017,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "spine_02\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      1612.453312,
+      0.000149
+     ],
+     "Lcl Rotation": [
+      -2e-06,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "spine_03\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      1612.451673,
+      -3.7e-05
+     ],
+     "Lcl Rotation": [
+      -3.039401,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "neck\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      1403.564662,
+      -0.000112
+     ],
+     "Lcl Rotation": [
+      1.624978,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "head\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      1004.990563,
+      7.5e-05
+     ],
+     "Lcl Rotation": [
+      -0.51616,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "jaw\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      1545.447707,
+      -120.412558
+     ],
+     "Lcl Rotation": [
+      162.398157,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.000002
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "clavicle.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      199.999996,
+      1196.950376,
+      -85.49653
+     ],
+     "Lcl Rotation": [
+      -68.246212,
+      -81.857529,
+      -15.350266
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "upperarm.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      7.5e-05,
+      1624.807715,
+      -0.001064
+     ],
+     "Lcl Rotation": [
+      -95.32031,
+      2.062087,
+      78.774792
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "forearm.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.00018,
+      3008.323908,
+      -2.8e-05
+     ],
+     "Lcl Rotation": [
+      1.1693,
+      0.261703,
+      -0.188504
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "hand.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.000166,
+      2811.136544,
+      -5e-06
+     ],
+     "Lcl Rotation": [
+      0.316031,
+      0.642054,
+      -0.652501
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "fingers.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -7.5e-05,
+      1206.191108,
+      9.3e-05
+     ],
+     "Lcl Rotation": [
+      0.168331,
+      0.892639,
+      -0.931911
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "clavicle.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -199.999996,
+      1196.950376,
+      -85.49653
+     ],
+     "Lcl Rotation": [
+      -68.246212,
+      81.857529,
+      15.350266
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "upperarm.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -7.5e-05,
+      1624.807715,
+      -0.001064
+     ],
+     "Lcl Rotation": [
+      -95.32031,
+      -2.062087,
+      -78.774792
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "forearm.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.00018,
+      3008.323908,
+      -2.8e-05
+     ],
+     "Lcl Rotation": [
+      1.1693,
+      -0.261703,
+      0.188504
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "hand.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.000166,
+      2811.136544,
+      -5e-06
+     ],
+     "Lcl Rotation": [
+      0.316031,
+      -0.642054,
+      0.652501
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "fingers.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      7.5e-05,
+      1206.191108,
+      9.3e-05
+     ],
+     "Lcl Rotation": [
+      0.168331,
+      -0.892639,
+      0.931911
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "thigh.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      900.00011,
+      -199.999791,
+      100.000007
+     ],
+     "Lcl Rotation": [
+      178.602822,
+      -1.396744,
+      1.431244
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "shin.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      8e-06,
+      4102.438092,
+      4.9e-05
+     ],
+     "Lcl Rotation": [
+      -0.001641,
+      -1.430818,
+      1.397202
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "foot.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -7e-06,
+      4201.191962,
+      2.5e-05
+     ],
+     "Lcl Rotation": [
+      -66.255943,
+      8e-06,
+      9e-06
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "thigh.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -900.00011,
+      -199.999791,
+      100.000007
+     ],
+     "Lcl Rotation": [
+      178.602822,
+      1.396744,
+      -1.431244
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "shin.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -8e-06,
+      4102.438092,
+      4.9e-05
+     ],
+     "Lcl Rotation": [
+      -0.001641,
+      1.430818,
+      -1.397202
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "foot.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      7e-06,
+      4201.191962,
+      2.5e-05
+     ],
+     "Lcl Rotation": [
+      -66.255943,
+      -8e-06,
+      -9e-06
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   }
+  ],
+  "pose": [
+   {
+    "node": 744220414,
+    "basis_max": 100.0,
+    "trans": [
+     1.2e-05,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "node": 19751107,
+    "basis_max": 100.0,
+    "trans": [
+     1.6e-05,
+     100.0,
+     0.0
+    ]
+   },
+   {
+    "node": 629500944,
+    "basis_max": 100.0,
+    "trans": [
+     -100.0,
+     1.6e-05,
+     0.0
+    ]
+   },
+   {
+    "node": 300924122,
+    "basis_max": 100.0,
+    "trans": [
+     -100.0,
+     1.6e-05,
+     0.0
+    ]
+   },
+   {
+    "node": 969252651,
+    "basis_max": 100.0,
+    "trans": [
+     -99.227783,
+     -12.403456,
+     0.0
+    ]
+   },
+   {
+    "node": 119238330,
+    "basis_max": 100.0,
+    "trans": [
+     -99.227783,
+     -12.403453,
+     0.0
+    ]
+   },
+   {
+    "node": 135337891,
+    "basis_max": 100.0,
+    "trans": [
+     -99.745872,
+     -7.124681,
+     0.0
+    ]
+   },
+   {
+    "node": 282452707,
+    "basis_max": 100.0,
+    "trans": [
+     -99.503723,
+     -9.950352,
+     0.0
+    ]
+   },
+   {
+    "node": 953577363,
+    "basis_max": 100.0,
+    "trans": [
+     -99.589317,
+     -9.053561,
+     0.0
+    ]
+   },
+   {
+    "node": 855420444,
+    "basis_max": 100.0,
+    "trans": [
+     97.664581,
+     -21.486197,
+     0.0
+    ]
+   },
+   {
+    "node": 731757411,
+    "basis_max": 98.473206,
+    "trans": [
+     -12.30912,
+     98.650909,
+     0.0
+    ]
+   },
+   {
+    "node": 512729694,
+    "basis_max": 99.723366,
+    "trans": [
+     99.723366,
+     3.751873,
+     0.0
+    ]
+   },
+   {
+    "node": 85220312,
+    "basis_max": 99.603775,
+    "trans": [
+     99.603767,
+     5.816434,
+     0.0
+    ]
+   },
+   {
+    "node": 19983410,
+    "basis_max": 99.48661,
+    "trans": [
+     99.48661,
+     6.453002,
+     0.0
+    ]
+   },
+   {
+    "node": 341872926,
+    "basis_max": 99.326859,
+    "trans": [
+     99.326859,
+     6.890701,
+     0.0
+    ]
+   },
+   {
+    "node": 258028768,
+    "basis_max": 98.473206,
+    "trans": [
+     -12.30912,
+     98.650909,
+     0.0
+    ]
+   },
+   {
+    "node": 778816632,
+    "basis_max": 99.723366,
+    "trans": [
+     99.723366,
+     3.751873,
+     0.0
+    ]
+   },
+   {
+    "node": 856396678,
+    "basis_max": 99.603775,
+    "trans": [
+     99.603767,
+     5.816434,
+     0.0
+    ]
+   },
+   {
+    "node": 903624739,
+    "basis_max": 99.48661,
+    "trans": [
+     99.48661,
+     6.453002,
+     0.0
+    ]
+   },
+   {
+    "node": 167214054,
+    "basis_max": 99.326859,
+    "trans": [
+     99.326859,
+     6.890701,
+     0.0
+    ]
+   },
+   {
+    "node": 251248649,
+    "basis_max": 99.940552,
+    "trans": [
+     99.940582,
+     -2.376689,
+     0.0
+    ]
+   },
+   {
+    "node": 244545130,
+    "basis_max": 100.000038,
+    "trans": [
+     99.971687,
+     -2.380293,
+     0.0
+    ]
+   },
+   {
+    "node": 670316996,
+    "basis_max": 100.000023,
+    "trans": [
+     38.074978,
+     -92.467819,
+     0.0
+    ]
+   },
+   {
+    "node": 630830617,
+    "basis_max": 99.940552,
+    "trans": [
+     99.940582,
+     -2.376689,
+     0.0
+    ]
+   },
+   {
+    "node": 699201363,
+    "basis_max": 100.000038,
+    "trans": [
+     99.971687,
+     -2.380293,
+     0.0
+    ]
+   },
+   {
+    "node": 307684782,
+    "basis_max": 100.000023,
+    "trans": [
+     38.074978,
+     -92.467819,
+     0.0
+    ]
+   }
+  ],
+  "global_settings": {
+   "UpAxis": 1.0,
+   "UpAxisSign": 1.0,
+   "FrontAxis": 2.0,
+   "FrontAxisSign": 1.0,
+   "CoordAxis": 0.0,
+   "CoordAxisSign": 1.0,
+   "OriginalUpAxis": -1.0,
+   "OriginalUpAxisSign": 1.0,
+   "UnitScaleFactor": 1.0,
+   "OriginalUnitScaleFactor": 1.0
+  }
+ },
+ "CM33": {
+  "version": 7400,
+  "size": 1457820,
+  "models": [
+   {
+    "name": "GN_Endo\u0000\u0001Model",
+    "type": "Null",
+    "props": {
+     "Lcl Rotation": [
+      -9e-06,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "GN_Grandpa\u0000\u0001Model",
+    "type": "Mesh",
+    "props": {
+     "Lcl Translation": [
+      -0.0,
+      6e-06,
+      -2e-06
+     ],
+     "Lcl Rotation": [
+      -8e-06,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "root\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Rotation": [
+      90.000016,
+      -0.0,
+      0.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "pelvis\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      94.999999,
+      0.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "spine_01\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      6.999999,
+      0.0
+     ],
+     "Lcl Rotation": [
+      7.125017,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "spine_02\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      16.124533,
+      1e-06
+     ],
+     "Lcl Rotation": [
+      -2e-06,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "spine_03\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      16.124517,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      -3.039401,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "neck\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      14.035647,
+      -1e-06
+     ],
+     "Lcl Rotation": [
+      1.624978,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "head\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      10.049906,
+      1e-06
+     ],
+     "Lcl Rotation": [
+      -0.51616,
+      0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "jaw\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      15.454477,
+      -1.204126
+     ],
+     "Lcl Rotation": [
+      162.398157,
+      -0.0,
+      0.0
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.000002
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "clavicle.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      2.0,
+      11.969504,
+      -0.854965
+     ],
+     "Lcl Rotation": [
+      -68.246212,
+      -81.857529,
+      -15.350266
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "upperarm.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      1e-06,
+      16.248077,
+      -1.1e-05
+     ],
+     "Lcl Rotation": [
+      -95.32031,
+      2.062087,
+      78.774792
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "forearm.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      2e-06,
+      30.083239,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      1.1693,
+      0.261703,
+      -0.188504
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "hand.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      2e-06,
+      28.111365,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      0.316031,
+      0.642054,
+      -0.652501
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "fingers.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -1e-06,
+      12.061911,
+      1e-06
+     ],
+     "Lcl Rotation": [
+      0.168331,
+      0.892639,
+      -0.931911
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "clavicle.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -2.0,
+      11.969504,
+      -0.854965
+     ],
+     "Lcl Rotation": [
+      -68.246212,
+      81.857529,
+      15.350266
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "upperarm.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -1e-06,
+      16.248077,
+      -1.1e-05
+     ],
+     "Lcl Rotation": [
+      -95.32031,
+      -2.062087,
+      -78.774792
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "forearm.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -2e-06,
+      30.083239,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      1.1693,
+      -0.261703,
+      0.188504
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "hand.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -2e-06,
+      28.111365,
+      -0.0
+     ],
+     "Lcl Rotation": [
+      0.316031,
+      -0.642054,
+      0.652501
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "fingers.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      1e-06,
+      12.061911,
+      1e-06
+     ],
+     "Lcl Rotation": [
+      0.168331,
+      -0.892639,
+      0.931911
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "thigh.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      9.000001,
+      -1.999998,
+      1.0
+     ],
+     "Lcl Rotation": [
+      178.602822,
+      -1.396744,
+      1.431244
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "shin.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      41.024381,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -0.001641,
+      -1.430818,
+      1.397202
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "foot.L\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.0,
+      42.01192,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -66.255943,
+      8e-06,
+      9e-06
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "thigh.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -9.000001,
+      -1.999998,
+      1.0
+     ],
+     "Lcl Rotation": [
+      178.602822,
+      1.396744,
+      -1.431244
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "shin.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      -0.0,
+      41.024381,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -0.001641,
+      1.430818,
+      -1.397202
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   },
+   {
+    "name": "foot.R\u0000\u0001Model",
+    "type": "LimbNode",
+    "props": {
+     "Lcl Translation": [
+      0.0,
+      42.01192,
+      0.0
+     ],
+     "Lcl Rotation": [
+      -66.255943,
+      -8e-06,
+      -9e-06
+     ],
+     "Lcl Scaling": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "DefaultAttributeIndex": [
+      0.0
+     ],
+     "InheritType": [
+      1.0
+     ]
+    }
+   }
+  ],
+  "pose": [
+   {
+    "node": 744220414,
+    "basis_max": 1.0,
+    "trans": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   {
+    "node": 19751107,
+    "basis_max": 1.0,
+    "trans": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   {
+    "node": 629500944,
+    "basis_max": 1.0,
+    "trans": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "node": 300924122,
+    "basis_max": 1.0,
+    "trans": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "node": 969252651,
+    "basis_max": 1.0,
+    "trans": [
+     -0.992278,
+     -0.124035,
+     0.0
+    ]
+   },
+   {
+    "node": 119238330,
+    "basis_max": 1.0,
+    "trans": [
+     -0.992278,
+     -0.124035,
+     0.0
+    ]
+   },
+   {
+    "node": 135337891,
+    "basis_max": 1.0,
+    "trans": [
+     -0.997459,
+     -0.071247,
+     0.0
+    ]
+   },
+   {
+    "node": 282452707,
+    "basis_max": 1.0,
+    "trans": [
+     -0.995037,
+     -0.099504,
+     0.0
+    ]
+   },
+   {
+    "node": 953577363,
+    "basis_max": 1.0,
+    "trans": [
+     -0.995893,
+     -0.090536,
+     0.0
+    ]
+   },
+   {
+    "node": 855420444,
+    "basis_max": 1.0,
+    "trans": [
+     0.976646,
+     -0.214862,
+     0.0
+    ]
+   },
+   {
+    "node": 731757411,
+    "basis_max": 0.984732,
+    "trans": [
+     -0.123091,
+     0.986509,
+     0.0
+    ]
+   },
+   {
+    "node": 512729694,
+    "basis_max": 0.997234,
+    "trans": [
+     0.997234,
+     0.037519,
+     0.0
+    ]
+   },
+   {
+    "node": 85220312,
+    "basis_max": 0.996038,
+    "trans": [
+     0.996038,
+     0.058164,
+     0.0
+    ]
+   },
+   {
+    "node": 19983410,
+    "basis_max": 0.994866,
+    "trans": [
+     0.994866,
+     0.06453,
+     0.0
+    ]
+   },
+   {
+    "node": 341872926,
+    "basis_max": 0.993269,
+    "trans": [
+     0.993269,
+     0.068907,
+     0.0
+    ]
+   },
+   {
+    "node": 258028768,
+    "basis_max": 0.984732,
+    "trans": [
+     -0.123091,
+     0.986509,
+     0.0
+    ]
+   },
+   {
+    "node": 778816632,
+    "basis_max": 0.997234,
+    "trans": [
+     0.997234,
+     0.037519,
+     0.0
+    ]
+   },
+   {
+    "node": 856396678,
+    "basis_max": 0.996038,
+    "trans": [
+     0.996038,
+     0.058164,
+     0.0
+    ]
+   },
+   {
+    "node": 903624739,
+    "basis_max": 0.994866,
+    "trans": [
+     0.994866,
+     0.06453,
+     0.0
+    ]
+   },
+   {
+    "node": 167214054,
+    "basis_max": 0.993269,
+    "trans": [
+     0.993269,
+     0.068907,
+     0.0
+    ]
+   },
+   {
+    "node": 251248649,
+    "basis_max": 0.999406,
+    "trans": [
+     0.999406,
+     -0.023767,
+     0.0
+    ]
+   },
+   {
+    "node": 244545130,
+    "basis_max": 1.0,
+    "trans": [
+     0.999717,
+     -0.023803,
+     0.0
+    ]
+   },
+   {
+    "node": 670316996,
+    "basis_max": 1.0,
+    "trans": [
+     0.38075,
+     -0.924678,
+     0.0
+    ]
+   },
+   {
+    "node": 630830617,
+    "basis_max": 0.999406,
+    "trans": [
+     0.999406,
+     -0.023767,
+     0.0
+    ]
+   },
+   {
+    "node": 699201363,
+    "basis_max": 1.0,
+    "trans": [
+     0.999717,
+     -0.023803,
+     0.0
+    ]
+   },
+   {
+    "node": 307684782,
+    "basis_max": 1.0,
+    "trans": [
+     0.38075,
+     -0.924678,
+     0.0
+    ]
+   }
+  ],
+  "global_settings": {
+   "UpAxis": 1.0,
+   "UpAxisSign": 1.0,
+   "FrontAxis": 2.0,
+   "FrontAxisSign": 1.0,
+   "CoordAxis": 0.0,
+   "CoordAxisSign": 1.0,
+   "OriginalUpAxis": -1.0,
+   "OriginalUpAxisSign": 1.0,
+   "UnitScaleFactor": 1.0,
+   "OriginalUnitScaleFactor": 1.0
+  }
+ }
+}

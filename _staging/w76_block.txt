@@ -1,0 +1,67 @@
+	// ? THIS TEST HAS NOW BEEN REWRITTEN TWICE, and the second rewrite is the
+	// one that matters.
+	//
+	// WRITE 1 (2026-10-01) corrected the file's premise: `PlayerStartX/Y` had
+	// always been (2100, -2100), the plan's `PlayerStart_0`, and the file was
+	// GREEN against it while the shipped game rejected that start and spawned the
+	// player at the engine fallback instead. That was AGENTS.md 3 trap 8, a
+	// characterisation test faithful to a plan the level had diverged from.
+	//
+	// WRITE 2 (2026-11-02) is the one the playtest forced. The old assertion was
+	// "the design spawn is SOUTH of the ring and deliberately NOT inside it",
+	// which was true and WAS the bug: a player who starts 30 m from the park, on
+	// an empty slab, facing AWAY from it - with the only gate shut - has no
+	// gameplay to find. `_staging/w76_park_fix.py` moved `PS_Ignat` from
+	// (2100, -2100) to (-240, -1050): 60 cm inside the south wall's inner face,
+	// facing the plaza (yaw 90). The assertion is therefore inverted on purpose,
+	// and it is the load-bearing one in this file - reverting the constant to
+	// (2100, -2100) turns it RED.
+	//
+	// Both starts below are MEASURED from the level, one pass over every actor
+	// with the map asserted three ways:
+	//
+	//   PlayerStart_0  label "PS_Ignat"           (-240, -1050, 103.1) yaw 90
+	//       _staging/w76_park_fix.json (.after._starts), 2026-11-02
+	//   PlayerStart_1  label "PlayerStart_PIEGate"(-2500, 4400, 124)
+	//       _staging/w13_park_census.json, 2026-09-30
+	//
+	// and the wall ring's inner faces are measured from the 17 ParkWall_*
+	// AABBs, which agree to the centimetre: X[-1760, +1760], Y[-1110, +1460].
+	static constexpr float DesignSpawnX = -240.0f;
+	static constexpr float DesignSpawnY = -1050.0f;
+	static constexpr float AccidentSpawnX = -2500.0f;
+	static constexpr float AccidentSpawnY = 4400.0f;
+	static constexpr float InnerWestX = -1760.0f;
+	static constexpr float InnerEastX = 1760.0f;
+	static constexpr float InnerSouthY = -1110.0f;
+	static constexpr float InnerNorthY = 1460.0f;
+
+	// The anchor this file asserts on is the one the game now spawns at, and it
+	// agrees with the constants above - which is what makes the correction
+	// closed rather than merely restated.
+	TestEqual(TEXT("the file's PlayerStartX is the DESIGN spawn, which is the one the game uses now"),
+		PlayerStartX, DesignSpawnX);
+	TestEqual(TEXT("and its PlayerStartY likewise"), PlayerStartY, DesignSpawnY);
+
+	// ---- THE LOAD-BEARING ASSERTION OF THE WHOLE FILE ------------------------
+	//
+	// The player must start INSIDE the walled park. Everything else in this file
+	// is a claim about numbers; this one is the claim the playtest was about, and
+	// it is the assertion that fails on the old level.
+	TestTrue(*FString::Printf(
+		TEXT("FIXED 2026-11-02: the spawn the game uses is INSIDE the walled park "
+			"- (%.0f, %.0f) against the inner rect X[%.0f..%.0f] Y[%.0f..%.0f]. It used to be "
+			"(2100, -2100): %.0f cm past the east face and %.0f cm south of the south face, "
+			"on the bare apron, facing away from the level."),
+		DesignSpawnX, DesignSpawnY, InnerWestX, InnerEastX, InnerSouthY, InnerNorthY,
+		2100.0f - InnerEastX, InnerSouthY - (-2100.0f)),
+		DesignSpawnX > InnerWestX && DesignSpawnX < InnerEastX
+		&& DesignSpawnY > InnerSouthY && DesignSpawnY < InnerNorthY);
+
+	// Inside, but not in the middle of the plaza: the spawn sits in the south
+	// third of the envelope, behind the gate, so the walk north IS the level.
+	TestTrue(*FString::Printf(
+		TEXT("and it sits in the SOUTH third of the envelope (%.0f cm north of the south inner face, "
+			"%.0f cm from the north one), so the plaza is ahead of the player rather than behind him"),
+		DesignSpawnY - InnerSouthY, InnerNorthY - DesignSpawnY),
+		DesignSpawnY < InnerSouthY + 0.35f * (InnerNorthY - InnerSouthY));

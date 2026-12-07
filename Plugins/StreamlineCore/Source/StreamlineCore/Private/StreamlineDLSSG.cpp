@@ -35,12 +35,6 @@
 
 #include <atomic>
 
-static FDelegateHandle OnPreRHIViewportCreateHandle;
-static FDelegateHandle OnPostRHIViewportCreateHandle;
-static FDelegateHandle OnSlateWindowDestroyedHandle;
-
-static FDelegateHandle OnPreResizeWindowBackBufferHandle;
-static FDelegateHandle OnPostResizeWindowBackBufferHandle;
 static FDelegateHandle OnBackBufferReadyToPresentHandle;
 static TAutoConsoleVariable<int32> CVarStreamlineDLSSGEnable(
 	TEXT("r.Streamline.DLSSG.Enable"),
@@ -120,11 +114,8 @@ static TAutoConsoleVariable<int32> CVarStreamlineDLSSGFramesToGenerate(
 	TEXT("r.Streamline.DLSSG.FramesToGenerate"),
 	1,
 	TEXT("Number of frames to generate  (default = 1)\n")
-	TEXT("1..3: \n"),
+	TEXT("1..5: \n"),
 	ECVF_Default);
-
-
-static int32 NumDLSSGInstances = 0;
 
 
 bool ShouldTrackViews()
@@ -292,7 +283,8 @@ static void DLSSGOnBackBufferReadyToPresent(SWindow& InWindow
 	const static auto CVarStreamlineViewIndexToTag = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Streamline.ViewIndexToTag"));
 	if (CVarStreamlineViewIndexToTag )
 	{
-		if (const int32 ViewIndexToTag = CVarStreamlineViewIndexToTag->GetInt() != -1)
+		const int32 ViewIndexToTag = CVarStreamlineViewIndexToTag->GetInt();
+		if (ViewIndexToTag != -1)
 		{
 			for (int32 ViewIndex = 0; ViewIndex < ViewsInThisBackBuffer.Num(); ++ViewIndex)
 			{
@@ -443,8 +435,8 @@ namespace
 #endif
 	int32 GDLSSGMinWidthOrHeight = 0;
 
-	int32 GDLSSGMinGeneratedFrames = 0;
-	int32 GDLSSGMaxGeneratedFrames = 0;
+	int32 GDLSSGMinGeneratedFrames = 1;
+	int32 GDLSSGMaxGeneratedFrames = 1;
 
 	bool GDLSSGIsVsyncSupportAvailable = false;
 	bool GDLSSGIsDynamicMFGSupported = false;
@@ -617,8 +609,12 @@ void GetDLSSGStatusFromStreamline(bool bQueryOncePerAppLifetimeValues)
 
 	if (bQueryOncePerAppLifetimeValues)
 	{
-		GDLSSGMinGeneratedFrames = 0;
-		GDLSSGMaxGeneratedFrames = 0;
+		// Seed the clamp with a legal value: the lifetime query below sends
+		// numFramesToGenerate through GetStreamlineDLSSGNumFramesToGenerate(), and
+		// the SDK documents the field's domain as 1..numFramesToGenerateMax
+		// (sl_dlss_g.h:75-79), never 0.
+		GDLSSGMinGeneratedFrames = 1;
+		GDLSSGMaxGeneratedFrames = 1;
 
 		GDLSSGMinWidthOrHeight = 0;
 	}
@@ -628,7 +624,7 @@ void GetDLSSGStatusFromStreamline(bool bQueryOncePerAppLifetimeValues)
 		// INSERT AWKWARD MUPPET FACE HERE
 
 
-		// below we disable FG if we are using actual view ids, see SetStreamlineDLSSGState
+		// below we disable FG if we are using actual view ids (see the mode selection below)
 
 		sl::ViewportHandle Viewport(0);
 
@@ -641,7 +637,7 @@ void GetDLSSGStatusFromStreamline(bool bQueryOncePerAppLifetimeValues)
 #endif
 		StreamlineConstantsDLSSG.mode = (!NeedStreamlineViewIdOverride()) ?  SLDLSSGModeFromCvar() : sl::DLSSGMode::eOff;
 
-		// TODO incorporate the checks (foreground, viewport large enough) from SetStreamlineDLSSGState
+		// TODO incorporate the checks (foreground, viewport large enough) that AddStreamlineDLSSGStateRenderPass applies before setting options
 		StreamlineConstantsDLSSG.numFramesToGenerate = GetStreamlineDLSSGNumFramesToGenerate();
 
 		CALL_SL_FEATURE_FN(sl::kFeatureDLSS_G, slDLSSGGetState, Viewport, State, &StreamlineConstantsDLSSG);
@@ -681,7 +677,7 @@ void GetDLSSGStatusFromStreamline(bool bQueryOncePerAppLifetimeValues)
 		if (CVarStreamlineDLSSGCheckStatusPerFrame.GetValueOnAnyThread())
 		{
 			checkf(State.status == sl::DLSSGStatus::eOk, TEXT("DLSS-FG failed at runtime with %s (%d). This runtime check can be disabled with the r.Streamline.DLSSG.CheckStatusPerFrame console variable"),
-				ANSI_TO_TCHAR(sl::getDLSSGStatusAsStr(State.status)), State.status);
+				ANSI_TO_TCHAR(sl::getDLSSGStatusAsStr(State.status)), static_cast<int32>(State.status));
 		}
 #endif
 	}

@@ -1,0 +1,5 @@
+PROBE tick_handle=<_DelegateHandle object at 0x000000024056D730>
+editor_world='L_ParkNight'
+game_world=None
+actor_count=314
+PROBE DONE

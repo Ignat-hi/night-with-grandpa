@@ -1,0 +1,152 @@
+{
+ "phase": "done",
+ "errors": [],
+ "results": {
+  "binding_s0": {
+   "passed": false,
+   "failures": "",
+   "stages": [
+    {
+     "stage": "section_table",
+     "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32590 verts=16704 BOUND] ",
+     "numbers": {
+      "clothing_assets_in_array": 3.0,
+      "has_active_clothing": 1.0,
+      "section_resolves": 0.0,
+      "lod_models": 1.0,
+      "sections_in_lod": 3.0,
+      "sections_with_zero_tris": 0.0,
+      "sections_already_bound": 1.0
+     }
+    },
+    {
+     "stage": "binding",
+     "notes": "LOD 0 section 0 -> UNBOUND",
+     "numbers": {
+      "clothing_assets_in_array": 3.0,
+      "has_active_clothing": 1.0,
+      "section_resolves": 0.0,
+      "lod_models": 1.0,
+      "sections_in_lod": 3.0,
+      "sections_with_zero_tris": 0.0,
+      "sections_already_bound": 1.0
+     }
+    },
+    {
+     "stage": "mapping",
+     "notes": "len=0 of 1982 verts | no_sim=0 zero_tri=0 zero_w=0 w>1=0 nonfinite=0 max_index=-1 | ",
+     "numbers": {
+      "verts": 1982.0,
+      "mapping_lods": 0.0,
+      "mapping_len": 0.0,
+      "no_sim_entries": 0.0,
+      "zero_tri_entries": 0.0,
+      "zero_weight_entries": 0.0,
+      "weight_above_one": 0.0,
+      "non_finite": 0.0,
+      "max_sim_index": -1.0
+     }
+    }
+   ]
+  },
+  "binding_s1": {
+   "passed": false,
+   "failures": "",
+   "stages": [
+    {
+     "stage": "section_table",
+     "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32590 verts=16704 BOUND] ",
+     "numbers": {
+      "clothing_assets_in_array": 3.0,
+      "has_active_clothing": 1.0,
+      "section_resolves": 0.0,
+      "lod_models": 1.0,
+      "sections_in_lod": 3.0,
+      "sections_with_zero_tris": 0.0,
+      "sections_already_bound": 1.0
+     }
+    },
+    {
+     "stage": "binding",
+     "notes": "LOD 0 section 1 -> UNBOUND",
+     "numbers": {
+      "clothing_assets_in_array": 3.0,
+      "has_active_clothing": 1.0,
+      "section_resolves": 0.0,
+      "lod_models": 1.0,
+      "sections_in_lod": 3.0,
+      "sections_with_zero_tris": 0.0,
+      "sections_already_bound": 1.0
+     }
+    },
+    {
+     "stage": "mapping",
+     "notes": "len=0 of 9439 verts | no_sim=0 zero_tri=0 zero_w=0 w>1=0 nonfinite=0 max_index=-1 | ",
+     "numbers": {
+      "verts": 9439.0,
+      "mapping_lods": 0.0,
+      "mapping_len": 0.0,
+      "no_sim_entries": 0.0,
+      "zero_tri_entries": 0.0,
+      "zero_weight_entries": 0.0,
+      "weight_above_one": 0.0,
+      "non_finite": 0.0,
+      "max_sim_index": -1.0
+     }
+    }
+   ]
+  },
+  "binding_s2": {
+   "passed": false,
+   "failures": "",
+   "stages": [
+    {
+     "stage": "section_table",
+     "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32590 verts=16704 BOUND] ",
+     "numbers": {
+      "clothing_assets_in_array": 3.0,
+      "has_active_clothing": 1.0,
+      "section_resolves": 1.0,
+      "lod_models": 1.0,
+      "sections_in_lod": 3.0,
+      "sections_with_zero_tris": 0.0,
+      "sections_already_bound": 1.0
+     }
+    },
+    {
+     "stage": "binding",
+     "notes": "LOD 0 section 2 -> wrapper ChaosClothAssetSKMClothingAsset_2 -> CA_GN_Cloak (1 sim model(s))",
+     "numbers": {
+      "clothing_assets_in_array": 3.0,
+      "has_active_clothing": 1.0,
+      "section_resolves": 1.0,
+      "lod_models": 1.0,
+      "sections_in_lod": 3.0,
+      "sections_with_zero_tris": 0.0,
+      "sections_already_bound": 1.0,
+      "resolved_is_wrapper": 1.0,
+      "inner_asset_is_chaos": 1.0,
+      "inner_sim_models": 1.0
+     }
+    },
+    {
+     "stage": "mapping",
+     "notes": "len=16704 of 16704 verts | no_sim=9301 zero_tri=0 zero_w=0 w>1=0 nonfinite=0 max_index=5152 | [0 tri=3691,32,3693 w=1.000 pos=(-0.04,0.09,0.95,2.56)] [1 tri=3691,32,3693 w=1.000 pos=(-0.14,-0.13,1.26,1.32)] [2 tri=3691,32,3693 w=1.000 pos=(0.18,0.21,0.61,3.15)] ",
+     "numbers": {
+      "verts": 16704.0,
+      "mapping_lods": 1.0,
+      "mapping_len": 16704.0,
+      "no_sim_entries": 9301.0,
+      "zero_tri_entries": 0.0,
+      "zero_weight_entries": 0.0,
+      "weight_above_one": 0.0,
+      "non_finite": 0.0,
+      "max_sim_index": 5152.0,
+      "weight_min": 1.0,
+      "weight_max": 1.0
+     }
+    }
+   ]
+  }
+ }
+}

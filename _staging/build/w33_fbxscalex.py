@@ -1,6 +1,6 @@
 import io, re, struct, sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-p = r"E:\GNight\_staging\blender\out\GN_Grandpa_v43_cm.fbx"
+p = sys.argv[1] if len(sys.argv) > 1 else r"E:\GNight\_staging\blender\out\GN_Grandpa_v43_cm.fbx"
 d = bytearray(open(p, "rb").read())
 fixed = []
 i = 0

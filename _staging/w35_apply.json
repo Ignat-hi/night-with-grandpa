@@ -1,0 +1,669 @@
+{
+ "steps": [
+  "STEP1: delete the 4 live anims (free the shipped anim paths)",
+  "STEP2: delete the live skeleton /Game/GN_Character/GN_Grandpa_Skeleton (free the shipped skeleton path)",
+  "STEP3: import cmanim2 -> dest GN_Grandpa_Build (mesh+skeleton+4 anims)",
+  "STEP4: rename /Game/GN_Character/GN_Grandpa_Build_Skeleton -> /Game/GN_Character/GN_Grandpa_Skeleton (the 4 anims follow)",
+  "STEP5: rename the 4 anims to the shipped GN_Grandpa_Anim_GN_Endo_GN_* paths",
+  "STEP6: repoint CA_GN_Cloak.skeleton -> /Game/GN_Character/GN_Grandpa_Skeleton",
+  "STEP7: delete the junk mesh GN_Grandpa_Build",
+  "STEP8: verify",
+  "STEP8: ALL GATES PASS -> saving skeleton + 4 anims + cloak (NOT the mesh, NOT BP_Threat)"
+ ],
+ "errors": [],
+ "step0_preflight": {
+  "mesh_file": "E:\\GNight\\Content\\GN_Character\\GN_Grandpa_v43.uasset",
+  "skel_file": "E:\\GNight\\Content\\GN_Character\\GN_Grandpa_Skeleton.uasset",
+  "bp_file": "E:\\GNight\\Content\\GN_Character\\BP_Threat.uasset",
+  "sha_mesh_before": "6F4F4982E498D2B10CC79F430456790579947D652BB8CB1E5BBDF4CA89BD5442",
+  "sha_bp_before": "109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D",
+  "mesh_file_mentions_skel": 4,
+  "bp_file_mentions": {
+   "Idle": 0,
+   "Walk": 2,
+   "Charge": 2,
+   "Grab": 2
+  },
+  "mesh_exists": true,
+  "mesh_skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "mesh_cloth": [
+   "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0"
+  ],
+  "skel_exists": true,
+  "skel_refpose": {
+   "n": 25,
+   "bad": [
+    [
+     "GN_Endo",
+     [
+      100.0,
+      100.0,
+      100.0
+     ]
+    ]
+   ],
+   "composed": 1.1812,
+   "chain": {
+    "pelvis": {
+     "t": [
+      0.0,
+      -0.95,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -0.07,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -0.161245,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "named": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -0.95,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -0.07,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -0.161245,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "cloak_exists": true,
+  "cloak_skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "build_free": true,
+  "build_skel_free": true,
+  "anims": {
+   "GN_Grandpa_Anim_GN_Endo_GN_Idle": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+    "frame0": 100.0
+   },
+   "GN_Grandpa_Anim_GN_Endo_GN_Walk": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+    "frame0": 100.0
+   },
+   "GN_Grandpa_Anim_GN_Endo_GN_Charge": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+    "frame0": 100.0
+   },
+   "GN_Grandpa_Anim_GN_Endo_GN_Grab": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+    "frame0": 100.0
+   }
+  },
+  "converter_exists": true,
+  "backup_files": [
+   "CA_GN_Cloak.uasset",
+   "GN_Cloth.uasset",
+   "GN_Grandpa.uasset",
+   "GN_Grandpa_Anim_GN_Endo_GN_Charge.uasset",
+   "GN_Grandpa_Anim_GN_Endo_GN_Grab.uasset",
+   "GN_Grandpa_Anim_GN_Endo_GN_Idle.uasset",
+   "GN_Grandpa_Anim_GN_Endo_GN_Walk.uasset",
+   "GN_Grandpa_PhysicsAsset.uasset",
+   "GN_Grandpa_Skeleton.uasset",
+   "GN_Grandpa_v43.uasset",
+   "SHA256.json"
+  ]
+ },
+ "preflight_abort": [],
+ "step1": {
+  "GN_Grandpa_Anim_GN_Endo_GN_Idle": {
+   "ret": "True",
+   "exists": false
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Walk": {
+   "ret": "True",
+   "exists": false
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Charge": {
+   "ret": "True",
+   "exists": false
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Grab": {
+   "ret": "True",
+   "exists": false
+  }
+ },
+ "step2": {
+  "ret": "True",
+  "exists": false,
+  "mesh_skel_now": null
+ },
+ "step3": {
+  "build_mesh": true,
+  "build_skel": true,
+  "build_skel_refpose": {
+   "n": 25,
+   "bad": [],
+   "composed": 118.1245,
+   "chain": {
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -6.999999,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.124519,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "named": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -6.999999,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.124519,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "build_anims": {
+   "GN_Grandpa_BuildGN_Endo_GN_Idle": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Build_Skeleton.GN_Grandpa_Build_Skeleton",
+    "frame0": 1.0
+   },
+   "GN_Grandpa_BuildGN_Endo_GN_Walk": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Build_Skeleton.GN_Grandpa_Build_Skeleton",
+    "frame0": 1.0
+   },
+   "GN_Grandpa_BuildGN_Endo_GN_Charge": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Build_Skeleton.GN_Grandpa_Build_Skeleton",
+    "frame0": 1.0
+   },
+   "GN_Grandpa_BuildGN_Endo_GN_Grab": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Build_Skeleton.GN_Grandpa_Build_Skeleton",
+    "frame0": 1.0
+   }
+  }
+ },
+ "step4": {
+  "ret": "True",
+  "skel_exists": true,
+  "build_skel_gone": true,
+  "refpose": {
+   "n": 25,
+   "bad": [],
+   "composed": 118.1245,
+   "chain": {
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -6.999999,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.124519,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "named": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -6.999999,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.124519,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "anims_skel_now": {
+   "GN_Grandpa_BuildGN_Endo_GN_Idle": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "GN_Grandpa_BuildGN_Endo_GN_Walk": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "GN_Grandpa_BuildGN_Endo_GN_Charge": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "GN_Grandpa_BuildGN_Endo_GN_Grab": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton"
+  }
+ },
+ "step5": {
+  "GN_Grandpa_Anim_GN_Endo_GN_Idle": {
+   "ret": "True",
+   "exists": true,
+   "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "frame0": 1.0
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Walk": {
+   "ret": "True",
+   "exists": true,
+   "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "frame0": 1.0
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Charge": {
+   "ret": "True",
+   "exists": true,
+   "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "frame0": 1.0
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Grab": {
+   "ret": "True",
+   "exists": true,
+   "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "frame0": 1.0
+  }
+ },
+ "step6": {
+  "ret": "set",
+  "cloak_skel_now": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton"
+ },
+ "step7": {
+  "ret": "True",
+  "exists": false,
+  "skel_survived": true
+ },
+ "step8_final": {
+  "sha_mesh_after": "6F4F4982E498D2B10CC79F430456790579947D652BB8CB1E5BBDF4CA89BD5442",
+  "sha_bp_after": "109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D",
+  "skel_refpose": {
+   "n": 25,
+   "bad": [],
+   "composed": 118.1245,
+   "chain": {
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -6.999999,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.124519,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "named": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -6.999999,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.124519,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "cloak_skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "mesh_cloth_now": [
+   "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0"
+  ],
+  "mesh_skel_in_session": null,
+  "anims": {
+   "GN_Grandpa_Anim_GN_Endo_GN_Idle": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+    "frame0": 1.0
+   },
+   "GN_Grandpa_Anim_GN_Endo_GN_Walk": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+    "frame0": 1.0
+   },
+   "GN_Grandpa_Anim_GN_Endo_GN_Charge": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+    "frame0": 1.0
+   },
+   "GN_Grandpa_Anim_GN_Endo_GN_Grab": {
+    "exists": true,
+    "skel": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+    "frame0": 1.0
+   }
+  },
+  "junk_free": true,
+  "saved": [
+   [
+    "GN_Grandpa_Skeleton",
+    true
+   ],
+   [
+    "CA_GN_Cloak",
+    true
+   ],
+   [
+    "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+    true
+   ],
+   [
+    "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+    true
+   ],
+   [
+    "GN_Grandpa_Anim_GN_Endo_GN_Charge",
+    true
+   ],
+   [
+    "GN_Grandpa_Anim_GN_Endo_GN_Grab",
+    true
+   ]
+  ]
+ },
+ "gates": {
+  "defect_gone_all_scales_one": true,
+  "defect_gone_composed_118": true,
+  "four_anims_at_shipped_paths": true,
+  "anims_point_at_shipped_skeleton": true,
+  "anims_frame0_scale_one": true,
+  "cloak_points_at_shipped_skeleton": true,
+  "junk_assets_removed": true,
+  "MESH_FILE_UNTOUCHED": true,
+  "BP_THREAT_UNTOUCHED": true
+ },
+ "sha_mesh_after_save": "6F4F4982E498D2B10CC79F430456790579947D652BB8CB1E5BBDF4CA89BD5442"
+}

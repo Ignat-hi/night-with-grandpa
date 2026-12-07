@@ -1,0 +1,104 @@
+{
+  "skm_path": "/Game/GN_Character/GN_Grandpa_v43",
+  "cloth_path": "/Game/GN_Character/CA_GN_Cloak",
+  "census_asset": {
+    "passed": true,
+    "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+    "stages": [
+      {
+        "stage": "load",
+        "passed": true,
+        "notes": "/Game/GN_Character/CA_GN_Cloak",
+        "numbers": {
+          "is_chaos_cloth_asset": 1.0
+        }
+      },
+      {
+        "stage": "cast",
+        "passed": true,
+        "notes": "class=ChaosClothAsset",
+        "numbers": {
+          "num_simulation_models": 1.0,
+          "num_collections": 1.0
+        }
+      },
+      {
+        "stage": "collections",
+        "passed": true,
+        "notes": "PinWeights,MaxDistance,TearMask",
+        "numbers": {
+          "sim_verts": 4586.0,
+          "tethers": 4586.0,
+          "weight_maps": 3.0,
+          "sim_data_valid": 1.0,
+          "render_data_valid": 1.0
+        }
+      }
+    ]
+  },
+  "census_binding_lod0": {
+    "passed": true,
+    "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+    "stages": [
+      {
+        "stage": "section_table",
+        "passed": true,
+        "notes": "[0 mat=0 tris=3452 verts=1794] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=32590 verts=16704 BOUND] ",
+        "numbers": {
+          "clothing_assets_in_array": 3.0,
+          "has_active_clothing": 1.0,
+          "section_resolves": 1.0,
+          "lod_models": 1.0,
+          "sections_in_lod": 3.0,
+          "sections_with_zero_tris": 0.0,
+          "sections_already_bound": 1.0
+        }
+      },
+      {
+        "stage": "binding",
+        "passed": true,
+        "notes": "LOD 0 section 2 -> wrapper ChaosClothAssetSKMClothingAsset_2 -> CA_GN_Cloak (1 sim model(s))",
+        "numbers": {
+          "clothing_assets_in_array": 3.0,
+          "has_active_clothing": 1.0,
+          "section_resolves": 1.0,
+          "lod_models": 1.0,
+          "sections_in_lod": 3.0,
+          "sections_with_zero_tris": 0.0,
+          "sections_already_bound": 1.0,
+          "resolved_is_wrapper": 1.0,
+          "inner_asset_is_chaos": 1.0,
+          "inner_sim_models": 1.0
+        }
+      }
+    ]
+  },
+  "raw": {
+    "num_lods": "ERR SkeletalMesh: Failed to find property 'num_lods' for attribute 'num_lods' on 'SkeletalMesh'",
+    "num_sections_lod0": "ERR SkeletalMesh: Failed to find property 'lod_info' for attribute 'lod_info' on 'SkeletalMesh'",
+    "num_clothing_wrappers": 3,
+    "wrappers": [
+      {
+        "class": "ChaosClothAssetSKMClothingAsset",
+        "asset": "/Game/GN_Character/CA_GN_Cloak.CA_GN_Cloak",
+        "section": "ERR ChaosClothAssetSKMClothingAsset: Failed to find property 'section_index' for attribute 'section_index' on 'ChaosClothAssetSKMClothingAsset'",
+        "lod": "ERR ChaosClothAssetSKMClothingAsset: Failed to find property 'lod_index' for attribute 'lod_index' on 'ChaosClothAssetSKMClothingAsset'"
+      },
+      {
+        "class": "ChaosClothAssetSKMClothingAsset",
+        "asset": "/Game/GN_Character/CA_GN_Cloak.CA_GN_Cloak",
+        "section": "ERR ChaosClothAssetSKMClothingAsset: Failed to find property 'section_index' for attribute 'section_index' on 'ChaosClothAssetSKMClothingAsset'",
+        "lod": "ERR ChaosClothAssetSKMClothingAsset: Failed to find property 'lod_index' for attribute 'lod_index' on 'ChaosClothAssetSKMClothingAsset'"
+      },
+      {
+        "class": "ChaosClothAssetSKMClothingAsset",
+        "asset": "/Game/GN_Character/CA_GN_Cloak.CA_GN_Cloak",
+        "section": "ERR ChaosClothAssetSKMClothingAsset: Failed to find property 'section_index' for attribute 'section_index' on 'ChaosClothAssetSKMClothingAsset'",
+        "lod": "ERR ChaosClothAssetSKMClothingAsset: Failed to find property 'lod_index' for attribute 'lod_index' on 'ChaosClothAssetSKMClothingAsset'"
+      }
+    ],
+    "materials": "ERR 'SkeletalMesh' object has no attribute 'get_material'",
+    "cloth_collections": "ERR ChaosClothAsset: Failed to find property 'cloth_collections' for attribute 'cloth_collections' on 'ChaosClothAsset'",
+    "cloth_materials": "ERR 'SkeletalMaterial' object has no attribute 'get_path_name'"
+  }
+}

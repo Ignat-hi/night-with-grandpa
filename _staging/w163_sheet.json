@@ -4,17 +4,17 @@
     {
       "check": "input.az_open_deg",
       "ok": true,
-      "detail": "unroll branch cut at 90.00 deg, read from the sheet's own measurement"
+      "detail": "unroll branch cut at 90.25 deg, read from the sheet's own measurement"
     },
     {
       "check": "input.vert_count",
       "ok": true,
-      "detail": "5158 verts, 5158 normals, 5158 component ids"
+      "detail": "5211 verts, 5211 normals, 5211 component ids"
     },
     {
       "check": "input.tri_count",
       "ok": true,
-      "detail": "9202 tris"
+      "detail": "9267 tris"
     },
     {
       "check": "input.all_triangles",
@@ -44,12 +44,12 @@
     {
       "check": "colour.pinned_fraction",
       "ok": true,
-      "detail": "1369 of 5153 verts fully pinned"
+      "detail": "1419 of 5198 verts fully pinned"
     },
     {
       "check": "uv.injective",
       "ok": true,
-      "detail": "5153 unique 2D points for 5153 verts"
+      "detail": "5198 unique 2D points for 5198 verts"
     },
     {
       "check": "shape.front_opening_survives",
@@ -64,12 +64,12 @@
     {
       "check": "edges.identity",
       "ok": true,
-      "detail": "unique 14353 == interior 13244 + boundary 1109"
+      "detail": "unique 14458 == interior 13316 + boundary 1142"
     },
     {
       "check": "edges.balanced",
       "ok": true,
-      "detail": "3*9199 == 2*13244 + 1109"
+      "detail": "3*9258 == 2*13316 + 1142"
     },
     {
       "check": "edges.nonmanifold",
@@ -79,22 +79,22 @@
     {
       "check": "bounds.x_vs_rounded_input",
       "ok": true,
-      "detail": "-34.350800 .. 36.899200 cm"
+      "detail": "-54.713100 .. 53.799000 cm"
     },
     {
       "check": "bounds.y_vs_rounded_input",
       "ok": true,
-      "detail": "-25.299600 .. 21.926900 cm"
+      "detail": "-35.355700 .. 28.385400 cm"
     },
     {
       "check": "bounds.z_vs_rounded_input",
       "ok": true,
-      "detail": "12.728200 .. 144.015100 cm"
+      "detail": "12.728200 .. 144.002100 cm"
     },
     {
       "check": "sidecar.vc_count",
       "ok": true,
-      "detail": "5153 vertex_colours for 5153 verts"
+      "detail": "5198 vertex_colours for 5198 verts"
     },
     {
       "check": "sidecar.bounds_consistency",
@@ -109,12 +109,12 @@
     {
       "check": "sidecar.az_open_deg",
       "ok": true,
-      "detail": "az_open_deg is the measured opening azimuth, got 90.0"
+      "detail": "az_open_deg is the measured opening azimuth, got 90.25"
     },
     {
       "check": "fbx.counts",
       "ok": true,
-      "detail": "declared (15459, 27597, 15459, 20612, 10306, 5153), expected (15459, 27597, 15459, 20612, 10306, 5153)"
+      "detail": "declared (15594, 27774, 15594, 20792, 10396, 5198), expected (15594, 27774, 15594, 20792, 10396, 5198)"
     },
     {
       "check": "fbx.vertices_roundtrip",
@@ -139,7 +139,7 @@
     {
       "check": "fbx.fully_pinned_matches",
       "ok": true,
-      "detail": "colours give 1369, sidecar says 1369"
+      "detail": "colours give 1419, sidecar says 1419"
     },
     {
       "check": "fbx.uvindex_identity",
@@ -149,22 +149,22 @@
     {
       "check": "fbx.bounds_x_0",
       "ok": true,
-      "detail": "parsed -0.343508000 m -> -34.350800 cm vs sidecar -34.350800 cm"
+      "detail": "parsed -0.547131000 m -> -54.713100 cm vs sidecar -54.713100 cm"
     },
     {
       "check": "fbx.bounds_x_1",
       "ok": true,
-      "detail": "parsed 0.368992000 m -> 36.899200 cm vs sidecar 36.899200 cm"
+      "detail": "parsed 0.537990000 m -> 53.799000 cm vs sidecar 53.799000 cm"
     },
     {
       "check": "fbx.bounds_y_0",
       "ok": true,
-      "detail": "parsed -0.252996000 m -> -25.299600 cm vs sidecar -25.299600 cm"
+      "detail": "parsed -0.353557000 m -> -35.355700 cm vs sidecar -35.355700 cm"
     },
     {
       "check": "fbx.bounds_y_1",
       "ok": true,
-      "detail": "parsed 0.219269000 m -> 21.926900 cm vs sidecar 21.926900 cm"
+      "detail": "parsed 0.283854000 m -> 28.385400 cm vs sidecar 28.385400 cm"
     },
     {
       "check": "fbx.bounds_z_0",
@@ -174,12 +174,12 @@
     {
       "check": "fbx.bounds_z_1",
       "ok": true,
-      "detail": "parsed 1.440151000 m -> 144.015100 cm vs sidecar 144.015100 cm"
+      "detail": "parsed 1.440021000 m -> 144.002100 cm vs sidecar 144.002100 cm"
     },
     {
       "check": "fbx.boundary_matches",
       "ok": true,
-      "detail": "parsed 1109 vs sidecar 1109"
+      "detail": "parsed 1142 vs sidecar 1142"
     },
     {
       "check": "fbx.nonmanifold_matches",
@@ -194,7 +194,7 @@
     {
       "check": "disk.ascii",
       "ok": true,
-      "detail": "742400 bytes, pure ASCII"
+      "detail": "748380 bytes, pure ASCII"
     }
   ],
   "problems": [],
@@ -202,72 +202,91 @@
     "components": [
       1
     ],
-    "verts": 3209,
+    "verts": 3261,
     "reason": "see USE_COMPONENTS: the hood is rigid geometry above the sheet and is banned from carrying head influence by Tests/GNClothAssetTests.cpp:198-201"
   },
   "islands": {
-    "found": 2,
+    "found": 3,
     "sizes_before": [
-      5153,
-      5
+      5198,
+      10,
+      3
     ],
     "anchored_kept": 1,
     "dropped_slivers": [
       {
-        "verts": 5,
-        "faces": 3,
+        "verts": 10,
+        "faces": 8,
         "z_cm": [
-          16.204,
-          19.094
+          16.196,
+          24.817
         ],
         "members": [
-          47,
-          2134,
-          2347,
-          3597,
-          4989
+          46,
+          741,
+          881,
+          2112,
+          2132,
+          2398,
+          3624,
+          3643,
+          3793,
+          5039
+        ]
+      },
+      {
+        "verts": 3,
+        "faces": 1,
+        "z_cm": [
+          13.873,
+          14.083
+        ],
+        "members": [
+          781,
+          2107,
+          5012
         ]
       }
     ],
     "note": "a component with no vertex at or above the pin band can never be reached by the engine's tether walk, so it cannot be simulated at all -- see ClothTetherData.cpp:487-505 and :570-579"
   },
   "shape_opening": {
-    "verts_in_front_wedge": 441,
+    "verts_in_front_wedge": 434,
     "front_wedge_z": [
-      137.0,
-      144.02
+      131.84,
+      138.77
     ]
   },
   "shape": {
-    "verts": 5153,
-    "tris": 9199,
+    "verts": 5198,
+    "tris": 9258,
     "components": 1,
     "bounds_cm": {
       "x": [
-        -34.3508,
-        36.8992
+        -54.713100000000004,
+        53.799
       ],
       "y": [
-        -25.299599999999998,
-        21.9269
+        -35.3557,
+        28.3854
       ],
       "z": [
         12.728200000000001,
-        144.0151
+        144.0021
       ]
     },
-    "boundary_edges": 1109,
+    "boundary_edges": 1142,
     "nonmanifold_edges": 0,
-    "fully_pinned": 1369,
+    "fully_pinned": 1419,
     "pin_band_cm": [
       129.51,
       130.0
     ],
     "hem_max_cm": 60.0,
     "edge_cm": {
-      "min": 0.09539753665582741,
-      "median": 2.764817247125014,
-      "max": 8.961958614610984
+      "min": 0.08445643847570425,
+      "median": 2.7994983997137646,
+      "max": 7.086388723461328
     },
     "replaced": {
       "verts": 4586,
@@ -291,8 +310,8 @@
   },
   "files": {
     "fbx": "E:\\GNight\\_staging\\geo\\GN_CloakCloth_sim.fbx",
-    "fbx_bytes": 742400,
+    "fbx_bytes": 748380,
     "json": "E:\\GNight\\_staging\\geo\\GN_CloakCloth_sim.pin.json",
-    "json_bytes": 738638
+    "json_bytes": 744696
   }
 }

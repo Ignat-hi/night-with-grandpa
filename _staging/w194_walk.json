@@ -1,0 +1,1954 @@
+{
+ "frame": 10961,
+ "phase": "shoot",
+ "errors": [
+  "navmesh never came up at the threat's location within 180s",
+  "no on-mesh point within 1400 cm of the spawn"
+ ],
+ "samples": [
+  {
+   "label": "w194_00",
+   "png": "E:/GNight/Saved/shots\\w194_00.png",
+   "frame": 10961,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "clock_s": 179.658,
+   "pose_local": {
+    "head": [
+     14.2,
+     14.2,
+     60.5
+    ],
+    "neck": [
+     11.07,
+     11.07,
+     51.32
+    ],
+    "spine_03": [
+     6.97,
+     6.97,
+     38.34
+    ],
+    "spine_02": [
+     2.63,
+     2.63,
+     23.21
+    ],
+    "spine_01": [
+     0.0,
+     0.0,
+     7.31
+    ],
+    "pelvis": [
+     0.0,
+     0.0,
+     0.22
+    ],
+    "hand.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "hand.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "foot.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "shin.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "upperarm.R": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.L": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "clavicle.R": [
+     0.0,
+     0.0,
+     -96.0
+    ]
+   },
+   "move_status": "<PathFollowingStatus.IDLE: 0>"
+  }
+ ],
+ "notes": [
+  "tick callback registered"
+ ],
+ "nav": {
+  "probe_1": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 0.03
+  },
+  "probe_60": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 2.25
+  },
+  "probe_120": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 3.17
+  },
+  "probe_180": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 4.09
+  },
+  "probe_240": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 5.02
+  },
+  "probe_300": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 5.95
+  },
+  "probe_360": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 6.86
+  },
+  "probe_420": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 7.78
+  },
+  "probe_480": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 8.7
+  },
+  "probe_540": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 9.63
+  },
+  "probe_600": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 10.58
+  },
+  "probe_660": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 11.49
+  },
+  "probe_720": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 12.41
+  },
+  "probe_780": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 13.33
+  },
+  "probe_840": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 14.24
+  },
+  "probe_900": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 15.47
+  },
+  "probe_960": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 16.38
+  },
+  "probe_1020": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 17.29
+  },
+  "probe_1080": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 18.2
+  },
+  "probe_1140": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 19.12
+  },
+  "probe_1200": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 20.03
+  },
+  "probe_1260": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 20.94
+  },
+  "probe_1320": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 21.86
+  },
+  "probe_1380": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 22.77
+  },
+  "probe_1440": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 23.69
+  },
+  "probe_1500": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 24.61
+  },
+  "probe_1560": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 25.52
+  },
+  "probe_1620": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 26.44
+  },
+  "probe_1680": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 27.36
+  },
+  "probe_1740": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 28.27
+  },
+  "probe_1800": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 29.19
+  },
+  "probe_1860": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 30.11
+  },
+  "probe_1920": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 31.02
+  },
+  "probe_1980": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 31.94
+  },
+  "probe_2040": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 32.86
+  },
+  "probe_2100": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 33.78
+  },
+  "probe_2160": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 34.7
+  },
+  "probe_2220": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 35.62
+  },
+  "probe_2280": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 36.54
+  },
+  "probe_2340": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 37.48
+  },
+  "probe_2400": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 38.41
+  },
+  "probe_2460": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 39.34
+  },
+  "probe_2520": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 40.28
+  },
+  "probe_2580": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 41.22
+  },
+  "probe_2640": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 42.16
+  },
+  "probe_2700": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 43.1
+  },
+  "probe_2760": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 44.04
+  },
+  "probe_2820": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 44.99
+  },
+  "probe_2880": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 45.94
+  },
+  "probe_2940": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 46.9
+  },
+  "probe_3000": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 47.84
+  },
+  "probe_3060": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 48.8
+  },
+  "probe_3120": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 49.76
+  },
+  "probe_3180": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 50.73
+  },
+  "probe_3240": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 51.69
+  },
+  "probe_3300": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 52.65
+  },
+  "probe_3360": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 53.62
+  },
+  "probe_3420": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 54.58
+  },
+  "probe_3480": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 55.55
+  },
+  "probe_3540": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 56.51
+  },
+  "probe_3600": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 57.48
+  },
+  "probe_3660": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 58.45
+  },
+  "probe_3720": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 59.42
+  },
+  "probe_3780": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 60.39
+  },
+  "probe_3840": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 61.4
+  },
+  "probe_3900": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 62.38
+  },
+  "probe_3960": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 63.35
+  },
+  "probe_4020": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 64.34
+  },
+  "probe_4080": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 65.34
+  },
+  "probe_4140": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 66.32
+  },
+  "probe_4200": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 67.3
+  },
+  "probe_4260": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 68.29
+  },
+  "probe_4320": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 69.27
+  },
+  "probe_4380": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 70.26
+  },
+  "probe_4440": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 71.24
+  },
+  "probe_4500": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 72.23
+  },
+  "probe_4560": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 73.23
+  },
+  "probe_4620": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 74.23
+  },
+  "probe_4680": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 75.23
+  },
+  "probe_4740": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 76.23
+  },
+  "probe_4800": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 77.26
+  },
+  "probe_4860": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 78.23
+  },
+  "probe_4920": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 79.23
+  },
+  "probe_4980": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 80.23
+  },
+  "probe_5040": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 81.23
+  },
+  "probe_5100": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 82.23
+  },
+  "probe_5160": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 83.23
+  },
+  "probe_5220": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 84.23
+  },
+  "probe_5280": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 85.23
+  },
+  "probe_5340": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 86.23
+  },
+  "probe_5400": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 87.23
+  },
+  "probe_5460": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 88.23
+  },
+  "probe_5520": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 89.23
+  },
+  "probe_5580": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 90.23
+  },
+  "probe_5640": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 91.23
+  },
+  "probe_5700": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 92.23
+  },
+  "probe_5760": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 93.23
+  },
+  "probe_5820": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 94.23
+  },
+  "probe_5880": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 95.23
+  },
+  "probe_5940": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 96.23
+  },
+  "probe_6000": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 97.23
+  },
+  "probe_6060": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 98.23
+  },
+  "probe_6120": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 99.23
+  },
+  "probe_6180": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 100.23
+  },
+  "probe_6240": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 101.23
+  },
+  "probe_6300": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 102.23
+  },
+  "probe_6360": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 103.23
+  },
+  "probe_6420": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 104.23
+  },
+  "probe_6480": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 105.23
+  },
+  "probe_6540": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 106.23
+  },
+  "probe_6600": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 107.23
+  },
+  "probe_6660": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 108.23
+  },
+  "probe_6720": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 109.23
+  },
+  "probe_6780": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 110.24
+  },
+  "probe_6840": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 111.24
+  },
+  "probe_6900": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 112.25
+  },
+  "probe_6960": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 113.25
+  },
+  "probe_7020": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 114.25
+  },
+  "probe_7080": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 115.26
+  },
+  "probe_7140": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 116.26
+  },
+  "probe_7200": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 117.27
+  },
+  "probe_7260": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 118.27
+  },
+  "probe_7320": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 119.27
+  },
+  "probe_7380": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 120.27
+  },
+  "probe_7440": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 121.27
+  },
+  "probe_7500": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 122.68
+  },
+  "probe_7560": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 123.7
+  },
+  "probe_7620": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 124.7
+  },
+  "probe_7680": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 125.71
+  },
+  "probe_7740": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 126.72
+  },
+  "probe_7800": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 127.72
+  },
+  "probe_7860": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 128.72
+  },
+  "probe_7920": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 129.73
+  },
+  "probe_7980": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 130.73
+  },
+  "probe_8040": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 131.74
+  },
+  "probe_8100": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 132.75
+  },
+  "probe_8160": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 133.75
+  },
+  "probe_8220": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 134.78
+  },
+  "probe_8280": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 135.77
+  },
+  "probe_8340": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 136.77
+  },
+  "probe_8400": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 137.77
+  },
+  "probe_8460": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 138.78
+  },
+  "probe_8520": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 139.79
+  },
+  "probe_8580": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 140.78
+  },
+  "probe_8640": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 141.79
+  },
+  "probe_8700": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 142.79
+  },
+  "probe_8760": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 143.8
+  },
+  "probe_8820": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 144.8
+  },
+  "probe_8880": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 145.8
+  },
+  "probe_8940": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 146.8
+  },
+  "probe_9000": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 147.81
+  },
+  "probe_9060": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 148.81
+  },
+  "probe_9120": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 149.82
+  },
+  "probe_9180": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 150.82
+  },
+  "probe_9240": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 151.82
+  },
+  "probe_9300": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 152.82
+  },
+  "probe_9360": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 153.82
+  },
+  "probe_9420": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 154.83
+  },
+  "probe_9480": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 155.84
+  },
+  "probe_9540": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 156.84
+  },
+  "probe_9600": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 157.85
+  },
+  "probe_9660": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 158.85
+  },
+  "probe_9720": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 159.85
+  },
+  "probe_9780": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 160.85
+  },
+  "probe_9840": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 161.85
+  },
+  "probe_9900": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 163.04
+  },
+  "probe_9960": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 164.2
+  },
+  "probe_10020": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 165.2
+  },
+  "probe_10080": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 166.22
+  },
+  "probe_10140": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 167.22
+  },
+  "probe_10200": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 168.23
+  },
+  "probe_10260": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 169.24
+  },
+  "probe_10320": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 170.25
+  },
+  "probe_10380": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 171.26
+  },
+  "probe_10440": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 172.27
+  },
+  "probe_10500": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 173.28
+  },
+  "probe_10560": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 174.29
+  },
+  "probe_10620": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 175.29
+  },
+  "probe_10680": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 176.3
+  },
+  "probe_10740": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 177.32
+  },
+  "probe_10800": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 178.33
+  },
+  "probe_10860": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found",
+   "at_s": 179.34
+  },
+  "spawn_probe": {
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "ok": false,
+   "why": "raised:project_point_to_navigation() required argument 'nav_data' (pos 3) not found"
+  }
+ },
+ "clock": [],
+ "branch": null,
+ "editor_world": "L_ParkNight",
+ "game_world": "L_ParkNight",
+ "paused_before": true,
+ "paused_after": false,
+ "threat_class": "BP_Threat_C",
+ "has_controller": true,
+ "controller_class": "AIController",
+ "threat_start_loc": [
+  0.0,
+  2600.0,
+  122.83
+ ],
+ "nav_timeout_s": 180.01,
+ "spawn_on_mesh": false
+}

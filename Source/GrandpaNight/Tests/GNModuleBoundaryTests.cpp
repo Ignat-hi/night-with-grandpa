@@ -32,8 +32,10 @@
 // WHY THIS IS A RUNTIME TEST AND NOT A SCRIPT
 //   It has to run inside the suite this project already trusts, headless, on every run. A
 //   PowerShell or CI check that nobody invokes is not a gate; this one cannot be skipped
-//   without also skipping the 190 other tests, and a gate that is skipped with everything else
-//   is exactly the failure mode AGENTS.md 3 trap 5 documents.
+//   without also skipping the rest of the suite, and a gate that is skipped with everything
+//   else is exactly the failure mode AGENTS.md 3 trap 5 documents. (The count that used to sit
+//   here -- "the 190 other tests" -- was stale the day it was written and is not repeated;
+//   the roster of record is the suite's own `Found N automation tests` line.)
 //
 // RUN
 //   UnrealEditor.exe E:\GNight\NightWithGrandpa.uproject -nullrhi -unattended -nopause \
@@ -123,6 +125,22 @@ namespace GNModuleBoundaryPrivate
 
 		const int32 OpenAt = Source.Find(TEXT("{"), ESearchCase::CaseSensitive, ESearchDir::FromStart, NameAt);
 		if (OpenAt == INDEX_NONE) { return Out; }
+
+		// ⛔ THE SHAPE CHECK IS WHAT KEEPS THIS PARSER HONEST, and its absence was a silent
+		// wrong answer: `Find("{")` takes the NEXT brace ANYWHERE after the block name, so a
+		// list written as `PublicDependencyModuleNames.Add("Foo");` would skip to the PRIVATE
+		// block's '{' and return the private modules as Public, with "Foo" never seen. The only
+		// guard was `Deps.Num() == 0` in total, which stays non-zero. Require the exact shape
+		// this Build.cs uses -- AddRange(new string[] { ... }) -- between the name and the
+		// brace; anything else yields an empty list, and the caller turns an empty block into an
+		// error (RV28 finding 12). `.Add(` lists are NOT parsed; if one is ever introduced the
+		// caller's per-block error says so by name instead of returning the wrong block.
+		const int32 AddRangeAt = Source.Find(TEXT("AddRange(new string[]"),
+			ESearchCase::CaseSensitive, ESearchDir::FromStart, NameAt);
+		if (AddRangeAt == INDEX_NONE || AddRangeAt > OpenAt)
+		{
+			return Out;
+		}
 
 		// Brace-count to the matching close. Depth counting is what makes this correct when a
 		// list contains a nested brace; neither list here does today, and a parser that breaks
@@ -336,16 +354,35 @@ namespace GNModuleBoundaryPrivate
 		return false;
 	}
 
-	/** Categories a Runtime-type module may not depend on. */
+	/**
+	 * Categories a Runtime-type module may not depend on.
+	 *
+	 * ⛔ THE GATE IS "MUST BE RUNTIME", not "must not be one of three names". It used to return
+	 * true only for Editor / Developer / DeveloperTool, so a plugin module declaring Type:
+	 * Client, Server, Program or Uncategorized resolved, passed the gate, and was then counted
+	 * under the PASS message "every one Runtime-type" -- an overclaim in the one sentence a
+	 * reader quotes (RV28 finding 11). Refusing everything that is not Runtime makes that
+	 * sentence true by construction, and the synthetic Client control in test 2 proves the
+	 * widened gate still has teeth.
+	 */
 	static bool IsForbiddenType(const FString& Type)
 	{
-		return Type == TEXT("Editor") || Type == TEXT("Developer") || Type == TEXT("DeveloperTool");
+		return Type != TEXT("Runtime");
 	}
 
-	/** Every dependency in the Build.cs, each tagged with the list it came from. */
-	static void CollectAllDependencies(TArray<TPair<FString, FString>>& Out)
+	/**
+	 * Every dependency in the Build.cs, each tagged with the list it came from.
+	 *
+	 * OutEmptyBlocks names every block that parsed ZERO entries, and the CALLER must treat that
+	 * as an error. `Deps.Num() == 0` in total stays non-zero when one of the two lists is
+	 * mis-parsed, so a single empty block is exactly the silent partial read this parser has to
+	 * refuse (RV28 finding 12).
+	 */
+	static void CollectAllDependencies(TArray<TPair<FString, FString>>& Out,
+		TArray<FString>& OutEmptyBlocks)
 	{
 		Out.Reset();
+		OutEmptyBlocks.Reset();
 
 		const FString BuildCsPath = FPaths::ProjectDir() / kBuildCsRelative;
 		FString Raw;
@@ -356,7 +393,9 @@ namespace GNModuleBoundaryPrivate
 
 		for (const TCHAR* Block : kDependencyBlocks)
 		{
-			for (const FString& M : ModulesInBlock(Source, Block))
+			const TArray<FString> Modules = ModulesInBlock(Source, Block);
+			if (Modules.Num() == 0) { OutEmptyBlocks.Add(Block); }
+			for (const FString& M : Modules)
 			{
 				Out.Emplace(Block, M);
 			}
@@ -374,9 +413,9 @@ namespace GNModuleBoundaryPrivate
 	 * bulk enumeration missed is still classified. Whatever is still unresolved afterwards is
 	 * returned in OutUnresolved and the CALLER is required to treat it as a failure. A gate that
 	 * cannot classify a dependency cannot vouch for it, and the first version of this file got
-	 // that wrong in exactly the way this project has been burned before: it reported Success
+	 * that wrong in exactly the way this project has been burned before: it reported Success
 	 * while 6 of 30 dependencies -- Chaos, ChaosClothAsset, ChaosClothAssetEngine, DynamicMesh,
-	 // EnhancedInput, Niagara, i.e. the whole plugin half -- were never looked at.
+	 * EnhancedInput, Niagara, i.e. the whole plugin half -- were never looked at.
 	 */
 	static TArray<FString> FindForbidden(
 		const TArray<TPair<FString, FString>>& Deps,
@@ -415,8 +454,11 @@ namespace GNModuleBoundaryPrivate
 }  // namespace GNModuleBoundaryPrivate
 
 // =====================================================================================
-// 1. THE GATE. No Editor- or Developer-category module in either dependency list.
-//    Target: exactly the regression that took out the Shipping target on 2026-10-03.
+// 1. THE GATE. Nothing that is not a Runtime-type module in either dependency list --
+//    wider than the original "no Editor/Developer" wording, which let a plugin module
+//    declaring Type: Client or Server pass while the PASS line claimed "every one
+//    Runtime-type" (RV28 finding 11). Target: exactly the regression that took out the
+//    Shipping target on 2026-10-03.
 // =====================================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNModuleBoundaryNoEditorDependencyTest,
 	"GrandpaNight.Module.NoEditorOnlyDependency",
@@ -455,7 +497,27 @@ bool FGNModuleBoundaryNoEditorDependencyTest::RunTest(const FString& Parameters)
 	}
 
 	TArray<TPair<FString, FString>> Deps;
-	CollectAllDependencies(Deps);
+	TArray<FString> EmptyBlocks;
+	CollectAllDependencies(Deps, EmptyBlocks);
+
+	// ⛔ PER-BLOCK, not only in total. One empty list keeps Deps.Num() non-zero, so a parser
+	// that silently skipped the Public block would keep every count and every assertion below
+	// green while half the dependency list was never examined -- the exact partial read this
+	// test exists to refuse (RV28 finding 12). An empty list means either the block moved, its
+	// shape changed away from `AddRange(new string[] { ... })` (`.Add("Foo")` lists are not
+	// parsed), or the brace walk failed; all three read the same from here and all three are
+	// blind-instrument failures.
+	if (EmptyBlocks.Num() > 0)
+	{
+		AddError(FString::Printf(
+			TEXT("%d of %d dependency block(s) parsed ZERO entries (%s). The total count stays "
+			     "non-zero when one list is mis-read, so this cannot be caught downstream. "
+			     "Either the block moved, or its shape is no longer `AddRange(new string[] "
+			     "{ ... })` -- `ModulesInBlock` accepts only that shape."),
+			EmptyBlocks.Num(), static_cast<int32>(UE_ARRAY_COUNT(kDependencyBlocks)),
+			*FString::Join(EmptyBlocks, TEXT(", "))));
+		return false;
+	}
 
 	if (Deps.Num() == 0)
 	{
@@ -464,8 +526,8 @@ bool FGNModuleBoundaryNoEditorDependencyTest::RunTest(const FString& Parameters)
 		              "reports success."));
 		return false;
 	}
-	AddInfo(FString::Printf(TEXT("parsed %d dependencies from %d block(s)"),
-	                        Deps.Num(), UE_ARRAY_COUNT(kDependencyBlocks)));
+	AddInfo(FString::Printf(TEXT("parsed %d dependencies from %d block(s), none empty"),
+	                        Deps.Num(), static_cast<int32>(UE_ARRAY_COUNT(kDependencyBlocks))));
 
 	// ---- the assertion -------------------------------------------------------------------
 	int32 Resolved = 0;
@@ -487,7 +549,11 @@ bool FGNModuleBoundaryNoEditorDependencyTest::RunTest(const FString& Parameters)
 			     "any non-editor target (UnrealEd.Build.cs:12-15) BEFORE compilation starts, "
 			     "so the Shipping build dies with no compiler diagnostic and no source line. "
 			     "%d offender(s):"),
-			*FString(FPaths::GetBaseFilename(FPaths::ProjectDir()) + TEXT(".uproject")),
+			// ⛔ THE CLEAN FILENAME OF THE ACTUAL .uproject, not `GetBaseFilename(ProjectDir())`.
+			// The directory is E:\GNight\, so the old spelling printed "GNight.uproject:9" -- a
+			// file that does not exist -- in the one sentence a reader would follow. Measured:
+			// NightWithGrandpa.uproject:9 is `"Type": "Runtime",`.
+			*FPaths::GetCleanFilename(FPaths::GetProjectFilePath()),
 			Offenders.Num()));
 		for (const FString& O : Offenders) { AddError(TEXT("  ") + O); }
 		return false;
@@ -580,7 +646,63 @@ bool FGNModuleBoundaryGateHasTeethTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	AddInfo(FString::Printf(TEXT("PASS: gate flags UnrealEd (%s) and clears Core and Json."),
+	// ⛔ THE WIDENED GATE NEEDS ITS OWN CONTROL, AND UnrealEd CANNOT BE IT. UnrealEd is
+	// 'Editor', which the OLD three-name list (Editor / Developer / DeveloperTool) also
+	// rejected -- so every assertion above stays green under the very gate RV28 finding 11
+	// found too narrow. What proves the widening is the set of types the old gate silently
+	// cleared: Client, Server and Program among them. Each gets its own synthetic module, so a
+	// partial widening (say Client but not ServerOnly) names the type it missed instead of
+	// passing on a count. The names are synthetic on purpose: nothing here probes the engine
+	// tree, so the control is independent of which plugin types this install happens to ship.
+	{
+		static const TCHAR* const NonRuntimeTypes[] = {
+			TEXT("Client"), TEXT("ClientOnly"), TEXT("Server"), TEXT("ServerOnly"),
+			TEXT("Program"), TEXT("Uncategorized"),
+		};
+
+		TArray<TPair<FString, FString>> TypeDeps;
+		TArray<FString>                 ExpectedTypes;
+		for (const TCHAR* Type : NonRuntimeTypes)
+		{
+			const FString Name = FString::Printf(TEXT("GNSynthetic%sModule"), Type);
+			TypeMap.Add(Name, FString(Type));
+			TypeDeps.Emplace(TEXT("PrivateDependencyModuleNames"), Name);
+			ExpectedTypes.Add(Name);
+		}
+
+		int32 TypeResolved = 0;
+		TArray<FString> TypeUnresolved;
+		const TArray<FString> TypeOffenders =
+			FindForbidden(TypeDeps, TypeMap, TypeResolved, TypeUnresolved);
+
+		for (const FString& Expected : ExpectedTypes)
+		{
+			const bool bNamed = TypeOffenders.ContainsByPredicate(
+				[&Expected](const FString& O) { return O.Contains(Expected); });
+			if (!bNamed)
+			{
+				AddError(FString::Printf(
+					TEXT("A synthetic module of a non-Runtime type was NOT flagged (%s). The gate "
+					     "is still narrower than 'must be Runtime', so it can still clear a plugin "
+					     "module declaring a type it does not name -- which is exactly RV28 "
+					     "finding 11. Offenders reported: [%s]."),
+					*Expected, *FString::Join(TypeOffenders, TEXT("; "))));
+				return false;
+			}
+		}
+		if (TypeOffenders.Num() != ExpectedTypes.Num())
+		{
+			AddError(FString::Printf(
+				TEXT("The gate reported %d offender(s) for %d non-Runtime types; each synthetic "
+				     "module must be flagged exactly once, so the count itself is a failure."),
+				TypeOffenders.Num(), ExpectedTypes.Num()));
+			return false;
+		}
+	}
+
+	AddInfo(FString::Printf(TEXT("PASS: gate flags UnrealEd (%s), clears Core and Json, and "
+	                            "flags every non-Runtime type tried (Client, ClientOnly, Server, "
+	                            "ServerOnly, Program, Uncategorized)."),
 	                        **UnrealEdType));
 	return true;
 }

@@ -178,11 +178,21 @@ AGrandpaNightGameMode::AGrandpaNightGameMode()
 	//     (PlayerLoc.Z - ChaseOrigin.Z) >= EscapeHeightCm
 	// and both operands are AActor::GetActorLocation() (Actor.h:2502, the root
 	// component's location), read on an ACharacter — so BOTH are capsule
-	// CENTRES, not feet. The capsule half-height is therefore subtracted twice
-	// and cancels exactly: the gate is FLOOR TO FLOOR, and it never needs to know
-	// that the player capsule is 82 cm tall (GNCharacter.cpp:42,
-	// InitCapsuleSize(34, 82)). This is why the number below is a floor delta and
-	// why nothing about a half-height can make it unreachable.
+	// CENTRES, not feet. At a CONSTANT stance the capsule half-height is
+	// therefore subtracted twice and cancels: the gate is FLOOR TO FLOOR, and it
+	// never needs to know that the standing capsule is 82 cm tall
+	// (GNCharacter.cpp:42, InitCapsuleSize(34, 82)).
+	//
+	// ⛔ "AT A CONSTANT STANCE" IS LOAD-BEARING AND USED TO BE OMITTED (RV04-11).
+	// Crouch is a real input (`C`, GNCharacter.cpp:305, :1643-1652) and it
+	// resizes the capsule: UCharacterMovementComponent::Crouch replaces the
+	// half-height with CrouchedHalfHeight = 40 (CharacterMovementComponent.cpp
+	// :758, :3316-3318) and shifts the actor by the 42 cm difference — the
+	// centre moves, the feet do not. So a beat whose ChaseOrigin was captured
+	// standing and is checked while crouched (or the reverse) measures 42 cm of
+	// stance as height. That cannot flip the 1960 cm gate below, which is the
+	// point of the number; it does mean the honest formulation is "floor to
+	// floor within one stance", not "nothing about a half-height can matter".
 	//
 	// THE MEASURED VERTICAL BUDGET OF L_TowerNight, from the actor roster in
 	// Research/tower_home_shell_plan_2026-09-29.md:44-66 (world bounds, exact,
@@ -276,16 +286,25 @@ AGrandpaNightGameMode::AGrandpaNightGameMode()
 //     X[-1840,-1760], N walls Y[1460,1540], S walls Y[-1190,-1110]). The spawn
 //     is 740 cm WEST and 2940 cm NORTH of that - outside his own park.
 //
-// ⛔ WHY THE ENGINE REJECTED PlayerStart_0 IS **NOT** ASSERTED HERE. There is no
-// engine source on this machine, so the mechanism behind
-// `AGameModeBase::ChoosePlayerStart` - ordering, reachability, collision, or a
-// score - is UNVERIFIED, and this project's own rule is that a mechanism is not
-// asserted without a measurement. So this override does not pretend to know it.
-// It (a) makes the choice deterministic and (b) PRINTS the entire candidate set
-// and what the engine's own implementation would have returned, on every spawn.
-// One PIE night then answers the question from a log line instead of from a
-// reconstruction, and it answers it about the SHIPPED level, which a
-// reconstruction about engine source would not be.
+// ⛔ WHY THE ENGINE PREFERRED PlayerStart_1 IS MEASURED, AND THE OLD "NO ENGINE
+// SOURCE" CLAIM IS RETRACTED (RV04-09). The 5.9 source IS on this machine
+// (E:\fortnite\UE_5.9), and AGameModeBase::ChoosePlayerStart_Implementation asks
+// exactly ONE question per start: does the pawn class's CDO encroach blocking
+// geometry at this transform? (GameModeBase.cpp:1093-1138; the test is
+// UWorld::EncroachingBlockingGeometry at :1116, implemented at
+// LevelActor.cpp:1462.) Clean starts go to UnOccupiedStartPoints, encroached
+// ones to OccupiedStartPoints only if FindTeleportSpot can adjust them (:1120),
+// and an unoccupied start is preferred (:1126-1135). There is no reachability
+// term and no score term at all - which is why "ordering, reachability,
+// collision, or a score" was the wrong list to wonder about.
+//
+// The override below still exists, for two reasons that survive the answer:
+// (a) it makes the choice deterministic rather than a RandRange over the
+// candidates, and (b) it PRINTS the candidate set and engine_would_have_picked
+// on every spawn, which is how the park's actual fault (a marker inside a tree)
+// was found. Since RV04-06 its CanPawnFitAt asks the same
+// EncroachingBlockingGeometry question the engine asks, so the override and the
+// engine now agree on what "fits" means.
 //
 // THE RULE ITSELF, in one sentence: the player spawns at the PlayerStart
 // nearest the centroid of the level's authored static geometry - inside the
@@ -331,13 +350,17 @@ AGrandpaNightGameMode::AGrandpaNightGameMode()
 //   LogGameMode: Warning: SpawnDefaultPawnAtTransform: Couldn't spawn Pawn of
 //               type GNCharacter at Rotation: Pitch 0.000000 Yaw 0.000000
 //
-// ⛔ SO THE ENGINE DID NOT PREFER PlayerStart_1, and it did not reject
-// PlayerStart_0 for reachability, collision ordering or a score. IT COULD NOT
-// SPAWN A PAWN THERE. And the run proved the consequence: `player=(0,0,0)` on
-// every chase line and NOT ONE `character floor datum latched` line in 3 308
-// lines of log - because there was no pawn for the guard to protect. A "pick the
-// better marker" rule with no spawnability test is therefore not a small
-// refinement, it is a rule that deletes the player from the game.
+// ⛔ SO THE ENGINE DID PREFER PlayerStart_1, and for exactly the reason the
+// source above now spells out: PlayerStart_0 ENCROACHED (it is inside
+// AAA_Treeline_05), so it could not be an UnOccupiedStartPoint; PlayerStart_1
+// could, and was preferred. The engine's selection was RIGHT. The failure was
+// in THIS override, which picked the centroid-nearest marker with no
+// spawnability test and then could not spawn a pawn there. And the run proved
+// the consequence: `player=(0,0,0)` on every chase line and NOT ONE `character
+// floor datum latched` line in 3 308 lines of log - because there was no pawn
+// for the guard to protect. A "pick the better marker" rule with no spawnability
+// test is therefore not a small refinement, it is a rule that deletes the player
+// from the game.
 //
 // WHY PlayerStart_0 IS UNSPAWNABLE, from the level itself
 // (_staging/w13_park_census.json, every mesh whose world AABB covers 2100,-2100):
@@ -430,7 +453,7 @@ AGrandpaNightGameMode::AGrandpaNightGameMode()
 //
 // ============================================================================
 
-bool AGrandpaNightGameMode::CanPawnFitAt(const APlayerStart& Start) const
+bool AGrandpaNightGameMode::CanPawnFitAt(const APlayerStart& Start)
 {
 	UWorld* const World = GetWorld();
 	if (World == nullptr)
@@ -440,41 +463,43 @@ bool AGrandpaNightGameMode::CanPawnFitAt(const APlayerStart& Start) const
 		return true;
 	}
 
-	// The capsule the pawn will actually have, read off the pawn class this
-	// GameMode spawns - not a hardcoded 34/82, because DefaultPawnClass is
-	// `AGNCharacter::StaticClass()` at GrandpaNightGameMode.cpp:68 and a hardcoded
-	// radius would silently disagree with it if that ever changed.
-	float Radius = 34.0f;
-	float HalfHeight = 82.0f;
-	if (DefaultPawnClass != nullptr)
+	// THE ENGINE'S OWN SPAWNABILITY TEST, not a hand-rolled approximation of it.
+	//
+	// AGameModeBase::ChoosePlayerStart_Implementation asks exactly one question
+	// per PlayerStart (GameModeBase.cpp:1097-1118): does the pawn class's CDO
+	// encroach blocking geometry at the start's transform? It resolves the CDO
+	// with GetDefaultPawnClassForController(Player) and calls
+	// UWorld::EncroachingBlockingGeometry. This method now asks the same question
+	// with the same call instead of rebuilding it out of an overlap query.
+	//
+	// ⛔ THE HAND-ROLLED VERSION WAS WRONG IN A WAY THAT MATTERED. It tested
+	// ECC_WorldStatic only, so it missed any blocker whose profile blocks the
+	// pawn but is not WorldStatic (a PhysicsBody or Pawn blocker), and it made
+	// its own capsule instead of reading the pawn's collision profile and
+	// response. The engine's helper uses the component's own blocking channel
+	// and response (LevelActor.cpp:1290-1319), shrinks the shape by
+	// CVarEncroachEpsilon = 0.15 cm (LevelActor.cpp:1284), and prefers the
+	// movement component's UpdatedPrimitive - which for ACharacter is the
+	// capsule (Character.cpp:114). That is the criterion the real spawn is held
+	// to, so a candidate this method keeps is one the spawn can actually use.
+	//
+	// The CDO is a legitimate TestActor: EncroachingBlockingGeometry needs only
+	// a root component and a query-collision primitive (LevelActor.cpp:1469-1500),
+	// both of which exist on the class default object.
+	const UClass* const PawnClass = GetDefaultPawnClassForController(nullptr);
+	const APawn* const PawnToFit = PawnClass ? PawnClass->GetDefaultObject<APawn>() : nullptr;
+	if (PawnToFit == nullptr)
 	{
-		if (const ACharacter* const CharCDO = Cast<ACharacter>(DefaultPawnClass->GetDefaultObject()))
-		{
-			if (const UCapsuleComponent* const Capsule = CharCDO->GetCapsuleComponent())
-			{
-				float CapRadius = Radius;
-				float CapHalfHeight = HalfHeight;
-				Capsule->GetScaledCapsuleSize(CapRadius, CapHalfHeight);
-				Radius = FMath::Max(1.0f, CapRadius);
-				HalfHeight = FMath::Max(1.0f, CapHalfHeight);
-			}
-		}
+		// Unknown is treated as "fits", for the same reason as the null world
+		// above: never remove a candidate on the strength of a test we could
+		// not run.
+		return true;
 	}
 
-	// The same question the engine asks in `SpawnDefaultPawnAtTransform`: does the
-	// pawn's capsule overlap anything at this transform? Channel ECC_Pawn
-	// against static geometry, because the pawn capsule's own profile is what
-	// blocks WorldStatic. No actor is ignored - the pawn does not exist yet.
-	FCollisionQueryParams Query(SCENE_QUERY_STAT(GNPlayerStartFit), /*bTraceComplex*/ false);
-	FCollisionObjectQueryParams ObjectParams;
-	ObjectParams.AddObjectTypesToQuery(ECC_WorldStatic);
+	const bool bEncroaches = World->EncroachingBlockingGeometry(
+		PawnToFit, Start.GetActorLocation(), Start.GetActorRotation());
 
-	TArray<FOverlapResult> Overlaps;
-	const bool bOverlapped = World->OverlapMultiByObjectType(
-		Overlaps, Start.GetActorLocation(), FQuat::Identity,
-		ObjectParams, FCollisionShape::MakeCapsule(Radius, HalfHeight), Query);
-
-	return !bOverlapped;
+	return !bEncroaches;
 }
 
 const FVector& AGrandpaNightGameMode::GetAuthoredCentroidXY() const
@@ -677,11 +702,13 @@ void AGrandpaNightGameMode::BeginPlay()
 	// caches and logs — so nothing below has to know whether it succeeded.
 	ResolveAudioDirector();
 
-	// Fourth: the menu. Deliberately AFTER the character and the threat, because
-	// OpenMainMenu() reads the world to decide whether it is even allowed to
-	// open (a night level is required, and a second night must not be
-	// interrupted), and it reads the player controller to own a widget. Doing it
-	// first would open a front end over a world that has no player in it yet.
+	// Fourth: the menu. Whether it may open is decided by ShouldPresentMainMenu
+	// (:746), called from PresentMainMenu (:810): that function reads the game
+	// instance, the night-level list and whether a front end is already up.
+	// OpenMainMenu() itself reads neither the world nor the player controller -
+	// it is SetScreen(MainMenu) unconditionally (GNMenuSystem.cpp:822-826) - and
+	// that is exactly why PresentMainMenu resolves the controller BEFORE the
+	// commit rather than after it.
 	PresentMainMenu();
 
 	// Fifth, and last: the cutscene endpoint. Order is after the menu because the
@@ -788,11 +815,30 @@ UUserWidget* AGrandpaNightGameMode::PresentMainMenu()
 		return nullptr;
 	}
 
-	// The subsystem decides whether the front end is ALLOWED, and holds the
-	// EGNMenuBlocker list for exactly that (NoWorld, NoPlayerController,
-	// NotANightLevel). It is asked BEFORE a widget exists rather than after,
-	// because the blocker for "no local player" is cheaper to learn now than
-	// after a CreateWidget has already failed.
+	// THE CONTROLLER IS RESOLVED BEFORE THE COMMIT, and the order is the fix.
+	// OpenMainMenu() below is not a request that can be refused: it sets
+	// ActiveScreen = MainMenu unconditionally (GNMenuSystem.cpp:1121-1124), and
+	// IsMenuOpen() is exactly ActiveScreen != Closed (GNMenuSystem.h:793). A
+	// world with no local player used to leave the subsystem committed to a menu
+	// that was never created - and IsMenuOpen() is the gate's deciding input
+	// (ShouldPresentMainMenu, :784), so the front end stayed disabled
+	// for the rest of the session. Nothing below this point can run without a
+	// controller to own the widget, so there is nothing worth committing for.
+	APlayerController* const PC = UGameplayStatics::GetPlayerController(this, 0);
+	if (PC == nullptr)
+	{
+		// Not an error. A commandlet and a dedicated server have no local player,
+		// so there is nothing to own a widget and nowhere to draw it.
+		UE_LOG(LogGNLog, Verbose,
+			TEXT("[GNLog] main menu NOT presented level=%s reason=no-local-player-controller"),
+			*ThisLevel);
+		return nullptr;
+	}
+
+	// The three setters below are facts the presentation needs, NOT permission.
+	// Whether the front end is allowed was decided by ShouldPresentMainMenu
+	// above; the subsystem's EGNMenuBlocker list is not consulted on this path,
+	// and OpenMainMenu() cannot refuse.
 	Menu->SetDestinationLevelName(ShortName);
 
 	// The night is ALREADY RUNNING by this point: BeginPlay spawned the character
@@ -815,27 +861,15 @@ UUserWidget* AGrandpaNightGameMode::PresentMainMenu()
 	// the CreateWidget<UGNMenuWidget> below.
 	Menu->SetCalibrationWidgetClass(UGNNitCalibrationWidget::StaticClass());
 
+	// NO POST-COMMIT "did it open?" GUARD, deliberately. OpenMainMenu() cannot
+	// refuse: it is SettingsOriginScreen = MainMenu followed by
+	// SetScreen(EGNMenuScreen::MainMenu) (GNMenuSystem.cpp:822-826), and SetScreen
+	// assigns ActiveScreen = NewScreen unconditionally before anything else
+	// (:1123-1124). IsMenuOpen() is exactly ActiveScreen != Closed
+	// (GNMenuSystem.h:793), so after this call it is true by construction. The
+	// guard that used to stand here claimed "OpenMainMenu() refused"; it could
+	// never fire, and its only effect was to make a refusal look possible.
 	Menu->OpenMainMenu();
-
-	if (!Menu->IsMenuOpen())
-	{
-		// OpenMainMenu() refused, and the reason is the subsystem's to name.
-		UE_LOG(LogGNLog, Verbose,
-			TEXT("[GNLog] main menu NOT presented level=%s reason=subsystem-refused blocker=%s"),
-			*ThisLevel, *UEnum::GetValueAsString(Menu->GetPauseBlocker()));
-		return nullptr;
-	}
-
-	APlayerController* const PC = UGameplayStatics::GetPlayerController(this, 0);
-	if (PC == nullptr)
-	{
-		// Not an error. A commandlet and a dedicated server have no local player,
-		// so there is nothing to own a widget and nowhere to draw it.
-		UE_LOG(LogGNLog, Verbose,
-			TEXT("[GNLog] main menu NOT presented level=%s reason=no-local-player-controller"),
-			*ThisLevel);
-		return nullptr;
-	}
 
 	UGNMenuWidget* const Widget = CreateWidget<UGNMenuWidget>(PC, UGNMenuWidget::StaticClass());
 	if (Widget == nullptr)
@@ -843,6 +877,12 @@ UUserWidget* AGrandpaNightGameMode::PresentMainMenu()
 		UE_LOG(LogGNLog, Warning,
 			TEXT("[GNLog] main menu FAILED level=%s reason=CreateWidget-returned-null"),
 			*ThisLevel);
+		// The three widget failures below are only discoverable by trying, so
+		// they cannot be hoisted above the commit the way the controller check
+		// was. Each rolls the commit back instead: a committed menu with no
+		// widget disables ShouldPresentMainMenu for the rest of the session,
+		// exactly as a missing controller did.
+		Menu->CloseMenu();
 		return nullptr;
 	}
 
@@ -855,7 +895,7 @@ UUserWidget* AGrandpaNightGameMode::PresentMainMenu()
 	// install's UserWidget.h:
 	//   :342  void AddToViewport(int32 ZOrder = 0);       <- returns VOID
 	//   :351  bool AddToPlayerScreen(int32 ZOrder = 0);   <- returns bool
-	// There is no AddToScreen on 5.8 at all, and AddToViewport cannot be checked,
+	// There is no AddToScreen in 5.9 at all, and AddToViewport cannot be checked,
 	// which would make a failed add indistinguishable from a successful one - the
 	// exact failure this feature already spent a wave on. AddToPlayerScreen also
 	// lands the menu on the PLAYER's screen layer rather than the world's, so it
@@ -865,17 +905,22 @@ UUserWidget* AGrandpaNightGameMode::PresentMainMenu()
 		UE_LOG(LogGNLog, Warning,
 			TEXT("[GNLog] main menu FAILED level=%s reason=AddToPlayerScreen-returned-false"),
 			*ThisLevel);
+		Menu->CloseMenu();
 		return nullptr;
 	}
 
-	MenuWidget = Widget;
 	if (!Menu->PresentScreen(Widget, 100))
 	{
 		UE_LOG(LogGNLog, Warning,
 			TEXT("[GNLog] main menu FAILED level=%s reason=PresentScreen-refused"),
 			*ThisLevel);
+		Menu->CloseMenu();
 		return nullptr;
 	}
+
+	// Set only after the handoff succeeded: a field written before the check it
+	// depends on is a claim about a menu that may never have reached the screen.
+	MenuWidget = Widget;
 
 	// THE receipt. One line, and it is the only thing here that proves the menu
 	// is ON SCREEN rather than merely constructed - which is the distinction this
@@ -1522,9 +1567,15 @@ void AGrandpaNightGameMode::ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat)
 	// level whose bake happened to be lucky this session.
 	if (NavProjectionAttempts > 1)
 	{
+		// (attempts - 1) intervals, not attempts: the FIRST attempt runs
+		// synchronously from the spawn path, so N attempts span N-1 waits of
+		// ThreatNavProjectionRetryDelaySeconds (RV04-07). The old product
+		// overstated the elapsed time by one interval on every retried spawn.
+		const float ElapsedWaitSeconds =
+			FMath::Max(0, NavProjectionAttempts - 1) * ThreatNavProjectionRetryDelaySeconds;
 		UE_LOG(LogGNLog, Log,
 			TEXT("[GNLog] threat nav projection: landed on rung %d after %d attempts over %.1fs. The bake was simply slower than BeginPlay — this is the warm-6s case, not a broken volume."),
-			LandedRung, NavProjectionAttempts, NavProjectionAttempts * ThreatNavProjectionRetryDelaySeconds);
+			LandedRung, NavProjectionAttempts, ElapsedWaitSeconds);
 	}
 
 	GetWorldTimerManager().ClearTimer(NavProjectionRetryTimer);
@@ -1551,9 +1602,14 @@ void AGrandpaNightGameMode::RetryAdoptedThreatProjection()
 	{
 		// Every rung, on every attempt, for the whole budget. This one IS a real
 		// level fault, and it is the only case that is.
+		//
+		// Same interval arithmetic as the success line: the first attempt ran
+		// immediately, so N attempts span N-1 retry delays (RV04-07).
+		const float ElapsedWaitSeconds =
+			FMath::Max(0, NavProjectionAttempts - 1) * ThreatNavProjectionRetryDelaySeconds;
 		UE_LOG(LogGNLog, Error,
 			TEXT("[GNLog] threat nav projection GAVE UP after %d attempts over %.1fs. This is a real level fault, not a slow bake: no Recast polygon exists within %.0fcm of the spawn. Fix the NavMeshBoundsVolume, or move Grandpa somewhere it covers. He will stand still for the rest of the night."),
-			NavProjectionAttempts, NavProjectionAttempts * ThreatNavProjectionRetryDelaySeconds,
+			NavProjectionAttempts, ElapsedWaitSeconds,
 			ThreatSpawnNavSnapRadius * 7.5f);
 		GetWorldTimerManager().ClearTimer(NavProjectionRetryTimer);
 		PendingNavProjection.Reset();
@@ -2273,37 +2329,38 @@ static const TCHAR* GNChaseOutcomeName(EGNChaseOutcome Outcome)
 	// documents at the top of this file.
 	switch (Outcome)
 	{
-	case EGNChaseOutcome::Escape:   return TEXT("Escape");
-	case EGNChaseOutcome::LosesHim: return TEXT("LosesHim");
-	case EGNChaseOutcome::Timeout:  return TEXT("Timeout");
-	case EGNChaseOutcome::Captured: return TEXT("Captured");
+	case EGNChaseOutcome::Escape:     return TEXT("Escape");
+	case EGNChaseOutcome::LosesHim:   return TEXT("LosesHim");
+	case EGNChaseOutcome::Timeout:    return TEXT("Timeout");
+	case EGNChaseOutcome::Captured:   return TEXT("Captured");
+	case EGNChaseOutcome::NightEnded: return TEXT("NightEnded");
 	case EGNChaseOutcome::None:
-	default:                        return TEXT("None");
+	default:                          return TEXT("None");
 	}
 }
 
 /**
- * The threat's live state as a stable string, for the chase log lines.
+ * EGNThreatState as a stable string, for the chase log lines.
  *
  * AGNThreat cannot be asked for this: GNThreat.cpp:26-37 hand-rolls
  * GNThreatStateName as a FILE-static, so there is no exported symbol to call, and
- * re-deriving the enum by hand here would be a second table that can drift. The
- * nested ternary is therefore written out once, here, and the two chase log
- * lines both call this — which is the same discipline the sibling
- * GNTerminalStateLabel applies, and the reason it is a function rather than
- * inline in two UE_LOG calls.
+ * re-deriving the enum by hand here would be a second table that can drift.
  *
- * Returns None for a null threat, so a beat that opened before SpawnThreat
- * adopted anybody still logs a complete line.
+ * One table, TWO callers on the start line: the threat's ACTUAL state and the
+ * rule's EXPECTED state. They must be named by the same vocabulary or the two
+ * fields cannot be compared at all.
  */
-static const TCHAR* GNChaseThreatStateName(const AGNThreat* InThreat)
+static const TCHAR* GNThreatStateLabel(EGNThreatState State)
 {
-	if (InThreat == nullptr)
-	{
-		return TEXT("None");
-	}
-
-	switch (InThreat->GetThreatState())
+	// The full five-state table, shared by both halves of the start line: the
+	// threat's ACTUAL state and the rule's EXPECTED state must be named by the
+	// same vocabulary or the two fields cannot be compared by eye.
+	//
+	// ⛔ THE EXPECTED SIDE USED TO BE A TERNARY: `Charge ? "Charge" : "Stalk"`.
+	// A row authored as Wander, Attack or Retreat was logged as Stalk — the
+	// line said "the beat expected Stalk" about a rule that does not say that
+	// (RV04-08). The rule table is EditAnywhere, so all five are reachable.
+	switch (State)
 	{
 	case EGNThreatState::Wander:  return TEXT("Wander");
 	case EGNThreatState::Stalk:   return TEXT("Stalk");
@@ -2312,6 +2369,18 @@ static const TCHAR* GNChaseThreatStateName(const AGNThreat* InThreat)
 	case EGNThreatState::Retreat: return TEXT("Retreat");
 	default:                      return TEXT("Unknown");
 	}
+}
+
+static const TCHAR* GNChaseThreatStateName(const AGNThreat* InThreat)
+{
+	// Returns None for a null threat, so a beat that opened before SpawnThreat
+	// adopted anybody still logs a complete line.
+	if (InThreat == nullptr)
+	{
+		return TEXT("None");
+	}
+
+	return GNThreatStateLabel(InThreat->GetThreatState());
 }
 
 const FGNChaseBeatRule* AGrandpaNightGameMode::FindChaseBeatRule(EGNChaseBeat Beat) const
@@ -2381,8 +2450,18 @@ void AGrandpaNightGameMode::CheckChaseTriggers()
 
 	// Two comparisons per frame against a clock that only grows. Each row of
 	// ChaseBeatRules whose TriggerGameHour the night has reached, and which has
-	// not fired, opens that beat — so adding a third beat is a data edit, not a
-	// code edit, and retiring one is a negative trigger hour.
+	// not fired, opens that beat.
+	//
+	// ⛔ ADDING A THIRD BEAT IS NOT A DATA EDIT. This block used to claim it was,
+	// and the guard below refuses exactly that: row N maps to enum value N+1,
+	// and a value outside [YardSprint, TowerClimb] is logged as
+	// `reason=no-enumerator` and marked fired (RV04-10). A third row needs
+	//   1. a third enumerator in EGNChaseBeat (header),
+	//   2. a case in GNChaseBeatName and in PlayChaseMusicBeat's cue mapping,
+	//   3. the constructor's row for it.
+	// What IS a pure data edit is retuning an existing row — duration, stamina,
+	// trigger hour, gates — and retiring one is a negative trigger hour
+	// (handled on its own branch below).
 	for (int32 Index = 0; Index < ChaseBeatRules.Num(); ++Index)
 	{
 		if (ChaseBeatsFired[Index])
@@ -2428,23 +2507,45 @@ void AGrandpaNightGameMode::CheckChaseTriggers()
 
 		if (CurrentGameHour >= Rule.TriggerGameHour)
 		{
-			ChaseBeatsFired[Index] = true;
-			StartChaseBeat(static_cast<EGNChaseBeat>(BeatValue));
+			// ⛔ A REFUSED START MUST NOT CONSUME THE ROW (RV04-04). The old code
+			// set ChaseBeatsFired[Index] = true BEFORE calling StartChaseBeat,
+			// which can refuse (already-active, or a table that lost its rule
+			// row) — so a beat that arrived while another was open was lost for
+			// the rest of the night, and the refusal warning read like a
+			// deferral. Now the row is deferred by simply leaving its bit clear:
+			// a dependent beat opens on the first frame after the active one
+			// closes, and no log flood is produced while it waits.
+			//
+			// The already-active case is checked here rather than inside
+			// StartChaseBeat so the wait is silent; StartChaseBeat keeps its own
+			// refusal for direct callers (tests, Blueprints) where replacing a
+			// live beat would be wrong.
+			if (IsChaseActive())
+			{
+				continue;
+			}
+
+			if (StartChaseBeat(static_cast<EGNChaseBeat>(BeatValue)))
+			{
+				ChaseBeatsFired[Index] = true;
+			}
 		}
 	}
 }
 
-void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
+bool AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 {
 	const FGNChaseBeatRule* Rule = FindChaseBeatRule(Beat);
 	if (Rule == nullptr)
 	{
 		// A level that trimmed the table down and left a trigger pointing at a
 		// row that no longer exists. Logged, not fatal: the night still runs.
+		// false is the caller's signal that "not started" is a fact and not a
+		// successful start, so a trigger row is not marked fired on this path.
 		UE_LOG(LogGNLog, Warning,
 			TEXT("[GNLog] chase start REFUSED beat=%s reason=no-rule-row (ChaseBeatRules has %d rows)"),
 			GNChaseBeatName(Beat), ChaseBeatRules.Num());
-		return;
+		return false;
 	}
 
 	// One beat at a time. A second trigger while a beat is open (a level
@@ -2456,7 +2557,7 @@ void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 		UE_LOG(LogGNLog, Warning,
 			TEXT("[GNLog] chase start REFUSED beat=%s reason=already-active activeBeat=%s"),
 			GNChaseBeatName(Beat), GNChaseBeatName(ActiveChaseBeat));
-		return;
+		return false;
 	}
 
 	ActiveChaseBeat = Beat;
@@ -2507,7 +2608,7 @@ void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 		Threat ? Threat->GetActorLocation().Z : 0.0,
 		GetChaseContactDistance(),
 		GNChaseThreatStateName(Threat),
-		Rule->ExpectedThreatState == EGNThreatState::Charge ? TEXT("Charge") : TEXT("Stalk"),
+		GNThreatStateLabel(Rule->ExpectedThreatState),
 		Rule->StaminaPoolSeconds,
 		Rule->StaminaRecoverySeconds,
 		Rule->EscapeRadiusCm,
@@ -2567,6 +2668,10 @@ void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 	// first, Blueprint second, so a Blueprint that plays its own cue layers over
 	// this one instead of racing it.
 	PlayChaseMusicBeat(Beat);
+
+	// Only a beat that reached this point opened; every refusal above returns
+	// false, and the trigger loop uses that to decide whether the row is spent.
+	return true;
 }
 
 void AGrandpaNightGameMode::EndChaseBeat(EGNChaseOutcome Outcome)
@@ -2810,13 +2915,27 @@ EGNProximity AGrandpaNightGameMode::GetProximityTier() const
 
 	const float Distance = FVector::Dist(Threat->GetActorLocation(), PlayerCharacter->GetActorLocation());
 
-	// Near is tested first because a sane level has Close < Near; testing Close
-	// first would let a mis-set pair (Close > Near) swallow the Near tier whole.
-	if (Distance <= CloseProximityDistance)
+	// ⛔ THE COMMENT HERE USED TO DESCRIBE A GUARD THE CODE DID NOT HAVE. It
+	// said "Near is tested first because ... a mis-set pair (Close > Near)" —
+	// and then the code tested Close first, so with Close > Near every distance
+	// that could be Near was already <= Close and the Near tier vanished whole
+	// (RV04-03). Both distances are EditAnywhere, so that mis-set pair is one
+	// inspector edit away.
+	//
+	// The guard is now real rather than described: the pair is ordered before it
+	// is tested. Ordering (instead of testing Near first) is what keeps BOTH
+	// tiers reachable — with the values swapped, Close = 5000 / Near = 3600, a
+	// Near-first test would still return Close for everything under 3600 and the
+	// Near band would remain empty. Sorting the thresholds yields the two bands
+	// the author meant: <= min is Close, (min, max] is Near.
+	const float CloseRadius = FMath::Min(CloseProximityDistance, NearProximityDistance);
+	const float NearRadius = FMath::Max(CloseProximityDistance, NearProximityDistance);
+
+	if (Distance <= CloseRadius)
 	{
 		return EGNProximity::Close;
 	}
-	if (Distance <= NearProximityDistance)
+	if (Distance <= NearRadius)
 	{
 		return EGNProximity::Near;
 	}
@@ -2840,6 +2959,52 @@ void AGrandpaNightGameMode::FinishNight(bool bSurvived)
 	if (Threat)
 	{
 		Threat->SetThreatEnabled(false);
+	}
+
+	// ⛔ A NIGHT THAT ENDS MUST NOT LEAVE A BEAT OR A CUTSCENE RUNNING (RV04-05).
+	//
+	// The result page runs unpaused, so anything still open when the night line
+	// is written keeps ticking afterwards. A chase that overlapped the result
+	// therefore used to resolve AFTER the night's own verdict, firing its music
+	// and OnChaseBeatResolved on the result page. A cutscene that overlapped it
+	// kept the view target and the receiver's input lock on a screen the player
+	// is supposed to be able to click. Closing both here — before the menu opens
+	// and before the night hooks fire — is what makes the night line the LAST
+	// thing that happens in the world rather than just the last thing logged.
+	//
+	// NightEnded, not Timeout: the beat did not run out of time, the night did.
+	if (IsChaseActive())
+	{
+		EndChaseBeat(EGNChaseOutcome::NightEnded);
+
+		// The beat's music belongs to the beat, not to the result page. On a
+		// win the dawn stinger is fired right after this returns (ResolveWin's
+		// PlayWinBeat), so stopping here cannot cut it short; on a loss the
+		// night's designed end state is silence (GDD.md:51).
+		UGNAudioPlayMap::StopMusic(bSurvived
+			? TEXT("night won - the result page owns the mix")
+			: TEXT("night ended - GDD.md:51 fail state is silence"));
+	}
+
+	if (UWorld* const World = GetWorld())
+	{
+		for (TActorIterator<AGNCutsceneEndpoint> It(World); It; ++It)
+		{
+			AGNCutsceneEndpoint* const Endpoint = *It;
+			if (Endpoint == nullptr || !Endpoint->IsPlaying())
+			{
+				continue;
+			}
+
+			// Releases the receiver's input lock as well as playback
+			// (GNCutsceneEndpoint.h:172-177), which is the half a result page
+			// cannot live without: a page that cannot be clicked is a soft-lock.
+			Endpoint->StopCutscene();
+			UE_LOG(LogGNLog, Log,
+				TEXT("[GNLog] night end cutscene STOPPED endpoint='%s' (the result page takes the view target and the input)"),
+				*Endpoint->GetName());
+			break;
+		}
 	}
 
 	// ⛔ THE END-OF-NIGHT SCREEN, AND WHY IT IS HERE RATHER THAN IN THE HOOKS.
@@ -3142,10 +3307,24 @@ void AGrandpaNightGameMode::PlayDeathFadeToBlack()
 		return;
 	}
 
-	// 1.0 -> 0.0 against black, from wherever the scare's red fade left the
-	// alpha, and over the 1.2 s ui_spec_2026-09-27.md §3.5 names.
-	PCM->StartCameraFade(1.0f, 0.0f, DeathFadeToBlackSeconds,
-		FLinearColor::Black, /*bShouldFadeAudio=*/false, /*bHoldWhenFinished=*/false);
+	// 0.0 -> 1.0 against black, over the 1.2 s ui_spec_2026-09-27.md §3.5
+	// names, and HELD at the end.
+	//
+	// ⛔ THE ARGUMENTS WERE BACKWARDS AND THE BEAT RAN IN REVERSE. StartCameraFade
+	// stores (From, To) as FadeAlpha (PlayerCameraManager.cpp:1385-1403) and
+	// UpdateCamera interpolates FadeAlpha.X -> FadeAlpha.Y (:978-990). So
+	// (1.0, 0.0) started the overlay fully opaquely and animated it to clear:
+	// a fade IN from black. With bHoldWhenFinished=false the completion path
+	// calls StopCameraFade, which leaves FadeAmount = FadeAlpha.Y = 0 and
+	// disables the overlay (:986-989, :1405-1414) - i.e. the 1.2 s beat ended
+	// with a fully visible screen, the opposite of a death fade.
+	//
+	// (0.0, 1.0, hold=true) starts at the clear state the jumpscare's own red
+	// fade leaves behind (its `hold=false` completion also stops and clears the
+	// overlay, :3128) and holds solid black once the beat ends, so the night
+	// result opens against black rather than against the scene.
+	PCM->StartCameraFade(0.0f, 1.0f, DeathFadeToBlackSeconds,
+		FLinearColor::Black, /*bShouldFadeAudio=*/false, /*bHoldWhenFinished=*/true);
 
 	UE_LOG(LogGNLog, Log, TEXT("[GNLog] night beat death fade_to_black seconds=%.3f"), DeathFadeToBlackSeconds);
 }
@@ -3218,8 +3397,16 @@ void AGrandpaNightGameMode::PlayNightClockBeat(int32 Hour)
 	// Audio/Generated/, Audio/Music/ or Audio/Raw/. Row 1 of
 	// Research/audio_coverage_gap_2026-09-28.md. Whoever adds the asset only has
 	// to fill one table row in GNAudioPlayMap.cpp — nothing here changes.
-	UE_LOG(LogGNLog, Log, TEXT("[GNLog] night clock hour=%d beat=%s played=%d night_hours=%.3f"),
-		SafeHour, *UGNAudioPlayMap::GetBeatName(SafeHour == 0 ? EGNBeatCue::HourZeroMark : EGNBeatCue::HourMark).ToString(),
+	//
+	// ⛔ hour= IS THE REAL BOUNDARY; cue_hour= IS THE CLAMPED TABLE INDEX.
+	// This line used to print SafeHour alone, so the 6:00 boundary (Hour = 6,
+	// clamped to 5 so the table cannot be indexed out of range) was logged as a
+	// SECOND `hour=5` line on every winning night — w92_runE.log:2315 and :2380
+	// are the pair. A reader counting boundaries saw hour 5 twice and hour 6 not
+	// at all, and the clamp was invisible. Printing both keeps the clamp honest
+	// about itself instead of hiding it behind the cue selection.
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] night clock hour=%d cue_hour=%d beat=%s played=%d night_hours=%.3f"),
+		Hour, SafeHour, *UGNAudioPlayMap::GetBeatName(SafeHour == 0 ? EGNBeatCue::HourZeroMark : EGNBeatCue::HourMark).ToString(),
 		bPlayed ? 1 : 0, CurrentGameHour);
 }
 
@@ -3273,6 +3460,10 @@ void AGrandpaNightGameMode::PlayChaseResolveBeat(EGNChaseOutcome Outcome)
 	}
 	// LosesHim and Timeout are not terminal for the night — the chase simply
 	// ended — so they deliberately fire nothing and leave the music alone.
+	// NightEnded fires nothing HERE for a different reason: FinishNight closes
+	// the beat and stops the chase bed itself, because whether the night ended
+	// in a win or a loss changes what should happen to the mix and that function
+	// is the one that knows (RV04-05).
 }
 
 void AGrandpaNightGameMode::PlayWinBeat()

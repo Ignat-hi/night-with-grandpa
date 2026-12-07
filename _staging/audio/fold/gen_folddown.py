@@ -60,7 +60,7 @@ SRC_DIR = r"E:\GNight\Audio\Generated"
 OUT_DIR = r"E:\GNight\_staging\audio\fold\out"
 PNG_DIR = r"E:\GNight\_staging\preview"
 
-SADIE_ROOT = (r"C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Runtime\ResonanceAudio"
+SADIE_ROOT = (r"E:\fortnite\UE_5.9\Engine\Plugins\Runtime\ResonanceAudio"
               r"\Source\ResonanceAudio\Private\ResonanceAudioLibrary"
               r"\third_party\SADIE_hrtf_database\WAV\Subject_002\DFC\48K_24bit")
 

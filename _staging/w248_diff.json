@@ -1,0 +1,126 @@
+{
+ "rows": [
+  {
+   "pair": "z1 vs z0",
+   "why": "blend 1 vs blend 0, SAME frozen pose (the A/B)",
+   "cape": {
+    "pixels": 218365,
+    "pct_over8": 34.97,
+    "pct_over32": 18.38,
+    "mean_abs": 16.115,
+    "max": 202
+   },
+   "background": {
+    "pixels": 110166,
+    "pct_over8": 0.03,
+    "pct_over32": 0.01,
+    "mean_abs": 0.154,
+    "max": 118
+   }
+  },
+  {
+   "pair": "z1 vs z1b",
+   "why": "blend 1 vs blend 1 (noise floor)",
+   "cape": {
+    "pixels": 218365,
+    "pct_over8": 33.44,
+    "pct_over32": 16.9,
+    "mean_abs": 14.948,
+    "max": 200
+   },
+   "background": {
+    "pixels": 110166,
+    "pct_over8": 0.03,
+    "pct_over32": 0.01,
+    "mean_abs": 0.175,
+    "max": 162
+   }
+  },
+  {
+   "pair": "z1 vs z1c",
+   "why": "settled vs settled, 40 ticks apart (converged?)",
+   "cape": {
+    "pixels": 218365,
+    "pct_over8": 33.08,
+    "pct_over32": 16.64,
+    "mean_abs": 14.714,
+    "max": 218
+   },
+   "background": {
+    "pixels": 110166,
+    "pct_over8": 0.03,
+    "pct_over32": 0.01,
+    "mean_abs": 0.192,
+    "max": 189
+   }
+  },
+  {
+   "pair": "z1c vs swing",
+   "why": "body back in place, sheet still moving (inertia)",
+   "cape": {
+    "pixels": 218365,
+    "pct_over8": 17.5,
+    "pct_over32": 5.74,
+    "mean_abs": 6.6,
+    "max": 171
+   },
+   "background": {
+    "pixels": 110166,
+    "pct_over8": 0.03,
+    "pct_over32": 0.01,
+    "mean_abs": 0.163,
+    "max": 192
+   }
+  },
+  {
+   "pair": "z1c vs zsettle",
+   "why": "after the impulse: swinging vs settled",
+   "cape": {
+    "pixels": 218365,
+    "pct_over8": 9.54,
+    "pct_over32": 3.36,
+    "mean_abs": 4.215,
+    "max": 182
+   },
+   "background": {
+    "pixels": 110166,
+    "pct_over8": 0.04,
+    "pct_over32": 0.01,
+    "mean_abs": 0.184,
+    "max": 189
+   }
+  },
+  {
+   "pair": "z1 vs zsettle",
+   "why": "pre-impulse vs post-impulse settled",
+   "cape": {
+    "pixels": 218365,
+    "pct_over8": 33.67,
+    "pct_over32": 16.73,
+    "mean_abs": 14.772,
+    "max": 204
+   },
+   "background": {
+    "pixels": 110166,
+    "pct_over8": 0.03,
+    "pct_over32": 0.01,
+    "mean_abs": 0.221,
+    "max": 109
+   }
+  }
+ ],
+ "regions": {
+  "cape": [
+   0.38,
+   0.3,
+   0.62,
+   0.99
+  ],
+  "background": [
+   0.7,
+   0.05,
+   0.98,
+   0.35
+  ]
+ }
+}

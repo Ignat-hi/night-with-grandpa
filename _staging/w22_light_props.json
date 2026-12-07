@@ -1,0 +1,527 @@
+{
+ "Lamp_Vestibule": {
+  "class": "/Script/Engine.PointLight",
+  "label": "Lamp_Vestibule",
+  "transform": {
+   "location": {
+    "x": 195,
+    "y": -40,
+    "z": 200
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "LightComponent0": {
+    "Intensity": 300,
+    "LightColor": {
+     "r": 0.5882353186607361,
+     "g": 0.7843137979507446,
+     "b": 1,
+     "a": 0
+    },
+    "AttenuationRadius": 900,
+    "CastShadows": true,
+    "bVisible": true,
+    "IndirectLightingIntensity": 1,
+    "VolumetricScatteringIntensity": 1,
+    "SpecularScale": 1,
+    "Temperature": 6500,
+    "bUseTemperature": false,
+    "Mobility": "Stationary",
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0.LightComponent0' (PointLightComponent): the following properties could not be rea"
+   },
+   "BillboardComponent_0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0.BillboardComponent_0' (BillboardComponent): the following properties could not be"
+   }
+  }
+ },
+ "Lamp_Kitchen": {
+  "class": "/Script/Engine.PointLight",
+  "label": "Lamp_Kitchen",
+  "transform": {
+   "location": {
+    "x": 480,
+    "y": -330,
+    "z": 236
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "LightComponent0": {
+    "Intensity": 120,
+    "LightColor": {
+     "r": 0.5882353186607361,
+     "g": 0.7843137979507446,
+     "b": 1,
+     "a": 0
+    },
+    "AttenuationRadius": 500,
+    "CastShadows": false,
+    "bVisible": true,
+    "IndirectLightingIntensity": 1,
+    "VolumetricScatteringIntensity": 1,
+    "SpecularScale": 1,
+    "Temperature": 6500,
+    "bUseTemperature": false,
+    "Mobility": "Stationary",
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1.LightComponent0' (PointLightComponent): the following properties could not be rea"
+   },
+   "BillboardComponent_0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1.BillboardComponent_0' (BillboardComponent): the following properties could not be"
+   }
+  }
+ },
+ "Lamp_Corridor": {
+  "class": "/Script/Engine.PointLight",
+  "label": "Lamp_Corridor",
+  "transform": {
+   "location": {
+    "x": 700,
+    "y": -90,
+    "z": 236
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "LightComponent0": {
+    "Intensity": 140,
+    "LightColor": {
+     "r": 0.5882353186607361,
+     "g": 0.7843137979507446,
+     "b": 1,
+     "a": 0
+    },
+    "AttenuationRadius": 600,
+    "CastShadows": false,
+    "bVisible": true,
+    "IndirectLightingIntensity": 1,
+    "VolumetricScatteringIntensity": 1,
+    "SpecularScale": 1,
+    "Temperature": 6500,
+    "bUseTemperature": false,
+    "Mobility": "Stationary",
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2.LightComponent0' (PointLightComponent): the following properties could not be rea"
+   },
+   "BillboardComponent_0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2.BillboardComponent_0' (BillboardComponent): the following properties could not be"
+   }
+  }
+ },
+ "Lamp_Bathroom": {
+  "class": "/Script/Engine.PointLight",
+  "label": "Lamp_Bathroom",
+  "transform": {
+   "location": {
+    "x": 410,
+    "y": -560,
+    "z": 236
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "LightComponent0": {
+    "Intensity": 70,
+    "LightColor": {
+     "r": 0.5882353186607361,
+     "g": 0.7843137979507446,
+     "b": 1,
+     "a": 0
+    },
+    "AttenuationRadius": 340,
+    "CastShadows": false,
+    "bVisible": true,
+    "IndirectLightingIntensity": 1,
+    "VolumetricScatteringIntensity": 1,
+    "SpecularScale": 1,
+    "Temperature": 6500,
+    "bUseTemperature": false,
+    "Mobility": "Stationary",
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3.LightComponent0' (PointLightComponent): the following properties could not be rea"
+   },
+   "BillboardComponent_0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3.BillboardComponent_0' (BillboardComponent): the following properties could not be"
+   }
+  }
+ },
+ "Lamp_MainRoom": {
+  "class": "/Script/Engine.PointLight",
+  "label": "Lamp_MainRoom",
+  "transform": {
+   "location": {
+    "x": 1260,
+    "y": -400,
+    "z": 236
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "LightComponent0": {
+    "Intensity": 200,
+    "LightColor": {
+     "r": 0.5882353186607361,
+     "g": 0.7843137979507446,
+     "b": 1,
+     "a": 0
+    },
+    "AttenuationRadius": 700,
+    "CastShadows": false,
+    "bVisible": true,
+    "IndirectLightingIntensity": 1,
+    "VolumetricScatteringIntensity": 1,
+    "SpecularScale": 1,
+    "Temperature": 6500,
+    "bUseTemperature": false,
+    "Mobility": "Stationary",
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4.LightComponent0' (PointLightComponent): the following properties could not be rea"
+   },
+   "BillboardComponent_0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4.BillboardComponent_0' (BillboardComponent): the following properties could not be"
+   }
+  }
+ },
+ "Lamp_MainRoom2": {
+  "class": "/Script/Engine.PointLight",
+  "label": "Lamp_MainRoom2",
+  "transform": {
+   "location": {
+    "x": 1300,
+    "y": -616,
+    "z": 79
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "LightComponent0": {
+    "Intensity": 90,
+    "LightColor": {
+     "r": 0.5882353186607361,
+     "g": 0.7843137979507446,
+     "b": 1,
+     "a": 0
+    },
+    "AttenuationRadius": 420,
+    "CastShadows": false,
+    "bVisible": true,
+    "IndirectLightingIntensity": 1,
+    "VolumetricScatteringIntensity": 1,
+    "SpecularScale": 1,
+    "Temperature": 6500,
+    "bUseTemperature": false,
+    "Mobility": "Stationary",
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5.LightComponent0' (PointLightComponent): the following properties could not be rea"
+   },
+   "BillboardComponent_0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5.BillboardComponent_0' (BillboardComponent): the following properties could not be"
+   }
+  }
+ },
+ "Lamp_Window_H6": {
+  "class": "/Script/Engine.PointLight",
+  "label": "Lamp_Window_H6",
+  "transform": {
+   "location": {
+    "x": 1360,
+    "y": 150,
+    "z": 190
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "LightComponent0": {
+    "Intensity": 150,
+    "LightColor": {
+     "r": 0.5882353186607361,
+     "g": 0.7843137979507446,
+     "b": 1,
+     "a": 0
+    },
+    "AttenuationRadius": 500,
+    "CastShadows": false,
+    "bVisible": true,
+    "IndirectLightingIntensity": 1,
+    "VolumetricScatteringIntensity": 1,
+    "SpecularScale": 1,
+    "Temperature": 6500,
+    "bUseTemperature": false,
+    "Mobility": "Stationary",
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6.LightComponent0' (PointLightComponent): the following properties could not be rea"
+   },
+   "BillboardComponent_0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6.BillboardComponent_0' (BillboardComponent): the following properties could not be"
+   }
+  }
+ },
+ "Lamp_Stairwell": {
+  "class": "/Script/Engine.PointLight",
+  "label": "Lamp_Stairwell",
+  "transform": {
+   "location": {
+    "x": 62,
+    "y": -184,
+    "z": 210
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "LightComponent0": {
+    "Intensity": 180,
+    "LightColor": {
+     "r": 0.5882353186607361,
+     "g": 0.7843137979507446,
+     "b": 1,
+     "a": 0
+    },
+    "AttenuationRadius": 700,
+    "CastShadows": false,
+    "bVisible": true,
+    "IndirectLightingIntensity": 1,
+    "VolumetricScatteringIntensity": 1,
+    "SpecularScale": 1,
+    "Temperature": 6500,
+    "bUseTemperature": false,
+    "Mobility": "Stationary",
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7.LightComponent0' (PointLightComponent): the following properties could not be rea"
+   },
+   "BillboardComponent_0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7.BillboardComponent_0' (BillboardComponent): the following properties could not be"
+   }
+  }
+ },
+ "DawnSun_East": {
+  "class": "/Script/Engine.DirectionalLight",
+  "label": "DawnSun_East",
+  "transform": {
+   "location": {
+    "x": 900,
+    "y": -240,
+    "z": 2000
+   },
+   "rotation": {
+    "pitch": -6.999999999999999,
+    "yaw": 180,
+    "roll": -8.894107927880454e-32
+   },
+   "scale": {
+    "x": 2.5,
+    "y": 2.5,
+    "z": 2.5
+   }
+  },
+  "components": {
+   "LightComponent0": {
+    "Intensity": 8,
+    "LightColor": {
+     "r": 1,
+     "g": 0.8000000715255737,
+     "b": 0.6000000238418579,
+     "a": 1
+    },
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.LightComponent0' (DirectionalLightComponent): the following properties coul"
+   },
+   "ArrowComponent0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.ArrowComponent0' (ArrowComponent): the following properties could not be re"
+   },
+   "BillboardComponent_0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.BillboardComponent_0' (BillboardComponent): the following properties could "
+   }
+  }
+ },
+ "Skylight_Dawn": {
+  "class": "/Script/Engine.SkyLight",
+  "label": "Skylight_Dawn",
+  "transform": {
+   "location": {
+    "x": 760,
+    "y": -240,
+    "z": 240
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "Sprite": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.Sprite' (BillboardComponent): the following properties could not be read: Intensity"
+   },
+   "SkyLightComponent0": {
+    "Intensity": 1.600000023841858,
+    "LightColor": {
+     "r": 0.7490196228027344,
+     "g": 0.8000000715255737,
+     "b": 0.9019608497619629,
+     "a": 1
+    },
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.SkyLightComponent0' (SkyLightComponent): the following properties could not be read"
+   },
+   "BillboardComponent_0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.BillboardComponent_0' (BillboardComponent): the following properties could not be r"
+   }
+  }
+ },
+ "PPV_HomeDawn": {
+  "class": "/Script/Engine.PostProcessVolume",
+  "label": "PPV_HomeDawn",
+  "transform": {
+   "location": {
+    "x": 780,
+    "y": -240,
+    "z": 125
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "BrushComponent0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PostProcessVolume_0.BrushComponent0' (BrushComponent): the following properties could not be r"
+   }
+  }
+ },
+ "Fog_Dawn": {
+  "class": "/Script/Engine.ExponentialHeightFog",
+  "label": "Fog_Dawn",
+  "transform": {
+   "location": {
+    "x": 700,
+    "y": 300,
+    "z": 0
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "Sprite": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0.Sprite' (BillboardComponent): the following properties could not be rea"
+   },
+   "HeightFogComponent0": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0.HeightFogComponent0' (ExponentialHeightFogComponent): the following pro"
+   }
+  }
+ },
+ "SkyAtmosphere_Dawn": {
+  "class": "/Script/Engine.SkyAtmosphere",
+  "label": "SkyAtmosphere_Dawn",
+  "transform": {
+   "location": {
+    "x": 760,
+    "y": 300,
+    "z": 400
+   },
+   "rotation": {
+    "pitch": 0,
+    "yaw": 0,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "components": {
+   "Sprite": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.Sprite' (BillboardComponent): the following properties could not be read: Inte"
+   },
+   "SkyAtmosphereComponent": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.SkyAtmosphereComponent' (SkyAtmosphereComponent): the following properties cou"
+   },
+   "ArrowComponent": {
+    "_probe_failed": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.ArrowComponent' (ArrowComponent): the following properties could not be read: "
+   }
+  }
+ }
+}

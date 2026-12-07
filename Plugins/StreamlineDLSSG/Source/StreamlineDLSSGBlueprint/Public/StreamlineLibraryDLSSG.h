@@ -49,7 +49,6 @@ enum class EStreamlineDLSSGMode : uint8
 UCLASS(MinimalAPI)
 class  UStreamlineLibraryDLSSG : public UBlueprintFunctionLibrary
 {
-	friend class FStreamlineBlueprintModule;
 	GENERATED_BODY()
 public:
 

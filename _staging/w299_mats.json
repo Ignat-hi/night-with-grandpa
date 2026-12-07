@@ -1,0 +1,50 @@
+{
+ "fbx": "E:/GNight/_staging/w294_v43_v4.fbx",
+ "errors": [],
+ "slots": [
+  {
+   "name": "GN_Cloth",
+   "faces": 32449
+  },
+  {
+   "name": "GN_Metal",
+   "faces": 7760
+  },
+  {
+   "name": "GN_Face",
+   "faces": 957
+  }
+ ],
+ "objects": [
+  {
+   "object": "GN_Grandpa",
+   "verts": 26273,
+   "polys": 41166,
+   "slot_names": [
+    "GN_Face",
+    "GN_Metal",
+    "GN_Cloth"
+   ],
+   "faces_per_slot": {
+    "0": 957,
+    "1": 7760,
+    "2": 32449
+   },
+   "z_range_per_slot_cm": {
+    "0": [
+     151.45,
+     173.82
+    ],
+    "1": [
+     0.0,
+     174.55
+    ],
+    "2": [
+     12.73,
+     181.87
+    ]
+   }
+  }
+ ],
+ "phase": "done"
+}

@@ -7,7 +7,7 @@
 // 1. THE ROW. EGNSettingKind::Reflex is ordinal 14 (GNMenuSystem.h:248) and the
 //    entire surface behind it existed and worked - IsReflexAvailable,
 //    GetSupportedReflexModes, GetReflexMode, SetReflexMode, GetAppliedReflexMode,
-//    ApplyReflexSettings (GNGameUserSettings.h:789-862). GNSettingKindName even
+//    ApplyReflexSettings (GNGameUserSettings.h:828-926). GNSettingKindName even
 //    had an arm for it (GNMenuSystem.cpp:462). What did not exist was ANY route
 //    from a player to those functions, and the prior lane recorded the missing
 //    line as one. It was three: the row list, DescribeSetting's switch, and
@@ -19,7 +19,7 @@
 // 2. THE RECEIPT. UGNGameUserSettings::SetGNCVarInt is the single write path for
 //    every cvar the settings class owns and it writes to the log on exactly three
 //    conditions: not registered, ECVF_ReadOnly, and a post-write read-back
-//    mismatch (GNGameUserSettings.cpp:611-653). On SUCCESS it returns true and
+//    mismatch (GNGameUserSettings.cpp:699-741). On SUCCESS it returns true and
 //    says nothing. So for the GI, shadows, reflections and Nanite rows, "the log
 //    contains no failure" was indistinguishable from "the writer was never
 //    called" - which is why all four were UNVERIFIED and why re-reading the log
@@ -42,6 +42,8 @@
 
 #include "HAL/IConsoleManager.h"
 #include "HAL/FileManager.h"
+#include "CoreGlobals.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
 #include "Misc/OutputDevice.h"
 #include "Misc/OutputDeviceRedirector.h"
@@ -294,7 +296,7 @@ struct FCVarRestorer
 				//
 				// ApplyNanite writes r.Nanite at `bGNNaniteSurfaceOwned ?
 				// ECVF_SetByCode : ECVF_SetByGameSetting`
-				// (GNGameUserSettings.cpp:1382-1383), and the surface becomes owned
+				// (GNGameUserSettings.cpp:1788-1789), and the surface becomes owned
 				// the moment ApplyDLSS puts r.NGX.DLSS.Enable at SetByCode in the same
 				// pass. So after a graphics apply these cvars are owned by SetByCode,
 				// and a restore written at ECVF_SetByGameSetting is REFUSED:
@@ -392,6 +394,68 @@ private:
 	bool bExisted = false;
 };
 
+/**
+ * Puts the LIVE settings object's fields back, which neither guard above touches.
+ *
+ * ⛔ THE INI IS NOT THE OBJECT, AND THE CVARS ARE NOT THE OBJECT EITHER.
+ * UGNMenuSystem::SelectSetting commits through UGNGameUserSettings::GetGNSettings()
+ * (GNMenuSystem.cpp:1497-1503), and CommitRow writes the in-memory fields
+ * (GIMode / ReflectionsMode / ShadowsMode / bNaniteEnabled) before it applies and
+ * saves. FUserConfigGuard puts the FILE back and FCVarRestorer puts the CVARS
+ * back; without this guard the process keeps the choices this test made, and the
+ * next menu/settings test - in another file, later in the same run - reads state
+ * it never set up. That is the same defect shape as the cvar leak FCVarRestorer
+ * was written for, one layer up.
+ *
+ * Restoring the FIELD is enough for what a later test reads (DescribeSetting's
+ * SelectedIndex comes from the field), and no apply is run here: an apply would
+ * rewrite the cvars AFTER FCVarRestorer has already restored them.
+ *
+ * ⚠ RESIDUE THAT CANNOT BE RESTORED: SetNaniteEnabled also marks the Nanite
+ * SURFACE as project-owned (`bGNNaniteSurfaceOwned`), and that flag is private
+ * with no setter. It is left as the commit set it. The value it changes - which
+ * priority the next r.Nanite write uses - is a legitimate state for a player's
+ * machine to be in, and the direct-write test at :847-870 already accepts the
+ * same residue.
+ */
+struct FUserSettingsFieldGuard
+{
+	FUserSettingsFieldGuard()
+	{
+		UGNGameUserSettings* const Live = UGNGameUserSettings::GetGNSettings();
+		if (Live == nullptr)
+		{
+			return;
+		}
+		Settings = Live;
+		GIMode = Live->GetGIMode();
+		ReflectionsMode = Live->GetReflectionsMode();
+		ShadowsMode = Live->GetShadowsMode();
+		bNaniteEnabled = Live->IsNaniteEnabled();
+		bValid = true;
+	}
+
+	~FUserSettingsFieldGuard()
+	{
+		if (!bValid)
+		{
+			return;
+		}
+		Settings->SetGIMode(GIMode);
+		Settings->SetReflectionsMode(ReflectionsMode);
+		Settings->SetShadowsMode(ShadowsMode);
+		Settings->SetNaniteEnabled(bNaniteEnabled);
+	}
+
+private:
+	UGNGameUserSettings* Settings = nullptr;
+	EGN_GIMode GIMode = EGN_GIMode::LumenSW;
+	EGN_Reflections ReflectionsMode = EGN_Reflections::ScreenSpace;
+	EGN_Shadows ShadowsMode = EGN_Shadows::CSM;
+	bool bNaniteEnabled = true;
+	bool bValid = false;
+};
+
 // ===========================================================================
 // TEST 1 - the row list, which is pure data and needs no settings object
 // ===========================================================================
@@ -424,29 +488,47 @@ bool FGNReflexRowIsListed::RunTest(const FString& Parameters)
 	// row dropped from this list is a setting the player cannot reach, which is
 	// the defect that was just fixed, and a row listed twice is a settings screen
 	// that renders one dropdown twice.
-	const EGNSettingKind AllKinds[] = {
-		EGNSettingKind::DisplayMode, EGNSettingKind::Resolution,
-		EGNSettingKind::ResolutionScale, EGNSettingKind::VSync,
-		EGNSettingKind::FrameRateLimit, EGNSettingKind::QualityTier,
-		EGNSettingKind::HardwareRayTracing, EGNSettingKind::GlobalIllumination,
-		EGNSettingKind::Reflections, EGNSettingKind::Shadows,
-		EGNSettingKind::AntiAliasing, EGNSettingKind::RayReconstruction,
-		EGNSettingKind::FrameGeneration, EGNSettingKind::HDROutput,
-		EGNSettingKind::Reflex, EGNSettingKind::Nanite,
-		EGNSettingKind::PathTracing
-	};
-
-	for (const EGNSettingKind Kind : AllKinds)
+	//
+	// ⛔ THE EXPECTED MEMBERS COME FROM THE REFLECTED ENUM, NOT FROM A HAND COPY.
+	// The previous version listed the 17 names in an AllKinds[] array, which is
+	// this exact defect one level up: a new EGNSettingKind member would be missing
+	// from BOTH the row list and the copy, the loop would never look for it, and
+	// the test would stay green while the player lost a setting. Reflection cannot
+	// drift from the enum because it IS the enum.
+	const UEnum* const KindEnum = StaticEnum<EGNSettingKind>();
+	if (!TestNotNull(TEXT("EGNSettingKind is reflected"), KindEnum))
 	{
+		return false;
+	}
+
+	// No _MAX sentinel exists for this enum (the generated FOREACH_ENUM_ list has
+	// 17 entries and no trailing MAX), but skip one defensively rather than
+	// assume: a future UHT change must not turn this loop into a false failure.
+	int32 ReflectedKinds = 0;
+	for (int32 Index = 0; Index < KindEnum->NumEnums(); ++Index)
+	{
+		const FString Name = KindEnum->GetNameStringByIndex(Index);
+		if (Name.EndsWith(TEXT("_MAX")))
+		{
+			continue;
+		}
+		++ReflectedKinds;
+		const EGNSettingKind Kind = static_cast<EGNSettingKind>(KindEnum->GetValueByIndex(Index));
 		const int32 Count = Rows.FilterByPredicate(
 			[Kind](const EGNSettingKind Row) { return Row == Kind; }).Num();
 		TestEqual(
-			*FString::Printf(TEXT("row %s appears exactly once"), *UEnum::GetValueAsString(Kind)),
+			*FString::Printf(TEXT("row %s appears exactly once"), *Name),
 			Count, 1);
 	}
 
+	// The other direction: a row that is not a reflected member cannot be caught by
+	// a loop OVER the enum, so the totals must match. Together with "each member
+	// exactly once" this leaves no room for an extra or duplicated row.
+	TestEqual(TEXT("the row list has one entry per reflected enum member"),
+		Rows.Num(), ReflectedKinds);
+
 	// ⛔ THE ORDINAL IS A CONTRACT, NOT AN INCIDENT. EGNSettingKind's ordinals are
-	// serialised into configs already on player disks - GNMenuSystem.h:239-247
+	// serialised into configs already on player disks - GNMenuSystem.h:241-248
 	// says so in terms - so an enum member inserted mid-list silently re-labels
 	// every saved row above it. This asserts the number the header claims for
 	// Reflex, which is the one thing a future edit would break quietly.
@@ -522,7 +604,7 @@ bool FGNReflexRowIsDescribed::RunTest(const FString& Parameters)
 			TEXT("Reflex row is GREY on this machine (available=0 modes=%d). ")
 			TEXT("That is the honest state, not a failure - see IsReflexAvailable, ")
 			TEXT("which is only meaningful after engine init per ")
-			TEXT("GNGameUserSettings.h:763-768."),
+			TEXT("GNGameUserSettings.h:828-829."),
 			Row.OptionValues.Num()));
 	}
 
@@ -582,7 +664,7 @@ bool FGNReflexLogPositiveControl::RunTest(const FString& Parameters)
 		AddInfo(FString::Printf(
 			TEXT("Reflex row on THIS population: selectable=%d blocker=%d options=%d selected=%d. ")
 			TEXT("Grey under -nullrhi, live with RHI up - see IsReflexAvailable and the ")
-			TEXT("load-order caveat at GNGameUserSettings.h:763-768."),
+			TEXT("load-order caveat at GNGameUserSettings.h:828-829."),
 			ReflexRow.bSelectable ? 1 : 0,
 			static_cast<int32>(ReflexRow.Blocker),
 			ReflexRow.OptionValues.Num(),
@@ -611,10 +693,10 @@ bool FGNReflexLogPositiveControl::RunTest(const FString& Parameters)
 // test, because the numbers below are quoted from the WRITE SITES rather than
 // computed from a table this file invented:
 //
-//   GI          ApplyGIMode, GNGameUserSettings.cpp:1286-1313
-//   Reflections ApplyReflectionsMode, :1322-1341
-//   Shadows     ApplyShadowsMode,  :1396-1412 (after the VSM substitution)
-//   Nanite      ApplyNanite,       :1380-1389 (GATED - see below)
+//   GI          the GI switch in ApplyGraphicsSettings
+//   Reflections the reflections switch in the same function
+//   Shadows     the shadows switch there (after the VSM substitution)
+//   Nanite      the Nanite block there (GATED - see below)
 //
 // Each row is driven to TWO branches whose cvars DIFFER, and the branch pair is
 // chosen from the write sites, not for convenience:
@@ -622,13 +704,19 @@ bool FGNReflexLogPositiveControl::RunTest(const FString& Parameters)
 //   GI          LumenSW / LumenHW differ only in r.Lumen.HardwareRayTracing
 //               (0 vs 1) - DynamicGlobalIlluminationMethod is 1 in both, so
 //               asserting that one proves nothing about the branch.
-//   Reflections ScreenSpace / RayTraced differ in r.ReflectionMethod (2 vs 1),
-//               r.Lumen.Reflections.Allow (0 vs 1) and
-//               r.Lumen.Reflections.HardwareRayTracing (0 vs 1).
+//   Reflections ScreenSpace / RayTraced differ in r.ReflectionMethod (2 vs 1)
+//               and r.Lumen.Reflections.Allow (0 vs 1). 5.9 has no per-reflection
+//               hardware cvar: the backend is the SHARED r.Lumen.HardwareRayTracing,
+//               and the RT block below proves the row still delivers hardware by
+//               racing a GI LumenSW write against it in the SAME apply: the
+//               reconciliation coerces the GI row to LumenHW (the row touched
+//               last wins) and the GI arm writes 1. The RayTraced arm writes no
+//               backend switch itself — D3 removed its duplicate write, which
+//               was guaranteed redundant by that same reconciliation.
 //   Shadows     CSM / RayTraced differ only in r.RayTracing.Shadows (0 vs 1).
 //               ⛔ VSM IS DELIBERATELY NOT ONE OF THE TWO. ApplyShadowsMode
 //               substitutes CSM for VSM when the quality tier does not ask for
-//               Nanite-class hardware (:1392-1395), so under -nullrhi a VSM
+//               Nanite-class hardware (:1486-1489), so under -nullrhi a VSM
 //               assertion would be asserting the substitution, not the row.
 //               CSM and RayTraced are not substituted.
 //
@@ -663,7 +751,6 @@ bool FGNGraphicsRowsWriteTheirCVars::RunTest(const FString& Parameters)
 		TEXT("r.Lumen.TraceMeshSDFs.Allow"),
 		TEXT("r.ReflectionMethod"),
 		TEXT("r.Lumen.Reflections.Allow"),
-		TEXT("r.Lumen.Reflections.HardwareRayTracing"),
 		TEXT("r.Shadow.Virtual.Enable"),
 		TEXT("r.RayTracing.Shadows"),
 		TEXT("r.Nanite") })
@@ -694,6 +781,20 @@ bool FGNGraphicsRowsWriteTheirCVars::RunTest(const FString& Parameters)
 	};
 
 	// ---------------------------------------------------------------- GI, SW
+	// ⛔ PIN REFLECTIONS TO Lumen FIRST. Two independent reasons, and the second
+	// one is newer than the comment this replaced:
+	//   1. The production RayTraced arm writes the SHARED
+	//      r.Lumen.HardwareRayTracing=1 (the RayTraced arm of the reflections
+	//      switch). Without a pin it can re-assert the backend AFTER the GI arm
+	//      wrote 0 — the same-apply race the RT block below is about.
+	//   2. The reconciliation at the top of ApplyGraphicsSettings resolves
+	//      GI=LumenSW + RayTraced in favour of whichever row was touched LAST.
+	//      This block touches GI last, so leaving Reflections on RayTraced would
+	//      make the apply coerce the REFLECTIONS field (and log it) instead of
+	//      exercising the GI-SW arm these assertions are about.
+	// The Lumen arm writes no backend switch, so the value the GI arm left is the
+	// one that survives.
+	Settings->SetReflectionsMode(EGN_Reflections::Lumen);
 	Settings->SetGIMode(EGN_GIMode::LumenSW);
 	Settings->ApplyGraphicsSettings();
 
@@ -714,20 +815,37 @@ bool FGNGraphicsRowsWriteTheirCVars::RunTest(const FString& Parameters)
 	ExpectCVar(TEXT("r.Lumen.TraceMeshSDFs.Allow"), 1);
 
 	// ------------------------------------------------------ REFLECTIONS, SSR
+	// ⛔ THE ASSERTION IS THAT THE SHARED SWITCH STILL HOLDS 1. The GI-HW block
+	// above left it at 1, and the GI row rewrites it to 1 again in this apply.
+	// SSR writes no backend switch at all, so 1 is what the reflections row
+	// leaves behind — evidence it did not touch the backend. If the SSR arm
+	// wrote 0, it would land after the GI arm and this assertion would catch it.
 	Settings->SetReflectionsMode(EGN_Reflections::ScreenSpace);
 	Settings->ApplyGraphicsSettings();
 
 	ExpectCVar(TEXT("r.ReflectionMethod"), 2);
 	ExpectCVar(TEXT("r.Lumen.Reflections.Allow"), 0);
-	ExpectCVar(TEXT("r.Lumen.Reflections.HardwareRayTracing"), 0);
+	ExpectCVar(TEXT("r.Lumen.HardwareRayTracing"), 1);
 
 	// ----------------------------------------------------- REFLECTIONS, RT
+	// ⛔ THE ROW TOUCHED LAST WINS THE SHARED BACKEND, and this block pins the
+	// assertion to that rule. SetReflectionsMode runs AFTER SetGIMode here, so
+	// bGILumenBackendChosen is false at the apply and the reconciliation at the
+	// top of ApplyGraphicsSettings resolves GI=LumenSW + RayTraced by coercing
+	// GIMode to LumenHW. The coerced GI arm then writes the shared switch to 1 —
+	// the RayTraced arm writes no backend switch at all (D3) — so the assertion
+	// records the rule's outcome (the reflections row's hardware intent
+	// survives) rather than a race between two writers. Swap the two setters and
+	// the other branch runs: Reflections is coerced to Lumen and this cvar ends
+	// at 0. 5.9 has no per-reflection backend cvar, so the shared switch is the
+	// only place this row's hardware intent can exist.
+	Settings->SetGIMode(EGN_GIMode::LumenSW);
 	Settings->SetReflectionsMode(EGN_Reflections::RayTraced);
 	Settings->ApplyGraphicsSettings();
 
 	ExpectCVar(TEXT("r.ReflectionMethod"), 1);
 	ExpectCVar(TEXT("r.Lumen.Reflections.Allow"), 1);
-	ExpectCVar(TEXT("r.Lumen.Reflections.HardwareRayTracing"), 1);
+	ExpectCVar(TEXT("r.Lumen.HardwareRayTracing"), 1);
 
 	// ------------------------------------------------------------ SHADOWS, CSM
 	Settings->SetShadowsMode(EGN_Shadows::CSM);
@@ -745,8 +863,8 @@ bool FGNGraphicsRowsWriteTheirCVars::RunTest(const FString& Parameters)
 
 	// ------------------------------------------------------------------- NANITE
 	// ⛔ THIS ROW IS GATED, AND THE GATE IS THE OBSERVABLE. ApplyNanite writes
-	// r.Nanite only when IsNaniteHardwareAvailable() (:1380-1384), and logs
-	// "[GNLog] settings nanite SKIPPED" when it does not (:1387-1388). So on a
+	// r.Nanite only when IsNaniteHardwareAvailable() (:1474-1478), and logs
+	// "[GNLog] settings nanite SKIPPED" when it does not (:1481-1482). So on a
 	// population with no RHI the honest result is that r.Nanite does NOT move,
 	// and the line that says so is in the log.
 	//
@@ -780,7 +898,7 @@ bool FGNGraphicsRowsWriteTheirCVars::RunTest(const FString& Parameters)
 				NaniteAfter, NaniteBefore);
 			AddInfo(TEXT("r.Nanite row SKIPPED on this population (no Nanite hardware) - ")
 				TEXT("the log line the apply emits was found, and r.Nanite held its value. ")
-				TEXT("This is the documented gate at GNGameUserSettings.cpp:1380, not a defect."));
+				TEXT("This is the documented Nanite gate in ApplyGraphicsSettings, not a defect."));
 		}
 		else
 		{
@@ -883,6 +1001,37 @@ bool FGNMenuRowsEmitCVarReceipts::RunTest(const FString& Parameters)
 	// The disk guard goes FIRST, before anything can write. ApplySettings saves.
 	FUserConfigGuard ConfigGuard;
 
+	// ⛔ AND SO DO THE OTHER TWO. This test does not merely read the receipt: it
+	// commits four rows, which writes the LIVE settings fields, the cvars and then
+	// SAVES. Without these guards the rest of the process inherits this test's GI,
+	// reflections, shadows and Nanite choices. Remembered before the first write,
+	// restored at scope exit. (The old version had the disk guard only, because the
+	// cvar leak was fixed in test 4 and never carried over here.)
+	FUserSettingsFieldGuard FieldGuard;
+	FCVarRestorer Restorer;
+	for (const TCHAR* Name : {
+		TEXT("r.DynamicGlobalIlluminationMethod"),
+		TEXT("r.Lumen.HardwareRayTracing"),
+		TEXT("r.Lumen.HardwareRayTracing.LightingMode"),
+		TEXT("r.Lumen.TraceMeshSDFs.Allow"),
+		TEXT("r.ReflectionMethod"),
+		TEXT("r.Lumen.Reflections.Allow"),
+		TEXT("r.Shadow.Virtual.Enable"),
+		TEXT("r.RayTracing.Shadows"),
+		TEXT("r.Nanite") })
+	{
+		Restorer.Remember(Name);
+	}
+
+	// What the QUALITY TIER substitution does to the shadows row, sampled once:
+	// below Low, ApplyGraphicsSettings rewrites a VSM request as CSM
+	// (the EffectiveShadows coercion in ApplyGraphicsSettings), so selecting VSM while CSM is current
+	// legitimately produces changed=0 on every shadows cvar. That is the ONE
+	// documented no-op this test must accept, and only on a Low-tier machine.
+	const UGNGameUserSettings* const LiveSettings = UGNGameUserSettings::GetGNSettings();
+	const bool bLowTier = LiveSettings != nullptr
+		&& LiveSettings->GetQualityTier() == EGN_QualityTier::Low;
+
 	FScopedSink Scoped;
 	Scoped.Sink.Reset();
 
@@ -935,9 +1084,15 @@ bool FGNMenuRowsEmitCVarReceipts::RunTest(const FString& Parameters)
 		}
 
 		// Choose the option the row is NOT on, so the apply has something to do.
-		// Selecting the current value would produce a receipt with changed=0 on
-		// every cvar, which is a valid log line and a useless test.
-		int32 TargetOption = 0;
+		// Selecting the current value produces a receipt with changed=0 on every
+		// cvar, which is a valid log line and a useless test.
+		//
+		// ⛔ AND THE OPTION MUST EXIST, which the old version never checked: it
+		// defaulted TargetOption to 0, so a row already on option 0 selected ITSELF
+		// and the test accepted the resulting changed=0 receipt as proof. INDEX_NONE
+		// plus an assertion turns "no other option" into a failure of this test
+		// rather than into a silently vacuous row.
+		int32 TargetOption = INDEX_NONE;
 		for (int32 Index = 0; Index < Described.OptionValues.Num(); ++Index)
 		{
 			if (Index != Described.SelectedIndex
@@ -947,11 +1102,44 @@ bool FGNMenuRowsEmitCVarReceipts::RunTest(const FString& Parameters)
 				break;
 			}
 		}
+		if (!TestTrue(
+			*FString::Printf(TEXT("row %s offers an available option it is not already on"),
+				Row.RowLogName),
+			TargetOption != INDEX_NONE))
+		{
+			continue;
+		}
+
+		const int32 SelectedValue = Described.OptionValues.IsValidIndex(Described.SelectedIndex)
+			? Described.OptionValues[Described.SelectedIndex]
+			: -1;
+		const int32 TargetValue = Described.OptionValues[TargetOption];
+
+		// The quality-tier substitution: on a Low-tier machine ApplyGraphicsSettings
+		// rewrites a VSM request as CSM (the EffectiveShadows coercion in ApplyGraphicsSettings), so
+		// selecting VSM while CSM is current writes the value that is already there.
+		// The receipt then truthfully reads changed=0 on every line, and that is not
+		// a defect - it is the substitution. Narrow on purpose: only Shadows, only on
+		// Low, and only when neither side is RayTraced.
+		const bool bShadowSubstitutionNoOp = Row.Kind == EGNSettingKind::Shadows && bLowTier
+			&& SelectedValue != static_cast<int32>(EGN_Shadows::RayTraced)
+			&& TargetValue != static_cast<int32>(EGN_Shadows::RayTraced)
+			&& (SelectedValue == static_cast<int32>(EGN_Shadows::VSM)
+				|| TargetValue == static_cast<int32>(EGN_Shadows::VSM));
+
+		// The Nanite skip is the other documented no-op: when the hardware probe
+		// fails, ApplyNanite logs "settings nanite SKIPPED" and writes nothing
+		// (the nanite SKIPPED path in ApplyGraphicsSettings). Sampled on the sink BEFORE the commit,
+		// so only a skip emitted by THIS row counts.
+		const int32 NaniteSkipsBefore =
+			Scoped.Sink.NumContaining(TEXT("settings nanite SKIPPED"));
 
 		const bool bCommitted = Menu->SelectSetting(Row.Kind, TargetOption);
 		TestTrue(
 			*FString::Printf(TEXT("row %s commits option %d"), Row.RowLogName, TargetOption),
 			bCommitted);
+		const bool bNaniteSkippedDuringRow = Row.Kind == EGNSettingKind::Nanite
+			&& Scoped.Sink.NumContaining(TEXT("settings nanite SKIPPED")) > NaniteSkipsBefore;
 
 		// THE RECEIPT MUST BE THERE, one line per cvar the row owns.
 		const FString Needle = FString::Printf(TEXT("menu setting cvar row=%s"), Row.RowLogName);
@@ -966,32 +1154,47 @@ bool FGNMenuRowsEmitCVarReceipts::RunTest(const FString& Parameters)
 		}
 
 		// AND THE TRUTHFULNESS CROSS-CHECK. Find the receipt line for the probe
-		// cvar and read the number the production code put in `after=`.
-		int32 Verified = 0;
-		for (const FString& Line : Scoped.Sink.LinesContaining(Needle))
+		// cvar and read the number the production code put in `after=` — and, over
+		// every line the row emitted, whether the apply actually MOVED anything.
+		//
+		// ⛔ `changed=` WAS NEVER ASSERTED BEFORE, and that was the hole. A receipt
+		// that logs before == after == live passed this test while the setting did
+		// nothing — and the shipped run's GI probe IS that line (before=1 after=1
+		// changed=0). The fix has two halves: the cross-check below stays, and the
+		// row must additionally show at least one changed=1 line, unless the machine
+		// makes the row a documented no-op.
+		auto TokenInt = [](const FString& Line, const TCHAR* Prefix) -> int32
 		{
-			if (!Line.Contains(FString::Printf(TEXT("name=%s"), Row.ProbeCVar)))
-			{
-				continue;
-			}
-
-			FString AfterToken;
 			TArray<FString> Tokens;
 			Line.ParseIntoArray(Tokens, TEXT(" "), false);
 			for (const FString& Token : Tokens)
 			{
-				if (Token.StartsWith(TEXT("after=")))
+				if (Token.StartsWith(Prefix))
 				{
-					AfterToken = Token;
-					break;
+					return FCString::Atoi(*Token.RightChop(FCString::Strlen(Prefix)));
 				}
 			}
-			if (AfterToken.IsEmpty())
+			return 0;
+		};
+
+		int32 Verified = 0;
+		int32 ChangedLines = 0;
+		for (const FString& Line : Scoped.Sink.LinesContaining(Needle))
+		{
+			if (TokenInt(Line, TEXT("changed=")) != 0)
+			{
+				++ChangedLines;
+			}
+			if (!Line.Contains(FString::Printf(TEXT("name=%s"), Row.ProbeCVar)))
+			{
+				continue;
+			}
+			if (!Line.Contains(TEXT("after=")))
 			{
 				continue;
 			}
 
-			const int32 Logged = FCString::Atoi(*AfterToken.RightChop(6));
+			const int32 Logged = TokenInt(Line, TEXT("after="));
 
 			bool bRegistered = false;
 			const int32 Live = ReadCVar(Row.ProbeCVar, bRegistered);
@@ -1015,7 +1218,19 @@ bool FGNMenuRowsEmitCVarReceipts::RunTest(const FString& Parameters)
 				Row.RowLogName, Row.ProbeCVar),
 			Verified > 0);
 
-		if (Verified > 0)
+		const bool bDocumentedNoOp = bShadowSubstitutionNoOp || bNaniteSkippedDuringRow;
+		AddInfo(FString::Printf(
+			TEXT("row=%s changed-lines=%d of %d%s"),
+			Row.RowLogName, ChangedLines, ReceiptLines,
+			bDocumentedNoOp ? TEXT(" (documented no-op on this machine)") : TEXT("")));
+		TestTrue(
+			*FString::Printf(
+				TEXT("row %s actually moved a cvar it owns%s"),
+				Row.RowLogName,
+				bDocumentedNoOp ? TEXT(", or is a documented no-op on this machine") : TEXT("")),
+			ChangedLines > 0 || bDocumentedNoOp);
+
+		if (Verified > 0 && (ChangedLines > 0 || bDocumentedNoOp))
 		{
 			++RowsProven;
 		}
@@ -1030,6 +1245,232 @@ bool FGNMenuRowsEmitCVarReceipts::RunTest(const FString& Parameters)
 	TestTrue(
 		TEXT("at least three of the four rows produced a truthful before/after receipt"),
 		RowsProven >= 3);
+
+	return true;
+}
+
+// ===========================================================================
+// TEST 7 — THE BOOT SEQUENCE (BUG-1)
+// ===========================================================================
+//
+// THE DEFECT THIS REPLAYS, end to end. UEngine::CreateGameUserSettings
+// (UnrealEngine.cpp:17353-17355) constructs the object, calls SetToDefaults()
+// and then LoadSettings(). LoadSettings is LoadConfig only (GameUserSettings.cpp
+// :628), and LoadConfig imports a key ONLY when the ini contains it
+// (Obj.cpp:3187-3194) — an absent key keeps whatever the object already holds.
+// Before the ownership fix SetToDefaults() wrote bGNDLSSSurfaceOwned=true on
+// EVERY boot, so a pre-fix GameUserSettings.ini (which has no such key) kept
+// that true. The profile loaded PLAYER-owned, the owner branch applied its
+// stale AA row, and SaveConfig persisted the handover.
+//
+// The fix has two halves, and this test pins both:
+//
+//   * The LATCH is mid-session only. SetToDefaults runs at boot with
+//     GIsRunning false (LaunchEngineLoop.cpp:5068 sets it after every module
+//     phase), and a menu Restore Defaults runs with it true.
+//   * A persisted `true` needs GNDLSSOwnershipSchema to be current, because
+//     the pre-fix build wrote `true` from SetToDefaults on every boot and that
+//     value therefore proves nothing.
+//
+// The replay is the engine's own call order on a fresh object and a temp ini:
+//
+//   construct -> SetToDefaults() -> LoadConfig(GetClass(), *TempIni)
+//
+// Four cases, and the first two are the required pair:
+//
+//   A  no ownership key at all (a real pre-fix profile)        -> CONFIG-owned
+//   B  ownership key + current schema (a real player choice)   -> PLAYER-owned
+//   C  ownership key WITHOUT the schema (what the pre-fix
+//      build wrote on every boot)                              -> CONFIG-owned
+//   D  a mid-session Restore Defaults (GIsRunning true)        -> PLAYER-owned
+//
+// ⛔ ON THE PRE-FIX CODE, A AND C FAIL ON THEIR `GetAAMode()` ASSERTIONS: the
+// owner branch returns the persisted TSR row instead of the live cvar (TAA).
+// That is the fail-first property of this test, and it is behavioural rather
+// than a compile-time one — the flag getter is new API, so the raw-flag
+// assertions could not have existed before the fix.
+//
+// The temp ini has to be loaded into GConfig first: LoadConfig is a SILENT
+// no-op for a filename that is not already a branch (Obj.cpp:3285 returns early
+// when `ConfigSystem->Find(ConfigFilename) == nullptr`). A test that skipped
+// that step would compare SetToDefaults' own values with themselves.
+//
+// The live state is forced to DLSS off + engine-native TAA (r.AntiAliasingMethod
+// = 2), which is what ReadLiveAAState maps to EGN_AAMode::TAA. The persisted
+// rows are TSR (A, C) and Off (B), so "read the live cvars" and "read the
+// persisted row" can never be confused.
+
+namespace
+{
+	/** The boot/session boundary SetToDefaults keys on, swapped for one scope.
+	 *  The test is not lying to the product about the world: the engine's own
+	 *  boot construction really does run before LaunchEngineLoop.cpp:5068 sets
+	 *  this, and automation tests run after it. */
+	struct FScopedGIsRunning
+	{
+		bool bSaved = false;
+		explicit FScopedGIsRunning(bool bInValue) : bSaved(GIsRunning) { GIsRunning = bInValue; }
+		~FScopedGIsRunning() { GIsRunning = bSaved; }
+	};
+
+	/** A temp GameUserSettings ini that is a real GConfig branch for its scope. */
+	struct FScopedTempGameUserSettingsIni
+	{
+		FString Path;
+		bool bLoaded = false;
+
+		explicit FScopedTempGameUserSettingsIni(const FString& Body)
+		{
+			Path = FPaths::CreateTempFilename(*FPaths::ProjectSavedDir(), TEXT("GNOwnership"), TEXT(".ini"));
+			// FPaths::CreateTempFilename only RESERVES a path — it does not create
+			// the file (Paths.cpp:1704 loops while the file exists). Write it.
+			if (!FFileHelper::SaveStringToFile(Body, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+			{
+				return;
+			}
+			GConfig->LoadFile(Path);
+			bLoaded = (GConfig->Find(Path) != nullptr);
+		}
+
+		~FScopedTempGameUserSettingsIni()
+		{
+			if (!Path.IsEmpty())
+			{
+				GConfig->UnloadFile(Path);
+				IFileManager::Get().Delete(*Path, false, true, true);
+			}
+		}
+	};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNDLSSOwnershipBootSequence,
+	"NightWithGrandpa.Settings.Ownership.PreFixProfileLoadsConfigOwned",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNDLSSOwnershipBootSequence::RunTest(const FString& Parameters)
+{
+	FCVarRestorer Restorer;
+	Restorer.Remember(TEXT("r.AntiAliasingMethod"));
+	Restorer.Remember(TEXT("r.NGX.DLSS.Enable"));
+
+	// The live state the config-owned branch must report. 2 = TAA in
+	// EAntiAliasingMethod (SceneUtils.h:44), which ReadLiveAAState maps to
+	// EGN_AAMode::TAA. DLSS's enable switch must read 0 first, or
+	// ReadLiveAAState returns the representative DLSS row instead.
+	if (IConsoleVariable* const Enable = IConsoleManager::Get().FindConsoleVariable(TEXT("r.NGX.DLSS.Enable")))
+	{
+		Enable->Set(0, ECVF_SetByCode);
+	}
+	IConsoleVariable* const Method = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod"));
+	if (!TestNotNull(TEXT("r.AntiAliasingMethod is registered, so live AA state is measurable"), Method))
+	{
+		return false;
+	}
+	Method->Set(2, ECVF_SetByCode);
+	TestEqual(TEXT("the live AA method the config-owned path reads is TAA"), Method->GetInt(), 2);
+
+	auto ReplayBoot = [this](const TCHAR* Label, const FString& IniBody) -> UGNGameUserSettings*
+	{
+		UGNGameUserSettings* const Settings = NewObject<UGNGameUserSettings>();
+		if (!TestNotNull(*FString::Printf(TEXT("%s: a settings object was constructed"), Label), Settings))
+		{
+			return nullptr;
+		}
+
+		FScopedTempGameUserSettingsIni Ini(IniBody);
+		if (!TestTrue(*FString::Printf(TEXT("%s: the temp ini is a live GConfig branch"), Label), Ini.bLoaded))
+		{
+			return nullptr;
+		}
+
+		// The engine's own order, and its own GIsRunning value.
+		FScopedGIsRunning BootBoundary(false);
+		Settings->SetToDefaults();
+		Settings->LoadConfig(Settings->GetClass(), *Ini.Path);
+
+		return Settings;
+	};
+
+	// ---------------------------------------------------------------- CASE A
+	// A real pre-fix profile: the section exists (it carries the AA row the old
+	// build wrote) but there is no ownership key.
+	const FString PreFixIni = TEXT(
+		"[/Script/GrandpaNight.GNGameUserSettings]\n"
+		"AAMode=TSR\n"
+		"bRayReconstruction=False\n");
+
+	if (UGNGameUserSettings* const A = ReplayBoot(TEXT("A"), PreFixIni))
+	{
+		TestFalse(
+			TEXT("A: a pre-fix profile with no ownership key loads CONFIG-owned"),
+			A->IsDLSSSurfaceOwnedByPlayer());
+		TestEqual(
+			TEXT("A: config-owned GetAAMode reports the live cvar (TAA), not the stale persisted TSR row"),
+			static_cast<int32>(A->GetAAMode()), static_cast<int32>(EGN_AAMode::TAA));
+		AddInfo(FString::Printf(TEXT("A: owned=%d AAMode=%d (2 = TAA)"),
+			A->IsDLSSSurfaceOwnedByPlayer() ? 1 : 0, static_cast<int32>(A->GetAAMode())));
+	}
+
+	// ---------------------------------------------------------------- CASE B
+	// The control: the same key the pre-fix build wrote, but backed by the
+	// schema a player action writes. This one MUST stay player-owned.
+	const FString PlayerChoiceIni = TEXT(
+		"[/Script/GrandpaNight.GNGameUserSettings]\n"
+		"bGNDLSSSurfaceOwned=True\n"
+		"GNDLSSOwnershipSchema=1\n"
+		"AAMode=Off\n");
+
+	if (UGNGameUserSettings* const B = ReplayBoot(TEXT("B"), PlayerChoiceIni))
+	{
+		TestTrue(
+			TEXT("B: a schema-backed ownership key loads PLAYER-owned"),
+			B->IsDLSSSurfaceOwnedByPlayer());
+		TestEqual(
+			TEXT("B: player-owned GetAAMode reports the persisted row (Off), not the live one"),
+			static_cast<int32>(B->GetAAMode()), static_cast<int32>(EGN_AAMode::Off));
+		AddInfo(FString::Printf(TEXT("B: owned=%d AAMode=%d (0 = Off)"),
+			B->IsDLSSSurfaceOwnedByPlayer() ? 1 : 0, static_cast<int32>(B->GetAAMode())));
+	}
+
+	// ---------------------------------------------------------------- CASE C
+	// What the shipped pre-fix BUILD left on disk: the key set to true by
+	// SetToDefaults, with no schema. The value does not prove intent.
+	const FString PollutedIni = TEXT(
+		"[/Script/GrandpaNight.GNGameUserSettings]\n"
+		"bGNDLSSSurfaceOwned=True\n"
+		"AAMode=TSR\n");
+
+	if (UGNGameUserSettings* const C = ReplayBoot(TEXT("C"), PollutedIni))
+	{
+		TestFalse(
+			TEXT("C: a pre-schema `true` written by the pre-fix boot does not prove intent"),
+			C->IsDLSSSurfaceOwnedByPlayer());
+		TestEqual(
+			TEXT("C: therefore the row reports the live cvar (TAA), not the persisted TSR row"),
+			static_cast<int32>(C->GetAAMode()), static_cast<int32>(EGN_AAMode::TAA));
+		AddInfo(FString::Printf(TEXT("C: owned=%d AAMode=%d (2 = TAA)"),
+			C->IsDLSSSurfaceOwnedByPlayer() ? 1 : 0, static_cast<int32>(C->GetAAMode())));
+	}
+
+	// ---------------------------------------------------------------- CASE D
+	// The OTHER caller of SetToDefaults: a mid-session Restore Defaults. It must
+	// still take the surface, or a reset would write nothing over the player's
+	// earlier 0x0E writes and the menu would lie (the :3078-3092 rationale).
+	{
+		UGNGameUserSettings* const D = NewObject<UGNGameUserSettings>();
+		if (TestNotNull(TEXT("D: a settings object was constructed"), D))
+		{
+			FScopedGIsRunning MidSession(true);
+			D->SetToDefaults();
+
+			TestTrue(
+				TEXT("D: a mid-session Restore Defaults still takes the DLSS surface"),
+				D->IsDLSSSurfaceOwnedByPlayer());
+			TestEqual(
+				TEXT("D: ... and states the shipped DLSS row"),
+				static_cast<int32>(D->GetAAMode()), static_cast<int32>(EGN_AAMode::DLSSQuality));
+		}
+	}
 
 	return true;
 }

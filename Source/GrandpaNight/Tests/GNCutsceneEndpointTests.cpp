@@ -354,7 +354,7 @@ bool FGNCutsceneCameraCutsAreBound::RunTest(const FString& Parameters)
 	// and the second half of that was FALSE. The only cut assertion in the body was
 	// `TestEqual(Bound, Sections)`, and with no camera cut track BOTH counters return 0 -
 	// CountCameraCutSections() sums GetAllSections() over tracks that Cast<UMovieSceneCameraCutTrack>
-	// successfully, and there are none (GNCutsceneEndpoint.cpp:179-201). So the shipped state of
+	// successfully, and there are none (GNCutsceneEndpoint.cpp:261-283). So the shipped state of
 	// all three assets evaluated that line as TestEqual(0, 0): PASS. A test written to catch a
 	// missing feature was green over the missing feature.
 	//
@@ -370,8 +370,15 @@ bool FGNCutsceneCameraCutsAreBound::RunTest(const FString& Parameters)
 	// printed directly above it. A red for missing CONTENT is the suite working. A green for it
 	// is the suite lying.
 	//
-	// This assertion is therefore EXPECTED TO BE RED until author_cutscenes.py re-authors the
-	// three assets with a camera cut track. That red is the receipt, not a regression.
+	// ⛔ IT IS NOT RED ANY MORE, AND THIS COMMENT USED TO SAY IT WAS (RV26-10). The
+	// sentence "EXPECTED TO BE RED until author_cutscenes.py re-authors the three
+	// assets" was true when written and false by the 2026-10 re-authoring: the run
+	// that last counted this suite reports `cut_tracks=1 counted_cuts=1` for each of
+	// CS_01_Gate, CS_02_Factory and CS_03_Dawn, and
+	// `camera cuts across the three assets: sections=3 bound=3`
+	// (_staging/testrun_w98b_nullrhi.log:4142-4145), with the test Success. A stale
+	// "expected red" is the same disease as a green over a missing feature, in the
+	// other direction: it teaches the next reader to dismiss a genuine red.
 	TestTrue(FString::Printf(
 			TEXT("%s is a real LevelSequence with an event track, so it can be played and "
 				 "its keys can reach the receiver"), AssetName),
@@ -513,7 +520,7 @@ bool FGNCutscenePayloadUsesTheContract::RunTest(const FString& Parameters)
 	//
 	// It DOES require that each key with a non-empty Action names a known action,
 	// because an unknown action is refused by HandleCutsceneEvent
-	// (GNCutsceneReceiver.cpp:323-334) and a refused payload is a silent beat.
+	// (GNCutsceneReceiver.cpp:395-406) and a refused payload is a silent beat.
 	//
 	// ⛔ THE OUTER `continue` ON A NULL SEQUENCE WAS A VACUOUS PATH - the same
 	// defect, fixed in CameraCutsAreBound and EventKeysExist, in a third place.
@@ -575,7 +582,7 @@ bool FGNCutscenePayloadUsesTheContract::RunTest(const FString& Parameters)
 			else
 			{
 				AddError(FString::Printf(
-					TEXT("%s[%d] unknown Action '%s' - HandleCutsceneEvent refuses it (GNCutsceneReceiver.cpp:323-334)"),
+					TEXT("%s[%d] unknown Action '%s' - HandleCutsceneEvent refuses it (GNCutsceneReceiver.cpp:395-406)"),
 					AssetName, Index, *Payload.Action));
 			}
 
@@ -672,11 +679,17 @@ bool FGNCutsceneMissingSequenceIsLoud::RunTest(const FString& Parameters)
 	TestFalse(TEXT("a refused call always leaves a reason"),
 		Endpoint->LastRefusalReason.IsEmpty());
 
-	// And the round trip that matters: the reason must be CLEARED by a refused
-	// call, not accumulate. A stale reason from a previous failure is how a later
-	// success is misread as a failure.
+	// And the contract that matters (RV26-05): StopCutscene is not a
+	// PlayCutsceneByName call, so it must NOT clear the reason - the field means
+	// "why the last PLAY attempt was refused", and clearing it here would erase
+	// the diagnosis a caller actually wants. The assertion below used to say the
+	// opposite ("the reason must be CLEARED by a refused call"), which the product
+	// never did: StopCutscene leaves LastRefusalReason untouched, and the next
+	// PlayCutsceneByName clears it at entry.
 	TestTrue(TEXT("StopCutscene on nothing playing returns false"),
 		!Endpoint->StopCutscene());
+	TestEqual(TEXT("a failed StopCutscene does NOT clear the last play refusal"),
+		Endpoint->LastRefusalReason, FString(TEXT("no-world")));
 
 	return true;
 }
@@ -722,9 +735,17 @@ bool FGNCutsceneDoubleFireGuardIsExact::RunTest(const FString& Parameters)
 	}
 
 	// MEASURED 2026-10-01: 0 occurrences of SequenceEvent__ENTRYPOINT and
-	// OnCutsceneEvent in all three assets. If a Phase B lane binds the endpoints
-	// this FAILS, which is the point - it is the tripwire for the Phase B change,
-	// and its failure message is the instruction to set bMirrorEventPayloads=false.
+	// OnCutsceneEvent in all three assets. This counter going non-zero is the
+	// signal that a Phase B lane bound endpoints in the EDITOR (RV26-06).
+	//
+	// ⛔ The old text called this a tripwire whose message is "the instruction to
+	// set bMirrorEventPayloads=false". That instruction is wrong: the mirror guard
+	// is PER KEY (`Ptrs.Function == nullptr` in MirrorEventsInWindow), so a
+	// PARTIALLY bound asset is handled as driver=mixed - engine-bound keys are
+	// skipped and the unbound ones still mirror. Flipping the whole flag off on
+	// the first bound key would silently drop every key the editor did not bind.
+	// What this total is good for is the phase report ("no asset is bound yet"),
+	// not a switch setting.
 	TestEqual(FString::Printf(
 			TEXT("all three assets loaded, so the two totals below are totals of all three "
 				 "(failed loads: %d)"), FailedLoads),
@@ -734,8 +755,9 @@ bool FGNCutsceneDoubleFireGuardIsExact::RunTest(const FString& Parameters)
 	TestTrue(TEXT("the three sequences carry event keys in total"), TotalKeys > 0);
 
 	AddInfo(FString::Printf(
-		TEXT("total_event_keys=%d total_engine_bound=%d - if engine_bound is no longer 0, "
-			 "the endpoints are bound and bMirrorEventPayloads must go false per actor"),
+		TEXT("total_event_keys=%d total_engine_bound=%d - engine_bound == total_event_keys means "
+			 "EVERY key is bound and the mirror can go off; a smaller non-zero value is a MIX, "
+			 "and the per-key guard (Ptrs.Function == nullptr) is what makes mixed mode safe"),
 		TotalKeys, TotalBound));
 	return true;
 }
@@ -750,7 +772,7 @@ bool FGNCutsceneDoubleFireGuardIsExact::RunTest(const FString& Parameters)
 //   * The window is half-open, (From, To].
 //   * `MirroredUpToSeconds` was seeded `0.0`, so the first window was `(0.0, Now]`.
 //   * `0.0 > 0.0` is FALSE, so a key authored at exactly t = 0 was dropped.
-//   * Tick sets `From := To` for the next window (:395), so every later `From` is
+//   * Tick sets `From := To` for the next window (:608), so every later `From` is
 //     `> 0` and `> From` excludes 0 for good. The key was unreachable, not merely
 //     late.
 //   * The dropped key is `event_index=0`, which on CS_01_Gate is
@@ -814,7 +836,7 @@ bool FGNCutsceneMirrorWindowAdmitsTheFrameZeroKey::RunTest(const FString& Parame
 		  TEXT("FIRST WINDOW, a NEGATIVE key IS admitted - the open bound is now below zero. "
 			   "Harmless in the product and the clamp is what makes it harmless: "
 			   "MirrorEventsInWindow clamps every key into the playback range BEFORE the "
-			   "predicate (GNCutsceneEndpoint.cpp:702-704), and a range cannot start below "
+			   "predicate (GNCutsceneEndpoint.cpp:1111-1115), and a range cannot start below "
 			   "zero. Asserted as true so this file cannot imply the clamp is the predicate.") },
 		{ First,                    0.5,        0.25,  true,
 		  TEXT("FIRST WINDOW, strictly inside") },
@@ -875,10 +897,10 @@ bool FGNCutsceneMirrorWindowAdmitsTheFrameZeroKey::RunTest(const FString& Parame
 
 		// ⛔ THE FIRST WINDOW IS NOT A RAMP FROM THE SEED, and getting this wrong
 		// is what made the first version of this test dispatch ZERO keys. `To` is
-		// the sequence PLAYER's current time (GNCutsceneEndpoint.cpp:391), not
+		// the sequence PLAYER's current time (GNCutsceneEndpoint.cpp:604), not
 		// `From + DeltaSeconds`. So on the first tick `To` is already a real
 		// playback time and the seed contributes exactly ONE enormous window
-		// (-1e9, firstTick] - after which `From := To` (:395) and the walk is
+		// (-1e9, firstTick] - after which `From := To` (:608) and the walk is
 		// ordinary. Ramping `From` from -1e9 by 1/60 per step leaves it at about
 		// -1e9 after 240 steps, and every window misses every key.
 		TArray<int32> Dispatched;
@@ -1010,13 +1032,19 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 
 	// CATCHES: a sequence naming a voice id that subtitles.json does not carry.
 	// PlayVoiceLineById refuses it with reason=not-a-voice-line-id
-	// (GNCutsceneReceiver.cpp:423-434) and the cutscene plays on without the line
-	// - a beat whose dialogue was authored and then silently dropped.
+	// (GNCutsceneReceiver.cpp:495-505, the refusal log at :503) and the cutscene
+	// plays on without the line - a beat whose dialogue was authored and then
+	// silently dropped.
 	//
-	// MEASURED 2026-10-01 from the assets' own strings: CS_01 carries
-	// grandpa_01/02 + ignat_02/03; CS_02 carries ignat_05/08 + grandpa_04;
-	// CS_03 carries grandpa_08. All 22 ids are subtitles.json keys, but "all 22
-	// ids exist" is not "these 8 do".
+	// ⛔ THE KEY SET IS READ FROM THE ASSETS, NOT HARDCODED (RV26-01). This block
+	// used to carry eight strings "verified from the byte scan on disk", and the
+	// oracle had ALREADY drifted: the baked CS_03_Dawn table names `grandma_03` at
+	// index 1 (CutsceneScripts/CS_03_Dawn.json:25), and it was
+	// not in the list - so a cutscene naming any key outside those eight could be
+	// refused at runtime while this test stayed green. It is the same "second
+	// hand-written copy" defect the project fixed for the controls legend. The
+	// LineIds now come from the three sequences themselves, so a re-authored
+	// cutscene is covered without editing this file.
 	//
 	// ⛔ THE SUBSYSTEM IS A *WORLD* SUBSYSTEM, and the phase-A draft reached for
 	// the GameInstance accessor. UGNVoiceSubsystem derives from
@@ -1084,11 +1112,46 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// The keys the assets actually name, verified from the byte scan on disk.
-	const TArray<FString> AuthoredKeys = {
-		TEXT("grandpa_01"), TEXT("grandpa_02"), TEXT("ignat_02"), TEXT("ignat_03"),
-		TEXT("ignat_05"), TEXT("ignat_08"), TEXT("grandpa_04"), TEXT("grandpa_08")
-	};
+	// The keys the assets actually name, read from their own payload maps.
+	// A SET, because two sequences naming the same line is one key and two rows
+	// would double every per-key assertion below.
+	TSet<FString> DerivedKeySet;
+	for (const TCHAR* const AssetName : Cutscenes)
+	{
+		ULevelSequence* const Sequence = LoadCutscene(AssetName);
+		if (!TestNotNull(FString::Printf(
+				TEXT("%s loads, so the LineIds it names can be read"), AssetName), Sequence))
+		{
+			continue;
+		}
+		const int32 AssetKeys = AGNCutsceneEndpoint::CountEventKeys(Sequence);
+		TestTrue(FString::Printf(TEXT("%s carries event keys to read (found %d)"),
+			AssetName, AssetKeys), AssetKeys > 0);
+
+		for (int32 KeyIndex = 0; KeyIndex < AssetKeys; ++KeyIndex)
+		{
+			FGNCutscenePayload Payload;
+			FString Refusal;
+			if (!AGNCutsceneEndpoint::DescribeEventPayload(Sequence, KeyIndex, Payload, Refusal))
+			{
+				AddError(FString::Printf(TEXT("%s[%d] payload unreadable: %s"),
+					AssetName, KeyIndex, *Refusal));
+				continue;
+			}
+			if (Payload.Action == TEXT("PlayVoiceLine") && !Payload.LineId.IsEmpty())
+			{
+				DerivedKeySet.Add(Payload.LineId);
+			}
+		}
+	}
+	TestTrue(FString::Printf(
+			TEXT("the three cutscenes name at least one PlayVoiceLine LineId in total "
+				 "(found %d DISTINCT keys) - with none, every per-key row below would be vacuous"),
+			DerivedKeySet.Num()),
+		DerivedKeySet.Num() > 0);
+
+	TArray<FString> AuthoredKeys = DerivedKeySet.Array();
+	AuthoredKeys.Sort();
 
 	// =======================================================================
 	// ⛔⛔ THE LOOP THIS REPLACES, AND WHY IT WAS WORTHLESS. Quoted in full
@@ -1132,7 +1195,7 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 	// ticket - and per the brief for this change, a deferred iteration must be
 	// expressed as an EXPLICIT COUNT ASSERTION instead of as an early exit. So
 	// there is no `break` here, and "one pass is enough" is now the aggregate
-	// equality further down: all eight keys, both languages, no early exit.
+	// equality further down: every derived key, both languages, no early exit.
 	// =======================================================================
 
 	// The two languages the manifest carries per row. The receiver resolves in
@@ -1160,7 +1223,7 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 			// THE PER-KEY CONTRACT, and it is an EQUALITY on purpose.
 			//
 			//   0 ids  -> the receiver refuses with reason=not-in-Audio/Voice/subtitles.json
-			//             (GNCutsceneReceiver.cpp:510-514): the key is not a line the
+			//             (GNCutsceneReceiver.cpp:508-514): the key is not a line the
 			//             pack ships, so the cutscene plays on without its dialogue.
 			//   2+ ids -> two different ids both point at this key's file. Nothing in
 			//             the receiver can express that; one of the two is playing the
@@ -1173,7 +1236,7 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 			// says WHICH line broke rather than that "a line" did.
 			TestEqual(FString::Printf(
 					TEXT("the manifest carries exactly one line for key '%s' in %s (found %d) - "
-						 "0 is reason=not-in-Audio/Voice/subtitles.json at GNCutsceneReceiver.cpp:510-514, "
+						 "0 is reason=not-in-Audio/Voice/subtitles.json at GNCutsceneReceiver.cpp:508-514, "
 						 "and 2 or more means two ids share this file and one of them is playing "
 						 "the wrong line's audio"),
 					*Key, *UEnum::GetValueAsString(Lang), Ids.Num()),
@@ -1217,7 +1280,8 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 	 //     "grandpa_07", so:
 	//       * key 'grandpa_01' finds 0 ids  -> its row FAILS (found 0, expected 1)
 	//       * key 'grandpa_07' finds 2 ids -> its row FAILS (found 2, expected 1)
-	//       * KeysResolvedExactlyOnce drops to 14 of 16 -> the aggregate FAILS
+	//       * KeysResolvedExactlyOnce drops by two (one key, two languages) -> the
+	//         aggregate FAILS
 	//     Three red rows, and the message on each names the key and the count.
 	//     This is the case the `break` made invisible: the old assertion read
 	//     "at least one line resolves" and grandpa_01's row was never examined.
@@ -1235,15 +1299,16 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 	//     ResolveVoiceFile(Grandpa01, ...) takes the miss branch at :472 and
 	 //     returns empty - which VoiceIdsForKey treats as "not this key":
 	//       * key 'grandpa_01' finds 0 ids  -> FAILS (found 0, expected 1)
-	//       * KeysResolvedExactlyOnce drops to 14 of 16 -> the aggregate FAILS
-	 //       * IdsBehindRu drops to 7        -> the set-equality below FAILS
+	//       * KeysResolvedExactlyOnce drops by two (one key, two languages) -> the
+	//         aggregate FAILS
+	 //       * IdsBehindRu drops by one -> the set-equality below FAILS
 	//     Three independent rows, all naming grandpa_01.
 	// =======================================================================
 
 	// THE AGGREGATE, which is where "the dispatched set equals the authored set"
 	// is actually stated. Both sides, because they fail in different directions:
 	// the key side catches a key nobody can resolve, the id side catches two keys
-	// landing on one id while the key side still reads 8.
+	// landing on one id while the key side still reads every key.
 	TestEqual(FString::Printf(
 			TEXT("all %d authored keys resolve to exactly one line in EACH of the %d languages "
 				 "(%d of %d rows) - a per-key assertion can be satisfied by a loop that "
@@ -1253,7 +1318,7 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 
 	TestEqual(FString::Printf(
 			TEXT("the %d authored keys resolve to %d DISTINCT ids in Russian - fewer means two "
-				 "of the eight share one file"), AuthoredKeys.Num(), AuthoredKeys.Num()),
+				 "of them share one file"), AuthoredKeys.Num(), AuthoredKeys.Num()),
 		IdsBehindRu.Num(), AuthoredKeys.Num());
 
 	TestEqual(FString::Printf(
@@ -1265,7 +1330,7 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 	// ---- THE INSTRUMENT IS A MEASUREMENT, NOT A CONSTANT ------------------------
 	// Negative control. Without it, every `== 1` above is satisfied by a helper
 	// that always returns one row, and the whole block would be a tautology with
-	// eight labels on it. Same idea as GNVerbDriverTests.cpp's EmptyScriptProducesNothing
+	// one label per key on it. Same idea as GNVerbDriverTests.cpp's EmptyScriptProducesNothing
 	// and the same reason the audit called those out as good practice.
 	{
 		TArray<EGNVoiceLineId> Ids;
@@ -1306,6 +1371,126 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 }
 
 // ===========================================================================
+// 8b. THE BAKED SCRIPT TABLES AGREE WITH THE ASSETS
+// ===========================================================================
+//
+// RV12-F10. The cooked route reads <ProjectDir>/CutsceneScripts/<Name>.json
+// instead of the sequence's WITH_EDITORONLY_DATA payload map, because a cook
+// eats that map (GNCutsceneEndpoint.h:109-119). The consequence is a SECOND
+// COPY of every payload, generated by _staging/build/bake_cutscene_scripts.py,
+// and a generator with no cross-check drifts silently: the table is what a
+// packaged build ACTUALLY dispatches, so a wrong row there is a wrong voice
+// line or a missing input lock in the shipped game, and nothing in the editor
+// notices.
+//
+// This is the cross-check. For each cutscene it asserts:
+//   * the table parses at all (LoadScriptTable > 0, no refusal),
+//   * the row count equals the sequence's own CountEventKeys,
+//   * the indices are exactly {0 .. N-1}, each once,
+//   * every payload field is byte-identical to DescribeEventPayload's reading
+//     of the SAME flattened index.
+//
+// It does NOT assert the table's `frame` against the editor's tick resolution:
+// the asset is the source of truth for timing, so a re-timed sequence
+// legitimately re-bakes. Payload drift is the defect class this exists for.
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCutsceneScriptTableMatchesTheAssets,
+	"NightWithGrandpa.Cutscene.ScriptTableMatchesTheAssets",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNCutsceneScriptTableMatchesTheAssets::RunTest(const FString& Parameters)
+{
+	using namespace GNCutsceneEndpointTestsPrivate;
+
+	int32 TotalRows = 0;
+	for (const TCHAR* const AssetName : Cutscenes)
+	{
+		const FName CutsceneName(AssetName);
+		const FString TablePath = AGNCutsceneEndpoint::ScriptTablePath(CutsceneName);
+		if (!TestTrue(FString::Printf(TEXT("%s has a script-table path (got '%s')"),
+				AssetName, *TablePath), !TablePath.IsEmpty()))
+		{
+			continue;
+		}
+
+		TArray<FGNCutsceneScriptEvent> TableEvents;
+		FString Refusal;
+		const int32 TableCount = AGNCutsceneEndpoint::LoadScriptTable(
+			CutsceneName, TableEvents, Refusal);
+		if (!TestTrue(FString::Printf(
+				TEXT("%s: the committed table at '%s' parses (count=%d, refusal='%s')"),
+				AssetName, *TablePath, TableCount, *Refusal),
+			TableCount > 0 && Refusal.IsEmpty()))
+		{
+			continue;
+		}
+
+		ULevelSequence* const Sequence = LoadCutscene(AssetName);
+		if (!TestNotNull(FString::Printf(TEXT("%s loads, so its payload map can be read"),
+				AssetName), Sequence))
+		{
+			continue;
+		}
+		const int32 AssetKeys = AGNCutsceneEndpoint::CountEventKeys(Sequence);
+		TestEqual(FString::Printf(
+				TEXT("%s: the table carries one row per event key on the asset"), AssetName),
+			TableCount, AssetKeys);
+
+		TSet<int32> SeenIndices;
+		for (const FGNCutsceneScriptEvent& Row : TableEvents)
+		{
+			TestTrue(FString::Printf(
+					TEXT("%s: table row index %d is inside [0, %d)"),
+					AssetName, Row.Index, AssetKeys),
+				Row.Index >= 0 && Row.Index < AssetKeys);
+			TestFalse(FString::Printf(
+					TEXT("%s: table row index %d occurs once - a doubled row means another key "
+						 "is missing, which a bare count cannot see"), AssetName, Row.Index),
+				SeenIndices.Contains(Row.Index));
+			SeenIndices.Add(Row.Index);
+
+			FGNCutscenePayload AssetPayload;
+			FString AssetRefusal;
+			if (!AGNCutsceneEndpoint::DescribeEventPayload(
+					Sequence, Row.Index, AssetPayload, AssetRefusal))
+			{
+				AddError(FString::Printf(TEXT("%s: asset payload for index %d unreadable: %s"),
+					AssetName, Row.Index, *AssetRefusal));
+				continue;
+			}
+
+			// The six authored strings, field by field. Empty means "not authored"
+			// on BOTH sides, so an empty table cell passes exactly when the asset is
+			// empty too - the contract the receiver's own parser relies on.
+			TestEqual(FString::Printf(TEXT("%s[%d].Action: table matches asset"),
+				AssetName, Row.Index), Row.Payload.Action, AssetPayload.Action);
+			TestEqual(FString::Printf(TEXT("%s[%d].LineId: table matches asset"),
+				AssetName, Row.Index), Row.Payload.LineId, AssetPayload.LineId);
+			TestEqual(FString::Printf(TEXT("%s[%d].CueId: table matches asset"),
+				AssetName, Row.Index), Row.Payload.CueId, AssetPayload.CueId);
+			TestEqual(FString::Printf(TEXT("%s[%d].Flag: table matches asset"),
+				AssetName, Row.Index), Row.Payload.Flag, AssetPayload.Flag);
+			TestEqual(FString::Printf(TEXT("%s[%d].Value: table matches asset"),
+				AssetName, Row.Index), Row.Payload.Value, AssetPayload.Value);
+			TestEqual(FString::Printf(TEXT("%s[%d].IntArg: table matches asset"),
+				AssetName, Row.Index), Row.Payload.IntArg, AssetPayload.IntArg);
+		}
+
+		TestEqual(FString::Printf(
+				TEXT("%s: the index set is exactly {0 .. %d}, each once"),
+				AssetName, AssetKeys - 1),
+			SeenIndices.Num(), AssetKeys);
+		TotalRows += TableCount;
+	}
+
+	TestTrue(FString::Printf(
+			TEXT("at least one table row was cross-checked in total (checked %d) - a zero here "
+				 "would make every assertion above vacuous"), TotalRows),
+		TotalRows > 0);
+	return true;
+}
+
+// ===========================================================================
 // 9. A CUTCENE ACTUALLY PLAYS. The runtime proof, not the asset proof.
 //
 // Tests 1-8 are all static: they read the three .uasset and check that they are
@@ -1320,16 +1505,22 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 //
 // THE MENU GATE IS BYPASSED DELIBERATELY, and the bypass is the point rather
 // than a convenience. In the product the cue defers to the first tick after
-// UGNMenuSystem::IsMenuOpen() goes false (GNCutsceneEndpoint.cpp:361-364), which
-// in a headless run is never. So bAutoCueOnMenuClose is set false and the cue
-// is issued directly - the gate is tested by the fact that it exists in the
-// source, and what is under test here is the playback chain BEHIND it.
+// UGNMenuSystem::IsMenuOpen() goes false (GNCutsceneEndpoint.cpp:569-577, the
+// gate at :574), which in a headless run is never. So bAutoCueOnMenuClose is
+// set false and the cue is issued directly - the gate is tested by the fact
+// that it exists in the source, and what is under test here is the playback
+// chain BEHIND it.
 //
-// The mirrored-event COUNT is asserted, not assumed. The plan's own acceptance
-// line is "mirrored_events must be > 0; if it is 0 while event_keys > 0, the
-// mirror's window arithmetic is wrong", and event_keys is already known to be 1
-// per asset from test 4. A pass here with zero mirrored events would be the
-// exact silent failure this class was written to end.
+// The mirrored-event COUNT is REPORTED here and decided in PIE, not asserted as
+// a threshold (RV26-03). The plan's original acceptance line was
+// "mirrored_events must be > 0" - and that line was green for this project's
+// entire history while event_index=0 (SetGameplayFlag GN_InputLocked) was being
+// dropped on all three cutscenes, so the player was never locked during any of
+// them. The count is now an EQUALITY against event_keys in PIE, and the
+// headless half that CAN be decided here - the frame-zero key the seed fix
+// admits - is asserted on the window predicate in
+// MirrorWindowAdmitsTheFrameZeroKey. Measured in this fixture:
+// `event_keys=7 mirrored_events=1` (_staging/testrun_w98b_nullrhi.log:4123).
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCutsceneActuallyPlays,
 	"NightWithGrandpa.Cutscene.ActuallyPlays",
@@ -1363,9 +1554,11 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 	// ULevelSequencePlayer evaluates from the world's tick, and with no
 	// UGameInstance the world has no game instance to route it through: Play()
 	// succeeds, IsPlaying() goes true, and the player then never advances - the
-	// cutscene sits at frame zero forever and MirroredEventCount stays 0. That
-	// reads exactly like a broken mirror and is not one. This is the same lesson
-	// the fall-death fixture learned (GameplayHomeTests.cpp:298-307).
+	// cutscene sits at frame zero forever. That reads exactly like a broken
+	// mirror and is not one. (The count itself is NOT the tell: with the seed fix
+	// a frame-zero player still mirrors the t = 0 key, so `mirrored_events=1`
+	// here means "admitted the first key", not "advanced".) This is the same
+	// lesson the fall-death fixture learned (GameplayHomeTests.cpp:298-307).
 	UGameInstance* const GameInstance = NewObject<UGameInstance>(GEngine);
 	if (!TestNotNull(TEXT("a game instance exists for the world to route ticks through"),
 			GameInstance))
@@ -1379,7 +1572,8 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 
 	// Both calls, both load-bearing: InitializeActorsForPlay route-initializes
 	// the level, SetBegunPlay is what PostActorConstruction gates BeginPlay on
-	// (Actor.cpp:4509). A world without the second leaves every actor
+	// (Actor.cpp:4546-4563, `World->HasBegunPlay()` in PostActorConstruction). A
+	// world without the second leaves every actor
 	// pre-BeginPlay and the endpoint's own BeginPlay never runs.
 	World->InitializeActorsForPlay(FURL());
 	World->SetBegunPlay(true);
@@ -1394,15 +1588,21 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 			{
 				return;
 			}
+			// ⛔ END THE WORLD THE WAY THE ENGINE DOES (RV26-07). The manual
+			// FActorRange + RouteEndPlay loop this replaces called every actor's
+			// EndPlay but ran NONE of UWorld::EndPlay's own bookkeeping, and it left
+			// the GameInstance alive past the world it owns. UWorld::EndPlay
+			// (World.h:3980) routes EndPlay to every actor AND tears down the world's
+			// own state; GameInstance->Shutdown() deinitializes the subsystems the
+			// endpoint and the menu gate look up, which is what a process that
+			// creates a world per test needs before the next one starts.
+			if (OwningGameInstance != nullptr)
+			{
+				OwningGameInstance->Shutdown();
+			}
 			if (World->AreActorsInitialized())
 			{
-				for (AActor* const Actor : FActorRange(World))
-				{
-					if (Actor)
-					{
-						Actor->RouteEndPlay(EEndPlayReason::LevelTransition);
-					}
-				}
+				World->EndPlay(EEndPlayReason::LevelTransition);
 			}
 			if (GEngine != nullptr)
 			{
@@ -1475,7 +1675,7 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 	// rather than skipped. The sequences are short; 4 s at 1/60 covers them.
 	//
 	// ⛔ THE WORLD IS TICKED, NOT Endpoint->Tick(). Tick is protected
-	// (GNCutsceneEndpoint.h:219) and protected for a good reason - it is the
+	// (GNCutsceneEndpoint.h:375) and protected for a good reason - it is the
 	// engine's tick slot, not an API. Driving the world instead is also the more
 	// honest test: it is what actually happens in PIE, and it exercises the
 	// actor's tick registration rather than bypassing it.
@@ -1503,13 +1703,16 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 		TEXT("CS_01_Gate: event_keys=%d mirrored_events=%d playing_after=%d"),
 		EventKeys, Mirrored, Endpoint->IsPlaying() ? 1 : 0));
 
-	// ⛔ THE MIRROR COUNT IS REPORTED HERE AND ASSERTED IN PIE, and the reason is
-	// the fixture, not the product. A ULevelSequencePlayer is advanced by the
-	// real game's tick loop; a synthesized UWorld::CreateWorld does not drive it
-	// even with a GameInstance attached (which this test now has, and which is
-	// what took the run to find out). Measured: event_keys=7, mirrored_events=0,
-	// still playing after 240 ticks - a player sitting at frame zero, not a
-	// mirror with broken window arithmetic.
+	// ⛔ THE MIRROR IS OBSERVED HERE - ONE EVENT, THE ONE AT t = 0 (RV26-03). A
+	// ULevelSequencePlayer is not ADVANCED by a synthesized UWorld::CreateWorld
+	// even with a GameInstance attached, so the player sits at frame zero; but the
+	// endpoint's first tick still samples t = 0, and the half-open window admits
+	// the frame-zero key - which is exactly the GN_InputLocked key the seed fix
+	// exists for. Measured: `event_keys=7 mirrored_events=1 playing_after=1`
+	// (_staging/testrun_w98b_nullrhi.log:4123). The sentence this replaces said
+	// `mirrored_events=0` and "neither the mirror nor the end-of-sequence could be
+	// observed here"; the mirror IS observed here, only the REST of the sequence
+	// and its end are not.
 	//
 	// The research plan is explicit about the same thing: "Run this in PIE, not
 	// the editor viewport".
@@ -1536,8 +1739,9 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 	// the chain that used to be missing entirely - before this endpoint, a full
 	// 360 s night produced zero cutscene lines.
 	AddInfo(Endpoint->IsPlaying()
-		? TEXT("PENDING PIE: still playing after 240 headless ticks, so neither the "
-			 "mirror nor the end-of-sequence could be observed here. Run L_ParkNight "
+		? TEXT("PENDING PIE: still playing after 240 headless ticks, so only the "
+			 "frame-zero mirror was observed here (mirrored_events=1); the rest of the "
+			 "sequence and its end were not. Run L_ParkNight "
 			 "in PIE and check TWO numbers, both against the same asset's event_keys:\n")
 		  TEXT("  (1) 'cutscene endpoint FINISHED ... mirrored_events=N'  ->  N MUST EQUAL "
 			 "event_keys (7 for CS_01_Gate), not merely N > 0. `> 0` is green over a "
@@ -1556,11 +1760,16 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 		: TEXT("PENDING PIE: the cutscene finished inside the headless world, which is "
 			 "not expected - re-check the tick setup before trusting the mirror count."));
 
+	// ⛔ Endpoint->IsPlaying() IS NOT A CONJUNCT HERE (RV26-03). It used to be, and
+	// that made the assertion demand that the sequence player did NOT advance in
+	// 240 ticks - a statement about the FIXTURE, not the product, which turns red
+	// the day the fixture improves and says nothing about world -> load -> Play.
+	// Sequence != nullptr, bStarted, the immediate IsPlaying() check after Play()
+	// and the active-name equality above already close that chain.
 	TestTrue(FString::Printf(
 			TEXT("the sequence resolved and started: %d event keys are present to mirror, "
-				 "so the chain world -> load -> Play is closed even where the tick loop "
-				 "is not"), EventKeys),
-		(Sequence != nullptr) && bStarted && Endpoint->IsPlaying());
+				 "so the chain world -> load -> Play is closed"), EventKeys),
+		(Sequence != nullptr) && bStarted);
 
 	return true;
 }

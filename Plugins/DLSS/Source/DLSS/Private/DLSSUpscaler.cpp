@@ -241,7 +241,7 @@ FIntPoint FDLSSPassParameters::GetOutputExtent() const
 
 bool FDLSSPassParameters::Validate() const
 {
-	checkf(OutputViewRect.Min == FIntPoint::ZeroValue,TEXT("The DLSS OutputViewRect %dx%d must be non-zero"), OutputViewRect.Min.X, OutputViewRect.Min.Y);
+	checkf(OutputViewRect.Min == FIntPoint::ZeroValue, TEXT("The DLSS OutputViewRect must have a zero origin, but its Min is (%d,%d)"), OutputViewRect.Min.X, OutputViewRect.Min.Y);
 	return true;
 }
 
@@ -251,7 +251,7 @@ static EDLSSPreset GetDLSSPresetFromCVarValue(int32 InCVarValue)
 	{
 		return static_cast<EDLSSPreset>(InCVarValue);
 	}
-	UE_LOG(LogDLSS, Warning, TEXT("Invalid r.NGX.DLSS.DLSSPreset value %d"), InCVarValue);
+	UE_LOG(LogDLSS, Warning, TEXT("Invalid r.NGX.DLSS.Preset value %d"), InCVarValue);
 	return EDLSSPreset::Default;
 }
 
@@ -261,7 +261,7 @@ static EDLSSRRPreset GetDLSSRRPresetFromCVarValue(int32 InCVarValue)
 	{
 		return static_cast<EDLSSRRPreset>(InCVarValue);
 	}
-	UE_LOG(LogDLSS, Warning, TEXT("Invalid r.NGX.DLSS.DLSSPreset value %d"), InCVarValue);
+	UE_LOG(LogDLSS, Warning, TEXT("Invalid r.NGX.DLSSRR.Preset value %d"), InCVarValue);
 	return EDLSSRRPreset::Default;
 }
 
@@ -805,9 +805,7 @@ ITemporalUpscaler::FOutputs FDLSSSceneViewFamilyUpscaler::AddPasses(
 			DLSSParameters.SceneDepthInput,
 			InputVelocity,
 			AlternateMotionVectorTexture,
-			InputViewRect,
-			DLSSParameters.OutputViewRect,
-			DLSSParameters.TemporalJitterPixels
+			InputViewRect
 			);
 
 		DLSSParameters.SceneVelocityInput = CombinedVelocityTexture;
@@ -898,7 +896,7 @@ FDLSSOutputs FDLSSSceneViewFamilyUpscaler::AddDLSSPass(
 	// set DLSSQualityMode by setting an FDLSSUpscaler on the ViewFamily (from the pool in DLSSUpscalerInstancesPerViewFamily)
 	
 	checkf(DLSSQualityMode != EDLSSQualityMode::NumValues, TEXT("Invalid Quality mode, not initialized"));
-	checkf(Upscaler->IsQualityModeSupported(DLSSQualityMode), TEXT("%u is not a valid Quality mode"), DLSSQualityMode);
+	checkf(Upscaler->IsQualityModeSupported(DLSSQualityMode), TEXT("%u is not a valid Quality mode"), int32(DLSSQualityMode));
 
 	// This assert can accidentally hit with small viewrect dimensions (e.g. when resizing an editor view) due to floating point rounding & quantization issues
 	// e.g. with 33% screen percentage at 1000 DestRect dimension we get 333/1000 = 0.33 but at 10 DestRect dimension we get 3/10 0.3, thus the assert hits
@@ -907,7 +905,7 @@ FDLSSOutputs FDLSSSceneViewFamilyUpscaler::AddDLSSPass(
 		(DestRect.Width() < 100 || GetMinUpsampleResolutionFraction() - kDLSSResolutionFractionError <= ScaleX && ScaleX <= GetMaxUpsampleResolutionFraction() + kDLSSResolutionFractionError) &&
 		(DestRect.Height() < 100 || GetMinUpsampleResolutionFraction() - kDLSSResolutionFractionError <= ScaleY && ScaleY <= GetMaxUpsampleResolutionFraction() + kDLSSResolutionFractionError),
 		TEXT("The current resolution fraction [%dx%d -> %dx%d] (%f,%f) is out of the supported DLSS range [%f ... %f] for quality mode %d."),
-		SrcRect.Width(), SrcRect.Height(), DestRect.Width(), DestRect.Height(), ScaleX, ScaleY, GetMinUpsampleResolutionFraction(), GetMaxUpsampleResolutionFraction(), DLSSQualityMode);
+		SrcRect.Width(), SrcRect.Height(), DestRect.Width(), DestRect.Height(), ScaleX, ScaleY, GetMinUpsampleResolutionFraction(), GetMaxUpsampleResolutionFraction(), int32(DLSSQualityMode));
 
 
 	const TCHAR* PassName = TEXT("MainUpsampling");
@@ -1386,25 +1384,25 @@ bool FDLSSUpscaler::EnableDLSSInPlayInEditorViewports() const
 
 float FDLSSUpscaler::GetOptimalResolutionFractionForQuality(EDLSSQualityMode Quality) const
 {
-	checkf(IsQualityModeSupported(Quality),TEXT("%u is not a valid Quality mode"), Quality);
+	checkf(IsQualityModeSupported(Quality),TEXT("%u is not a valid Quality mode"), int32(Quality));
 	return ResolutionSettings[ToNGXQuality(Quality)].OptimalResolutionFraction;
 }
 
 float FDLSSUpscaler::GetMinResolutionFractionForQuality(EDLSSQualityMode Quality) const
 {
-	checkf(IsQualityModeSupported(Quality), TEXT("%u is not a valid Quality mode"), Quality);
+	checkf(IsQualityModeSupported(Quality), TEXT("%u is not a valid Quality mode"), int32(Quality));
 	return ResolutionSettings[ToNGXQuality(Quality)].MinResolutionFraction;
 }
 
 float FDLSSUpscaler::GetMaxResolutionFractionForQuality(EDLSSQualityMode Quality) const
 {
-	checkf(IsQualityModeSupported(Quality), TEXT("%u is not a valid Quality mode"), Quality);
+	checkf(IsQualityModeSupported(Quality), TEXT("%u is not a valid Quality mode"), int32(Quality));
 	return ResolutionSettings[ToNGXQuality(Quality)].MaxResolutionFraction;
 }
 
 bool FDLSSUpscaler::IsFixedResolutionFraction(EDLSSQualityMode Quality) const
 {
-	checkf(IsQualityModeSupported(Quality), TEXT("%u is not a valid Quality mode"), Quality);
+	checkf(IsQualityModeSupported(Quality), TEXT("%u is not a valid Quality mode"), int32(Quality));
 	return ResolutionSettings[ToNGXQuality(Quality)].IsFixedResolution();
 }
 

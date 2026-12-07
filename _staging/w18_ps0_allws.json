@@ -1,0 +1,7231 @@
+{
+ "worldstatic_total": 289,
+ "mesh": [
+  {
+   "label": "ParkBarrier_B",
+   "internal": "PersistentLevel.StaticMeshActor_14",
+   "loc": [
+    700,
+    480,
+    0
+   ],
+   "amin": [
+    617.5,
+    421.2,
+    -0.9
+   ],
+   "amax": [
+    784.6,
+    534.3,
+    82.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Hydrant_31_2",
+   "internal": "PersistentLevel.StaticMeshActor_200",
+   "loc": [
+    1750,
+    -1000,
+    0
+   ],
+   "amin": [
+    1659.9,
+    -1013.5,
+    -29.9
+   ],
+   "amax": [
+    1736.1,
+    -983.3,
+    52.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_22",
+   "internal": "PersistentLevel.StaticMeshActor_94",
+   "loc": [
+    -290.2,
+    373.3,
+    0
+   ],
+   "amin": [
+    -413.8,
+    318.8,
+    -152.2
+   ],
+   "amax": [
+    -237.4,
+    441.3,
+    31.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Picnic_02",
+   "internal": "PersistentLevel.StaticMeshActor_177",
+   "loc": [
+    1150,
+    300,
+    0
+   ],
+   "amin": [
+    1037.3,
+    149.0,
+    -0.0
+   ],
+   "amax": [
+    1262.6,
+    452.9,
+    75.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Seat_07",
+   "internal": "PersistentLevel.StaticMeshActor_173",
+   "loc": [
+    1500,
+    -1070,
+    0
+   ],
+   "amin": [
+    1440.4,
+    -1095.7,
+    -90.0
+   ],
+   "amax": [
+    1558.3,
+    -1045.4,
+    0.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_11",
+   "internal": "PersistentLevel.StaticMeshActor_83",
+   "loc": [
+    -895.1,
+    786.7,
+    0
+   ],
+   "amin": [
+    -1066.3,
+    726.1,
+    -67.3
+   ],
+   "amax": [
+    -875.5,
+    862.3,
+    102.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Chain_01",
+   "internal": "PersistentLevel.StaticMeshActor_294",
+   "loc": [
+    -2000,
+    -2350,
+    0
+   ],
+   "amin": [
+    -1996.6,
+    -2355.9,
+    0.0
+   ],
+   "amax": [
+    -1845.1,
+    -2344.1,
+    200.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Planter_01_32",
+   "internal": "PersistentLevel.StaticMeshActor_180",
+   "loc": [
+    -1510.7,
+    -1410.5,
+    0
+   ],
+   "amin": [
+    -1568.6,
+    -1437.3,
+    -65.2
+   ],
+   "amax": [
+    -1442.2,
+    -1383.8,
+    11.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_11",
+   "internal": "PersistentLevel.StaticMeshActor_252",
+   "loc": [
+    1025.4,
+    573.9,
+    0
+   ],
+   "amin": [
+    953.6,
+    481.3,
+    -70.3
+   ],
+   "amax": [
+    1064.8,
+    723.7,
+    122.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_31",
+   "internal": "PersistentLevel.StaticMeshActor_272",
+   "loc": [
+    -758.8,
+    455.5,
+    0
+   ],
+   "amin": [
+    -875.9,
+    362.9,
+    -61.5
+   ],
+   "amax": [
+    -687.1,
+    605.3,
+    20.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Pine_09_Trunk",
+   "internal": "PersistentLevel.StaticMeshActor_54",
+   "loc": [
+    -1500,
+    687.5,
+    0
+   ],
+   "amin": [
+    -1500.6,
+    661.0,
+    -27.2
+   ],
+   "amax": [
+    -714.9,
+    714.0,
+    24.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_02",
+   "internal": "PersistentLevel.StaticMeshActor_213",
+   "loc": [
+    929,
+    1365,
+    0
+   ],
+   "amin": [
+    926.3,
+    1341.5,
+    -40.9
+   ],
+   "amax": [
+    1061.4,
+    1390.3,
+    34.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_ApronTree_04",
+   "internal": "PersistentLevel.StaticMeshActor_159",
+   "loc": [
+    -1248,
+    -1420,
+    0
+   ],
+   "amin": [
+    -2308.7,
+    -1714.3,
+    -950.2
+   ],
+   "amax": [
+    -941.1,
+    -639.0,
+    474.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_13",
+   "internal": "PersistentLevel.StaticMeshActor_85",
+   "loc": [
+    1396.7,
+    -779.4,
+    0
+   ],
+   "amin": [
+    1341.7,
+    -827.9,
+    -11.9
+   ],
+   "amax": [
+    1468.8,
+    -719.0,
+    135.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_20",
+   "internal": "PersistentLevel.StaticMeshActor_261",
+   "loc": [
+    -244.2,
+    1121.6,
+    0
+   ],
+   "amin": [
+    -272.7,
+    1114.7,
+    4.2
+   ],
+   "amax": [
+    -245.7,
+    1128.4,
+    22.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_21",
+   "internal": "PersistentLevel.StaticMeshActor_93",
+   "loc": [
+    -1436.1,
+    1156.4,
+    0
+   ],
+   "amin": [
+    -1525.9,
+    1095.8,
+    -11.6
+   ],
+   "amax": [
+    -1378.9,
+    1232.0,
+    163.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_01",
+   "internal": "PersistentLevel.StaticMeshActor_212",
+   "loc": [
+    1665,
+    478.3,
+    0
+   ],
+   "amin": [
+    1516.6,
+    418.1,
+    -21.0
+   ],
+   "amax": [
+    1633.3,
+    539.8,
+    94.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_13",
+   "internal": "PersistentLevel.StaticMeshActor_290",
+   "loc": [
+    1725,
+    -752.8,
+    0
+   ],
+   "amin": [
+    1767.9,
+    -754.7,
+    -0.1
+   ],
+   "amax": [
+    1773.6,
+    -750.8,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_08",
+   "internal": "PersistentLevel.StaticMeshActor_80",
+   "loc": [
+    -1332.8,
+    1085.8,
+    0
+   ],
+   "amin": [
+    -1428.4,
+    1037.3,
+    -21.0
+   ],
+   "amax": [
+    -1289.0,
+    1146.2,
+    134.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_03",
+   "internal": "PersistentLevel.StaticMeshActor_214",
+   "loc": [
+    1246.4,
+    -1015,
+    0
+   ],
+   "amin": [
+    1244.2,
+    -1043.7,
+    81.4
+   ],
+   "amax": [
+    1340.6,
+    -992.5,
+    170.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_21",
+   "internal": "PersistentLevel.StaticMeshActor_232",
+   "loc": [
+    1665,
+    -237.8,
+    0
+   ],
+   "amin": [
+    1699.7,
+    -298.0,
+    4.6
+   ],
+   "amax": [
+    1802.1,
+    -176.3,
+    86.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_W3",
+   "internal": "PersistentLevel.StaticMeshActor_38",
+   "loc": [
+    -1800,
+    1168.8,
+    0
+   ],
+   "amin": [
+    -1840.0,
+    762.8,
+    0
+   ],
+   "amax": [
+    -1760.0,
+    1574.7,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Foliage_5",
+   "internal": "PersistentLevel.StaticMeshActor_21",
+   "loc": [
+    -900,
+    -1559,
+    0
+   ],
+   "amin": [
+    -902.6,
+    -1589.4,
+    -0.2
+   ],
+   "amax": [
+    -874.2,
+    -1556.4,
+    7.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_19",
+   "internal": "PersistentLevel.StaticMeshActor_260",
+   "loc": [
+    1265.8,
+    824.1,
+    0
+   ],
+   "amin": [
+    1254.7,
+    822.2,
+    -50.1
+   ],
+   "amax": [
+    1267.8,
+    826.1,
+    -41.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_04_Canopy",
+   "internal": "PersistentLevel.StaticMeshActor_45",
+   "loc": [
+    1500,
+    -337.5,
+    0
+   ],
+   "amin": [
+    594.9,
+    -495.7,
+    -171.6
+   ],
+   "amax": [
+    1517.8,
+    -157.6,
+    142.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkGate",
+   "internal": "PersistentLevel.StaticMeshActor_15",
+   "loc": [
+    0,
+    -1150,
+    0
+   ],
+   "amin": [
+    -147.5,
+    -1153.6,
+    -0.8
+   ],
+   "amax": [
+    147.5,
+    -1143.8,
+    292.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Planter_03",
+   "internal": "PersistentLevel.StaticMeshActor_182",
+   "loc": [
+    -250,
+    -1260,
+    0
+   ],
+   "amin": [
+    -276.7,
+    -1279.2,
+    0.0
+   ],
+   "amax": [
+    -223.3,
+    -1240.9,
+    50.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Monument_Horse",
+   "internal": "PersistentLevel.StaticMeshActor_27",
+   "loc": [
+    0,
+    0,
+    0
+   ],
+   "amin": [
+    -100.7,
+    -93.0,
+    0.0
+   ],
+   "amax": [
+    94.7,
+    88.8,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_03",
+   "internal": "PersistentLevel.StaticMeshActor_75",
+   "loc": [
+    -1062.3,
+    900.9,
+    0
+   ],
+   "amin": [
+    -1196.3,
+    852.4,
+    -45.5
+   ],
+   "amax": [
+    -1032.8,
+    961.3,
+    113.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Seat_03",
+   "internal": "PersistentLevel.StaticMeshActor_171",
+   "loc": [
+    -500,
+    -1070,
+    0
+   ],
+   "amin": [
+    -559.6,
+    -1095.7,
+    -90.0
+   ],
+   "amax": [
+    -441.7,
+    -1045.4,
+    0.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Planter_07_32",
+   "internal": "PersistentLevel.StaticMeshActor_186",
+   "loc": [
+    -750.4,
+    -373,
+    0
+   ],
+   "amin": [
+    -776.6,
+    -397.4,
+    -49.3
+   ],
+   "amax": [
+    -715.1,
+    -344.0,
+    5.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_01_Trunk",
+   "internal": "PersistentLevel.StaticMeshActor_1",
+   "loc": [
+    -1000,
+    -850,
+    0
+   ],
+   "amin": [
+    -1018.4,
+    -869.9,
+    -0.2
+   ],
+   "amax": [
+    -979.6,
+    -830.1,
+    876.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_20",
+   "internal": "PersistentLevel.StaticMeshActor_231",
+   "loc": [
+    -1665,
+    -393.9,
+    0
+   ],
+   "amin": [
+    -1470.0,
+    -417.2,
+    174.3
+   ],
+   "amax": [
+    -1361.3,
+    -368.7,
+    278.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_18",
+   "internal": "PersistentLevel.StaticMeshActor_90",
+   "loc": [
+    1126.2,
+    -594.5,
+    0
+   ],
+   "amin": [
+    1085.3,
+    -643.0,
+    -33.9
+   ],
+   "amax": [
+    1247.7,
+    -534.1,
+    128.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_S3",
+   "internal": "PersistentLevel.StaticMeshActor_31",
+   "loc": [
+    1390,
+    -1150,
+    0
+   ],
+   "amin": [
+    984.0,
+    -1190.0,
+    0
+   ],
+   "amax": [
+    1796.0,
+    -1110.0,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_06",
+   "internal": "PersistentLevel.StaticMeshActor_283",
+   "loc": [
+    503.4,
+    -1075,
+    0
+   ],
+   "amin": [
+    546.3,
+    -1076.9,
+    -0.1
+   ],
+   "amax": [
+    552.0,
+    -1073.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_09",
+   "internal": "PersistentLevel.StaticMeshActor_220",
+   "loc": [
+    1665,
+    191.9,
+    0
+   ],
+   "amin": [
+    1511.0,
+    131.7,
+    -46.7
+   ],
+   "amax": [
+    1624.7,
+    253.4,
+    54.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkBarrel_C",
+   "internal": "PersistentLevel.StaticMeshActor_12",
+   "loc": [
+    180,
+    520,
+    0
+   ],
+   "amin": [
+    140.3,
+    480.3,
+    -0.7
+   ],
+   "amax": [
+    219.7,
+    559.7,
+    87.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_15",
+   "internal": "PersistentLevel.StaticMeshActor_132",
+   "loc": [
+    1168,
+    -810,
+    0
+   ],
+   "amin": [
+    1124.3,
+    -1104.8,
+    -407.7
+   ],
+   "amax": [
+    2094.2,
+    -536.0,
+    300.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_23",
+   "internal": "PersistentLevel.StaticMeshActor_95",
+   "loc": [
+    855.7,
+    -409.7,
+    0
+   ],
+   "amin": [
+    841.7,
+    -458.2,
+    -45.2
+   ],
+   "amax": [
+    988.6,
+    -349.3,
+    81.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_14",
+   "internal": "PersistentLevel.StaticMeshActor_225",
+   "loc": [
+    -1665,
+    676.3,
+    0
+   ],
+   "amin": [
+    -1566.0,
+    653.0,
+    -349.5
+   ],
+   "amax": [
+    -1456.1,
+    701.5,
+    -249.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_DeadTrunk_01",
+   "internal": "PersistentLevel.StaticMeshActor_69",
+   "loc": [
+    -1020,
+    -522,
+    0
+   ],
+   "amin": [
+    -1204.7,
+    -542.5,
+    -3.3
+   ],
+   "amax": [
+    -838.6,
+    -509.2,
+    31.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_10",
+   "internal": "PersistentLevel.StaticMeshActor_251",
+   "loc": [
+    210.3,
+    1192.6,
+    0
+   ],
+   "amin": [
+    195.7,
+    1185.7,
+    -33.4
+   ],
+   "amax": [
+    223.9,
+    1199.4,
+    -6.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_07",
+   "internal": "PersistentLevel.StaticMeshActor_139",
+   "loc": [
+    -2083.3,
+    2500,
+    0
+   ],
+   "amin": [
+    -3024.7,
+    2205.2,
+    -280.4
+   ],
+   "amax": [
+    -1963.6,
+    2774.0,
+    619.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_09",
+   "internal": "PersistentLevel.StaticMeshActor_126",
+   "loc": [
+    0,
+    1160,
+    0
+   ],
+   "amin": [
+    -613.4,
+    865.2,
+    -941.9
+   ],
+   "amax": [
+    281.4,
+    1434.0,
+    117.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_34",
+   "internal": "PersistentLevel.StaticMeshActor_275",
+   "loc": [
+    -638.6,
+    -484.4,
+    0
+   ],
+   "amin": [
+    -656.6,
+    -491.3,
+    7.6
+   ],
+   "amax": [
+    -627.9,
+    -477.6,
+    31.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_29",
+   "internal": "PersistentLevel.StaticMeshActor_270",
+   "loc": [
+    751.2,
+    158,
+    0
+   ],
+   "amin": [
+    717.6,
+    151.1,
+    -8.1
+   ],
+   "amax": [
+    746.0,
+    164.8,
+    18.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_DeadTrunk_02",
+   "internal": "PersistentLevel.StaticMeshActor_70",
+   "loc": [
+    1020,
+    -522,
+    0
+   ],
+   "amin": [
+    864.8,
+    -649.5,
+    -3.3
+   ],
+   "amax": [
+    1177.2,
+    -402.6,
+    31.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_12",
+   "internal": "PersistentLevel.StaticMeshActor_289",
+   "loc": [
+    -204.2,
+    1425,
+    0
+   ],
+   "amin": [
+    -161.3,
+    1423.1,
+    -0.1
+   ],
+   "amax": [
+    -155.6,
+    1427.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_13",
+   "internal": "PersistentLevel.StaticMeshActor_130",
+   "loc": [
+    -584,
+    -810,
+    0
+   ],
+   "amin": [
+    -787.9,
+    -992.3,
+    -55.7
+   ],
+   "amax": [
+    -294.6,
+    -620.6,
+    629.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_16",
+   "internal": "PersistentLevel.StaticMeshActor_257",
+   "loc": [
+    1145.6,
+    -366,
+    0
+   ],
+   "amin": [
+    1150.7,
+    -372.9,
+    1.2
+   ],
+   "amax": [
+    1168.1,
+    -359.2,
+    27.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_06",
+   "internal": "PersistentLevel.StaticMeshActor_123",
+   "loc": [
+    1460,
+    831.7,
+    0
+   ],
+   "amin": [
+    1287.8,
+    702.9,
+    -758.8
+   ],
+   "amax": [
+    1797.1,
+    970.5,
+    50.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_04",
+   "internal": "PersistentLevel.StaticMeshActor_136",
+   "loc": [
+    416.7,
+    -2500,
+    0
+   ],
+   "amin": [
+    283.1,
+    -2794.8,
+    -655.8
+   ],
+   "amax": [
+    1353.0,
+    -2226.0,
+    274.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_30",
+   "internal": "PersistentLevel.StaticMeshActor_102",
+   "loc": [
+    -123.1,
+    259.1,
+    0
+   ],
+   "amin": [
+    -180.8,
+    222.7,
+    -102.1
+   ],
+   "amax": [
+    -82.2,
+    304.4,
+    10.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_24",
+   "internal": "PersistentLevel.StaticMeshActor_235",
+   "loc": [
+    1665,
+    975.6,
+    0
+   ],
+   "amin": [
+    1627.4,
+    915.4,
+    37.6
+   ],
+   "amax": [
+    1735.1,
+    1037.1,
+    154.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_07",
+   "internal": "PersistentLevel.StaticMeshActor_124",
+   "loc": [
+    -1168,
+    1160,
+    0
+   ],
+   "amin": [
+    -1434.9,
+    865.7,
+    -918.5
+   ],
+   "amax": [
+    -123.4,
+    1941.0,
+    483.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_08",
+   "internal": "PersistentLevel.StaticMeshActor_219",
+   "loc": [
+    -807.8,
+    -1015,
+    0
+   ],
+   "amin": [
+    -738.1,
+    -1043.7,
+    33.5
+   ],
+   "amax": [
+    -664.4,
+    -992.5,
+    129.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_ApronTree_03",
+   "internal": "PersistentLevel.StaticMeshActor_158",
+   "loc": [
+    -1248,
+    -2095,
+    0
+   ],
+   "amin": [
+    -1267.4,
+    -2223.8,
+    -175.6
+   ],
+   "amax": [
+    -501.3,
+    -1956.2,
+    189.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_01",
+   "internal": "PersistentLevel.StaticMeshActor_73",
+   "loc": [
+    -354.1,
+    417,
+    0
+   ],
+   "amin": [
+    -502.8,
+    356.4,
+    -163.3
+   ],
+   "amax": [
+    -300.9,
+    492.6,
+    40.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_22",
+   "internal": "PersistentLevel.StaticMeshActor_154",
+   "loc": [
+    2500,
+    1250,
+    0
+   ],
+   "amin": [
+    2453.7,
+    955.2,
+    -415.1
+   ],
+   "amax": [
+    3427.7,
+    1524.0,
+    300.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_25",
+   "internal": "PersistentLevel.StaticMeshActor_266",
+   "loc": [
+    -879,
+    -734.6,
+    0
+   ],
+   "amin": [
+    -886.2,
+    -741.5,
+    5.0
+   ],
+   "amax": [
+    -860.4,
+    -727.8,
+    33.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_08",
+   "internal": "PersistentLevel.StaticMeshActor_140",
+   "loc": [
+    -1250,
+    2500,
+    0
+   ],
+   "amin": [
+    -2306.1,
+    2205.7,
+    -978.5
+   ],
+   "amax": [
+    -912.7,
+    3281.0,
+    451.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_12",
+   "internal": "PersistentLevel.StaticMeshActor_129",
+   "loc": [
+    -1168,
+    -810,
+    0
+   ],
+   "amin": [
+    -1663.3,
+    -1104.3,
+    -1060.1
+   ],
+   "amax": [
+    -250.8,
+    -29.0,
+    275.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_14",
+   "internal": "PersistentLevel.StaticMeshActor_291",
+   "loc": [
+    1672,
+    -1075,
+    0
+   ],
+   "amin": [
+    1714.9,
+    -1076.9,
+    -0.1
+   ],
+   "amax": [
+    1720.6,
+    -1073.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_16",
+   "internal": "PersistentLevel.StaticMeshActor_148",
+   "loc": [
+    -2500,
+    416.7,
+    0
+   ],
+   "amin": [
+    -2576.3,
+    121.9,
+    -501.1
+   ],
+   "amax": [
+    -1559.1,
+    690.7,
+    294.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_17",
+   "internal": "PersistentLevel.StaticMeshActor_258",
+   "loc": [
+    390.6,
+    847.8,
+    0
+   ],
+   "amin": [
+    270.3,
+    828.2,
+    -110.4
+   ],
+   "amax": [
+    327.5,
+    876.6,
+    -51.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_01",
+   "internal": "PersistentLevel.StaticMeshActor_118",
+   "loc": [
+    -1460,
+    -481.7,
+    0
+   ],
+   "amin": [
+    -1586.9,
+    -610.5,
+    -628.1
+   ],
+   "amax": [
+    -813.4,
+    -342.9,
+    119.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_17",
+   "internal": "PersistentLevel.StaticMeshActor_89",
+   "loc": [
+    -19.7,
+    188.5,
+    0
+   ],
+   "amin": [
+    -77.4,
+    134.0,
+    -144.4
+   ],
+   "amax": [
+    43.2,
+    256.5,
+    4.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Dead_01",
+   "internal": "PersistentLevel.StaticMeshActor_204",
+   "loc": [
+    -1620,
+    1180,
+    0
+   ],
+   "amin": [
+    -1811.7,
+    1158.7,
+    -3.5
+   ],
+   "amax": [
+    -1431.7,
+    1193.3,
+    32.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_E1",
+   "internal": "PersistentLevel.StaticMeshActor_35",
+   "loc": [
+    1800,
+    -156.2,
+    0
+   ],
+   "amin": [
+    1760.0,
+    -562.2,
+    0
+   ],
+   "amax": [
+    1840.0,
+    249.7,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_10",
+   "internal": "PersistentLevel.StaticMeshActor_82",
+   "loc": [
+    959,
+    -480.3,
+    0
+   ],
+   "amin": [
+    939.9,
+    -516.7,
+    -31.8
+   ],
+   "amax": [
+    1059.2,
+    -435.0,
+    77.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Seat_05_13",
+   "internal": "PersistentLevel.StaticMeshActor_172",
+   "loc": [
+    675,
+    -1070,
+    0
+   ],
+   "amin": [
+    635.9,
+    -1095.7,
+    -44.3
+   ],
+   "amax": [
+    781.8,
+    -1045.4,
+    103.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_12",
+   "internal": "PersistentLevel.StaticMeshActor_223",
+   "loc": [
+    1665,
+    48.7,
+    0
+   ],
+   "amin": [
+    1544.8,
+    -11.5,
+    -128.7
+   ],
+   "amax": [
+    1661.3,
+    110.2,
+    -21.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_05",
+   "internal": "PersistentLevel.StaticMeshActor_216",
+   "loc": [
+    -732.9,
+    1365,
+    0
+   ],
+   "amin": [
+    -753.2,
+    1341.5,
+    -22.5
+   ],
+   "amax": [
+    -628.8,
+    1390.3,
+    121.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkBarrel_B",
+   "internal": "PersistentLevel.StaticMeshActor_11",
+   "loc": [
+    -380,
+    260,
+    0
+   ],
+   "amin": [
+    -416.1,
+    223.9,
+    -0.7
+   ],
+   "amax": [
+    -343.9,
+    296.1,
+    87.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_27",
+   "internal": "PersistentLevel.StaticMeshActor_238",
+   "loc": [
+    -1414,
+    1365,
+    0
+   ],
+   "amin": [
+    -1549.2,
+    1341.5,
+    -71.4
+   ],
+   "amax": [
+    -1404.4,
+    1390.3,
+    38.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_01",
+   "internal": "PersistentLevel.StaticMeshActor_278",
+   "loc": [
+    -1725,
+    -1110,
+    0
+   ],
+   "amin": [
+    -1682.1,
+    -1111.9,
+    -0.1
+   ],
+   "amax": [
+    -1676.4,
+    -1108.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_30",
+   "internal": "PersistentLevel.StaticMeshActor_241",
+   "loc": [
+    1665,
+    -524.2,
+    0
+   ],
+   "amin": [
+    1513.7,
+    -584.4,
+    -55.1
+   ],
+   "amax": [
+    1622.7,
+    -462.7,
+    36.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_30",
+   "internal": "PersistentLevel.StaticMeshActor_271",
+   "loc": [
+    -3.8,
+    -758.2,
+    0
+   ],
+   "amin": [
+    83.0,
+    -777.8,
+    -70.4
+   ],
+   "amax": [
+    139.9,
+    -729.4,
+    -11.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_18",
+   "internal": "PersistentLevel.StaticMeshActor_229",
+   "loc": [
+    -1665,
+    819.5,
+    0
+   ],
+   "amin": [
+    -1921.9,
+    796.2,
+    214.8
+   ],
+   "amax": [
+    -1815.3,
+    844.7,
+    321.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_05",
+   "internal": "PersistentLevel.StaticMeshActor_77",
+   "loc": [
+    1229.5,
+    -665.2,
+    0
+   ],
+   "amin": [
+    1193.4,
+    -701.6,
+    -19.8
+   ],
+   "amax": [
+    1309.3,
+    -619.9,
+    102.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Seat_11",
+   "internal": "PersistentLevel.StaticMeshActor_175",
+   "loc": [
+    1200,
+    1400,
+    0
+   ],
+   "amin": [
+    1141.7,
+    1374.3,
+    -0.1
+   ],
+   "amax": [
+    1259.6,
+    1424.6,
+    90.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Pine_03_Canopy",
+   "internal": "PersistentLevel.StaticMeshActor_43",
+   "loc": [
+    1000,
+    -850,
+    0
+   ],
+   "amin": [
+    795.7,
+    -1063.0,
+    256.5
+   ],
+   "amax": [
+    1221.7,
+    -637.0,
+    916.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Seat_01",
+   "internal": "PersistentLevel.StaticMeshActor_170",
+   "loc": [
+    -1500,
+    -1070,
+    0
+   ],
+   "amin": [
+    -1559.6,
+    -1095.7,
+    -90.0
+   ],
+   "amax": [
+    -1441.7,
+    -1045.4,
+    0.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_05_Trunk",
+   "internal": "PersistentLevel.StaticMeshActor_46",
+   "loc": [
+    1500,
+    687.5,
+    0
+   ],
+   "amin": [
+    590.9,
+    666.8,
+    -19.1
+   ],
+   "amax": [
+    1500.2,
+    708.2,
+    21.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_11",
+   "internal": "PersistentLevel.StaticMeshActor_143",
+   "loc": [
+    1250,
+    2500,
+    0
+   ],
+   "amin": [
+    890.9,
+    2205.7,
+    -432.7
+   ],
+   "amax": [
+    2299.3,
+    3281.0,
+    996.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_15",
+   "internal": "PersistentLevel.StaticMeshActor_87",
+   "loc": [
+    688.5,
+    -295.5,
+    0
+   ],
+   "amin": [
+    682.5,
+    -331.9,
+    -46.5
+   ],
+   "amax": [
+    787.7,
+    -250.2,
+    41.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_09",
+   "internal": "PersistentLevel.StaticMeshActor_81",
+   "loc": [
+    -186.9,
+    302.7,
+    0
+   ],
+   "amin": [
+    -266.2,
+    260.3,
+    -120.6
+   ],
+   "amax": [
+    -141.1,
+    355.6,
+    17.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_25",
+   "internal": "PersistentLevel.StaticMeshActor_97",
+   "loc": [
+    147.5,
+    74.2,
+    0
+   ],
+   "amin": [
+    114.2,
+    37.8,
+    -100.5
+   ],
+   "amax": [
+    215.9,
+    119.5,
+    14.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_08_Trunk",
+   "internal": "PersistentLevel.StaticMeshActor_52",
+   "loc": [
+    -1000,
+    1200,
+    0
+   ],
+   "amin": [
+    -1020.4,
+    1180.1,
+    -876.0
+   ],
+   "amax": [
+    -981.6,
+    1219.9,
+    0.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_04_Trunk",
+   "internal": "PersistentLevel.StaticMeshActor_44",
+   "loc": [
+    1500,
+    -337.5,
+    0
+   ],
+   "amin": [
+    657.0,
+    -356.7,
+    -17.7
+   ],
+   "amax": [
+    1500.2,
+    -318.3,
+    19.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_33",
+   "internal": "PersistentLevel.StaticMeshActor_274",
+   "loc": [
+    871.3,
+    -781.9,
+    0
+   ],
+   "amin": [
+    833.4,
+    -783.8,
+    -39.9
+   ],
+   "amax": [
+    845.5,
+    -779.9,
+    -26.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_ApronTree_07",
+   "internal": "PersistentLevel.StaticMeshActor_162",
+   "loc": [
+    3200,
+    -2095,
+    0
+   ],
+   "amin": [
+    2634.8,
+    -2223.8,
+    -100.2
+   ],
+   "amax": [
+    3346.9,
+    -1956.2,
+    695.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_10_Canopy",
+   "internal": "PersistentLevel.StaticMeshActor_57",
+   "loc": [
+    -1500,
+    -337.5,
+    0
+   ],
+   "amin": [
+    -1521.3,
+    -526.6,
+    -170.4
+   ],
+   "amax": [
+    -417.7,
+    -122.4,
+    205.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_15",
+   "internal": "PersistentLevel.StaticMeshActor_147",
+   "loc": [
+    -2500,
+    -416.7,
+    0
+   ],
+   "amin": [
+    -2672.2,
+    -545.5,
+    -758.8
+   ],
+   "amax": [
+    -2162.9,
+    -277.9,
+    50.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Dead_03_29",
+   "internal": "PersistentLevel.StaticMeshActor_206",
+   "loc": [
+    -1749.5,
+    -755.7,
+    0
+   ],
+   "amin": [
+    -1936.4,
+    -777.0,
+    -102.1
+   ],
+   "amax": [
+    -1570.5,
+    -742.4,
+    73.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_03",
+   "internal": "PersistentLevel.StaticMeshActor_120",
+   "loc": [
+    -1460,
+    831.7,
+    0
+   ],
+   "amin": [
+    -1954.6,
+    649.4,
+    -599.7
+   ],
+   "amax": [
+    -1285.3,
+    1021.1,
+    116.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_DeadTrunk_04",
+   "internal": "PersistentLevel.StaticMeshActor_72",
+   "loc": [
+    1020,
+    872,
+    0
+   ],
+   "amin": [
+    943.0,
+    695.0,
+    -3.3
+   ],
+   "amax": [
+    1105.3,
+    1048.7,
+    31.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_N3",
+   "internal": "PersistentLevel.StaticMeshActor_5",
+   "loc": [
+    720,
+    1500,
+    0
+   ],
+   "amin": [
+    314.0,
+    1460.0,
+    0
+   ],
+   "amax": [
+    1126.0,
+    1540.0,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Kerb_04",
+   "internal": "PersistentLevel.StaticMeshActor_189",
+   "loc": [
+    -780,
+    -1460,
+    0
+   ],
+   "amin": [
+    -791.1,
+    -1468.7,
+    -13.7
+   ],
+   "amax": [
+    -777.2,
+    -1451.4,
+    14.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_BarkLitter_03",
+   "internal": "PersistentLevel.StaticMeshActor_166",
+   "loc": [
+    -796.4,
+    -242.3,
+    0
+   ],
+   "amin": [
+    -785.7,
+    -294.1,
+    -98.6
+   ],
+   "amax": [
+    -762.4,
+    -194.1,
+    -72.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_01",
+   "internal": "PersistentLevel.StaticMeshActor_242",
+   "loc": [
+    -1540,
+    -890,
+    0
+   ],
+   "amin": [
+    -1560.9,
+    -896.9,
+    -31.9
+   ],
+   "amax": [
+    -1538.2,
+    -883.2,
+    -3.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_13",
+   "internal": "PersistentLevel.StaticMeshActor_145",
+   "loc": [
+    -2500,
+    -2083.3,
+    0
+   ],
+   "amin": [
+    -3443.7,
+    -2378.1,
+    -290.7
+   ],
+   "amax": [
+    -2409.0,
+    -1809.3,
+    542.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_02",
+   "internal": "PersistentLevel.StaticMeshActor_243",
+   "loc": [
+    785,
+    323.8,
+    0
+   ],
+   "amin": [
+    822.7,
+    304.2,
+    72.0
+   ],
+   "amax": [
+    882.6,
+    352.6,
+    131.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_04",
+   "internal": "PersistentLevel.StaticMeshActor_76",
+   "loc": [
+    83.6,
+    117.9,
+    0
+   ],
+   "amin": [
+    43.8,
+    75.5,
+    -115.5
+   ],
+   "amax": [
+    150.9,
+    170.8,
+    10.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_04",
+   "internal": "PersistentLevel.StaticMeshActor_110",
+   "loc": [
+    989.9,
+    -989.9,
+    0
+   ],
+   "amin": [
+    917.4,
+    -1053.3,
+    -0.0
+   ],
+   "amax": [
+    1062.5,
+    -926.6,
+    699.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_11",
+   "internal": "PersistentLevel.StaticMeshActor_128",
+   "loc": [
+    1168,
+    1160,
+    0
+   ],
+   "amin": [
+    418.2,
+    1031.2,
+    -147.6
+   ],
+   "amax": [
+    1231.7,
+    1298.8,
+    389.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_07",
+   "internal": "PersistentLevel.StaticMeshActor_248",
+   "loc": [
+    905.2,
+    -616.2,
+    0
+   ],
+   "amin": [
+    913.4,
+    -623.1,
+    -7.4
+   ],
+   "amax": [
+    934.8,
+    -609.4,
+    20.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_ApronTree_08",
+   "internal": "PersistentLevel.StaticMeshActor_163",
+   "loc": [
+    2112,
+    -1420,
+    0
+   ],
+   "amin": [
+    1894.5,
+    -1714.3,
+    -863.3
+   ],
+   "amax": [
+    3145.3,
+    -639.0,
+    504.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_ApronTree_01",
+   "internal": "PersistentLevel.StaticMeshActor_156",
+   "loc": [
+    -2112,
+    -2095,
+    0
+   ],
+   "amin": [
+    -2268.1,
+    -2223.8,
+    -723.3
+   ],
+   "amax": [
+    -1602.1,
+    -1956.2,
+    87.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_26",
+   "internal": "PersistentLevel.StaticMeshActor_267",
+   "loc": [
+    1446,
+    479.2,
+    0
+   ],
+   "amin": [
+    1434.0,
+    472.3,
+    -32.5
+   ],
+   "amax": [
+    1462.6,
+    486.0,
+    -7.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Planter_06_36",
+   "internal": "PersistentLevel.StaticMeshActor_185",
+   "loc": [
+    1516.7,
+    -1414,
+    0
+   ],
+   "amin": [
+    1434.2,
+    -1445.1,
+    -7.3
+   ],
+   "amax": [
+    1604.6,
+    -1383.2,
+    66.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_BarkLitter_06",
+   "internal": "PersistentLevel.StaticMeshActor_169",
+   "loc": [
+    1327.3,
+    1190.5,
+    0
+   ],
+   "amin": [
+    1236.3,
+    1138.7,
+    -57.1
+   ],
+   "amax": [
+    1265.0,
+    1238.7,
+    -30.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "SM_Ground_Park",
+   "internal": "PersistentLevel.StaticMeshActor_0",
+   "loc": [
+    0,
+    0,
+    0
+   ],
+   "amin": [
+    -6000,
+    -6000,
+    -15.1
+   ],
+   "amax": [
+    6000,
+    6000,
+    7.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_02",
+   "internal": "PersistentLevel.StaticMeshActor_108",
+   "loc": [
+    -989.9,
+    989.9,
+    0
+   ],
+   "amin": [
+    -1041.1,
+    919.1,
+    -0.0
+   ],
+   "amax": [
+    -938.8,
+    1060.8,
+    699.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_08",
+   "internal": "PersistentLevel.StaticMeshActor_125",
+   "loc": [
+    -584,
+    1160,
+    0
+   ],
+   "amin": [
+    -980.8,
+    977.7,
+    -89.4
+   ],
+   "amax": [
+    -423.1,
+    1349.4,
+    619.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_35",
+   "internal": "PersistentLevel.StaticMeshActor_276",
+   "loc": [
+    931.4,
+    -186.9,
+    0
+   ],
+   "amin": [
+    914.6,
+    -279.5,
+    -115.7
+   ],
+   "amax": [
+    990.7,
+    -37.1,
+    71.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_DeadTrunk_03",
+   "internal": "PersistentLevel.StaticMeshActor_71",
+   "loc": [
+    -1020,
+    872,
+    0
+   ],
+   "amin": [
+    -1083.2,
+    688.8,
+    -3.3
+   ],
+   "amax": [
+    -950.3,
+    1049.9,
+    31.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_14",
+   "internal": "PersistentLevel.StaticMeshActor_131",
+   "loc": [
+    584,
+    -810,
+    0
+   ],
+   "amin": [
+    -316.9,
+    -1104.8,
+    -760.6
+   ],
+   "amax": [
+    761.9,
+    -536.0,
+    243.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Pine_06_Trunk",
+   "internal": "PersistentLevel.StaticMeshActor_48",
+   "loc": [
+    1000,
+    1200,
+    0
+   ],
+   "amin": [
+    971.8,
+    1172.5,
+    -812.7
+   ],
+   "amax": [
+    1025.4,
+    1227.5,
+    0.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_08",
+   "internal": "PersistentLevel.StaticMeshActor_249",
+   "loc": [
+    -1359.7,
+    895.1,
+    0
+   ],
+   "amin": [
+    -1471.4,
+    802.5,
+    -60.9
+   ],
+   "amax": [
+    -1284.8,
+    1044.9,
+    12.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_08",
+   "internal": "PersistentLevel.StaticMeshActor_61",
+   "loc": [
+    -1200,
+    -1110,
+    170
+   ],
+   "amin": [
+    -1213.7,
+    -1110.0,
+    148.5
+   ],
+   "amax": [
+    -1186.3,
+    -1096.0,
+    191.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_21",
+   "internal": "PersistentLevel.StaticMeshActor_262",
+   "loc": [
+    -999.2,
+    205.4,
+    0
+   ],
+   "amin": [
+    -944.8,
+    185.8,
+    -117.7
+   ],
+   "amax": [
+    -885.4,
+    234.2,
+    -59.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_22",
+   "internal": "PersistentLevel.StaticMeshActor_263",
+   "loc": [
+    570.9,
+    502.9,
+    0
+   ],
+   "amin": [
+    523.9,
+    501.0,
+    14.1
+   ],
+   "amax": [
+    535.4,
+    504.9,
+    27.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Chain_04",
+   "internal": "PersistentLevel.StaticMeshActor_297",
+   "loc": [
+    400,
+    -2350,
+    0
+   ],
+   "amin": [
+    403.4,
+    -2355.9,
+    0.0
+   ],
+   "amax": [
+    554.9,
+    -2344.1,
+    200.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_23",
+   "internal": "PersistentLevel.StaticMeshActor_264",
+   "loc": [
+    -939.1,
+    800.4,
+    0
+   ],
+   "amin": [
+    -930.6,
+    793.5,
+    -4.3
+   ],
+   "amax": [
+    -912.0,
+    807.2,
+    22.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_04",
+   "internal": "PersistentLevel.StaticMeshActor_281",
+   "loc": [
+    1725,
+    1210.7,
+    0
+   ],
+   "amin": [
+    1767.9,
+    1208.8,
+    -0.1
+   ],
+   "amax": [
+    1773.6,
+    1212.7,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_S2",
+   "internal": "PersistentLevel.StaticMeshActor_30",
+   "loc": [
+    570,
+    -1150,
+    0
+   ],
+   "amin": [
+    164.0,
+    -1190.0,
+    0
+   ],
+   "amax": [
+    976.0,
+    -1110.0,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_02_Trunk",
+   "internal": "PersistentLevel.StaticMeshActor_40",
+   "loc": [
+    0,
+    -850,
+    0
+   ],
+   "amin": [
+    -19.8,
+    -871.4,
+    -0.2
+   ],
+   "amax": [
+    22.0,
+    -828.6,
+    942.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_04",
+   "internal": "PersistentLevel.StaticMeshActor_245",
+   "loc": [
+    -1479.9,
+    -295,
+    0
+   ],
+   "amin": [
+    -1505.7,
+    -301.9,
+    7.8
+   ],
+   "amax": [
+    -1480.2,
+    -288.2,
+    22.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Manhole_28_4",
+   "internal": "PersistentLevel.StaticMeshActor_198",
+   "loc": [
+    -1500,
+    -780,
+    0
+   ],
+   "amin": [
+    -1513.0,
+    -800.3,
+    -18.3
+   ],
+   "amax": [
+    -1487.5,
+    -759.7,
+    18.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_05",
+   "internal": "PersistentLevel.StaticMeshActor_282",
+   "loc": [
+    -1725,
+    82.5,
+    0
+   ],
+   "amin": [
+    -1682.1,
+    80.6,
+    -0.1
+   ],
+   "amax": [
+    -1676.4,
+    84.5,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_18",
+   "internal": "PersistentLevel.StaticMeshActor_259",
+   "loc": [
+    450.7,
+    -687.2,
+    0
+   ],
+   "amin": [
+    435.6,
+    -694.1,
+    7.0
+   ],
+   "amax": [
+    464.0,
+    -680.4,
+    33.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "SM_Gazebo",
+   "internal": "PersistentLevel.StaticMeshActor_8",
+   "loc": [
+    0,
+    0,
+    0
+   ],
+   "amin": [
+    -395.0,
+    -395.0,
+    0
+   ],
+   "amax": [
+    395.0,
+    395.0,
+    506.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Foliage_4",
+   "internal": "PersistentLevel.StaticMeshActor_20",
+   "loc": [
+    -1800,
+    2,
+    0
+   ],
+   "amin": [
+    -1829.2,
+    -26.3,
+    -0.7
+   ],
+   "amax": [
+    -1768.0,
+    28.1,
+    13.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_19",
+   "internal": "PersistentLevel.StaticMeshActor_91",
+   "loc": [
+    -727.9,
+    672.4,
+    0
+   ],
+   "amin": [
+    -839.8,
+    630.0,
+    -53.6
+   ],
+   "amax": [
+    -724.0,
+    725.3,
+    40.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_10_Trunk",
+   "internal": "PersistentLevel.StaticMeshActor_56",
+   "loc": [
+    -1500,
+    -337.5,
+    0
+   ],
+   "amin": [
+    -1500.2,
+    -360.4,
+    -23.5
+   ],
+   "amax": [
+    -491.9,
+    -314.6,
+    21.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Pine_03_Trunk",
+   "internal": "PersistentLevel.StaticMeshActor_42",
+   "loc": [
+    1000,
+    -850,
+    0
+   ],
+   "amin": [
+    973.8,
+    -878.4,
+    -0.6
+   ],
+   "amax": [
+    1029.1,
+    -821.6,
+    840.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Dead_06_19",
+   "internal": "PersistentLevel.StaticMeshActor_209",
+   "loc": [
+    174,
+    1300,
+    0
+   ],
+   "amin": [
+    -840.4,
+    1052.7,
+    -447.7
+   ],
+   "amax": [
+    1222.2,
+    1574.0,
+    664.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Dead_08",
+   "internal": "PersistentLevel.StaticMeshActor_211",
+   "loc": [
+    1350,
+    -700,
+    0
+   ],
+   "amin": [
+    1188.1,
+    -947.3,
+    -1049.5
+   ],
+   "amax": [
+    1707.9,
+    -426.0,
+    950.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_05",
+   "internal": "PersistentLevel.StaticMeshActor_246",
+   "loc": [
+    -664.8,
+    1216.3,
+    0
+   ],
+   "amin": [
+    -701.4,
+    1123.7,
+    -104.1
+   ],
+   "amax": [
+    -569.4,
+    1366.1,
+    87.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Dead_07",
+   "internal": "PersistentLevel.StaticMeshActor_210",
+   "loc": [
+    -1350,
+    700,
+    0
+   ],
+   "amin": [
+    -1382.7,
+    678.7,
+    -191.7
+   ],
+   "amax": [
+    -1346.5,
+    713.3,
+    188.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_S1",
+   "internal": "PersistentLevel.StaticMeshActor_29",
+   "loc": [
+    -570,
+    -1150,
+    0
+   ],
+   "amin": [
+    -976.0,
+    -1190.0,
+    0
+   ],
+   "amax": [
+    -164.0,
+    -1110.0,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_11",
+   "internal": "PersistentLevel.StaticMeshActor_222",
+   "loc": [
+    1665,
+    1405.3,
+    0
+   ],
+   "amin": [
+    1612.6,
+    1345.1,
+    41.7
+   ],
+   "amax": [
+    1707.7,
+    1466.8,
+    152.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_RockMoss_08",
+   "internal": "PersistentLevel.StaticMeshActor_203",
+   "loc": [
+    -950,
+    -600,
+    0
+   ],
+   "amin": [
+    -1044.9,
+    -716.8,
+    24.6
+   ],
+   "amax": [
+    -965.7,
+    -613.9,
+    105.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_07",
+   "internal": "PersistentLevel.StaticMeshActor_218",
+   "loc": [
+    -1665,
+    389.8,
+    0
+   ],
+   "amin": [
+    -1525.5,
+    366.5,
+    228.1
+   ],
+   "amax": [
+    -1415.5,
+    415.0,
+    321.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Pine_06_Canopy",
+   "internal": "PersistentLevel.StaticMeshActor_49",
+   "loc": [
+    1000,
+    1200,
+    0
+   ],
+   "amin": [
+    785.5,
+    994.0,
+    -886.4
+   ],
+   "amax": [
+    1197.6,
+    1406.0,
+    -248.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Chain_06",
+   "internal": "PersistentLevel.StaticMeshActor_299",
+   "loc": [
+    2000,
+    -2350,
+    0
+   ],
+   "amin": [
+    2003.4,
+    -2355.9,
+    0.0
+   ],
+   "amax": [
+    2154.9,
+    -2344.1,
+    200.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Dead_05_13",
+   "internal": "PersistentLevel.StaticMeshActor_208",
+   "loc": [
+    -170.5,
+    1300,
+    0
+   ],
+   "amin": [
+    -320.8,
+    1278.7,
+    -164.3
+   ],
+   "amax": [
+    -39.7,
+    1313.3,
+    142.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_ApronTree_06",
+   "internal": "PersistentLevel.StaticMeshActor_161",
+   "loc": [
+    1248,
+    -1420,
+    0
+   ],
+   "amin": [
+    681.3,
+    -1714.3,
+    -950.0
+   ],
+   "amax": [
+    1880.8,
+    -639.0,
+    61.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_23",
+   "internal": "PersistentLevel.StaticMeshActor_155",
+   "loc": [
+    2500,
+    2083.3,
+    0
+   ],
+   "amin": [
+    2064.3,
+    1789.0,
+    -346.2
+   ],
+   "amax": [
+    3493.6,
+    2864.3,
+    1041.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_07",
+   "internal": "PersistentLevel.StaticMeshActor_284",
+   "loc": [
+    -851.8,
+    1425,
+    0
+   ],
+   "amin": [
+    -808.9,
+    1423.1,
+    -0.1
+   ],
+   "amax": [
+    -803.2,
+    1427.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_03",
+   "internal": "PersistentLevel.StaticMeshActor_135",
+   "loc": [
+    -416.7,
+    -2500,
+    0
+   ],
+   "amin": [
+    -592.3,
+    -2628.8,
+    -746.7
+   ],
+   "amax": [
+    -227.1,
+    -2361.2,
+    19.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_25",
+   "internal": "PersistentLevel.StaticMeshActor_236",
+   "loc": [
+    -1665,
+    -250.7,
+    0
+   ],
+   "amin": [
+    -1374.1,
+    -274.0,
+    3.1
+   ],
+   "amax": [
+    -1292.3,
+    -225.5,
+    110.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_N2",
+   "internal": "PersistentLevel.StaticMeshActor_4",
+   "loc": [
+    0,
+    1500,
+    0
+   ],
+   "amin": [
+    -406.0,
+    1460.0,
+    0
+   ],
+   "amax": [
+    406.0,
+    1540.0,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Kerb_07",
+   "internal": "PersistentLevel.StaticMeshActor_192",
+   "loc": [
+    -1230,
+    -1670,
+    0
+   ],
+   "amin": [
+    -1241.1,
+    -1678.7,
+    -13.7
+   ],
+   "amax": [
+    -1227.2,
+    -1661.4,
+    14.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Planter_08_31",
+   "internal": "PersistentLevel.StaticMeshActor_187",
+   "loc": [
+    219,
+    -240,
+    0
+   ],
+   "amin": [
+    140.4,
+    -266.8,
+    -77.2
+   ],
+   "amax": [
+    270.2,
+    -213.3,
+    29.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_06",
+   "internal": "PersistentLevel.StaticMeshActor_78",
+   "loc": [
+    -624.6,
+    601.8,
+    0
+   ],
+   "amin": [
+    -791.6,
+    541.2,
+    -108.2
+   ],
+   "amax": [
+    -604.1,
+    677.4,
+    56.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_E3",
+   "internal": "PersistentLevel.StaticMeshActor_39",
+   "loc": [
+    1800,
+    1168.8,
+    0
+   ],
+   "amin": [
+    1760.0,
+    762.8,
+    0
+   ],
+   "amax": [
+    1840.0,
+    1574.7,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_15",
+   "internal": "PersistentLevel.StaticMeshActor_256",
+   "loc": [
+    -1179.4,
+    550.2,
+    0
+   ],
+   "amin": [
+    -1207.8,
+    543.3,
+    -21.9
+   ],
+   "amax": [
+    -1187.7,
+    557.0,
+    5.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_N4",
+   "internal": "PersistentLevel.StaticMeshActor_6",
+   "loc": [
+    1440,
+    1500,
+    0
+   ],
+   "amin": [
+    1034.0,
+    1460.0,
+    0
+   ],
+   "amax": [
+    1846.0,
+    1540.0,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_28",
+   "internal": "PersistentLevel.StaticMeshActor_239",
+   "loc": [
+    1665,
+    832.4,
+    0
+   ],
+   "amin": [
+    1616.6,
+    772.2,
+    -153.4
+   ],
+   "amax": [
+    1714.6,
+    893.9,
+    -41.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_33",
+   "internal": "PersistentLevel.StaticMeshActor_105",
+   "loc": [
+    314.6,
+    -40,
+    0
+   ],
+   "amin": [
+    277.0,
+    -88.5,
+    -127.9
+   ],
+   "amax": [
+    435.6,
+    20.4,
+    35.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_12",
+   "internal": "PersistentLevel.StaticMeshActor_84",
+   "loc": [
+    250.8,
+    3.6,
+    0
+   ],
+   "amin": [
+    205.0,
+    -50.9,
+    -148.6
+   ],
+   "amax": [
+    376.1,
+    71.6,
+    33.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_07_Trunk",
+   "internal": "PersistentLevel.StaticMeshActor_50",
+   "loc": [
+    0,
+    1200,
+    0
+   ],
+   "amin": [
+    -18.9,
+    1181.6,
+    -810.0
+   ],
+   "amax": [
+    17.0,
+    1218.4,
+    0.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_17",
+   "internal": "PersistentLevel.StaticMeshActor_228",
+   "loc": [
+    1665,
+    -94.5,
+    0
+   ],
+   "amin": [
+    1524.0,
+    -154.7,
+    -66.9
+   ],
+   "amax": [
+    1621.0,
+    -33.0,
+    7.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_14",
+   "internal": "PersistentLevel.StaticMeshActor_255",
+   "loc": [
+    -424.5,
+    -663.5,
+    0
+   ],
+   "amin": [
+    -390.8,
+    -665.4,
+    -30.0
+   ],
+   "amax": [
+    -378.8,
+    -661.5,
+    -17.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Hydrant_32_3",
+   "internal": "PersistentLevel.StaticMeshActor_201",
+   "loc": [
+    -1750,
+    -1000,
+    0
+   ],
+   "amin": [
+    -1840.5,
+    -1013.5,
+    -45.1
+   ],
+   "amax": [
+    -1752.6,
+    -983.3,
+    -6.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Dead_02",
+   "internal": "PersistentLevel.StaticMeshActor_205",
+   "loc": [
+    1620,
+    1180,
+    0
+   ],
+   "amin": [
+    669.6,
+    932.7,
+    -161.9
+   ],
+   "amax": [
+    2669.5,
+    1454.0,
+    357.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_04",
+   "internal": "PersistentLevel.StaticMeshActor_121",
+   "loc": [
+    1460,
+    -481.7,
+    0
+   ],
+   "amin": [
+    1402.1,
+    -776.5,
+    -289.9
+   ],
+   "amax": [
+    2391.7,
+    -207.7,
+    453.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Chain_03",
+   "internal": "PersistentLevel.StaticMeshActor_296",
+   "loc": [
+    -400,
+    -2350,
+    0
+   ],
+   "amin": [
+    -396.6,
+    -2355.9,
+    0.0
+   ],
+   "amax": [
+    -245.1,
+    -2344.1,
+    200.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Foliage_x600",
+   "internal": "PersistentLevel.StaticMeshActor_26",
+   "loc": [
+    600,
+    1250,
+    0
+   ],
+   "amin": [
+    572.4,
+    1219.6,
+    -0.7
+   ],
+   "amax": [
+    630.0,
+    1282.9,
+    13.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_BarkLitter_04",
+   "internal": "PersistentLevel.StaticMeshActor_167",
+   "loc": [
+    796.4,
+    832.3,
+    0
+   ],
+   "amin": [
+    865.7,
+    780.5,
+    17.3
+   ],
+   "amax": [
+    893.2,
+    880.5,
+    42.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_05",
+   "internal": "PersistentLevel.StaticMeshActor_122",
+   "loc": [
+    1460,
+    175,
+    0
+   ],
+   "amin": [
+    543.3,
+    -119.8,
+    -257.9
+   ],
+   "amax": [
+    1622.3,
+    449.0,
+    728.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Foliage_x-450",
+   "internal": "PersistentLevel.StaticMeshActor_25",
+   "loc": [
+    -450,
+    -1300,
+    0
+   ],
+   "amin": [
+    -452.6,
+    -1302.6,
+    -0.2
+   ],
+   "amax": [
+    -421.8,
+    -1271.8,
+    7.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_10",
+   "internal": "PersistentLevel.StaticMeshActor_221",
+   "loc": [
+    -1665,
+    533.1,
+    0
+   ],
+   "amin": [
+    -1819.5,
+    509.8,
+    276.2
+   ],
+   "amax": [
+    -1709.8,
+    558.3,
+    367.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Kerb_10",
+   "internal": "PersistentLevel.StaticMeshActor_195",
+   "loc": [
+    -1680,
+    -1880,
+    0
+   ],
+   "amin": [
+    -1691.1,
+    -1888.7,
+    -13.7
+   ],
+   "amax": [
+    -1677.2,
+    -1871.4,
+    14.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_09",
+   "internal": "PersistentLevel.StaticMeshActor_250",
+   "loc": [
+    965.3,
+    -21.1,
+    0
+   ],
+   "amin": [
+    998.1,
+    -23.0,
+    19.4
+   ],
+   "amax": [
+    1008.7,
+    -19.1,
+    32.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_27",
+   "internal": "PersistentLevel.StaticMeshActor_268",
+   "loc": [
+    -63.9,
+    776.7,
+    0
+   ],
+   "amin": [
+    -127.7,
+    684.1,
+    -71.6
+   ],
+   "amax": [
+    -39.4,
+    926.5,
+    118.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Dead_04_15",
+   "internal": "PersistentLevel.StaticMeshActor_207",
+   "loc": [
+    1683,
+    -870.9,
+    0
+   ],
+   "amin": [
+    799.4,
+    -1118.2,
+    -988.0
+   ],
+   "amax": [
+    2348.7,
+    -596.9,
+    960.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_14",
+   "internal": "PersistentLevel.StaticMeshActor_86",
+   "loc": [
+    -457.4,
+    487.6,
+    0
+   ],
+   "amin": [
+    -570.7,
+    445.2,
+    -103.3
+   ],
+   "amax": [
+    -427.9,
+    540.5,
+    33.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_11",
+   "internal": "PersistentLevel.StaticMeshActor_64",
+   "loc": [
+    1760,
+    400,
+    170
+   ],
+   "amin": [
+    1746.0,
+    386.3,
+    148.5
+   ],
+   "amax": [
+    1760.0,
+    413.7,
+    191.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_07",
+   "internal": "PersistentLevel.StaticMeshActor_60",
+   "loc": [
+    1200,
+    1460,
+    170
+   ],
+   "amin": [
+    1186.3,
+    1446.0,
+    148.5
+   ],
+   "amax": [
+    1213.7,
+    1460.0,
+    191.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_03",
+   "internal": "PersistentLevel.StaticMeshActor_280",
+   "loc": [
+    584.3,
+    1425,
+    0
+   ],
+   "amin": [
+    627.2,
+    1423.1,
+    -0.1
+   ],
+   "amax": [
+    632.9,
+    1427.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_10",
+   "internal": "PersistentLevel.StaticMeshActor_127",
+   "loc": [
+    584,
+    1160,
+    0
+   ],
+   "amin": [
+    451.3,
+    865.2,
+    -268.3
+   ],
+   "amax": [
+    1518.6,
+    1434.0,
+    651.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Foliage_x1450",
+   "internal": "PersistentLevel.StaticMeshActor_23",
+   "loc": [
+    1450,
+    -700,
+    0
+   ],
+   "amin": [
+    1445.4,
+    -768.9,
+    -0.7
+   ],
+   "amax": [
+    1454.3,
+    -617.6,
+    8.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_08_Canopy",
+   "internal": "PersistentLevel.StaticMeshActor_53",
+   "loc": [
+    -1000,
+    1200,
+    0
+   ],
+   "amin": [
+    -1148.0,
+    1035.6,
+    -940.5
+   ],
+   "amax": [
+    -821.6,
+    1386.9,
+    18.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_16",
+   "internal": "PersistentLevel.StaticMeshActor_88",
+   "loc": [
+    -1165.6,
+    971.5,
+    0
+   ],
+   "amin": [
+    -1320.3,
+    910.9,
+    -46.8
+   ],
+   "amax": [
+    -1120.1,
+    1047.1,
+    157.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_23",
+   "internal": "PersistentLevel.StaticMeshActor_234",
+   "loc": [
+    -1665,
+    962.7,
+    0
+   ],
+   "amin": [
+    -1745.1,
+    939.4,
+    298.0
+   ],
+   "amax": [
+    -1640.2,
+    987.9,
+    373.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_18",
+   "internal": "PersistentLevel.StaticMeshActor_150",
+   "loc": [
+    2500,
+    -2083.3,
+    0
+   ],
+   "amin": [
+    2128.0,
+    -2212.1,
+    -57.7
+   ],
+   "amax": [
+    2670.2,
+    -1944.5,
+    756.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": true
+  },
+  {
+   "label": "AAA_Treeline_02",
+   "internal": "PersistentLevel.StaticMeshActor_134",
+   "loc": [
+    -1250,
+    -2500,
+    0
+   ],
+   "amin": [
+    -2311.1,
+    -2794.3,
+    -934.3
+   ],
+   "amax": [
+    -958.9,
+    -1719.0,
+    485.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Chain_05",
+   "internal": "PersistentLevel.StaticMeshActor_298",
+   "loc": [
+    1200,
+    -2350,
+    0
+   ],
+   "amin": [
+    1203.4,
+    -2355.9,
+    0.0
+   ],
+   "amax": [
+    1354.9,
+    -2344.1,
+    200.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_E2",
+   "internal": "PersistentLevel.StaticMeshActor_37",
+   "loc": [
+    1800,
+    506.2,
+    0
+   ],
+   "amin": [
+    1760.0,
+    100.3,
+    0
+   ],
+   "amax": [
+    1840.0,
+    912.2,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Canopy_02",
+   "internal": "PersistentLevel.StaticMeshActor_119",
+   "loc": [
+    -1460,
+    175,
+    0
+   ],
+   "amin": [
+    -2078.1,
+    -119.3,
+    -51.7
+   ],
+   "amax": [
+    -892.4,
+    956.0,
+    941.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Kerb_11",
+   "internal": "PersistentLevel.StaticMeshActor_196",
+   "loc": [
+    -1830,
+    -1950,
+    0
+   ],
+   "amin": [
+    -1841.1,
+    -1958.7,
+    -13.7
+   ],
+   "amax": [
+    -1827.2,
+    -1941.4,
+    14.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_32",
+   "internal": "PersistentLevel.StaticMeshActor_104",
+   "loc": [
+    -831.3,
+    743,
+    0
+   ],
+   "amin": [
+    -981.8,
+    688.5,
+    -62.3
+   ],
+   "amax": [
+    -820.1,
+    811.0,
+    75.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_32",
+   "internal": "PersistentLevel.StaticMeshActor_273",
+   "loc": [
+    -698.7,
+    1050.5,
+    0
+   ],
+   "amin": [
+    -614.5,
+    1030.9,
+    27.3
+   ],
+   "amax": [
+    -563.9,
+    1079.3,
+    81.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Picnic_01",
+   "internal": "PersistentLevel.StaticMeshActor_176",
+   "loc": [
+    -1150,
+    300,
+    0
+   ],
+   "amin": [
+    -1262.7,
+    149.0,
+    -0.0
+   ],
+   "amax": [
+    -1037.4,
+    452.9,
+    75.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_27",
+   "internal": "PersistentLevel.StaticMeshActor_99",
+   "loc": [
+    -560.8,
+    558.2,
+    0
+   ],
+   "amin": [
+    -711.5,
+    503.7,
+    -112.3
+   ],
+   "amax": [
+    -534.7,
+    626.2,
+    48.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_16",
+   "internal": "PersistentLevel.StaticMeshActor_227",
+   "loc": [
+    -1665,
+    -537.1,
+    0
+   ],
+   "amin": [
+    -2001.8,
+    -560.4,
+    -233.8
+   ],
+   "amax": [
+    -1897.9,
+    -511.9,
+    -125.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_34",
+   "internal": "PersistentLevel.StaticMeshActor_106",
+   "loc": [
+    1460.5,
+    -823,
+    0
+   ],
+   "amin": [
+    1411.7,
+    -865.4,
+    -5.2
+   ],
+   "amax": [
+    1510.1,
+    -770.1,
+    114.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_22",
+   "internal": "PersistentLevel.StaticMeshActor_233",
+   "loc": [
+    -1610.1,
+    1365,
+    0
+   ],
+   "amin": [
+    -1717.9,
+    1341.5,
+    -119.6
+   ],
+   "amax": [
+    -1590.3,
+    1390.3,
+    24.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_05",
+   "internal": "PersistentLevel.StaticMeshActor_137",
+   "loc": [
+    1250,
+    -2500,
+    0
+   ],
+   "amin": [
+    935.4,
+    -2794.3,
+    -469.0
+   ],
+   "amax": [
+    2310.1,
+    -1719.0,
+    957.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": true
+  },
+  {
+   "label": "Monument_Bust",
+   "internal": "PersistentLevel.StaticMeshActor_28",
+   "loc": [
+    -1650,
+    -1650,
+    0
+   ],
+   "amin": [
+    -1725.7,
+    -1728.7,
+    0.0
+   ],
+   "amax": [
+    -1582.6,
+    -1578.8,
+    206.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_S0",
+   "internal": "PersistentLevel.StaticMeshActor_7",
+   "loc": [
+    -1390,
+    -1150,
+    0
+   ],
+   "amin": [
+    -1796.0,
+    -1190.0,
+    0
+   ],
+   "amax": [
+    -984.0,
+    -1110.0,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_07",
+   "internal": "PersistentLevel.StaticMeshActor_79",
+   "loc": [
+    521.3,
+    -181.2,
+    0
+   ],
+   "amin": [
+    495.5,
+    -235.7,
+    -111.2
+   ],
+   "amax": [
+    676.1,
+    -113.2,
+    56.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_19",
+   "internal": "PersistentLevel.StaticMeshActor_230",
+   "loc": [
+    51.8,
+    1365,
+    0
+   ],
+   "amin": [
+    -79.2,
+    1341.5,
+    -29.3
+   ],
+   "amax": [
+    53.4,
+    1390.3,
+    41.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Chain_02",
+   "internal": "PersistentLevel.StaticMeshActor_295",
+   "loc": [
+    -1200,
+    -2350,
+    0
+   ],
+   "amin": [
+    -1196.6,
+    -2355.9,
+    0.0
+   ],
+   "amax": [
+    -1045.1,
+    -2344.1,
+    200.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_12",
+   "internal": "PersistentLevel.StaticMeshActor_253",
+   "loc": [
+    -484.6,
+    871.4,
+    0
+   ],
+   "amin": [
+    -483.7,
+    864.5,
+    -22.6
+   ],
+   "amax": [
+    -457.4,
+    878.2,
+    -6.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_16",
+   "internal": "PersistentLevel.StaticMeshActor_293",
+   "loc": [
+    1725,
+    573.3,
+    0
+   ],
+   "amin": [
+    1767.9,
+    571.4,
+    -0.1
+   ],
+   "amax": [
+    1773.6,
+    575.3,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_ApronTree_05",
+   "internal": "PersistentLevel.StaticMeshActor_160",
+   "loc": [
+    1248,
+    -2095,
+    0
+   ],
+   "amin": [
+    1106.2,
+    -2223.8,
+    -84.5
+   ],
+   "amax": [
+    1718.9,
+    -1956.2,
+    733.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_N0",
+   "internal": "PersistentLevel.StaticMeshActor_2",
+   "loc": [
+    -1440,
+    1500,
+    0
+   ],
+   "amin": [
+    -1846.0,
+    1460.0,
+    0
+   ],
+   "amax": [
+    -1034.0,
+    1540.0,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_TableSet_04",
+   "internal": "PersistentLevel.StaticMeshActor_179",
+   "loc": [
+    620,
+    -300,
+    0
+   ],
+   "amin": [
+    597.5,
+    -278.6,
+    -0.5
+   ],
+   "amax": [
+    647.6,
+    -220.9,
+    74.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_12",
+   "internal": "PersistentLevel.StaticMeshActor_144",
+   "loc": [
+    2083.3,
+    2500,
+    0
+   ],
+   "amin": [
+    1781.9,
+    2371.2,
+    -42.7
+   ],
+   "amax": [
+    2257.1,
+    2638.8,
+    758.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_RockMoss_07",
+   "internal": "PersistentLevel.StaticMeshActor_202",
+   "loc": [
+    1250,
+    -450,
+    0
+   ],
+   "amin": [
+    1300.1,
+    -566.8,
+    -22.2
+   ],
+   "amax": [
+    1370.7,
+    -463.9,
+    26.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_24",
+   "internal": "PersistentLevel.StaticMeshActor_96",
+   "loc": [
+    -998.4,
+    857.3,
+    0
+   ],
+   "amin": [
+    -1118.3,
+    814.9,
+    -43.2
+   ],
+   "amax": [
+    -976.8,
+    910.2,
+    89.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_14",
+   "internal": "PersistentLevel.StaticMeshActor_146",
+   "loc": [
+    -2500,
+    -1250,
+    0
+   ],
+   "amin": [
+    -3539.6,
+    -1544.3,
+    -1012.0
+   ],
+   "amax": [
+    -2120.2,
+    -469.0,
+    412.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_N1",
+   "internal": "PersistentLevel.StaticMeshActor_3",
+   "loc": [
+    -720,
+    1500,
+    0
+   ],
+   "amin": [
+    -1126.0,
+    1460.0,
+    0
+   ],
+   "amax": [
+    -314.0,
+    1540.0,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Kerb_02",
+   "internal": "PersistentLevel.StaticMeshActor_188",
+   "loc": [
+    -480,
+    -1320,
+    0
+   ],
+   "amin": [
+    -491.1,
+    -1328.7,
+    -13.7
+   ],
+   "amax": [
+    -477.2,
+    -1311.4,
+    14.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Manhole_26",
+   "internal": "PersistentLevel.StaticMeshActor_197",
+   "loc": [
+    0,
+    -1900,
+    0
+   ],
+   "amin": [
+    -20.3,
+    -1920.3,
+    -1.7
+   ],
+   "amax": [
+    20.3,
+    -1879.7,
+    2.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_09",
+   "internal": "PersistentLevel.StaticMeshActor_141",
+   "loc": [
+    -416.7,
+    2500,
+    0
+   ],
+   "amin": [
+    -591.5,
+    2371.2,
+    -756.9
+   ],
+   "amax": [
+    -151.9,
+    2638.8,
+    35.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_11",
+   "internal": "PersistentLevel.StaticMeshActor_288",
+   "loc": [
+    -1313,
+    -1075,
+    0
+   ],
+   "amin": [
+    -1270.1,
+    -1076.9,
+    -0.1
+   ],
+   "amax": [
+    -1264.4,
+    -1073.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Manhole_29_4",
+   "internal": "PersistentLevel.StaticMeshActor_199",
+   "loc": [
+    1500,
+    -780,
+    0
+   ],
+   "amin": [
+    1487.0,
+    -800.3,
+    -18.3
+   ],
+   "amax": [
+    1512.5,
+    -759.7,
+    18.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Kerb_05",
+   "internal": "PersistentLevel.StaticMeshActor_190",
+   "loc": [
+    -930,
+    -1530,
+    0
+   ],
+   "amin": [
+    -941.1,
+    -1538.7,
+    -13.7
+   ],
+   "amax": [
+    -927.2,
+    -1521.4,
+    14.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_17",
+   "internal": "PersistentLevel.StaticMeshActor_149",
+   "loc": [
+    -2500,
+    2083.3,
+    0
+   ],
+   "amin": [
+    -2899.6,
+    1789.0,
+    -391.6
+   ],
+   "amax": [
+    -1472.9,
+    2864.3,
+    1024.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_05_Canopy",
+   "internal": "PersistentLevel.StaticMeshActor_47",
+   "loc": [
+    1500,
+    687.5,
+    0
+   ],
+   "amin": [
+    524.0,
+    516.9,
+    -185.1
+   ],
+   "amax": [
+    1519.2,
+    881.5,
+    153.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Seat_09",
+   "internal": "PersistentLevel.StaticMeshActor_174",
+   "loc": [
+    -400,
+    1400,
+    0
+   ],
+   "amin": [
+    -458.3,
+    1374.3,
+    -0.1
+   ],
+   "amax": [
+    -340.4,
+    1424.6,
+    90.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "SM_Carousel",
+   "internal": "PersistentLevel.StaticMeshActor_9",
+   "loc": [
+    0,
+    0,
+    0
+   ],
+   "amin": [
+    -387.0,
+    -387.0,
+    0
+   ],
+   "amax": [
+    387.0,
+    387.0,
+    540.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_19",
+   "internal": "PersistentLevel.StaticMeshActor_151",
+   "loc": [
+    2500,
+    -1250,
+    0
+   ],
+   "amin": [
+    1564.4,
+    -1544.8,
+    -297.8
+   ],
+   "amax": [
+    2561.4,
+    -976.0,
+    458.7
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_06",
+   "internal": "PersistentLevel.StaticMeshActor_59",
+   "loc": [
+    0,
+    1460,
+    170
+   ],
+   "amin": [
+    -13.7,
+    1446.0,
+    148.5
+   ],
+   "amax": [
+    13.7,
+    1460.0,
+    191.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_06",
+   "internal": "PersistentLevel.StaticMeshActor_138",
+   "loc": [
+    2083.3,
+    -2500,
+    0
+   ],
+   "amin": [
+    1855.8,
+    -2628.8,
+    -27.3
+   ],
+   "amax": [
+    2258.7,
+    -2361.2,
+    752.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_28",
+   "internal": "PersistentLevel.StaticMeshActor_100",
+   "loc": [
+    585.1,
+    -224.8,
+    0
+   ],
+   "amin": [
+    567.5,
+    -273.3,
+    -86.2
+   ],
+   "amax": [
+    722.6,
+    -164.4,
+    53.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_31",
+   "internal": "PersistentLevel.StaticMeshActor_103",
+   "loc": [
+    1022.8,
+    -523.9,
+    0
+   ],
+   "amin": [
+    983.2,
+    -584.5,
+    -49.7
+   ],
+   "amax": [
+    1186.4,
+    -448.3,
+    143.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_09",
+   "internal": "PersistentLevel.StaticMeshActor_286",
+   "loc": [
+    711,
+    1425,
+    0
+   ],
+   "amin": [
+    753.9,
+    1423.1,
+    -0.1
+   ],
+   "amax": [
+    759.6,
+    1427.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_04",
+   "internal": "PersistentLevel.StaticMeshActor_215",
+   "loc": [
+    -1665,
+    246.6,
+    0
+   ],
+   "amin": [
+    -1364.3,
+    223.3,
+    -38.6
+   ],
+   "amax": [
+    -1292.8,
+    271.8,
+    64.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Planter_04_32",
+   "internal": "PersistentLevel.StaticMeshActor_183",
+   "loc": [
+    19.6,
+    -1393,
+    0
+   ],
+   "amin": [
+    -6.6,
+    -1417.4,
+    -49.3
+   ],
+   "amax": [
+    54.9,
+    -1364.0,
+    5.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_BarkLitter_01",
+   "internal": "PersistentLevel.StaticMeshActor_164",
+   "loc": [
+    -1327.3,
+    -600.5,
+    0
+   ],
+   "amin": [
+    -1344.5,
+    -652.3,
+    75.8
+   ],
+   "amax": [
+    -1324.5,
+    -552.3,
+    100.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_E0",
+   "internal": "PersistentLevel.StaticMeshActor_33",
+   "loc": [
+    1800,
+    -818.8,
+    0
+   ],
+   "amin": [
+    1760.0,
+    -1224.7,
+    0
+   ],
+   "amax": [
+    1840.0,
+    -412.8,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_28",
+   "internal": "PersistentLevel.StaticMeshActor_269",
+   "loc": [
+    1506.1,
+    1074.2,
+    0
+   ],
+   "amin": [
+    1508.2,
+    1067.3,
+    -22.0
+   ],
+   "amax": [
+    1535.8,
+    1081.0,
+    -2.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_03",
+   "internal": "PersistentLevel.StaticMeshActor_244",
+   "loc": [
+    -724.9,
+    621.3,
+    0
+   ],
+   "amin": [
+    -742.4,
+    619.4,
+    -49.7
+   ],
+   "amax": [
+    -729.1,
+    623.3,
+    -40.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_03",
+   "internal": "PersistentLevel.StaticMeshActor_109",
+   "loc": [
+    -989.9,
+    -989.9,
+    0
+   ],
+   "amin": [
+    -1045.4,
+    -1061.9,
+    -0.0
+   ],
+   "amax": [
+    -934.5,
+    -918.0,
+    699.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_02",
+   "internal": "PersistentLevel.StaticMeshActor_279",
+   "loc": [
+    -978.6,
+    1425,
+    0
+   ],
+   "amin": [
+    -935.7,
+    1423.1,
+    -0.1
+   ],
+   "amax": [
+    -930.0,
+    1427.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Foliage_1",
+   "internal": "PersistentLevel.StaticMeshActor_17",
+   "loc": [
+    1800,
+    0,
+    0
+   ],
+   "amin": [
+    1797.5,
+    -2.5,
+    -0.2
+   ],
+   "amax": [
+    1833.9,
+    20.5,
+    7.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Pine_09_Canopy",
+   "internal": "PersistentLevel.StaticMeshActor_55",
+   "loc": [
+    -1500,
+    687.5,
+    0
+   ],
+   "amin": [
+    -1260.3,
+    488.4,
+    -207.2
+   ],
+   "amax": [
+    -643.6,
+    886.6,
+    190.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_08",
+   "internal": "PersistentLevel.StaticMeshActor_285",
+   "loc": [
+    190.1,
+    1425,
+    0
+   ],
+   "amin": [
+    233.0,
+    1423.1,
+    -0.1
+   ],
+   "amax": [
+    238.7,
+    1427.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_BarkLitter_02",
+   "internal": "PersistentLevel.StaticMeshActor_165",
+   "loc": [
+    -1061.8,
+    -421.4,
+    0
+   ],
+   "amin": [
+    -1161.5,
+    -473.2,
+    -25.7
+   ],
+   "amax": [
+    -1136.0,
+    -373.2,
+    -4.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_01",
+   "internal": "PersistentLevel.StaticMeshActor_107",
+   "loc": [
+    989.9,
+    989.9,
+    0
+   ],
+   "amin": [
+    918.1,
+    923.7,
+    -0.0
+   ],
+   "amax": [
+    1061.8,
+    1056.2,
+    699.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_10",
+   "internal": "PersistentLevel.StaticMeshActor_287",
+   "loc": [
+    -1725,
+    1275,
+    0
+   ],
+   "amin": [
+    -1682.1,
+    1273.1,
+    -0.1
+   ],
+   "amax": [
+    -1676.4,
+    1277.0,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Foliage_3",
+   "internal": "PersistentLevel.StaticMeshActor_19",
+   "loc": [
+    -900,
+    1559,
+    0
+   ],
+   "amin": [
+    -978.9,
+    1526.5,
+    -0.7
+   ],
+   "amax": [
+    -833.7,
+    1586.6,
+    8.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_29",
+   "internal": "PersistentLevel.StaticMeshActor_240",
+   "loc": [
+    -1665,
+    -107.5,
+    0
+   ],
+   "amin": [
+    -2028.6,
+    -130.8,
+    -168.6
+   ],
+   "amax": [
+    -1935.2,
+    -82.3,
+    -58.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_10",
+   "internal": "PersistentLevel.StaticMeshActor_63",
+   "loc": [
+    -1760,
+    400,
+    170
+   ],
+   "amin": [
+    -1760.0,
+    386.3,
+    148.5
+   ],
+   "amax": [
+    -1746.0,
+    413.7,
+    191.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Planter_02",
+   "internal": "PersistentLevel.StaticMeshActor_181",
+   "loc": [
+    -750,
+    -1260,
+    0
+   ],
+   "amin": [
+    -832.8,
+    -1291.1,
+    -0.1
+   ],
+   "amax": [
+    -667.0,
+    -1229.2,
+    60.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkBarrel_A",
+   "internal": "PersistentLevel.StaticMeshActor_10",
+   "loc": [
+    420,
+    -300,
+    0
+   ],
+   "amin": [
+    380.3,
+    -339.7,
+    -0.7
+   ],
+   "amax": [
+    459.7,
+    -260.3,
+    87.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_WallMoss_15",
+   "internal": "PersistentLevel.StaticMeshActor_292",
+   "loc": [
+    -1725,
+    1151.6,
+    0
+   ],
+   "amin": [
+    -1682.1,
+    1149.7,
+    -0.1
+   ],
+   "amax": [
+    -1676.4,
+    1153.6,
+    11.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Foliage_2",
+   "internal": "PersistentLevel.StaticMeshActor_18",
+   "loc": [
+    900,
+    1559,
+    0
+   ],
+   "amin": [
+    826.0,
+    1514.7,
+    -1.2
+   ],
+   "amax": [
+    925.2,
+    1617.5,
+    15.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_BarkLitter_05",
+   "internal": "PersistentLevel.StaticMeshActor_168",
+   "loc": [
+    1061.8,
+    1011.4,
+    0
+   ],
+   "amin": [
+    1012.0,
+    959.6,
+    66.0
+   ],
+   "amax": [
+    1038.0,
+    1059.6,
+    94.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_26",
+   "internal": "PersistentLevel.StaticMeshActor_237",
+   "loc": [
+    1665,
+    -381,
+    0
+   ],
+   "amin": [
+    1704.4,
+    -441.2,
+    -59.5
+   ],
+   "amax": [
+    1819.3,
+    -319.5,
+    43.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Foliage_6",
+   "internal": "PersistentLevel.StaticMeshActor_22",
+   "loc": [
+    900,
+    -1559,
+    0
+   ],
+   "amin": [
+    866.1,
+    -1580.8,
+    -1.2
+   ],
+   "amax": [
+    960.2,
+    -1493.7,
+    15.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkBarrier_A",
+   "internal": "PersistentLevel.StaticMeshActor_13",
+   "loc": [
+    -620,
+    -520,
+    0
+   ],
+   "amin": [
+    -704.8,
+    -579.5,
+    -0.9
+   ],
+   "amax": [
+    -537.7,
+    -456.1,
+    82.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_02",
+   "internal": "PersistentLevel.StaticMeshActor_74",
+   "loc": [
+    791.8,
+    -366.1,
+    0
+   ],
+   "amin": [
+    784.1,
+    -420.6,
+    -51.6
+   ],
+   "amax": [
+    937.5,
+    -298.1,
+    75.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_W1",
+   "internal": "PersistentLevel.StaticMeshActor_34",
+   "loc": [
+    -1800,
+    -156.2,
+    0
+   ],
+   "amin": [
+    -1840.0,
+    -562.2,
+    0
+   ],
+   "amax": [
+    -1760.0,
+    249.7,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Planter_05_24",
+   "internal": "PersistentLevel.StaticMeshActor_184",
+   "loc": [
+    880.3,
+    -1335.2,
+    0
+   ],
+   "amin": [
+    837.2,
+    -1362.0,
+    -80.5
+   ],
+   "amax": [
+    961.0,
+    -1308.5,
+    40.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_21",
+   "internal": "PersistentLevel.StaticMeshActor_153",
+   "loc": [
+    2500,
+    416.7,
+    0
+   ],
+   "amin": [
+    2332.3,
+    287.9,
+    -752.3
+   ],
+   "amax": [
+    2905.8,
+    555.5,
+    64.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_15",
+   "internal": "PersistentLevel.StaticMeshActor_226",
+   "loc": [
+    -1200.1,
+    -1015,
+    0
+   ],
+   "amin": [
+    -1222.2,
+    -1043.7,
+    -161.2
+   ],
+   "amax": [
+    -1131.6,
+    -992.5,
+    -103.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_29",
+   "internal": "PersistentLevel.StaticMeshActor_101",
+   "loc": [
+    -1269,
+    1042.1,
+    0
+   ],
+   "amin": [
+    -1363.3,
+    999.7,
+    -24.1
+   ],
+   "amax": [
+    -1232.6,
+    1095.0,
+    116.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_13",
+   "internal": "PersistentLevel.StaticMeshActor_254",
+   "loc": [
+    -1239.5,
+    -44.8,
+    0
+   ],
+   "amin": [
+    -1272.4,
+    -51.7,
+    -4.6
+   ],
+   "amax": [
+    -1243.7,
+    -38.0,
+    19.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_W0",
+   "internal": "PersistentLevel.StaticMeshActor_32",
+   "loc": [
+    -1800,
+    -818.8,
+    0
+   ],
+   "amin": [
+    -1840.0,
+    -1224.7,
+    0
+   ],
+   "amax": [
+    -1760.0,
+    -412.8,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_10",
+   "internal": "PersistentLevel.StaticMeshActor_142",
+   "loc": [
+    416.7,
+    2500,
+    0
+   ],
+   "amin": [
+    311.2,
+    2205.2,
+    -581.6
+   ],
+   "amax": [
+    1360.5,
+    2774.0,
+    285.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Kerb_08",
+   "internal": "PersistentLevel.StaticMeshActor_193",
+   "loc": [
+    -1380,
+    -1740,
+    0
+   ],
+   "amin": [
+    -1391.1,
+    -1748.7,
+    -13.7
+   ],
+   "amax": [
+    -1377.2,
+    -1731.4,
+    14.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_ApronTree_02",
+   "internal": "PersistentLevel.StaticMeshActor_157",
+   "loc": [
+    -2112,
+    -1420,
+    0
+   ],
+   "amin": [
+    -3157.1,
+    -1714.3,
+    -480.8
+   ],
+   "amax": [
+    -1840.7,
+    -639.0,
+    923.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_06",
+   "internal": "PersistentLevel.StaticMeshActor_247",
+   "loc": [
+    -1419.8,
+    300.1,
+    0
+   ],
+   "amin": [
+    -1463.9,
+    298.2,
+    19.8
+   ],
+   "amax": [
+    -1451.6,
+    302.1,
+    32.6
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Kerb_09",
+   "internal": "PersistentLevel.StaticMeshActor_194",
+   "loc": [
+    -1530,
+    -1810,
+    0
+   ],
+   "amin": [
+    -1541.1,
+    -1818.7,
+    -13.7
+   ],
+   "amax": [
+    -1527.2,
+    -1801.4,
+    14.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_01",
+   "internal": "PersistentLevel.StaticMeshActor_133",
+   "loc": [
+    -2083.3,
+    -2500,
+    0
+   ],
+   "amin": [
+    -3012.1,
+    -2794.8,
+    -267.0
+   ],
+   "amax": [
+    -1936.3,
+    -2226.0,
+    690.2
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_TableSet_03_13",
+   "internal": "PersistentLevel.StaticMeshActor_178",
+   "loc": [
+    -431,
+    -300,
+    0
+   ],
+   "amin": [
+    -504.8,
+    -278.6,
+    -66.6
+   ],
+   "amax": [
+    -415.5,
+    -220.9,
+    20.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_07_Canopy",
+   "internal": "PersistentLevel.StaticMeshActor_51",
+   "loc": [
+    0,
+    1200,
+    0
+   ],
+   "amin": [
+    -136.9,
+    1048.0,
+    -869.7
+   ],
+   "amax": [
+    164.9,
+    1372.8,
+    17.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_01_Canopy",
+   "internal": "PersistentLevel.StaticMeshActor_16",
+   "loc": [
+    -1000,
+    -850,
+    0
+   ],
+   "amin": [
+    -1178.4,
+    -1014.4,
+    -18.5
+   ],
+   "amax": [
+    -852.0,
+    -663.1,
+    940.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_36",
+   "internal": "PersistentLevel.StaticMeshActor_277",
+   "loc": [
+    176.5,
+    1026.9,
+    0
+   ],
+   "amin": [
+    150.1,
+    1025.0,
+    37.1
+   ],
+   "amax": [
+    163.4,
+    1028.9,
+    46.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Treeline_20",
+   "internal": "PersistentLevel.StaticMeshActor_152",
+   "loc": [
+    2500,
+    -416.7,
+    0
+   ],
+   "amin": [
+    1488.3,
+    -711.0,
+    -1034.4
+   ],
+   "amax": [
+    2918.2,
+    364.3,
+    369.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_05",
+   "internal": "PersistentLevel.StaticMeshActor_58",
+   "loc": [
+    -1200,
+    1460,
+    170
+   ],
+   "amin": [
+    -1213.7,
+    1446.0,
+    148.5
+   ],
+   "amax": [
+    -1186.3,
+    1460.0,
+    191.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "Foliage_x-1450",
+   "internal": "PersistentLevel.StaticMeshActor_24",
+   "loc": [
+    -1450,
+    700,
+    0
+   ],
+   "amin": [
+    -1466.9,
+    642.2,
+    -1.2
+   ],
+   "amax": [
+    -1397.9,
+    721.1,
+    15.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Cover_24",
+   "internal": "PersistentLevel.StaticMeshActor_265",
+   "loc": [
+    1386,
+    -115.8,
+    0
+   ],
+   "amin": [
+    1248.8,
+    -135.4,
+    -72.8
+   ],
+   "amax": [
+    1297.0,
+    -87.0,
+    -20.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_26",
+   "internal": "PersistentLevel.StaticMeshActor_98",
+   "loc": [
+    1293.3,
+    -708.8,
+    0
+   ],
+   "amin": [
+    1229.0,
+    -769.4,
+    -26.5
+   ],
+   "amax": [
+    1411.8,
+    -633.2,
+    172.3
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_13",
+   "internal": "PersistentLevel.StaticMeshActor_224",
+   "loc": [
+    1517.5,
+    1365,
+    0
+   ],
+   "amin": [
+    1494.2,
+    1341.5,
+    -9.4
+   ],
+   "amax": [
+    1585.5,
+    1390.3,
+    131.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_20",
+   "internal": "PersistentLevel.StaticMeshActor_92",
+   "loc": [
+    418,
+    -110.6,
+    0
+   ],
+   "amin": [
+    394.7,
+    -147.0,
+    -87.1
+   ],
+   "amax": [
+    517.3,
+    -65.3,
+    33.1
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Lamp_09",
+   "internal": "PersistentLevel.StaticMeshActor_62",
+   "loc": [
+    1200,
+    -1110,
+    170
+   ],
+   "amin": [
+    1186.3,
+    -1110.0,
+    148.5
+   ],
+   "amax": [
+    1213.7,
+    -1096.0,
+    191.5
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Shrub_06",
+   "internal": "PersistentLevel.StaticMeshActor_217",
+   "loc": [
+    1665,
+    335.1,
+    0
+   ],
+   "amin": [
+    1562.8,
+    274.9,
+    24.7
+   ],
+   "amax": [
+    1654.7,
+    396.6,
+    133.8
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Kerb_06",
+   "internal": "PersistentLevel.StaticMeshActor_191",
+   "loc": [
+    -1080,
+    -1600,
+    0
+   ],
+   "amin": [
+    -1091.1,
+    -1608.7,
+    -13.7
+   ],
+   "amax": [
+    -1077.2,
+    -1591.4,
+    14.9
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "ParkWall_W2",
+   "internal": "PersistentLevel.StaticMeshActor_36",
+   "loc": [
+    -1800,
+    506.2,
+    0
+   ],
+   "amin": [
+    -1840.0,
+    100.3,
+    0
+   ],
+   "amax": [
+    -1760.0,
+    912.2,
+    220.0
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  },
+  {
+   "label": "AAA_Spruce_02_Canopy",
+   "internal": "PersistentLevel.StaticMeshActor_41",
+   "loc": [
+    0,
+    -850,
+    0
+   ],
+   "amin": [
+    -191.8,
+    -1026.8,
+    -19.9
+   ],
+   "amax": [
+    159.2,
+    -649.0,
+    1011.4
+   ],
+   "n_components": 1,
+   "sm": true,
+   "component_kinds": [
+    "StaticMeshComponent0"
+   ],
+   "aabb_touches_capsule": false
+  }
+ ],
+ "nonmesh": []
+}

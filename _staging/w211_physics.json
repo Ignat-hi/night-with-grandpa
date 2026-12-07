@@ -1,0 +1,40 @@
+{
+ "phase": "done",
+ "frame": 133,
+ "errors": [],
+ "steps": [
+  {
+   "tag": "nocoll_sim_on",
+   "png": "E:/GNight/Saved/shots/w211_nocoll_sim_on.png",
+   "md_requested": null,
+   "md_applied_via": null,
+   "md_read_back": 1.0,
+   "sim_flag": "disable_cloth_simulation",
+   "bounds": {
+    "origin": [
+     -99.28,
+     3409.27,
+     113.46
+    ],
+    "extent": [
+     154.63,
+     132.97,
+     96.0
+    ],
+    "max_cm": 154.6
+   }
+  }
+ ],
+ "notes": [],
+ "editor_world": "L_ParkNight",
+ "cloth_loaded": true,
+ "physics_before": "GN_Grandpa_PhysicsAsset",
+ "physics_after": null,
+ "paused_before": true,
+ "wrappers": {
+  "mesh": "GN_Grandpa_v43",
+  "wrapper_count": 3
+ },
+ "md_initial": 1.0,
+ "sim_running_interactor": "True"
+}

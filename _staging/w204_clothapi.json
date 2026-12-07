@@ -1,0 +1,282 @@
+{
+ "errors": [],
+ "notes": [],
+ "cloth_loaded": true,
+ "cloth_asset": {
+  "class": "ChaosClothAsset",
+  "names": [
+   "dataflow_asset",
+   "get_class",
+   "get_default_object",
+   "get_editor_property",
+   "get_fname",
+   "get_full_name",
+   "get_name",
+   "get_outer",
+   "get_outermost",
+   "get_overlay_material",
+   "get_overlay_material_max_draw_distance",
+   "get_package",
+   "get_path_name",
+   "get_typed_outer",
+   "get_world",
+   "num_cinematic_mip_levels",
+   "shadow_physics_asset"
+  ]
+ },
+ "cloth_props": {
+  "skeletal_mesh": {
+   "ok": false,
+   "err": "ChaosClothAsset: Failed to find property 'skeletal_mesh' for attribute 'skeletal_mesh' on 'ChaosClothAsset'"
+  },
+  "reference_skeletal_mesh": {
+   "ok": false,
+   "err": "ChaosClothAsset: Failed to find property 'reference_skeletal_mesh' for attribute 'reference_skeletal_mesh' on 'ChaosClothAsset'"
+  },
+  "simulation_mesh": {
+   "ok": false,
+   "err": "ChaosClothAsset: Failed to find property 'simulation_mesh' for attribute 'simulation_mesh' on 'ChaosClothAsset'"
+  },
+  "physics_asset": {
+   "ok": true,
+   "value": "GN_Grandpa_PhysicsAsset"
+  },
+  "cloth_collection": {
+   "ok": false,
+   "err": "ChaosClothAsset: Failed to find property 'cloth_collection' for attribute 'cloth_collection' on 'ChaosClothAsset'"
+  },
+  "lod_count": {
+   "ok": false,
+   "err": "ChaosClothAsset: Failed to find property 'lod_count' for attribute 'lod_count' on 'ChaosClothAsset'"
+  },
+  "num_lods": {
+   "ok": false,
+   "err": "ChaosClothAsset: Failed to find property 'num_lods' for attribute 'num_lods' on 'ChaosClothAsset'"
+  },
+  "imported_bounds": {
+   "ok": false,
+   "err": "ChaosClothAsset: Failed to find property 'imported_bounds' for attribute 'imported_bounds' on 'ChaosClothAsset'"
+  },
+  "bounds": {
+   "ok": false,
+   "err": "ChaosClothAsset: Property 'Bounds' for attribute 'bounds' on 'ChaosClothAsset' is protected and cannot be read"
+  },
+  "cloth_asset_soft_object_path": {
+   "ok": false,
+   "err": "ChaosClothAsset: Failed to find property 'cloth_asset_soft_object_path' for attribute 'cloth_asset_soft_object_path' on 'ChaosClothAsset'"
+  },
+  "target_skeletal_mesh": {
+   "ok": false,
+   "err": "ChaosClothAsset: Failed to find property 'target_skeletal_mesh' for attribute 'target_skeletal_mesh' on 'ChaosClothAsset'"
+  }
+ },
+ "mesh_loaded": true,
+ "skm": {
+  "class": "SkeletalMesh",
+  "names": [
+   "get_min_lod_for_quality_levels",
+   "is_section_using_cloth",
+   "lod_settings",
+   "mesh_clothing_assets",
+   "regenerate_lod",
+   "set_min_lod_for_quality_levels"
+  ]
+ },
+ "wrapper_count": 3,
+ "wrappers": [
+  {
+   "index": 0,
+   "class": "ChaosClothAssetSKMClothingAsset",
+   "names": [
+    "acquire_editor_element_handle",
+    "call_method",
+    "cast",
+    "get_class",
+    "get_default_object",
+    "get_editor_property",
+    "get_fname",
+    "get_full_name",
+    "get_name",
+    "get_outer",
+    "get_outermost",
+    "get_package",
+    "get_path_name",
+    "get_typed_outer",
+    "get_world",
+    "is_editor_property_overridden",
+    "is_package_external",
+    "modify",
+    "rename",
+    "reset_editor_property",
+    "set_editor_properties",
+    "set_editor_property",
+    "static_class"
+   ],
+   "props": {
+    "cloth_asset": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'cloth_asset' for attribute 'cloth_asset' on 'ChaosClothAssetSK"
+    },
+    "asset_name": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'asset_name' for attribute 'asset_name' on 'ChaosClothAssetSKMC"
+    },
+    "source_section": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'source_section' for attribute 'source_section' on 'ChaosClothA"
+    },
+    "lod_index": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'lod_index' for attribute 'lod_index' on 'ChaosClothAssetSKMClo"
+    },
+    "simulation_blend_weight": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'simulation_blend_weight' for attribute 'simulation_blend_weigh"
+    },
+    "b_use_simulation": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'b_use_simulation' for attribute 'b_use_simulation' on 'ChaosCl"
+    },
+    "influence_method": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'influence_method' for attribute 'influence_method' on 'ChaosCl"
+    },
+    "influence_max_distance": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'influence_max_distance' for attribute 'influence_max_distance'"
+    }
+   }
+  },
+  {
+   "index": 1,
+   "class": "ChaosClothAssetSKMClothingAsset",
+   "names": [
+    "acquire_editor_element_handle",
+    "call_method",
+    "cast",
+    "get_class",
+    "get_default_object",
+    "get_editor_property",
+    "get_fname",
+    "get_full_name",
+    "get_name",
+    "get_outer",
+    "get_outermost",
+    "get_package",
+    "get_path_name",
+    "get_typed_outer",
+    "get_world",
+    "is_editor_property_overridden",
+    "is_package_external",
+    "modify",
+    "rename",
+    "reset_editor_property",
+    "set_editor_properties",
+    "set_editor_property",
+    "static_class"
+   ],
+   "props": {
+    "cloth_asset": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'cloth_asset' for attribute 'cloth_asset' on 'ChaosClothAssetSK"
+    },
+    "asset_name": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'asset_name' for attribute 'asset_name' on 'ChaosClothAssetSKMC"
+    },
+    "source_section": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'source_section' for attribute 'source_section' on 'ChaosClothA"
+    },
+    "lod_index": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'lod_index' for attribute 'lod_index' on 'ChaosClothAssetSKMClo"
+    },
+    "simulation_blend_weight": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'simulation_blend_weight' for attribute 'simulation_blend_weigh"
+    },
+    "b_use_simulation": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'b_use_simulation' for attribute 'b_use_simulation' on 'ChaosCl"
+    },
+    "influence_method": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'influence_method' for attribute 'influence_method' on 'ChaosCl"
+    },
+    "influence_max_distance": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'influence_max_distance' for attribute 'influence_max_distance'"
+    }
+   }
+  },
+  {
+   "index": 2,
+   "class": "ChaosClothAssetSKMClothingAsset",
+   "names": [
+    "acquire_editor_element_handle",
+    "call_method",
+    "cast",
+    "get_class",
+    "get_default_object",
+    "get_editor_property",
+    "get_fname",
+    "get_full_name",
+    "get_name",
+    "get_outer",
+    "get_outermost",
+    "get_package",
+    "get_path_name",
+    "get_typed_outer",
+    "get_world",
+    "is_editor_property_overridden",
+    "is_package_external",
+    "modify",
+    "rename",
+    "reset_editor_property",
+    "set_editor_properties",
+    "set_editor_property",
+    "static_class"
+   ],
+   "props": {
+    "cloth_asset": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'cloth_asset' for attribute 'cloth_asset' on 'ChaosClothAssetSK"
+    },
+    "asset_name": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'asset_name' for attribute 'asset_name' on 'ChaosClothAssetSKMC"
+    },
+    "source_section": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'source_section' for attribute 'source_section' on 'ChaosClothA"
+    },
+    "lod_index": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'lod_index' for attribute 'lod_index' on 'ChaosClothAssetSKMClo"
+    },
+    "simulation_blend_weight": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'simulation_blend_weight' for attribute 'simulation_blend_weigh"
+    },
+    "b_use_simulation": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'b_use_simulation' for attribute 'b_use_simulation' on 'ChaosCl"
+    },
+    "influence_method": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'influence_method' for attribute 'influence_method' on 'ChaosCl"
+    },
+    "influence_max_distance": {
+     "ok": false,
+     "err": "ChaosClothAssetSKMClothingAsset: Failed to find property 'influence_max_distance' for attribute 'influence_max_distance'"
+    }
+   }
+  }
+ ],
+ "section_map": {
+  "_missing_get_section_clothing_asset": true,
+  "_missing_get_section_cloth_asset": true
+ },
+ "phase": "done"
+}

@@ -416,6 +416,7 @@ TOptional<EDLSSQualityMode> FDLSSTemporalUpscalerModularFeature::GetQualityMode(
 			{
 				return Upscaler->GetAutoQualityModeFromPixels(PixelCount);
 			}
+			return NullOpt;
 		}
 		case EDLSSUpscalerModularFeatureQuality::UltraQuality:     return EDLSSQualityMode::UltraQuality;
 		case EDLSSUpscalerModularFeatureQuality::Quality:          return EDLSSQualityMode::Quality;

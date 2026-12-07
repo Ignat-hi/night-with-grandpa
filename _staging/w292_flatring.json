@@ -1,0 +1,59 @@
+{
+ "errors": [],
+ "shelves": [
+  {
+   "z_cm": 55.0,
+   "verts": 543,
+   "r_cm": [
+    15.61,
+    43.8
+   ],
+   "span_cm": 28.19,
+   "is_shelf": true,
+   "moved": 542,
+   "action": "tilted into a cone (K=0.50)",
+   "dz_max_cm": 4.0
+  },
+  {
+   "z_cm": 70.0,
+   "verts": 540,
+   "r_cm": [
+    13.35,
+    37.98
+   ],
+   "span_cm": 24.63,
+   "is_shelf": true,
+   "moved": 539,
+   "action": "tilted into a cone (K=0.50)",
+   "dz_max_cm": 4.0
+  }
+ ],
+ "verify": {
+  "horizontal_cleared": false,
+  "verts": 16631,
+  "polys": 32449,
+  "groups": 24,
+  "unweighted": 0
+ },
+ "shots": [
+  {
+   "tag": "body_front",
+   "png": "E:/GNight/_staging\\w292_body_front.png"
+  },
+  {
+   "tag": "cloak_three_quarter",
+   "png": "E:/GNight/_staging\\w292_cloak_three_quarter.png"
+  },
+  {
+   "tag": "thigh_front",
+   "png": "E:/GNight/_staging\\w292_thigh_front.png"
+  }
+ ],
+ "before": {
+  "horizontal_in_40_80": 364
+ },
+ "moved_total": 1081,
+ "after": {
+  "horizontal_in_40_80": 574
+ }
+}

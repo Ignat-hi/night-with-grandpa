@@ -9,8 +9,8 @@ if (Test-Path $p) {
     Write-Output "restore guard armed"
 }
 Write-Output "starting regression"
-$exe = "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
-if (-not (Test-Path $exe)) { $exe = "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" }
+$exe = "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+if (-not (Test-Path $exe)) { $exe = "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" }
 Write-Output "exe = $exe"
 $arg = 'E:\GNight\NightWithGrandpa.uproject -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit" -unattended -nopause -nosplash -nullrhi -log -abslog=E:\GNight\_staging\homecol_regression.log'
 $p2 = Start-Process -FilePath $exe -ArgumentList $arg -PassThru -WindowStyle Hidden

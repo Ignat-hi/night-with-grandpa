@@ -849,13 +849,16 @@ FScreenPassTexture FStreamlineViewExtension::PostProcessPassAtEnd_RenderThread(F
 		// D3D12 : **BREAK** enabled for the previous message, which was : [ERROR STATE_CREATION #340: CREATEUNORDEREDACCESSVIEW_INVALIDRESOURCE]
 		// To avoid that, wwe'll DeepDVC into an intermediate, UAV compatible resource and copy there & back again, like the good hobbits we are.
 		// However when a Streamline swapchain provider is setup (say for DLSS-FG) we "know" (#yolo) that the the proxy backbuffer resources are "UAV compatible"
-		// Then we can elide that copy
+		// Then we can elide that copy. That optimization is currently NOT used: the copy is
+		// always taken unless the scene color resource is already UAV-compatible. (An earlier
+		// revision read StreamlineRHIExtensions->IsSwapchainProviderInstalled() here; it was
+		// hardcoded off with the real expression left commented out, which read as an
+		// accidental disable.)
 
-		//const bool bHasImplicitUAVCompatibilityViaStreamlneSwapChainProvider = StreamlineRHIExtensions->IsSwapchainProviderInstalled();
-		const bool bHasImplicitUAVCompatibilityViaStreamlneSwapChainProvider = false;
+		const bool bHasImplicitUAVCompatibilityViaStreamlineSwapChainProvider = false;
 
 		const bool bIsUAVCompatible = EnumHasAllFlags(SceneColor.Texture->Desc.Flags, TexCreate_UAV);
-		const bool bNeedsCopies = !(bIsUAVCompatible || bHasImplicitUAVCompatibilityViaStreamlneSwapChainProvider);
+		const bool bNeedsCopies = !(bIsUAVCompatible || bHasImplicitUAVCompatibilityViaStreamlineSwapChainProvider);
 
 		if (bNeedsCopies)
 		{

@@ -243,13 +243,11 @@ void FNVImageUpscaler::GetOnScreenMessages(TMultiMap<FCoreDelegates::EOnScreenMe
 
 		if (ErrorState.bPrimaryAndSecondarySpatialUpscaling)
 		{
-			const FTextFormat Format(LOCTEXT("NISOtherUpscalerActive",
+			// Separate localization key from the message above: identity is namespace + key,
+			// so reusing "NISOtherUpscalerActive" collides. This text has no placeholders.
+			const FText Message = LOCTEXT("NISPrimaryAndSecondaryUpscaling",
 				"NIS Warning: NIS is used as a primary spatial upscaler, followed by the engine built-in secondary spatial upscaler, which is not optimal.\n"
-				"             Consider disabling the secondary screen percentage (via r.SecondaryScreenPercentage.GameViewport or Editor.OverrideDPIBasedEditorViewportScaling) in order to have NIS upscale directly to the output resolution."));
-			const FText Message = FText::Format(Format,
-				FText::FromString(!ErrorState.IncompatibleUpscalerCVarNames.IsEmpty() ? TEXT("such as") : TEXT("")),
-				FText::FromString(ErrorState.IncompatibleUpscalerCVarNames)
-			);
+				"             Consider disabling the secondary screen percentage (via r.SecondaryScreenPercentage.GameViewport or Editor.OverrideDPIBasedEditorViewportScaling) in order to have NIS upscale directly to the output resolution.");
 			OutMessages.Add(FCoreDelegates::EOnScreenMessageSeverity::Warning, Message);
 		}
 	}

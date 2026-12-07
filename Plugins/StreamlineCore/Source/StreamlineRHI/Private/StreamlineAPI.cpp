@@ -98,7 +98,7 @@ namespace sl
 STREAMLINERHI_API void LogStreamlineFeatureSupport(sl::Feature Feature, const sl::AdapterInfo& Adapter)
 {
 	sl::Result SupportedResult = SLisFeatureSupported(Feature,Adapter);
-	UE_LOG(LogStreamlineRHI, Log, TEXT("SLisFeatureSupported(%s) -> (%d, %s)"), ANSI_TO_TCHAR(sl::getFeatureAsStr(Feature)), SupportedResult, ANSI_TO_TCHAR(sl::getResultAsStr(SupportedResult)));
+	UE_LOG(LogStreamlineRHI, Log, TEXT("SLisFeatureSupported(%s) -> (%d, %s)"), ANSI_TO_TCHAR(sl::getFeatureAsStr(Feature)), static_cast<int32>(SupportedResult), ANSI_TO_TCHAR(sl::getResultAsStr(SupportedResult)));
 
 	// putting this here since the alternative of having FStreamlineRHI compute & store that was annoying since it would mean to have sl.h be a public include
 	if (SupportedResult != sl::Result::eErrorFeatureMissing)
@@ -106,11 +106,11 @@ STREAMLINERHI_API void LogStreamlineFeatureSupport(sl::Feature Feature, const sl
 		sl::FeatureVersion Version;
 		sl::Result VersionResult = SLgetFeatureVersion(Feature, Version);
 		UE_LOG(LogStreamlineRHI, Log, TEXT("SLgetFeatureVersion(%s)  versionSL = %s, versionNGX = %s -> (%d, %s)"),
-			ANSI_TO_TCHAR(sl::getFeatureAsStr(Feature)), ANSI_TO_TCHAR(Version.versionSL.toStr().c_str()), ANSI_TO_TCHAR(Version.versionNGX.toStr().c_str()), VersionResult, ANSI_TO_TCHAR(sl::getResultAsStr(VersionResult)));
+			ANSI_TO_TCHAR(sl::getFeatureAsStr(Feature)), ANSI_TO_TCHAR(Version.versionSL.toStr().c_str()), ANSI_TO_TCHAR(Version.versionNGX.toStr().c_str()), static_cast<int32>(VersionResult), ANSI_TO_TCHAR(sl::getResultAsStr(VersionResult)));
 
 		sl::FeatureRequirements Requirements;
 		sl::Result RequirementsResult = SLgetFeatureRequirements(Feature, Requirements);
-		UE_LOG(LogStreamlineRHI, Log, TEXT("SLgetFeatureRequirements(%s) -> (%d, %s)"), ANSI_TO_TCHAR(sl::getFeatureAsStr(Feature)), RequirementsResult, ANSI_TO_TCHAR(sl::getResultAsStr(RequirementsResult)));
+		UE_LOG(LogStreamlineRHI, Log, TEXT("SLgetFeatureRequirements(%s) -> (%d, %s)"), ANSI_TO_TCHAR(sl::getFeatureAsStr(Feature)), static_cast<int32>(RequirementsResult), ANSI_TO_TCHAR(sl::getResultAsStr(RequirementsResult)));
 		LogStreamlineFeatureRequirements(Feature, Requirements);
 	}
 }

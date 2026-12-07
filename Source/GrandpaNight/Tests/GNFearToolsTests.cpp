@@ -2,11 +2,12 @@
 //
 // WHAT THIS FILE COVERS, AND WHY IT IS MOSTLY WORLD-FREE
 // --------------------------------------------------------
-// Twelve tests in two tiers, and the split is a deliberate consequence of what
+// Fifteen tests in two tiers, and the split is a deliberate consequence of what
 // a headless automation run can and cannot do:
 //
-//   TIER 1 — SEVEN tests, NO WORLD, they always run:
-//     the battery integrator (drain, recovery, both clamps, monotonicity,
+//   TIER 1 — EIGHT tests, NO WORLD, they always run:
+//     the shipped-tunable gate (production values vs the transcription further
+//     down), the battery integrator (drain, recovery, both clamps, monotonicity,
 //     non-finite rejection), the band classifier and the flicker curve. All of
 //     it exercises AGNCharacter's own STATIC model functions, which is the point
 //     of them being static: the test asserts the shipped arithmetic, not a
@@ -16,6 +17,13 @@
 //     the no-softlock invariant, the exhaustion latch and its re-arm, peek's
 //     refusals and cost, the listen stamina price, and the dying-light loudness
 //     measured against the THREAT's live thresholds.
+//
+//   TWO MORE, Tier 1 by construction (CDO only): the binding table
+//   (EveryVerbHasAKey) and the camera-relative movement contract
+//   (MovementFollowsTheCamera).
+//
+// (The header used to say "Twelve tests". That count missed the two input tests
+// entirely; the shipped-tunable gate was added 2026-12-06 with RV23-F4.)
 //
 // WHY TIER 2 CANNOT ASSERT "COST ACCUMULATED OVER TIME", said plainly
 // ------------------------------------------------------------------
@@ -34,32 +42,30 @@
 // getter and compute the expected spend, and the APPLIED spend over time is
 // filed below as requiring PIE. This is a stated gap, not a pass.
 //
-// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED 5.8.3 HEADER
-// -----------------------------------------------------------
-// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4297-4302, verbatim:
+// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED UE 5.9 HEADER
+// -------------------------------------------------------------
+// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4773-4778, verbatim:
 //
 //     #define IMPLEMENT_SIMPLE_AUTOMATION_TEST( TClass, PrettyName, TFlags ) \
 //         IMPLEMENT_SIMPLE_AUTOMATION_TEST_PRIVATE(TClass, FAutomationTestBase, \
 //             PrettyName, TFlags, __FILE__, __LINE__) \
 //         namespace { TClass TClass##AutomationTestInstance( TEXT(#TClass) ); }
 //
-// It expands through the macro at :4121, and that is where the two static_asserts
-// live which decide the flag choice:
+// It expands through the macro at :4595-4612, and that is where the two
+// static_asserts live which decide the flag choice:
 //
-//   :4127  static_assert(!!((TFlags) & EAutomationTestFlags_ApplicationContextMask),
-//              "AutomationTest has no application flag.  It shouldn't run.")
-//   :4128-4134  static_assert( one of exactly-one-of
+//   :4601  static_assert(!!((TFlags) & EAutomationTestFlags_ApplicationContextMask),
+//              "AutomationTest has no application flag. It shouldn't run.")
+//   :4602-4608  static_assert( one of exactly-one-of
 //              SmokeFilter | EngineFilter | ProductFilter | PerfFilter |
 //              StressFilter | NegativeFilter, from EAutomationTestFlags_FilterMask )
 //
 // and the masks, quoted:
 //
-//   :144  inline constexpr EAutomationTestFlags EAutomationTestFlags_ApplicationContextMask
-//           = EditorContext | ClientContext | ServerContext | CommandletContext
-//           | ProgramContext;
-//   :149  inline constexpr EAutomationTestFlags EAutomationTestFlags_FilterMask
-//           = SmokeFilter | EngineFilter | ProductFilter | PerfFilter
-//           | StressFilter | NegativeFilter;
+//   :151  EAutomationTestFlags_ApplicationContextMask = EditorContext |
+//         ClientContext | ServerContext | CommandletContext | ProgramContext
+//   :156  EAutomationTestFlags_FilterMask = SmokeFilter | EngineFilter |
+//         ProductFilter | PerfFilter | StressFilter | NegativeFilter
 //
 // So: at least one application context, and EXACTLY ONE filter. ProductFilter,
 // not EngineFilter, because every assertion here is about a PROJECT design
@@ -67,17 +73,20 @@
 // GNNThreatCollisionTests.cpp make. EditorContext | CommandletContext because
 // the whole file is headless by construction and needs neither a game window nor
 // a LocalPlayer, so ClientContext is deliberately absent. It does NOT set
-// NonNullRHI, so it stays runnable under a null-RHI commandlet.
+// NonNullRHI (:106), so it stays runnable under a null-RHI commandlet.
 //
 // The assertion helpers used below are all CORE_API members of
 // FAutomationTestBase, quoted from the same header:
-//   :1985-2003  TestEqual overloads — int32, int64, SIZE_T, float, double,
-//               FVector, FTransform, FRotator, FColor, FLinearColor, TCHAR*,
-//               FStringView, FString, FUtf8StringView, FText, FName. There is NO
-//               generic enum overload, which is why every enum comparison in
-//               this file is cast to int32 explicitly.
-//   :2367  TestFalse, :2603  TestTrue, :2449  TestNotNull
-//   :1674  AddWarning, :1681  AddInfo
+//   :2124-2142  TestEqual's non-template overloads — int32, int64, SIZE_T, float,
+//               double, FVector, FTransform, FRotator, FColor, FLinearColor,
+//               TCHAR*, FStringView, FString, FUtf8StringView, FText, FName. A
+//               same-type template follows at :2325, but its failure path
+//               (:2297-2306) prints "The two values are not equal." with NO
+//               values for a type without a ToString, so every enum comparison
+//               in this file is cast to int32 explicitly — that selects the
+//               int32 overload and names both numbers on failure.
+//   :2506  TestFalse, :2742  TestTrue, :2588  TestNotNull
+//   :1813  AddWarning, :1820  AddInfo
 //
 // NO Build.cs CHANGE IS REQUIRED. GrandpaNight.Build.cs:32 already puts the flat
 // module root on the include path, which is why this file writes
@@ -86,20 +95,25 @@
 // PHYSICS_REBUILD.md's refuted list. Everything included below is in Core,
 // CoreUObject or Engine, all already PUBLIC dependencies (Build.cs:14-16).
 //
-// NOT YET EXECUTED. This file was written in a pass where the build was off
-// limits, so it has been compiled by nothing and run by nothing. Every engine
-// API it calls was read out of the installed 5.8.3 source and the citation is
-// at the call site, but a citation is not a compile.
+// COMPILED AND EXECUTED. This section used to say "NOT YET EXECUTED ... compiled
+// by nothing and run by nothing", with the compile marked UNVERIFIED. That was
+// true only on the day the file was written, in a pass where the build was off
+// limits. It is false now: the file is part of the module, its tests are on the
+// automation roster, and every full suite run compiles and executes them
+// (current counts: BUILD_REPORT.md). Every engine API it calls was re-read
+// against the installed UE 5.9 source for this revision, and the citation is at
+// the call site.
 //
-// UNVERIFIED: that this file compiles. What would settle it: build the module
-// and run
+// What would settle it if that ever becomes untrue again: build the module and run
 //   Automation RunTests NightWithGrandpa.GNFearTools
-// UNVERIFIED: that FScopedTestWorld below produces a usable world in this
-// project's editor and commandlet configurations. It is transcribed from the
-// fixture in GNNThreatCollisionTests.cpp rather than shared, because a .cpp
-// cannot be included from another .cpp and there is no shared test header to put
-// it in. If a TIER 2 test cannot build a world it registers a WARNING and
-// returns true, so a skipped run is visibly different from a passing one.
+// FScopedTestWorld below produces a usable world in this project's editor and
+// commandlet configurations. It is transcribed from the fixture in
+// GNNThreatCollisionTests.cpp rather than shared, because a .cpp cannot be
+// included from another .cpp and there is no shared test header to put it in.
+// If a TIER 2 test cannot build a world it registers a WARNING and returns true,
+// so a skipped run is visibly different from a passing one. (Turning that
+// warning into a red verdict is a `run_suite.ps1` change and is deferred with
+// RV23-F10 / dispatch decision D5.)
 
 #include "Misc/AutomationTest.h"
 #include "Tests/GNTestAccessors.h"
@@ -124,20 +138,26 @@
 #include "GameFramework/PlayerController.h"
 #include "EngineUtils.h"
 #include "UObject/UObjectGlobals.h"
+// For the reflective action census in FGNInputBindingsTest: TFieldIterator and
+// FObjectProperty (property class + GetObjectPropertyValue_InContainer,
+// UnrealType.h:2795 / :2911). A hand-listed table is what let a tenth verb go
+// unnoticed; the census is the fix.
+#include "UObject/UnrealType.h"
 
 // For std::numeric_limits<float>::quiet_NaN(), which is how a NaN is spelled
-// here. NOT TNumericLimits<float>::QuietNaN(): in UE 5.8 TNumericLimits has
+// here. NOT TNumericLimits<float>::QuietNaN(): in UE 5.9 TNumericLimits has
 // only Min(), Max() and Lowest() (Core/Public/Math/NumericLimits.h:76-86 and the
 // per-type specialisations) and no NaN accessor at all, so the "obvious" spelling
 // is a compile error. std::numeric_limits<T>::quiet_NaN() is what the engine
 // itself uses for this — Core/Public/Math/Box.h:63-64 — so it is reachable from
 // a game module.
 #include <limits>
+#include <initializer_list>
 
 namespace GNFearToolsTestPrivate
 {
 	// Quoted in the file header. Exactly one filter (ProductFilter,
-	// AutomationTest.h:133), at least one application context (:144).
+	// AutomationTest.h:140), at least one application context (:151).
 	static constexpr EAutomationTestFlags GNFearToolsTestFlags =
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
 
@@ -338,6 +358,62 @@ namespace GNFearToolsTestPrivate
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		return World.World->SpawnActor<AGNCharacter>(FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
 	}
+}
+
+// ---------------------------------------------------------------------------
+// 0. THE SHIPPED TUNABLES, read from PRODUCTION and compared to the transcription.
+// ---------------------------------------------------------------------------
+// ⛔ F4, ADDED 2026-12-06 (w99 RV23). The constants above are the design, and the
+// rest of this file legitimately computes with them — but nothing linked them back
+// to GNCharacter.h, so retuning BatteryLowFraction to 0.10 left every assertion
+// green while the shipped HUD bands moved. This gate is that link.
+//
+// It needs no world: the CDO carries the class defaults, and the accessors in
+// GNTestAccessors.h read the protected UPROPERTYs. A retune now fails HERE, by
+// name, once — instead of drifting through the file. An intended retune updates
+// the transcription and this gate in the same commit, which is exactly the
+// "editing the test" signal the header describes.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsShippedTunablesTest,
+	"NightWithGrandpa.GNFearTools.Battery.ShippedTunablesMatchTheTranscription",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsShippedTunablesTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	const AGNCharacter* const CDO = GetDefault<AGNCharacter>();
+	if (!TestNotNull(TEXT("the AGNCharacter class default object"), CDO))
+	{
+		return false;
+	}
+
+	TestEqual(TEXT("FlashlightBatteryCapacity matches the transcription"),
+		CDO->GetFlashlightBatteryCapacity(), ShippedCapacity, 0.0f);
+	TestEqual(TEXT("FlashlightBatteryRecovery matches the transcription"),
+		FGNCharacterTestAccessor::GetFlashlightBatteryRecovery(*CDO), ShippedRecovery, 0.0f);
+	TestEqual(TEXT("FlashlightBatteryDrainRate matches the transcription"),
+		FGNCharacterTestAccessor::GetFlashlightBatteryDrainRate(*CDO), ShippedDrainRate, 0.0f);
+	TestEqual(TEXT("BatteryLowFraction matches the transcription"),
+		FGNCharacterTestAccessor::GetBatteryLowFraction(*CDO), ShippedLowFraction, 0.0f);
+	TestEqual(TEXT("BatteryCriticalFraction matches the transcription"),
+		FGNCharacterTestAccessor::GetBatteryCriticalFraction(*CDO), ShippedCritical, 0.0f);
+	TestEqual(TEXT("BatteryRearmFraction matches the transcription"),
+		FGNCharacterTestAccessor::GetBatteryRearmFraction(*CDO), ShippedRearm, 0.0f);
+
+	// The flicker pair, whose only other use is the sweep in test 7.
+	TestEqual(TEXT("FlashlightIntensity (the flicker base) matches the transcription"),
+		FGNCharacterTestAccessor::GetFlashlightIntensity(*CDO), 26000.0f, 0.0f);
+	TestEqual(TEXT("BatteryFlickerFloor matches the transcription"),
+		FGNCharacterTestAccessor::GetBatteryFlickerFloor(*CDO), 0.25f, 0.0f);
+
+	// ⛔ THE LITERAL-VS-LITERAL PAIR, REPLACED. The rearm==low claim used to compare
+	// two test literals (see test 6); this is the live version, and it is asserted
+	// here as well so the coupling is checked by the gate that owns tunables.
+	TestEqual(TEXT("BatteryRearmFraction equals BatteryLowFraction on the LIVE class: one line, two meanings"),
+		FGNCharacterTestAccessor::GetBatteryRearmFraction(*CDO),
+		FGNCharacterTestAccessor::GetBatteryLowFraction(*CDO), 0.0f);
+
+	return true;
 }
 
 // ===========================================================================
@@ -750,13 +826,20 @@ bool FGNFearToolsBatteryMonotonicTest::RunTest(const FString& Parameters)
 	float Elapsed = 0.0f;
 	float Charge = ShippedCapacity;
 	const float Step = 1.0f / 60.0f;
-	while (Charge > 0.0f)
+	// ⛔ F6, FIXED 2026-12-06 (w99 RV23): BOUNDED. Expected 28 800 steps; the cap is
+	// ~1.4x that. Hitting the cap leaves Elapsed at 666.7 s and the assertion below
+	// fails, so the bound cannot mask a regression — it converts a hang into a red.
+	int32 SixtyHzSteps = 0;
+	while (Charge > 0.0f && SixtyHzSteps < 40000)
 	{
 		Charge = AGNCharacter::IntegrateBatteryCharge(Charge, ShippedCapacity, ShippedRecovery,
 			ShippedDrainRate, true, false, Step);
 		Elapsed += Step;
+		++SixtyHzSteps;
 	}
-	TestEqual(TEXT("drained at 60 fps it still takes 480 s of wall time, not 480 frames' worth of drift"),
+	TestEqual(FString::Printf(
+		TEXT("drained at 60 fps it still takes 480 s of wall time, not 480 frames' worth of drift ")
+		TEXT("(%d steps, cap 40000 not hit)"), SixtyHzSteps),
 		Elapsed, 480.0f, 0.05f);
 
 	return true;
@@ -773,10 +856,11 @@ bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
 {
 	using namespace GNFearToolsTestPrivate;
 
-	// EGNBatteryBand has NO generic TestEqual overload (AutomationTest.h:1985-2003
-	// lists no enum), so every comparison is cast to int32. The cast also makes a
-	// failure message unambiguous, which the comment in the sibling file makes the
-	// same argument for.
+	// EGNBatteryBand comparisons are cast to int32: that selects the int32 overload
+	// (AutomationTest.h:2124) and its failure message names both numbers. The
+	// same-type template at :2325 would accept the enum pair but reports through
+	// :2297-2306, which prints no values for a type with no ToString — the comment
+	// in the sibling file makes the same argument.
 	auto Band = [](const float Normalized)
 	{
 		return static_cast<int32>(AGNCharacter::ClassifyBattery(Normalized, ShippedLowFraction, ShippedCritical));
@@ -818,7 +902,7 @@ bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
 	//
 	// WHAT THE BUG WAS, for the record, because "this used to be broken" is only
 	// useful if it says what. AGNCharacter::ClassifyBattery claimed in its own
-	// comment (GNCharacter.cpp:1055-1058) that "The two boundaries are ordered
+	// comment (GNCharacter.cpp:1865-1868) that "The two boundaries are ordered
 	// before they are compared", and did not order them — it only clamped both to
 	// non-negative. With Low = 0.05 and Critical = 0.20 the first test
 	// (`Normalized < Critical`) took every value below 0.20 and the second test's
@@ -829,7 +913,7 @@ bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
 	// the whole domain with the pair the other way round.
 	//
 	// THE FIX ORDERS THE PAIR BY VALUE, not by argument position, because Critical
-	// is the LOWER boundary: GNCharacter.cpp:1070-1073 takes the larger of the two
+	// is the LOWER boundary: GNCharacter.cpp:1883-1886 takes the larger of the two
 	// as Low and the smaller as Critical. That keeps all four bands reachable
 	// whatever a designer types.
 	//
@@ -845,7 +929,7 @@ bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
 	// and this line would have errored. It did not. The fixed code was in the
 	// tested binary, and this assertion is what proved it.
 	TestEqual(TEXT("inverted thresholds do not make a band unreachable: 10 %% of a 0.05/0.20 pair is a "
-		"renderable state, not Critical. ClassifyBattery (GNCharacter.cpp:1070-1073) orders the two bounds "
+		"renderable state, not Critical. ClassifyBattery (GNCharacter.cpp:1883-1886) orders the two bounds "
 		"against each other BY VALUE, so the pair works whichever way round a designer types it"),
 		static_cast<int32>(AGNCharacter::ClassifyBattery(0.10f, 0.05f, 0.20f)),
 		static_cast<int32>(EGNBatteryBand::Low));
@@ -871,13 +955,13 @@ bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
 	// was the fixed code satisfying the contract and the test refusing to believe
 	// it. The observed mask is now 0x7 (Full 0, Low 1, Critical 2 all reachable;
 	// Empty is absent only because the sweep starts above 0, and ClassifyBattery
-	// returns Empty only at or below 0 — GNCharacter.cpp:1075-1078).
+	// returns Empty only at or below 0 — GNCharacter.cpp:1888-1891).
 	//
 	// A bitmask rather than a TSet<int32>: it needs no container include in a
 	// file whose include list is deliberately short, and EGNBatteryBand is small
 	// and dense so the shift is safe. Empty(0) is deliberately not swept for —
 	// ClassifyBattery returns Empty only for a reading at or below 0
-	// (GNCharacter.cpp:1075-1078) and the sweep starts at 0.01, so Empty's
+	// (GNCharacter.cpp:1888-1891) and the sweep starts at 0.01, so Empty's
 	// absence here is correct rather than a second defect.
 	{
 		uint32 ReachableMask = 0;
@@ -895,7 +979,7 @@ bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
 		TestTrue(*FString::Printf(
 			TEXT("with Low BELOW Critical the Low band is still REACHABLE across the whole 0.01..1 domain — "
 				 "sweep mask 0x%x, and Low is bit 1. ClassifyBattery orders the two bounds by value "
-				 "(GNCharacter.cpp:1070-1073), so a designer who types the pair the wrong way round loses "
+				 "(GNCharacter.cpp:1883-1886), so a designer who types the pair the wrong way round loses "
 				 "nothing. Before that ordering existed the mask was 0x5: only Full and Critical, and a HUD "
 				 "cell that nothing could ever enter"),
 			ReachableMask),
@@ -903,10 +987,18 @@ bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
 	}
 
 	// The re-arm line and the low line are ONE number on purpose, so "warned" and
-	// "re-armed" cannot drift apart. Asserted as equality because that is the
-	// design claim in GNCharacter.h.
-	TestEqual(TEXT("BatteryRearmFraction equals BatteryLowFraction: one line, two meanings"),
-		ShippedRearm, ShippedLowFraction, 0.0f);
+	// "re-armed" cannot drift apart. ⛔ F4, FIXED 2026-12-06 (w99 RV23): this used to
+	// compare ShippedRearm against ShippedLowFraction — two TEST LITERALS — so
+	// decoupling the two production members in GNCharacter.h still passed. It now
+	// compares the LIVE values.
+	const AGNCharacter* const CDO = GetDefault<AGNCharacter>();
+	if (!TestNotNull(TEXT("the AGNCharacter class default object"), CDO))
+	{
+		return false;
+	}
+	TestEqual(TEXT("BatteryRearmFraction equals BatteryLowFraction on the LIVE class: one line, two meanings"),
+		FGNCharacterTestAccessor::GetBatteryRearmFraction(*CDO),
+		FGNCharacterTestAccessor::GetBatteryLowFraction(*CDO), 0.0f);
 
 	// And the number the re-arm costs, which is the concrete price of running the
 	// battery dry and therefore the thing a designer needs to see change.
@@ -1062,14 +1154,24 @@ bool FGNFearToolsListenSurvivesEmptyBatteryTest::RunTest(const FString& Paramete
 	Player->SetFlashlight(true);
 	TestTrue(TEXT("the light is on"), Player->IsFlashlightOn());
 
-	while (!Player->IsBatteryExhausted())
+	// ⛔ F6, FIXED 2026-12-06 (w99 RV23): BOUNDED. Expected 480 one-second steps
+	// (capacity 480 at 1.0/s). An unbounded `while (!IsBatteryExhausted())` hangs the
+	// entire automation run if a regression stops the step from reaching the latch,
+	// and a hang loses all 262 tests, not one. The cap is 20x the expected count, and
+	// the assertion below is the "cap was not hit" check: exit via the cap leaves the
+	// battery unexhausted and goes red.
+	int32 DrainSteps = 0;
+	while (!Player->IsBatteryExhausted() && DrainSteps < 10000)
 	{
 		// Stepped, so the band edges and the exhaustion branch are all genuinely
 		// executed rather than jumped over.
 		Player->UpdateFlashlightBattery(1.0f);
+		++DrainSteps;
 	}
 
-	TestTrue(TEXT("holding the light until the capacity is reached exhausts the battery"),
+	TestTrue(FString::Printf(
+		TEXT("holding the light until the capacity is reached exhausts the battery (took %d one-second ")
+		TEXT("steps, cap 10000 not hit)"), DrainSteps),
 		Player->IsBatteryExhausted());
 	TestEqual(TEXT("the charge is exactly zero, never negative"),
 		Player->GetFlashlightBatterySeconds(), 0.0f, 0.0f);
@@ -1129,13 +1231,18 @@ bool FGNFearToolsBatteryRearmTest::RunTest(const FString& Parameters)
 	const float Capacity = Player->GetFlashlightBatteryCapacity();
 	const float RearmAt = Capacity * ShippedRearm;
 
-	// Empty it through the public step, with the light on.
+	// Empty it through the public step, with the light on. Bounded (RV23-F6): a
+	// latch regression must fail the test, not hang the run.
 	Player->SetFlashlight(true);
-	while (!Player->IsBatteryExhausted())
+	int32 DrainSteps = 0;
+	while (!Player->IsBatteryExhausted() && DrainSteps < 10000)
 	{
 		Player->UpdateFlashlightBattery(1.0f);
+		++DrainSteps;
 	}
-	TestTrue(TEXT("the battery is exhausted"), Player->IsBatteryExhausted());
+	TestTrue(FString::Printf(
+		TEXT("the battery is exhausted (took %d one-second steps, cap 10000 not hit)"), DrainSteps),
+		Player->IsBatteryExhausted());
 
 	// Now recover in the dark, one second at a time, and watch the latch clear at
 	// the re-arm line and NOT before it. A latch that cleared on the first
@@ -1185,11 +1292,16 @@ bool FGNFearToolsBatteryRearmTest::RunTest(const FString& Parameters)
 	// a 1-second pickup into an empty battery must not be a free full charge.
 	Player->SetFlashlight(false);
 	Player->SetFlashlight(true);
-	while (!Player->IsBatteryExhausted())
+	// Bounded (RV23-F6), same reason as the drain above.
+	DrainSteps = 0;
+	while (!Player->IsBatteryExhausted() && DrainSteps < 10000)
 	{
 		Player->UpdateFlashlightBattery(1.0f);
+		++DrainSteps;
 	}
-	TestTrue(TEXT("drained again"), Player->IsBatteryExhausted());
+	TestTrue(FString::Printf(
+		TEXT("drained again (took %d one-second steps, cap 10000 not hit)"), DrainSteps),
+		Player->IsBatteryExhausted());
 
 	Player->AddFlashlightCharge(1.0f);
 	TestTrue(TEXT("a 1 s pickup into a dead battery does NOT clear the latch, because 1 s is below the re-arm line"),
@@ -1270,11 +1382,16 @@ bool FGNFearToolsPeekRefusalsTest::RunTest(const FString& Parameters)
 	// REFUSAL 2 — a dead battery. This is the coupling that makes exhaustion
 	// bite: it takes the look away as well as the beam.
 	Player->SetPeeking(false);
-	while (!Player->IsBatteryExhausted())
+	// Bounded (RV23-F6), same reason as the other drains.
+	int32 DrainSteps = 0;
+	while (!Player->IsBatteryExhausted() && DrainSteps < 10000)
 	{
 		Player->UpdateFlashlightBattery(1.0f);
+		++DrainSteps;
 	}
-	TestTrue(TEXT("the battery is exhausted"), Player->IsBatteryExhausted());
+	TestTrue(FString::Printf(
+		TEXT("the battery is exhausted (took %d one-second steps, cap 10000 not hit)"), DrainSteps),
+		Player->IsBatteryExhausted());
 	Player->SetPeeking(true);
 	TestFalse(TEXT("REFUSAL: peeking on a dead battery is a no-op"), Player->IsPeeking());
 
@@ -1353,10 +1470,28 @@ bool FGNFearToolsListenStaminaCostTest::RunTest(const FString& Parameters)
 	// restores and the verb would be strictly unaffordable — usable only inside a
 	// chase, which is SPRINT's scope and not its own.
 	const float Recovery = Player->GetSprintStaminaRecoverySeconds();
+	// ⛔ F7, FIXED 2026-12-06 (w99 RV23). The old assertion compared
+	// Pool * DrainRate against Recovery * (Pool / Recovery), which is exactly Pool —
+	// Recovery cancelled out, so it reduced to DrainRate < 1 (already asserted two
+	// blocks below) and a 0.1 s recovery passed.
+	//
+	// The claim the comment above actually makes is a RATE claim: a listen session
+	// spends `DrainRate` units/s while a full sprint-stamina refill restores
+	// `Pool / Recovery` units/s (Pool units in Recovery seconds). Listening is
+	// sustainable iff the spend is slower than the refill. Both sides are units per
+	// second, so nothing cancels, and the sensitivity is the right way round:
+	//   * Recovery 20 s -> refill 0.30/s -> 0.35 < 0.30 fails  (slower refill = unsustainable)
+	//   * Recovery 0.1 s -> refill 60/s  -> passes            (faster refill IS more sustainable)
+	//   * DrainRate 0.6  -> fails                              (a dearer listen is unsustainable)
+	// Note this is deliberately NOT `Pool * DrainRate < Recovery`: that compares a
+	// unit count against a duration and FAILS when the recovery gets FASTER, which
+	// would be the wrong direction.
+	const float RefillRatePerSecond = Pool / Recovery;
 	TestTrue(FString::Printf(
-		TEXT("a session costs %.2f units and a full refill restores %.2f, so listening is sustainable: %s"),
-		Pool * DrainRate, Recovery * (Pool / Recovery), Pool * DrainRate < Recovery * (Pool / Recovery) ? TEXT("yes") : TEXT("NO")),
-		Pool * DrainRate < Recovery * (Pool / Recovery));
+		TEXT("listening spends %.2f units/s and a full refill restores %.2f units/s, so listening is ")
+		TEXT("sustainable: %s"),
+		DrainRate, RefillRatePerSecond, DrainRate < RefillRatePerSecond ? TEXT("yes") : TEXT("NO")),
+		DrainRate < RefillRatePerSecond);
 
 	// And it drains faster than the sprint per second — listening is the cheaper
 	// verb, so a player who over-listens arrives at a chase tired rather than
@@ -1373,7 +1508,7 @@ bool FGNFearToolsListenStaminaCostTest::RunTest(const FString& Parameters)
 
 	// ⛔ THE BATTERY IS SPENT DOWN FIRST, AND THAT IS THE WHOLE POINT OF THIS
 	// BLOCK. "The battery recovers while listening" was asserted against a battery
-	// that BeginPlay had just filled to capacity (GNCharacter.cpp:243,
+	// that BeginPlay had just filled to capacity (GNCharacter.cpp:455,
 	// `FlashlightBatterySeconds = FlashlightBatteryCapacity`), so the comparison
 	// was `clamp(full + 20, 0, full) > full` — false for every value of the
 	// world. It failed with "Expected 'the battery RECOVERS while listening' to be
@@ -1381,7 +1516,7 @@ bool FGNFearToolsListenStaminaCostTest::RunTest(const FString& Parameters)
 	// satisfied it: a full battery cannot get fuller.
 	//
 	// Production was never in question. The spending predicate is
-	// `bFlashlightOn || bPeeking` (GNCharacter.cpp:1291) and listening forces the
+	// `bFlashlightOn || bPeeking` (GNCharacter.cpp:2026) and listening forces the
 	// light off, so the torch genuinely does idle while you listen. What was wrong
 	// is the PRECONDITION, so the precondition is what changes: spend the charge
 	// first, which makes "recovers" measurable at all, and the assertion then
@@ -1431,11 +1566,14 @@ bool FGNFearToolsDyingLightNoiseBandTest::RunTest(const FString& Parameters)
 		return SkipWithReason(*this, World.UnusableReason());
 	}
 
-	// A real threat, because the thresholds being checked against are the ones
-	// the SHIPPED BP_Threat will actually carry — and BP_Threat overrides them,
-	// which is precisely why this cannot be a table of literals. If a designer
-	// retunes StalkHearingThreshold past the dying bulb, this test is what tells
-	// them the warning has stopped working.
+	// A real threat, because the two THRESHOLDS are read live. ⛔ F5, CORRECTED
+	// 2026-12-06 (w99 RV23): this used to claim the values checked against are "the
+	// ones the SHIPPED BP_Threat will actually carry — and BP_Threat overrides them".
+	// That is not what the code reads. A bare AGNThreat carries the C++ class
+	// defaults (GNThreat.h StalkHearingThreshold / ChargeHearingThreshold); BP_Threat's
+	// per-instance overrides are invisible to this test, and they are the project's
+	// top UNVERIFIED item. So this asserts the band against the C++ DEFAULTS, and the
+	// Blueprint-tuned band remains a PIE measurement.
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AGNThreat* const Grandpa = World.World->SpawnActor<AGNThreat>(FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
@@ -1451,23 +1589,33 @@ bool FGNFearToolsDyingLightNoiseBandTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// Those two are PUBLIC UPROPERTYs on AGNThreat (GNThreat.h:51 and :67), and
-	// this is the assertion that keeps a gameplay tune and a UI tune from
-	// drifting apart: the audible band a dying torch occupies is defined in
-	// character code and consumed in threat code, and nothing else in the module
-	// ties those two files together.
-	TestTrue(TEXT("the dying flashlight is loud enough to be HEARD: it is at or above StalkHearingThreshold"),
-		0.35f >= Grandpa->StalkHearingThreshold);
-	TestTrue(TEXT("but never loud enough to charge: it is below ChargeHearingThreshold"),
-		0.35f < Grandpa->ChargeHearingThreshold);
+	// ⛔ F5, FIXED 2026-12-06 (w99 RV23): the loudness is READ FROM PRODUCTION, not
+	// typed. It used to be a hardcoded 0.35f on both sides of every comparison, so
+	// retuning DyingFlashlightNoiseLoudness to 0.8 (above Charge) made a dying bulb
+	// charge the player while every assertion here stayed green. The accessor reads
+	// the protected UPROPERTY (there is no public getter).
+	const float DyingLoudness = FGNCharacterTestAccessor::GetDyingFlashlightNoiseLoudness(*Player);
+
+	// Those two are PUBLIC UPROPERTYs on AGNThreat, and this is the assertion that
+	// keeps a gameplay tune and a UI tune from drifting apart: the audible band a
+	// dying torch occupies is defined in character code and consumed in threat code,
+	// and nothing else in the module ties those two files together.
+	TestTrue(FString::Printf(
+		TEXT("the dying flashlight is loud enough to be HEARD: %.3f is at or above StalkHearingThreshold %.3f"),
+		DyingLoudness, Grandpa->StalkHearingThreshold),
+		DyingLoudness >= Grandpa->StalkHearingThreshold);
+	TestTrue(FString::Printf(
+		TEXT("but never loud enough to charge: %.3f is below ChargeHearingThreshold %.3f"),
+		DyingLoudness, Grandpa->ChargeHearingThreshold),
+		DyingLoudness < Grandpa->ChargeHearingThreshold);
 
 	// The consequence, stated as the design claim it is: a dying torch makes him
 	// come, and it does not kill you. The band is exactly one wide.
 	AddInfo(FString::Printf(
-		TEXT("dying-light loudness 0.35 vs the live threat's Stalk=%.2f Charge=%.2f -> the band is ")
+		TEXT("dying-light loudness %.3f vs the live threat's Stalk=%.2f Charge=%.2f -> the band is ")
 		TEXT("Stalk-only, so a low battery warns without executing. A value >= Charge would make a ")
 		TEXT("dying battery the most lethal thing in the game."),
-		Grandpa->StalkHearingThreshold, Grandpa->ChargeHearingThreshold));
+		DyingLoudness, Grandpa->StalkHearingThreshold, Grandpa->ChargeHearingThreshold));
 
 	// The hearing path itself, as far as it can be checked without a running
 	// perception update. UAISense_Hearing::ReportNoiseEvent is
@@ -1483,11 +1631,11 @@ bool FGNFearToolsDyingLightNoiseBandTest::RunTest(const FString& Parameters)
 	// that the sense actually fires; that is the PIE item in the file header and
 	// the `grep "\[GNLog\] battery band"` evidence in Saved/Logs.
 	const float HearingRange = Grandpa->HearingRange;
-	const float AudibleRadius = HearingRange * 0.35f;
+	const float AudibleRadius = HearingRange * DyingLoudness;
 	AddInfo(FString::Printf(
 		TEXT("at the shipped HearingRange=%.0f a dying torch is audible to %.0f cm (%.1f m). ")
 		TEXT("GDD.md:41 puts a walk at 40 m and a sprint at 120 m, which the shipped 4000 cm does NOT ")
-		TEXT("yet deliver (GNThreat.h:90-95 files that as a separate measured pass) — so this radius is ")
+		TEXT("yet deliver (GNThreat.h:89-92 files that as a separate measured pass) — so this radius is ")
 		TEXT("the tuned one, not the GDD one, and the number to watch if the band feels wrong in PIE."),
 		HearingRange, AudibleRadius, AudibleRadius / 100.0f));
 
@@ -1502,13 +1650,16 @@ bool FGNFearToolsDyingLightNoiseBandTest::RunTest(const FString& Parameters)
 	const float Walk = Player->GetGaitNoiseLoudness(false, false);
 	const float Sprint = Player->GetGaitNoiseLoudness(true, false);
 
-	TestTrue(TEXT("crouch < dying light < walk, so a failing bulb is louder than a careful step but quieter than an ordinary one"),
-		Crouch < 0.35f && 0.35f < Walk);
+	TestTrue(FString::Printf(
+		TEXT("crouch < dying light < walk, so a failing bulb is louder than a careful step but ")
+		TEXT("quieter than an ordinary one (%.4f < %.4f < %.4f)"),
+		Crouch, DyingLoudness, Walk),
+		Crouch < DyingLoudness && DyingLoudness < Walk);
 	TestTrue(TEXT("the dying bulb is well below a landing and far below a sprint"),
-		0.35f < Player->GetLandingNoiseLoudness() && 0.35f < Sprint);
+		DyingLoudness < Player->GetLandingNoiseLoudness() && DyingLoudness < Sprint);
 	AddInfo(FString::Printf(
-		TEXT("noise ladder: crouch %.4f | walk %.4f | DYING LIGHT 0.3500 | land %.4f | sprint %.4f"),
-		Crouch, Walk, Player->GetLandingNoiseLoudness(), Sprint));
+		TEXT("noise ladder: crouch %.4f | walk %.4f | DYING LIGHT %.4f | land %.4f | sprint %.4f"),
+		Crouch, Walk, DyingLoudness, Player->GetLandingNoiseLoudness(), Sprint));
 
 	Player->Destroy();
 	Grandpa->Destroy();
@@ -1569,84 +1720,170 @@ bool FGNInputBindingsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// Every action the character declares, with the key each is REQUIRED to carry.
-	// This table is the assertion: add a verb here, and the test starts checking
-	// it. Do not add a verb to the character and forget this table — that is
-	// precisely the omission that left peek unbound for six days.
+	// ⛔ F3/F15, FIXED 2026-12-06 (w99 RV23). This table used to be the ONLY notion
+	// of "every action": a hand-listed nine, checked one key each, with the loop
+	// breaking at the first match. Two blindnesses followed:
+	//   * a TENTH action added to GNCharacter.h was invisible — the final count
+	//     compared table ROWS against 9, not the class's actions;
+	//   * a SECOND KEY deleted from a multi-key action was invisible — Move has
+	//     eight keys and Look one, and losing A/S/D/arrow keys left the table green.
+	// The fix is the shape the settings legend already uses: enumerate the class's
+	// UInputAction-typed UPROPERTYs reflectively, compare the set against the table
+	// in BOTH directions, and list EVERY required key per action.
 	struct FExpected
 	{
 		const UInputAction* Action;
 		const TCHAR* ActionName;
-		const TCHAR* KeyName;
-		bool bRequired;
+		TArray<FName> RequiredKeys;
 	};
 
-	const FExpected Expected[] =
+	TArray<FExpected> Expected;
+	auto AddRow = [&Expected](const UInputAction* Action, const TCHAR* ActionName,
+		std::initializer_list<const TCHAR*> Keys)
 	{
-		{ CDO->MoveAction,        TEXT("GNIA_Move"),        TEXT("W"),        true  },
-		{ CDO->LookAction,        TEXT("GNIA_Look"),        TEXT("Mouse2D"),  true  },
-		{ CDO->FlashlightAction,  TEXT("GNIA_Flashlight"),  TEXT("F"),        true  },
-		{ CDO->ListenAction,      TEXT("GNIA_Listen"),      TEXT("LeftControl"), true },
-		{ CDO->PeekAction,        TEXT("GNIA_Peek"),        TEXT("Q"),        true  },
-		{ CDO->CrouchAction,      TEXT("GNIA_Crouch"),      TEXT("C"),        true  },
-		{ CDO->SprintAction,      TEXT("GNIA_Sprint"),      TEXT("LeftShift"), true },
-		{ CDO->JumpAction,        TEXT("GNIA_Jump"),        TEXT("SpaceBar"), true  },
-		{ CDO->MenuAction,        TEXT("GNIA_Menu"),        TEXT("Escape"),   true  },
+		FExpected Row;
+		Row.Action = Action;
+		Row.ActionName = ActionName;
+		for (const TCHAR* Key : Keys)
+		{
+			Row.RequiredKeys.Add(FName(Key));
+		}
+		Expected.Add(MoveTemp(Row));
 	};
 
-	int32 NumMapped = 0;
-	int32 NumKeys = 0;
-	TArray<FString> Unmapped;
-	for (const FExpected& E : Expected)
+	// Move is EIGHT keys (GNCharacter.cpp MapMoveKey x8); Look is ONE — Mouse2D is
+	// the engine's paired axis and carries both deltas, and MouseX/MouseY were
+	// removed on 2026-12-06 because a 1D mapping stores its delta in X and merging
+	// them made every vertical look turn the player sideways. The rest are
+	// single-key verbs. Compare FNames, never display strings: a display name is
+	// localised, so asserting on it would make this test locale-dependent.
+	AddRow(CDO->MoveAction, TEXT("GNIA_Move"),
+		{ TEXT("W"), TEXT("S"), TEXT("A"), TEXT("D"),
+		  TEXT("Up"), TEXT("Down"), TEXT("Left"), TEXT("Right") });
+	AddRow(CDO->LookAction,       TEXT("GNIA_Look"),       { TEXT("Mouse2D") });
+	AddRow(CDO->FlashlightAction, TEXT("GNIA_Flashlight"), { TEXT("F") });
+	AddRow(CDO->ListenAction,     TEXT("GNIA_Listen"),     { TEXT("LeftControl") });
+	AddRow(CDO->PeekAction,       TEXT("GNIA_Peek"),       { TEXT("Q") });
+	AddRow(CDO->CrouchAction,     TEXT("GNIA_Crouch"),     { TEXT("C") });
+	AddRow(CDO->SprintAction,     TEXT("GNIA_Sprint"),     { TEXT("LeftShift") });
+	AddRow(CDO->JumpAction,       TEXT("GNIA_Jump"),       { TEXT("SpaceBar") });
+	AddRow(CDO->MenuAction,       TEXT("GNIA_Menu"),       { TEXT("Escape") });
+
+	// THE CENSUS. Every UPROPERTY whose type is UInputAction (or a subclass).
+	// FObjectPropertyBase::PropertyClass is UnrealType.h:2795 and
+	// GetObjectPropertyValue_InContainer is :2911. TFieldIterator includes
+	// superclass fields by default, so inherited properties are covered too.
+	TSet<const UInputAction*> Declared;
+	for (TFieldIterator<FObjectProperty> It(AGNCharacter::StaticClass()); It; ++It)
 	{
-		if (!TestNotNull(FString::Printf(TEXT("%s exists as a subobject"), E.ActionName), E.Action))
+		const FObjectProperty* const Property = *It;
+		if (Property->PropertyClass == nullptr ||
+			!Property->PropertyClass->IsChildOf(UInputAction::StaticClass()))
 		{
 			continue;
 		}
-		TestEqual(FString::Printf(TEXT("%s carries its own name, so a swapped member is visible"), E.ActionName),
-			E.Action->GetName(), FString(E.ActionName));
+		const UInputAction* const Value =
+			Cast<UInputAction>(Property->GetObjectPropertyValue_InContainer(CDO));
+		// Named first: *Temp->GetName() would dereference a temporary, which UE's
+		// format-string checker rejects at compile time (same trap as the sibling
+		// collision test documents).
+		const FString ClassNameForLog = AGNCharacter::StaticClass()->GetName();
+		const FString PropertyNameForLog = Property->GetName();
+		TestNotNull(FString::Printf(TEXT("%s.%s is a non-null UInputAction"),
+			*ClassNameForLog, *PropertyNameForLog), Value);
+		if (Value != nullptr)
+		{
+			Declared.Add(Value);
+		}
+	}
 
-		// Walk the context's own mapping list rather than searching for a string,
-		// so the assertion is on the DATA and cannot be satisfied by a comment.
-		bool bFound = false;
+	TSet<const UInputAction*> Tabulated;
+	for (const FExpected& Row : Expected)
+	{
+		if (Row.Action != nullptr)
+		{
+			Tabulated.Add(Row.Action);
+		}
+	}
+
+	// DIRECTION 1 — every declared action has a table row. This is the assertion a
+	// tenth verb breaks: its new UPROPERTY lands in Declared and matches no row.
+	for (const UInputAction* Action : Declared)
+	{
+		const FString ActionNameForLog =
+			(Action != nullptr) ? Action->GetName() : FString(TEXT("<null>"));
+		TestTrue(FString::Printf(
+			TEXT("%s is in the binding table — a new UPROPERTY on AGNCharacter must get a row here, ")
+			TEXT("or the verb can ship unbound with every test green"),
+			*ActionNameForLog),
+			Tabulated.Contains(Action));
+	}
+
+	// DIRECTION 2 — every table row names a declared action, so a row cannot survive
+	// the action it describes.
+	for (const FExpected& Row : Expected)
+	{
+		TestTrue(FString::Printf(TEXT("%s is a declared UPROPERTY on AGNCharacter"), Row.ActionName),
+			Row.Action != nullptr && Declared.Contains(Row.Action));
+	}
+
+	// Cardinality, after both subset directions, means equal sets — and it is the
+	// assertion that catches two verbs MERGED onto one row, which keeps every key
+	// claimed and loses a verb between them.
+	TestEqual(TEXT("no two table rows share one action"), Tabulated.Num(), Expected.Num());
+	TestEqual(TEXT("the table has exactly one row per declared UInputAction"),
+		Tabulated.Num(), Declared.Num());
+
+	// THE PER-ACTION KEY SETS. Presence semantics, not first-match: every required
+	// key must actually be mapped, so deleting MouseX-era Look keys or A from Move
+	// is red.
+	int32 UnmappedKeys = 0;
+	const int32 TotalMapKeyEntries = IMC->GetMappings().Num();
+	for (const FExpected& Row : Expected)
+	{
+		if (!TestNotNull(FString::Printf(TEXT("%s exists as a subobject"), Row.ActionName), Row.Action))
+		{
+			continue;
+		}
+		TestEqual(FString::Printf(TEXT("%s carries its own name, so a swapped member is visible"), Row.ActionName),
+			Row.Action->GetName(), FString(Row.ActionName));
+
+		TSet<FName> ActualKeys;
 		for (const FEnhancedActionKeyMapping& Mapping : IMC->GetMappings())
 		{
-			if (Mapping.Action != E.Action)
+			if (Mapping.Action == Row.Action)
 			{
-				continue;
-			}
-			++NumKeys;
-			// Compare FNames, not display strings. A display name is localised and
-			// user-facing, so asserting on it would make this test pass or fail on
-			// the user's locale. FKey::GetFName() is the identifier EKeys:: defines
-			// ("W", "LeftControl", "SpaceBar"), which is the stable thing here.
-			if (Mapping.Key.GetFName() == FName(E.KeyName))
-			{
-				bFound = true;
-				break;
+				ActualKeys.Add(Mapping.Key.GetFName());
 			}
 		}
 
-		if (bFound)
+		for (const FName& Required : Row.RequiredKeys)
 		{
-			++NumMapped;
+			if (!ActualKeys.Contains(Required))
+			{
+				++UnmappedKeys;
+				const FString RequiredName = Required.ToString();
+				AddError(FString::Printf(
+					TEXT("UNREACHABLE KEY: %s has no mapping for %s. A multi-key action loses one ")
+					TEXT("direction silently when a single MapKey call is deleted, and the old ")
+					TEXT("first-match loop could not see it."),
+					Row.ActionName, *RequiredName));
+			}
 		}
-		else if (E.bRequired)
+
+		// Extra keys are REPORTED, not failed: an intentional second binding is a
+		// design choice, while a missing one is a dead input. The counts are printed
+		// so a surprise is visible in the log.
+		if (ActualKeys.Num() != Row.RequiredKeys.Num())
 		{
-			Unmapped.Add(FString::Printf(TEXT("%s -> %s"), E.ActionName, E.KeyName));
+			AddInfo(FString::Printf(
+				TEXT("%s: %d mapped key(s), %d required — extras are allowed, missing ones are not"),
+				Row.ActionName, ActualKeys.Num(), Row.RequiredKeys.Num()));
 		}
 	}
 
-	TestEqual(TEXT("every declared action is mapped to at least one key"),
-		Unmapped.Num(), 0);
-	if (Unmapped.Num() > 0)
-	{
-		AddError(FString::Printf(
-			TEXT("UNREACHABLE VERB(S): %s. A verb with no key cannot be played, and every ")
-			TEXT("behaviour test for it passes anyway, because they all call the setter ")
-			TEXT("directly."),
-			*FString::Join(Unmapped, TEXT(" | "))));
-	}
+	TestEqual(TEXT("every required key of every declared action is mapped"),
+		UnmappedKeys, 0);
 
 	// The specific claim that caused this file to gain a test at all.
 	const bool bPeekIsQ = IMC->GetMappings().ContainsByPredicate(
@@ -1657,17 +1894,19 @@ bool FGNInputBindingsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("peek is bound to Q, the key that collides with no other verb "
 		"(E is reserved by README 3 for hold-breath)"), bPeekIsQ);
 
-	// A named assertion so the numbers are readable in a CI log, and so a drop in
-	// either count is a visible change rather than a silently smaller table.
+	// ⛔ F15, FIXED 2026-12-06 (w99 RV23): the diagnostics used to say "%d MapKey
+	// entries" while counting at most ONE key per action (the old loop broke on the
+	// first match), and the comment claimed "eleven keys before peek, twelve after".
+	// Both under-reported by about half. This counts the context's real mappings.
 	AddInfo(FString::Printf(
-		TEXT("input table: %d/%d actions mapped, %d MapKey entries, %d actions declared"),
-		NumMapped, UE_ARRAY_COUNT(Expected), NumKeys, UE_ARRAY_COUNT(Expected)));
+		TEXT("input table: %d row(s) tabulated, %d MapKey entries in the IMC, %d declared ")
+		TEXT("UInputActions, %d missing required key(s)"),
+		Tabulated.Num(), TotalMapKeyEntries, Declared.Num(), UnmappedKeys));
 
-	// Nine actions, eleven keys before peek, twelve after: the guard is on ACTION
-	// count rather than key count because Move and Look are multi-key by design
-	// (WASD + arrows, Mouse2D + X + Y), so key count is not a stable number.
+	// The count is asserted against the CENSUS, not against a table literal: a tenth
+	// action already fails DIRECTION 1 by name; this line keeps the number visible.
 	TestEqual(TEXT("the character declares exactly nine input actions"),
-		NumMapped, 9);
+		Declared.Num(), 9);
 
 	return true;
 }
@@ -1819,10 +2058,13 @@ bool FGNMovementFollowsCameraTest::RunTest(const FString& Parameters)
 	using namespace GNFearToolsTestPrivate;
 
 	FScopedTestWorld World(TEXT("movement call site"));
-	if (World.World == nullptr)
+	// ⛔ F16, FIXED 2026-12-06 (w99 RV23): use the fixture's own predicate, like the
+	// other five world tests do. The old `World.World == nullptr` duplicated a
+	// narrower check with a different message, so the day IsUsable() grows a second
+	// condition this test would silently diverge from the rest of the file.
+	if (!World.IsUsable())
 	{
-		AddError(TEXT("no test world, so the call-site half of this test did not run"));
-		return false;
+		return SkipWithReason(*this, World.UnusableReason());
 	}
 
 	AGNCharacter* Pawn = SpawnPlayer(World);
@@ -1842,8 +2084,11 @@ bool FGNMovementFollowsCameraTest::RunTest(const FString& Parameters)
 	}
 
 	PC->Possess(Pawn);
-	TestEqual(TEXT("the pawn is possessed, so GetControlRotation reads the controller's yaw"),
-		Pawn->GetController() == PC, true);
+	// TestTrue, not TestEqual(bool, true): 5.9 has no bool TestEqual overload, so the
+	// old form relied on an implicit bool->int32 conversion and read as a mixed-type
+	// equality (RV23-F16).
+	TestTrue(TEXT("the pawn is possessed, so GetControlRotation reads the controller's yaw"),
+		Pawn->GetController() == PC);
 
 	struct FCallSiteCase
 	{

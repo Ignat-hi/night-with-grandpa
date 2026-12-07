@@ -13,5 +13,5 @@ $ErrorActionPreference = 'Continue'
 # UBT then fails in under a second with "Unable to build while Live Coding is
 # active", Failed (OtherCompilationError), and ZERO compile errors.
 $ErrorActionPreference = 'Continue'
-& "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\Build.bat" GrandpaNight Win64 Shipping "-Project=E:\GNight\NightWithGrandpa.uproject" -WaitMutex -2022
+& "E:\fortnite\UE_5.9\Engine\Build\BatchFiles\Build.bat" GrandpaNight Win64 Shipping "-Project=E:\GNight\NightWithGrandpa.uproject" -WaitMutex -2022
 exit $LASTEXITCODE

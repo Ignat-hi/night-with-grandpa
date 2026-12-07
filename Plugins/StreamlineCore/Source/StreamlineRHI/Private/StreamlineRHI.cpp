@@ -336,11 +336,6 @@ void FStreamlineRHI::OnBeginPIE(const bool bIsSimulating)
 	bIsUnsupportedPIEActive = !bIsSupportedMode && (PlayMode != EPlayModeType::PlayMode_InNewProcess);
 
 	// For Standalone we don't want to create a swapchain proxy, but we also don't want to show the warning
-	if (PlayMode == EPlayModeType::PlayMode_InNewProcess)
-	{
-		check(bIsSupportedPIEActive == true && bIsUnsupportedPIEActive == false);
-	}
-
 	if (bIsUnsupportedPIEActive)
 	{
 		UE_LOG(LogStreamlineRHI, Warning, TEXT("PIE mode (%s) is not supported for Streamline features that require swap chain hooking in the editor process. Please use %s single player instead, or %s."),
@@ -433,7 +428,7 @@ void  FStreamlineRHI::ValidateNumSwapchainProxies(const char* CallSite) const
 {
 	if (NumActiveSwapchainProxies < 0 || NumActiveSwapchainProxies > GetMaxNumSwapchainProxies())
 	{
-		UE_LOG(LogStreamlineRHI, Error, TEXT("%s NumActiveSwapchainProxies=%d is outside of the valid range of [0, %d]. This can cause instability, particularly in the editor when multiple windows are created and destroyed. NVIDIA would appreciate a report to dlss-support@nvidia.com"), ANSI_TO_TCHAR(CallSite), NumActiveSwapchainProxies, /*GetMaxNumSwapchainProxies()*/ 1);
+		UE_LOG(LogStreamlineRHI, Error, TEXT("%s NumActiveSwapchainProxies=%d is outside of the valid range of [0, %d]. This can cause instability, particularly in the editor when multiple windows are created and destroyed. NVIDIA would appreciate a report to dlss-support@nvidia.com"), ANSI_TO_TCHAR(CallSite), NumActiveSwapchainProxies, GetMaxNumSwapchainProxies());
 	}
 }
 
@@ -455,7 +450,7 @@ void FStreamlineRHI::PostPlatformRHICreateInit()
 {
 	UE_LOG(LogStreamlineRHI, Verbose, TEXT("%s Enter"), ANSI_TO_TCHAR(__FUNCTION__));
 	
-	UE_LOG(LogStreamlineRHI, Log, TEXT("RequestedFeatures = %s)"),
+	UE_LOG(LogStreamlineRHI, Log, TEXT("RequestedFeatures = %s"),
 		*FString::JoinBy(FeaturesRequestedAtSLInitTime, TEXT(", "), [](const sl::Feature& Feature) { return FString::Printf(TEXT("%s (%u)"), ANSI_TO_TCHAR(sl::getFeatureAsStr(Feature)), Feature); }));
 
 	SupportedFeatures = FeaturesRequestedAtSLInitTime.FilterByPredicate([this](sl::Feature Feature)
@@ -823,8 +818,6 @@ namespace
 		{
 			// this assumes that UStreamlineOverrideSettings::* are  all set to EStreamlineSettingOverride::UseProjectSettings in C++
 		}
-
-		TArray<FString> FeatureEnableDisableCommandlines;
 
 		// That's skipping the leading '-' intentionally
 		const FString AllowCMD = FString::Printf(TEXT("sl%s"), CommandLineWithoutDashSLPrefix);
@@ -1230,9 +1223,9 @@ void FStreamlineRHIModule::InitializeStreamline()
 	}
 
 	UE_LOG(LogStreamlineRHI, Log, TEXT("Initializing Streamline"));
-	UE_LOG(LogStreamlineRHI, Log, TEXT("sl::Preferences::logLevel    = %u. Can be overridden via -slloglevel={0,1,2} command line switches"), Preferences.logLevel);
+	UE_LOG(LogStreamlineRHI, Log, TEXT("sl::Preferences::logLevel    = %u. Can be overridden via -slloglevel={0,1,2} command line switches"), static_cast<uint32>(Preferences.logLevel));
 	UE_LOG(LogStreamlineRHI, Log, TEXT("sl::Preferences::showConsole = %u. Can be overridden via -sllogconsole={0,1} command line switches"), Preferences.showConsole);
-	UE_LOG(LogStreamlineRHI, Log, TEXT("sl::Preferences::flags       = 0x%x %s"), Preferences.flags, *getPreferenceFlagsAsStr(Preferences.flags));
+	UE_LOG(LogStreamlineRHI, Log, TEXT("sl::Preferences::flags       = 0x%llx %s"), static_cast<uint64>(Preferences.flags), *getPreferenceFlagsAsStr(Preferences.flags));
 	UE_LOG(LogStreamlineRHI, Log, TEXT("sl::Preferences::featuresToLoad = {%s}. Feature loading can be overridden on the command line and console variables:"),
 		*FString::JoinBy(Features, TEXT(", "), [](const sl::Feature& Feature) { return FString::Printf(TEXT("%s (%u)"), ANSI_TO_TCHAR(sl::getFeatureAsStr(Feature)), Feature); }));
 	UE_LOG(LogStreamlineRHI, Log, TEXT("command line %s -sl{no}debugoverlay (non-shipping)"), *FString::Join(FeatureEnableDisableCommandlines, TEXT(", ")));
@@ -1248,7 +1241,7 @@ void FStreamlineRHIModule::InitializeStreamline()
 	}
 	else
 	{
-		UE_LOG(LogStreamlineRHI, Error, TEXT("Failed to initialize Streamline (%d, %s)"), Result, ANSI_TO_TCHAR(sl::getResultAsStr(Result)));
+		UE_LOG(LogStreamlineRHI, Error, TEXT("Failed to initialize Streamline (%d, %s)"), static_cast<int32>(Result), ANSI_TO_TCHAR(sl::getResultAsStr(Result)));
 		bIsStreamlineInitialized = false;
 	}
 }

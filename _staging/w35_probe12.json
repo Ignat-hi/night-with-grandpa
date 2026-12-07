@@ -1,0 +1,98 @@
+{
+ "t": {
+  "T0_initial": {
+   "mesh": true,
+   "skel": true,
+   "anims": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "mesh_skel": "/Game/TempW35n/A12_Skeleton.A12_Skeleton",
+   "anim_skels": [
+    "/Game/TempW35n/A12_Skeleton.A12_Skeleton",
+    "/Game/TempW35n/A12_Skeleton.A12_Skeleton",
+    "/Game/TempW35n/A12_Skeleton.A12_Skeleton",
+    "/Game/TempW35n/A12_Skeleton.A12_Skeleton"
+   ],
+   "anim_frame0_maxscale": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "T2_delete_skel": {
+   "ret": "True",
+   "exists": false,
+   "mesh_skel_after": null
+  },
+  "T3_reimport": {
+   "mesh_old_handle_valid": true,
+   "mesh_path": "/Game/TempW35n/A12.A12",
+   "skel_exists": true,
+   "mesh_skel_after": "/Game/TempW35n/A12_Skeleton.A12_Skeleton",
+   "anims_exist": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "anim_skels_after": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "T4_after_delete": {
+   "anims_exist": [
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "T4_reimport": {
+   "anims_exist": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "anim_skels": [
+    "NOT_LOADED",
+    "NOT_LOADED",
+    "NOT_LOADED",
+    "NOT_LOADED"
+   ],
+   "anim_frame0_maxscale": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "T5_rename": {
+   "ret": "True",
+   "src_exists": false,
+   "dst_exists": true,
+   "mesh_skel_after": "/Game/TempW35n/A12_Final_Skeleton.A12_Final_Skeleton",
+   "anim_skels_after": [
+    "NOT_LOADED",
+    "NOT_LOADED",
+    "NOT_LOADED",
+    "NOT_LOADED"
+   ]
+  }
+ },
+ "errors": [],
+ "gates": {
+  "G_anim_frame0_scales_one": true,
+  "T3_mesh_rebound_to_rebuilt_skeleton": false,
+  "T3_anims_created_and_bound": false,
+  "T4_anims_recreated": false,
+  "T5_dependents_follow": false
+ }
+}

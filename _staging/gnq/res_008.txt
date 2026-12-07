@@ -1,0 +1,19 @@
+world='L_TowerNight'
+map_name_assert='L_TowerNight'
+is_dirty EXC AttributeError("'LevelEditorSubsystem' object has no attribute 'is_current_level_dirty'")
+FIX Tower_Gauge_Z3_a         [90.0, 0.0, 0.0] -> [0.0, 90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, 1.0]
+FIX Tower_Gauge_Z3_b         [-90.0, 0.0, 0.0] -> [0.0, -90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, -1.0]
+FIX Tower_Kit_PipeLamp_Z3    [-90.0, 0.0, 0.0] -> [0.0, -90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, -1.0]
+FIX Tower_Kit_PowerBox       [90.0, 0.0, 0.0] -> [0.0, 90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, 1.0]
+FIX Tower_Kit_UtilBox_Z1     [90.0, 0.0, 0.0] -> [0.0, 90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, 1.0]
+FIX Tower_Kit_UtilBox_Z3     [-90.0, 0.0, 0.0] -> [0.0, -90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, -1.0]
+FIX Tower_Sconce_Z2          [-90.0, 0.0, 0.0] -> [0.0, -90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, -1.0]
+FIX Tower_Sconce_Z3          [90.0, 0.0, 0.0] -> [0.0, 90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, 1.0]
+FIX Tower_Sign_Z3            [-90.0, 0.0, 0.0] -> [0.0, -90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, -1.0]
+FIX Tower_Valve_Z3_a         [90.0, 0.0, 0.0] -> [0.0, 90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, 1.0]
+FIX Tower_Valve_Z3_b         [-90.0, 0.0, 0.0] -> [0.0, -90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, -1.0]
+FIX Tower_Valve_Z3_c         [90.0, 0.0, 180.0] -> [0.0, 90.0, 180.0]   fwd [-1.0, 0.0, 0.0] -> [-0.0, 0.0, 1.0]
+FIX Tower_Vent_Z2            [90.0, 0.0, 0.0] -> [0.0, 90.0, 0.0]   fwd [1.0, 0.0, 0.0] -> [0.0, 0.0, 1.0]
+applied=13 missing=0 sm_before=77 sm_after=77 dirty=None save=True
+wrote E:\GNight\_staging\w43_tower_fix_applied.json
+FIXCMD DONE

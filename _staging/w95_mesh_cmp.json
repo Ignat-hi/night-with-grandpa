@@ -1,0 +1,56 @@
+{
+ "/Game/GN_Character/GN_Grandpa.GN_Grandpa": {
+  "path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "origin": [
+   0.19,
+   0.29,
+   93.34
+  ],
+  "extent": [
+   35.12,
+   26.07,
+   95.83
+  ],
+  "height_cm": 191.7,
+  "sphere_radius": 105.34
+ },
+ "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43": {
+  "path": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
+  "origin": [
+   0.0,
+   18.68,
+   172.03
+  ],
+  "extent": [
+   49.22,
+   66.17,
+   162.55
+  ],
+  "height_cm": 325.1,
+  "sphere_radius": 182.28
+ },
+ "assets": [
+  "/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+  "/Game/GN_Character/antag_face_4k.antag_face_4k",
+  "/Game/GN_Character/BP_Threat.BP_Threat",
+  "/Game/GN_Character/CA_GN_Cloak.CA_GN_Cloak",
+  "/Game/GN_Character/GN_Cloth.GN_Cloth",
+  "/Game/GN_Character/GN_Face.GN_Face",
+  "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge.GN_Grandpa_Anim_GN_Endo_GN_Charge",
+  "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.GN_Grandpa_Anim_GN_Endo_GN_Grab",
+  "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.GN_Grandpa_Anim_GN_Endo_GN_Idle",
+  "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk",
+  "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+  "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
+  "/Game/GN_Character/GN_Metal.GN_Metal",
+  "/Game/GN_Character/T_GNCloth_BaseColor.T_GNCloth_BaseColor",
+  "/Game/GN_Character/T_GNCloth_BaseColor_Dark.T_GNCloth_BaseColor_Dark",
+  "/Game/GN_Character/T_GNCloth_Normal.T_GNCloth_Normal",
+  "/Game/GN_Character/T_GNCloth_ORM.T_GNCloth_ORM",
+  "/Game/GN_Character/T_GNMetal_BaseColor.T_GNMetal_BaseColor",
+  "/Game/GN_Character/T_GNMetal_Normal.T_GNMetal_Normal",
+  "/Game/GN_Character/T_GNMetal_ORM.T_GNMetal_ORM"
+ ]
+}

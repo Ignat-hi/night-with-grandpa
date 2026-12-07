@@ -1,0 +1,1530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FGenericCrashContext>
+<RuntimeProperties>
+<CrashVersion>3</CrashVersion>
+<ExecutionGuid>7F6E1E924B8C068261CB97A03028E5BA</ExecutionGuid>
+<CrashGUID>UECC-Windows-D8C00A4D4D7E5B7FC21BAC87F1AF166D_0000</CrashGUID>
+<IsEnsure>false</IsEnsure>
+<IsStall>false</IsStall>
+<IsAssert>false</IsAssert>
+<CrashType>Crash</CrashType>
+<ErrorMessage>Unhandled Exception: 0xc06d007e</ErrorMessage>
+<CrashReporterMessage></CrashReporterMessage>
+<CrashReporterMessage>Attended</CrashReporterMessage>
+<ProcessId>15888</ProcessId>
+<SecondsSinceStart>0</SecondsSinceStart>
+<IsInternalBuild>false</IsInternalBuild>
+<IsPerforceBuild>false</IsPerforceBuild>
+<IsWithDebugInfo>false</IsWithDebugInfo>
+<IsSourceDistribution>false</IsSourceDistribution>
+<GameName>UE-NightWithGrandpa</GameName>
+<ExecutableName>GrandpaNight-Win64-Shipping</ExecutableName>
+<BuildConfiguration>Shipping</BuildConfiguration>
+<GameSessionID></GameSessionID>
+<PlatformName>Windows</PlatformName>
+<PlatformFullName>Windows</PlatformFullName>
+<PlatformNameIni>Windows</PlatformNameIni>
+<EngineMode>Game</EngineMode>
+<EngineModeEx>Unset</EngineModeEx>
+<DeploymentName></DeploymentName>
+<EngineVersion>5.8.4-58902052+++UE5+Release-5.8</EngineVersion>
+<EngineCompatibleVersion>5.8.4-58902052+++UE5+Release-5.8</EngineCompatibleVersion>
+<CommandLine> -windowed -ResX=1280 -ResY=720 -nosplash -log -abslog=E:\GNight\_staging\w45_beta0_packaged.log</CommandLine>
+<LanguageLCID>9</LanguageLCID>
+<AppDefaultLocale>ru-RU</AppDefaultLocale>
+<BuildVersion>++UE5+Release-5.8-CL-58902052</BuildVersion>
+<Symbols>**UE5*Release-5.8-CL-58902052-Win64-Shipping</Symbols>
+<IsUERelease>true</IsUERelease>
+<IsRequestingExit>false</IsRequestingExit>
+<UserName></UserName>
+<BaseDir>E:/GNight/_ship/Beta0/Windows/NightWithGrandpa/Binaries/Win64/</BaseDir>
+<RootDir>E:/GNight/_ship/Beta0/Windows/</RootDir>
+<MachineId>0AEC1AA44F09F3BB4261CD92E34C2D6A</MachineId>
+<LoginId>0aec1aa44f09f3bb4261cd92e34c2d6a</LoginId>
+<EpicAccountId>b0d675e812be4197a506eb4fbaf4ee52</EpicAccountId>
+<SourceContext></SourceContext>
+<UserDescription></UserDescription>
+<UserActivityHint></UserActivityHint>
+<CrashDumpMode>0</CrashDumpMode>
+<GameStateName></GameStateName>
+<Misc.NumberOfCores>12</Misc.NumberOfCores>
+<Misc.NumberOfCoresIncludingHyperthreads>20</Misc.NumberOfCoresIncludingHyperthreads>
+<Misc.Is64bitOperatingSystem>1</Misc.Is64bitOperatingSystem>
+<Misc.CPUVendor>GenuineIntel</Misc.CPUVendor>
+<Misc.CPUBrand>12th Gen Intel(R) Core(TM) i7-12700</Misc.CPUBrand>
+<Misc.CPUModelID>26994</Misc.CPUModelID>
+<Misc.CPUMicrocodeRevision>52</Misc.CPUMicrocodeRevision>
+<Misc.PrimaryGPUBrand>NVIDIA GeForce RTX 3070</Misc.PrimaryGPUBrand>
+<Misc.OSVersionMajor>Windows 11 (25H2) [10.0.26200.9711]</Misc.OSVersionMajor>
+<Misc.OSVersionMinor></Misc.OSVersionMinor>
+<Misc.AnticheatProvider></Misc.AnticheatProvider>
+<MemoryStats.TotalPhysical>34084962304</MemoryStats.TotalPhysical>
+<MemoryStats.TotalVirtual>50862178304</MemoryStats.TotalVirtual>
+<MemoryStats.PageSize>4096</MemoryStats.PageSize>
+<MemoryStats.TotalPhysicalGB>32</MemoryStats.TotalPhysicalGB>
+<MemoryStats.AvailablePhysical>0</MemoryStats.AvailablePhysical>
+<MemoryStats.AvailableVirtual>0</MemoryStats.AvailableVirtual>
+<MemoryStats.UsedPhysical>0</MemoryStats.UsedPhysical>
+<MemoryStats.PeakUsedPhysical>0</MemoryStats.PeakUsedPhysical>
+<MemoryStats.UsedVirtual>0</MemoryStats.UsedVirtual>
+<MemoryStats.PeakUsedVirtual>0</MemoryStats.PeakUsedVirtual>
+<MemoryStats.bIsOOM>0</MemoryStats.bIsOOM>
+<MemoryStats.OOMAllocationSize>0</MemoryStats.OOMAllocationSize>
+<MemoryStats.OOMAllocationAlignment>0</MemoryStats.OOMAllocationAlignment>
+<NumMinidumpFramesToIgnore>0</NumMinidumpFramesToIgnore>
+<CallStack></CallStack>
+<PCallStack>
+
+                  KERNELBASE 0x00007ffbfaf70000 + c408a           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 7d2009f         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 7bc7504         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 690ad0e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14dcc1c         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14e113b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1567ae8         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1573023         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 156761a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 473f4eb         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4740dfd         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 473d90d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 473dafa         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 473ef53         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 47466d4         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 7d22bd2         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</PCallStack>
+<PCallStackHash>9B48F0ED4ABAE7050B91B0DF2F01C4029EB4154F</PCallStackHash>
+<Threads><Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 152276f         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 7d7cabe         
+                VCRUNTIME140 0x00007ffbea9f0000 + 1a9c0           
+                       ntdll 0x00007ffbfdb00000 + 1664af          
+                       ntdll 0x00007ffbfdb00000 + c4065           
+                       ntdll 0x00007ffbfdb00000 + 19f3d           
+                  KERNELBASE 0x00007ffbfaf70000 + c408a           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 7d2009f         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 7bc7504         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 690ad0e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14dcc1c         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14e113b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1567ae8         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1573023         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 156761a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 473f4eb         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4740dfd         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 473d90d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 473dafa         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 473ef53         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 47466d4         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 7d22bd2         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>true</IsCrashed>
+<Registers></Registers>
+<ThreadID>14364</ThreadID>
+<ThreadName>GameThread</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c991e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>12400</ThreadID>
+<ThreadName>BackgroundThreadPool #0</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c991e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>13528</ThreadID>
+<ThreadName>BackgroundThreadPool #1</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18260</ThreadID>
+<ThreadName>Background Worker #0</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 1623d4          
+                       ntdll 0x00007ffbfdb00000 + d0fd4           
+                  KERNELBASE 0x00007ffbfaf70000 + 8b9c1           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9a87         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>10548</ThreadID>
+<ThreadName>FHeartBeatThread</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>11464</ThreadID>
+<ThreadName>Background Worker #1</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>19440</ThreadID>
+<ThreadName>Foreground Worker #0</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>7160</ThreadID>
+<ThreadName>Foreground Worker #1</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13436fb         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 134cead         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d643         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>11756</ThreadID>
+<ThreadName>Foreground Worker (Standby #0)</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 346f1b1         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>14196</ThreadID>
+<ThreadName>FMediaTicker</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 1628a4          
+                  KERNELBASE 0x00007ffbfaf70000 + 22773           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 783afd6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 783912d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 21fcb60         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 21fc53b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 21fc5a9         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>16472</ThreadID>
+<ThreadName>HttpManagerThread</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 689f526         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>15224</ThreadID>
+<ThreadName>OnlineAsyncTaskThreadNull DefaultInstance(1)</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 1659c4          
+                       ntdll 0x00007ffbfdb00000 + 6ca73           
+                  KERNELBASE 0x00007ffbfaf70000 + de158           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 145a879         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13504e5         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14d3d77         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18828</ThreadID>
+<ThreadName>OutputDeviceRedirector</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c991e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>6696</ThreadID>
+<ThreadName>IOThreadPool #0</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c991e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18504</ThreadID>
+<ThreadName>IOThreadPool #1</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c991e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>10208</ThreadID>
+<ThreadName>IOThreadPool #2</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c991e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>3032</ThreadID>
+<ThreadName>IOThreadPool #3</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1786e51         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17628</ThreadID>
+<ThreadName>IoService</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 143e839         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>2480</ThreadID>
+<ThreadName>IoDispatcher</ThreadName>
+</Thread>
+<Thread><CallStack>                      win32u 0x00007ffbfacf0000 + 1364            
+                      USER32 0x00007ffbfd7c0000 + 2aea2           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 17b7db0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>15164</ThreadID>
+<ThreadName>WindowsRawInputThread</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 452bdd5         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>5852</ThreadID>
+<ThreadName>RHIInterruptThread</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 452bdd5         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>15772</ThreadID>
+<ThreadName>RHISubmissionThread</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>12272</ThreadID>
+<ThreadName>Background Worker #2</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 134970f         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 33ab470         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>6496</ThreadID>
+<ThreadName>RHIThread</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 134970f         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 33ab2d9         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 33ab4d7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>14424</ThreadID>
+<ThreadName>RenderThread 0</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 1623d4          
+                       ntdll 0x00007ffbfdb00000 + d0fd4           
+                  KERNELBASE 0x00007ffbfaf70000 + 8b9c1           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1525ddc         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 33ab5b7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17036</ThreadID>
+<ThreadName>RTHeartBeat 0</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>19320</ThreadID>
+<ThreadName>Background Worker #3</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>13996</ThreadID>
+<ThreadName>Background Worker #4</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>19084</ThreadID>
+<ThreadName>Background Worker #5</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18228</ThreadID>
+<ThreadName>Background Worker #6</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>5392</ThreadID>
+<ThreadName>Background Worker #7</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18120</ThreadID>
+<ThreadName>Background Worker #8</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18628</ThreadID>
+<ThreadName>Background Worker #9</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>14752</ThreadID>
+<ThreadName>Background Worker #10</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>9836</ThreadID>
+<ThreadName>Background Worker #11</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>19148</ThreadID>
+<ThreadName>Background Worker #12</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>15604</ThreadID>
+<ThreadName>Background Worker #13</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>16764</ThreadID>
+<ThreadName>Background Worker #14</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1340e23         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13512f2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d64a         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>16160</ThreadID>
+<ThreadName>Background Worker #15</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 8d0fed          
+                 nvgpucomp64 0x00007ffbdaa90000 + 89700a          
+                 nvgpucomp64 0x00007ffbdaa90000 + 8985c3          
+                 nvgpucomp64 0x00007ffbdaa90000 + 89a879          
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb9160         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb710e         
+                   nvwgf2umx 0x00007ffbd49e0000 + 8150d4          
+                   nvwgf2umx 0x00007ffbd49e0000 + b822a1          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7edcd          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc6b3          
+                   D3D12Core 0x00007ffb85c50000 + 1d7c7d          
+                   D3D12Core 0x00007ffb85c50000 + 8282            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db826          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>16668</ThreadID>
+<ThreadName>PSOPrecompilePool #0</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 161dd4          
+                  KERNELBASE 0x00007ffbfaf70000 + 1be9f           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 1527465         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 134cc8e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 133d643         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9b14         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17404</ThreadID>
+<ThreadName>Background Worker (Standby #0)</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 595c5d          
+                 nvgpucomp64 0x00007ffbdaa90000 + 58ba76          
+                 nvgpucomp64 0x00007ffbdaa90000 + 593ba2          
+                 nvgpucomp64 0x00007ffbdaa90000 + 593a9c          
+                 nvgpucomp64 0x00007ffbdaa90000 + 59750c          
+                 nvgpucomp64 0x00007ffbdaa90000 + 14e8dc0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 20c976          
+                 nvgpucomp64 0x00007ffbdaa90000 + 15d543b         
+                 nvgpucomp64 0x00007ffbdaa90000 + 15ca815         
+                 nvgpucomp64 0x00007ffbdaa90000 + 15d67a8         
+                 nvgpucomp64 0x00007ffbdaa90000 + 196b32          
+                 nvgpucomp64 0x00007ffbdaa90000 + 1090264         
+                 nvgpucomp64 0x00007ffbdaa90000 + 196af2          
+                 nvgpucomp64 0x00007ffbdaa90000 + 109083b         
+                 nvgpucomp64 0x00007ffbdaa90000 + 15c452          
+                 nvgpucomp64 0x00007ffbdaa90000 + 1090514         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1976dc          
+                   nvwgf2umx 0x00007ffbd49e0000 + 8150be          
+                   nvwgf2umx 0x00007ffbd49e0000 + b822a1          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7edcd          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc543          
+                   D3D12Core 0x00007ffb85c50000 + 1d7bfd          
+                   D3D12Core 0x00007ffb85c50000 + 8247            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db7ec          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>15992</ThreadID>
+<ThreadName>PSOPrecompilePool #1</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 3e121ab         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3e0b3e6         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cd1f12         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3f5d773         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0c59         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0ff0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc10d7         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e358         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e424         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42c00d4         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42bed8e         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42d3e91         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb2a25         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf2e3         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eae673         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1f06b13         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf077         
+                   nvwgf2umx 0x00007ffbd49e0000 + 81527c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f041          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc543          
+                   D3D12Core 0x00007ffb85c50000 + 1d7bfd          
+                   D3D12Core 0x00007ffb85c50000 + 8247            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db7ec          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17848</ThreadID>
+<ThreadName>PSOPrecompilePool #2</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 6787e5          
+                 nvgpucomp64 0x00007ffbdaa90000 + 10a4faa         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1a28f32         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1a29e8f         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1a2d7a8         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1a31648         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1a31360         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1a34fd1         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1a34738         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1a36fc0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1a3690d         
+                 nvgpucomp64 0x00007ffbdaa90000 + 196b12          
+                 nvgpucomp64 0x00007ffbdaa90000 + 1090264         
+                 nvgpucomp64 0x00007ffbdaa90000 + 196af2          
+                 nvgpucomp64 0x00007ffbdaa90000 + 109083b         
+                 nvgpucomp64 0x00007ffbdaa90000 + 15c452          
+                 nvgpucomp64 0x00007ffbdaa90000 + 1090514         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1976dc          
+                   nvwgf2umx 0x00007ffbd49e0000 + 8150be          
+                   nvwgf2umx 0x00007ffbd49e0000 + b822a1          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7edcd          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc543          
+                   D3D12Core 0x00007ffb85c50000 + 1d7bfd          
+                   D3D12Core 0x00007ffb85c50000 + 8247            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db7ec          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18952</ThreadID>
+<ThreadName>PSOPrecompilePool #3</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 412b90d         
+                 nvgpucomp64 0x00007ffbdaa90000 + 409b2ea         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3f5d48d         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3f5d6c7         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0c59         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0ff0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc10d7         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e358         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e424         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42c00d4         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42bed8e         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42d3e91         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb2a25         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf2e3         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eae673         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1f06b13         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf077         
+                   nvwgf2umx 0x00007ffbd49e0000 + 81527c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f041          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc6b3          
+                   D3D12Core 0x00007ffb85c50000 + 1d7c7d          
+                   D3D12Core 0x00007ffb85c50000 + 8282            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db826          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>14548</ThreadID>
+<ThreadName>PSOPrecompilePool #4</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 3ef3172         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3ef152f         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3ef39cc         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3ef2bd9         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3c76d97         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0ff0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc10d7         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e358         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e424         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42c00d4         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42bed8e         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42d3e91         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb2a25         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf2e3         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eae673         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1f06b13         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf077         
+                   nvwgf2umx 0x00007ffbd49e0000 + 81527c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f041          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc6b3          
+                   D3D12Core 0x00007ffb85c50000 + 1d7c7d          
+                   D3D12Core 0x00007ffb85c50000 + 8282            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db826          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>16760</ThreadID>
+<ThreadName>PSOPrecompilePool #5</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 3eeee83         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3eefd14         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3ef45f6         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3f357da         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc02ec         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0ff0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc10d7         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e358         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e424         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42c00d4         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42bed8e         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42d3e91         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb2a25         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf2e3         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eae673         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1f06b13         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf077         
+                   nvwgf2umx 0x00007ffbd49e0000 + 81527c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f041          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc543          
+                   D3D12Core 0x00007ffb85c50000 + 1d7bfd          
+                   D3D12Core 0x00007ffb85c50000 + 8247            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db7ec          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>19004</ThreadID>
+<ThreadName>PSOPrecompilePool #6</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 3c414c0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3c3afe5         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3c3af4e         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3e1355a         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3e181cd         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3e17543         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0ff0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc10d7         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e358         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e424         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42c00d4         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42bed8e         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42d3e91         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb2a25         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf2e3         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eae673         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1f06b13         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf077         
+                   nvwgf2umx 0x00007ffbd49e0000 + 81527c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f041          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc6b3          
+                   D3D12Core 0x00007ffb85c50000 + 1d7c7d          
+                   D3D12Core 0x00007ffb85c50000 + 8282            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db826          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18104</ThreadID>
+<ThreadName>PSOPrecompilePool #7</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 3e646bc         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3e61317         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3e60eae         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0ff0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc10d7         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e358         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e424         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42c00d4         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42bed8e         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42d3e91         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb2a25         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf2e3         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eae673         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1f06b13         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf077         
+                   nvwgf2umx 0x00007ffbd49e0000 + 81527c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f041          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc543          
+                   D3D12Core 0x00007ffb85c50000 + 1d7bfd          
+                   D3D12Core 0x00007ffb85c50000 + 8247            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db7ec          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>16776</ThreadID>
+<ThreadName>PSOPrecompilePool #8</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 3e3a197         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3e37e11         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3ce4892         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0ff0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc10d7         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e358         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e424         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42c00d4         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42bed8e         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42d3e91         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb2a25         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf2e3         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eae673         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1f06b13         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf077         
+                   nvwgf2umx 0x00007ffbd49e0000 + 81527c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f041          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc543          
+                   D3D12Core 0x00007ffb85c50000 + 1d7bfd          
+                   D3D12Core 0x00007ffb85c50000 + 8247            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db7ec          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>16864</ThreadID>
+<ThreadName>PSOPrecompilePool #9</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 3dff6a0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3dee458         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3df3723         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3de1a78         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3de0889         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0555         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc0ff0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 3cc10d7         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e358         
+                 nvgpucomp64 0x00007ffbdaa90000 + 314e424         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42c00d4         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42bed8e         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42d3e91         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb2a25         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf2e3         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eae673         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1f06b13         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf077         
+                   nvwgf2umx 0x00007ffbd49e0000 + 81527c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f041          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc543          
+                   D3D12Core 0x00007ffb85c50000 + 1d7bfd          
+                   D3D12Core 0x00007ffb85c50000 + 8247            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db7ec          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>12320</ThreadID>
+<ThreadName>PSOPrecompilePool #10</ThreadName>
+</Thread>
+<Thread><CallStack>                       ntdll 0x00007ffbfdb00000 + 32a31           
+                       ntdll 0x00007ffbfdb00000 + 32144           
+                       ntdll 0x00007ffbfdb00000 + 3200b           
+                   nvwgf2umx 0x00007ffbd49e0000 + ee153c          
+                   nvwgf2umx 0x00007ffbd49e0000 + 10022f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 100338          
+                   nvwgf2umx 0x00007ffbd49e0000 + e7ecf5          
+                   nvwgf2umx 0x00007ffbd49e0000 + e7faa7          
+                   nvwgf2umx 0x00007ffbd49e0000 + e80ba2          
+                   nvwgf2umx 0x00007ffbd49e0000 + e80705          
+                   nvwgf2umx 0x00007ffbd49e0000 + 81505c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b822a1          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7edcd          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc6b3          
+                   D3D12Core 0x00007ffb85c50000 + 1d7c7d          
+                   D3D12Core 0x00007ffb85c50000 + 8282            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db826          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>19212</ThreadID>
+<ThreadName>PSOPrecompilePool #11</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 8d9ede          
+                 nvgpucomp64 0x00007ffbdaa90000 + 8c1c7f          
+                 nvgpucomp64 0x00007ffbdaa90000 + 8c1421          
+                 nvgpucomp64 0x00007ffbdaa90000 + 8843ee          
+                 nvgpucomp64 0x00007ffbdaa90000 + 872dfc          
+                 nvgpucomp64 0x00007ffbdaa90000 + 869225          
+                 nvgpucomp64 0x00007ffbdaa90000 + 8728f1          
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb2dda         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eae604         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1f06b13         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf077         
+                   nvwgf2umx 0x00007ffbd49e0000 + 81527c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f041          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc543          
+                   D3D12Core 0x00007ffb85c50000 + 1d7bfd          
+                   D3D12Core 0x00007ffb85c50000 + 8247            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db7ec          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>7496</ThreadID>
+<ThreadName>PSOPrecompilePool #12</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 1890320         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1c08e35         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1c195b0         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1c18ac4         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1c1af95         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1c18302         
+                 nvgpucomp64 0x00007ffbdaa90000 + 19e812d         
+                 nvgpucomp64 0x00007ffbdaa90000 + 19e9b6f         
+                 nvgpucomp64 0x00007ffbdaa90000 + 19e96ee         
+                 nvgpucomp64 0x00007ffbdaa90000 + 15c3d2          
+                 nvgpucomp64 0x00007ffbdaa90000 + 1090264         
+                 nvgpucomp64 0x00007ffbdaa90000 + 196af2          
+                 nvgpucomp64 0x00007ffbdaa90000 + 109083b         
+                 nvgpucomp64 0x00007ffbdaa90000 + 15c452          
+                 nvgpucomp64 0x00007ffbdaa90000 + 1090514         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1976dc          
+                   nvwgf2umx 0x00007ffbd49e0000 + 8150be          
+                   nvwgf2umx 0x00007ffbd49e0000 + b822a1          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7edcd          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc6b3          
+                   D3D12Core 0x00007ffb85c50000 + 1d7c7d          
+                   D3D12Core 0x00007ffb85c50000 + 8282            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db826          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18756</ThreadID>
+<ThreadName>PSOPrecompilePool #13</ThreadName>
+</Thread>
+<Thread><CallStack>                 nvgpucomp64 0x00007ffbdaa90000 + 42bbbf8         
+                 nvgpucomp64 0x00007ffbdaa90000 + 42d3e82         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eb2a25         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf2e3         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eae673         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1f06b13         
+                 nvgpucomp64 0x00007ffbdaa90000 + 1eaf077         
+                   nvwgf2umx 0x00007ffbd49e0000 + 81527c          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f041          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7f851          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7e5f2          
+                   nvwgf2umx 0x00007ffbd49e0000 + b7997e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 6e7b72          
+                   nvwgf2umx 0x00007ffbd49e0000 + 42024f          
+                   nvwgf2umx 0x00007ffbd49e0000 + 588f5e          
+                   nvwgf2umx 0x00007ffbd49e0000 + 7cc543          
+                   D3D12Core 0x00007ffb85c50000 + 1d7bfd          
+                   D3D12Core 0x00007ffb85c50000 + 8247            
+                   D3D12Core 0x00007ffb85c50000 + 4b7ad           
+                   D3D12Core 0x00007ffb85c50000 + 3970b           
+                       d3d12 0x00007ffbcfac0000 + 1707            
+                   D3D12Core 0x00007ffb85c50000 + 1dc4d3          
+                   D3D12Core 0x00007ffb85c50000 + 1db7ec          
+                   D3D12Core 0x00007ffb85c50000 + 6ef25           
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453df66         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 453d41b         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 4547b3d         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44e9357         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 44eeaba         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 45256b0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340f16e         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 340edc6         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 34132fe         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13886a0         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 14c31d2         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 13c9938         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15299a7         
+ GrandpaNight-Win64-Shipping 0x00007ff6a6790000 + 15291ff         
+                    KERNEL32 0x00007ffbfc390000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18696</ThreadID>
+<ThreadName>PSOPrecompilePool #14</ThreadName>
+</Thread>
+</Threads>
+</RuntimeProperties>
+<PlatformProperties>
+<PlatformIsRunningWindows>1</PlatformIsRunningWindows>
+<PlatformIsRunningWine>false</PlatformIsRunningWine>
+<PlatformSupportsWindows11>false</PlatformSupportsWindows11>
+<IsRunningOnBattery>false</IsRunningOnBattery>
+<IsUsingBatterySaver>false</IsUsingBatterySaver>
+<HostArchitecture>x64</HostArchitecture>
+<IsDeviceHandheld>false</IsDeviceHandheld>
+<PlatformCallbackResult>0</PlatformCallbackResult>
+<CrashTrigger>0</CrashTrigger>
+</PlatformProperties>
+<EngineData>
+<MatchingDPStatus>WindowsNo errors</MatchingDPStatus>
+<RHI.IntegratedGPU>false</RHI.IntegratedGPU>
+<RHI.DriverDenylisted>false</RHI.DriverDenylisted>
+<RHI.D3DDebug>false</RHI.D3DDebug>
+<RHI.DRED>true</RHI.DRED>
+<RHI.DREDMarkersOnly>false</RHI.DREDMarkersOnly>
+<RHI.DREDContext>true</RHI.DREDContext>
+<RHI.Aftermath>true</RHI.Aftermath>
+<RHI.RHIName>D3D12</RHI.RHIName>
+<RHI.AdapterName>NVIDIA GeForce RTX 3070</RHI.AdapterName>
+<RHI.UserDriverVersion>617.14</RHI.UserDriverVersion>
+<RHI.InternalDriverVersion>32.0.16.1714</RHI.InternalDriverVersion>
+<RHI.DriverDate>9-17-2026</RHI.DriverDate>
+<RHI.FeatureLevel>SM6</RHI.FeatureLevel>
+<RHI.IgnoredSM5Preference>False</RHI.IgnoredSM5Preference>
+<RHI.GPUVendor>NVIDIA</RHI.GPUVendor>
+<RHI.DeviceId>2488</RHI.DeviceId>
+<DeviceProfile.Name>Windows</DeviceProfile.Name>
+</EngineData>
+<GameData>
+</GameData>
+</FGenericCrashContext>

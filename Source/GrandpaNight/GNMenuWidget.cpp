@@ -273,11 +273,21 @@ namespace GNMenuWidgetPrivate
 	 * colour by the engine's cyan and the contrast work in GNMenuButtonAnim.h
 	 * would be measured against a number the screen never shows.
 	 */
-	FButtonStyle MakeRowButtonStyle(const FGNMenuButtonPalette& Palette)	{
+	FButtonStyle MakeRowButtonStyle(const FGNMenuButtonPalette& Palette, bool bRefused = false)
+	{
+		// A blocked row is Slate-ENABLED so its press can reach the refusal
+		// animation (SButton gates OnPressed on IsEnabled, SButton.cpp:351-355).
+		// It must still look dead, so every state gets the disabled slab: without
+		// this a refused row would light up under the pointer while its label and
+		// wash said it could not be used.
+		const FLinearColor Hovered = bRefused ? Palette.SlabDisabled : Palette.SlabHovered;
+		const FLinearColor Pressed = bRefused ? Palette.SlabDisabled : Palette.SlabPressed;
+		const FLinearColor Normal = bRefused ? Palette.SlabDisabled : Palette.Slab;
+
 		FButtonStyle Style;
-		Style.SetNormal(FSlateColorBrush(Palette.Slab));
-		Style.SetHovered(FSlateColorBrush(Palette.SlabHovered));
-		Style.SetPressed(FSlateColorBrush(Palette.SlabPressed));
+		Style.SetNormal(FSlateColorBrush(Normal));
+		Style.SetHovered(FSlateColorBrush(Hovered));
+		Style.SetPressed(FSlateColorBrush(Pressed));
 		Style.SetDisabled(FSlateColorBrush(Palette.SlabDisabled));
 		// White, so the label and value colours this file chooses are the colours
 		// the screen shows. Not "unset": the default is cyan.
@@ -304,7 +314,10 @@ namespace GNMenuWidgetPrivate
 	 */
 	float AnimPhaseForRow(int32 Index)
 	{
-		return FMath::Frac(static_cast<float>(Index) * 0.6180339887498949f);
+		// One definition of the reciprocal, next to Golden itself. A second
+		// literal here meant changing GNMenuButtonAnim::Golden moved the breath
+		// detune and not the row phase.
+		return FMath::Frac(static_cast<float>(Index) * GNMenuButtonAnim::InvGolden);
 	}
 
 	/** The next option index a click should select: one past the current one,
@@ -399,10 +412,12 @@ float GNMenuLayout::SlotTopPaddingFor(EGNMenuRowBand Band)
 
 float GNMenuLayout::RowHeight()
 {
-	// The label's line box plus the row's own vertical inset, twice. The 55px of
-	// the measured 2026-09-30 overflow came from 21px of type and 11px above
-	// and below; the number is unchanged, it is just named now, and a test can
-	// ask whether the page fits instead of a human asking a screenshot.
+	// The label's point size plus the row's own vertical inset, twice: 21 + 22 =
+	// 43. The 55px measured in the 2026-09-30 render was the font's LINE BOX
+	// (which includes leading this module cannot compute), and the old comment
+	// here claimed 21 + 11 + 11 = 55 - which is 43. The 43 is the floor the
+	// arithmetic can defend; the measured line box is why the lockup carries
+	// explicit slack elsewhere.
 	return static_cast<float>(TypeScale().Row) + 2.0f * Spacing().RowInsetY;
 }
 
@@ -410,7 +425,7 @@ float GNMenuLayout::LegendLineHeight()
 {
 	// 24: the 18px value face plus 6px of leading, on the 4px module. A line of
 	// the legend is not a row - it has no inset, no slab and no value column -
-	// so it cannot borrow RowHeight's 55px, and a legend measured as rows would
+	// so it cannot borrow RowHeight's 43px (55 rendered), and a legend measured as rows would
 	// over-report the page by about 280px on the one page that already scrolls.
 	//
 	// ? ONE METRIC FOR TWO FACES, and it is an approximation the receipt says so
@@ -463,6 +478,10 @@ float GNMenuLayout::PageContentHeight(int32 RowCount, const EGNMenuRowBand* Band
 	// make an exact pixel figure a fiction, so this is a FLOOR: it is the height
 	// that cannot be argued with, and a page that clears it fits.
 	float Height = static_cast<float>(TypeScale().Title);
+	// The title slot's own bottom padding. Settings has no subtitle, so its
+	// title sits against the rule at EyebrowToTitle; every page with a subtitle
+	// uses TitleToSubtitle. Read from the same fields AddTextLevel is given.
+	Height += bHasSubtitle ? Spacing().TitleToSubtitle : Spacing().EyebrowToTitle;
 	Height += Spacing().RuleToRows;
 
 	if (bHasEyebrow)
@@ -473,8 +492,12 @@ float GNMenuLayout::PageContentHeight(int32 RowCount, const EGNMenuRowBand* Band
 	{
 		Height += static_cast<float>(TypeScale().Subtitle) + Spacing().SubtitleToRule;
 	}
-	// The rule itself is 1px and lives inside the SubtitleToRule / RuleToRows
-	// intervals, so it is not added again.
+	// The rule is a real 1px child of the column - RuleBox has a 1.0f height
+	// override - and SubtitleToRule/RuleToRows are the slot paddings AROUND it,
+	// not the rule itself. The old comment claimed the rule lived inside those
+	// intervals and omitted this pixel (RV03 F11). 1.0f is the same number
+	// RuleBox->SetHeightOverride is given at the widget site.
+	Height += 1.0f;
 
 	for (int32 Index = 0; Index < RowCount; ++Index)
 	{
@@ -1305,9 +1328,11 @@ FText GNMenuTextForOption(const FGNSettingsRow& Row, int32 OptionIndex, EGNMenuL
 		return FText::FromString(FString::Printf(TEXT("%d x %d"), Pixels.X, Pixels.Y));
 	}
 	case EGNSettingKind::ResolutionScale:
-		// A percentage. 100.0 is 100%, and the row is normalised 0..1 in the
-		// settings class, so multiplying by 100 is arithmetic, not interpretation.
-		return FText::AsNumber(static_cast<double>(Value) * 0.01);
+		// A percentage, and the row's value IS the percentage: the authored steps
+		// are 70/80/90/100 and GetResolutionScaleInformationEx reports the same
+		// units SetResolutionScaleValueEx takes. The old line multiplied by 0.01
+		// and rendered "0.7" for the 70% step.
+		return FText::FromString(FString::Printf(TEXT("%d%%"), Value));
 	case EGNSettingKind::FrameRateLimit:
 		// 0 is the row's own "uncapped" value, not a frame rate of zero.
 		return (Value <= 0)
@@ -1403,12 +1428,18 @@ void UGNMenuRowWidget::Configure(EGNMenuPage InPage, EGNMenuAction InAction,
 	// same class of defect this function exists to close, one level down. It was
 	// caught by a test rather than by a player, which is the only good outcome.
 	const bool bWantedValueBefore = RowWantsValueColumn();
+	// Captured BEFORE the assignment. `Page != InPage` after `Page = InPage` is
+	// always false - the page term the comment above advertises was dead code
+	// until 2026-12-06. The value-column comparison covers today's real
+	// transition, but a second shape input keyed on the page would have been
+	// silently ignored.
+	const bool bPageChanged = (Page != InPage);
 	Page = InPage;
 	Action = InAction;
 	SettingKind = InSettingKind;
 	ScalarKind = InScalarKind;
 	bIsScalarRow = bInIsScalarRow;
-	const bool bShapeChanged = (Page != InPage) || (RowWantsValueColumn() != bWantedValueBefore);
+	const bool bShapeChanged = bPageChanged || (RowWantsValueColumn() != bWantedValueBefore);
 
 	// ⛔ THE VALUE COLUMN IS DECIDED AT BUILD TIME, SO A TREE BUILT UNDER THE
 	// WRONG SHAPE HAS TO BE TORN DOWN. Not re-flagged - torn down.
@@ -1747,9 +1778,13 @@ void UGNMenuRowWidget::BuildTree()
 	{
 		AccentSlot->SetHorizontalAlignment(HAlign_Left);
 		AccentSlot->SetVerticalAlignment(VAlign_Fill);
-		// The bar plus this gap is the row's left inset, which is why the label's
-		// own padding below does not repeat it.
-		AccentSlot->SetPadding(FMargin(0.0f, 0.0f, 16.0f, 0.0f));
+		// NO PADDING. The slot is HAlign_Left and the accent is a fixed-width
+		// SizeBox, so a right padding neither moves it nor shrinks it (AlignChild
+		// caps the child at Allotted - TotalMargin, and the child is already 3px).
+		// The 16px gutter belongs to the LABEL's RowLabelInsetX, which is
+		// AccentWidth + 16; this line used to claim the derivation while doing
+		// nothing, so a change to AccentWidth would not have moved the label
+		// through it (RV03 F10).
 	}
 
 	UTextBlock* NewLabel = WidgetTree->ConstructWidget<UTextBlock>(
@@ -1786,33 +1821,37 @@ void UGNMenuRowWidget::BuildTree()
 			// struct" and "actually equals AccentWidth + 16" are different claims.
 			const FGNMenuSpacing& Space = GNMenuLayout::Spacing();
 			// ⛔ THE RIGHT PADDING IS NOT COSMETIC AND WAS 0.0f UNTIL NOW. It is
-			// the width of the value column, read from the same owner that caps the
-			// value box below, and that is what turns two texts sharing one
-			// unallocated band into a partition that cannot overlap:
+			// the value column's width PLUS the value slot's right inset, read
+			// from the same owners that cap and place the value box below, and
+			// that is what turns two texts sharing one unallocated band into a
+			// partition that cannot overlap:
 			//
 			//   row content width      W
-			//   label band             [19, W - 648 - 19]  = [19, W - 667]
-			//   value band             [W - 648, W]
+			//   label band             [19, W - (648 + 20)] = [19, W - 668]
+			//   value band             [W - 668, W - 20]
 			//
-			// They meet at W - 648 and do not cross, at ANY frame width, because
-			// the backdrop is a fill and every number above is absolute. Before
-			// this the label was allotted all W and the value was free to grow
-			// leftwards out of its HAlign_Right slot until it reached x = 0, so
-			// whether a row read correctly depended entirely on how long its copy
-			// happened to be - which is a property of the strings, not of the
-			// layout.
+			// They meet at W - 668 and do not cross, at ANY frame width. The old
+			// arithmetic here was W - 667 and was WRONG: it counted RowLabelInsetX
+			// twice and omitted the value slot's RowValueInsetX, so the two bands
+			// overlapped by exactly 20px at every width (RV03 F4). At the 1280
+			// design width (W = 1136) that is label [19, 468], value [468, 1116].
+			// Before this the label was allotted all W and the value was free to
+			// grow leftwards out of its HAlign_Right slot until it reached x = 0,
+			// so whether a row read correctly depended entirely on how long its
+			// copy happened to be - a property of the strings, not of the layout.
 			//
 			// ⚠ THE NARROW-FRAME LIMIT OF THIS CHOICE, stated rather than hidden:
-			// the label's band goes to zero when W - 667 <= 0, i.e. below about
-			// 811px of frame width, and Slate clamps a negative allotted width to
+			// the label's band goes to zero when W - 668 <= 0, i.e. below about
+			// 812px of frame width, and Slate clamps a negative allotted width to
 			// zero. So on a window narrower than that the LABEL disappears instead
 			// of overdrawing the value. That is the right way round - a missing
 			// word is legible and an overprinted one is not - and the project
-			// designs at 1280x720 and above, where the band is 469px against a
+			// designs at 1280x720 and above, where the band is 449px against a
 			// 21px label that needs about 222px.
 			LabelSlot->SetPadding(FMargin(
 				Space.RowLabelInsetX, Space.RowInsetY,
-				GNMenuRowPrivate::ValueColumnWidth(), Space.RowInsetY));
+				GNMenuRowPrivate::ValueColumnWidth() + Space.RowValueInsetX,
+				Space.RowInsetY));
 		}
 	}
 
@@ -1853,30 +1892,24 @@ void UGNMenuRowWidget::BuildTree()
 			// So: cap the box, and let the text say that it is longer than the
 			// space it was given.
 			NewValueBox->SetWidthOverride(GNMenuRowPrivate::ValueColumnWidth());
-			// Ellipsis, from the ENGINE'S OWN enum: ETextOverflowPolicy's values
-			// are Clip, Ellipsis, MultilineEllipsis, MiddleEllipsis
-			// (SlateCore/Public/Styling/SlateTypes.h), and their documented
-			// remarks are "Overflowing text will be clipped" versus "Overflowing
-			// text will be replaced with an ellipsis".
+			// MiddleEllipsis, from the ENGINE'S OWN enum: ETextOverflowPolicy's
+			// values are Clip, Ellipsis, MultilineEllipsis, MiddleEllipsis
+			// (SlateCore/Public/Styling/SlateTypes.h). The single-line overflow
+			// direction is derived from the justification - Right becomes
+			// RightToLeft (SlateTextLayout.cpp:187-191) - and the text block
+			// auto-scrolls to the right (SlateTextBlockLayout.cpp:261-262), so the
+			// visible window is the string's TAIL. Plain Ellipsis puts the
+			// ellipsis at the LEFT of the surviving run (ElementBatcher.cpp:1645,
+			// :3716-3745): the rendered result would be "...(scales to refresh
+			// rate)" and "Dynamic", the one word that names the mode, would be the
+			// text that is cut. That is the opposite of what the comment here used
+			// to claim - and that comment also called the engine source available
+			// nowhere, while it was on this machine the whole time (UE 5.9 tree).
 			//
-			// ⛔ WHAT IT DOES TO A RIGHT-ALIGNED OVERFLOW, which is the honest part
-			// and the reason this is stated rather than assumed. The value is
-			// HAlign_Right with ETextJustify::Right, so the string is laid out to
-			// the right edge of the box and a naive width constraint would cut the
-			// START - which for "Dynamic (scales to refresh rate)" is the word
-			// "Dynamic", the one word on the row that names the mode. Ellipsis
-			// trims the string's TAIL and then right-aligns what is left, so the
-			// head survives: "Dynamic (scales to refresh r...)".
-			//
-			// ⚠ THAT IS THE ONE CLAIM HERE THAT NO DOCUMENT IN THIS REPO STATES.
-			// Epic's API reference gives the four policies and their remarks but
-			// says nothing about how ETextJustify::Right interacts with them, and
-			// the engine source is not on this machine, so it is UNVERIFIED from
-			// here. What IS verified is the failure it prevents in the WORST
-			// reading: even if the trim fell at the head, the result is a shortened
-			// string and never an empty one, which is the property
-			// FGNMenuRowValueColumnCannotOverdrawItsLabel asserts directly.
-			NewValue->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+			// MiddleEllipsis keeps both ends, so the identifying token survives:
+			// "Dynamic (scales ... rate)". It changes nothing while the value
+			// fits; it only changes the string shown at the cap.
+			NewValue->SetTextOverflowPolicy(ETextOverflowPolicy::MiddleEllipsis);
 			// 18 against the label's 21. Smaller because it is DATA beside a NAME,
 			// and the size difference is what says so before the cooler hue does.
 			NewValue->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Value));
@@ -1930,7 +1963,16 @@ void UGNMenuRowWidget::ApplyState()
 {
 	if (Button != nullptr)
 	{
-		Button->SetIsEnabled(bRowSelectable);
+		// Slate-enabled even for a blocked row. SButton calls OnPressed only when
+		// IsEnabled() is true (SButton.cpp:351-355), and a disabled button can
+		// therefore never emit the press that arms the refusal animation — which
+		// is why the refusal was unreachable before this line. Activation is
+		// still refused in HandleClicked, so a press on a blocked row changes
+		// nothing; it only lets the row acknowledge the attempt. The refused
+		// style keeps every Slate state on the dead slab so the enabled button
+		// does not start lighting up under the pointer.
+		Button->SetIsEnabled(true);
+		Button->SetStyle(GNMenuWidgetPrivate::MakeRowButtonStyle(Palette, !bRowSelectable));
 	}
 	if (LabelText != nullptr)
 	{
@@ -1939,9 +1981,10 @@ void UGNMenuRowWidget::ApplyState()
 		// than a sentence is that the UI supplies the sentence.
 		LabelText->SetText(LabelTextForRow());
 	}
-	// Colour is NOT set here. It is a function of the animation, it lives in
-	// ApplyAppearance, and having two places that write a label colour is how a
-	// row ends up grey on one code path and lit on another.
+	// The LABEL and VALUE colours are not set here. They are a function of the
+	// animation, they live in ApplyAppearance, and having two places that write
+	// a label colour is how a row ends up grey on one code path and lit on
+	// another. The slab style above is Slate's static state, not the animation.
 	ApplyAppearance();
 }
 
@@ -1996,7 +2039,7 @@ void UGNMenuRowWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime
 	// Focus cannot be bound - UButton::OnReceivedFocus is an FSimpleDelegate, not
 	// a dynamic one - so it is read here. A native UUserWidget does tick: with
 	// TickFrequency Auto, a class with no Widget Blueprint counts as requiring a
-	// native tick (UserWidget.cpp:2347-2361), so this is not dead code in game.
+	// native tick (UserWidget.cpp:2388-2393), so this is not dead code in game.
 	SetVisualInput(Anim.bHoverInput, Anim.bPressInput,
 		(Button != nullptr) ? Button->HasAnyUserFocus() : false, bRowSelectable);
 	GNMenuButtonAnim::Step(Anim, InDeltaTime);
@@ -2143,8 +2186,21 @@ void UGNMenuRowWidget::RefreshFromMenu()
 
 void UGNMenuRowWidget::HandleClicked()
 {
+	if (!bRowSelectable)
+	{
+		// The press reached this handler because blocked rows stay Slate-enabled
+		// (see ApplyState). Nothing may change - the model says this row is
+		// unavailable - but the row must ACKNOWLEDGE the attempt, which is the
+		// refusal animation's whole job. Step also arms it from the observed
+		// press; calling it here covers the keyboard path, which invokes this
+		// handler directly with no Slate press event at all.
+		GNMenuButtonAnim::TriggerRefusal(Anim);
+		ApplyAppearance();
+		return;
+	}
+
 	UGNMenuSystem* Menu = ResolveMenu();
-	if (Menu == nullptr || !bRowSelectable)
+	if (Menu == nullptr)
 	{
 		return;
 	}
@@ -2377,29 +2433,32 @@ void UGNMenuWidget::BuildTree()
 		UVerticalBox::StaticClass(), TEXT("GNMenuColumn"));
 	// ⛔ THE ROWS GO IN A SCROLL BOX, AND THIS IS NOT POLISH.
 	//
-	// The settings page is 18 rows: 17 settings plus the one row that lets the
-	// player LEAVE. Measured from the 2026-09-30 render at 1280x720: the frame
-	// holds the title, the rule and TEN rows. The remaining eight - including the
-	// Back row at the bottom - are below the fold. That is a soft-lock by another
+	// The settings page is 24 rows: 17 discrete settings + 5 scalar + the HDR
+	// nits calibration row + the Back row that lets the player LEAVE. Measured
+	// from the 2026-09-30 render at 1280x720 (when the page had 18 rows): the
+	// frame held the title, the rule and TEN rows, and the remaining eight -
+	// including Back - were below the fold. That is a soft-lock by another
 	// route, and it is invisible to every assertion in the suite, which counted
 	// 18 rows and 128 widgets and passed. Reading the PNG is the only thing that
 	// saw it.
 	//
-	// 18 rows at 55px plus the title is 1120px, so 1080p overflows too - a
-	// scroll box is the answer at any resolution, and shrinking the rows until
-	// 720p happens to fit would break at 900p and say nothing about the cause.
-	// SScrollBox also scrolls the focused row into view, so the keyboard and a
-	// gamepad reach the Back row without the player touching a mouse.
+	// The current page is taller still: 24 rows at the model's 43px row height
+	// is 1148px of rows alone, 1436 with the controls legend, so 1080p overflows
+	// too - a scroll box is the answer at any resolution, and shrinking the rows
+	// until 720p happens to fit would break at 900p and say nothing about the
+	// cause. SScrollBox also scrolls the focused row into view, so the keyboard
+	// and a gamepad reach the Back row without the player touching a mouse.
 	UScrollBox* Scroll = WidgetTree->ConstructWidget<UScrollBox>(
 		UScrollBox::StaticClass(), TEXT("GNMenuScroll"));
 	// A scrollable region with no visible scrollbar is a DISCOVERABILITY defect,
 	// and this page is where it bites hardest: the only exit is the Back row at
-	// 17 of 18, so a player who does not realise there is more below has no cue
+	// 24 of 24, so a player who does not realise there is more below has no cue
 	// at all. Scrolling does work - SScrollBox brings the focused row into view
 	// for keyboard and gamepad - so this is not a soft-lock, and the difference
 	// is worth stating rather than overclaiming. What was missing was the
 	// affordance, and an affordance is exactly what no assertion can check:
-	// the suite counts 18 rows and 128 widgets and passes either way.
+	// the suite counted 18 rows and 128 widgets at the time and passed either
+	// way.
 	//
 	// Verified against the capture: gn_settings.png shows nine rows running off
 	// the bottom edge with no indicator anywhere on the right.
@@ -2472,7 +2531,7 @@ void UGNMenuWidget::BuildTree()
 	// then has to agree with.
 	//
 	// NOT on the settings page. A settings screen with a date on it reads as a
-	// museum placard, and it would push the 18 rows further down a page that
+	// museum placard, and it would push the 24 rows further down a page that
 	// already overflows 1080p.
 	Subtitle->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Subtitle));
 	Subtitle->SetColorAndOpacity(FSlateColor(Palette.Value));
@@ -2523,12 +2582,22 @@ void UGNMenuWidget::BuildTree()
 	if (Page == EGNMenuPage::Settings)
 	{
 		// The settings page keeps the two-level block it had: a title, a rule, the
-		// rows. Adding an eyebrow and a subtitle here would push 18 rows further
+		// rows. Adding an eyebrow and a subtitle here would push 24 rows further
 		// down a page that already does not fit in 1080p, and the whole reason the
 		// scroll box exists is that this page is the one that overflows. The
 		// furniture is page-aware for that reason and not because it is tidier.
 		// GetRenderedText returns empty for the two that are not there, so a test
 		// can tell "no subtitle" from "a blank subtitle".
+		//
+		// ⛔ THIS BRANCH IS UNREACHABLE ON THE SHIPPED ROUTE. CreateWidget runs
+		// Initialize -> BuildTree while Page is still MainMenu, and bTreeBuilt
+		// makes every later BuildTree a no-op - so ShowPage(Settings) never
+		// reaches this line, and the shipped Settings page gets the else branch
+		// with Eyebrow/Subtitle collapsed by ShowPage. A NewObject'd widget that
+		// is shown without CreateWidget does reach it (ShowPage assigns Page
+		// before calling BuildTree), which is why the branch is kept and why the
+		// two entry points can produce structurally different trees. See
+		// ShowPage's doc.
 		if (!AddTextLevel(Title, Space.EyebrowToTitle))
 		{
 			return;
@@ -2537,7 +2606,10 @@ void UGNMenuWidget::BuildTree()
 	else
 	{
 		Eyebrow->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Eyebrow));
-		Eyebrow->SetColorAndOpacity(FSlateColor(Palette.TitleRule));
+		// Its own colour, not the rule's: TitleRule at this text's alpha
+		// measured 2.855:1, below the 4.5:1 AA floor. Palette.Eyebrow measures
+		// 5.22:1 against the live backdrop (see the palette block).
+		Eyebrow->SetColorAndOpacity(FSlateColor(Palette.Eyebrow));
 		Eyebrow->SetJustification(ETextJustify::Left);
 		Eyebrow->SetAutoWrapText(false);
 		if (!AddTextLevel(Eyebrow, Space.EyebrowToTitle)
@@ -2939,25 +3011,39 @@ UGNMenuRowWidget* UGNMenuWidget::AttachRow(UGNMenuRowWidget* Row, EGNMenuRowBand
 	// appearance is applied with the row already knowing whether it is refused.
 	Row->SetVisualInput(false, false, false, Row->IsRowEnabled());
 
+	// The COLOUR band, pushed from the same value that decides the row's spacing.
+	// One source: EGNMenuRowBand is the page's layout enum and
+	// EGNMenuButtonBand is the animation's colour enum, and this is the only
+	// place the two are mapped. Before this call existed the animation's Band
+	// stayed Primary for every shipped row, so Quit differed from Play by an 8 px
+	// gap and nothing else.
+	Row->SetBand(Band == EGNMenuRowBand::Destructive
+		? EGNMenuButtonBand::Destructive
+		: EGNMenuButtonBand::Primary);
+
 	if (UVerticalBoxSlot* RowSlot = PageBox->AddChildToVerticalBox(Row))
 	{
 		// Renamed from Slot: UWidget has a Slot MEMBER (C4458 "declaration of
 		// 'Slot' hides class member"), and shadowing it inside a UUserWidget
 		// method is the kind of shadow that later reads as a null dereference.
 		//
-		// The padding IS the band. The gap ABOVE this row, from the one function
-		// the test asserts on: 2px for an ordinary row, which is the value it was,
-		// and four times that above a row that ends the player's session.
-		RowSlot->SetPadding(FMargin(0.0f, GNMenuLayout::SlotTopPaddingFor(Band)));
+		// The padding IS the band, and it is TOP-ONLY. FMargin(Horizontal,
+		// Vertical) sets BOTH Top and Bottom (Margin.h:58-64), so the old
+		// two-argument form applied the gap above the row AND below it - every
+		// inter-row gap was twice the policy, and PageContentHeight counted it
+		// once. FMargin(Left, Top, Right, Bottom) with only Top set is the form
+		// that matches the function's name and the model: 2px for an ordinary
+		// row, four times that above a row that ends the player's session.
+		RowSlot->SetPadding(FMargin(
+			0.0f, GNMenuLayout::SlotTopPaddingFor(Band), 0.0f, 0.0f));
 		RowSlot->SetHorizontalAlignment(HAlign_Fill);
 		RowSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
 	}
 	Rows.Add(Row);
-	// Parallel to Rows, and parallel rather than a field on the row because the row
-	// does not know its band: the band is a property of the PAGE's grouping, it is
-	// what the menu decided when it placed the row, and a row carrying it would be
-	// carrying a fact about its surroundings - the confusion this file has been
-	// bitten by three times already.
+	// Parallel to Rows. The layout band stays here because it is a property of
+	// the PAGE's grouping, not of the row; the row's animation only receives the
+	// COLOUR decision above, through SetBand. Keeping the layout copy here is
+	// what lets SlotTopPaddingFor stay a pure function of the page's bands.
 	RowBands.Add(Band);
 	return Row;
 }
@@ -3107,8 +3193,8 @@ void UGNMenuWidget::ShowPage(EGNMenuPage InPage)
 	// TOP". That was the bug this line used to have, and it was invisible in
 	// every screenshot.
 	//
-	// MoveSelection walks RELATIVE: with a live index it takes the branch at
-	// :2185 and adds one, because Delta >= 0 reads as "down" to a function whose
+	// MoveSelection walks RELATIVE: with a live index it takes its live-index
+	// branch and adds one, because Delta >= 0 reads as "down" to a function whose
 	// only inputs are an index, a delta and a step. So calling it with 0 on a page
 	// change advanced the selection ONE ROW rather than re-arming it, and the
 	// paragraph above - "the selection starts on the first selectable row" - was
@@ -3118,9 +3204,9 @@ void UGNMenuWidget::ShowPage(EGNMenuPage InPage)
 	// Night, so the first keypress a gamepad player makes after pausing is a
 	// destructive one they did not aim at.
 	//
-	// Clearing to INDEX_NONE first routes through the :3105 branch instead, which
-	// is the branch that actually means "from nothing" and which already skips
-	// refused rows. The index is stale by construction here anyway - RebuildRows
+	// Clearing to INDEX_NONE first routes through the FROM-NOTHING branch
+	// instead, which is the branch that actually means "from nothing" and which
+	// already skips refused rows. The index is stale by construction here anyway - RebuildRows
 	// above replaced the whole Rows array - so keeping it across a page change was
 	// never a preservation of anything.
 	SelectedRowIndex = INDEX_NONE;
@@ -3263,11 +3349,13 @@ void UGNMenuWidget::ApplySlateFocus()
 {
 	if (SelectedRowIndex < 0 || SelectedRowIndex >= Rows.Num())
 	{
+		bFocusRequestPending = false;
 		return;
 	}
 	UGNMenuRowWidget* const Row = Rows[SelectedRowIndex].Get();
 	if (Row == nullptr)
 	{
+		bFocusRequestPending = false;
 		return;
 	}
 	if (UButton* RowButton = Row->GetButton())
@@ -3303,7 +3391,26 @@ void UGNMenuWidget::ApplySlateFocus()
 		// the guard is what lets the rest of the suite see that distinction.
 		if (APlayerController* const OwningPlayer = GetOwningPlayer())
 		{
-			RowButton->SetUserFocus(OwningPlayer);
+			// ⛔ THE SLATE WIDGET MAY NOT EXIST YET. ShowPage arms the selection
+			// BEFORE the GameMode's AddToPlayerScreen (GrandpaNightGameMode.cpp
+			// :852 vs :863), and UWidget::SetUserFocus runs its body only when
+			// GetCachedWidget() is valid (Widget.cpp:713-714, no else). The old
+			// call was therefore dropped without an error and nothing re-issued
+			// it. Record the request and let NativeTick retry.
+			if (RowButton->GetCachedWidget().IsValid())
+			{
+				RowButton->SetUserFocus(OwningPlayer);
+				bFocusRequestPending = false;
+			}
+			else
+			{
+				bFocusRequestPending = true;
+			}
+		}
+		else
+		{
+			// No controller: nothing to focus, and no later tick can conjure one.
+			bFocusRequestPending = false;
 		}
 	}
 }
@@ -3469,6 +3576,34 @@ void UGNMenuWidget::ApplyReveal()
 	{
 		TitleRule->SetRenderOpacity(Reveal);
 	}
+
+	// THE SECTIONS ARRIVE WITH THE FURNITURE. The controls legend and the pause
+	// page's objective are plain column children with default opacity, so
+	// without this the rows faded and slid in while a fully painted objective sat
+	// beside them - the "furniture arrives as one lockup" rule above did not
+	// cover the two sections added after that paragraph was written (RV03 F8).
+	//
+	// Found by NAME rather than cached in members: RebuildRows replaces the tree
+	// per page, and a cached pointer would need resetting on every teardown path
+	// or go stale silently. FindWidget reads the CURRENT tree and returns null
+	// when a page does not carry the section.
+	if (WidgetTree != nullptr)
+	{
+		static const FName SectionNames[] =
+		{
+			FName(TEXT("GNMenuControlsHeading")),
+			FName(TEXT("GNMenuControlsLegend")),
+			FName(TEXT("GNMenuObjectiveHeading")),
+			FName(TEXT("GNMenuObjectiveLine"))
+		};
+		for (const FName& SectionName : SectionNames)
+		{
+			if (UWidget* const Section = WidgetTree->FindWidget(SectionName))
+			{
+				Section->SetRenderOpacity(Reveal);
+			}
+		}
+	}
 }
 
 void UGNMenuWidget::AdvanceReveal(float Seconds, int32 Steps)
@@ -3502,6 +3637,16 @@ void UGNMenuWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 	// symptom.
 	Reveal += (1.0f - Reveal) * GNMenuButtonAnim::SmoothAlpha(InDeltaTime, RevealInRate);
 	ApplyReveal();
+
+	// A FOCUS REQUEST MADE BEFORE THE SLATE TREE EXISTED IS RETRIED HERE. The
+	// product sequence is ShowPage (which arms the selection) followed by
+	// AddToPlayerScreen; the first SetUserFocus runs against a widget with no
+	// cached SWidget, and UWidget::SetUserFocus returns silently in that case.
+	// ApplySlateFocus clears this flag once the request is actually made.
+	if (bFocusRequestPending)
+	{
+		ApplySlateFocus();
+	}
 }
 
 float UGNMenuWidget::GetContentHeight() const
@@ -3518,12 +3663,15 @@ float UGNMenuWidget::GetContentHeight() const
 	//
 	// THE QUESTION THAT REPLACES "COUNT THE FLAT RUNS IN THE FRAMEBUFFER".
 	//
-	// The measured 2026-09-30 overflow - 18 rows at 55px plus the title is 1120px
-	// on a 720px frame - was found by reading a PNG, because no assertion in the
-	// suite could see it: they counted 18 rows and 128 widgets and passed. So the
-	// arithmetic behind it now lives in one function a test can ask, and the
-	// render test's honest move is to compare THAT against a frame height instead
-	// of counting bright columns and calling the count "the rows".
+	// The 2026-09-30 overflow - at the time 18 rows at 55px plus the title was
+	// 1120px on a 720px frame - was found by reading a PNG, because no assertion
+	// in the suite could see it: they counted 18 rows and 128 widgets and passed.
+	// The page is 24 rows now (1148px of rows alone, 1436 with the legend), so
+	// the 1120 figure is HISTORY and must never be the number a fix is sized
+	// against. The arithmetic behind the current page lives in one function a
+	// test can ask, and the render test's honest move is to compare THAT against
+	// a frame height instead of counting bright columns and calling the count
+	// "the rows".
 	const bool bSettings = (Page == EGNMenuPage::Settings);
 	// The result page draws a subtitle but no eyebrow: EyebrowTextForPage
 	// returns empty for it and ShowPage collapses that block. Counting an

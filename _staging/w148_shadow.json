@@ -1,0 +1,48 @@
+{
+ "frame": 213,
+ "phase": "done",
+ "errors": [
+  "light setup: set_world_location() required argument 'sweep' (pos 2) not found"
+ ],
+ "shots": [
+  {
+   "label": "w148_a_control",
+   "png": "E:/GNight/Saved/shots\\w148_a_control.png",
+   "mode": "camera",
+   "cast_shadow": true,
+   "intensity": 6000.0,
+   "frame": 111
+  },
+  {
+   "label": "w148_b_noshadow",
+   "png": "E:/GNight/Saved/shots\\w148_b_noshadow.png",
+   "mode": "camera",
+   "cast_shadow": false,
+   "intensity": 6000.0,
+   "frame": 142
+  },
+  {
+   "label": "w148_c_lightmoved",
+   "png": "E:/GNight/Saved/shots\\w148_c_lightmoved.png",
+   "mode": "above",
+   "cast_shadow": true,
+   "intensity": 6000.0,
+   "frame": 162
+  },
+  {
+   "label": "w148_d_lightoff",
+   "png": "E:/GNight/Saved/shots\\w148_d_lightoff.png",
+   "mode": "camera",
+   "cast_shadow": true,
+   "intensity": 0.0,
+   "frame": 182
+  }
+ ],
+ "yaw": {
+  "yaw": 0.0
+ },
+ "notes": [
+  "tick callback registered"
+ ],
+ "editor_world": "L_ParkNight"
+}

@@ -147,10 +147,10 @@
 //     built from nothing but UBorder, both dim enough to clear the same 3:1
 //     non-text floor the bar already had to clear, and the pool is placed where
 //     it CANNOT overlap a single pixel of type. That last one is an assertion,
-//     not an intention: GNLoadingRectsOverlap() is pure and
-//     NightWithGrandpa.Loading.Widget.TextNeverSitsOnTheLight walks a table of
-//     viewports. The rain falls across the type on purpose - it is 2px wide and
-//     14 streaks and it moves downward, which no progress indicator does.
+//     not an intention: GNLoadingLockupRect and GNLoadingPoolRect are pure and
+//     NightWithGrandpa.Loading.Widget.LayoutSurvivesEveryViewport walks a table
+//     of viewports. The rain falls across the type on purpose - it is 1px wide
+//     and 15 streaks and it moves downward, which no progress indicator does.
 //  4. THE END IS NOT A DISAPPEARING ACT. A loading screen that is torn down the
 //     frame after the bar fills reads as a stutter. CanDismissNow() answers the
 //     question honestly: it becomes true only after the ENGINE has reported
@@ -337,6 +337,57 @@ struct FGNLoadingRect
 		const float Top = FMath::Max(Y, Other.Y);
 		return FMath::Max(0.0f, Right - Left) * FMath::Max(0.0f, Bottom - Top);
 	}
+};
+
+/**
+ * Which row of the lockup a composed row is.
+ *
+ * A PLAIN enum class, not UENUM(): these rows are layout arithmetic, they never
+ * appear in a UFUNCTION signature, and this header's other pure seams
+ * (FGNLoadingRect, GNLoadingMinimumViewportWidth) exist so a test can check the
+ * screen without constructing one. The enumerators are in COMPOSITION ORDER,
+ * top to bottom - GNLoadingLockupRows returns them in exactly this order.
+ */
+enum class EGNLoadingLockupRowKind : uint8
+{
+	/** The game's name and the year: the quiet line at the top. */
+	Overline,
+	/** The area - the hero, and the only text that says which place is loading. */
+	Area,
+	/** The honest state sentence. */
+	Status,
+	/** The hairline rule above the bar. */
+	Divider,
+	/** The progress track. */
+	Bar,
+	/** The right-aligned percentage readout. */
+	Percent
+};
+
+/**
+ * One row of the lockup, as the product composes it.
+ *
+ * `Height` is the row's own box. For the three type rows it is the FONT SIZE,
+ * not the rendered line box: a font draws taller than its point size (the
+ * 2026-09-30 render measured a row at 55 px where this arithmetic said 43), so
+ * the sum of these rows is a LOWER bound on what the block draws, and
+ * ColumnHeight carries the slack. Do not read the sum as "the lockup's height";
+ * GNLoadingLockupRect(...).SizeY is the declared measure.
+ *
+ * `GapBelow` is the space UNDER the row, which is where every gap in this
+ * layout lives - BuildTree sets it as the row's vertical-box bottom padding, so
+ * a gap belongs to the row above it and the first row's top edge does not move
+ * when a gap changes.
+ */
+struct FGNLoadingLockupRow
+{
+	EGNLoadingLockupRowKind Kind = EGNLoadingLockupRowKind::Overline;
+	float Height = 0.0f;
+	float GapBelow = 0.0f;
+	/** Distance from the lockup's TOP edge to this row's top, in px. Composed by
+	 *  GNLoadingLockupRows in row order: the first row's Top is 0 and every
+	 *  later Top is the running sum of the earlier heights and gaps. */
+	float Top = 0.0f;
 };
 
 /**
@@ -654,19 +705,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Loading")
 	void AdvanceAtmosphere(float InDeltaSeconds);
 
-	/** Writes the VISIBILITY decision for the pool and the rain, and collapses
+	/** Writes the pool's sway and the rain's VISIBILITY decision, and collapses
 	 *  every streak when reduced motion is on.
 	 *
-	 *  Called from BuildTree and from SetReducedMotion - never from the tick. The
-	 *  per-frame rain movement is a canvas POSITION and lives in NativeTick, which
-	 *  is the one place a per-frame write belongs. This function handles the
-	 *  VISIBILITY decision, which changes only when the motion switch changes.
+	 *  Called from BuildTree, from SetReducedMotion, and from NativeTick's
+	 *  animated branch. The tick call is what animates the sway; the visibility
+	 *  writes are idempotent, so the per-frame call costs nothing. The rain's
+	 *  per-frame POSITION is written separately in NativeTick.
 	 *
-	 *  Private and not a UFUNCTION: it takes no argument, returns nothing, and has
-	 *  no caller outside this class. It IS declared rather than defined inline at
-	 *  the call sites because it is called from three places (BuildTree,
-	 *  SetReducedMotion, and itself via the motion switch) and the definition is
-	 *  long - a forward declaration keeps the three call sites readable. */
+	 *  Not a UFUNCTION - it takes no argument, returns nothing, and has no caller
+	 *  outside this class. It is declared rather than defined inline because its
+	 *  definition is long and the declaration keeps the call sites readable. */
 	void ApplyAtmosphere();
 
 	/**
@@ -722,11 +771,11 @@ private:
 	 *  behaviour of their own; the UPROPERTY that matters for GC is the tree. */
 	UPROPERTY(Transient) TArray<TObjectPtr<UBorder>> PoolRings;
 	/** The per-streak constants the deterministic generator produced, kept so the
-	 *  drift can be recomputed without regenerating. Three parallel arrays
-	 *  (speeds, lengths, and the slots above) rather than a struct array because
-	 *  the tick reads all three in the same loop over the same index and the
-	 *  types differ; a struct would be tidier and would add a third object per
-	 *  streak to keep alive. */
+	 *  drift can be recomputed without regenerating. Four parallel arrays
+	 *  (speeds, lengths, slots and boxes) are indexed by the same streak number
+	 *  rather than gathered into a struct, because the tick reads all of them in
+	 *  one loop and the types differ; a struct would be tidier and would add a
+	 *  third per-streak allocation to keep alive. */
 	TArray<float> RainSpeeds;
 	TArray<float> RainLengths;
 	/**
@@ -771,9 +820,10 @@ private:
 	EGNLoadingProgressState ProgressState = EGNLoadingProgressState::NoSource;
 	float LastReportedProgress = 0.0f;
 
-	/** Seconds since the current state was entered. The dwell is measured from
-	 *  THIS and not from construction, which is why leaving Complete resets it:
-	 *  a phase change must not inherit the previous area's hold. */
+	/** Seconds since the clock was last reset: the start of a load, a phase
+	 *  change, or the ENTRY to Complete. The dwell is measured from that last
+	 *  reset, which is what makes it a hold on the completion rather than on the
+	 *  load's duration. */
 	float SecondsInState = 0.0f;
 
 	/** The atmosphere's own clock, deliberately separate from SecondsInState so
@@ -788,11 +838,6 @@ private:
 
 	bool bTreeBuilt = false;
 	bool bReducedMotion = false;
-	/** True while the engine has reported completion and the dwell is running.
-	 *  Distinct from ProgressState == Complete, which stays true after the dwell
-	 *  expires: the STATE is what the engine said, the dwell is what the player
-	 *  still needs to see. */
-	bool bDwellRunning = false;
 };
 
 /** The area name, read from EGNLoadingScreenPhase's own DisplayName. */
@@ -870,6 +915,25 @@ GRANDPANIGHT_API FGNLoadingRect GNLoadingLockupRect(float ViewportWidth,
  *  viewport the project ships to. */
 GRANDPANIGHT_API FGNLoadingRect GNLoadingPoolRect(float ViewportWidth,
 	float ViewportHeight);
-/** The smallest viewport width at which the two provably cannot overlap. Below
- *  it, GNLoadingRectsOverlap is honest about failing rather than clipping. */
+/** The smallest viewport width at which the lockup and the pool provably cannot
+ *  overlap. Below it the arithmetic fails honestly rather than clipping - the
+ *  layout test asserts disjointness at this width and collision below it. */
 GRANDPANIGHT_API float GNLoadingMinimumViewportWidth();
+
+/**
+ * The lockup's rows, in the order BuildTree adds them: overline, area, status,
+ * divider, bar, percentage.
+ *
+ * PURE and side-effect free - no world, no widget instance, no time - so a test
+ * can assert the COMPOSED block without constructing one. It is not a second
+ * description of the build: BuildTree reads the same GNLoadingPrivate::LockupRow
+ * table for every row height and gap it sets, and this function composes those
+ * rows in order with their Top offsets. So a row resized, added, removed or
+ * reordered in the product moves this table, which is what lets
+ * NightWithGrandpa.Loading.Widget.LayoutSurvivesEveryViewport compare the
+ * product against the design instead of comparing a test-side restatement to
+ * itself (RV21-3).
+ *
+ * The returned reference is to a function-local static built on first call.
+ */
+GRANDPANIGHT_API const TArray<FGNLoadingLockupRow>& GNLoadingLockupRows();

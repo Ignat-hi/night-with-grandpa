@@ -1,0 +1,274 @@
+{
+ "cloth": "/Game/GN_Character/CA_GN_Cloak",
+ "cloth_sha": "1DEAC80224577033E0422614F6A3C9D0DA9BC3877F67E6989E35DB9C49226A21",
+ "cloth_bytes": 1241098,
+ "census_cloth_asset": {
+  "b_passed": true,
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+  "failures": "",
+  "stages": [
+   {
+    "stage": "load",
+    "passed": true,
+    "numbers": {
+     "is_chaos_cloth_asset": 1.0
+    },
+    "notes": "/Game/GN_Character/CA_GN_Cloak"
+   },
+   {
+    "stage": "cast",
+    "passed": true,
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "num_collections": 1.0
+    },
+    "notes": "class=ChaosClothAsset"
+   },
+   {
+    "stage": "collections",
+    "passed": true,
+    "numbers": {
+     "sim_verts": 4586.0,
+     "tethers": 4586.0,
+     "weight_maps": 3.0,
+     "sim_data_valid": 1.0,
+     "render_data_valid": 1.0
+    },
+    "notes": "PinWeights,MaxDistance,TearMask"
+   }
+  ]
+ },
+ "legacy": {
+  "mesh_path": "/Game/GN_Character/GN_Grandpa",
+  "mesh_sha": "099563D993EF029F563A584997FB4E35FA33B1A47A2C0F2301BA72C248F3A010",
+  "mesh_bytes": 77400936,
+  "refpose": {
+   "raised": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/w37_census.py\", line 181, in main\n    rec[tag][\"refpose\"] = refpose_report(mesh_path)\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:/GNight/_staging/build/w37_census.py\", line 128, in refpose_report\n    rep[\"refpose_n\"] = len(pose)\n                       ^^^^^^^^^\nTypeError: object of type 'AnimPose' has no len()\n"
+  },
+  "binding": {
+   "lod0_sec0": {
+    "b_passed": true,
+    "asset_path": "/Game/GN_Character/GN_Grandpa",
+    "failures": "",
+    "stages": [
+     {
+      "stage": "section_table",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 0.0,
+       "has_active_clothing": 0.0,
+       "section_resolves": 0.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 0.0
+      },
+      "notes": "[0 mat=0 tris=463536 verts=360497] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=4868 verts=2430] "
+     },
+     {
+      "stage": "binding",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 0.0,
+       "has_active_clothing": 0.0,
+       "section_resolves": 0.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 0.0
+      },
+      "notes": "LOD 0 section 0 -> UNBOUND"
+     }
+    ]
+   },
+   "lod0_sec1": {
+    "b_passed": true,
+    "asset_path": "/Game/GN_Character/GN_Grandpa",
+    "failures": "",
+    "stages": [
+     {
+      "stage": "section_table",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 0.0,
+       "has_active_clothing": 0.0,
+       "section_resolves": 0.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 0.0
+      },
+      "notes": "[0 mat=0 tris=463536 verts=360497] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=4868 verts=2430] "
+     },
+     {
+      "stage": "binding",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 0.0,
+       "has_active_clothing": 0.0,
+       "section_resolves": 0.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 0.0
+      },
+      "notes": "LOD 0 section 1 -> UNBOUND"
+     }
+    ]
+   },
+   "lod0_sec2": {
+    "b_passed": true,
+    "asset_path": "/Game/GN_Character/GN_Grandpa",
+    "failures": "",
+    "stages": [
+     {
+      "stage": "section_table",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 0.0,
+       "has_active_clothing": 0.0,
+       "section_resolves": 0.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 0.0
+      },
+      "notes": "[0 mat=0 tris=463536 verts=360497] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=4868 verts=2430] "
+     },
+     {
+      "stage": "binding",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 0.0,
+       "has_active_clothing": 0.0,
+       "section_resolves": 0.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 0.0
+      },
+      "notes": "LOD 0 section 2 -> UNBOUND"
+     }
+    ]
+   }
+  }
+ },
+ "v43": {
+  "mesh_path": "/Game/GN_Character/GN_Grandpa_v43",
+  "mesh_sha": "F802BDFAFD99B523DDD15ACCAFD6845B1138042A6066236FE4895DD646DECC23",
+  "mesh_bytes": 7475661,
+  "refpose": {
+   "raised": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/w37_census.py\", line 181, in main\n    rec[tag][\"refpose\"] = refpose_report(mesh_path)\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:/GNight/_staging/build/w37_census.py\", line 128, in refpose_report\n    rep[\"refpose_n\"] = len(pose)\n                       ^^^^^^^^^\nTypeError: object of type 'AnimPose' has no len()\n"
+  },
+  "binding": {
+   "lod0_sec0": {
+    "b_passed": true,
+    "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+    "failures": "",
+    "stages": [
+     {
+      "stage": "section_table",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 1.0,
+       "has_active_clothing": 1.0,
+       "section_resolves": 0.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 1.0
+      },
+      "notes": "[0 mat=0 tris=3452 verts=1794] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=32662 verts=16738 BOUND] "
+     },
+     {
+      "stage": "binding",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 1.0,
+       "has_active_clothing": 1.0,
+       "section_resolves": 0.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 1.0
+      },
+      "notes": "LOD 0 section 0 -> UNBOUND"
+     }
+    ]
+   },
+   "lod0_sec1": {
+    "b_passed": true,
+    "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+    "failures": "",
+    "stages": [
+     {
+      "stage": "section_table",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 1.0,
+       "has_active_clothing": 1.0,
+       "section_resolves": 0.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 1.0
+      },
+      "notes": "[0 mat=0 tris=3452 verts=1794] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=32662 verts=16738 BOUND] "
+     },
+     {
+      "stage": "binding",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 1.0,
+       "has_active_clothing": 1.0,
+       "section_resolves": 0.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 1.0
+      },
+      "notes": "LOD 0 section 1 -> UNBOUND"
+     }
+    ]
+   },
+   "lod0_sec2": {
+    "b_passed": true,
+    "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+    "failures": "",
+    "stages": [
+     {
+      "stage": "section_table",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 1.0,
+       "has_active_clothing": 1.0,
+       "section_resolves": 1.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 1.0
+      },
+      "notes": "[0 mat=0 tris=3452 verts=1794] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=32662 verts=16738 BOUND] "
+     },
+     {
+      "stage": "binding",
+      "passed": true,
+      "numbers": {
+       "clothing_assets_in_array": 1.0,
+       "has_active_clothing": 1.0,
+       "section_resolves": 1.0,
+       "lod_models": 1.0,
+       "sections_in_lod": 3.0,
+       "sections_with_zero_tris": 0.0,
+       "sections_already_bound": 1.0,
+       "resolved_is_wrapper": 1.0,
+       "inner_asset_is_chaos": 1.0,
+       "inner_sim_models": 1.0
+      },
+      "notes": "LOD 0 section 2 -> wrapper ChaosClothAssetSKMClothingAsset_0 -> CA_GN_Cloak (1 sim model(s))"
+     }
+    ]
+   }
+  }
+ }
+}

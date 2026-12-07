@@ -1,0 +1,99 @@
+armed PackageRestoreData
+log: E:\GNight\_staging\w21_pie_L_ParkNight_140611.log
+MCP serving (fresh process)
+load_level /Game/GrandpaNight/Maps/L_ParkNight
+  MAP way1 get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_ParkNight"}
+  MAP way2 engine Cmd MAP LOAD : 2
+      [2026.10.11-09.06.37:231][  3]Cmd: MAP LOAD FILE="E:/GNight/Content/GrandpaNight/Maps/L_ParkNight.umap" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4
+  MAP way3 park-unique AAA_Treeline_05 count : 1
+  MAP IDENTITY: three ways OK
+J2 fresh-process trunk re-verification (NO second load_level):
+  --no-load: trusting the caller's single load_level
+  way1 get_current_level = /Game/GrandpaNight/Maps/L_ParkNight
+  way2 engine Cmd: MAP LOAD hits in live log = 2
+      [2026.10.11-09.06.33:503][  0]Cmd: MAP LOAD FILE="E:/GNight/Content/GrandpaNight/Maps/L_ParkNight.umap" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4
+      [2026.10.11-09.06.37:231][  3]Cmd: MAP LOAD FILE="E:/GNight/Content/GrandpaNight/Maps/L_ParkNight.umap" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4
+  way3 AAA_Treeline_05 count = 1 | map asset exists = True
+  MAP IDENTITY: all three ways OK
+  
+  find_actors('AAA_Dead') -> 12 actors
+  AAA_DeadTrunk_01   PH_dead_tree_trunk     scale=1.200000000  AABB=[366.12, 33.3, 34.85]
+  AAA_DeadTrunk_02   PH_dead_tree_trunk     scale=1.200000000  AABB=[312.44, 246.93, 34.85]
+  AAA_DeadTrunk_03   PH_dead_tree_trunk     scale=1.200000000  AABB=[132.93, 361.12, 34.85]
+  AAA_DeadTrunk_04   PH_dead_tree_trunk     scale=1.200000000  AABB=[162.3, 353.74, 34.85]
+  AAA_Dead_01        SM_Park_DeadLog        scale=1.245493281  AABB=[380.0, 34.57, 36.17]
+  AAA_Dead_02        SM_Park_DeadTrunk2     scale=1.282841988  AABB=[520.0, 135.55, 135.17]
+  AAA_Dead_03_29     SM_Park_DeadLog        scale=1.245493281  AABB=[365.88, 34.57, 175.89]
+  AAA_Dead_04_15     SM_Park_DeadTrunk2     scale=1.282841988  AABB=[402.84, 135.55, 506.69]
+  AAA_Dead_05_13     SM_Park_DeadLog        scale=1.245493281  AABB=[281.15, 34.57, 306.6]
+  AAA_Dead_06_19     SM_Park_DeadTrunk2     scale=1.282841988  AABB=[536.32, 135.55, 289.25]
+  AAA_Dead_07        SM_Park_DeadLog        scale=1.245493281  AABB=[36.17, 34.57, 380.0]
+  AAA_Dead_08        SM_Park_DeadTrunk2     scale=1.282841988  AABB=[135.17, 135.55, 520.0]
+  
+  AAA_Dead_02 : SM_Park_DeadTrunk2
+     scale={'x': 1.282841988, 'y': 1.282841988, 'z': 1.282841988}
+     AABB=[520.0, 135.55, 135.17]
+  
+  AAA_DeadTrunk_01 : PH_dead_tree_trunk
+     scale={'x': 1.2, 'y': 1.2, 'z': 1.2}
+     AABB=[366.12, 33.3, 34.85]
+  
+  verdict: {
+   "target_label": "AAA_Dead_02",
+   "target_mesh": "SM_Park_DeadTrunk2",
+   "target_scale": {
+    "x": 1.282841988,
+    "y": 1.282841988,
+    "z": 1.282841988
+   },
+   "target_x_cm": 520.0,
+   "target_long_axis_cm": 520.0,
+   "sibling_label": "AAA_DeadTrunk_01",
+   "sibling_mesh": "PH_dead_tree_trunk",
+   "sibling_long_axis_cm": 366.12,
+   "TARGET_IS_20M": false,
+   "TARGET_IN_4_TO_6M": true,
+   "SIBLING_IS_3_66M": true
+  }
+  wrote E:\GNight\_staging\w21_trunk_measure.json
+  BP_Threat SHA256 = 109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D 77735
+  umap      SHA256 = 9E3C59680EB61F7599F44C27A1AA29663D3FA8FE2A8BB0EED96376EDCE2384B1 669675
+StartPIE (PlayMode_InViewPort)
+waiting for the night to finish (max 460s)...
+
+=== log lines: 3596 ===   night_finished=True
+Cmd: gn.night entries : 2
+  Cmd: gn.night.autoplay
+  Cmd: gn.night.verbdriver
+
+=== MAP, three independent ways ===
+  UEDPIE copy / LogPlayLevel : 5
+
+=== J1: THE SPAWN ===
+  E:\GNight\_staging\w21_pie_L_ParkNight_140611.log:3315
+      playerstart candidate label=PS_Ignat name=PlayerStart_0 loc=(2100.0,-2100.0,200.0) dist_to_centroid=2975.1cm pawn_fits=1 authored_meshes=289 centroid=(-44.4,-37.7)
+  E:\GNight\_staging\w21_pie_L_ParkNight_140611.log:3316
+      playerstart candidate label=PlayerStart_PIEGate name=PlayerStart_1 loc=(-2500.0,4400.0,124.0) dist_to_centroid=5071.8cm pawn_fits=1 authored_meshes=289 centroid=(-44.4,-37.7)
+  E:\GNight\_staging\w21_pie_L_ParkNight_140611.log:3317
+      playerstart SELECTED label=PS_Ignat name=PlayerStart_0 loc=(2100.0,-2100.0,200.0) dist_to_centroid=2975.1cm candidates=2 authored_meshes=289 engine_would_have_picked=PlayerStart_1
+  playerstart lines : 3
+  FindPlayerStart / Couldn't spawn : 0
+  'pawn at start =' lines : 0
+
+=== J4: CLOTH (ClothSimulationProxy.cpp:988, NOT the :989 ensure) ===
+  :988 'Failed to write back clothing simulation data' : 10
+  :989 ensure(bSimDataIsFinite)                         : 2   (dedupes - not counted)
+    [2026.10.11-09.07.28:748][955]LogChaosClothAsset: Warning: Failed to write back clothing simulation data for component CharacterMesh0 as simulation contains non-finite values.
+    [2026.10.11-09.08.03:953][379]LogChaosClothAsset: Warning: Failed to write back clothing simulation data for component CharacterMesh0 as simulation contains non-finite values.
+    [2026.10.11-09.08.41:220][285]LogChaosClothAsset: Warning: Failed to write back clothing simulation data for component CharacterMesh0 as simulation contains non-finite values.
+
+=== NIGHT ===
+  night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.009 event=OnNightSurvived
+  chase start/end : 4
+  threat anim play : 1
+  voice play : 6
+  errors/ensures : 2
+
+  log    : E:\GNight\_staging\w21_pie_L_ParkNight_140611.log
+  copy   : E:\GNight\_staging\w21_pie_L_ParkNight_140611.log.copy
+editor stopped

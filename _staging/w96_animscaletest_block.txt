@@ -1,0 +1,124 @@
+// ===========================================================================
+// O. Do the four sequences carry a bone SCALE?
+//
+// WHY THIS EXISTS: in PIE the animated mesh reads as a bundle of flat splinters
+// while the reference pose reads as clean tubes
+// (Research/evidence/w94_cmanim3_reference_pose.png). The mechanism that produces
+// exactly that symptom is a bone scale that differs from the bind pose: every
+// vertex weighted to that bone is pushed away by the scale, smearing a limb into a
+// blade. This project has already shipped that bug once -- 100x on GN_Endo, baked
+// as a metre->cm conversion (Research/w94_anim_fix_2026-11-07.md) -- so the
+// sequences get their own gate instead of another round of "it looks fine".
+//
+// WHY IT READS THE DATA MODEL, NOT A POSED COMPONENT: the first version of this
+// test spawned a threat, played each sequence and read GetComponentSpaceTransforms.
+// It went GREEN with every bone exactly at the reference pose, because a skeletal
+// mesh in this -nullrhi world never ticks its pose (VisibilityBasedAnimTickOption
+// defaults to OnlyTickPoseWhenRendered; forcing AlwaysTickPoseAndRefreshBones did
+// not revive it either -- measured, largest bone move 0.00 cm on all four). A green
+// that measured nothing. The authored curves cannot lie the same way, and the
+// positive control below proves the track data was actually read.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatAnimBoneScaleTest,
+	"NightWithGrandpa.GNThreat.Mesh.AnimationsDoNotScaleBones",
+	GNNThreatCollisionTestPrivate::GNThreatCollisionTestFlags)
+
+bool FGNNThreatAnimBoneScaleTest::RunTest(const FString& Parameters)
+{
+	using namespace GNNThreatCollisionTestPrivate;
+
+	const TCHAR* const Sequences[] = {
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.GN_Grandpa_Anim_GN_Endo_GN_Idle"),
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk"),
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge.GN_Grandpa_Anim_GN_Endo_GN_Charge"),
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.GN_Grandpa_Anim_GN_Endo_GN_Grab"),
+	};
+
+	int32 GrandTracks = 0;
+	int32 GrandScaleKeys = 0;
+
+	for (const TCHAR* const Path : Sequences)
+	{
+		UAnimSequence* const Sequence = LoadObject<UAnimSequence>(nullptr, Path);
+		if (!TestNotNull(FString::Printf(TEXT("sequence loads: %s"), Path), Sequence))
+		{
+			continue;
+		}
+
+		// UAnimSequenceBase::GetDataModel (AnimSequenceBase.h:243) hands back the
+		// authored model; IAnimationDataModel::GetNumBoneTracks / GetBoneTrackByIndex
+		// (IAnimationDataModel.h:237 / :200) are the public readers for it.
+		const IAnimationDataModel* const Model = Sequence->GetDataModel();
+		if (!TestNotNull(FString::Printf(TEXT("%s has a data model"), *Sequence->GetName()), Model))
+		{
+			continue;
+		}
+
+		const int32 NumTracks = Model->GetNumBoneTracks();
+		GrandTracks += NumTracks;
+
+		double WorstDeviation = 0.0;
+		FString WorstBone;
+		FVector WorstScale(1.0, 1.0, 1.0);
+		int32 WorstKey = INDEX_NONE;
+		int32 ScaleKeys = 0;
+		int32 PosKeys = 0;
+
+		for (int32 TrackIndex = 0; TrackIndex < NumTracks; ++TrackIndex)
+		{
+			const FBoneAnimationTrack& Track = Model->GetBoneTrackByIndex(TrackIndex);
+			const FRawAnimSequenceTrack& Raw = Track.InternalTrackData;
+			PosKeys += Raw.PosKeys.Num();
+
+			for (int32 KeyIndex = 0; KeyIndex < Raw.ScaleKeys.Num(); ++KeyIndex)
+			{
+				++ScaleKeys;
+				const FVector3f& S = Raw.ScaleKeys[KeyIndex];
+				const double Deviation = FMath::Max3(
+					FMath::Abs(double(S.X) - 1.0),
+					FMath::Abs(double(S.Y) - 1.0),
+					FMath::Abs(double(S.Z) - 1.0));
+				if (Deviation > WorstDeviation)
+				{
+					WorstDeviation = Deviation;
+					WorstBone = Track.Name.ToString();
+					WorstScale = FVector(S.X, S.Y, S.Z);
+					WorstKey = KeyIndex;
+				}
+			}
+		}
+
+		GrandScaleKeys += ScaleKeys;
+
+		AddInfo(FString::Printf(
+			TEXT("%s: %d bone tracks, %d pos keys, %d authored scale keys; worst scale deviation ")
+			TEXT("%.4f on '%s' key %d (s=%.3f,%.3f,%.3f)"),
+			*Sequence->GetName(), NumTracks, PosKeys, ScaleKeys,
+			WorstDeviation, *WorstBone, WorstKey, WorstScale.X, WorstScale.Y, WorstScale.Z));
+
+		// POSITIVE CONTROL, and it is the one that stops this test going green on an
+		// unreadable asset: a sequence with no tracks or no position keys can say
+		// nothing about rotation or scale at all.
+		TestTrue(FString::Printf(
+			TEXT("%s: the data model is readable (%d bone tracks, %d position keys)"),
+			*Sequence->GetName(), NumTracks, PosKeys), NumTracks > 0 && PosKeys > 0);
+
+		// THE GATE. Scale keys are optional in the format: a bone with none is
+		// implicitly (1,1,1), so "zero authored scale keys" is a PASS, not a skip.
+		// A 100x bake reads ~99 on this scale, which is how the w94 defect would have
+		// been caught before a reimport was needed.
+		TestTrue(FString::Printf(
+			TEXT("%s: no bone is scaled away from the bind pose -- worst deviation %.4f on '%s' ")
+			TEXT("key %d (s=%.3f,%.3f,%.3f)"),
+			*Sequence->GetName(), WorstDeviation, *WorstBone, WorstKey,
+			WorstScale.X, WorstScale.Y, WorstScale.Z),
+			WorstDeviation <= 0.05);
+	}
+
+	TestTrue(FString::Printf(TEXT("all four sequences were read (%d bone tracks, %d scale keys)"),
+		GrandTracks, GrandScaleKeys), GrandTracks > 0);
+
+	return true;
+}
+
+#endif // WITH_DEV_AUTOMATION_TESTS

@@ -1,0 +1,10 @@
+import io,sys,unreal
+sys.stdout=io.TextIOWrapper(sys.stdout.buffer,encoding="utf-8",errors="replace")
+def p(m): print("[W38B] "+str(m),flush=True)
+p("AnimationLibrary: "+", ".join(sorted(a for a in dir(unreal.AnimationLibrary) if "pose" in a.lower() or "anim" in a.lower() or "bone" in a.lower())))
+p("AnimPose: "+", ".join(sorted(a for a in dir(unreal.AnimPose) if not a.startswith("_"))))
+p("AnimPoseEvaluationOptions: "+", ".join(sorted(a for a in dir(unreal.AnimPoseEvaluationOptions) if not a.startswith("_"))))
+a=unreal.load_asset("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk")
+p("live anim type=%s len=%s" % (type(a).__name__, a.get_play_length()))
+p("anim methods with pose/track/curve: "+", ".join(sorted(x for x in dir(a) if any(k in x.lower() for k in ("pose","track","curve","bone")))))
+p("DONE_W38B")

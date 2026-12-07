@@ -56,7 +56,7 @@ $ErrorActionPreference = 'Continue'
 . 'E:\GNight\_staging\mcp.ps1'
 
 $proj    = 'E:\GNight\NightWithGrandpa.uproject'
-$exe     = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe     = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $restore = 'E:\GNight\Saved\Autosaves\PackageRestoreData.json'
 $SCENE   = 'editor_toolset.toolsets.scene.SceneTools'
 $APP     = 'EditorToolset.EditorAppToolset'

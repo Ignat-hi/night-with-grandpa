@@ -1,0 +1,401 @@
+{
+ "frame": 187,
+ "phase": "done",
+ "errors": [],
+ "notes": [
+  "tick callback registered"
+ ],
+ "shots": [
+  {
+   "label": "w103_s100_front",
+   "png": "E:/GNight/Saved/shots\\w103_s100_front.png",
+   "scale": 1.0,
+   "angle": "front",
+   "angle_off": 0.0,
+   "threat_yaw": 45.0,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "pawn": [
+    226.3,
+    2826.3
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "frame": 83,
+   "cam_loc": [
+    226.27,
+    2826.27,
+    159.28
+   ]
+  },
+  {
+   "label": "w103_s100_side",
+   "png": "E:/GNight/Saved/shots\\w103_s100_side.png",
+   "scale": 1.0,
+   "angle": "side",
+   "angle_off": 90.0,
+   "threat_yaw": 45.0,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "pawn": [
+    -226.3,
+    2826.3
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "frame": 106,
+   "cam_loc": [
+    -226.27,
+    2826.27,
+    159.28
+   ]
+  },
+  {
+   "label": "w103_s100_back",
+   "png": "E:/GNight/Saved/shots\\w103_s100_back.png",
+   "scale": 1.0,
+   "angle": "back",
+   "angle_off": 180.0,
+   "threat_yaw": 45.0,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "pawn": [
+    -226.3,
+    2373.7
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "frame": 118,
+   "cam_loc": [
+    -226.27,
+    2373.73,
+    159.28
+   ]
+  },
+  {
+   "label": "w103_s059_front",
+   "png": "E:/GNight/Saved/shots\\w103_s059_front.png",
+   "scale": 0.5906,
+   "angle": "front",
+   "angle_off": 0.0,
+   "threat_yaw": 45.0,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "pawn": [
+    226.3,
+    2826.3
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 131,
+   "cam_loc": [
+    226.27,
+    2826.27,
+    159.28
+   ]
+  },
+  {
+   "label": "w103_s059_side",
+   "png": "E:/GNight/Saved/shots\\w103_s059_side.png",
+   "scale": 0.5906,
+   "angle": "side",
+   "angle_off": 90.0,
+   "threat_yaw": 45.0,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "pawn": [
+    -226.3,
+    2826.3
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 143,
+   "cam_loc": [
+    -226.27,
+    2826.27,
+    159.28
+   ]
+  },
+  {
+   "label": "w103_s059_back",
+   "png": "E:/GNight/Saved/shots\\w103_s059_back.png",
+   "scale": 0.5906,
+   "angle": "back",
+   "angle_off": 180.0,
+   "threat_yaw": 45.0,
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "pawn": [
+    -226.3,
+    2373.7
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     7.74,
+     2607.74,
+     111.57
+    ],
+    "foot_l": [
+     11.11,
+     2603.25,
+     27.1
+    ],
+    "hand_l": [
+     9.22,
+     2587.79,
+     73.93
+    ],
+    "_head_above_root_cm": 91.57
+   },
+   "frame": 155,
+   "cam_loc": [
+    -226.27,
+    2373.73,
+    159.28
+   ]
+  }
+ ],
+ "cloth_api": {
+  "names": [
+   "add_cloth_collision_source",
+   "allow_cloth_actors",
+   "bind_cloth_to_leader_pose_component",
+   "bind_cloth_to_master_pose_component",
+   "cloth_blend_weight",
+   "cloth_geometry_scale",
+   "cloth_max_distance_scale",
+   "cloth_teleport_mode",
+   "cloth_velocity_scale",
+   "disable_cloth_simulation",
+   "force_cloth_next_update_teleport",
+   "force_cloth_next_update_teleport_and_reset",
+   "get_allow_cloth_actors",
+   "get_cloth_max_distance_scale",
+   "get_clothing_simulation_interactor",
+   "is_clothing_simulation_suspended",
+   "recreate_clothing_actors",
+   "remove_cloth_collision_source",
+   "remove_cloth_collision_sources",
+   "reset_cloth_collision_sources",
+   "reset_cloth_teleport_mode",
+   "resume_clothing_simulation",
+   "set_allow_cloth_actors",
+   "set_cloth_max_distance_scale",
+   "set_update_cloth_in_editor",
+   "suspend_clothing_simulation",
+   "unbind_cloth_from_leader_pose_component",
+   "unbind_cloth_from_master_pose_component",
+   "wait_for_parallel_cloth_task"
+  ],
+  "get_cloth_sim": false,
+  "get_section_clothing_asset": false,
+  "is_clothing_simulation_enabled": false,
+  "mesh_clothing_assets_prop": "absent"
+ },
+ "bone_by_scale": {
+  "s100": {
+   "root": [
+    0.0,
+    2600.0,
+    20.0
+   ],
+   "head": [
+    13.11,
+    2613.11,
+    175.05
+   ],
+   "foot_l": [
+    18.81,
+    2605.5,
+    32.03
+   ],
+   "hand_l": [
+    15.6,
+    2579.33,
+    111.31
+   ],
+   "_head_above_root_cm": 155.05
+  },
+  "s059": {
+   "root": [
+    0.0,
+    2600.0,
+    20.0
+   ],
+   "head": [
+    7.74,
+    2607.74,
+    111.57
+   ],
+   "foot_l": [
+    11.11,
+    2603.25,
+    27.1
+   ],
+   "hand_l": [
+    9.22,
+    2587.79,
+    73.93
+   ],
+   "_head_above_root_cm": 91.57
+  }
+ },
+ "captures": [],
+ "editor_world": "L_ParkNight",
+ "cloth_readback_at_boot": "1",
+ "bones_at_boot": {
+  "root": [
+   0.0,
+   2600.0,
+   20.0
+  ],
+  "head": [
+   7.74,
+   2607.74,
+   111.57
+  ],
+  "foot_l": [
+   11.11,
+   2603.25,
+   27.1
+  ],
+  "hand_l": [
+   9.22,
+   2587.79,
+   73.93
+  ],
+  "_head_above_root_cm": 91.57
+ },
+ "scale_applied": {
+  "name": "s100",
+  "k": 1.0
+ }
+}

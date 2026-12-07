@@ -1,0 +1,148 @@
+{
+  "source": "E:\\GNight\\Art\\GN_Grandpa_v43.fbx",
+  "pair_max_cm": 4.0,
+  "components": [
+    {
+      "name": "skirt",
+      "verts_in": 10259,
+      "nn_cm_p05": 0.1612,
+      "nn_cm_p50": 0.5022,
+      "nn_cm_p95": 0.8649,
+      "nn_cm_max": 3.4097,
+      "radial_hist": {
+        "-1.0..-0.8": 2783,
+        "-0.8..-0.6": 947,
+        "-0.6..-0.4": 716,
+        "-0.4..-0.2": 221,
+        "-0.2..+0.0": 235,
+        "+0.0..+0.2": 325,
+        "+0.2..+0.4": 194,
+        "+0.4..+0.6": 623,
+        "+0.6..+0.8": 1156,
+        "+0.8..+1.0": 3059
+      },
+      "classified_by_radial": 9555,
+      "classified_by_far_side": 704,
+      "smooth_flips_0": 231,
+      "smooth_flips_1": 3,
+      "nn_pairs_opposite": 4792,
+      "nn_pairs_opposite_pct": 46.71,
+      "outer_verts": 5218,
+      "inner_verts": 5041,
+      "faces_all_outer": 9267,
+      "faces_dropped": 10438,
+      "sheet_min_kept_gap_cm": 0.0845,
+      "sheet_doubled_verts": 4,
+      "sheet_kept_verts": 5211,
+      "boundary_edges": 1155,
+      "nonmanifold_edges": 0,
+      "unique_edges": 14478,
+      "tris": 9267,
+      "z": [
+        12.728,
+        144.002
+      ],
+      "x": [
+        -54.713,
+        53.799
+      ],
+      "y": [
+        -35.356,
+        28.385
+      ],
+      "unroll_u": [
+        -3.14125,
+        3.13961
+      ],
+      "unroll_span_deg": 359.87,
+      "verts_in_front_wedge": 434,
+      "front_wedge_z": [
+        131.84,
+        138.77
+      ],
+      "unroll_unique": 5211,
+      "unroll_dupes": 0,
+      "unroll_degenerate_tris": 0,
+      "outer_fraction": 0.5086
+    },
+    {
+      "name": "hood",
+      "verts_in": 6372,
+      "nn_cm_p05": 0.0478,
+      "nn_cm_p50": 0.3085,
+      "nn_cm_p95": 0.6988,
+      "nn_cm_max": 0.9041,
+      "radial_hist": {
+        "-1.0..-0.8": 1346,
+        "-0.8..-0.6": 681,
+        "-0.6..-0.4": 425,
+        "-0.4..-0.2": 287,
+        "-0.2..+0.0": 539,
+        "+0.0..+0.2": 386,
+        "+0.2..+0.4": 364,
+        "+0.4..+0.6": 359,
+        "+0.6..+0.8": 594,
+        "+0.8..+1.0": 1391
+      },
+      "classified_by_radial": 5102,
+      "classified_by_far_side": 1270,
+      "smooth_flips_0": 297,
+      "smooth_flips_1": 57,
+      "nn_pairs_opposite": 2283,
+      "nn_pairs_opposite_pct": 35.83,
+      "outer_verts": 3262,
+      "inner_verts": 3110,
+      "faces_all_outer": 6000,
+      "faces_dropped": 6744,
+      "sheet_min_kept_gap_cm": 0.0112,
+      "sheet_doubled_verts": 16,
+      "sheet_kept_verts": 3261,
+      "boundary_edges": 532,
+      "nonmanifold_edges": 0,
+      "unique_edges": 9266,
+      "tris": 6000,
+      "z": [
+        143.65,
+        181.865
+      ],
+      "x": [
+        -17.693,
+        18.245
+      ],
+      "y": [
+        -16.417,
+        9.154
+      ],
+      "unroll_u": [
+        -3.11402,
+        3.13861
+      ],
+      "unroll_span_deg": 358.25,
+      "verts_in_front_wedge": 673,
+      "front_wedge_z": [
+        143.65,
+        181.87
+      ],
+      "unroll_unique": 3261,
+      "unroll_dupes": 0,
+      "unroll_degenerate_tris": 0,
+      "outer_fraction": 0.5119
+    }
+  ],
+  "problems": [],
+  "frame_fix": {
+    "signs": [
+      1.0,
+      -1.0,
+      1.0
+    ],
+    "why": "Blender's FBX import reflects this mesh in Y (measured: engine nearest-neighbour max 0.000 cm under y->-y against 32.89 cm identity); the engine garment is not reflected, and slot 0's face (y -1.3..8.2) fixes +Y as the front."
+  },
+  "az_open_deg": 90.25,
+  "az_open_wedge_verts_at_cut": 0,
+  "az_open_plateau_deg": 4.5,
+  "az_open_source": "measured: the midpoint of the widest run of azimuths on which no vertex below the top 15 cm sits within +/-0.9 rad, in the garment (post-FRAME_SIGNS) frame",
+  "sheet_verts": 8472,
+  "sheet_tris": 15267,
+  "sheet_components": 2
+}

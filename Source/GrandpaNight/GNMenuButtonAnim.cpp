@@ -138,16 +138,18 @@ namespace GNMenuButtonAnim
 
 	void Step(FGNMenuButtonAnim& Anim, float Dt)
 	{
-		// Time advances even on a zero step, so a caller that drives this from a
-		// paused frame still gets a monotone clock rather than a stuck one.
+		// Time is MONOTONE, not advanced by a zero step: it adds Max(0, Dt), so a
+		// paused frame leaves it unchanged. "Never goes backwards" is the property
+		// the animation needs; "advances anyway" would be a different claim.
 		Anim.Time += FMath::Max(0.0f, Dt);
 
-		// A refusal is armed from the ONE signal this lane can see without any
-		// cooperation from the widget: a press on a row that cannot be taken. This
-		// is why a refused row moves today without a line changed in any file this
-		// lane does not own. The latch is what stops a HELD press from restarting
-		// the shake every frame - a shake that retriggers every frame of a held
-		// button is a vibration, not a refusal.
+		// A refusal is armed when a press is OBSERVED on a row that cannot be
+		// taken. The row widget keeps blocked rows Slate-enabled precisely so
+		// that press arrives (UGNMenuRowWidget::ApplyState); without that, a
+		// disabled SButton never emits OnPressed and this branch cannot fire.
+		// The latch is what stops a HELD press from restarting the shake every
+		// frame - a shake that retriggers every frame of a held button is a
+		// vibration, not a refusal.
 		const bool bRefusalNow = (!Anim.bEnabled) && Anim.bPressInput;
 		if (bRefusalNow && !Anim.bRefusalArmed)
 		{
@@ -342,7 +344,7 @@ namespace GNMenuButtonAnim
 		FGNMenuButtonAnim::FAppearance Out;
 
 		// --- Slab. REFERENCE ONLY. The slab is painted from a static FButtonStyle
-		//     built at GNMenuWidget.cpp:172-189, so no channel animates it and
+		//     built at GNMenuWidget.cpp:276-293, so no channel animates it and
 		//     UGNMenuRowWidget::ApplyAppearance never reads this field. It is kept
 		//     because it is the compositing base every contrast number in this
 		//     file is measured against, and because removing it would break

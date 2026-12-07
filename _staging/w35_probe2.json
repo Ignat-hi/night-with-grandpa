@@ -1,0 +1,484 @@
+{
+ "errors": [
+  "Probe_W35b_cm33_axisON.ui.convert_scene: Exception",
+  "Probe_W35b_cm33_axisON.ui.use_t0_as_ref_pose: Exception",
+  "Probe_W35b_cm33_axisOFF.ui.convert_scene: Exception",
+  "Probe_W35b_cm33_axisOFF.ui.use_t0_as_ref_pose: Exception"
+ ],
+ "live_skeleton": {
+  "bones": 25,
+  "names": [
+   "GN_Endo",
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle_L",
+   "upperarm_L",
+   "forearm_L",
+   "hand_L",
+   "fingers_L",
+   "clavicle_R",
+   "upperarm_R",
+   "forearm_R",
+   "hand_R",
+   "fingers_R",
+   "thigh_L",
+   "shin_L",
+   "foot_L",
+   "thigh_R",
+   "shin_R",
+   "foot_R"
+  ],
+  "bad_scales": [
+   [
+    "GN_Endo",
+    100.0
+   ]
+  ],
+  "max_abs_t": 0.95,
+  "composed_spine02_cm": 1.18,
+  "gate_scales_all_one": false,
+  "watch": {
+   "root": {
+    "t": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.7071,
+     -0.0,
+     0.0,
+     -0.7071
+    ]
+   },
+   "pelvis": {
+    "t": [
+     0.0,
+     -0.95,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.0,
+     -0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "spine_01": {
+    "t": [
+     0.0,
+     -0.07,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.0621,
+     -0.0,
+     0.0,
+     -0.9981
+    ]
+   },
+   "spine_02": {
+    "t": [
+     0.0,
+     -0.1612,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     -0.0,
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "neck": {
+    "t": [
+     0.0,
+     -0.1404,
+     -0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.0142,
+     -0.0,
+     0.0,
+     -0.9999
+    ]
+   },
+   "head": {
+    "t": [
+     0.0,
+     -0.1005,
+     -0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     -0.0045,
+     0.0,
+     0.0,
+     -1.0
+    ]
+   }
+  }
+ },
+ "live_mesh_bounds": {
+  "half_extent": [
+   35.62,
+   25.83,
+   96.03
+  ],
+  "origin": [
+   1.27,
+   0.53,
+   93.54
+  ],
+  "z_up": true
+ },
+ "cm33_axisON": {
+  "bones": 25,
+  "names": [
+   "GN_Endo",
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle_L",
+   "upperarm_L",
+   "forearm_L",
+   "hand_L",
+   "fingers_L",
+   "clavicle_R",
+   "upperarm_R",
+   "forearm_R",
+   "hand_R",
+   "fingers_R",
+   "thigh_L",
+   "shin_L",
+   "foot_L",
+   "thigh_R",
+   "shin_R",
+   "foot_R"
+  ],
+  "bad_scales": [],
+  "max_abs_t": 95.0,
+  "composed_spine02_cm": 118.12,
+  "gate_scales_all_one": true,
+  "watch": {
+   "root": {
+    "t": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.7071,
+     -0.0,
+     0.0,
+     -0.7071
+    ]
+   },
+   "pelvis": {
+    "t": [
+     0.0,
+     -95.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.0,
+     -0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "spine_01": {
+    "t": [
+     0.0,
+     -7.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.0621,
+     -0.0,
+     0.0,
+     -0.9981
+    ]
+   },
+   "spine_02": {
+    "t": [
+     0.0,
+     -16.1245,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     -0.0,
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "neck": {
+    "t": [
+     0.0,
+     -14.0356,
+     -0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.0142,
+     -0.0,
+     0.0,
+     -0.9999
+    ]
+   },
+   "head": {
+    "t": [
+     0.0,
+     -10.0499,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     -0.0045,
+     0.0,
+     0.0,
+     -1.0
+    ]
+   }
+  },
+  "bounds": {
+   "half_extent": [
+    35.62,
+    96.03,
+    25.83
+   ],
+   "origin": [
+    1.27,
+    93.54,
+    -0.53
+   ],
+   "z_up": false
+  }
+ },
+ "cm33_axisOFF": {
+  "bones": 25,
+  "names": [
+   "GN_Endo",
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle_L",
+   "upperarm_L",
+   "forearm_L",
+   "hand_L",
+   "fingers_L",
+   "clavicle_R",
+   "upperarm_R",
+   "forearm_R",
+   "hand_R",
+   "fingers_R",
+   "thigh_L",
+   "shin_L",
+   "foot_L",
+   "thigh_R",
+   "shin_R",
+   "foot_R"
+  ],
+  "bad_scales": [],
+  "max_abs_t": 95.0,
+  "composed_spine02_cm": 118.12,
+  "gate_scales_all_one": true,
+  "watch": {
+   "root": {
+    "t": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.7071,
+     -0.0,
+     0.0,
+     -0.7071
+    ]
+   },
+   "pelvis": {
+    "t": [
+     0.0,
+     -95.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.0,
+     -0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "spine_01": {
+    "t": [
+     0.0,
+     -7.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.0621,
+     -0.0,
+     0.0,
+     -0.9981
+    ]
+   },
+   "spine_02": {
+    "t": [
+     0.0,
+     -16.1245,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     -0.0,
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "neck": {
+    "t": [
+     0.0,
+     -14.0356,
+     -0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     0.0142,
+     -0.0,
+     0.0,
+     -0.9999
+    ]
+   },
+   "head": {
+    "t": [
+     0.0,
+     -10.0499,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "q": [
+     -0.0045,
+     0.0,
+     0.0,
+     -1.0
+    ]
+   }
+  },
+  "bounds": {
+   "half_extent": [
+    35.62,
+    96.03,
+    25.83
+   ],
+   "origin": [
+    1.27,
+    93.54,
+    -0.53
+   ],
+   "z_up": false
+  }
+ }
+}

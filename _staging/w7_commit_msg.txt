@@ -1,0 +1,50 @@
+The receipts for waves 6 to 11 were never committed, and one of them now contradicts its own claim
+
+This is a staging commit for work that accumulated across waves 6 through 11 and was left
+uncommitted in the working tree. It is deliberately NOT presented as one wave's work, because
+it is not: 740 paths spanning five lanes, including two files another lane wrote at 09:08
+minutes before this commit and which I have not reviewed. The owner instructed "commit the
+staged set as-is"; that is what this is, and the unreviewed pair is named here rather than
+discovered later.
+
+EXCLUDED ON PURPOSE, and the exclusion is the only editorial judgement in this commit:
+
+  Audio/Mastered, Audio/Mastered_714, Audio/Mastered_dcfix   614 MB  mastered audio
+  Audio/REAPER                                                 1.17 GB REAPER sessions
+  Art/WIP, Art/Ref                                             435 MB art working files
+  _staging/audio/{dcfix_backup,backup_before_*,_rt,_probe,_iso,_dbg,rpp}   317 MB
+  _staging/physbodies_backup, w7_backup, w9_backup             240 MB prior-wave backups
+  _staging/w7_pie_BEFORE_w10                                    40 MB another lane's copy
+
+That is 2.81 GB of binary bulk. "Commit everything" was a decision about lane scope, not
+about writing 1.17 GB of .rpp files into the repository, and a size nobody measured before
+answering is not a licence to spend it. Everything else is staged: source, docs, config,
+scripts and the PNG evidence.
+
+TWO CORRECTIONS THIS COMMIT CARRIES, because both were found by re-reading rather than by
+being told:
+
+  W7_RECEIPT.md gains a correction_2026-10-06 block. Its job1_cs03_dawn section reports
+  "worst 29.50 deg, 32/32 in frustum" for CS_03_Dawn, judged against SHOT_HALF_FOV_H = 37.5.
+  That constant is wrong; 2323b5c measured the real frame at 17.7 deg. 29.50 is therefore
+  11.80 deg OUTSIDE the frame, and the realised claim does not stand. What survives is the
+  substance of the fix -- camera yaw spanned 9.80 deg instead of the 90.00 that was frozen on
+  every frame -- and the authored path's certified 9.95 deg, which is inside 17.7.
+
+  The receipt also records that the file it cites no longer backs it. The live
+  _staging/w7_pie/result_L_HomeDawn.json now reads worst 15.66 deg with a yaw span of exactly
+  0.00 -- a frozen yaw, the defect signature -- because a later wave overwrote it. The
+  numbers are reproducible from _staging/w7_pie_BEFORE_w10/. Anyone re-deriving that receipt
+  from the current file will get different numbers and should be told why before they spend
+  an hour on why.
+
+EVIDENCE, unchanged by this commit:
+
+  -nullrhi  219 found / 219 completed / 0 missing   218 Success + 1 Fail
+  RHI up    225 found / 225 completed / 0 missing   224 Success + 1 Fail
+  sole failure both populations: NightWithGrandpa.GNChase.Geometry.
+  EscapeAndLoseGatesResolveAgainstRealLevels -- red on purpose at GNChaseTests.cpp:1924.
+  Editor and Shipping both Result: Succeeded.
+
+BP_Threat.uasset is byte-identical to the start of the wave:
+109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D, 77,735 B.

@@ -21,7 +21,13 @@ param(
     [string]$Tag = 'rotate',
     [int]$SettleSeconds = 12,
     [string]$SavedConfigDir = '',
-    [string[]]$Maps = @('L_FactoryNight', 'L_TowerNight', 'L_HomeDawn')
+    [string[]]$Maps = @('L_FactoryNight', 'L_TowerNight', 'L_HomeDawn'),
+    # A Development archive can keep one engine log per map. That turns the
+    # rotation from "four frames differ" into "four levels loaded with nothing
+    # missing", which is the question a cook gap raises: a mesh that never made
+    # it into the pak renders as nothing and logs SkipPackage, and pixels alone
+    # cannot tell that from a dark corner of the scene.
+    [string]$AbsLogDir = ''
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -123,7 +129,14 @@ try {
             Write-Output "--- $map (override written to $iniPath) ---"
         }
 
-        $p = Start-Process -FilePath $Exe -ArgumentList @('-windowed', '-ResX=1280', '-ResY=720', '-nosplash') -PassThru
+        $launchArgs = @('-windowed', '-ResX=1280', '-ResY=720', '-nosplash')
+        if ($AbsLogDir -ne '') {
+            New-Item -ItemType Directory -Force -Path $AbsLogDir | Out-Null
+            $mapLog = Join-Path $AbsLogDir ("w45_$Tag`_$map.log")
+            if (Test-Path $mapLog) { Remove-Item $mapLog -Force }
+            $launchArgs += ("-abslog=" + $mapLog)
+        }
+        $p = Start-Process -FilePath $Exe -ArgumentList $launchArgs -PassThru
         $h = [IntPtr]::Zero
         for ($i = 0; $i -lt 120; $i++) {
             Start-Sleep -Seconds 1
@@ -171,6 +184,24 @@ for ($i = 0; $i -lt $names.Count; $i++) {
             Write-Output ("  {0,-16} vs {1,-16}: {2} px" -f $names[$i], $names[$j], $d)
         } else {
             Write-Output ("  {0,-16} vs {1,-16}: capture missing" -f $names[$i], $names[$j])
+        }
+    }
+}
+
+if ($AbsLogDir -ne '') {
+    Write-Output ''
+    Write-Output '=== content gaps per map (engine log scan) ==='
+    foreach ($map in $targets) {
+        $mapLog = Join-Path $AbsLogDir ("w45_$Tag" + "_" + $map + ".log")
+        if (-not (Test-Path $mapLog)) {
+            Write-Output ("  {0,-16} NO LOG at {1}" -f $map, $mapLog)
+            continue
+        }
+        $lines = [System.IO.File]::ReadAllLines($mapLog)
+        $hits = @($lines | Where-Object { $_ -match 'SkipPackage|Failed to find object|Failed to read file|cannot read ' })
+        Write-Output ("  {0,-16} log_lines={1,-6} gap_lines={2}" -f $map, $lines.Count, $hits.Count)
+        foreach ($h in ($hits | Select-Object -First 12)) {
+            Write-Output ("      " + $h.Trim())
         }
     }
 }

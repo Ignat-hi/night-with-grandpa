@@ -6,7 +6,7 @@
 // want already has a Blueprint-callable getter. Most do. Four did not, and
 // they are exactly the four this file supplies:
 //
-//   * the flashlight battery       -> no data source exists at all
+//   * the flashlight battery       -> exists on AGNCharacter, not from a world context
 //   * the night clock as 0..1      -> exists, but only on the GameMode
 //   * UI language strings          -> a UStringTable, not a voice line
 //   * the controls list            -> must be read off the live IMC
@@ -30,9 +30,9 @@
 // ⛔ AND THE ONE HARD PROHIBITION. Nothing in this file exposes
 // EGNProximity, a distance-to-Grandpa number, a threat compass or any other
 // "how close is he" readout. Research/UI_SPEC.md §1 rule 1 and
-// GNSubtitleWidget.h:40-49 both state it independently: rendering proximity
+// GNSubtitleWidget.h:34-44 both state it independently: rendering proximity
 // converts a LISTENING problem into a READING problem, and the listening
-// problem is the game (GDD.md:40 — he hunts by sound, there is no health bar).
+// problem is the game (GDD.md:74 — he hunts by sound, there is no health bar).
 // GetThreatStateForHUD() below is therefore a DIAGNOSTIC-ONLY accessor for a
 // developer overlay, explicitly named as such, and the spec lists "render the
 // threat state in the shipping HUD" under DO NOT BUILD. The absence of
@@ -61,68 +61,45 @@ public:
 	// ---------------------------------------------------------------------
 
 	/**
-	 * Flashlight charge, 0..1.
+	 * Flashlight charge, 0..1 — the live reading.
 	 *
-	 * ⛔ RETURNS 0.0f ALWAYS. There is no battery in this game yet.
+	 * Reads AGNCharacter::GetFlashlightBatteryNormalized() (`GNCharacter.h:228-247`,
+	 * implementation `GNCharacter.cpp:1938-1952`), which is BlueprintPure and
+	 * zero-safe: a zero capacity returns 1.0, because nothing is draining a
+	 * battery that does not exist.
 	 *
-	 * Verified, not assumed: `Select-String -Path Source\GrandpaNight\*.*,
-	 * Source\GrandpaNight\Character\*.* -Pattern "Batter|Батаре"` returns ONE
-	 * hit across the entire module, and it is a prose comment in
-	 * GNSubtitleWidget.h:147, not code. AGNCharacter declares
-	 * `bool bFlashlightOn` (GNCharacter.h:228),
-	 * `float FlashlightIntensity = 26000.0f` (:165),
-	 * `float FlashlightRange = 2400.0f` (:169) and
-	 * `bool IsFlashlightOn() const` (:65-66) — and no charge, no drain rate,
-	 * no pickup, no accessor. The only flashlight queries that exist are:
-	 *     bool  IsFlashlightOn() const;              // GNCharacter.h:65
-	 *     float GetFlashlightRange() const;           // GNCharacter.h:74
-	 *     void  SetFlashlight(bool bOn);              // GNCharacter.h:111
-	 * The design wants one — GDD.md:42 «Фонарь мигает при разряде (батарейки
-	 * собираются по уровню)» and GDD.md:139 lists «батарея фонаря» as required
-	 * UI — so this is a gameplay-lane gap, not a UI one.
-	 *
-	 * The 0.0f is a safe default, NOT a reading of "empty". A widget that
-	 * wants to show a gauge must gate on IsBatteryDataAvailable() first, which
-	 * is exactly what the spec's HUD section does: the gauge stays Collapsed
-	 * until the variable exists, rather than showing a permanently dead
-	 * battery. The required getter is filed in the spec's
-	 * "NOT YET IMPLEMENTED" table as
-	 * `AGNCharacter::GetFlashlightBatteryNormalized() const`.
-	 *
-	 * @param WorldContextObject Unused, kept so the signature matches every
-	 *        other getter here and so the future real implementation does not
-	 *        change the node's pins. Deliberately named, not defaulted: a
-	 *        WorldContext pin that silently does nothing is worse than one
-	 *        that is documented to do nothing.
+	 * @return the pawn's value; **1.0f** (full) when there is no pawn, matching
+	 *         GetStaminaNormalized below. The gauge should still gate on
+	 *         IsBatteryDataAvailable() so it is Collapsed rather than full when
+	 *         no pawn exists — this getter's fallback is a data contract, not a
+	 *         visibility decision.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|UI|HUD", meta = (WorldContext = "WorldContextObject"))
 	static float GetBatteryNormalized(const UObject* WorldContextObject);
 
 	/**
-	 * False until a battery variable actually exists.
+	 * True when an AGNCharacter pawn exists to drain a cell.
 	 *
-	 * This is the function that makes the safe default above safe. A gauge
-	 * widget should be `Collapsed` whenever this is false, so the player never
-	 * sees an element that is wired to a placeholder. Hard-coded false, and
-	 * deliberately not a cvar or a settings flag: there is nothing to be
-	 * configurable about "the gameplay code has no battery".
+	 * The gauge is meaningful only while that is true; the spec's HUD section
+	 * keeps it Collapsed otherwise. This is no longer a build-time constant —
+	 * the battery system shipped, so availability now depends on the world.
 	 */
-	UFUNCTION(BlueprintPure, Category = "Grandpa|UI|HUD")
-	static bool IsBatteryDataAvailable();
+	UFUNCTION(BlueprintPure, Category = "Grandpa|UI|HUD", meta = (WorldContext = "WorldContextObject"))
+	static bool IsBatteryDataAvailable(const UObject* WorldContextObject);
 
 	/**
 	 * Chase-sprint stamina, 0..1.
 	 *
 	 * Reads the one function that already exists and is already safe:
-	 *     float AGNCharacter::GetStaminaNormalized() const;  // GNCharacter.h:95
+	 *     float AGNCharacter::GetStaminaNormalized() const;  // GNCharacter.h:567
 	 * which is `BlueprintPure` and which itself returns 1.0f when the pool is
 	 * zero-sized, so a designer setting SprintStaminaPool to 0 cannot hand the
-	 * bar a NaN (GNCharacter.cpp:511-518).
+	 * bar a NaN (GNCharacter.cpp:1752-1761).
 	 *
 	 * Also available as a PUSH, and the push should be preferred for a bar that
 	 * is only on screen during a chase:
-	 *     void OnStaminaChanged(float Normalized);  // GNCharacter.h:137
-	 * quantised to 20 steps in Tick (GNCharacter.cpp:267-272). Polling this
+	 *     void OnStaminaChanged(float Normalized);  // GNCharacter.h:770
+	 * quantised to 20 steps in Tick (GNCharacter.cpp:648-652). Polling this
 	 * getter is for the case where the widget is already ticking anyway.
 	 *
 	 * @return the pawn's value; **1.0f** (full) when there is no pawn. Full,
@@ -139,16 +116,16 @@ public:
 	 * Night progress, 0..1 — 0 at midnight, 1 at 6 AM. Drives the dawn clock.
 	 *
 	 * Reads:
-	 *     float AGrandpaNightGameMode::GetNightProgress() const;  // GameMode.h:40
+	 *     float AGrandpaNightGameMode::GetNightProgress() const;  // GrandpaNightGameMode.h:424
 	 * which is `BlueprintPure` and which is literally
-	 * `FMath::Clamp(CurrentGameHour / 6.0f, 0.0f, 1.0f)` (GameMode.cpp:120-123),
+	 * `FMath::Clamp(CurrentGameHour / 6.0f, 0.0f, 1.0f)` (GrandpaNightGameMode.cpp:2237),
 	 * so it is already clamped and already in the right space for a progress
 	 * bar. The companion hour value is
-	 *     float GetCurrentGameHour() const;  // GameMode.h:36
+	 *     float GetCurrentGameHour() const;  // GrandpaNightGameMode.h:420
 	 * (0..6, 0 = midnight) — the clock widget formats HH:MM from that one and
 	 * must not use FText::AsNumber, which would localise and group the digits.
 	 *
-	 * ⚠ In Phase 1 the clock is atmosphere, not the win condition (GDD.md:44
+	 * ⚠ In Phase 1 the clock is atmosphere, not the win condition (GDD.md:93
 	 * «фаза 1 — дойти до подъезда (любое время)»), so the widget renders it at
 	 * reduced opacity there. That is a per-level widget parameter, not a branch
 	 * in this function.
@@ -164,18 +141,18 @@ public:
 	 * The subtitle line for the current moment, in the current language.
 	 *
 	 * Reads:
-	 *     FText UGNVoiceSubsystem::GetActiveSubtitle() const;  // GNVoiceSubsystem.h:109
+	 *     FText UGNVoiceSubsystem::GetActiveSubtitle() const;  // GNVoiceSubsystem.h:156
 	 * which is `BlueprintPure` and returns the text of the ACTIVE line in
 	 * `ActiveLang` — the language of the line actually playing, not of the
-	 * current setting (GNVoiceSubsystem.cpp:339-362).
+	 * current setting (GNVoiceSubsystem.cpp:695-705).
 	 *
 	 * ⚠ Two things a caller must not do, both recorded in GNSubtitleWidget.h
 	 * and both worth repeating at the call site:
 	 *   1. Do NOT cache a duration or run a local timer to hide the text. RU
 	 *      and EN are timed on separate timelines and the measured divergence
-	 *      is up to 2.857 s (grandpa_04: 5.930 s RU vs 3.073 s EN).
+	 *      is up to 1.667 s (grandma_03: 2.039 s RU vs 3.706 s EN).
 	 *   2. Do NOT gate visibility on UGNVoiceSubsystem::IsPlaying()
-	 *      (`ActiveAudio != nullptr`, GNVoiceSubsystem.h:106). During a
+	 *      (`ActiveAudio != nullptr`, GNVoiceSubsystem.h:152). During a
 	 *      cutscene the line is playing and timed but there is no audio
 	 *      component, so IsPlaying() is false exactly when a subtitle matters
 	 *      most. An empty FText is the only reliable "nothing is playing".
@@ -202,22 +179,22 @@ public:
 	 * Grandpa's state-machine state. ⛔ DEVELOPER OVERLAY ONLY.
 	 *
 	 * Reads:
-	 *     EGNThreatState AGNThreat::GetThreatState() const;  // GNThreat.h:157
-	 *     bool           AGNThreat::IsThreatEnabled() const;  // GNThreat.h:160
+	 *     EGNThreatState AGNThreat::GetThreatState() const;  // GNThreat.h:173
+	 *     bool           AGNThreat::IsThreatEnabled() const;  // GNThreat.h:176
 	 * which are both `BlueprintPure`.
 	 *
 	 * There is NO public accessor for the threat actor itself.
 	 * AGrandpaNightGameMode holds it as a `private` UPROPERTY with no getter
-	 * (GrandpaNightGameMode.h:131-132), so this function does what the
+	 * (GrandpaNightGameMode.h:1210), so this function does what the
 	 * GameMode's own SpawnThreat() does when no placed BP is found: it walks
-	 * the level for the first AGNThreat (GrandpaNightGameMode.cpp:43-45,
+	 * the level for the first AGNThreat (GrandpaNightGameMode.cpp:984-988,
 	 * `for (TActorIterator<AGNThreat> It(GetWorld()); It; ++It)`). The first
 	 * one found is the right one, because the game spawns exactly one.
 	 *
-	 * ⛔ WHY THIS IS NOT A HUD ELEMENT. GDD.md:40 makes listening the core
+	 * ⛔ WHY THIS IS NOT A HUD ELEMENT. GDD.md:74 makes listening the core
 	 * verb, and a visible "he is Stalking" label hands the player the
 	 * antagonist's internal state for free. Research/UI_SPEC.md §1 rule 1 and
-	 * GNSubtitleWidget.h:40-49 both forbid it; the spec puts a visible threat
+	 * GNSubtitleWidget.h:34-44 both forbid it; the spec puts a visible threat
 	 * readout on the DO NOT BUILD list. Legitimate consumers: the
 	 * `WBP_DevOverlay`, the log, and a PIE assertion that the state machine is
 	 * actually advancing. If a future revision wants a threat indicator it must
@@ -291,7 +268,7 @@ public:
 	 * ⚠ This is UI text localization, which is a DIFFERENT mechanism from the
 	 * one the game already has. `UGNVoiceSubsystem::SetLanguage()` switches
 	 * VOICE and its subtitles and persists to Saved/GNVoice.ini
-	 * (GNVoiceSubsystem.cpp:177-180) — it does not switch widget text. The
+	 * (GNVoiceSubsystem.cpp:280 and :315) — it does not switch widget text. The
 	 * string table's active language is driven by the standard UE culture
 	 * pipeline, so the spec's Localization section wires the two together
 	 * explicitly. Do not assume SetLanguage() moves a menu label.
@@ -319,7 +296,7 @@ public:
 	 * The label must say "3D Audio" and must not promise surround reverb.
 	 *
 	 * @return true when the cvar is missing. Failing OPEN matches the project's
-	 *         own DLSS probe convention (GNGameUserSettings.h:312-317: "Fails
+	 *         own DLSS probe convention (GNGameUserSettings.h:568: "Fails
 	 *         OPEN to false: a missing cvar means the feature is not there,
 	 *         never a crash and never a false positive" — read there as
 	 *         "fail to the safe value, and never claim a feature that is
@@ -352,7 +329,7 @@ public:
 	 *
 	 * ⚠ NOT PERSISTED YET. There is no UPROPERTY(Config) for it on
 	 * UGNGameUserSettings — the only Audio member on that class is
-	 * `float MasterLoudnessDb` (GNGameUserSettings.h:706). So this value resets
+	 * `float MasterLoudnessDb` (GNGameUserSettings.h:1490). So this value resets
 	 * on relaunch until that field is added; the spec's "NOT YET IMPLEMENTED"
 	 * table files it as `UGNGameUserSettings::bAllowAudioSpatialization`. The
 	 * Settings row must say so rather than implying it is remembered.
@@ -389,7 +366,7 @@ public:
 	 * collapsed onto one line with the keys joined by " / ", in the order they
 	 * were mapped. That order is deterministic because MapKey() appends
 	 * (InputMappingContext.h:228) and InitializeInputBootstrap maps them in a
-	 * fixed sequence (GNCharacter.cpp:168-187).
+	 * fixed sequence (GNCharacter.cpp:177-322).
 	 *
 	 * Per-action labels are localized through GetLocalizedText() with the key
 	 * "Controls/<ActionName>", e.g. "Controls/GNIA_Move". When the string
@@ -399,9 +376,9 @@ public:
 	 *
 	 * @return a newline-separated block, empty when there is no pawn or the
 	 *         pawn has no mapping context. An absent mapping context is a real
-	 *         case: a Blueprint subclass that assigns its own assets takes the
-	 *         early-out at GNCharacter.cpp:146-149 and this reads whatever that
-	 *         Blueprint assigned, including nothing.
+	 *         case: a Blueprint subclass can leave DefaultMappingContext null,
+	 *         and this returns empty rather than inventing a list
+	 *         (GNUIStatics.cpp:382-386).
 	 */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|UI|Controls", meta = (WorldContext = "WorldContextObject"))
 	static FText FormatControlsList(const UObject* WorldContextObject);

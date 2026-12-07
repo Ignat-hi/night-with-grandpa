@@ -1,0 +1,128 @@
+
+	// WHY THE CAMERA MOVES AND THE SUBJECT DOES NOT.
+	//
+	// Five captures on 2026-11-23 failed to put a 196 cm body in a frame, and the last
+	// three had already been "fixed" by searching for somewhere the PLAYER could see:
+	//   * `forward * 420` with a 250 cm nav snap spent ten frames on a parapet - the snap
+	//     dropped him onto the court three metres below the gate wall;
+	//   * refusing any floor that was not on the player's own plane then placed him
+	//     nowhere at all: every bearing failed, the camera was never turned, and the
+	//     frames were the same parapet;
+	//   * keeping the best candidate and aiming in 3D placed him on the player's own
+	//     plane and aimed at him correctly - and framed the gate fence, because its slats
+	//     are thin enough that a line trace passes straight between them;
+	//   * starting the fan at 180 degrees, away from the authored view, found no navmesh
+	//     behind the spawn at all and fell back to forward: the same fence. That run also
+	//     showed the other half of the problem - 450 cm is inside his reach, so `_pfront`
+	//     was the "you were caught" page rather than a photograph.
+	//
+	// The mistake was anchoring the shot to the player. The spawn is a narrow apron
+	// between a fence and the edge of the navmesh, and nothing about the shot needs it.
+	// So the subject stays where the level already put him - the spot BeginPlay projected
+	// onto the navmesh, which four full PACKAGED nights have walked - and the CAMERA is
+	// spawned at a measured range and bearing from him. A camera actor is not tied to the
+	// navmesh, so there is no spot to search and nothing to fall back to.
+	float PhotoBearing = 0.0f;
+	FParse::Value(FCommandLine::Get(), TEXT("gnphotobearing="), PhotoBearing);
+	const bool bLetHimMove = FParse::Param(FCommandLine::Get(), TEXT("gnphotomove"));
+
+	// Feet, not capsule centre: GetNavAgentLocation on a character is the capsule's
+	// bottom, so chest height is a fixed offset from a known datum instead of a number
+	// that moves with the capsule this pass changed.
+	const FVector Subject = Threat->GetNavAgentLocation();
+	const FVector Chest = Subject + FVector(0.0f, 0.0f, 110.0f);
+
+	constexpr float PhotoCamDistanceCm = 520.0f;
+	constexpr float PhotoCamLiftCm = 25.0f;
+
+	FVector CamLoc = Chest
+		+ FRotator(0.0f, PhotoBearing, 0.0f).Vector() * PhotoCamDistanceCm
+		+ FVector(0.0f, 0.0f, PhotoCamLiftCm);
+	bool bCamClear = false;
+
+	// Body-width sweep, not a pin trace. A 45 cm sphere cannot pass between gate slats the
+	// way a ray can, which is the failure this fixes; and the bearings are tried outward
+	// from the requested one, so a wall behind him costs a step rather than the run.
+	{
+		FCollisionQueryParams SightParams(TEXT("GNPhotoSight"), false, PlayerCharacter);
+		SightParams.AddIgnoredActor(Threat);
+
+		static const float SightBearings[7] = { 0.0f, 35.0f, -35.0f, 70.0f, -70.0f, 105.0f, -105.0f };
+		for (const float Extra : SightBearings)
+		{
+			const float Bearing = PhotoBearing + Extra;
+			const FVector Candidate = Chest
+				+ FRotator(0.0f, Bearing, 0.0f).Vector() * PhotoCamDistanceCm
+				+ FVector(0.0f, 0.0f, PhotoCamLiftCm);
+
+			FHitResult Sight;
+			const bool bBlocked = GetWorld()->SweepSingleByChannel(
+				Sight, Candidate, Chest, FQuat::Identity, ECC_Visibility,
+				FCollisionShape::MakeSphere(45.0f), SightParams);
+			if (!bBlocked)
+			{
+				CamLoc = Candidate;
+				PhotoBearing = Bearing;
+				bCamClear = true;
+				break;
+			}
+		}
+	}
+
+	const FRotator CamRot = (Chest - CamLoc).Rotation();
+
+	// A real camera actor through the game's own view target: no free-camera debug
+	// affordance, no change to the pawn, and the HUD keeps drawing, so the frame is the
+	// frame a player would see.
+	FActorSpawnParameters CameraSpawn;
+	CameraSpawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ACameraActor* const PhotoCamera = GetWorld() ? GetWorld()->SpawnActor<ACameraActor>(
+		ACameraActor::StaticClass(), CamLoc, CamRot, CameraSpawn) : nullptr;
+	if (PhotoCamera)
+	{
+		PhotoCamera->GetCameraComponent()->SetFieldOfView(55.0f);
+		if (APlayerController* const PhotoController = Cast<APlayerController>(PlayerCharacter->GetController()))
+		{
+			PhotoController->SetViewTargetWithBlend(PhotoCamera, 0.0f);
+		}
+	}
+
+	// Standing still keeps the shot a portrait and keeps him out of the player's reach -
+	// the run that ended on the death page had him 450 cm away and closing. The AI
+	// controller is stopped too, because otherwise it turns him back towards the player
+	// every tick and the portrait becomes a three-quarter of his shoulder.
+	//
+	// For the walking frame the caller asks for all of this to be left alone, and the
+	// burst is then fast enough to catch him mid-stride before he crosses the 520 cm.
+	if (!bLetHimMove)
+	{
+		if (UCharacterMovementComponent* const Move = Threat->GetCharacterMovement())
+		{
+			Move->StopMovementImmediately();
+			Move->DisableMovement();
+		}
+		if (AController* const ThreatController = Threat->GetController())
+		{
+			ThreatController->SetActorTickEnabled(false);
+		}
+		Threat->SetActorRotation(FRotator(0.0f, (CamLoc - Subject).Rotation().Yaw, 0.0f));
+	}
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] photo capture CAMERA subject=(%.1f,%.1f,%.1f) cam=(%.1f,%.1f,%.1f) ")
+		TEXT("dist=%.1fcm bearing=%.1f clear=%d fov=55.0 move=%d"),
+		Subject.X, Subject.Y, Subject.Z, CamLoc.X, CamLoc.Y, CamLoc.Z,
+		FVector::Dist(CamLoc, Chest), PhotoBearing, bCamClear ? 1 : 0, bLetHimMove ? 1 : 0);
+
+	// The height claim this capture exists to show, restated where the camera can see it.
+	// The derivation that turns this number into the mesh's component scale is
+	// GNThreat.cpp:1242; the capsule it divides into is the one this pass moved from 96
+	// to 98.
+	if (const UCapsuleComponent* const Capsule = Threat->FindComponentByClass<UCapsuleComponent>())
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] photo capture SUBJECT capsule_half_height=%.1fcm standing_height=%.1fcm"),
+			Capsule->GetUnscaledCapsuleHalfHeight(),
+			Capsule->GetUnscaledCapsuleHalfHeight() * 2.0f);
+	}
+}

@@ -1,0 +1,45 @@
+w93b: no threat is not contact, and the reach floor moves to the widest measured opening
+
+Follow-up to a9e2fc8, three changes, all from measuring instead of assuming.
+
+1. The latch latched off a null pointer. The first shape was
+
+     if (Threat && far) { ... } else { bChaseContactEstablished = true; ... }
+
+   so a beat whose threat failed to adopt or spawn claimed contact it never had -
+   the exact setup-failure-as-gameplay outcome the surrounding comment says it
+   refuses to report. The else is now split: a null threat only resets the clock.
+   Reverting the split alone makes the new test red:
+   'a missing threat does not latch contact' to be false
+   (_staging/testrun_w93_nothreat_revert.log:2695). New test
+   NightWithGrandpa.GNChase.Beats.NoThreatIsNotContact
+   (Tests/GNChaseTests.cpp:2628), plus FGNGameModeTestAccessor::ClearThreat,
+   because a headless world cannot produce a null Threat any other way - the
+   GameMode spawns its own when a level placed none (GrandpaNightGameMode.cpp:985).
+
+2. The reach floor was one run, and the second run was wider. A second packaged
+   run of the SAME input as run E (8 s of S, then hands off) opened CHASE_1 at
+   contact=6883cm (_staging/w93_lure_run2.log:2050) - 2058cm wider than run A's
+   4825cm - heard the lure and promoted to Charge in the same 103ms (:2059),
+   committed a 6862cm move (:2071), and then closed only 3118cm by the end of the
+   12s charge (:2084), so the beat resolved
+   outcome=Timeout elapsed=20.00s ... contact=3765cm outOfContact=0.00s (:2096)
+   with contact never made. Character still alive at clock 01:47 (:2125).
+
+   So MeasuredWorstOpeningCm is now 6883, not 6676, and the receipt reports both
+   runs instead of only the one that killed. The honest claim is "a silent player
+   is now hunted, and the free win / free LosesHim is gone", NOT "standing still
+   now dies": a 12s charge buys 2.9-3.1km, so whether he arrives depends on the
+   opening distance. Reporting only run A would repeat the w92 error of quoting an
+   outcome the product does not reliably produce.
+
+3. The test constant moved after the last build, so everything was re-measured on
+   the exact source committed here: all three targets Result: Succeeded
+   (21:20-21:22), both cooks exit 0 (21:23-21:27), suite 259 found / 258 Success
+   / 1 Fail under -nullrhi with MISSING 0
+   (_staging/testrun_w93_full5_nullrhi.log). The one red is still the deliberate
+   EscapeAndLoseGatesResolveAgainstRealLevels. Narrow chase suite: 13 found / 13
+   completed / 1 deliberate red (_staging/testrun_w93_chase3.log).
+
+Receipt: Research/w93_chase_lure_2026-11-05.md (sections 5 and 6 rewritten for
+the two-run result).

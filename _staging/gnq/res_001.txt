@@ -1,0 +1,5 @@
+REQUESTED = /Game/GrandpaNight/Maps/L_HomeDawn
+load_level returned True
+EDITOR WORLD = L_HomeDawn
+MAPNAME_MATCH = True
+ACTOR_COUNT = 58

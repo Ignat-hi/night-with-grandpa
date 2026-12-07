@@ -190,9 +190,8 @@ void FNGXVulkanRHI::ExecuteDLSS(FRHICommandList& CmdList, const FRHIDLSSArgument
 		InDLSSState->DLSSFeature = nullptr;
 	}
 
-	if (InArguments.bReset)
+	if (InArguments.bReset && !InDLSSState->DLSSFeature)
 	{
-		check(!InDLSSState->DLSSFeature);
 		InDLSSState->DLSSFeature = FindFreeFeature(InArguments);
 	}
 
@@ -208,7 +207,7 @@ void FNGXVulkanRHI::ExecuteDLSS(FRHICommandList& CmdList, const FRHIDLSSArgument
 		static_assert (int(ENGXDLSSDenoiserMode::MaxValue) == 1, "dear DLSS plugin NVIDIA developer, please update this code to handle the new ENGXDLSSDenoiserMode enum values");
 		if (InArguments.DenoiserMode == ENGXDLSSDenoiserMode::DLSSRR)
 		{
-			// DLSS-SR feature creation
+			// DLSS-RR feature creation
 			NVSDK_NGX_DLSSD_Create_Params DlssRRCreateParams = InArguments.GetNGXDLSSRRCreateParams();
 			NVSDK_NGX_Handle* NewNGXFeatureHandle = nullptr;
 
@@ -449,7 +448,7 @@ void FNGXVulkanRHI::ExecuteDLSS(FRHICommandList& CmdList, const FRHIDLSSArgument
 		}
 		DlssEvalParams.pInBiasCurrentColorMask = InArguments.bUseBiasCurrentColorMask ? &InBiasCurrentColorMask : nullptr;
 		DlssEvalParams.InBiasCurrentColorSubrectBase.X = InArguments.SrcRect.Min.X;
-		DlssEvalParams.InBiasCurrentColorSubrectBase.Y = InArguments.DestRect.Min.Y;
+		DlssEvalParams.InBiasCurrentColorSubrectBase.Y = InArguments.SrcRect.Min.Y;
 
 		NVSDK_NGX_Resource_VK InExposureTexture = NGXVulkanResourceFromRHITexture(InArguments.InputExposure);
 		DlssEvalParams.pInExposureTexture = InArguments.bUseAutoExposure ? nullptr : &InExposureTexture;

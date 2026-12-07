@@ -7,9 +7,11 @@
 // UFunction generated inside a Director Blueprint
 // (MovieSceneEventBlueprintExtension.cpp:43-59). See
 // Research/sequencer_event_track_workaround.md §4. A director actor crosses the
-// same boundary with a plain C++ call, needs no editor asset, and is therefore
-// the fallback that works with zero LevelSequence assets — Content/ currently
-// has none, and the three cutscenes do not exist.
+// same boundary with a plain C++ call and needs no editor asset, so it remains
+// the C++ fallback route. It is not the shipping path: the three Sequencer
+// assets exist (CS_01_Gate, CS_02_…, CS_03_Dawn under Content/GrandpaNight/Cutscenes) and
+// AGrandpaNightGameMode::SpawnCutsceneEndpoint() plays them. This class has no
+// product caller and is maintained as the alternative shot list.
 //
 // DESIGN. A cutscene is data, not code: a list of (camera cut, TTS line, props)
 // beats authored against the timeline in GDD.md §11 (CS_INTRO at :162,
@@ -33,6 +35,22 @@
 
 class APlayerController;
 class UCameraComponent;
+class USceneComponent;
+
+/**
+ * Where a PLACED actor was before a beat parented it to the camera.
+ *
+ * Saved on attach and consumed by RestoreAttachedActors() on stop/EndPlay, so
+ * a cutscene leaves the level exactly as it found it. Weak pointers: a level
+ * actor destroyed mid-cutscene must not be kept alive by a cinematic.
+ */
+struct FGNShotAttachedActorState
+{
+	TWeakObjectPtr<AActor> Actor;
+	TWeakObjectPtr<USceneComponent> OriginalParent;
+	FName OriginalParentSocket;
+	FTransform OriginalWorldTransform;
+};
 
 /**
  * One beat of a cutscene: a camera framing held for a span of the timeline,
@@ -78,7 +96,7 @@ struct FGNShot
 	/**
 	 * Voice line to speak, named exactly as Audio/Voice/subtitles.json names it
 	 * ("ignat_01" ... "grandma_04"). None = a silent beat. Those key strings are
-	 * built at GNVoiceSubsystem.cpp:231-233 by stripping the "_ru.wav" suffix
+	 * built at GNVoiceSubsystem.cpp:340-488 by stripping the "_ru.wav" suffix
 	 * off the manifest's "file" field, so they are the manifest's own ids rather
 	 * than a second naming scheme.
 	 */
@@ -99,13 +117,19 @@ struct FGNShot
 	 * Tag of an actor already in the level to parent to the cinematic camera, so
 	 * a framed character rides the shot. Independent of bSpawnActor: a beat can
 	 * frame Grandpa without spawning anything.
+	 *
+	 * The attachment is restored on stop by RestoreAttachedActors(), so a
+	 * cutscene does not leave a placed actor displaced.
 	 */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Cinematic|Shot|Spawn")
 	FName AttachedActor;
 
-	/** World-space offset from the cinematic camera where AttachedActor is
-	 *  parked. World-space, not relative, so a rotating shot does not swing the
-	 *  subject around with it. */
+	/** WORLD-space offset from the camera used when the beat parks
+	 *  AttachedActor. It is applied once, with SetActorLocationAndRotation, and
+	 *  because the actor is parented to the camera that placement is stored
+	 *  camera-relative — later camera moves DO carry the subject. That is the
+	 *  point of the attach; the offset only decides where the subject starts
+	 *  each beat. */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Cinematic|Shot|Spawn")
 	FVector AttachOffset = FVector::ZeroVector;
 
@@ -230,6 +254,11 @@ private:
 	void DestroyActorsPendingShotEnd();
 	void DestroyLiveSpawnedActors();
 
+	/** Detaches every actor a beat parented to the camera and puts it back at
+	 *  the transform (and parent) it had before the cutscene touched it. Runs on
+	 *  every stop path including EndPlay. */
+	void RestoreAttachedActors();
+
 	void RestoreViewTarget();
 	void LockPlayerInput();
 	void UnlockPlayerInput();
@@ -245,6 +274,10 @@ private:
 	/** Pre-existing tagged actors parked on the cinematic camera by a beat that
 	 *  asked for them to die with it. */
 	TArray<TWeakObjectPtr<AActor>> ActorsPendingShotEnd;
+
+	/** Original placement of every level actor this cutscene parented to the
+	 *  camera, in first-attach order. Empty outside a cutscene. */
+	TArray<FGNShotAttachedActorState> AttachedActorStates;
 
 	/** Points into this actor's own `Shots` / `Cutscenes`, never a copy, and
 	 *  neither array is resized at runtime — so the pointer outlives playback. */

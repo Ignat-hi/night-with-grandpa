@@ -1,0 +1,60 @@
+{
+ "crops": [
+  {
+   "name": "w124_hood_streaks",
+   "png": "E:/GNight/Saved/shots\\w124_hood_streaks.png",
+   "box": [
+    640,
+    10,
+    900,
+    200
+   ],
+   "zoom": 5
+  },
+  {
+   "name": "w124_face_in_hood",
+   "png": "E:/GNight/Saved/shots\\w124_face_in_hood.png",
+   "box": [
+    660,
+    40,
+    890,
+    250
+   ],
+   "zoom": 5
+  },
+  {
+   "name": "w124_yoke",
+   "png": "E:/GNight/Saved/shots\\w124_yoke.png",
+   "box": [
+    590,
+    140,
+    960,
+    260
+   ],
+   "zoom": 4
+  },
+  {
+   "name": "w124_panel_edge",
+   "png": "E:/GNight/Saved/shots\\w124_panel_edge.png",
+   "box": [
+    620,
+    180,
+    720,
+    480
+   ],
+   "zoom": 6
+  },
+  {
+   "name": "w124_feet",
+   "png": "E:/GNight/Saved/shots\\w124_feet.png",
+   "box": [
+    690,
+    500,
+    830,
+    620
+   ],
+   "zoom": 7
+  }
+ ],
+ "errors": []
+}

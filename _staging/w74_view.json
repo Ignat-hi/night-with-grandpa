@@ -1,0 +1,35 @@
+{
+ "notes": [
+  "mesh GN_Grandpa_v43"
+ ],
+ "errors": [
+  "slots: 'SkeletalMeshComponent' object has no attribute 'get_num_sections'",
+  "component transform: 'SkeletalMeshComponent' object has no attribute 'get_component_transform'"
+ ],
+ "phase": "ready",
+ "editor_world": "L_ParkNight",
+ "cloth_materials": [
+  "/Game/GN_Character/GN_Cloth.GN_Cloth"
+ ],
+ "actor_loc": [
+  -2500.0,
+  1500.0,
+  116.0
+ ],
+ "num_slots": 3,
+ "slots": [
+  "GN_Face",
+  "GN_Metal",
+  "GN_Cloth"
+ ],
+ "camera": [
+  -2344.4365081389597,
+  1655.5634918610406,
+  196.0
+ ],
+ "aim": [
+  -2500.0,
+  1500.0,
+  186.0
+ ]
+}

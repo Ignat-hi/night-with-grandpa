@@ -1,0 +1,50 @@
+Grandpa: no distance constraints in the cloak, 1.7x oversize mesh, animation cleared
+
+Two product defects produced the visual artifacts, and neither was the animation.
+
+1. The cloak had no distance constraints at all.
+   CA_GN_Cloak measured "0/1 lod(s) had MaxDistance enabled" and "512 tethers of
+   which 512 were self-attachments" - a tether from a vertex to itself, i.e. zero
+   length and zero effect. Nothing held the dynamic vertices near their animated
+   position, so the sheet left the body. GNClothCollectionAuthor::ApplySimulation-
+   Constraints() now authors real max-distance limits and real anchors:
+     tethers=4330 untethered_dynamic=0 bad_anchor=0
+     max_tether_cm=139.891 maxdistance_high=100 maxdistance_hem_cm=60
+   Asset 1244571 -> 1275734 B, second run byte-idempotent, in-suite span
+   627.7 -> 227.2 cm (still a non-gating diagnostic, not a fix claim).
+   Load-bearing by revert: the pre-fix backup gives tethers=512 untethered=4074
+   bad_anchor=256 and Cloth.SimConstraintsAreAuthored red.
+
+2. The mesh was 1.7x too tall for its own capsule.
+   GN_Grandpa_v43 imports 325.1 cm against a 192 cm capsule. GNThreat.cpp now
+   DERIVES the component scale from the two bounds instead of typing a constant,
+   so a correctly reimported asset yields 1.0 with no edit:
+     threat mesh scale 0.5906: mesh 325.1 cm -> capsule 192.0 cm
+   Scale lives on the mesh component. Load-bearing by revert: commenting out
+   SetRelativeScale3D gives 261/259/2 with exactly RenderedHeightMatchesTheCapsule
+   red.
+
+3. The animation is cleared by measurement, not by assertion.
+   Reading the COMPRESSED stream (GetBoneTransform, bUseRawData=false): worst bone
+   scale deviation 0.0000 and 0.0 cm translation from the bind pose on all four
+   clips. Rotation over each clip's own timeline: Idle 31.9 deg (2/25 bones),
+   Walk 43.8 / Charge 33.8 / Grab 77.0 deg (9/25 each). No clip is static and no
+   clip scales a bone. Cross-clip fingerprints 1771.14/1771.53/1771.92/1772.22
+   prove the stream is really decoded.
+   Two earlier instruments failed GREEN and the controls caught both: a bare
+   -nullrhi world never ticks a skeletal pose, and IAnimationDataModel returns 25
+   tracks with 0 keys because these assets are compressed-only.
+
+Suite 262 found / 261 Success / 1 Fail, MISSING 0; the single red is the
+intentional GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels.
+Builds green on all three targets; both cooks exit 0; the archived Shipping exe is
+byte-identical to the built one (799619BC...CCEC596, 180902400 B), and the
+repaired cloth asset is in the shipped IoStore container (CA_GN_Cloak chunk
+396750 -> 405218 B compressed, hash 6024c05f... -> f4f3b295...).
+
+Eyes gate: six fresh PIE captures read in-session. With the harness's 25000-
+intensity white fill off he is a coherent black hooded figure standing on the
+ground with a cast shadow. The pale "white sheet" in the first frames was the fill
+light, not the material - GN_Cloth is correctly in slot 2.
+
+Receipt: Research/w98_grandpa_artifacts_2026-11-08.md

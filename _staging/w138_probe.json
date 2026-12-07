@@ -1,0 +1,289 @@
+{
+ "errors": [],
+ "rays": [
+  [
+   {
+    "x": -0.07,
+    "z": 0.56,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.05,
+    "z": 0.56,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.03,
+    "z": 0.56,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.01,
+    "z": 0.56,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": 0.01,
+    "z": 0.56,
+    "hit": false,
+    "y": null,
+    "face": -1
+   }
+  ],
+  [
+   {
+    "x": -0.07,
+    "z": 0.58,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.05,
+    "z": 0.58,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.03,
+    "z": 0.58,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.01,
+    "z": 0.58,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": 0.01,
+    "z": 0.58,
+    "hit": false,
+    "y": null,
+    "face": -1
+   }
+  ],
+  [
+   {
+    "x": -0.07,
+    "z": 0.6,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.05,
+    "z": 0.6,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.03,
+    "z": 0.6,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.01,
+    "z": 0.6,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": 0.01,
+    "z": 0.6,
+    "hit": false,
+    "y": null,
+    "face": -1
+   }
+  ],
+  [
+   {
+    "x": -0.07,
+    "z": 0.62,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.05,
+    "z": 0.62,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.03,
+    "z": 0.62,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.01,
+    "z": 0.62,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": 0.01,
+    "z": 0.62,
+    "hit": false,
+    "y": null,
+    "face": -1
+   }
+  ],
+  [
+   {
+    "x": -0.07,
+    "z": 0.64,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.05,
+    "z": 0.64,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.03,
+    "z": 0.64,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.01,
+    "z": 0.64,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": 0.01,
+    "z": 0.64,
+    "hit": false,
+    "y": null,
+    "face": -1
+   }
+  ],
+  [
+   {
+    "x": -0.07,
+    "z": 0.66,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.05,
+    "z": 0.66,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.03,
+    "z": 0.66,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.01,
+    "z": 0.66,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": 0.01,
+    "z": 0.66,
+    "hit": false,
+    "y": null,
+    "face": -1
+   }
+  ],
+  [
+   {
+    "x": -0.07,
+    "z": 0.68,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.05,
+    "z": 0.68,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.03,
+    "z": 0.68,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": -0.01,
+    "z": 0.68,
+    "hit": false,
+    "y": null,
+    "face": -1
+   },
+   {
+    "x": 0.01,
+    "z": 0.68,
+    "hit": false,
+    "y": null,
+    "face": -1
+   }
+  ]
+ ],
+ "shots": [
+  "E:/GNight/Saved/shots/w138_pink_flat.png",
+  "E:/GNight/Saved/shots/w138_pink_studio.png"
+ ],
+ "object": {
+  "name": "GN_Grandpa",
+  "location": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rotation": [
+   0.0,
+   -0.0,
+   0.0
+  ],
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "verts": 25999,
+  "polys": 40977,
+  "matrix_is_identity": true
+ }
+}

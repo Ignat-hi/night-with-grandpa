@@ -1,0 +1,23 @@
+{
+ "phase": "failed",
+ "frame": 31,
+ "errors": [
+  "bounds: 'SkeletalMeshComponent' object has no attribute 'get_actor_bounds'",
+  "make_camera: k (most recent call last):\n  File \"E:/GNight/_staging/w254_closeups2.py\", line 140, in make_camera\n    cap = unreal.GameplayStatics.spawn_actor_from_class(\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: type object 'GameplayStatics' has no attribute 'spawn_actor_from_class'\n"
+ ],
+ "shots": [],
+ "slots": {
+  "count": 3,
+  "names": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ]
+ },
+ "pin": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "pin_yaw": 45.0
+}

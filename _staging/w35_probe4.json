@@ -1,0 +1,62 @@
+{
+ "errors": [],
+ "props": {
+  "scene_import_options": "ERR Exception",
+  "skeletal_mesh_import_data": {
+   "class": "FbxSkeletalMeshImportData",
+   "hits": [
+    "convert_scene",
+    "convert_scene_unit",
+    "force_front_x_axis"
+   ]
+  },
+  "static_mesh_import_data": {
+   "class": "FbxStaticMeshImportData",
+   "hits": [
+    "convert_scene",
+    "convert_scene_unit",
+    "force_front_x_axis"
+   ]
+  },
+  "material_import_data": "ERR Exception",
+  "FbxImportUI": []
+ },
+ "cm33_csON": {
+  "bad_scales": [],
+  "pelvis_t": [
+   0.0,
+   -95.0,
+   0.0
+  ],
+  "half_extent": [
+   35.62,
+   96.03,
+   25.83
+  ],
+  "origin": [
+   1.27,
+   93.54,
+   -0.53
+  ],
+  "z_up": false
+ },
+ "cm33_csOFF": {
+  "bad_scales": [],
+  "pelvis_t": [
+   0.0,
+   -95.0,
+   0.0
+  ],
+  "half_extent": [
+   35.62,
+   96.03,
+   25.83
+  ],
+  "origin": [
+   1.27,
+   93.54,
+   -0.53
+  ],
+  "z_up": false
+ }
+}

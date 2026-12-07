@@ -18,7 +18,7 @@ param(
 #     turns every downstream count into 0 from a null array.
 
 $ErrorActionPreference = 'Continue'
-$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+$exe  = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
 $proj = 'E:\GNight\NightWithGrandpa.uproject'
 $log  = "E:\GNight\_staging\pyscript_${Tag}.log"
 

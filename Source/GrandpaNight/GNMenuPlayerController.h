@@ -5,16 +5,16 @@
 // ===========================
 // The pause menu could be opened and nothing could close it.
 //
-// UGNMenuSystem performs a REAL pause (SetGamePaused), and a paused world does
-// not tick. So while the game is paused the PlayerController does not run its
+// UGNMenuSystem performs a REAL pause (APlayerController::SetPause, called at
+// GNMenuSystem.cpp:1807; declared PlayerController.h:669), and a paused world
+// does not tick. So while the game is paused the PlayerController does not run its
 // input processing, Esc never reaches AGNCharacter::HandleMenuToggle, and the
 // player is locked out of the game they just paused - with no way back and no
 // crash to explain it.
 //
-// The flag that prevents that is bShouldPerformFullTickWhenPaused, and it is
-// NOT reachable from outside:
+// The flag that prevents that is bShouldPerformFullTickWhenPaused:
 //
-//   PlayerController.h:1728-1730
+//   PlayerController.h:1749-1751
 //     /** Whether we fully tick when the game is paused, if our tick function is
 //      *  allowed to do so. If false, we do a minimal update during the tick. */
 //     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=PlayerController)
@@ -27,6 +27,12 @@
 // 'APlayerController'". Setting it in the character's CONSTRUCTOR is C2065,
 // undeclared identifier, because APawn has no such member at all - both were
 // tried and both are recorded here so neither is tried a third time.
+//
+// There IS a public getter, ShouldPerformFullTickWhenPaused()
+// (PlayerController.h:2184), and TicksWhilePaused() below reads it directly. The
+// getter ORs a VR-HMD term on top of the flag (PlayerController.cpp:6621-6626),
+// so on a machine with a connected HMD it reads true for every controller; this
+// project is non-VR.
 //
 // A SUBCLASS CAN set it, because protected members are reachable from a derived
 // class. That is the whole reason this file exists, and it is a genuine engine
@@ -65,17 +71,14 @@ public:
 	AGNMenuPlayerController();
 
 	/**
-	 * True once the constructor has asked for full ticks while paused.
+	 * True when this controller will run its full tick while the game is
+	 * paused.
 	 *
-	 * Exposed because "the flag was set" is a claim that should be checkable from
-	 * a test, and the flag itself is protected - so without a reader there is no
-	 * way to assert this class does the one thing it exists for.
+	 * Reads the engine's own flag through its public getter rather than
+	 * keeping a copy: a mirror is set once in the constructor and can never
+	 * notice the real flag changing, so it would answer about the past instead
+	 * of about the engine.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
-	bool TicksWhilePaused() const { return bTicksWhilePaused; }
-
-private:
-	/** A copy of what was asked for, so it can be read back. The engine's own
-	 *  flag stays protected and is not mirrored for any other purpose. */
-	bool bTicksWhilePaused = false;
+	bool TicksWhilePaused() const { return ShouldPerformFullTickWhenPaused(); }
 };

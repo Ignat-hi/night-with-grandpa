@@ -1,0 +1,32 @@
+{
+ "files": [
+  "/Game/TempW94fix3/Probe94_FIX3.Probe94_FIX3",
+  "/Game/TempW94fix3/Probe94_FIX3_Skeleton.Probe94_FIX3_Skeleton",
+  "/Game/TempW94fix3/Probe94_FIX3GN_Endo_GN_Charge.Probe94_FIX3GN_Endo_GN_Charge",
+  "/Game/TempW94fix3/Probe94_FIX3GN_Endo_GN_Grab.Probe94_FIX3GN_Endo_GN_Grab",
+  "/Game/TempW94fix3/Probe94_FIX3GN_Endo_GN_Idle.Probe94_FIX3GN_Endo_GN_Idle",
+  "/Game/TempW94fix3/Probe94_FIX3GN_Endo_GN_Walk.Probe94_FIX3GN_Endo_GN_Walk"
+ ],
+ "errors": [],
+ "bounds": {
+  "half": [
+   49.218414306640625,
+   162.55361795425415,
+   66.17394065856934
+  ],
+  "origin": [
+   0.0,
+   172.0311598777771,
+   -18.680803298950195
+  ],
+  "sphere": 182.2775944518733
+ },
+ "bones": 25,
+ "bad_scales": [],
+ "anims": [
+  "/Game/TempW94fix3/Probe94_FIX3GN_Endo_GN_Charge.Probe94_FIX3GN_Endo_GN_Charge",
+  "/Game/TempW94fix3/Probe94_FIX3GN_Endo_GN_Grab.Probe94_FIX3GN_Endo_GN_Grab",
+  "/Game/TempW94fix3/Probe94_FIX3GN_Endo_GN_Idle.Probe94_FIX3GN_Endo_GN_Idle",
+  "/Game/TempW94fix3/Probe94_FIX3GN_Endo_GN_Walk.Probe94_FIX3GN_Endo_GN_Walk"
+ ]
+}

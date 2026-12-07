@@ -1,0 +1,22 @@
+{
+ "anims": {
+  "GN_Grandpa_Anim_GN_Endo_GN_Idle": {
+   "loaded": true
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Walk": {
+   "loaded": true
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Charge": {
+   "loaded": true
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Grab": {
+   "loaded": true
+  }
+ },
+ "errors": [
+  "GN_Grandpa_Anim_GN_Endo_GN_Idle: AttributeError: 'AnimSequence' object has no attribute 'get_data_model'",
+  "GN_Grandpa_Anim_GN_Endo_GN_Walk: AttributeError: 'AnimSequence' object has no attribute 'get_data_model'",
+  "GN_Grandpa_Anim_GN_Endo_GN_Charge: AttributeError: 'AnimSequence' object has no attribute 'get_data_model'",
+  "GN_Grandpa_Anim_GN_Endo_GN_Grab: AttributeError: 'AnimSequence' object has no attribute 'get_data_model'"
+ ]
+}

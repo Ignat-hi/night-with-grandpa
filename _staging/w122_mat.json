@@ -1,0 +1,91 @@
+{
+ "errors": [],
+ "materials": {
+  "/Game/GN_Character/GN_Cloth": {
+   "class": "Material",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "shading_model": "<MaterialShadingModel.MSM_CLOTH: 8>",
+   "two_sided": "True",
+   "used_with_skeletal_mesh": "True",
+   "scalar_err": "'Material' object has no attribute 'get_num_scalar_parameters'",
+   "vector_err": "'Material' object has no attribute 'get_num_vector_parameters'",
+   "texture_err": "'Material' object has no attribute 'get_num_texture_parameters'",
+   "base_err": "Material: Failed to find property 'parent' for attribute 'parent' on 'Material'",
+   "scalars": [],
+   "vectors": [],
+   "textures": [],
+   "expr_err": "'Material' object has no attribute 'get_num_expressions'"
+  },
+  "/Game/GN_Character/GN_Face": {
+   "class": "Material",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "two_sided": "True",
+   "used_with_skeletal_mesh": "True",
+   "scalar_err": "'Material' object has no attribute 'get_num_scalar_parameters'",
+   "vector_err": "'Material' object has no attribute 'get_num_vector_parameters'",
+   "texture_err": "'Material' object has no attribute 'get_num_texture_parameters'",
+   "base_err": "Material: Failed to find property 'parent' for attribute 'parent' on 'Material'",
+   "scalars": [],
+   "vectors": [],
+   "textures": [],
+   "expr_err": "'Material' object has no attribute 'get_num_expressions'"
+  },
+  "/Game/GN_Character/GN_Metal": {
+   "class": "Material",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "two_sided": "True",
+   "used_with_skeletal_mesh": "True",
+   "scalar_err": "'Material' object has no attribute 'get_num_scalar_parameters'",
+   "vector_err": "'Material' object has no attribute 'get_num_vector_parameters'",
+   "texture_err": "'Material' object has no attribute 'get_num_texture_parameters'",
+   "base_err": "Material: Failed to find property 'parent' for attribute 'parent' on 'Material'",
+   "scalars": [],
+   "vectors": [],
+   "textures": [],
+   "expr_err": "'Material' object has no attribute 'get_num_expressions'"
+  }
+ },
+ "mesh": {
+  "path": "/Game/GN_Character/GN_Grandpa_v43",
+  "class": "SkeletalMesh",
+  "slots": [
+   {
+    "slot": 0,
+    "imported_err": "SkeletalMaterial: Failed to find property 'imported_material_interface' for attribute 'imported_material_interface' on '",
+    "slot_name": "GN_Face"
+   },
+   {
+    "slot": 1,
+    "imported_err": "SkeletalMaterial: Failed to find property 'imported_material_interface' for attribute 'imported_material_interface' on '",
+    "slot_name": "GN_Metal"
+   },
+   {
+    "slot": 2,
+    "imported_err": "SkeletalMaterial: Failed to find property 'imported_material_interface' for attribute 'imported_material_interface' on '",
+    "slot_name": "GN_Cloth"
+   }
+  ],
+  "bounds": {
+   "origin": [
+    1.274,
+    0.532,
+    93.538
+   ],
+   "box_extent": [
+    35.625,
+    25.832,
+    96.027
+   ]
+  },
+  "skeleton": "GN_Grandpa_Skeleton",
+  "clothing_assets": [
+   "ChaosClothAssetSKMClothingAsset_0",
+   "ChaosClothAssetSKMClothingAsset_1",
+   "ChaosClothAssetSKMClothingAsset_2"
+  ],
+  "clothing_count": 3
+ },
+ "textures": {}
+}

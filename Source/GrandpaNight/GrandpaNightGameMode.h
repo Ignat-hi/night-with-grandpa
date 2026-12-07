@@ -98,7 +98,12 @@ enum class EGNChaseOutcome : uint8
 	Escape		UMETA(DisplayName = "Escape — reached the gates / the top"),
 	LosesHim	UMETA(DisplayName = "Lost him — the gap grew past the limit"),
 	Timeout		UMETA(DisplayName = "Timeout — the beat ran out of time"),
-	Captured	UMETA(DisplayName = "Captured — he reached you")
+	Captured	UMETA(DisplayName = "Captured — he reached you"),
+	/** The night itself ended (dawn or a lose) while the beat was still open.
+	 *  Appended last so existing serialized values keep their ordinals.
+	 *  FinishNight closes an overlapping beat with this instead of reusing
+	 *  Timeout, which would claim the beat ran out of time when it did not. */
+	NightEnded	UMETA(DisplayName = "Night ended — a result closed the beat")
 };
 
 /**
@@ -366,8 +371,14 @@ public:
 	 *  scheduled to hunt them. The AI's state is written by its own perception
 	 *  and nothing else. This paragraph used to argue that reaching a silent
 	 *  player would be wrong; a packaged run showed the opposite failure — a
-	 *  night won by standing still — and the lure is the correction. */
-	void StartChaseBeat(EGNChaseBeat Beat);
+	 *  night won by standing still — and the lure is the correction.
+	 *
+	 *  Returns TRUE iff the beat actually opened. Every refusal (no rule row,
+	 *  another beat already active) logs and returns false, and the caller must
+	 *  treat false as "not started": CheckChaseTriggers only marks a row fired
+	 *  on true, so a trigger that arrives during an open beat is deferred
+	 *  instead of being consumed (RV04-04). */
+	bool StartChaseBeat(EGNChaseBeat Beat);
 
 	/** Closes a beat and records how it went. The only caller of
 	 *  AGNCharacter::SetChaseGateOpen(false). */
@@ -612,6 +623,16 @@ protected:
 	 * the player is being timed against (GDD.md:43 — Phase 1 is "any time").
 	 * A property here rather than a branch on the level's name inside the
 	 * widget, which the spec forbids.
+	 *
+	 * ⛔ THE SPEC'S PER-LEVEL ROUTE IS NOT IMPLEMENTED, AND THAT GAP IS RECORDED
+	 * RATHER THAN PAPERED OVER (RV16-F11). UI_SPEC.md:126 says the per-level
+	 * value is "set by the level Blueprint, not a hardcoded branch"; what ships
+	 * is ONE GameMode-wide value applied to every map by EnsureHudWidget
+	 * (GrandpaNightGameMode.cpp:3140). So L_FactoryNight's Phase 2 clock would
+	 * still render at 50 %, and there is no data path to change it per level
+	 * without a GameMode subclass or a level-placed override actor — neither of
+	 * which exists today. This is a Phase 2 item, not a defect at the shipped
+	 * Phase 1 values.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|HUD")
 	float HudClockOpacity = 0.5f;
@@ -701,7 +722,7 @@ protected:
 	 *         uninspectable world returns TRUE, so this never removes a
 	 *         candidate the engine itself would have used.
 	 */
-	bool CanPawnFitAt(const APlayerStart& Start) const;
+	bool CanPawnFitAt(const APlayerStart& Start);
 
 	/**
 	 * Centroid of the level's authored static geometry, in XY.
@@ -1025,11 +1046,28 @@ private:
 	 * on-screen clock the night's only progress bar, and row 1 of the coverage
 	 * matrix records seven boundaries with nothing attached.
 	 *
-	 * Hour 0 gets HourZeroMark (ignat_03, "just six hours till dawn" — the one
-	 * line in the pack that is about the clock). Later hours get HourMark, which
-	 * is currently SILENT and says so in the log: there is no clock-tick asset
-	 * in any lane, and faking one out of an unrelated prop would be worse than
-	 * the gap.
+	 * ⛔ HOUR 0 IS DESIGNED FOR HourZeroMark (ignat_03, "just six hours till
+	 * dawn" — the one line in the pack that is about the clock) AND DOES NOT GET
+	 * IT THROUGH THIS PATH TODAY. LastAnnouncedHour starts at 0 (below) and the
+	 * boundary test is a strict `>`, so the 0:00 boundary is never announced.
+	 * In the shipped build the line is instead delivered by the CS_01_Gate
+	 * cutscene's event track at t=5.000 s; on a level with no intro cutscene the
+	 * clock row has no owner at all. Measured: no `hour=0` line in the 360 s
+	 * w92_runE.log.
+	 *
+	 * ⛔ DO NOT "FIX" THAT BY INITIALIZING LastAnnouncedHour TO -1. It makes
+	 * hour 0 fire on the first tick, and the park's cutscene then restarts the
+	 * same ignat_03 about five seconds later (UGNVoiceSubsystem::PlayVoiceLine
+	 * stops the active line and starts the new one; there is no dedupe). The
+	 * row and the cutscene are two owners of one line, and the ownership
+	 * decision belongs to GNAudioPlayMap.cpp (the HourZeroMark row) and the
+	 * cutscene asset (CS_01_Gate.json) — neither is this file. Until that is
+	 * decided, the honest state is: cutscene owns the park, clock announces 1..6.
+	 *
+	 * Later hours get HourMark, which is currently SILENT and says so in the
+	 * log: there is no clock-tick asset in any lane, and faking one out of an
+	 * unrelated prop would be worse than the gap. At the 6:00 boundary the cue
+	 * index is clamped to the last row while the log prints the real hour.
 	 */
 	void PlayNightClockBeat(int32 Hour);
 
@@ -1163,6 +1201,11 @@ public:
 	 *  warning is a single line per night rather than 60 of them. */
 	bool bLoggedBadClockRate = false;
 
+	/** The last boundary CheckHourBoundary announced. Starts at 0, NOT -1, and
+	 *  the difference is a cross-file ownership decision rather than a bug in
+	 *  this initializer: -1 would announce hour 0 here while the CS_01_Gate
+	 *  cutscene also plays ignat_03, restarting the line ~5 s later. See the
+	 *  PlayNightClockBeat doc above for the full account and the two owners. */
 	int32 LastAnnouncedHour = 0;
 
 	EGNProximity CurrentProximityTier = EGNProximity::Far;

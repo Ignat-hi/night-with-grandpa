@@ -1,0 +1,167 @@
+{
+ "mode": "REAL",
+ "errors": [],
+ "bounds_probes": {
+  "cm36": {
+   "files": [
+    "/Game/TempW94bounds/Probe94_cm36.Probe94_cm36",
+    "/Game/TempW94bounds/Probe94_cm36_Skeleton.Probe94_cm36_Skeleton"
+   ],
+   "anims": false,
+   "bounds": {
+    "half": [
+     35.62499237060547,
+     25.832051277160645,
+     96.02710437774658
+    ],
+    "origin": [
+     1.2741737365722656,
+     0.532496452331543,
+     93.5376844406128
+    ],
+    "sphere": 105.62972938413782
+   },
+   "n_bones": 25,
+   "bad_scales": [],
+   "ref_pelvis": [
+    0.0,
+    -94.9999988079071,
+    1.6940658945086007e-21
+   ],
+   "ref_head": [
+    0.0,
+    -10.049905627965899,
+    7.450580596923828e-07
+   ],
+   "ref_GN_Endo": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "fix3anim": {
+   "files": [
+    "/Game/TempW94bounds/Probe94_fix3anim.Probe94_fix3anim",
+    "/Game/TempW94bounds/Probe94_fix3anim_Skeleton.Probe94_fix3anim_Skeleton",
+    "/Game/TempW94bounds/Probe94_fix3animGN_Endo_GN_Charge.Probe94_fix3animGN_Endo_GN_Charge",
+    "/Game/TempW94bounds/Probe94_fix3animGN_Endo_GN_Grab.Probe94_fix3animGN_Endo_GN_Grab",
+    "/Game/TempW94bounds/Probe94_fix3animGN_Endo_GN_Idle.Probe94_fix3animGN_Endo_GN_Idle",
+    "/Game/TempW94bounds/Probe94_fix3animGN_Endo_GN_Walk.Probe94_fix3animGN_Endo_GN_Walk"
+   ],
+   "anims": true,
+   "bounds": {
+    "half": [
+     49.218414306640625,
+     162.55361795425415,
+     66.17394065856934
+    ],
+    "origin": [
+     0.0,
+     172.0311598777771,
+     -18.680803298950195
+    ],
+    "sphere": 182.2775944518733
+   },
+   "n_bones": 25,
+   "bad_scales": [],
+   "ref_pelvis": [
+    0.0,
+    -95.00000000000001,
+    0.0
+   ],
+   "ref_head": [
+    0.0,
+    -10.049858093261719,
+    1.490116126490193e-06
+   ],
+   "ref_GN_Endo": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "fix3noanim": {
+   "files": [
+    "/Game/TempW94bounds/Probe94_fix3noanim.Probe94_fix3noanim",
+    "/Game/TempW94bounds/Probe94_fix3noanim_Skeleton.Probe94_fix3noanim_Skeleton"
+   ],
+   "anims": false,
+   "bounds": {
+    "half": [
+     49.218414306640625,
+     162.55361795425415,
+     66.17394065856934
+    ],
+    "origin": [
+     0.0,
+     172.0311598777771,
+     -18.680803298950195
+    ],
+    "sphere": 182.2775944518733
+   },
+   "n_bones": 25,
+   "bad_scales": [],
+   "ref_pelvis": [
+    0.0,
+    -95.00000000000001,
+    0.0
+   ],
+   "ref_head": [
+    0.0,
+    -10.049858093261719,
+    1.490116126490193e-06
+   ],
+   "ref_GN_Endo": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "cloth_loaded": true,
+ "materials_before": [
+  "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+  "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+  "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial"
+ ],
+ "bounds_before": {
+  "half": [
+   49.218414306640625,
+   162.55361795425415,
+   66.17394065856934
+  ],
+  "origin": [
+   0.0,
+   172.0311598777771,
+   -18.680803298950195
+  ],
+  "sphere": 182.2775944518733
+ },
+ "physics_before": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+ "n_bones": 25,
+ "bad_scales": [],
+ "lib_reflected": true,
+ "materials_assigned": [
+  true,
+  true,
+  true
+ ],
+ "materials_after_cold": [
+  "/Game/GN_Character/GN_Face.GN_Face",
+  "/Game/GN_Character/GN_Metal.GN_Metal",
+  "/Game/GN_Character/GN_Cloth.GN_Cloth"
+ ],
+ "materials_after_inproc": [
+  "/Game/GN_Character/GN_Face.GN_Face",
+  "/Game/GN_Character/GN_Metal.GN_Metal",
+  "/Game/GN_Character/GN_Cloth.GN_Cloth"
+ ],
+ "physics_after": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+ "cloth_skeleton_before": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+ "cloth_phys_before": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+ "census_before_raw_type": "GNClothAuthorResult",
+ "bind_raw": "(<Struct 'GNClothAuthorResult' (0x0000000281C573C0) {passed: True, asset_path: \"/Game/GN_Character/GN_Grandpa_v43\", stages: ((Stage=\"target_section\",bPassed=True,Numbers=((\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"requested_lod\", 0.000000),(\"requested_section\", 2.000000),(\"sim_models\", 1.000000)),Notes=\"LOD 0 section 2 of 3, cloth LOD 0, 1 sim model(s)\"),(Stage=\"wrapper\",bPassed=True,Numbers=((\"outer_is_the_mesh\", 1.000000)),Notes=\"ChaosClothAssetSKMClothingAsset_0 outered by GN_Grandpa_v43, asset set\"),(Stage=\"clothing_array\",bPassed=True,Numbers=((\"array_before\", 0.000000),(\"array_after\", 1.000000),(\"wrapper_index\", 0.000000)),Notes=\"0 -> 1 entries, wrapper at index 0\"),(Stage=\"user_sections_data\",bPassed=True,Numbers=((\"original_data_section_index\", 2.000000),(\"asset_guid_",
+ "bind_failures": "",
+ "bind_passed": true,
+ "ok": true
+}

@@ -1,0 +1,83 @@
+{
+ "phase": "done",
+ "errors": [],
+ "steps": {
+  "before": {
+   "class": "SkeletalMesh",
+   "bounds": {
+    "height_cm": 325.107,
+    "width_cm": 98.437,
+    "bottom_z_cm": 9.478,
+    "top_z_cm": 334.585
+   },
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "materials": [
+    "/Game/GN_Character/GN_Face.GN_Face",
+    "/Game/GN_Character/GN_Metal.GN_Metal",
+    "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   ],
+   "clothing": [
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0",
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_1"
+   ]
+  },
+  "options": {
+   "mesh.import_uniform_scale": "set",
+   "ui.skeleton": "set",
+   "ui.create_physics_asset": "set",
+   "ui.auto_compute_lod_distances": "set"
+  },
+  "reimported": true,
+  "after": {
+   "class": "SkeletalMesh",
+   "bounds": {
+    "height_cm": 192.054,
+    "width_cm": 71.25,
+    "bottom_z_cm": -2.489,
+    "top_z_cm": 189.565
+   },
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "materials": [
+    "/Game/GN_Character/GN_Face.GN_Face",
+    "/Game/GN_Character/GN_Metal.GN_Metal",
+    "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   ],
+   "clothing": [
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0",
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_1"
+   ]
+  },
+  "bind": "(<Struct 'GNClothAuthorResult' (0x000000028AFE5C40) {passed: True, asset_path: \"/Game/GN_Character/GN_Grandpa_v43\", stages: ((Stage=\"target_section\",bPassed=True,Numbers=((\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"requested_lod\", 0.000000),(\"requested_section\", 2.000000),(\"sim_models\", 1.000000)),Notes=\"LOD 0 section 2 of 3, cloth LOD 0, 1 sim model(s)\"),(Stage=\"wrapper\",bPassed=True,Numbers=((\"outer_is_the_mesh\", 1.000000)),Notes=\"ChaosClothAssetSKMClothingAsset_2 outered by GN_Grandpa_v43, asset set\"),(Stage=\"clothing_array\",bPassed=True,Numbers=((\"array_before\", 2.000000),(\"array_after\", 3.000000),(\"wrapper_index\", 2.000000)),Notes=\"2 -> 3 entries, wrapper at index 2\"),(Stage=\"user_sections_data\",bPassed=True,Numbers=((\"original_data_section_index\", 2.000000),(\"asset_guid_valid\", 1.000000),(\"asset_lod_index\", 0.000000),(\"correspond_cloth_asset_index\", 2.000000)),Notes=\"UserSectionsData[OriginalDataSectionIndex=2] <- guid=FCA54968405343D4E9E3CD82E9567166 asset_lod=0 correspond_index=2 (written BEFORE BindToSkeletalMesh so its scope-exit PostEditChange propagates it forward)\"),(Stage=\"bind\",bPassed=True,Numbers=((\"bound\", 1.000000)),Notes=\"BindToSkeletalMesh(LOD 0, section 2, cloth LOD 0)\"),(Stage=\"engine_lookup\",bPassed=True,Numbers=((\"resolves\", 1.000000),(\"resolves_to_our_wrapper\", 1.000000)),Notes=\"GetSectionClothingAsset(0,2) -> ChaosClothAssetSKMClothingAsset_2\"),(Stage=\"save\",bPassed=True,Numbers=((\"saved\", 1.000000),(\"file_bytes\", 7522548.000000)),Notes=\"E:/GNight/Content/GN_Character/GN_Grandpa_v43.uasset\")), failures: \"\"}>, '')",
+  "census": "<Struct 'GNClothAuthorResult' (0x0000000239A27B70) {passed: True, asset_path: \"/Game/GN_Character/GN_Grandpa_v43\", stages: ((Stage=\"section_table\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 3.000000),(\"has_active_clothing\", 1.000000),(\"section_resolves\", 1.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 1.000000)),Notes=\"[0 mat=0 tris=3452 verts=1794] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=32662 verts=16738 BOUND] \"),(Stage=\"binding\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 3.000000),(\"has_active_clothing\", 1.000000),(\"section_resolves\", 1.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 1.000000),(\"resolved_is_wrapper\", 1.000000),(\"inner_asset_is_chaos\", 1.000000),(\"inner_sim_models\", 1.000000)),Notes=\"LOD 0 section 2 -> wrapper ChaosClothAssetSKMClothingAsset_2 -> CA_GN_Cloak (1 sim model(s))\")), failures: \"\"}>",
+  "final": {
+   "class": "SkeletalMesh",
+   "bounds": {
+    "height_cm": 192.054,
+    "width_cm": 71.25,
+    "bottom_z_cm": -2.489,
+    "top_z_cm": 189.565
+   },
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "materials": [
+    "/Game/GN_Character/GN_Face.GN_Face",
+    "/Game/GN_Character/GN_Metal.GN_Metal",
+    "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   ],
+   "clothing": [
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0",
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_1",
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_2"
+   ]
+  }
+ },
+ "verdict": {
+  "height_before_cm": 325.107,
+  "height_after_cm": 192.054,
+  "height_ok": true,
+  "bottom_near_zero": true,
+  "shared_skeleton": true,
+  "materials_ok": true,
+  "cloth_bound": true,
+  "all_ok": true
+ }
+}

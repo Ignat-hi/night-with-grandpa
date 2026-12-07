@@ -1,0 +1,122 @@
+{
+ "control": [
+  [
+   "AAA_Cover_01",
+   "dloc=0.00 daabb=0.06",
+   "census_rot=[-23.0, 180.0, 180.0] live_rot_rpy=[180, -23.0, 180]"
+  ],
+  [
+   "AAA_Cover_02",
+   "dloc=0.00 daabb=0.07",
+   "census_rot=[46.0, 0.0, -0.0] live_rot_rpy=[0, 46.0, 0]"
+  ],
+  [
+   "AAA_Cover_03",
+   "dloc=0.00 daabb=0.08",
+   "census_rot=[-69.0, 180.0, 180.0] live_rot_rpy=[180, -69.0, 180]"
+  ],
+  [
+   "AAA_Cover_04",
+   "dloc=0.00 daabb=0.07",
+   "census_rot=[88.0, 180.0, 180.0] live_rot_rpy=[180, 88.0, 180]"
+  ],
+  [
+   "AAA_Cover_05",
+   "dloc=0.00 daabb=0.08",
+   "census_rot=[-65.0, 0.0, -0.0] live_rot_rpy=[0, -65, 0]"
+  ],
+  [
+   "AAA_Cover_06",
+   "dloc=0.00 daabb=0.08",
+   "census_rot=[42.0, 180.0, 180.0] live_rot_rpy=[180, 42.0, 180]"
+  ],
+  [
+   "AAA_Cover_07",
+   "dloc=0.00 daabb=0.06",
+   "census_rot=[-19.0, 0.0, -0.0] live_rot_rpy=[0, -19, 0]"
+  ],
+  [
+   "AAA_Cover_08",
+   "dloc=0.00 daabb=0.05",
+   "census_rot=[-4.0, 180.0, 180.0] live_rot_rpy=[180, -4.0, 180]"
+  ],
+  [
+   "AAA_Cover_09",
+   "dloc=0.00 daabb=0.08",
+   "census_rot=[27.0, 0.0, -0.0] live_rot_rpy=[0, 27.0, 0]"
+  ],
+  [
+   "AAA_Cover_10",
+   "dloc=0.00 daabb=0.08",
+   "census_rot=[-50.0, 180.0, 180.0] live_rot_rpy=[180, -50.0, 180]"
+  ],
+  [
+   "AAA_Cover_11",
+   "dloc=0.00 daabb=0.05",
+   "census_rot=[73.0, 0.0, -0.0] live_rot_rpy=[0, 73.0, 0]"
+  ],
+  [
+   "AAA_Cover_12",
+   "dloc=0.00 daabb=0.05",
+   "census_rot=[-84.0, 0.0, -0.0] live_rot_rpy=[0, -84.0, 0]"
+  ],
+  [
+   "AAA_Chain_01",
+   "dloc=0.00 daabb=0.06",
+   "census_rot=[0.0, 0.0, 0.0] live_rot_rpy=[0, 0, 0]"
+  ],
+  [
+   "AAA_Chain_02",
+   "dloc=0.00 daabb=0.06",
+   "census_rot=[0.0, 0.0, 0.0] live_rot_rpy=[0, 0, 0]"
+  ],
+  [
+   "AAA_Chain_03",
+   "dloc=0.00 daabb=0.06",
+   "census_rot=[0.0, 0.0, 0.0] live_rot_rpy=[0, 0, 0]"
+  ],
+  [
+   "AAA_Chain_04",
+   "dloc=0.00 daabb=0.06",
+   "census_rot=[0.0, 0.0, 0.0] live_rot_rpy=[0, 0, 0]"
+  ],
+  [
+   "AAA_WallMoss_01",
+   "dloc=0.00 daabb=0.09",
+   "census_rot=[0.0, 0.0, 0.0] live_rot_rpy=[0, 0, 0]"
+  ],
+  [
+   "AAA_WallMoss_02",
+   "dloc=0.00 daabb=0.09",
+   "census_rot=[0.0, 0.0, 0.0] live_rot_rpy=[0, 0, 0]"
+  ],
+  [
+   "AAA_WallMoss_03",
+   "dloc=0.00 daabb=0.09",
+   "census_rot=[0.0, 0.0, 0.0] live_rot_rpy=[0, 0, 0]"
+  ],
+  [
+   "AAA_WallMoss_04",
+   "dloc=0.00 daabb=0.09",
+   "census_rot=[0.0, 0.0, 0.0] live_rot_rpy=[0, 0, 0]"
+  ],
+  [
+   "SM_Gazebo",
+   "dloc=0.00 daabb=0.00",
+   "census_rot=[0.0, 0.0, 0.0] live_rot_rpy=[0, 0, 0]"
+  ],
+  [
+   "SM_Carousel",
+   "dloc=0.00 daabb=0.00",
+   "census_rot=[0.0, 0.0, 0.0] live_rot_rpy=[0, 0, 0]"
+  ],
+  [
+   "SM_Ground_Park_Geo",
+   "NOT FOUND LIVE",
+   null
+  ]
+ ],
+ "n": 22,
+ "loc_match": 22,
+ "aabb_match": 22
+}

@@ -1,0 +1,191 @@
+{
+ "errors": [],
+ "warnings": [],
+ "steps": {
+  "face_border": {
+   "n": 94,
+   "adj_degrees": [
+    2
+   ]
+  },
+  "face_dome": {
+   "moved": 1774,
+   "bulge_cm": 1.5,
+   "half_width_cm": 8.59
+  },
+  "rim_uv": {
+   "uv": [
+    0.21484,
+    0.01172
+   ],
+   "luma": 0.00168
+  },
+  "face_rim": {
+   "loop": 94,
+   "quads": 94,
+   "flipped": 0,
+   "depth_cm": [
+    4.72,
+    7.52
+   ],
+   "inside_hood_after": 94
+  },
+  "hood_hem": {
+   "moved": 1533,
+   "z_min_before_cm": 142.002
+  },
+  "actions_exported_as": [
+   "GN_Charge",
+   "GN_Grab",
+   "GN_Idle",
+   "GN_Walk"
+  ]
+ },
+ "before": {
+  "verts": 25965,
+  "polys": 40905,
+  "materials": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "bones": 24,
+  "actions": [
+   "GN_Endo|GN_Endo|GN_Charge",
+   "GN_Endo|GN_Endo|GN_Grab",
+   "GN_Endo|GN_Endo|GN_Idle",
+   "GN_Endo|GN_Endo|GN_Walk"
+  ],
+  "bbox_z_cm": [
+   -2.489,
+   189.565
+  ],
+  "boundary_edges": 934,
+  "non_manifold": 0
+ },
+ "foot_boxes_before": [
+  {
+   "verts": [
+    4862,
+    4863,
+    4864,
+    4865,
+    4866,
+    4867,
+    4868,
+    4869
+   ],
+   "cx": 9.999999962747097,
+   "x_cm": [
+    5.5,
+    14.5
+   ],
+   "y_cm": [
+    -26.36,
+    -2.03
+   ],
+   "z_cm": [
+    0.445,
+    7.429
+   ],
+   "groups": [
+    19
+   ]
+  },
+  {
+   "verts": [
+    6114,
+    6115,
+    6116,
+    6117,
+    6118,
+    6119,
+    6120,
+    6121
+   ],
+   "cx": -10.000000335276127,
+   "x_cm": [
+    -14.5,
+    -5.5
+   ],
+   "y_cm": [
+    -24.59,
+    -0.2
+   ],
+   "z_cm": [
+    -2.489,
+    5.307
+   ],
+   "groups": [
+    21,
+    22
+   ]
+  }
+ ],
+ "after": {
+  "verts": 26335,
+  "polys": 41307,
+  "bbox_z_cm": [
+   0.0,
+   189.565
+  ],
+  "normals_fallback": 188
+ },
+ "gates": {
+  "skirt_identical": true,
+  "skirt_verts": [
+   10309,
+   10309
+  ],
+  "boundary_edges": 934,
+  "non_manifold": 0,
+  "boots": [
+   {
+    "side": "L",
+    "verts": 146,
+    "faces": 160,
+    "z_min_cm": 0.0,
+    "z_max_cm": 8.6,
+    "y_cm": [
+     -25.4,
+     -1.1
+    ],
+    "x_cm": [
+     5.3,
+     14.7
+    ]
+   },
+   {
+    "side": "R",
+    "verts": 146,
+    "faces": 160,
+    "z_min_cm": 0.0,
+    "z_max_cm": 8.6,
+    "y_cm": [
+     -25.4,
+     -1.1
+    ],
+    "x_cm": [
+     -14.7,
+     -5.3
+    ]
+   }
+  ],
+  "expected": {
+   "verts": 26335,
+   "polys": 41307,
+   "boundary_edges": 934
+  },
+  "measured": {
+   "verts": 26335,
+   "polys": 41307,
+   "boundary_edges": 934
+  },
+  "soles_equal": true,
+  "boots_mirrored": true,
+  "flat_faces": 0
+ },
+ "staged": "E:/GNight/_staging/w174_patched.fbx",
+ "staged_bytes": 2281500,
+ "ok": true
+}

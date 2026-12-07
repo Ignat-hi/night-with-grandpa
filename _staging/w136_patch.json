@@ -1,0 +1,53 @@
+{
+ "errors": [],
+ "steps": {
+  "open_before": 809,
+  "cells_tested": 828,
+  "diagnosis": {
+   "faces_in_box": 200,
+   "edges_by_link_faces": {
+    "2": 367
+   },
+   "faces_not_layer_like": 172,
+   "y_range": [
+    -0.036,
+    0.225
+   ]
+  },
+  "boundary_edges_found": 0,
+  "lip_faces_cut": 168,
+  "boundary_edges_after_cut": 96,
+  "fills": [
+   {
+    "loop_edges": 48,
+    "faces_added": 1,
+    "z": 0.625
+   },
+   {
+    "loop_edges": 48,
+    "faces_added": 1,
+    "z": 0.625
+   }
+  ],
+  "verts_after": 25963,
+  "polys_before": 40977,
+  "polys_after": 40811,
+  "open_after": 0,
+  "open_after_final": 0
+ },
+ "materials": [
+  "GN_Face",
+  "GN_Metal",
+  "GN_Cloth"
+ ],
+ "cloth_slot": 2,
+ "box": [
+  -0.088,
+  0.026,
+  0.542,
+  0.71
+ ],
+ "shot": "E:/GNight/Saved/shots/w136_patched_front.png",
+ "staged": "E:/GNight/_staging/w136_patched.fbx",
+ "ok": true
+}

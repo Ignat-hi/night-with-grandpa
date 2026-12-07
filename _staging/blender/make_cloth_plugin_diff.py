@@ -32,7 +32,7 @@ import sys
 
 PROJECT = r"E:\GNight"
 UPROJECT = os.path.join(PROJECT, "NightWithGrandpa.uproject")
-ENGINE = r"C:\Users\Ignat\UE5.8\UE_5.8\Engine"
+ENGINE = r"E:\fortnite\UE_5.9\Engine"
 
 ENTRY_NAME = "ChaosClothAssetEditorCore"
 

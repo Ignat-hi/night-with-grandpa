@@ -1,0 +1,34 @@
+{
+ "materials": [
+  {
+   "name": "GN_Face",
+   "use_nodes": true,
+   "use_backface_culling": false,
+   "blend_method": "HASHED",
+   "nodes": [
+    "ShaderNodeBsdfPrincipled base=(0.8, 0.8, 0.8, 1.0) rough=0.500 metal=0.000",
+    "  ShaderNodeNormalMap"
+   ]
+  },
+  {
+   "name": "GN_Metal",
+   "use_nodes": true,
+   "use_backface_culling": false,
+   "blend_method": "HASHED",
+   "nodes": [
+    "ShaderNodeBsdfPrincipled base=(0.72, 0.74, 0.76, 1.0) rough=0.350 metal=0.900",
+    "  ShaderNodeNormalMap"
+   ]
+  },
+  {
+   "name": "GN_Cloth",
+   "use_nodes": true,
+   "use_backface_culling": false,
+   "blend_method": "HASHED",
+   "nodes": [
+    "ShaderNodeBsdfPrincipled base=(0.03, 0.03, 0.035, 1.0) rough=0.850 metal=0.000",
+    "  ShaderNodeNormalMap"
+   ]
+  }
+ ]
+}

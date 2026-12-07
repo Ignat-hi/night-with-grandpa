@@ -1,0 +1,674 @@
+[
+ {
+  "file": "AFTER1_W22_g000.png",
+  "t": 0.223,
+  "threat_loc": [
+   624.0,
+   1197.0,
+   348.2
+  ],
+  "dist_cm": 1445.8,
+  "eye_px": [
+   208.7,
+   31.3
+  ],
+  "crop_box": [
+   123,
+   0,
+   293,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g000_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g014.png",
+  "t": 0.623,
+  "threat_loc": [
+   624.0,
+   1197.0,
+   348.2
+  ],
+  "dist_cm": 1445.8,
+  "eye_px": [
+   208.7,
+   31.3
+  ],
+  "crop_box": [
+   123,
+   0,
+   293,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g014_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g020.png",
+  "t": 1.023,
+  "threat_loc": [
+   680.0,
+   1164.8,
+   348.2
+  ],
+  "dist_cm": 1383.4,
+  "eye_px": [
+   191.8,
+   27.9
+  ],
+  "crop_box": [
+   106,
+   0,
+   276,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g020_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g021.png",
+  "t": 1.356,
+  "threat_loc": [
+   729.2,
+   1136.6,
+   348.2
+  ],
+  "dist_cm": 1328.7,
+  "eye_px": [
+   175.7,
+   24.7
+  ],
+  "crop_box": [
+   90,
+   0,
+   260,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g021_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g022.png",
+  "t": 1.69,
+  "threat_loc": [
+   778.3,
+   1108.4,
+   348.2
+  ],
+  "dist_cm": 1274.1,
+  "eye_px": [
+   158.2,
+   21.2
+  ],
+  "crop_box": [
+   73,
+   0,
+   243,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g022_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g023.png",
+  "t": 2.023,
+  "threat_loc": [
+   827.5,
+   1080.2,
+   348.2
+  ],
+  "dist_cm": 1219.4,
+  "eye_px": [
+   139.1,
+   17.4
+  ],
+  "crop_box": [
+   54,
+   0,
+   224,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g023_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g024.png",
+  "t": 2.356,
+  "threat_loc": [
+   876.6,
+   1052.0,
+   348.2
+  ],
+  "dist_cm": 1164.8,
+  "eye_px": [
+   118.2,
+   13.2
+  ],
+  "crop_box": [
+   33,
+   0,
+   203,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g024_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g025.png",
+  "t": 2.69,
+  "threat_loc": [
+   925.8,
+   1023.7,
+   348.2
+  ],
+  "dist_cm": 1110.0,
+  "eye_px": [
+   95.3,
+   8.6
+  ],
+  "crop_box": [
+   10,
+   0,
+   180,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g025_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g026.png",
+  "t": 3.023,
+  "threat_loc": [
+   974.9,
+   995.5,
+   348.2
+  ],
+  "dist_cm": 1055.4,
+  "eye_px": [
+   70.0,
+   3.5
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g026_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g027.png",
+  "t": 3.356,
+  "threat_loc": [
+   1024.0,
+   967.3,
+   348.2
+  ],
+  "dist_cm": 1000.8,
+  "eye_px": [
+   42.0,
+   -2.1
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g027_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g028.png",
+  "t": 3.709,
+  "threat_loc": [
+   1026.8,
+   907.4,
+   348.2
+  ],
+  "dist_cm": 956.9,
+  "eye_px": [
+   71.9,
+   -7.1
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g028_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g029.png",
+  "t": 4.043,
+  "threat_loc": [
+   1026.8,
+   907.4,
+   348.2
+  ],
+  "dist_cm": 956.9,
+  "eye_px": [
+   71.9,
+   -7.1
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g029_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g030.png",
+  "t": 4.376,
+  "threat_loc": [
+   1026.8,
+   907.4,
+   348.2
+  ],
+  "dist_cm": 956.9,
+  "eye_px": [
+   71.9,
+   -7.1
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g030_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g031.png",
+  "t": 4.709,
+  "threat_loc": [
+   1003.7,
+   955.4,
+   348.2
+  ],
+  "dist_cm": 1006.9,
+  "eye_px": [
+   66.3,
+   -1.5
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g031_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g032.png",
+  "t": 5.043,
+  "threat_loc": [
+   979.1,
+   1006.4,
+   348.2
+  ],
+  "dist_cm": 1060.0,
+  "eye_px": [
+   61.0,
+   4.0
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g032_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g033.png",
+  "t": 5.376,
+  "threat_loc": [
+   945.1,
+   1051.8,
+   348.2
+  ],
+  "dist_cm": 1116.0,
+  "eye_px": [
+   66.3,
+   9.1
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g033_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g034.png",
+  "t": 5.709,
+  "threat_loc": [
+   911.1,
+   1097.1,
+   348.2
+  ],
+  "dist_cm": 1171.8,
+  "eye_px": [
+   71.2,
+   13.7
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g034_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g035.png",
+  "t": 6.043,
+  "threat_loc": [
+   877.1,
+   1142.4,
+   348.2
+  ],
+  "dist_cm": 1227.7,
+  "eye_px": [
+   75.7,
+   18.0
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g035_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g036.png",
+  "t": 6.376,
+  "threat_loc": [
+   843.1,
+   1187.8,
+   348.2
+  ],
+  "dist_cm": 1283.6,
+  "eye_px": [
+   79.7,
+   21.8
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g036_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g037.png",
+  "t": 6.709,
+  "threat_loc": [
+   843.1,
+   1187.8,
+   348.2
+  ],
+  "dist_cm": 1283.6,
+  "eye_px": [
+   79.7,
+   21.8
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g037_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g038.png",
+  "t": 7.043,
+  "threat_loc": [
+   843.1,
+   1187.8,
+   348.2
+  ],
+  "dist_cm": 1283.6,
+  "eye_px": [
+   79.7,
+   21.8
+  ],
+  "crop_box": [
+   0,
+   0,
+   170,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g038_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g039.png",
+  "t": 7.376,
+  "threat_loc": [
+   795.6,
+   1211.9,
+   348.2
+  ],
+  "dist_cm": 1334.2,
+  "eye_px": [
+   100.9,
+   25.0
+  ],
+  "crop_box": [
+   15,
+   0,
+   185,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g039_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g040.png",
+  "t": 7.709,
+  "threat_loc": [
+   795.6,
+   1211.9,
+   348.2
+  ],
+  "dist_cm": 1334.2,
+  "eye_px": [
+   100.9,
+   25.0
+  ],
+  "crop_box": [
+   15,
+   0,
+   185,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g040_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g041.png",
+  "t": 8.043,
+  "threat_loc": [
+   795.6,
+   1211.9,
+   348.2
+  ],
+  "dist_cm": 1334.2,
+  "eye_px": [
+   100.9,
+   25.0
+  ],
+  "crop_box": [
+   15,
+   0,
+   185,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g041_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g042.png",
+  "t": 8.376,
+  "threat_loc": [
+   795.6,
+   1211.9,
+   348.2
+  ],
+  "dist_cm": 1334.2,
+  "eye_px": [
+   100.9,
+   25.0
+  ],
+  "crop_box": [
+   15,
+   0,
+   185,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g042_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g043.png",
+  "t": 8.709,
+  "threat_loc": [
+   795.6,
+   1211.9,
+   348.2
+  ],
+  "dist_cm": 1334.2,
+  "eye_px": [
+   100.9,
+   25.0
+  ],
+  "crop_box": [
+   15,
+   0,
+   185,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g043_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g044.png",
+  "t": 9.043,
+  "threat_loc": [
+   806.7,
+   1159.8,
+   348.2
+  ],
+  "dist_cm": 1289.9,
+  "eye_px": [
+   116.2,
+   22.2
+  ],
+  "crop_box": [
+   31,
+   0,
+   201,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g044_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g045.png",
+  "t": 9.376,
+  "threat_loc": [
+   818.6,
+   1104.3,
+   348.2
+  ],
+  "dist_cm": 1242.6,
+  "eye_px": [
+   133.6,
+   19.0
+  ],
+  "crop_box": [
+   48,
+   0,
+   218,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g045_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g046.png",
+  "t": 9.709,
+  "threat_loc": [
+   830.4,
+   1048.9,
+   348.2
+  ],
+  "dist_cm": 1195.5,
+  "eye_px": [
+   152.4,
+   15.6
+  ],
+  "crop_box": [
+   67,
+   0,
+   237,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g046_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g047.png",
+  "t": 10.043,
+  "threat_loc": [
+   842.3,
+   993.5,
+   348.2
+  ],
+  "dist_cm": 1148.2,
+  "eye_px": [
+   172.7,
+   11.8
+  ],
+  "crop_box": [
+   87,
+   0,
+   257,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g047_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g048.png",
+  "t": 10.376,
+  "threat_loc": [
+   854.1,
+   938.1,
+   348.2
+  ],
+  "dist_cm": 1101.1,
+  "eye_px": [
+   194.8,
+   7.8
+  ],
+  "crop_box": [
+   109,
+   0,
+   279,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g048_head.png"
+ },
+ {
+  "file": "AFTER1_W22_g049.png",
+  "t": 10.709,
+  "threat_loc": [
+   866.0,
+   882.7,
+   348.2
+  ],
+  "dist_cm": 1053.9,
+  "eye_px": [
+   218.8,
+   3.4
+  ],
+  "crop_box": [
+   133,
+   0,
+   303,
+   100
+  ],
+  "headpng": "E:\\GNight\\_staging\\w23_headcrops\\AFTER1_W22_g049_head.png"
+ }
+]

@@ -1,13 +1,13 @@
 {
   "Arm": "1",
   "Name": "RT on,  bindless ON  (shipped baseline)",
-  "Resolved": 4,
-  "Nights": 4,
-  "GpuMin": 24.3,
-  "MovReq": 122,
+  "Resolved": 0,
+  "Nights": 1,
+  "GpuMin": 0.0,
+  "MovReq": 40,
   "Interrupt": 0,
   "Crash": 0,
   "Bindless": "on",
   "RT": "on",
-  "Log": "E:\\GNight\\_staging\\soakpie_arm1_144959.log"
+  "Log": "E:\\GNight\\_staging\\soakpie_arm1_051153.log"
 }

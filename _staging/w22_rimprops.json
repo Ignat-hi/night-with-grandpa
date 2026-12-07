@@ -1,0 +1,26 @@
+{
+ "guards": {
+  "bp_sha_start": "109dedac27fd9c49f3cc60790374b45eba965b931ef8c31c92856acfc43c4d3d",
+  "umap_before": {
+   "bytes": 147622,
+   "sha256": "5bf971305286a80e5f85c30889e09eeeee2b8e95ad1c622a57e29907b25ced12"
+  },
+  "umap_after": {
+   "bytes": 200583,
+   "sha256": "fa59e5994c4679bcc4764405b4b94159b28b8da2778c726c59c9541327bce208",
+   "mtime": "18:25:33"
+  },
+  "umap_changed": true,
+  "bp_sha_end": "109dedac27fd9c49f3cc60790374b45eba965b931ef8c31c92856acfc43c4d3d",
+  "bp_unchanged": true
+ },
+ "found_before": [
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SpotLight_0"
+ ],
+ "set_properties_component": {
+  "returnValue": true
+ },
+ "save_assets": {
+  "returnValue": true
+ }
+}

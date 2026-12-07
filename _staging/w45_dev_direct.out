@@ -1,0 +1,15 @@
+LogStorageServerPlatformFile: Display: Found '../../Saved/Cooked/Windows/ue.projectstore'
+LogStorageServerPlatformFile: Display: Using connection settings from ue.projectstore: HostAddrs='[::1]+26.71.113.198+192.168.0.14' and HostPort='8558'
+LogStorageServerPlatformFile: Display: Found '../../Saved/Cooked/Windows/ue.projectstore'
+LogStorageServerPlatformFile: Display: Using password authentication from ue.projectstore
+LogStorageServerPlatformFile: Display: Using settings from ue.projectstore: ServerProject='NightWithGrandpa.d3b8218c' and ServerPlatform='Windows'
+LogCsvProfiler: Display: Metadata set : zenstreaming="1"
+LogStorageServerConnection: Display: Creating zen store connection to [::1]:8558 ("::1").
+LogStorageServerConnection: Display: Send to storage server failed (peer likely closed the connection): GET /prj/NightWithGrandpa.d3b8218c/oplog/Windows
+LogStorageServerConnection: Display: Send to storage server failed (peer likely closed the connection): GET /prj/NightWithGrandpa.d3b8218c/oplog/Windows
+LogStorageServerConnection: Display: Send to storage server failed (peer likely closed the connection): GET /prj/NightWithGrandpa.d3b8218c/oplog/Windows
+LogStorageServerConnection: Display: Send to storage server failed (peer likely closed the connection): GET /prj/NightWithGrandpa.d3b8218c/oplog/Windows
+LogStorageServerConnection: Display: Send to storage server failed (peer likely closed the connection): GET /prj/NightWithGrandpa.d3b8218c/oplog/Windows
+LogStorageServerConnection: Display: Send to storage server failed (peer likely closed the connection): GET /prj/NightWithGrandpa.d3b8218c/oplog/Windows
+LogStorageServerConnection: Display: Send to storage server failed (peer likely closed the connection): GET /prj/NightWithGrandpa.d3b8218c/oplog/Windows
+LogStorageServerConnection: Display: Send to storage server failed (peer likely closed the connection): GET /prj/NightWithGrandpa.d3b8218c/oplog/Windows

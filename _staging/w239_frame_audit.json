@@ -1,0 +1,42 @@
+{
+  "note": "y ranges at each handoff; the mirrored one is the defect",
+  "1_garment_fbx": null,
+  "2_sheet_json_keys": [
+    "axes",
+    "component",
+    "normals",
+    "tris",
+    "verts_cm"
+  ],
+  "2_sheet_json_vertex_key": "verts_cm",
+  "2_sheet_json": {
+    "vertices": 8367,
+    "x": [
+      -34.350818,
+      36.899167
+    ],
+    "y": [
+      -21.926904,
+      25.299552
+    ],
+    "z": [
+      12.728167,
+      189.564788
+    ]
+  },
+  "3_sim_fbx": {
+    "vertices": 5153,
+    "x": [
+      -0.343508,
+      0.368992
+    ],
+    "y": [
+      -0.219269,
+      0.252996
+    ],
+    "z": [
+      0.127282,
+      1.440151
+    ]
+  }
+}

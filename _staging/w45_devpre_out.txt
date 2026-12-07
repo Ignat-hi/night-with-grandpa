@@ -1,0 +1,22 @@
+## window=1312460 found_after=3s pid=71056
+## foreground_is_game=True
+## foreground_before_wake=True
+## wake_click at client(30,690)
+## wake t=0s title_text_px=2055 px_changed_vs_prev=n/a
+## wake t=2s title_text_px=2055 px_changed_vs_prev=21982
+## image bg=35 bands=149-149;166-195;198-227;235-265;
+## rows_client=3
+##   row[0] client 135..164
+##   row[1] client 167..196
+##   row[2] client 204..234
+## hover Play=90,4 (64 slab / 90 hovered / 44 pressed)
+## foreground_before_play_press=True
+## CLICK Play at client=(400,150) screen=(720,306) foreground=True
+## after_click t=0s title_text_px=0
+## FRONT_END_CLOSED_AT=0s
+## after_W px_changed=167171 title_text_px=0
+## NIGHT_RUNNING (input moved the view)
+## night t=0s title_text_px=0 subtitle_band_text_px=0 px_changed_vs_prev=n/a mean=29.27
+## night t=20s title_text_px=0 subtitle_band_text_px=0 px_changed_vs_prev=108337 mean=29.27
+## alive=True dir=E:\GNight\_staging\w45_devpre
+## done

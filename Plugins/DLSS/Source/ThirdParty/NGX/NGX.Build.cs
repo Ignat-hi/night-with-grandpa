@@ -23,32 +23,15 @@ public class NGX : ModuleRules
 
 	protected virtual string GetPlatformDir(ReadOnlyTargetRules Target)
 	{
-		string PlatformDir = Target.Platform.ToString();
-		// We don't ship with arm64 or arm64ec binaries yet, IsSupportedWindowsPlatform() above will return false for arm targets.
-		if (Target.Architecture == UnrealArch.Arm64)
-		{
-			PlatformDir = "WinArm64";
-		}
-		else if (Target.Architecture == UnrealArch.Arm64ec)
-		{
-			PlatformDir = "WinArm64ec";
-		}
-		return PlatformDir;
+		// We don't ship with arm64 or arm64ec binaries, and IsSupportedWindowsPlatform() above
+		// only accepts X64, so the platform directory is always the Win64 one.
+		return Target.Platform.ToString();
 	}
 
 	protected virtual string GetLibDir(ReadOnlyTargetRules Target)
 	{
-		string LibDir = "x64";
-		// We don't ship with arm64 or arm64ec binaries yet, IsSupportedWindowsPlatform() above will return false for arm targets.
-		if (Target.Architecture == UnrealArch.Arm64)
-		{
-			LibDir = "arm64";
-		}
-		else if (Target.Architecture == UnrealArch.Arm64ec)
-		{
-			LibDir = "arm64ec";
-		}
-		return LibDir;
+		// We don't ship with arm64 or arm64ec binaries, so the lib directory is always x64.
+		return "x64";
 	}
 
 	public NGX(ReadOnlyTargetRules Target) : base(Target)

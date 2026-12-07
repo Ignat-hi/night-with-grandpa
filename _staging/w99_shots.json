@@ -1,0 +1,287 @@
+{
+ "frame": 484,
+ "phase": "done",
+ "notes": [
+  "tick callback registered"
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "label": "far_on",
+   "png": "E:/GNight/Saved/shots\\w99_far_on_f207.png",
+   "dist_cm": 700.0,
+   "angle_deg": 0.0,
+   "cloth_sim": true,
+   "cam": [
+    700.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "skel_bounds": {
+    "error": "'SkeletalMeshComponent' object has no attribute 'get_actor_bounds'"
+   }
+  },
+  {
+   "label": "full_on",
+   "png": "E:/GNight/Saved/shots\\w99_full_on_f237.png",
+   "dist_cm": 400.0,
+   "angle_deg": 0.0,
+   "cloth_sim": true,
+   "cam": [
+    400.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "skel_bounds": {
+    "error": "'SkeletalMeshComponent' object has no attribute 'get_actor_bounds'"
+   }
+  },
+  {
+   "label": "torso_on",
+   "png": "E:/GNight/Saved/shots\\w99_torso_on_f267.png",
+   "dist_cm": 180.0,
+   "angle_deg": 0.0,
+   "cloth_sim": true,
+   "cam": [
+    180.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "skel_bounds": {
+    "error": "'SkeletalMeshComponent' object has no attribute 'get_actor_bounds'"
+   }
+  },
+  {
+   "label": "head_on",
+   "png": "E:/GNight/Saved/shots\\w99_head_on_f297.png",
+   "dist_cm": 110.0,
+   "angle_deg": 0.0,
+   "cloth_sim": true,
+   "cam": [
+    110.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "skel_bounds": {
+    "error": "'SkeletalMeshComponent' object has no attribute 'get_actor_bounds'"
+   }
+  },
+  {
+   "label": "side_on",
+   "png": "E:/GNight/Saved/shots\\w99_side_on_f327.png",
+   "dist_cm": 250.0,
+   "angle_deg": 90.0,
+   "cloth_sim": true,
+   "cam": [
+    0.0,
+    -430.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "skel_bounds": {
+    "error": "'SkeletalMeshComponent' object has no attribute 'get_actor_bounds'"
+   }
+  },
+  {
+   "label": "far_off",
+   "png": "E:/GNight/Saved/shots\\w99_far_off_f383.png",
+   "dist_cm": 700.0,
+   "angle_deg": 0.0,
+   "cloth_sim": false,
+   "cam": [
+    700.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "skel_bounds": {
+    "error": "'SkeletalMeshComponent' object has no attribute 'get_actor_bounds'"
+   }
+  },
+  {
+   "label": "full_off",
+   "png": "E:/GNight/Saved/shots\\w99_full_off_f413.png",
+   "dist_cm": 400.0,
+   "angle_deg": 0.0,
+   "cloth_sim": false,
+   "cam": [
+    400.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "skel_bounds": {
+    "error": "'SkeletalMeshComponent' object has no attribute 'get_actor_bounds'"
+   }
+  },
+  {
+   "label": "torso_off",
+   "png": "E:/GNight/Saved/shots\\w99_torso_off_f443.png",
+   "dist_cm": 180.0,
+   "angle_deg": 0.0,
+   "cloth_sim": false,
+   "cam": [
+    180.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   },
+   "skel_bounds": {
+    "error": "'SkeletalMeshComponent' object has no attribute 'get_actor_bounds'"
+   }
+  }
+ ],
+ "components": [
+  {
+   "class": "CapsuleComponent",
+   "name": "CollisionCylinder"
+  },
+  {
+   "class": "ArrowComponent",
+   "name": "Arrow"
+  },
+  {
+   "class": "CharacterMovementComponent",
+   "name": "CharMoveComp"
+  },
+  {
+   "class": "SkeletalMeshComponent",
+   "name": "CharacterMesh0"
+  },
+  {
+   "class": "AIPerceptionComponent",
+   "name": "Perception"
+  },
+  {
+   "class": "AIPerceptionStimuliSourceComponent",
+   "name": "StimuliSource"
+  },
+  {
+   "class": "GameplayTasksComponent",
+   "name": "GameplayTasksComponent"
+  }
+ ],
+ "cvars": {},
+ "editor_world": "L_ParkNight",
+ "map_name": "L_ParkNight",
+ "threat": {
+  "label": "GN_Grandpa_Threat",
+  "bounds_at_spawn": {
+   "origin": [
+    82.0,
+    2682.0,
+    122.8
+   ],
+   "extent": [
+    144.2,
+    144.2,
+    96.0
+   ]
+  },
+  "skel_bounds_at_spawn": {
+   "error": "'SkeletalMeshComponent' object has no attribute 'get_actor_bounds'"
+  }
+ },
+ "cvars_boot": {
+  "p.ClothPhysics/get_console_variable_string_value": "1",
+  "p.ClothPhysics/get_console_variable_int_value": "1",
+  "p.ClothPhysics/get_console_variable_float_value": "1.0"
+ },
+ "cvars_end": {
+  "p.ClothPhysics/get_console_variable_string_value": "0",
+  "p.ClothPhysics/get_console_variable_int_value": "0",
+  "p.ClothPhysics/get_console_variable_float_value": "0.0"
+ }
+}

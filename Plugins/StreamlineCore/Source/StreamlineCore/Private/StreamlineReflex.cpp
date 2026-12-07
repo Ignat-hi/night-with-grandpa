@@ -122,7 +122,8 @@ bool FStreamlineLatencyBase::IsStreamlineReflexSupported()
 			sl::ReflexState ReflexState{};
 			sl::Result ResultReflexGetState = CALL_SL_FEATURE_FN(sl::kFeatureReflex, slReflexGetState, ReflexState);
 
-			checkf(ResultReflexGetState == sl::Result::eOk, TEXT("slReflexGetState failed (%s)"), ANSI_TO_TCHAR(sl::getResultAsStr(Result)));
+			// A failure here is non-fatal: bStreamlineReflexSupported keeps its false default.
+			// Do not assert, or the diagnostic below becomes Shipping-only and hides the cause.
 			if (ResultReflexGetState == sl::Result::eOk)
 			{
 				UE_LOG(LogStreamline, Log, TEXT("%s sl::ReflexState::lowLatencyAvailable=%u"), ANSI_TO_TCHAR(__FUNCTION__), ReflexState.lowLatencyAvailable);
@@ -130,7 +131,7 @@ bool FStreamlineLatencyBase::IsStreamlineReflexSupported()
 			}
 			else
 			{
-				UE_LOG(LogStreamline, Log, TEXT("%s slReflexGetState failed (%s)"), ANSI_TO_TCHAR(__FUNCTION__), ANSI_TO_TCHAR(sl::getResultAsStr(Result)));
+				UE_LOG(LogStreamline, Log, TEXT("%s slReflexGetState failed (%s)"), ANSI_TO_TCHAR(__FUNCTION__), ANSI_TO_TCHAR(sl::getResultAsStr(ResultReflexGetState)));
 			}
 		}
 		
@@ -252,7 +253,7 @@ void FStreamlineMaxTickRateHandler::SetFlags(uint32 Flags)
 	switch (static_cast<ReflexFlags>(Flags & uint32(ReflexFlags::AllBits)))
 	{
 	default:
-		UE_LOG(LogStreamline, Error, TEXT("invalid FStreamlineMaxTickRateHandler::GetFlags=%u"), GetFlags());
+		UE_LOG(LogStreamline, Error, TEXT("invalid FStreamlineMaxTickRateHandler::SetFlags=%u"), Flags);
 		/* fall through*/
 
 	case ReflexFlags::ReflexOff:  
@@ -491,23 +492,6 @@ void FStreamlineLatencyMarkers::Tick(float DeltaTime)
 	{
 		// Reset module back to default values in case re-enabled in the same session
 		// doing this here in case the cvar gets used to disable latency (vs SetEnabled)
-		AverageTotalLatencyMs = 0.0f;
-		AverageGameLatencyMs = 0.0f;
-		AverageRenderLatencyMs = 0.0f;
-
-		AverageSimulationLatencyMs = 0.0f;
-		AverageRenderSubmitLatencyMs = 0.0f;
-		AveragePresentLatencyMs = 0.0f;
-		AverageDriverLatencyMs = 0.0f;
-		AverageOSRenderQueueLatencyMs = 0.0f;
-		AverageGPURenderLatencyMs = 0.0f;
-
-		RenderSubmitOffsetMs = 0.0f;
-		PresentOffsetMs = 0.0f;
-		DriverOffsetMs = 0.0f;
-		OSRenderQueueOffsetMs = 0.0f;
-		GPURenderOffsetMs = 0.0f;
-
 		AverageTotalLatencyMs = 0.0f;
 		AverageGameLatencyMs = 0.0f;
 		AverageRenderLatencyMs = 0.0f;
@@ -779,7 +763,13 @@ void RegisterStreamlineReflexHooks()
 		{
 			FWindowsApplication* WindowsApplication = (FWindowsApplication*)FSlateApplication::Get().GetPlatformApplication().Get();
 			check(WindowsApplication);
-			WindowsApplication->RemoveMessageHandler(*FStreamlineLatencyMarkers::Get());
+			// Do not create the markers during shutdown: if they were already reset there is
+			// no handler registered on this application, and a fresh instance would leave the
+			// old handler pointer in the application's list.
+			if (FStreamlineLatencyMarkers* LatencyMarkers = FStreamlineLatencyMarkers::Get(/*bCreateIfInvalid=*/ false))
+			{
+				WindowsApplication->RemoveMessageHandler(*LatencyMarkers);
+			}
 		}
 		);
 	}
@@ -789,10 +779,20 @@ void RegisterStreamlineReflexHooks()
 void UnregisterStreamlineReflexHooks()
 {
 	UE_LOG(LogStreamline, Log, TEXT("%s Enter"), ANSI_TO_TCHAR(__FUNCTION__));
-	IModularFeatures::Get().UnregisterModularFeature(FStreamlineMaxTickRateHandler::Get()->GetModularFeatureName(), FStreamlineMaxTickRateHandler::Get());
+
+	// Get() must not create during teardown: if registration was skipped or a previous
+	// reset already tore the instance down, an on-demand instance would unregister a
+	// modular feature that was never registered.
+	if (FStreamlineMaxTickRateHandler* MaxTickRateHandler = FStreamlineMaxTickRateHandler::Get(/*bCreateIfInvalid=*/ false))
+	{
+		IModularFeatures::Get().UnregisterModularFeature(MaxTickRateHandler->GetModularFeatureName(), MaxTickRateHandler);
+	}
 	FStreamlineMaxTickRateHandler::Reset();
 
-	IModularFeatures::Get().UnregisterModularFeature(FStreamlineLatencyMarkers::Get()->GetModularFeatureName(), FStreamlineLatencyMarkers::Get());
+	if (FStreamlineLatencyMarkers* LatencyMarkers = FStreamlineLatencyMarkers::Get(/*bCreateIfInvalid=*/ false))
+	{
+		IModularFeatures::Get().UnregisterModularFeature(LatencyMarkers->GetModularFeatureName(), LatencyMarkers);
+	}
 
 	FStreamlineLatencyMarkers::Reset();
 

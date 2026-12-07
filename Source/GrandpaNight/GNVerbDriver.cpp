@@ -6,14 +6,14 @@
 //
 // THE ONE RULE THAT CANNOT BE BROKEN HERE: there is no `ReportNoiseEvent` call
 // in this file, and there must never be one. Every noise in this game is emitted
-// by `AGNCharacter` (GNCharacter.cpp:1646 for footsteps, :1651 via :756 for a
-// landing and via :1558 for a dying torch). A driver that injected its own noise
+// by `AGNCharacter` (GNCharacter.cpp:2276 for footsteps, :2279 via :973 for a
+// landing and via :2193 for a dying torch). A driver that injected its own noise
 // would make the escalation ladder testable and the game unwitnessable.
 
 #include "GNVerbDriver.h"
 
 #include "Character/GNCharacter.h"
-#include "GNAudioDirector.h"
+#include "GNLog.h"
 #include "GNThreat.h"
 
 #include "Containers/Ticker.h"
@@ -33,7 +33,7 @@ namespace GNVerbDriverPrivate
 	 *
 	 * Deliberately a switch and not `StaticEnum<EGNVerbDriverVerb>()
 	 * ::GetValueAsString`, for the reason the project already gives at
-	 * GNCharacter.cpp:24-25 and GNThreat.cpp:26-37: a fixed string per value is
+	 * GNCharacter.cpp:24-25 and GNThreat.cpp:30-33: a fixed string per value is
 	 * what keeps `grep "\[GNLog\] verbdriver beat="` working across a UHT rename,
 	 * and a switch that meets an unrecognised value can PRINT that fact instead of
 	 * hiding it behind a plausible word.
@@ -66,10 +66,10 @@ namespace GNVerbDriverPrivate
 	 * The one game world to act on. Deliberately not `GWorld`, which is the
 	 * editor world whenever PIE is running (AGENTS.md §3 trap 7).
 	 *
-	 * IDENTICAL POLICY to GNMenuSystem.cpp:1855-1877 - PIE first, then Game or
+	 * IDENTICAL POLICY to GNMenuSystem.cpp:2819-2841 - PIE first, then Game or
 	 * GamePreview - deliberately duplicated rather than shared. It could not be
 	 * shared: that copy lives in an anonymous namespace inside a .cpp
-	 * (GNMenuSystem.cpp:1850), so it has internal linkage and is not reachable,
+	 * (GNMenuSystem.cpp:2814), so it has internal linkage and is not reachable,
 	 * and GNMenuSystem.cpp is owned by another lane and dirty. Eleven lines
 	 * duplicated is the cheaper trade than a cross-lane edit.
 	 */
@@ -104,11 +104,11 @@ namespace GNVerbDriverPrivate
 
 AGNVerbDriver::AGNVerbDriver()
 {
-	// bCanEverTick, exactly as AGNCharacter does it (GNCharacter.cpp:40). The
+	// bCanEverTick, exactly as AGNCharacter does it (GNCharacter.cpp:44). The
 	// actor's tick is what makes this class pause-aware for free: a paused world
 	// does not tick its actors, so the driver cannot press a verb while the front
 	// end is still up. The CORE ticker that gn.night.autoplay needs for the
-	// opposite reason (GNMenuSystem.cpp:1960-1963) would lose that property.
+	// opposite reason (GNMenuSystem.cpp:2924-2928) would lose that property.
 	PrimaryActorTick.bCanEverTick = true;
 
 	for (int32 Channel = 0; Channel < ChannelCount; ++Channel)
@@ -153,6 +153,16 @@ void AGNVerbDriver::Tick(float DeltaSeconds)
 
 void AGNVerbDriver::SetScript(const TArray<FGNVerbDriverBeat>& InScript)
 {
+	// CLOSE FIRST, REPLACE SECOND. `Script` may be replaced mid-run: this is a
+	// BlueprintCallable, and nothing in its old doc forbade installing a shorter
+	// table during a night. The channel arrays hold indexes into the array being
+	// replaced, and step 2 of the next advance reads `Script[Active]` with one of
+	// them - in-range but pointing at a different row, or out of range. Releasing
+	// here makes the API safe by itself, instead of relying on every caller to
+	// pair it with ResetRun (RV10-F3/F7). The close is logged through EndBeat, so
+	// the receipt still shows the hold that was cut short.
+	ReleaseActiveHolds(ScriptTimeSeconds);
+
 	Rejections.Reset();
 	Script.Reset();
 	NextBeatIndex = 0;
@@ -237,7 +247,7 @@ TArray<FGNVerbDriverBeat> AGNVerbDriver::MakeDefaultParkNightScript()
 	//
 	//  * the torch is released at t=115, FIVE SECONDS BEFORE listening starts at
 	//    t=120. That gap is load-bearing: `SetListening(true)` forces the
-	//    flashlight off by itself (GNCharacter.cpp:908-911), so a torch hold
+	//    flashlight off by itself (GNCharacter.cpp:1503-1506), so a torch hold
 	//    ending on the same tick as the listen onset would race it, and the
 	//    resulting `[GNLog] flashlight off` would land after the torch was
 	//    already dark and read as a second, unexplained switch.
@@ -259,13 +269,13 @@ TArray<FGNVerbDriverBeat> AGNVerbDriver::MakeDefaultParkNightScript()
 	};
 
 	// t=8. ONE jump opens the Charge gate with no movement at all:
-	// LandingNoiseLoudness 0.9 (GNCharacter.h:1104) >= ChargeHearingThreshold
-	// 0.75 (GNThreat.h:67). Apex 480^2 / (2*980) = 117.6 cm
-	// (JumpZVelocity, GNCharacter.cpp:113) against FallDeathHeight 150
-	// (GNCharacter.h:1092), so the pawn survives its own unblock.
+	// LandingNoiseLoudness 0.9 (GNCharacter.h:1337) >= ChargeHearingThreshold
+	// 0.75 (GNThreat.h:66). Apex 480^2 / (2*980) = 117.6 cm
+	// (JumpZVelocity, GNCharacter.cpp:156) against FallDeathHeight 150
+	// (GNCharacter.h:1325), so the pawn survives its own unblock.
 	Add(EGNVerbDriverVerb::Jump, 8.0f, 0.0f, TEXT("gate-open-jump"));
 
-	// t=10..115. Torch lit for 105 s at 1.0/s (GNCharacter.h:638) = 105 units
+	// t=10..115. Torch lit for 105 s at 1.0/s (GNCharacter.h:864) = 105 units
 	// burned, so `[GNLog] flashlight off battery=375.00/480.00` is the drain
 	// receipt. It does NOT reach the low band: that needs 384 s from full and a
 	// night is 360 s. See the header's correction (a).
@@ -282,20 +292,20 @@ TArray<FGNVerbDriverBeat> AGNVerbDriver::MakeDefaultParkNightScript()
 	Add(EGNVerbDriverVerb::Walk, 21.0f, 3.0f, TEXT("walk-stalk"));
 
 	// t=25..27. Peek, inside the lit window so it is not refused at
-	// GNCharacter.cpp:970 (`peek refused reason=light-off`).
+	// GNCharacter.cpp:1578 (`peek refused reason=light-off`).
 	Add(EGNVerbDriverVerb::Peek, 25.0f, 2.0f, TEXT("peek"));
 
 	// t=62..78. Sprint + walk, INSIDE CHASE_1. The GameMode opens the chase gate
-	// at hour 1.0 = t 60 for DurationSeconds 20
-	// (GrandpaNightGameMode.cpp:136-137) and closes it at :1567; outside that
-	// window `UpdateSprint` refuses and `SetSprintHeld` achieves nothing.
+	// at hour 1.0 = t 60 for DurationSeconds 20 (rule row at
+	// GrandpaNightGameMode.cpp:154-160; gate opened at :2573, closed at :2673);
+	// outside that window `UpdateSprint` refuses and `SetSprintHeld` achieves nothing.
 	// 0.55 * 3.0 = 1.65 >= 0.75, the loudest verb in the game.
 	Add(EGNVerbDriverVerb::Sprint, 62.0f, 16.0f, TEXT("chase1-sprint"));
 	Add(EGNVerbDriverVerb::Walk, 62.0f, 16.0f, TEXT("chase1-walk"));
 
 	// t=120..124. Listen LAST. Costs stamina, not battery
-	// (`listening is free of the torch`, GNCharacter.cpp:945), and forces the
-	// torch off on the way in (:908-911).
+	// (`listening is free of the torch`, GNCharacter.cpp:1540), and forces the
+	// torch off on the way in (:1503-1506).
 	Add(EGNVerbDriverVerb::Listen, 120.0f, 4.0f, TEXT("listen"));
 
 	return Rows;
@@ -303,10 +313,21 @@ TArray<FGNVerbDriverBeat> AGNVerbDriver::MakeDefaultParkNightScript()
 
 void AGNVerbDriver::ResetRun()
 {
+	// CLOSE BEFORE CLEARING. Clearing `ActiveHoldBeatByChannel` alone abandons a
+	// live hold without its documented "off" side: the re-arm path below
+	// (`gn.night.verbdriver` on an existing actor) can land while the torch,
+	// crouch, sprint, peek or listen hold is running, and the pawn would keep the
+	// state into the next night - the torch draining, `bSprintHeld` true so he
+	// sprints the moment the chase gate opens - with no driver record left to
+	// close it (RV10-F3). EndBeat applies the off side, logs the close and folds
+	// the tick count, so this is also the receipt for the abandoned hold.
+	ReleaseActiveHolds(ScriptTimeSeconds);
+
 	BeatResults.Reset();
 	ScriptTimeSeconds = 0.0f;
 	NextBeatIndex = 0;
 	MovementHoldTicks = 0;
+	RunFloorGuardTrips = 0;
 	bFinished = false;
 	bLoggedWaiting = false;
 	bLoggedNoPawn = false;
@@ -321,11 +342,18 @@ void AGNVerbDriver::ResetRun()
 	// configuration that can be lost by pressing the wrong button, and a guard
 	// silently re-latching a different datum mid-session is the AGENTS.md §3
 	// trap-7 shape - the receipt looks fine and describes a different world.
+	//
+	// The RESCUE POINT is deliberately NOT part of that exception (RV10-F10): it
+	// is a position, not a datum, so a configured floor survives while the
+	// previous night's last-safe point - possibly on a different level - is
+	// cleared. The first grounded, in-bounds sample of the new night reseeds it
+	// before the depth check in the same call, so a healthy pawn never trips on
+	// the empty value.
+	LastSafeLocation = FVector::ZeroVector;
 	if (!bFloorZConfigured)
 	{
 		bHaveFloorZ = false;
 		FloorZ = 0.0f;
-		LastSafeLocation = FVector::ZeroVector;
 	}
 	bFloorProbeArmed = false;
 	bLoggedProbeUnarmed = false;
@@ -340,6 +368,10 @@ void AGNVerbDriver::ResetRun()
 	// this ever happen", across a whole editor session, and a counter that resets
 	// is a counter that can be made to read zero by re-arming the driver. The
 	// script, the clock and the results are all per-night; these are not.
+	//
+	// RV10-F9: because of that, the terminal line prints BOTH the session total
+	// (`floor_guard_trips=`) and this night's count (`floor_guard_trips_this_run=`,
+	// reset above). The cumulative number alone cannot be attributed to a night.
 
 	for (int32 Channel = 0; Channel < ChannelCount; ++Channel)
 	{
@@ -421,20 +453,31 @@ void AGNVerbDriver::AdvanceScriptTo(float TargetScriptTimeSeconds, AGNCharacter*
 	}
 
 	// CONTAINMENT ON ENTRY, and it must be here rather than only after a verb: a
-	// pawn that is ALREADY falling when the night starts would otherwise be
+	// pawn that is ALREADY below the datum when the night starts must not be
 	// driven - verbs fired, movement shoved - for the rest of the night by a
 	// driver that only looks after it has acted. This call also latches the floor
-	// datum on the first sample, which is what arms the guard at all.
+	// datum on the first grounded sample, which is what arms the guard at all.
+	//
+	// Precisely, because the old wording overclaimed (RV10-F13): with NO datum and
+	// a FALLING pawn, the latch deliberately declines and the depth check cannot
+	// run - there is nothing to be below yet. Containment of an already-falling
+	// pawn starts at the first grounded sample, or immediately when a datum was
+	// configured through SetFloorZ.
 	EnforceFloorGuard(*Pawn, TEXT("advance-entry"));
 
-	// 1. Fire every onset in (ScriptTimeSeconds, Target]. A beat whose authored
-	//    start is already in the past fires NOW, at the current time, and the log
-	//    line carries both numbers so a reader can see the slip rather than
-	//    infer it from a mismatch.
+	// 1. Fire every onset in (ScriptTimeSeconds, Target]. Each one is stamped with
+	//    TARGET time - the moment the driver actually applies it - not with the
+	//    pre-advance clock. The old stamp read `ScriptTimeSeconds` before it was
+	//    advanced, so a coarse or stalled advance (a test stepping 0 -> 10.1, a
+	//    tick that resumed after a no-pawn freeze) recorded `t_script=0.00` for a
+	//    beat authored at 10 and made `AppliedAtScriptSeconds` disagree with
+	//    `AppliedAtWorldSeconds` by the whole advance (RV10-F6). The authored
+	//    start is printed next to it as `authored=%.2f`, so the slip stays
+	//    visible; at the driver's own 60 Hz tick the two differ by one frame.
 	while (NextBeatIndex < Script.Num()
 		&& Script[NextBeatIndex].StartTimeSeconds <= TargetScriptTimeSeconds)
 	{
-		BeginBeat(NextBeatIndex, ScriptTimeSeconds);
+		BeginBeat(NextBeatIndex, TargetScriptTimeSeconds);
 		++NextBeatIndex;
 	}
 
@@ -458,7 +501,7 @@ void AGNVerbDriver::AdvanceScriptTo(float TargetScriptTimeSeconds, AGNCharacter*
 
 	// 3. Re-assert the live holds. AFTER the onsets and the closures, so a tick
 	//    that both opens and closes a verb does not leave a stale input applied.
-	ReapplyActiveHolds(ScriptTimeSeconds);
+	ReapplyActiveHolds();
 
 	// CONTAINMENT ON EXIT, after this tick's movement input. Between the two
 	// calls above and this one, the only things that can have moved the pawn are
@@ -591,41 +634,57 @@ float AGNVerbDriver::ResolveExpectedLoudness(AGNCharacter& Pawn, EGNVerbDriverVe
 	switch (Verb)
 	{
 	case EGNVerbDriverVerb::Jump:
-		// LandingNoiseLoudness, 0.9 (GNCharacter.h:1104). Public getter at :438.
-		// PRODUCT LOGS NOTHING for it: it goes through MakeNoiseForAI
-		// (:1649-1652), which has no UE_LOG. Its only observable is the threat
-		// state it causes (GNThreat.cpp:1141).
+		// A PREDICTION OF THE LANDING, not an emission of the jump: the jump itself
+		// makes no noise, and 0.9 (`GetLandingNoiseLoudness()`,
+		// GNCharacter.h:1337) fires later in `Landed()` - or not at all within the
+		// night on a jump that never comes down inside it. The product logs nothing
+		// for a landing either: it goes through MakeNoiseForAI (GNCharacter.cpp:
+		// 2279-2282), whose only observable is the threat state it causes
+		// (GNThreat.cpp:1610). RV10-F8: documented as a prediction, kept as the
+		// pawn's own getter so the number still has exactly one owner.
 		return Pawn.GetLandingNoiseLoudness();
 
 	case EGNVerbDriverVerb::Walk:
 	case EGNVerbDriverVerb::StopWalk:
-		// 0.55 (GNCharacter.h:1079). The ONLY emitter in this game that writes a
-		// line of its own: `chase noise gait=%s loudness=%.4f` at :1639.
+		// 0.55 (GNCharacter.h:1312). The ONLY emitter in this game that writes a
+		// line of its own: `chase noise gait=%s loudness=%.4f` at :2269.
 		bOutLogsNoise = true;
 		return Pawn.GetGaitNoiseLoudness(false, false);
 
 	case EGNVerbDriverVerb::Crouch:
 	case EGNVerbDriverVerb::UnCrouch:
-		// 0.55 * 0.45 = 0.2475 (GNCharacter.h:1083). Logs, and is BELOW the stalk
-		// threshold, which is the correct and intended result.
+		// 0.55 * 0.45 = 0.2475 (the crouch multiplier, GNCharacter.h:1316) - the
+		// loudness of a CROUCHED FOOTSTEP, not of pressing crouch. The press emits
+		// nothing; the next footstep does. Below the stalk threshold, which is the
+		// correct and intended result. `bOutLogsNoise` means MAY: the product's
+		// `chase noise gait=` line additionally needs a loudness change and a 100 cm
+		// cooldown (RV10-F8).
 		bOutLogsNoise = true;
 		return Pawn.GetGaitNoiseLoudness(false, true);
 
 	case EGNVerbDriverVerb::Sprint:
 	case EGNVerbDriverVerb::StopSprint:
-		// 0.55 * 3.0 = 1.65 (GNCharacter.h:745). Logs, and is the loudest verb.
+		// THE ARBITRATED FIGURE, not the multiplier. `GetGaitNoiseLoudness(true,
+		// false)` returns 0.55 x 3.0 = 1.65 unconditionally, but the product emits
+		// `bSprintActive ? sprint : walk` - the chase gate and stamina decide per
+		// frame (GNCharacter.cpp:697-703 arbitration; the emit path reads the same
+		// flag at :2248-2249). A sprint beat outside a chase therefore used to record
+		// `noise_loudness=1.6500 audible_cm=6600` while the pawn was actually
+		// emitting 0.55 / 2200 cm (RV10-F8). `IsChaseSprintActive()` is the
+		// product's own arbitration result - the same readback the sprint record
+		// uses - so the receipt now quotes what the pawn would emit on this frame.
 		bOutLogsNoise = true;
-		return Pawn.GetGaitNoiseLoudness(true, false);
+		return Pawn.GetGaitNoiseLoudness(Pawn.IsChaseSprintActive(), false);
 
 	case EGNVerbDriverVerb::HoldFlashlight:
 		// 0, AND THAT IS THE HONEST ANSWER, not a missing one.
 		//
 		// The dying-torch noise is DyingFlashlightNoiseLoudness 0.35
-		// (GNCharacter.h:703), emitted at :1558 once `bFlickering` is true -
-		// and `bFlickering` (:1508) requires the band to be Low or Critical,
+		// (GNCharacter.h:929), emitted at :2193 once `bFlickering` is true -
+		// and `bFlickering` (:2143) requires the band to be Low or Critical,
 		// which needs FlashlightBatterySeconds < 0.20 * 480 = 96, i.e. 480 - 96 =
 		// 384 s of burn from full at 1.0/s. A night is 6 * 60 = 360 s
-		// (GrandpaNightGameMode.h:328). So in a standard night this verb NEVER
+		// (GrandpaNightGameMode.h:416). So in a standard night this verb NEVER
 		// makes a sound, and quoting 0.35 here would be quoting something no run
 		// can produce. See the header's correction (a).
 		return 0.0f;
@@ -645,12 +704,22 @@ bool AGNVerbDriver::ReadBackState(AGNCharacter& Pawn, EGNVerbDriverVerb Verb) co
 	{
 	case EGNVerbDriverVerb::Jump:
 	{
-		// Did the pawn actually leave the ground? MovementMode is a public member
-		// (CharacterMovementComponent.h:3007) and MOVE_Falling is the state a jump
-		// enters. A refused jump - no floor, bCanJump false - reads false here,
-		// which is the honest outcome and NOT something to paper over.
-		const UCharacterMovementComponent* const Move = Pawn.GetCharacterMovement();
-		return Move != nullptr && Move->MovementMode == MOVE_Falling;
+		// INTENT, because intent is the only thing a synchronous read can observe.
+		// `ACharacter::Jump()` sets `bPressedJump` and resets `JumpKeyHoldTime`
+		// (Character.cpp:1565-1569); the transition to MOVE_Falling happens later,
+		// in `CheckJumpInput` -> `CharacterMovement->DoJump` on the movement update
+		// (Character.cpp:1582-1613). Reading `MovementMode == MOVE_Falling` in the
+		// same call stack could therefore never see the jump it had just requested:
+		// it read 0 on every successful jump and 1 on a jump pressed while already
+		// falling, i.e. wrong in both directions (RV10-F1). `bPressedJump` is public
+		// (Character.h:655-657).
+		//
+		// What the field therefore means for Jump: "the pawn accepted the request".
+		// CanJump is checked later, by CheckJumpInput; a jump refused there clears
+		// the flag on the following input clear (Character.cpp:1616-1629), so the
+		// OUTCOME has to be judged from a later record or from world position, not
+		// from this one.
+		return Pawn.bPressedJump != 0;
 	}
 
 	case EGNVerbDriverVerb::ToggleFlashlight:
@@ -721,6 +790,17 @@ void AGNVerbDriver::BeginBeat(int32 BeatIndex, float AtScriptSeconds)
 	const int32 Channel = ChannelOf(Row.Verb);
 	const bool bOnSide = IsHoldVerb(Row.Verb);
 
+	// A HOLD-CHANNEL ROW WITH NO DURATION IS AN INSTANT, NOT A LATCH (RV10-F5).
+	// The schema at the top of the header says `DurationSeconds <= 0` is INSTANT,
+	// and a `Crouch`/`Walk`/`HoldFlashlight` row left at the default 0 used to
+	// become the active hold regardless: expiry requires a positive duration and
+	// the terminal condition waits on `bAnyHoldActive`, so one such row kept its
+	// verb applied for the rest of the night and delayed `verbdriver FINISHED` to
+	// the night's end - while the beat recorded `hold=1` and a growing tick count
+	// that reads like a legitimate hold. The row now fires its "on" side once and
+	// never arms a channel.
+	const bool bInstantHoldRow = bOnSide && Row.DurationSeconds <= 0.0f;
+
 	// A hold-channel row arrives here for BOTH sides. An explicit `StopWalk` row
 	// is a request to close whatever is running on that channel; it does NOT get
 	// a result of its own, because the hold it closes already has one and two
@@ -734,15 +814,21 @@ void AGNVerbDriver::BeginBeat(int32 BeatIndex, float AtScriptSeconds)
 		}
 		else
 		{
-			// Nothing was running. Still recorded, because "I asked to stop walking
-			// and nothing was walking" is information a receipt should carry rather
-			// than swallow.
+			// Nothing was running, and the row STILL APPLIES ITS OFF SIDE. A
+			// `StopSprint`/`UnCrouch`/`StopPeek`/`StopListen`/`ReleaseFlashlight` row
+			// is an explicit request to put the pawn in the off state; recording it
+			// without the call left an externally latched state untouched while the
+			// log claimed the stop (RV10-F2). Recorded AFTER the call so
+			// `state_readback` is read with the off side already live. "I asked to
+			// stop walking and nothing was walking" is still recorded rather than
+			// swallowed.
+			ApplyOffSideVerb(*Pawn, Row.Verb);
 			RecordBeat(BeatIndex, AtScriptSeconds, false);
 		}
 		return;
 	}
 
-	if (Channel != INDEX_NONE)
+	if (Channel != INDEX_NONE && !bInstantHoldRow)
 	{
 		// A new hold on an occupied channel replaces the old one. Two overlapping
 		// `Walk` rows are a table bug, and silently letting both run would leave
@@ -798,7 +884,9 @@ void AGNVerbDriver::BeginBeat(int32 BeatIndex, float AtScriptSeconds)
 	case EGNVerbDriverVerb::Walk:
 		// No call here on purpose. Movement is applied by ReapplyActiveHolds on the
 		// same tick, and only THERE, because a one-shot AddMovementInput is exactly
-		// the defect this design exists to avoid.
+		// the defect this design exists to avoid. A zero-duration `Walk` row is
+		// therefore a record with no movement: it arms no channel, and a one-shot
+		// shove is precisely what `ReapplyActiveHolds` exists to replace.
 		break;
 	case EGNVerbDriverVerb::None:
 	case EGNVerbDriverVerb::Wait:
@@ -814,7 +902,7 @@ void AGNVerbDriver::BeginBeat(int32 BeatIndex, float AtScriptSeconds)
 	// with this beat's own contribution already live. Without this, a `Walk`
 	// onset would record `state_readback=0` - movement input has not been added
 	// yet - and the receipt would say the verb did nothing when it did.
-	ReapplyActiveHolds(AtScriptSeconds);
+	ReapplyActiveHolds();
 
 	// CONTAINMENT, HERE AND NOT ONLY IN AdvanceScriptTo, because this is the only
 	// place the causal verb is known. `EnforceFloorGuard` reads `LastAppliedVerb`,
@@ -826,7 +914,7 @@ void AGNVerbDriver::BeginBeat(int32 BeatIndex, float AtScriptSeconds)
 	LastAppliedLabel = Row.Label;
 	EnforceFloorGuard(*Pawn, TEXT("beat"));
 
-	RecordBeat(BeatIndex, AtScriptSeconds, bOnSide);
+	RecordBeat(BeatIndex, AtScriptSeconds, bOnSide && !bInstantHoldRow);
 }
 
 void AGNVerbDriver::EndBeat(int32 ScriptBeatIndex, float AtScriptSeconds)
@@ -856,31 +944,9 @@ void AGNVerbDriver::EndBeat(int32 ScriptBeatIndex, float AtScriptSeconds)
 		return;
 	}
 
-	// ---- the off side. Movement needs none: it stops when input stops. --------
-	switch (OppositeOf(Row.Verb))
-	{
-	case EGNVerbDriverVerb::StopSprint:
-		Pawn->SetSprintHeld(false);
-		break;
-	case EGNVerbDriverVerb::StopPeek:
-		Pawn->SetPeeking(false);
-		break;
-	case EGNVerbDriverVerb::StopListen:
-		Pawn->SetListening(false);
-		break;
-	case EGNVerbDriverVerb::ReleaseFlashlight:
-		Pawn->SetFlashlight(false);
-		break;
-	case EGNVerbDriverVerb::UnCrouch:
-		Pawn->UnCrouch();
-		break;
-	default:
-		// StopWalk is a no-op by design: `AddMovementInput` accumulates into a
-		// vector the movement component clears every frame (Pawn.h:530), so
-		// ceasing to add IS the release. There is no call that means "stop", and
-		// inventing one would be a second way to do what stopping already does.
-		break;
-	}
+	// ---- the off side. Shared with BeginBeat's explicit-Stop arm, so the two
+	// ---- paths that can release a verb can never apply different calls.
+	ApplyOffSideVerb(*Pawn, OppositeOf(Row.Verb));
 
 	const bool bReadBack = ReadBackState(*Pawn, OppositeOf(Row.Verb));
 
@@ -910,6 +976,57 @@ void AGNVerbDriver::EndBeat(int32 ScriptBeatIndex, float AtScriptSeconds)
 			BeatResults[Index].HoldTicks = Ticks;
 			BeatResults[Index].BatteryNormalized = Pawn->GetFlashlightBatteryNormalized();
 			break;
+		}
+	}
+}
+
+void AGNVerbDriver::ApplyOffSideVerb(AGNCharacter& Pawn, EGNVerbDriverVerb Verb)
+{
+	// THE ONE PLACE an "off" side is applied, called from EndBeat (a hold's
+	// documented release) and from BeginBeat's explicit-Stop arm (a Stop* row with
+	// no hold running). Keeping the switch in one function is what stops those two
+	// paths from drifting apart: RV10-F2 existed because EndBeat had the switch
+	// and the no-active-hold arm had nothing, so an explicit `StopSprint` recorded
+	// a beat and left the key latched.
+	//
+	// Movement needs no call: `AddMovementInput` accumulates into a pending vector
+	// the movement component consumes and clears every frame (Pawn.h:499 / :530),
+	// so ceasing to add IS the release. There is no call that means "stop", and
+	// inventing one would be a second way to do what stopping already does.
+	switch (Verb)
+	{
+	case EGNVerbDriverVerb::StopSprint:
+		Pawn.SetSprintHeld(false);
+		break;
+	case EGNVerbDriverVerb::StopPeek:
+		Pawn.SetPeeking(false);
+		break;
+	case EGNVerbDriverVerb::StopListen:
+		Pawn.SetListening(false);
+		break;
+	case EGNVerbDriverVerb::ReleaseFlashlight:
+		Pawn.SetFlashlight(false);
+		break;
+	case EGNVerbDriverVerb::UnCrouch:
+		Pawn.UnCrouch();
+		break;
+	default:
+		// StopWalk, and any non-hold verb a caller could name: nothing to release.
+		break;
+	}
+}
+
+void AGNVerbDriver::ReleaseActiveHolds(float AtScriptSeconds)
+{
+	for (int32 Channel = 0; Channel < ChannelCount; ++Channel)
+	{
+		const int32 Active = ActiveHoldBeatByChannel[Channel];
+		if (Active != INDEX_NONE)
+		{
+			// EndBeat applies the off side, logs the `closed` line, folds the tick
+			// count into the record and clears the channel. It validates the index
+			// and returns silently if the script has already been replaced.
+			EndBeat(Active, AtScriptSeconds);
 		}
 	}
 }
@@ -971,7 +1088,7 @@ void AGNVerbDriver::RecordBeat(int32 BeatIndex, float AtScriptSeconds, bool bHol
 		Pawn->GetFlashlightBatteryCapacity());
 }
 
-void AGNVerbDriver::ReapplyActiveHolds(float AtScriptSeconds)
+void AGNVerbDriver::ReapplyActiveHolds()
 {
 	AGNCharacter* const Pawn = ResolvePawn();
 	if (Pawn == nullptr)
@@ -983,7 +1100,7 @@ void AGNVerbDriver::ReapplyActiveHolds(float AtScriptSeconds)
 	// AddMovementInput accumulates into a pending vector that the movement
 	// component consumes and clears each frame (Pawn.h:499 / :530), so a one-shot
 	// call accelerates the pawn once and then coasts - and a coasting pawn never
-	// crosses the 120 cm gate at GNCharacter.cpp:310-311, never emits a footstep,
+	// crosses the 120 cm gate at GNCharacter.cpp:517-518, never emits a footstep,
 	// and produces a night that looks like a broken driver rather than a broken
 	// game. THIS IS THE WHOLE REASON A DURATION EXISTS IN THE SCHEMA.
 	//
@@ -1019,7 +1136,7 @@ void AGNVerbDriver::ReapplyActiveHolds(float AtScriptSeconds)
 			// tests build one with no geometry), and not in a real level before its
 			// first grounded sample. It would also break
 			// `HoldReappliesMovementEveryTick`, whose comment at
-			// Tests/GNVerbDriverTests.cpp:800-805 states the design being tested:
+			// Tests/GNVerbDriverTests.cpp:795-811 states the design being tested:
 			// "nothing consumes the vector in a headless world, so a re-applied hold
 			// leaves it accumulated and non-zero". That test is the specification
 			// and it is not being weakened to get green here - the guarantee has been
@@ -1089,9 +1206,9 @@ void AGNVerbDriver::ReapplyActiveHolds(float AtScriptSeconds)
 	// Peek and Listen, a repeated `SetPeeking(true)` would extend nothing while
 	// adding a second refusal path to reason about.
 	//
-	// `AtScriptSeconds` is accepted for symmetry with the call site and is
-	// intentionally unused: nothing here reads the clock.
-	(void)AtScriptSeconds;
+	// The function therefore takes no clock: nothing here reads one, and the old
+	// `(void)AtScriptSeconds` parameter was dressing around a parameter that had
+	// no reader (RV10-F15).
 }
 
 float AGNVerbDriver::GetBatteryChargeSeconds() const
@@ -1181,9 +1298,12 @@ bool AGNVerbDriver::EnforceFloorGuard(AGNCharacter& Pawn, const TCHAR* Phase)
 	const FRotator Rotation = Pawn.GetActorRotation();
 	UCharacterMovementComponent* const Move = Pawn.GetCharacterMovement();
 
-	// `IsFalling()` rather than reading `MovementMode`, for the reason the project
-	// already gives at GNCharacter.cpp:775-777: MovementMode is not exposed and
-	// IsFalling() is the public accessor that also covers a custom falling mode.
+	// `IsFalling()` and not `MovementMode == MOVE_Falling`. The old comment here
+	// said MovementMode was not exposed, which is false - it is public
+	// (CharacterMovementComponent.h:230) - and the line it cited in GNCharacter.cpp
+	// is camera-blend code. IsFalling() is still the right call, for a different
+	// reason: it is also true for custom falling modes that do not report
+	// MOVE_Falling, which is the question the guard actually asks (RV10-F13).
 	const bool bFalling = (Move != nullptr) && Move->IsFalling();
 
 	const UWorld* const World = GetWorld();
@@ -1276,16 +1396,29 @@ bool AGNVerbDriver::EnforceFloorGuard(AGNCharacter& Pawn, const TCHAR* Phase)
 	//     teleports the pawn back to t=0's location, discarding wherever it had
 	//     legitimately walked to.
 	//
-	// "In-bounds" means at or above `FloorZ - FloorMarginCm`, so this can never
-	// record an off-world position as safe.
-	if (!bFalling && Location.Z >= FloorZ - FloorMarginCm)
+	// "IN-BOUNDS" MEANS HEIGHT **AND**, WHEN THE PROBE IS ARMED, A FLOOR. The old
+	// rule was height alone, and its comment claimed that could never record an
+	// off-world position - which is false: after stepping into a hole the pawn
+	// stays above `FloorZ - FloorMarginCm` for several frames before `IsFalling()`
+	// flips, and those frames were recorded as the rescue point. The character's
+	// own guard (`AGNCharacter::UpdateFloorContainment`) documents the same defect
+	// and the 23 re-trips it caused in one packaged night, and it requires a floor
+	// under the pawn; the driver had kept the old rule (RV10-F4).
+	//
+	// The gate is `!bFloorProbeArmed || bFloorUnderPawn` on purpose. In a
+	// geometry-free world - the headless fall-guard fixture, which configures
+	// `FloorZ` and relies on the arithmetic-only rule - the probe never arms and
+	// the height rule is all that exists. Requiring a floor there would leave the
+	// rescue point at the world origin, the exact failure it exists to prevent.
+	if (!bFalling && Location.Z >= FloorZ - FloorMarginCm
+		&& (!bFloorProbeArmed || bFloorUnderPawn))
 	{
 		LastSafeLocation = Location;
 	}
 
 	// `>` and not `>=`: a pawn exactly `FloorMarginCm` below the datum is still inside
 	// the depth the product itself tolerates before `Landed()` calls
-	// `TriggerDeath()` (GNCharacter.cpp:792-797), so reporting it as a containment
+	// `TriggerDeath()` (GNCharacter.cpp:955-965), so reporting it as a containment
 	// failure would be reporting a survivable stair misstep as a defect. The
 	// relationship between the two numbers - and the fact that it is a stated
 	// rationale rather than a shared constant, because `FallDeathHeight` is private
@@ -1302,6 +1435,7 @@ bool AGNVerbDriver::EnforceFloorGuard(AGNCharacter& Pawn, const TCHAR* Phase)
 	}
 
 	++FloorGuardTrips;
+	++RunFloorGuardTrips;
 
 	// ⛔ LOUD, AND LOUD WITH THE FULL TRANSFORM AND THE VERB, because a clamp
 	// without the numbers is the same disease as a silent clamp: the reader cannot
@@ -1326,7 +1460,7 @@ bool AGNVerbDriver::EnforceFloorGuard(AGNCharacter& Pawn, const TCHAR* Phase)
 		Rotation.Pitch, Rotation.Yaw, Rotation.Roll,
 		// `Pawn.GetVelocity()`, not `Move->Velocity`. `AActor::GetVelocity()` is
 		// public and is the idiom this project already uses
-		// (`GetVelocity().Size() > 40.0f`, GNCharacter.cpp:308); reaching into
+		// (`GetVelocity().Size() > 40.0f`, GNCharacter.cpp:515); reaching into
 		// `UMovementComponent::Velocity` has no precedent here and buys nothing.
 		Pawn.GetVelocity().X, Pawn.GetVelocity().Y, Pawn.GetVelocity().Z,
 		bFalling ? 1 : 0,
@@ -1401,9 +1535,9 @@ bool AGNVerbDriver::EnforceFloorGuard(AGNCharacter& Pawn, const TCHAR* Phase)
 FString AGNVerbDriver::GetFinishedLogLine() const
 {
 	// The five original tokens are UNCHANGED and in their original order, because
-	// `_staging/run_level_pie.ps1` and
-	// Tests/GNVerbDriverTests.cpp:1103-1112 both read this string and neither is
-	// mine to edit. Only APPENDED to.
+	// `_staging/run_level_pie.ps1` and Tests/GNVerbDriverTests.cpp:1119-1134 (plus
+	// the `floor_guard_trips=` assertions in GNVerbDriverFallGuardTests.cpp:855-1170)
+	// both read this string and neither is mine to edit. Only APPENDED to.
 	//
 	// ⛔ WHY THE CONTAINMENT COUNTS HAVE TO BE ON THIS LINE, which is the one the
 	// harness polls for. A night in which the pawn fell 4.3 km below the world
@@ -1415,6 +1549,16 @@ FString AGNVerbDriver::GetFinishedLogLine() const
 	// turns it into a claim about the night: it MUST be 0 for any movement, chase
 	// or perception evidence quoted from that run, and a harness that does not read
 	// it is reading a number that no longer means what it looks like.
+	//
+	// ⛔ AND IT IS A SESSION TOTAL, NOT A NIGHT VERDICT (RV10-F9): it deliberately
+	// survives ResetRun, so a clean night that follows an earlier night's trip
+	// prints a nonzero value. `floor_guard_trips_this_run=` is the per-night number
+	// and is the one a single night's receipt should be read against. Separately,
+	// `AGNCharacter::UpdateFloorContainment` runs its own guard in the character's
+	// tick and can rescue the pawn first, so a night where only the character's
+	// guard fired reads `floor_guard_trips_this_run=0` here; a reader must also
+	// search for `character PAWN_BELOW_FLOOR` before calling a night
+	// containment-clean.
 	FString Line = FString::Printf(
 		TEXT("[GNLog] verbdriver FINISHED beats_applied=%d beats_rejected=%d "
 			 "movement_hold_ticks=%d t_script=%.2f night_s=%.1f"),
@@ -1423,9 +1567,9 @@ FString AGNVerbDriver::GetFinishedLogLine() const
 
 	Line += FString::Printf(
 		TEXT(" floor_z=%.1f floor_margin=%.1f floor_probe_armed=%d floor_probe_blocks=%d "
-			 "floor_guard_trips=%d movement_suppressed=%d"),
+			 "floor_guard_trips=%d movement_suppressed=%d floor_guard_trips_this_run=%d"),
 		FloorZ, FloorMarginCm, bFloorProbeArmed ? 1 : 0, FloorProbeBlocks,
-		FloorGuardTrips, bMovementSuppressed ? 1 : 0);
+		FloorGuardTrips, bMovementSuppressed ? 1 : 0, RunFloorGuardTrips);
 
 	return Line;
 }
@@ -1445,7 +1589,7 @@ void AGNVerbDriver::EmitFinishedLine()
 //     Source/GrandpaNight/GNMenuSystem.cpp is DIRTY (another lane owns it). This
 //     file overlaps nothing, so the change is additive and zero-conflict.
 //   * The two commands have DIFFERENT lifetimes and must not share one. Autoplay
-//     returns false on success (GNMenuSystem.cpp:1944), which unsubscribes its
+//     returns false on success (GNMenuSystem.cpp:2908), which unsubscribes its
 //     ticker - it is one-shot by design, and `soak_pie.ps1:126-136` measured the
 //     consequence across 5 nights. This bootstrap is also one-shot, but it
 //     finishes as soon as the driver ACTOR exists; from then on the actor's own
@@ -1461,7 +1605,7 @@ namespace GNVerbDriverPrivate
 	 * Wait for a game world, then put exactly one driver in it and stop.
 	 *
 	 * Returns true to KEEP WAITING and false to unsubscribe, which is the mirror
-	 * image of autoplay's shape (GNMenuSystem.cpp:1903 keeps waiting, :1944 stops).
+	 * image of autoplay's shape (GNMenuSystem.cpp:2867 keeps waiting, :2908 stops).
 	 * Once a driver exists this returns false immediately, so a second PIE session
 	 * in the same editor reuses the actor already in the world rather than adding
 	 * a second one that would fight it for the pawn.
@@ -1530,7 +1674,7 @@ static FAutoConsoleCommand GNVerbDriverCmd(
 	TEXT("\n")
 	TEXT("It presses PUBLIC AGNCharacter verbs and nothing else. It calls no\n")
 	TEXT("ReportNoiseEvent of its own: every noise is emitted by AGNCharacter itself\n")
-	TEXT("(GNCharacter.cpp:1646 footsteps, :1651 for a landing and a dying torch).\n")
+	TEXT("(GNCharacter.cpp:2276 footsteps, :2279 for a landing and a dying torch).\n")
 	TEXT("\n")
 	TEXT("Put it AFTER the front-end dismissal on the command line:\n")
 	TEXT("  -ExecCmds=\"gn.night.autoplay; gn.night.verbdriver\"\n")
@@ -1548,7 +1692,7 @@ static FAutoConsoleCommand GNVerbDriverCmd(
 		if (!GNVerbDriverPrivate::GVerbDriverBootstrapHandle.IsValid())
 		{
 			// The CORE ticker, for the same reason autoplay uses one
-			// (GNMenuSystem.cpp:1960-1963): the command has to be able to fire
+			// (GNMenuSystem.cpp:2924-2928): the command has to be able to fire
 			// before a game world exists, and -ExecCmds runs long before PIE has
 			// finished starting. The DRIVER then lives on the actor's own tick, so
 			// the core ticker is only ever the boot path.

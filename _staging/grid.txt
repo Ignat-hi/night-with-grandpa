@@ -1,0 +1,20 @@
+the park grid is UV tiling, so no material swap could ever have proved it
+
+The briefed decisive test - read the ground's slot, swap it to M_MetalPlates006,
+re-render, measure - cannot be run, and proving why closes a three-wave loop.
+
+The ground mesh binds defaultMat -> AC_Asphalt002/M_Asphalt002 INTERNALLY, in
+its own LOD record at SM_Ground_Park_Geo.uasset 9791/9811/9847. The level never
+references it and M_Asphalt002 has zero raw byte occurrences anywhere in the 669
+675 B .umap, so there is no slot to override from the level. M_MetalPlates006
+is disqualified twice: it is SM_Carousel's slot material, and its Normal map
+does not tile, so the swap would have manufactured the grid.
+
+By arithmetic the cause is UV tiling, not texture and not mesh: the 65x65
+lattice fits u = 0.1x + 0.5 with max residual exactly 0.000000000000, giving a
+10 m tile; 1024^2 textures give 0.9766 cm/texel, too fine for the 10 m bin at
+9.4 % of the mean; and 10/1.875 = 5.3333 is non-integer, ruling out the mesh.
+Two instrument findings: the summary parser had to be rewritten because the
+package summary is byte-unaligned after PackageName (read from engine source on
+this machine), and AAA_Chain_01..06's six 'hits' were raw byte matches with
+zero name-table entries - the documented .uasset trap operating in this session.

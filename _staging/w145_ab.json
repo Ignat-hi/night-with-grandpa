@@ -1,0 +1,307 @@
+{
+ "frame": 1027,
+ "phase": "done",
+ "errors": [],
+ "shots": [
+  {
+   "label": "w145_late_front_full",
+   "png": "E:/GNight/Saved/shots\\w145_late_front_full.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 647,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_late_front_cloak",
+   "png": "E:/GNight/Saved/shots\\w145_late_front_cloak.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 674,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_late_left_cloak",
+   "png": "E:/GNight/Saved/shots\\w145_late_left_cloak.png",
+   "azimuth": 270.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 690,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_late_back_cloak",
+   "png": "E:/GNight/Saved/shots\\w145_late_back_cloak.png",
+   "azimuth": 180.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 706,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_late_right_cloak",
+   "png": "E:/GNight/Saved/shots\\w145_late_right_cloak.png",
+   "azimuth": 90.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 722,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_late_front_head",
+   "png": "E:/GNight/Saved/shots\\w145_late_front_head.png",
+   "azimuth": 0.0,
+   "dist": 120.0,
+   "aim_z": 62.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    122.83
+   ],
+   "frame": 738,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_nosim_front_full",
+   "png": "E:/GNight/Saved/shots\\w145_nosim_front_full.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 916,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_nosim_front_cloak",
+   "png": "E:/GNight/Saved/shots\\w145_nosim_front_cloak.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 932,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_nosim_left_cloak",
+   "png": "E:/GNight/Saved/shots\\w145_nosim_left_cloak.png",
+   "azimuth": 270.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 948,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_nosim_back_cloak",
+   "png": "E:/GNight/Saved/shots\\w145_nosim_back_cloak.png",
+   "azimuth": 180.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 964,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_nosim_right_cloak",
+   "png": "E:/GNight/Saved/shots\\w145_nosim_right_cloak.png",
+   "azimuth": 90.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "hidden": [
+    0,
+    1
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 980,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "label": "w145_nosim_front_head",
+   "png": "E:/GNight/Saved/shots\\w145_nosim_front_head.png",
+   "azimuth": 0.0,
+   "dist": 120.0,
+   "aim_z": 62.0,
+   "hidden": [],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 996,
+   "bounds": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  }
+ ],
+ "bones": {
+  "late_root": [
+   0.0,
+   2600.0,
+   26.83
+  ],
+  "late_head": [
+   18.53,
+   2600.0,
+   181.88
+  ],
+  "nosim_root": [
+   0.0,
+   2600.0,
+   20.0
+  ],
+  "nosim_head": [
+   18.53,
+   2600.0,
+   175.05
+  ]
+ },
+ "yaw": {
+  "late": {
+   "roll": -0.0,
+   "pitch": 0.0,
+   "yaw": 0.0
+  },
+  "nosim": {
+   "roll": -0.0,
+   "pitch": 0.0,
+   "yaw": 0.0
+  }
+ },
+ "cvar": {
+  "get_console_variable_float_value": 1.0,
+  "get_console_variable_int_value": 1
+ },
+ "bounds": [
+  {
+   "phase": "late",
+   "at": "find",
+   "b": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "phase": "late",
+   "at": "settled",
+   "b": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "phase": "nosim",
+   "at": "find",
+   "b": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  },
+  {
+   "phase": "nosim",
+   "at": "settled",
+   "b": {
+    "err": "SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta"
+   }
+  }
+ ],
+ "notes": [
+  "tick callback registered"
+ ],
+ "editor_world": "L_ParkNight"
+}

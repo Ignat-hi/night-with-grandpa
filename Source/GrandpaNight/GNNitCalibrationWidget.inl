@@ -416,6 +416,15 @@ void UGNNitCalibrationWidget::BuildWidgetTree()
 	{
 		ManualEntry = Entry;
 		Entry->SetHintText(FText::FromString(TEXT("nits, typed by hand")));
+
+		// W99/RV11-M3. The box used to accept a number and discard it: nothing
+		// bound OnTextCommitted, HandleManualSubmit had no caller, and the
+		// UseTyped enum member never became a button. Enter (and focus loss) now
+		// submits through the same clamp the measured path uses. A "Use Typed
+		// Value" button was the other fix; the measured layout has 7 px of vertical
+		// budget (:334), so a fifth button would clip the screen.
+		Entry->OnTextCommitted.AddDynamic(this, &UGNNitCalibrationWidget::HandleManualTextCommitted);
+
 		if (UVerticalBoxSlot* RowSlot = Column->AddChildToVerticalBox(Entry))
 		{
 			RowSlot->SetPadding(FMargin(0.0f, 6.0f));
@@ -495,57 +504,141 @@ int32 UGNNitCalibrationWidget::GetBuiltWidgetCount() const
 
 void UGNNitCalibrationWidget::RefreshDisplay()
 {
+	using namespace GNCalibWidgetPrivate;
+
+	if (StepText != nullptr)
+	{
+		// W99/RV11-H1, and it is the exact defect this class was built to end:
+		// StepText used to be written ONCE, at tree-build time, when CurrentStep was
+		// still its member default. Every later page change went through this
+		// function, which rewrote the notice, the value and the buttons but never
+		// the title — so the four-page wizard displayed "SDR 1/4" on all four pages,
+		// and on all three HDR pages too. The title is state; state is rendered here.
+		StepText->SetText(StepLabel(CurrentStep));
+	}
+
 	if (NoticeText != nullptr)
 	{
+		// THE NOTICES COMPOSE; they used to compete. This was one if/else chain, so
+		// the first true condition hid every later one. On this machine
+		// IsHDRAvailable() is always false, which meant the player was told the game
+		// is calibrating in SDR and was NEVER told the number must be typed when the
+		// framebuffer could not be read back — the one thing the header says the UI
+		// has to say (GNNitCalibration.h:706-712, W99/RV11-L2).
+		//
+		// ⚠ LENGTH BUDGET. The notice is the tallest label on the screen and the
+		// measured layout ends at y = 712 of 720 (:334), i.e. one text line from a
+		// clipped screen. Today's project sentence is 141 characters and renders as
+		// a 1099-px line plus an 8-character second line (:328-333), so the line
+		// capacity is ~133 characters. Appending the 100-character read-back
+		// sentence makes 242 — still two lines (133 + 109), 24 characters inside the
+		// measured width. A THIRD sentence would be a clipped screen, which is why
+		// the write-refusal verdict goes on the value line below and not here.
+		// ⚠ The render gate has not been re-run (no editor this pass), so this is
+		// arithmetic against the recorded render, not a new measurement.
 		FText Notice;
+		auto Append = [&Notice](const FText& Sentence)
+		{
+			if (Sentence.IsEmpty())
+			{
+				return;
+			}
+			Notice = Notice.IsEmpty()
+				? Sentence
+				: FText::Format(FText::FromString(TEXT("{0} {1}")), Notice, Sentence);
+		};
+
 		if (!IsHDRAvailable())
 		{
 			// Both gates, and the ORDER matters: "your panel reports no HDR" is
 			// unfixable in settings while "the project has HDR compiled out" is
 			// one ini line, and folding them together makes the two
 			// indistinguishable - which is the stated reason the two queries
-			// are separate (GNNitCalibration.h:630-635).
-			Notice = IsHDRBlockedByProjectPolicy()
+			// are separate (GNNitCalibration.h:697-701).
+			Append(IsHDRBlockedByProjectPolicy()
 				? FText::FromString(TEXT("HDR is switched off in this build's configuration, so the "
 										 "game is calibrating in SDR. This is a project setting, not "
 										 "a fault in your display."))
 				: FText::FromString(TEXT("This display reports no HDR output, so the game is "
-										 "calibrating in SDR instead."));
+										 "calibrating in SDR instead.")));
 		}
-		else if (!IsReadBackAvailable())
+
+		if (!IsReadBackAvailable())
 		{
 			// Says the number is TYPED, not measured. A read-back that cannot be
 			// trusted is worse than none, and the screen must not imply otherwise.
-			Notice = FText::FromString(TEXT("The framebuffer cannot be read back right now, so "
-											 "the value below is one you type, not one measured."));
+			Append(FText::FromString(TEXT("The framebuffer cannot be read back right now, so "
+										 "the value below is one you type, not one measured.")));
 		}
+
 		NoticeText->SetText(Notice);
 	}
 
 	if (ValueText != nullptr)
 	{
-		if (LastMeasuredNits > 0.0f)
+		const bool bVerifyPage = (CurrentStep == EGNCalibStep::SDR_Verify)
+			|| (CurrentStep == EGNCalibStep::HDR_Verify);
+
+		FText Value;
+		if (bVerifyPage)
+		{
+			// W99/RV11-M4. This page exists to report what the three working pages
+			// recorded, and it used to show LastMeasuredNits like every other page —
+			// a number AdvanceToNextStep has just cleared. MeasuredBlackNits had no
+			// reader anywhere in C++ or Blueprint; it is read here through the new
+			// getters. "not measured" is the honest word for a zero, because zero is
+			// also what a skipped page stores.
+			auto AsNits = [](float Nits)
+			{
+				return Nits > 0.0f
+					? FText::Format(FText::FromString(TEXT("{0} nits")),
+						FText::AsNumber(static_cast<double>(Nits)))
+					: FText::FromString(TEXT("not measured"));
+			};
+			Value = FText::Format(
+				FText::FromString(TEXT("black {0} / paper white {1} / peak {2}")),
+				AsNits(MeasuredBlackNits),
+				AsNits(MeasuredPaperWhiteNits),
+				AsNits(MeasuredPeakNits));
+		}
+		else if (LastMeasuredNits > 0.0f)
 		{
 			// The manual marker is not decoration. bLastMeasurementManual is the
 			// only thing distinguishing a typed number from a GPU one, and this is
 			// where the player has to see it.
-			ValueText->SetText(FText::Format(
+			Value = FText::Format(
 				FText::FromString(TEXT("{0} nits{1}")),
 				FText::AsNumber(static_cast<double>(LastMeasuredNits)),
 				bLastMeasurementManual
 					? FText::FromString(TEXT("  (typed by hand)"))
-					: FText::GetEmpty()));
+					: FText::GetEmpty());
 		}
 		else
 		{
-			ValueText->SetText(FText::FromString(TEXT("no measurement yet")));
+			Value = FText::FromString(TEXT("no measurement yet"));
 		}
+
+		// W99/RV11-M5: a refused cvar write was recorded in bLastWriteVerified and
+		// never rendered, which is the silent refusal the writer warns about. It
+		// goes on this line rather than the notice because this label has spare
+		// horizontal room and the notice has none (see the length budget above).
+		if (!bLastWriteVerified)
+		{
+			Value = FText::Format(
+				FText::FromString(TEXT("{0} - the engine refused the last change")),
+				Value);
+		}
+
+		ValueText->SetText(Value);
 	}
 
-	// Apply is only honest on the last page of a branch, and Next only before
-	// the last. Both are greyed otherwise, because a button that appears to work
-	// and silently does not is the exact class of defect this project keeps
-	// finding.
+	// Apply is live only on the last page of a branch, Next only before it; both
+	// are greyed otherwise, because a live-looking button that silently does
+	// nothing is the exact defect this project keeps finding (RV11-H5). Cancel
+	// is greyed while the session is inactive — after Apply (:1430) or Cancel
+	// (:1504) — since CancelCalibration early-returns on !bCalibrationActive
+	// (:1472-1475); a live Cancel then is that defect. Done by Next is NOT that
+	// state: AdvanceToNextStep (:1284-1287) keeps it active so Cancel can restore.
 	const bool bAtEnd = (CurrentStep == EGNCalibStep::Done);
 	if (NextButton != nullptr)
 	{
@@ -559,6 +652,10 @@ void UGNNitCalibrationWidget::RefreshDisplay()
 	{
 		MeasureButton->SetIsEnabled(bCalibrationActive && !bAtEnd);
 	}
+	if (CancelButton != nullptr)
+	{
+		CancelButton->SetIsEnabled(bCalibrationActive);
+	}
 }
 
 // ===========================================================================
@@ -567,18 +664,41 @@ void UGNNitCalibrationWidget::RefreshDisplay()
 
 void UGNNitCalibrationWidget::HandleMeasure()
 {
-	// The patch centre, in THIS widget's pixels, which is what
-	// MeasurePatchNits documents it wants (GNNitCalibration.h:708-711). Taken
-	// from the patch's cached geometry rather than the panel's, so the sample
-	// lands on the patch even if the layout above it changes height.
+	// The patch centre, in THIS widget's pixels, which is what MeasurePatchNits
+	// documents it wants (GNNitCalibration.h:785-789). Taken from the patch's
+	// cached geometry rather than the panel's, so the sample lands on the patch
+	// even if the layout above it changes height.
+	//
+	// ⛔ W99/RV11-H2: the old code passed Geo.GetLocalSize() * 0.5f straight
+	// through, and that is a PATCH-LOCAL coordinate. For the measured layout the
+	// patch's left edge is at widget x = 430 (:325), so the rect (63,45)-(357,255)
+	// sampled the black backdrop to the LEFT of the patch — on the black-point page
+	// it read ~0 nits and looked plausible, and the paper-white page could never be
+	// measured at all. The patch-local centre must be mapped to absolute, then back
+	// into this widget's local pixels, because that is the frame the screenshot API
+	// offsets from (SlateApplication.cpp:4521-4524).
 	FVector2D Center(0.0f, 0.0f);
 	FVector2D Half(160.0f, 120.0f);
 	if (Patch != nullptr)
 	{
 		const FGeometry& Geo = Patch->GetCachedGeometry();
-		Center = Geo.GetLocalSize() * 0.5f;
-		Half = FVector2D(FMath::Max(8.0f, Geo.GetLocalSize().X * 0.35f),
-						 FMath::Max(8.0f, Geo.GetLocalSize().Y * 0.35f));
+		const FVector2D PatchSize = Geo.GetLocalSize();
+		const FVector2D PatchCenterLocal(PatchSize.X * 0.5f, PatchSize.Y * 0.5f);
+		Half = FVector2D(FMath::Max(8.0f, PatchSize.X * 0.35f),
+						 FMath::Max(8.0f, PatchSize.Y * 0.35f));
+
+		const FVector2D PatchCenterAbsolute = Geo.LocalToAbsolute(PatchCenterLocal);
+		if (const TSharedPtr<SWidget> Self = GetCachedWidget())
+		{
+			Center = Self->GetCachedGeometry().AbsoluteToLocal(PatchCenterAbsolute);
+		}
+		else
+		{
+			// Unreachable through the button: MeasurePatchNits refuses before it
+			// reads the coordinate when there is no live window. Kept defined so a
+			// direct call from a test has no uninitialised argument.
+			Center = PatchCenterAbsolute;
+		}
 	}
 
 	if (MeasurePatchNits(Center, Half))
@@ -600,7 +720,13 @@ void UGNNitCalibrationWidget::HandleNext()
 
 void UGNNitCalibrationWidget::HandleCancel()
 {
+	// W99/RV11-H5: Cancel restores and removes the widget; NotifyClosed then clears
+	// the owning menu's CalibrationWidget pointer so the calibration row still
+	// opens a NEW screen later in the same menu session. Safe from this entry
+	// point only — the menu reaches CancelCalibration directly, never through this
+	// handler (see UGNNitCalibrationWidget::NotifyClosed in GNNitCalibration.cpp).
 	CancelCalibration();
+	NotifyClosed();
 }
 
 void UGNNitCalibrationWidget::HandleApply()
@@ -610,13 +736,29 @@ void UGNNitCalibrationWidget::HandleApply()
 
 void UGNNitCalibrationWidget::HandleManualSubmit()
 {
+	// Kept as the BlueprintCallable "read the box now" entry point; the built
+	// tree's own path is the commit handler below.
 	if (ManualEntry == nullptr)
 	{
 		return;
 	}
-	FString Typed = ManualEntry->GetText().ToString();
-	// Trim, and refuse anything that is not a number. A partial parse would
-	// silently calibrate to a value the player did not type.
+	HandleManualTextCommitted(ManualEntry->GetText(), ETextCommit::OnEnter);
+}
+
+void UGNNitCalibrationWidget::HandleManualTextCommitted(
+	const FText& InText, ETextCommit::Type CommitMethod)
+{
+	// W99/RV11-M3: bound to UEditableTextBox::OnTextCommitted at tree build
+	// (GNNitCalibrationWidget.inl, the manual-entry block). Ignore OnCleared — the
+	// player emptying the box is not a submission — and refuse anything that is
+	// not a number rather than letting LexTryParseString's partial parse calibrate
+	// to a value the player did not type.
+	if (CommitMethod == ETextCommit::OnCleared)
+	{
+		return;
+	}
+
+	FString Typed = InText.ToString();
 	Typed.TrimStartAndEndInline();
 	if (Typed.IsEmpty())
 	{

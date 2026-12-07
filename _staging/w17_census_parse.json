@@ -1,0 +1,621 @@
+{
+ "records": 289,
+ "wall_records": 17,
+ "errors": [],
+ "missing_aabb": [],
+ "aabb_disagrees_with_bounds": [],
+ "positive_control_wall_origin_in_own_aabb": [
+  [
+   "ParkWall_N0",
+   true
+  ],
+  [
+   "ParkWall_N1",
+   true
+  ],
+  [
+   "ParkWall_N2",
+   true
+  ],
+  [
+   "ParkWall_N3",
+   true
+  ],
+  [
+   "ParkWall_N4",
+   true
+  ],
+  [
+   "ParkWall_S0",
+   true
+  ],
+  [
+   "ParkWall_S1",
+   true
+  ],
+  [
+   "ParkWall_S2",
+   true
+  ],
+  [
+   "ParkWall_S3",
+   true
+  ],
+  [
+   "ParkWall_W0",
+   true
+  ],
+  [
+   "ParkWall_E0",
+   true
+  ],
+  [
+   "ParkWall_W1",
+   true
+  ],
+  [
+   "ParkWall_E1",
+   true
+  ],
+  [
+   "ParkWall_W2",
+   true
+  ],
+  [
+   "ParkWall_E2",
+   true
+  ],
+  [
+   "ParkWall_W3",
+   true
+  ],
+  [
+   "ParkWall_E3",
+   true
+  ]
+ ],
+ "positive_control_probe_inside_N0": true,
+ "positive_control_probe_outside_N0": false,
+ "giants": [
+  {
+   "label": "SM_Ground_Park",
+   "mesh": "SM_Ground_Park_Geo",
+   "size_cm": [
+    12000.0,
+    12000.0,
+    22.2
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": null
+  },
+  {
+   "label": "AAA_DeadTrunk_01",
+   "mesh": "PH_dead_tree_trunk",
+   "size_cm": [
+    30510.1,
+    2775.2,
+    2904.3
+   ],
+   "loc": [
+    -1020.0,
+    -522.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": null
+  },
+  {
+   "label": "AAA_DeadTrunk_02",
+   "mesh": "PH_dead_tree_trunk",
+   "size_cm": [
+    26114.4,
+    2775.2,
+    20680.9
+   ],
+   "loc": [
+    1020.0,
+    -522.0,
+    0.0
+   ],
+   "rot": [
+    37.0,
+    0.0,
+    -0.0
+   ],
+   "scale": null
+  },
+  {
+   "label": "AAA_DeadTrunk_03",
+   "mesh": "PH_dead_tree_trunk",
+   "size_cm": [
+    11201.6,
+    2775.2,
+    30128.7
+   ],
+   "loc": [
+    -1020.0,
+    872.0,
+    0.0
+   ],
+   "rot": [
+    74.0,
+    0.0,
+    -0.0
+   ],
+   "scale": null
+  },
+  {
+   "label": "AAA_DeadTrunk_04",
+   "mesh": "PH_dead_tree_trunk",
+   "size_cm": [
+    13645.3,
+    2775.2,
+    29524.5
+   ],
+   "loc": [
+    1020.0,
+    872.0,
+    0.0
+   ],
+   "rot": [
+    69.0,
+    180.0,
+    180.0
+   ],
+   "scale": null
+  }
+ ],
+ "neg_control_hits_all": [
+  "AAA_DeadTrunk_02",
+  "AAA_DeadTrunk_03",
+  "AAA_DeadTrunk_04"
+ ],
+ "neg_control_hits_filtered": [],
+ "lamp_count": 11,
+ "lamps": [
+  {
+   "label": "AAA_Lamp_01",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    989.95,
+    989.95,
+    0.0
+   ],
+   "rot": [
+    37.0,
+    0.0,
+    -0.0
+   ],
+   "scale": null,
+   "size_cm": [
+    522.9,
+    69.9,
+    635.6
+   ],
+   "aabb_min": [
+    517.9,
+    955.0,
+    -38.3
+   ],
+   "aabb_max": [
+    1040.8,
+    1024.9,
+    597.3
+   ]
+  },
+  {
+   "label": "AAA_Lamp_02",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    -989.95,
+    989.95,
+    0.0
+   ],
+   "rot": [
+    74.0,
+    0.0,
+    -0.0
+   ],
+   "scale": null,
+   "size_cm": [
+    707.9,
+    69.9,
+    315.3
+   ],
+   "aabb_min": [
+    -1680.3,
+    955.0,
+    -61.2
+   ],
+   "aabb_max": [
+    -972.4,
+    1024.9,
+    254.1
+   ]
+  },
+  {
+   "label": "AAA_Lamp_03",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    -989.95,
+    -989.95,
+    0.0
+   ],
+   "rot": [
+    69.0,
+    180.0,
+    180.0
+   ],
+   "scale": null,
+   "size_cm": [
+    699.1,
+    69.9,
+    369.8
+   ],
+   "aabb_min": [
+    -1666.2,
+    -1024.9,
+    -310.3
+   ],
+   "aabb_max": [
+    -967.1,
+    -955.0,
+    59.5
+   ]
+  },
+  {
+   "label": "AAA_Lamp_04",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    989.95,
+    -989.95,
+    0.0
+   ],
+   "rot": [
+    32.0,
+    180.0,
+    180.0
+   ],
+   "scale": null,
+   "size_cm": [
+    479.0,
+    69.9,
+    661.0
+   ],
+   "aabb_min": [
+    565.0,
+    -1024.9,
+    -627.3
+   ],
+   "aabb_max": [
+    1044.0,
+    -955.0,
+    33.7
+   ]
+  },
+  {
+   "label": "AAA_Lamp_05",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    -1200.0,
+    1500.0,
+    0.0
+   ],
+   "rot": [
+    -5.0,
+    180.0,
+    180.0
+   ],
+   "scale": null,
+   "size_cm": [
+    187.8,
+    69.8,
+    708.4
+   ],
+   "aabb_min": [
+    -1263.4,
+    1465.1,
+    -702.8
+   ],
+   "aabb_max": [
+    -1075.6,
+    1534.9,
+    5.6
+   ]
+  },
+  {
+   "label": "AAA_Lamp_06",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    0.0,
+    1500.0,
+    0.0
+   ],
+   "rot": [
+    -42.0,
+    180.0,
+    180.0
+   ],
+   "scale": null,
+   "size_cm": [
+    563.0,
+    69.8,
+    605.4
+   ],
+   "aabb_min": [
+    -47.3,
+    1465.1,
+    -562.8
+   ],
+   "aabb_max": [
+    515.7,
+    1534.9,
+    42.6
+   ]
+  },
+  {
+   "label": "AAA_Lamp_07",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    1200.0,
+    1500.0,
+    0.0
+   ],
+   "rot": [
+    -79.0,
+    180.0,
+    180.0
+   ],
+   "scale": null,
+   "size_cm": [
+    711.4,
+    69.8,
+    258.6
+   ],
+   "aabb_min": [
+    1187.8,
+    1465.1,
+    -196.1
+   ],
+   "aabb_max": [
+    1899.2,
+    1534.9,
+    62.5
+   ]
+  },
+  {
+   "label": "AAA_Lamp_08",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    -1200.0,
+    -1150.0,
+    0.0
+   ],
+   "rot": [
+    -64.0,
+    0.0,
+    -0.0
+   ],
+   "scale": null,
+   "size_cm": [
+    684.9,
+    69.8,
+    421.3
+   ],
+   "aabb_min": [
+    -1227.9,
+    -1184.9,
+    -57.2
+   ],
+   "aabb_max": [
+    -543.0,
+    -1115.1,
+    364.1
+   ]
+  },
+  {
+   "label": "AAA_Lamp_09",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    1200.0,
+    -1150.0,
+    0.0
+   ],
+   "rot": [
+    -27.0,
+    0.0,
+    -0.0
+   ],
+   "scale": null,
+   "size_cm": [
+    431.2,
+    69.8,
+    681.4
+   ],
+   "aabb_min": [
+    1143.3,
+    -1184.9,
+    -28.9
+   ],
+   "aabb_max": [
+    1574.5,
+    -1115.1,
+    652.5
+   ]
+  },
+  {
+   "label": "AAA_Lamp_10",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    -1800.0,
+    400.0,
+    0.0
+   ],
+   "rot": [
+    10.0,
+    0.0,
+    -0.0
+   ],
+   "scale": null,
+   "size_cm": [
+    247.0,
+    69.8,
+    711.4
+   ],
+   "aabb_min": [
+    -1984.3,
+    365.1,
+    -11.1
+   ],
+   "aabb_max": [
+    -1737.3,
+    434.9,
+    700.3
+   ]
+  },
+  {
+   "label": "AAA_Lamp_11",
+   "mesh": "SM_Park_Lamp",
+   "loc": [
+    1800.0,
+    400.0,
+    0.0
+   ],
+   "rot": [
+    47.0,
+    0.0,
+    -0.0
+   ],
+   "scale": null,
+   "size_cm": [
+    598.7,
+    69.8,
+    570.5
+   ],
+   "aabb_min": [
+    1244.7,
+    365.1,
+    -46.6
+   ],
+   "aabb_max": [
+    1843.4,
+    434.9,
+    523.9
+   ]
+  }
+ ],
+ "starts": [
+  {
+   "name": "PlayerStart_0",
+   "label": "PS_Ignat",
+   "class": "PlayerStart",
+   "loc": [
+    2100.0,
+    -2100.0,
+    200.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bounds_origin": [
+    2200.0,
+    -2100.0,
+    200.0
+   ],
+   "bounds_extent": [
+    140.0,
+    80.0,
+    92.0
+   ],
+   "floor_under_n": 5,
+   "floor_under_zmax": 11196.9,
+   "floor_under_sample": [
+    {
+     "label": "SM_Ground_Park",
+     "mesh": "SM_Ground_Park_Geo",
+     "z_top": 7.1
+    },
+    {
+     "label": "AAA_DeadTrunk_01",
+     "mesh": "PH_dead_tree_trunk",
+     "z_top": 2627.0
+    },
+    {
+     "label": "AAA_DeadTrunk_02",
+     "mesh": "PH_dead_tree_trunk",
+     "z_top": 11196.9
+    },
+    {
+     "label": "AAA_Treeline_05",
+     "mesh": "SM_ParkTree_Decid",
+     "z_top": 957.7
+    },
+    {
+     "label": "AAA_ApronTree_07",
+     "mesh": "SM_ParkTree_Broad",
+     "z_top": 695.3
+    }
+   ]
+  },
+  {
+   "name": "PlayerStart_1",
+   "label": "PlayerStart_PIEGate",
+   "class": "PlayerStart",
+   "loc": [
+    -2500.0,
+    4400.0,
+    124.0
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    -0.0
+   ],
+   "bounds_origin": [
+    -2600.0,
+    4400.0,
+    124.0
+   ],
+   "bounds_extent": [
+    140.0,
+    80.0,
+    92.0
+   ],
+   "floor_under_n": 1,
+   "floor_under_zmax": 7.1,
+   "floor_under_sample": [
+    {
+     "label": "SM_Ground_Park",
+     "mesh": "SM_Ground_Park_Geo",
+     "z_top": 7.1
+    }
+   ]
+  }
+ ],
+ "instrument_checks": {
+  "289 records": true,
+  "0 missing aabb": true,
+  "0 aabb/bounds disagreement": true,
+  "pos control 17/17": true,
+  "probe inside N0 == True": true,
+  "probe outside N0 == False": true,
+  "neg control 0 hits (filtered)": true,
+  "11 lamps": true
+ },
+ "INSTRUMENT_TRUSTED": true
+}

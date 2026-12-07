@@ -26,11 +26,77 @@
 #include "Misc/AutomationTest.h"
 
 #include "GrandpaNightGameMode.h"
+#include "Engine/Engine.h"		// GEngine - the world context a standalone instance needs
 #include "Engine/GameInstance.h"
+#include "Engine/World.h"		// UWorld::DestroyWorld, GEngine->DestroyWorldContext
 #include "GNMenuPlayerController.h"
 #include "GNMenuSystem.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
+
+namespace
+{
+	/** A standalone game instance WITH its subsystem collection initialised.
+	 *
+	 *  ⛔ THIS EXISTS BECAUSE A BARE `NewObject<UGameInstance>()` HAS NO SUBSYSTEM
+	 *  COLLECTION (RV28-2). GetSubsystem returns null on one, so a gate assertion
+	 *  written against a bare instance answers false at the null-subsystem check
+	 *  no matter which of the THREE branches after the name match is deleted -
+	 *  the assertion cannot fail, which is the disease this wave exists to cure.
+	 *  InitializeStandalone is the same call FStandaloneMenuFixture makes in
+	 *  GNMenuWidgetTests.cpp, green in this suite, and it fills the collection by
+	 *  calling UGameInstance::Init (GameInstance.cpp:129, SubsystemCollection.
+	 *  Initialize). The destructor tears the subsystem down before the world,
+	 *  which is the fixture's own order. */
+	struct FScopedGateWorld
+	{
+		UGameInstance* GameInstance = nullptr;
+		UWorld* World = nullptr;
+
+		UGNMenuSystem* Create(FAutomationTestBase& Test)
+		{
+			if (GEngine == nullptr)
+			{
+				Test.AddError(TEXT("GEngine is null: the gate test needs an engine context to "
+								   "host a standalone game instance."));
+				return nullptr;
+			}
+			GameInstance = NewObject<UGameInstance>(GEngine, UGameInstance::StaticClass(),
+				NAME_None, RF_Transient);
+			if (GameInstance == nullptr)
+			{
+				Test.AddError(TEXT("a standalone game instance could not be constructed"));
+				return nullptr;
+			}
+			GameInstance->InitializeStandalone(TEXT("GNMenuGateTestWorld"));
+			World = GameInstance->GetWorld();
+			if (World == nullptr)
+			{
+				Test.AddError(TEXT("InitializeStandalone produced no world"));
+				return nullptr;
+			}
+			return GameInstance->GetSubsystem<UGNMenuSystem>();
+		}
+
+		~FScopedGateWorld()
+		{
+			if (GameInstance != nullptr)
+			{
+				GameInstance->Shutdown();
+				GameInstance = nullptr;
+			}
+			if (World != nullptr)
+			{
+				if (GEngine != nullptr)
+				{
+					GEngine->DestroyWorldContext(World);
+				}
+				World->DestroyWorld(false);
+				World = nullptr;
+			}
+		}
+	};
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMainMenuGate,
 	"NightWithGrandpa.Menu.Gate.ShouldPresentMainMenu",
@@ -53,61 +119,76 @@ bool FGNMainMenuGate::RunTest(const FString& Parameters)
 	TestFalse(TEXT("no game instance means no menu"),
 		AGrandpaNightGameMode::ShouldPresentMainMenu(nullptr, TEXT("/Game/Maps/L_ParkNight"), Nights));
 
-	// NO NIGHT LEVELS. An empty list cannot match anything, and the gate must
-	// refuse rather than treating "I know of no nights" as "every level is one".
-	const TArray<FName> Empty;
-	TestFalse(TEXT("an empty night list means no menu"),
-		AGrandpaNightGameMode::ShouldPresentMainMenu(nullptr, TEXT("L_ParkNight"), Empty));
-
-	// A REAL game instance, which is the only way to reach the "already open"
-	// case below. Created directly rather than through a PIE world because
-	// UGameInstance is constructible on its own and the gate only ever calls
-	// GetSubsystem on it.
-	UGameInstance* const GameInstance = NewObject<UGameInstance>();
-
-	TestNotNull(TEXT("a game instance was constructed"), GameInstance);
-	if (GameInstance == nullptr)
+	// ⛔ A BARE INSTANCE, AND THE ONE BRANCH IT CAN ISOLATE (RV28-2). It cannot
+	// reach the name match at all: `NewObject<UGameInstance>()` has no subsystem
+	// collection, so GetSubsystem returns null and the gate answers false at its
+	// null-subsystem check for ANY list and ANY level name. That is why moving
+	// the instance above the list assertions (the review's fix) was not enough -
+	// every one of them stayed green with the branch it named deleted. This
+	// instance is kept for the one thing it genuinely isolates: a missing
+	// subsystem is a refusal rather than a yes on the strength of a list that
+	// happens to match. Delete GrandpaNightGameMode.cpp:774-778 and this call
+	// dereferences nullptr, which is a nameable failure.
+	UGameInstance* const BareInstance = NewObject<UGameInstance>();
+	if (!TestNotNull(TEXT("a bare game instance was constructed"), BareInstance))
 	{
 		return false;
 	}
-
-	// Without an initialised world the subsystem collection has not been filled,
-	// so GetSubsystem<UGNMenuSystem> returns null and the gate must say no. This
-	// is NOT the "already open" case and the distinction matters: it is a missing
-	// subsystem, and the honest answer is a refusal rather than a yes on the
-	// strength of a list that happens to match.
 	TestFalse(TEXT("no subsystem on the instance means no menu"),
-		AGrandpaNightGameMode::ShouldPresentMainMenu(GameInstance, TEXT("L_ParkNight"), Nights));
+		AGrandpaNightGameMode::ShouldPresentMainMenu(BareInstance, TEXT("L_ParkNight"), Nights));
 
-	// A level that is in the list, WITH a subsystem, is the only combination that
-	// may open. Whether it does depends on the subsystem's own screen state, which
-	// is created lazily - so the assertion is that the gate's answer is CONSISTENT
-	// with IsMenuOpen(), not that it is a particular boolean. A gate that returned
-	// true regardless of the subsystem would still pass the three refusals above
-	// and would be wrong here, which is why this one is written as a relation.
-	UGNMenuSystem* const Menu = GameInstance->GetSubsystem<UGNMenuSystem>();
+	// ⛔ AND A REAL SUBSYSTEM THE GATE CAN CONSULT (RV28-2, corrected again).
+	// With a live subsystem every branch is reachable, so each assertion below
+	// names the mutation that reddens it. The fixture is torn down by its
+	// destructor on every exit path, early returns included.
+	FScopedGateWorld GateWorld;
+	UGNMenuSystem* const Menu = GateWorld.Create(*this);
 	if (Menu == nullptr)
 	{
-		AddInfo(TEXT("UGNMenuSystem is not available on a bare NewObject game instance, "
-					 "so the already-open branch cannot be exercised here. The three "
-					 "refusal cases above are the ones that guard against opening "
-					 "when it should not, which is the dangerous direction."));
-	}
-	else
-	{
-		const bool bGate = AGrandpaNightGameMode::ShouldPresentMainMenu(
-			GameInstance, TEXT("L_ParkNight"), Nights);
-		TestEqual(TEXT("the gate agrees with the subsystem's own screen state"),
-			bGate, !Menu->IsMenuOpen());
+		AddError(TEXT("the gate's own subsystem could not be created, so every branch "
+					  "below is unexercised - a fixture failure, not a pass"));
+		return false;
 	}
 
-	// THE MATCH ITSELF, with no game instance to complicate it: a level not in
-	// the list is refused, a level in it is not refused for THAT reason. Both
-	// are checked with the same null instance so the level test is isolated from
-	// the instance test - otherwise a change to either check could mask the other.
+	// THE EMPTY LIST, AND WHY IT IS REPORTED RATHER THAN ASSERTED. An empty list
+	// can never CONTAIN the level name, so the name match two branches down
+	// answers false for the same call - deleting the empty-list fast path at
+	// :756-759 leaves the answer false, and no product mutation can redden an
+	// assertion here. Asserting the outcome anyway is the exact shape this wave
+	// exists to remove, so the call is made and its answer is printed.
+	const TArray<FName> Empty;
+	AddInfo(FString::Printf(
+		TEXT("an empty night list answers %d; the name match would answer false for the same "
+			 "call, so the empty-list branch is a fast path whose outcome no assertion can "
+			 "isolate"),
+		AGrandpaNightGameMode::ShouldPresentMainMenu(
+			GateWorld.GameInstance, TEXT("L_ParkNight"), Empty) ? 1 : 0));
+
+	// A night level, a live subsystem, no menu open: the one combination that may
+	// present. A gate that answered false always reddens this, and so does a gate
+	// that consulted the wrong flag.
+	TestFalse(TEXT("the subsystem starts with no menu open"), Menu->IsMenuOpen());
+	TestTrue(TEXT("a night level with a live subsystem and no menu open is presented"),
+		AGrandpaNightGameMode::ShouldPresentMainMenu(
+			GateWorld.GameInstance, TEXT("/Game/GrandpaNight/Maps/L_ParkNight"), Nights));
+
+	// ⛔ THE MATCH ITSELF, NOW FALSIFIABLE. With the subsystem live, deleting the
+	// name match (:768-772) lets the call fall through to `!Menu->IsMenuOpen()`,
+	// which is TRUE here - so this assertion reddens on exactly the branch it
+	// names. On the old bare instance the same deletion still produced false at
+	// the null-subsystem check.
 	TestFalse(TEXT("a level outside the night list is refused"),
 		AGrandpaNightGameMode::ShouldPresentMainMenu(
-			nullptr, TEXT("/Game/GrandpaNight/Maps/L_TestSandbox"), Nights));
+			GateWorld.GameInstance, TEXT("/Game/GrandpaNight/Maps/L_TestSandbox"), Nights));
+
+	// And the dangerous direction the file's header names: the front end is
+	// already up, so a second presentation is refused. Deleting the
+	// `!Menu->IsMenuOpen()` term at :784 reddens this one.
+	Menu->OpenMainMenu();
+	TestTrue(TEXT("the front end is up"), Menu->IsMenuOpen());
+	TestFalse(TEXT("an already-open menu is not presented a second time"),
+		AGrandpaNightGameMode::ShouldPresentMainMenu(
+			GateWorld.GameInstance, TEXT("/Game/GrandpaNight/Maps/L_ParkNight"), Nights));
 
 	return true;
 }
@@ -140,20 +221,32 @@ bool FGNMenuPlayDoesNotReloadTheRunningNight::RunTest(const FString& Parameters)
 	// sets. A default of true would mean a front-end map with no night running
 	// would have a Play button that silently does nothing - the opposite trap.
 
-	UGameInstance* const GameInstance = NewObject<UGameInstance>();
-	UGNMenuSystem* const Menu = (GameInstance != nullptr)
-		? GameInstance->GetSubsystem<UGNMenuSystem>()
-		: nullptr;
-
-	if (Menu == nullptr)
+	// ⛔ THE SUBSYSTEM IS CONSTRUCTED DIRECTLY, NOT FETCHED (RV28-3). The old
+	// lookup was `GameInstance->GetSubsystem<UGNMenuSystem>()` on a bare
+	// NewObject game instance, and a bare instance has no subsystem collection:
+	// the lookup was null on every run, the test took its AddInfo branch and
+	// returned true, and the three assertions below never executed once in any
+	// suite. `UGNMenuSystem` is a concrete `UCLASS(BlueprintType)` subclass of
+	// UGameInstanceSubsystem with these accessors inline and the flag a plain
+	// bool defaulted false, so a directly constructed object answers all four
+	// sides of the round trip with no world and no initialised subsystem.
+	//
+	// ⛔ AND ITS OUTER IS A GAME INSTANCE, NOT THE TRANSIENT PACKAGE. The base
+	// declares `UCLASS(Abstract, Within = GameInstance)` (GameInstanceSubsystem.h:14),
+	// so `NewObject<UGNMenuSystem>()` under the transient package violates
+	// ClassWithin and trips the editor's own check (UObjectGlobals.cpp:3320-3325:
+	// warning + ensureMsgf) on every suite run - a phantom failure in the fixture,
+	// not a defect in the product. A bare UGameInstance is a legal outer and the
+	// four accessors below touch a plain bool, so nothing needs initialising.
+	UGameInstance* const Outer = NewObject<UGameInstance>();
+	if (!TestNotNull(TEXT("the subsystem's outer game instance was constructed"), Outer))
 	{
-		AddInfo(TEXT("UGNMenuSystem is unavailable on a bare game instance, so the flag "
-					 "cannot be exercised. The DANGEROUS direction - a default of true - "
-					 "is checked by reading the default, and the flag is a plain bool on "
-					 "the class, so there is no code path that sets it other than "
-					 "SetNightAlreadyStarted, which the game mode calls with true only "
-					 "after it has spawned the night."));
-		return true;
+		return false;
+	}
+	UGNMenuSystem* const Menu = NewObject<UGNMenuSystem>(Outer);
+	if (!TestNotNull(TEXT("a UGNMenuSystem was constructed"), Menu))
+	{
+		return false;
 	}
 
 	TestFalse(TEXT("a fresh subsystem does not claim a night is already running"),

@@ -31,13 +31,13 @@
 //      the hand-off AND then == Lose. Those cannot both be true, and Lose is
 //      what the code actually leaves behind: CommitDeath sets Death, then calls
 //      ResolveLose, which overwrites it inside the same call chain
-//      (GrandpaNightGameMode.cpp:454-485). Death is only observable from inside
+//      (GrandpaNightGameMode.cpp:1885-1936). Death is only observable from inside
 //      OnDeathCommitted and in the log line, which is exactly what the enum's
-//      own comment says (GrandpaNightGameMode.h:44-50).
+//      own comment says (GrandpaNightGameMode.h:56-63).
 //   5. A frame count was compared with a four-argument TestEqual
 //      (Frames, 60, 1). There is no four-argument INTEGER TestEqual — only the
-//      float and double overloads carry a Tolerance (AutomationTest.h:1985 vs
-//      :1988) — so that line could not compile. It is a TestTrue over a
+//      float and double overloads carry a Tolerance (AutomationTest.h:2124 vs
+//      :2127-2128) — so that line could not compile. It is a TestTrue over a
 //      +/-1 window now, with the reason at the call site.
 //
 //   A sixth thing was simply absent rather than wrong, and is called out where
@@ -55,9 +55,9 @@
 //                      was constructed and begun play in a real UWorld, and each
 //                      writes a line that names the state, the trigger, the
 //                      elapsed night time and the outcome.
-//   2. IDEMPOTENCY   — the state machine CAN be re-entered (AGNCharacter::
-//                      TriggerDeath is called from two places in the same frame,
-//                      GNCharacter.cpp:601 and GNThreat.cpp:480-487), so entering
+//   2. IDEMPOTENCY   — the state machine CAN be re-entered (NotifyPlayerDied is
+//                      reached from two places in the same frame, GNCharacter.cpp
+//                      :2349 via TriggerDeath and GNThreat.cpp:1650-1676), so entering
 //                      each terminal state three times must produce exactly one
 //                      transition and logged refusals for the rest.
 //   3. MUTUAL EXCLUSION — a win and a loss are mutually exclusive and a second
@@ -106,9 +106,9 @@
 // device was BUFFERED. FOutputDevice::CanBeUsedOnMultipleThreads returns false
 // (OutputDevice.h:209-212), so FOutputDeviceRedirectorState::AddOutputDevice
 // filed FGNLogSink among the buffered devices, and the engine runs a dedicated
-// primary thread (LaunchEngineLoop.cpp:2789-2792) which is therefore NOT the
+// primary thread (LaunchEngineLoop.cpp:2803) which is therefore NOT the
 // thread this file logs from. Every line was queued (OutputDeviceRedirector.cpp
-// :874) and delivered on that worker thread at a moment the test did not
+// :863) and delivered on that worker thread at a moment the test did not
 // control, so the capture was always a PREFIX of the run, cut wherever the last
 // drain happened to fall.
 //
@@ -125,7 +125,7 @@
 // and it is not a matter of taste. The two claims below are asserted again.
 //
 // AGrandpaNightGameMode ALSO records the SAME lines in memory, on the object
-// that produced them, with byte-identical text (GrandpaNightGameMode.h:700-747)
+// that produced them, with byte-identical text (GrandpaNightGameMode.h:1162-1173)
 // — and that ledger was added because the sink was believed dead. It is not
 // dead, but it is a genuinely different observation and it is kept: the game is
 // observed two ways, and each claim goes to the channel that can actually answer
@@ -133,7 +133,7 @@
 //
 //   "HOW MANY times did this happen?"  ->  the AUDIT LEDGER. Counts, always run.
 //        Read through CountTerminalAuditContaining, which is CASE-SENSITIVE
-//        (GrandpaNightGameMode.cpp:1487 passes ESearchCase::CaseSensitive
+//        (GrandpaNightGameMode.cpp:3540 passes ESearchCase::CaseSensitive
 //        explicitly — FString::Contains defaults to IgnoreCase, and a helper that
 //        looks exact but is not has already caused one false pass in this project).
 //
@@ -185,67 +185,68 @@
 // that accompanied this file. Reachability of the DEATH PATH from gameplay is
 // S13_THREAT_NAV and S19's job, in PIE, with a navmesh.
 //
-// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED 5.8.3 HEADER
+// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED UE 5.9 HEADER
 // ------------------------------------------------------------
-// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4297-4302
+// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4773-4778
 //
 //     #define IMPLEMENT_SIMPLE_AUTOMATION_TEST( TClass, PrettyName, TFlags ) \
 //         IMPLEMENT_SIMPLE_AUTOMATION_TEST_PRIVATE(TClass, FAutomationTestBase, \
 //             PrettyName, TFlags, __FILE__, __LINE__) \
 //         namespace { TClass TClass##AutomationTestInstance( TEXT(#TClass) ); }
 //
-// …which expands through the macro at :4121-4150. That one carries the two
+// …which expands through the macro at :4595-4608. That one carries the two
 // static_asserts that decide the flag choice below:
 //
-//   :4127  static_assert(!!((TFlags) & EAutomationTestFlags_ApplicationContextMask),
+//   :4601  static_assert(!!((TFlags) & EAutomationTestFlags_ApplicationContextMask),
 //              "AutomationTest has no application flag. It shouldn't run.")
-//   :4128-4134  static_assert( one of exactly-one-of
+//   :4602-4608  static_assert( one of exactly-one-of
 //              SmokeFilter | EngineFilter | ProductFilter | PerfFilter |
 //              StressFilter | NegativeFilter, from EAutomationTestFlags_FilterMask )
 //
 // and the masks themselves, quoted:
 //
-//   :144  EAutomationTestFlags_ApplicationContextMask = EditorContext |
+//   :151  EAutomationTestFlags_ApplicationContextMask = EditorContext |
 //              ClientContext | ServerContext | CommandletContext | ProgramContext
-//   :149  EAutomationTestFlags_FilterMask = SmokeFilter | EngineFilter |
+//   :156  EAutomationTestFlags_FilterMask = SmokeFilter | EngineFilter |
 //              ProductFilter | PerfFilter | StressFilter | NegativeFilter
-//   :88-140  the flag enum; the two values used here are EditorContext =
-//            0x00000001 and ProductFilter = 0x04000000
+//   :90-147  the flag enum; the two values used here are EditorContext (:94) =
+//            0x00000001 and ProductFilter (:140) = 0x04000000
 //
 // ProductFilter, not EngineFilter, because these assert a PROJECT design
 // decision rather than engine behaviour — the same call GNAudioDirectorTests.cpp
 // and GNNThreatCollisionTests.cpp make. EditorContext | CommandletContext
 // because nothing here needs a game window or a LocalPlayer. It does NOT set
-// NonNullRHI (:105), so the file stays runnable under a null-RHI commandlet;
+// NonNullRHI (:106), so the file stays runnable under a null-RHI commandlet;
 // nothing below touches the RHI.
 //
 // The whole body is inside `#if WITH_DEV_AUTOMATION_TESTS`, because
 // IMPLEMENT_SIMPLE_AUTOMATION_TEST is only defined `#if WITH_AUTOMATION_WORKER`
-// (AutomationTest.h:4296-4297) and a macro that does not exist cannot be
+// (AutomationTest.h:4772-4773) and a macro that does not exist cannot be
 // skipped with #if. The mangled copy's `#endif` was present but this is
 // re-checked on every rewrite because its absence is a silent cascade failure
 // rather than a diagnostic.
 //
-// NO Build.cs CHANGE IS REQUIRED. GrandpaNight.Build.cs:32 puts the flat module
+// NO Build.cs CHANGE IS REQUIRED. GrandpaNight.Build.cs:93 puts the flat module
 // root on the include path (PublicIncludePaths.Add("GrandpaNight")), which is
 // why this file writes "GrandpaNightGameMode.h" and not
 // "../GrandpaNightGameMode.h" — the argument is at length in
 // GNNitMathTests.cpp:27-39. Everything included below is Core, CoreUObject or
 // Engine, all already PUBLIC dependencies (Build.cs:14-16).
 //
-// NOT YET EXECUTED. This file has been compiled by nothing and run by nothing:
-// the build was off limits in the pass that wrote it, because the editor is held
-// open by another agent and UBT fails under a live Live Coding mutex (README §5
-// — kill -> build -> relaunch, in that order). Every engine API it calls has
-// been read out of the installed 5.8.3 source and the citation is at the call
-// site, but a citation is not a compile.
-// UNVERIFIED: that this file compiles. What would settle it: build the module
-// and run `Automation RunTests NightWithGrandpa.GNTerminal`.
-// UNVERIFIED: that a synthesized EWorldType::Game world yields a usable game
-// mode in this project's editor and commandlet configurations. What would settle
-// it: the same run. If IsUsable() is false the tests do not fail, they SKIP with
-// a warning naming the reason — a skipped run is itself the signal to
-// investigate, not a pass.
+// EXECUTED, AND GREEN — THIS BLOCK USED TO SAY "NOT YET EXECUTED" (RV20-F5).
+// The 2026-11-23 `-nullrhi` run records a Success verdict for all five tests in
+// this file: _staging/testrun_w300final_nullrhi.log.copy:5331 (DawnTimer),
+// :5382 (IdempotentUnderReentry), :5415 (JumpscareHasADuration), :5510
+// (ReachabilityAndLogFormat), :5593 (WinAndLoseAreMutuallyExclusive). So both
+// former UNVERIFIED items are settled: the file compiles, and a synthesized
+// EWorldType::Game world DOES yield a usable game mode in this configuration.
+// The suite command is `_staging/run_suite.ps1`; the filter it passes is
+// `GrandpaNight+NightWithGrandpa`.
+// ⚠ What is still not covered: the SAME fixture's behaviour in a CLIENT or
+// SERVER context is unexercised (the flags below deliberately do not include
+// them), and a skipped runner (`IsUsable() == false`) still reports a warning
+// rather than a failure — by design, so a dead fixture is visible as a warning
+// and not as five invented game defects.
 
 #include "Misc/AutomationTest.h"
 
@@ -257,7 +258,7 @@
 // AGNCharacter, for the player pawn the constructor spawns and latches.
 //
 // ⛔ A real include, NOT a forward declaration, and not optional.
-// GrandpaNightGameMode.h:16 declares `class AGNCharacter;` and stops there, so
+// GrandpaNightGameMode.h:19 declares `class AGNCharacter;` and stops there, so
 // the pointer type alone compiles -- and then World->SpawnActor<AGNCharacter>
 // needs the COMPLETE type to construct the actor, and
 // PlayerPawn->SetActorLocation needs it to call through. A forward declaration
@@ -271,7 +272,7 @@
 // The friended test-only accessor. FGNGameModeTestAccessor::Tick reaches the
 // protected AGrandpaNightGameMode::Tick override. The reconstructed copy of this
 // file called GameMode->Tick() directly, which does not compile: Tick is
-// declared in the class's protected section (GrandpaNightGameMode.h:506) behind
+// declared in the class's protected section (GrandpaNightGameMode.h:602) behind
 // the WITH_DEV_AUTOMATION_TESTS friend. See Tests/GNTestAccessors.h for why the
 // alternative — making Tick public — is not on the table.
 #include "Tests/GNTestAccessors.h"
@@ -290,7 +291,7 @@
 namespace GNTerminalStateTestPrivate
 {
 	// Quoted in the file header. Exactly one filter (ProductFilter,
-	// AutomationTest.h:133), at least one application context (:144).
+	// AutomationTest.h:156), at least one application context (:151).
 	static constexpr EAutomationTestFlags GNTerminalTestFlags =
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
 
@@ -306,7 +307,7 @@ namespace GNTerminalStateTestPrivate
 	 * that reached the log, so a rename of the log category, a stray tab between
 	 * "night" and "failed", or a dropped "OnNightFailed" all fail here.
 	 *
-	 * MECHANICS, from the installed 5.8.3 source:
+	 * MECHANICS, from the installed UE 5.9 source (E:\fortnite\UE_5.9):
 	 *   * FOutputDeviceRedirector::Get() — Misc/OutputDeviceRedirector.h:63,
 	 *     `static CORE_API FOutputDeviceRedirector* Get()`. Preferred over the
 	 *     `GLog` macro (CoreGlobals.h:95, `#define GLog GetGlobalLogSingleton()`)
@@ -363,7 +364,7 @@ namespace GNTerminalStateTestPrivate
 			// The category is compared as a literal rather than via
 			// LogGNLog.GetCategoryName() (Logging/LogCategory.h:53, which returns
 			// an FLogCategoryName, not an FName) to keep the assertion on the
-			// name the DECLARE_LOG_CATEGORY_EXTERN macro at GNAudioDirector.h:75
+			// name the DECLARE_LOG_CATEGORY_EXTERN macro at GNAudioDirector.h:193
 			// actually produces. If the category is ever renamed this filter stops
 			// matching — which is why the marker test below exists: it catches the
 			// case where the CATEGORY stops matching but the shipped format has not
@@ -409,22 +410,22 @@ namespace GNTerminalStateTestPrivate
 		 * "buffered" is not a performance detail, it changes WHERE the line is
 		 * delivered and WHEN.
 		 *
-		 * The chain, from the installed 5.8.3 source:
+		 * The chain, from the installed UE 5.9 source:
 		 *
-		 *   1. LaunchEngineLoop.cpp:2789-2792 calls
+		 *   1. LaunchEngineLoop.cpp:2803 calls
 		 *      `GLog->TryStartDedicatedPrimaryThread()` unless -NoLogThread, and
 		 *      FOutputDeviceRedirectorState::ThreadLoop makes THAT worker thread
-		 *      the primary one (OutputDeviceRedirector.cpp:492-495,
+		 *      the primary one (OutputDeviceRedirector.cpp:489,
 		 *      `PrimaryThreadId.store(ThreadId)`). PrimaryThreadId is initialised
 		 *      at :182 to whoever constructed the redirector, i.e. the game
 		 *      thread — so after engine init the game thread is NOT primary.
 		 *   2. A UE_LOG on the automation thread therefore runs
-		 *      FOutputDeviceRedirector::SerializeRecord (:835). Its synchronous
-		 *      broadcast goes to UnbufferedOutputDevices (:844) — which excludes
+		 *      FOutputDeviceRedirector::SerializeRecord (:824). Its synchronous
+		 *      broadcast goes to UnbufferedOutputDevices (:833) — which excludes
 		 *      this sink — and its buffered broadcast is gated on
-		 *      `State->IsPrimaryThread(ThreadId)` (:856), which is FALSE.
+		 *      `State->IsPrimaryThread(ThreadId)` (:845), which is FALSE.
 		 *   3. So the record falls through to `State->BufferedItems.Enqueue(Record)`
-		 *      (:874) and is delivered to this device later, ON THE WORKER THREAD,
+		 *      (:863) and is delivered to this device later, ON THE WORKER THREAD,
 		 *      at a moment the test does not control.
 		 *
 		 * BroadcastTo (:240-256) filters on the panic thread and nothing else, so
@@ -447,7 +448,7 @@ namespace GNTerminalStateTestPrivate
 		 *
 		 * ⛔ AND IT EXPLAINS WHY Saved\Logs HAS EVERY LINE. FOutputDeviceFile is
 		 * ALSO buffered (it overrides CanBeUsedOnAnyThread at OutputDeviceFile.h
-		 * :148, not CanBeUsedOnMultipleThreads, so it lands in the same buffered
+		 * :152, not CanBeUsedOnMultipleThreads, so it lands in the same buffered
 		 * array) — but nobody ever removes it, so the worker keeps draining the
 		 * queue long after this test's body has finished and the file ends up
 		 * complete and in order. The file is the whole run; the sink was only
@@ -457,15 +458,16 @@ namespace GNTerminalStateTestPrivate
 		 *
 		 * ⛔ FOutputDeviceRedirector::Flush() IS NOT THE ALTERNATIVE AND WAS
 		 * CHECKED BEFORE CHOSEN. It is a silent no-op unless the CALLING thread
-		 * holds the primary lock (:969-978, `if (FOutputDevicesPrimaryScopeLock
+		 * holds the primary lock (:957-960, `if (FOutputDevicesPrimaryScopeLock
 		 * Lock(*State); Lock.IsLocked())`), and by step 1 above the automation
 		 * thread does not. A barrier that cannot be taken from here is not a
 		 * barrier.
 		 *
 		 * The engine's own automation log device makes itself unbuffered with
 		 * this exact override and this exact reasoning — see
-		 * AutomationTest.h:1342-1350, "FOutputDevice interface / Make it
-		 * unbuffered by returning true", and again at :1393-1401.
+		 * AutomationTest.h:1470-1472, "Make it unbuffered by returning true",
+		 * and again at :1521-1523 (UE 5.9 lines; the 5.8.3 pair cited here was
+		 * :1342-1350 and :1393-1401).
 		 */
 		virtual bool CanBeUsedOnMultipleThreads() const override
 		{
@@ -488,28 +490,14 @@ namespace GNTerminalStateTestPrivate
 		}
 
 		/**
-		 * Lines containing Needle, as a RAW substring test on the lower-cased
-		 * line. This mirrors verify_loop.py:1505-1506 exactly, including the part
-		 * that is easy to get wrong: it does NOT normalise whitespace, so
-		 * "night failed" does not match a line that says "night\tfailed".
+		 * A lower-casing substring count used to live here as `CountContaining`,
+		 * and it was DELETED rather than kept (RV20-F10): zero call sites remained
+		 * — the prose counts go through CountAudit/the ledger and the only sink
+		 * count is CountContainingExact — and its case-folding behaviour is the
+		 * exact trap this file's header documents. An unused WEAKER alternative
+		 * next to the strict helper is an invitation for a future test to call the
+		 * helper that cannot fail. CountContainingExact below is the one helper.
 		 */
-		int32 CountContaining(const TCHAR* Needle) const
-		{
-			const FString LowerNeedle = FString(Needle).ToLower();
-
-			// Indexed rather than range-for, and under the lock: see the long
-			// comment on CountContainingExact for what this replaces.
-			FScopeLock Lock(&LinesCS);
-			int32 Count = 0;
-			for (int32 Index = 0; Index < Lines.Num(); ++Index)
-			{
-				if (Lines[Index].ToLower().Contains(LowerNeedle, ESearchCase::CaseSensitive))
-				{
-					++Count;
-				}
-			}
-			return Count;
-		}
 
 		/**
 		 * Same test with the needle's casing PRESERVED, for the event names.
@@ -552,8 +540,9 @@ namespace GNTerminalStateTestPrivate
 		 * An index loop re-reads Lines.Num() and Lines[i] on every step, so it
 		 * survives a reallocation: it simply does not see lines that arrive after
 		 * it started, which is the honest semantics for "count what was in the
-		 * capture at the moment I asked". CountContaining and FirstContaining
-		 * below are written the same way for the same reason.
+		 * capture at the moment I asked". FirstContaining below is written the
+		 * same way for the same reason (and the old CountContaining helper that
+		 * was also written this way is deleted — RV20-F10).
 		 *
 		 * ⛔ AND NOW THE LOCK MAKES THAT TRIVIALLY TRUE. The ensure described
 		 * above is gone, because a reader holding LinesCS and the
@@ -654,11 +643,11 @@ namespace GNTerminalStateTestPrivate
 	 *   :89  Result->InitializeActorsForPlay(FURL());
 	 *
 	 * UWorld::CreateWorld is World.cpp:2817, UWorld::InitializeActorsForPlay is
-	 * World.h:3958, UWorld::DestroyWorld is World.h:3380,
-	 * World->SpawnActor<T>(const FActorSpawnParameters& = ...) is World.h:3790.
+	 * World.h:3959, UWorld::DestroyWorld is World.h:3381,
+	 * World->SpawnActor<T>(const FActorSpawnParameters& = ...) is World.h:3766.
 	 *
 	 * ORDERING DEVIATION FROM CQTEST, deliberate and matching
-	 * GNNThreatCollisionTests.cpp:160-167: CQTest creates the world CONTEXT
+	 * GNNThreatCollisionTests.cpp:183-185: CQTest creates the world CONTEXT
 	 * first, this creates the WORLD first. UWorld::CreateWorld is called with
 	 * bInformEngineOfWorld = false, and with that flag it never touches a
 	 * context (World.cpp:2817-2872 contains no CreateNewWorldContext and no
@@ -667,9 +656,9 @@ namespace GNTerminalStateTestPrivate
 	 * there leaves no context for this destructor to clean up.
 	 *
 	 * InitializeActorsForPlay is NOT optional, and the reason is mechanical:
-	 * it sets bActorsInitialized = true, and AActor::PostActorConstruction only
-	 * dispatches BeginPlay when `World->AreActorsInitialized()` is true
-	 * (Actor.cpp:4436-4441). Without it the spawned game mode would have
+	 * it sets bActorsInitialized = true, and AActor::PostActorConstruction is
+	 * gated on `World->AreActorsInitialized()` (Actor.cpp:4453) before it can
+	 * reach the dispatch at :4546. Without it the spawned game mode would have
 	 * components and no BeginPlay — and this file's tests are about what
 	 * BeginPlay leaves behind, so it has to have run. It also has a second
 	 * consequence that is worth knowing rather than discovering: it is what
@@ -716,15 +705,15 @@ namespace GNTerminalStateTestPrivate
 			World->InitializeActorsForPlay(FURL());
 
 			// The line that was missing here too, and for the same reason as in the
-			// three sibling fixtures. AActor::PostActorConstruction gates BeginPlay on
-			// World->HasBegunPlay() (Actor.cpp:4509), NOT on
-			// AreActorsInitialized(); InitializeActorsForPlay sets only
-			// bActorsInitialized (World.cpp:6020-6021). So the game mode below was
-			// spawned into a world that had never begun play. The tests in this file
-			// drive Tick by hand, so most of them did not notice — but anything that
-			// depends on what AGrandpaNightGameMode::BeginPlay leaves behind was
-			// reading pre-BeginPlay state, silently. UWorld::SetBegunPlay is public
-			// (World.h:1323 public:, :1325) and sets exactly the flag that line reads.
+			// three sibling fixtures. AActor::PostActorConstruction requires BOTH
+			// gates: AreActorsInitialized() at Actor.cpp:4453 and, at the actual
+			// dispatch (:4546), `World->HasBegunPlay()`. InitializeActorsForPlay sets
+			// only bActorsInitialized (World.cpp:6022-6023), so the game mode below
+			// would be spawned into a world that had never begun play. The tests in
+			// this file drive Tick by hand, so most of them did not notice — but
+			// anything that depends on what AGrandpaNightGameMode::BeginPlay leaves
+			// behind was reading pre-BeginPlay state, silently. UWorld::SetBegunPlay
+			// is public (World.h:1323) and sets exactly the flag read at :1326.
 			World->SetBegunPlay(true);
 
 			// Attached only once the world exists, so nothing is logged into a
@@ -739,7 +728,7 @@ namespace GNTerminalStateTestPrivate
 			// ⛔ CLEARED IMMEDIATELY AFTER ATTACHING, and this is load-bearing.
 			// FOutputDeviceRedirector::AddOutputDevice does two extra things
 			// beyond registering the device
-			// (OutputDeviceRedirector.cpp:756-772): if State->bEnableBacklog is
+			// (OutputDeviceRedirector.cpp:743-761): if State->bEnableBacklog is
 			// set, it first flushes the buffered backlog and then calls
 			// SerializeBacklog on the NEW device — i.e. a fresh sink is handed
 			// every LogGNLog line the process has logged since the log started.
@@ -764,8 +753,8 @@ namespace GNTerminalStateTestPrivate
 		//
 		// This is the fix for three failing tests, and the reason they failed was
 		// never the game. UGNAudioDirector is a UGameInstanceSubsystem
-		// (GNAudioDirector.h:396), and the game mode resolves it through
-		// UGameplayStatics::GetGameInstance(this) (GameMode.cpp:172-183). A
+		// (GNAudioDirector.h:538), and the game mode resolves it through
+		// UGameplayStatics::GetGameInstance(this) (GameMode.cpp:924-952). A
 		// synthesized world has no game instance, so every beat logged
 		//   'audio director resolve FAILED reason=no-UGameInstance'
 		//   'BEAT <name> skipped reason=no-UGNAudioDirector'
@@ -775,8 +764,8 @@ namespace GNTerminalStateTestPrivate
 		//   'audio director up director=GNAudioDirector_0'
 		//   'resolve=GetGameInstance->GetSubsystem (NOT GEngine->GetWorldContexts()[0])'
 		//
-		// Two engine APIs make this possible, both verified in the 5.8.3 headers:
-		//   UWorld::SetGameInstance   World.h:4381
+		// Two engine APIs make this possible, both verified in the UE 5.9 headers:
+		//   UWorld::SetGameInstance   World.h:4382
 		//   UGameInstance::Init       GameInstance.h:217
 		// Init() is what creates the subsystem collection, so it has to run BEFORE
 		// the game mode is spawned or the director's Initialize would not have
@@ -814,13 +803,13 @@ namespace GNTerminalStateTestPrivate
 			World->SetGameInstance(GameInstance);
 		}
 
-		// A POSITIVE RealSecondsPerGameHour FOR EVERY TEST, not just the dawn ones.
-		// The dawn tests already assigned it themselves, which is why only the
-		// other terminal tests logged 'night clock stalled: RealSecondsPerGameHour
-		// =0.000 is not positive' (GameMode.cpp:401-407). The default in the
-		// fixture means a test that forgets to set it still advances the clock
-		// instead of silently never reaching 6:00, which is what made three
-		// unrelated assertions report the same empty-ledger symptom.
+		// A POSITIVE RealSecondsPerGameHour FOR EVERY TEST, and it comes from the
+		// MEMBER DEFAULT (60.0f, GrandpaNightGameMode.h:416), not from this
+		// fixture. The dawn tests assign their own rate explicitly; every other
+		// terminal test inherits the default, so the clock advances instead of
+		// silently never reaching 6:00. (RV20-F9: this block used to say "the
+		// default in the fixture" supplied that value, which described a fallback
+		// that no longer exists — see the next block.)
 		GameMode = World->SpawnActor<AGrandpaNightGameMode>(SpawnParams);
 
 		// NO clock fallback here, and the absence is deliberate.
@@ -828,11 +817,11 @@ namespace GNTerminalStateTestPrivate
 		// An earlier version of this fixture assigned a positive
 		// RealSecondsPerGameHour when the value was non-positive, on the theory
 		// that a stalled clock was what emptied the audit ledger. It was dead
-		// code: the member defaults to 60.0f (GrandpaNightGameMode.h:321), so
+		// code: the member defaults to 60.0f (GrandpaNightGameMode.h:416), so
 		// the guard could never fire. The one test that does set 0.0f sets it
-		// ON PURPOSE, at :2161, to prove the stall guard in GameMode.cpp:401-407
-		// reports rather than divides by zero. Patching that here would have
-		// deleted the test's whole subject.
+		// ON PURPOSE, in the dawn zero-rate block below, to prove the stall guard
+		// (GameMode.cpp:1662-1668) reports rather than divides by zero. Patching
+		// it here would have deleted the test's whole subject.
 
 		// The audit ledger is emptied HERE, and for the same reason the sink
 		// is Reset() above: so that every count below starts from zero in every
@@ -846,12 +835,12 @@ namespace GNTerminalStateTestPrivate
 
 		// ---- A PLAYER PAWN, AND IT IS NOT OPTIONAL ----------------------------------
 		//
-		// WHY THIS BLOCK EXISTS AT ALL. EvaluateDawnGate (GrandpaNightGameMode.cpp:1313)
-		// is the FIRST thing ResolveWin consults (:1415), and its first clause is
+		// WHY THIS BLOCK EXISTS AT ALL. EvaluateDawnGate (GrandpaNightGameMode.cpp:2074)
+		// is the FIRST thing ResolveWin consults (:2176), and its first clause is
 		//   const AGNCharacter* const Player = GameMode.GetPlayerCharacter();
 		//   if (Player == nullptr) { return EGNDawnGate::NoPlayerPawn; }
 		// With no pawn the gate returns NoPlayerPawn, ResolveWin routes to
-		// ResolveLose(trigger=dawn_gate_no_player) and RETURNS (:1416-1421) -- so a
+		// ResolveLose(trigger=dawn_gate_no_player) and RETURNS (:2179-2180) -- so a
 		// fixture that spawned only the game mode could not express a win AT ALL.
 		// Every test below that meant to win was asserting the dawn gate's own
 		// verdict and calling it a win, which is the defect this block removes.
@@ -869,15 +858,15 @@ namespace GNTerminalStateTestPrivate
 		//
 		// ⛔ ORDER IS LOAD-BEARING AND IT IS NOT SUBTLE. AGrandpaNightGameMode::
 		// BeginPlay assigns PlayerCharacter unconditionally from
-		// UGameplayStatics::GetPlayerCharacter(this, 0) (GrandpaNightGameMode.cpp:242),
+		// UGameplayStatics::GetPlayerCharacter(this, 0) (GrandpaNightGameMode.cpp:690),
 		// which is null in a synthesized world with no local player. Because this
-		// fixture calls SetBegunPlay(true) at :714 BEFORE spawning the game mode,
+		// fixture calls SetBegunPlay(true) in its constructor BEFORE spawning the game mode,
 		// AActor::PostActorConstruction sees World->HasBegunPlay() and runs the game
 		// mode's BeginPlay at the SpawnActor on the line above -- so the latch below
 		// MUST come after it, or BeginPlay overwrites it with null and the test
 		// measures the gate's NoPlayerPawn branch while claiming to measure a win.
-		// GNDawnGateTests.cpp:215-222 documents the same trap after hitting it, and
-		// GameplayHomeTests.cpp:475-479 hit it first.
+		// GNDawnGateTests.cpp:217-231 documents the same trap after hitting it, and
+		// GameplayHomeTests.cpp:475-490 hit it first.
 		if (GameMode != nullptr)
 		{
 			FActorSpawnParameters PawnSpawnParams;
@@ -886,7 +875,7 @@ namespace GNTerminalStateTestPrivate
 
 			// Origin, not a raised Z. The dawn gate's floor clause is
 			//   PlayerLocation.Z < FMath::Max(WorldSettings->KillZ, -10000.0f)
-			// (:1341-1348), and origin clears it under every KillZ this fixture can
+			// (:2102-2107), and origin clears it under every KillZ this fixture can
 			// produce. A deliberately elevated pawn would make the tests depend on a
 			// world-settings default they do not own.
 			PlayerPawn = World->SpawnActor<AGNCharacter>(
@@ -897,11 +886,11 @@ namespace GNTerminalStateTestPrivate
 				// Teleport, not a sweep and not None. A CharacterMovementComponent
 				// will otherwise fight the spawn's own placement and the pawn can end
 				// up somewhere the test did not ask for -- and the pawn's real
-				// position is the gate's input, read at GetActorLocation() (:1346).
+				// position is the gate's input, read at GetActorLocation() (:2107).
 				PlayerPawn->SetActorLocation(FVector::ZeroVector, /*bSweep=*/false,
 					/*OutSweepHitResult=*/nullptr, ETeleportType::TeleportPhysics);
 
-				// Writes the same member BeginPlay writes (GNTestAccessors.h:99-102),
+				// Writes the same member BeginPlay writes (GNTestAccessors.h:160-163),
 				// so the state under test is the shipping state and not a parallel one.
 				FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, PlayerPawn);
 			}
@@ -1036,7 +1025,7 @@ namespace GNTerminalStateTestPrivate
 		//   "What FIELDS did the line carry?"       ->  the LOG SINK.
 		//
 		// The ledger is AGrandpaNightGameMode's own in-memory record of every
-		// LogTerminal and LogTerminalRefused line (GrandpaNightGameMode.h:700-747),
+		// LogTerminal and LogTerminalRefused line (GrandpaNightGameMode.h:1162-1173),
 		// written by the same function that writes the UE_LOG and with byte-identical
 		// text, and read back through CountTerminalAuditContaining. It works under
 		// the automation controller.
@@ -1065,17 +1054,17 @@ namespace GNTerminalStateTestPrivate
 		 * Transitions recorded in the ledger that contain Needle.
 		 *
 		 * Case-SENSITIVE, because CountTerminalAuditContaining is
-		 * (GrandpaNightGameMode.cpp:1487 passes ESearchCase::CaseSensitive
+		 * (GrandpaNightGameMode.cpp:3540 passes ESearchCase::CaseSensitive
 		 * explicitly). That is the whole reason the assertion carries weight: the
 		 * tokens below are exact-case contracts, and a case-insensitive helper
 		 * would make every one of them vacuous.
 		 *
 		 * The prose needles ("night failed", "night survived") are counted here
-		 * rather than through the sink's case-insensitive CountContaining. The
-		 * ledger stores the prose lower-cased, and the needle is lower-cased, so
-		 * a case-sensitive match is both correct here and STRICTER than the sink
-		 * helper was - it additionally proves the line was not lower-cased a
-		 * second time on the way to disk.
+		 * rather than through the log sink, because the ledger is the always-live
+		 * channel. The ledger stores the prose lower-cased, and the needle is
+		 * lower-cased, so a case-sensitive match is both correct here and
+		 * STRICTER than a case-insensitive sink count would be - it additionally
+		 * proves the line was not lower-cased a second time on the way to disk.
 		 *
 		 * Fails the test ONCE if the channel is dead, and only once, for the
 		 * reason spelled out in VerifyAuditIsLive.
@@ -1108,7 +1097,7 @@ namespace GNTerminalStateTestPrivate
 		 * ERROR", AND IT IS HERE BECAUSE ONE BLOCK IN THIS FILE EXISTS TO WRITE
 		 * NOTHING. The `dawn_zero_rate_is_stalled` block drives a night with
 		 * RealSecondsPerGameHour = 0, where the whole claim is that no transition
-		 * is ever recorded. TickFrames calls this on every batch (:928-935), so
+		 * is ever recorded. TickFrames calls this on every batch (:1008-1015), so
 		 * that block's first tick latched the error and the report blamed
 		 * "a defect in the game mode" for the test's own subject — an empty
 		 * expectation cannot distinguish a game that correctly wrote nothing from
@@ -1150,7 +1139,7 @@ namespace GNTerminalStateTestPrivate
 					"directly by the two log helpers, with no redirector or harness in the path. If the state "
 					"assertions in this block also failed, the transitions genuinely did not happen; if they "
 					"passed, the transitions happened and the recording did not. See CountAudit in this file "
-					"and TerminalAuditLog in GrandpaNightGameMode.h:700-747."));
+					"and TerminalAuditLog in GrandpaNightGameMode.h:1162-1173."));
 			}
 			return GameMode->IsTerminalAuditLive();
 		}
@@ -1309,7 +1298,7 @@ namespace GNTerminalStateTestPrivate
 		 * i.e. that the accumulation lands slightly ABOVE 6.0 and the win fires on
 		 * frame 60. It lands BELOW. 1.0f/10.0f is 0.1f, which is
 		 * 0.100000001490116119384765625, and sixty float32 additions of it end at
-		 * 5.9999968. GrandpaNightGameMode.cpp:306 tests `CurrentGameHour >= 6.0f`,
+		 * 5.9999968. GrandpaNightGameMode.cpp:1743 tests `CurrentGameHour >= 6.0f`,
 		 * so 5.9999968 is FALSE and the night does not end on frame 60. The run
 		 * log settled it: the wins in that window are written at
 		 * "night_hours=6.000 elapsed_s=60.000" for the runs that crossed on an
@@ -1317,7 +1306,7 @@ namespace GNTerminalStateTestPrivate
 		 * run - which is frame 61, not 60.
 		 *
 		 * The trap is worth naming because it is invisible in the log:
-		 * LogTerminal formats the hour with %.3f (GrandpaNightGameMode.cpp:1305),
+		 * LogTerminal formats the hour with %.3f (GrandpaNightGameMode.cpp:3508),
 		 * and 5.9999968 rounds to "6.000". A night that had NOT won printed a log
 		 * line that read exactly like a night that had.
 		 *
@@ -1400,8 +1389,8 @@ namespace GNTerminalStateTestPrivate
 	 *
 	 * ⚠ THE LEADING SPACE IS LOAD-BEARING, AND IT IS A FIX FOR A REAL
 	 * AMBIGUITY IN THE SHIPPED FORMAT. LogTerminal prints `state=`
-	 * (GrandpaNightGameMode.cpp:1305) and LogTerminalRefused prints
-	 * `current_state=` (:1336) — deliberately, so that a counter reading
+	 * (GrandpaNightGameMode.cpp:3462-3522) and LogTerminalRefused prints
+	 * `current_state=` (:3569) — deliberately, so that a counter reading
 	 * "state=Lose" cannot count a refusal. But a RAW substring test does not
 	 * respect that separation: "current_state=Lose" CONTAINS "state=Lose", so
 	 * every counter in the world that searches for the unanchored token also
@@ -1425,7 +1414,7 @@ namespace GNTerminalStateTestPrivate
 	/**
 	 * The BEAT line, as distinct from the state line. BeginJumpscare writes two
 	 * LogGNLog lines: the LogTerminal state line, and a separate one carrying the
-	 * reachability evidence (GrandpaNightGameMode.cpp:405):
+	 * reachability evidence (GrandpaNightGameMode.cpp:1856):
 	 *     [GNLog] night beat jumpscare duration=%.3fs dist_to_threat=%.1fcm
 	 *              attack_distance=%.1fcm threat=%s player=%s teardown=%d
 	 * The mangled copy searched for the state token and then asserted
@@ -1447,12 +1436,12 @@ namespace GNTerminalStateTestPrivate
 
 	/**
 	 * AGrandpaNightGameMode's own enum, as an int, for TestEqual.
-	 * FAutomationTestBase::TestEqual has no enum overload: AutomationTest.h:1985-2003
+	 * FAutomationTestBase::TestEqual has no enum overload: AutomationTest.h:2124-2142
 	 * lists int32, int64, SIZE_T, float, double, FVector, FTransform, FRotator,
 	 * FColor, FLinearColor, a TCHAR pointer, FStringView, FString, FUtf8StringView,
 	 * FText and FName, and nothing else. So every enum comparison in this file is
 	 * cast explicitly rather than relying on the enum-to-integral conversion
-	 * picking an overload. Same reasoning as GNNThreatCollisionTests.cpp:322-326.
+	 * picking an overload. Same reasoning as GNNThreatCollisionTests.cpp:439-458.
 	 *  (Written out as "a TCHAR pointer" rather than the literal type: a star
 	 * immediately followed by a slash inside a block comment is a comment
 	 * terminator, and it would end this comment early and spill the rest of it
@@ -1498,9 +1487,17 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("the scare beat is not running before anything has happened"),
 			World.GameMode->IsJumpscarePlaying());
 
-		// The real entry point a dying player uses, so the test exercises the
-		// path and not a shortcut: AGNCharacter::TriggerDeath ->
-		// NotifyPlayerDied (GNCharacter.cpp:601).
+		// ⛔ THIS CALLS THE GAME MODE HALF DIRECTLY, AND THE COMMENT HERE USED TO
+		// CLAIM OTHERWISE (RV20-F3). It said "the real entry point a dying player
+		// uses ... AGNCharacter::TriggerDeath -> NotifyPlayerDied", while the line
+		// below is a direct NotifyPlayerDied() — the shortcut. The wiring that a
+		// dying pawn actually uses is AGNCharacter::TriggerDeath (GNCharacter.cpp
+		// :2295) reaching `GM->NotifyPlayerDied()` through GetAuthGameMode at
+		// :2349, and that seam is UNVERIFIED HERE: this fixture SPAWNS the game
+		// mode and does not install it as the world's AuthGameMode, so TriggerDeath
+		// would find no game mode to notify. What is under test in this block is
+		// the game mode's own transition, stated plainly; the pawn->game-mode
+		// wiring is a PIE observation (the file header's S13_THREAT_NAV note).
 		World.GameMode->NotifyPlayerDied();
 
 		// Checked here rather than after the first TickFrames, because this block
@@ -1578,7 +1575,7 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		// the shipped line text. The ledger can count "state=Lose" occurrences but
 		// cannot hand back the line, because the game mode's public surface is
 		// CountTerminalAuditContaining / ClearTerminalAuditLog / IsTerminalAuditLive
-		// and deliberately nothing more (GrandpaNightGameMode.h:700-747 — a test
+		// and deliberately nothing more (GrandpaNightGameMode.h:1162-1173 — a test
 		// needs to COUNT and to CLEAR, never to rewrite or re-read the ledger).
 		// So the format half stays on the sink and is gated on the sink being
 		// alive; the count half above is on the ledger and always runs.
@@ -1616,7 +1613,7 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 
 		// The beat line is the one claim in this block that is NOT in the ledger at
 		// all, and for a structural reason rather than an accident:
-		// GrandpaNightGameMode.cpp:406 writes it with a bare UE_LOG, not through
+		// GrandpaNightGameMode.cpp:1856 writes it with a bare UE_LOG, not through
 		// LogTerminal, so the audit ledger never sees it. It is therefore a pure
 		// format claim and is gated accordingly — and it is the claim that most
 		// distinguishes "he closed to AttackDistance" from "he was placed there",
@@ -1652,9 +1649,9 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		//
 		// ⛔ WRITTEN AS TestTrue AND NOT AS TestEqual ON PURPOSE. There is no
 		// four-argument integer TestEqual: AutomationTest.h declares
-		// `TestEqual(const TCHAR*, const int32, const int32)` at :1985 with no
-		// tolerance, and the generic template at :2186 also takes three. Only the
-		// float and double overloads (:1988, :1989) have a Tolerance. Passing
+		// `TestEqual(const TCHAR*, const int32, const int32)` at :2124 with no
+		// tolerance, and the generic template at :2325 also takes three. Only the
+		// float and double overloads (:2127, :2128) have a Tolerance. Passing
 		// `Frames, 60, 1` to an integer TestEqual is a compile error, and the
 		// mangled copy of this file did exactly that.
 		const int32 Frames = World.TickUntilNightOver(600, 1.0f);
@@ -1741,7 +1738,7 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		//     checked through the getter, with a tolerance, and the LINE is
 		//     checked for the fields it must carry — not for a number.
 		TestEqual(TEXT("and the night is past dawn — the win frame, not exactly 6.0, because "
-			"float32 accumulation of 60 x 0.1f lands at 5.9999968 (GameMode.cpp:285, :306)"),
+			"float32 accumulation of 60 x 0.1f lands at 5.9999968 (GameMode.cpp:1686, :1743)"),
 			World.GameMode->GetCurrentGameHour(), 6.0f, 0.6f);
 		TestTrue(TEXT("and the normalized progress is saturated"),
 			World.GameMode->GetNightProgress() > 0.999f);
@@ -1850,8 +1847,8 @@ bool FGNTerminalIdempotencyTest::RunTest(const FString& Parameters)
 
 	// --- the beat, entered three ways at once ---
 	// NotifyPlayerDied twice is the real double-caller case: TriggerDeath calls
-	// it (GNCharacter.cpp:601) and SetState(Attack) calls it again for the
-	// no-pawn fallback (GNThreat.cpp:480-487), in the same frame.
+	// it (GNCharacter.cpp:2349) and SetState(Attack) calls it again for the
+	// no-pawn fallback (GNThreat.cpp:1650-1676), in the same frame.
 	World.GameMode->NotifyPlayerDied();
 	World.GameMode->NotifyPlayerDied();
 	// Plus a direct call, standing in for a level's chase trigger firing twice.
@@ -1972,16 +1969,16 @@ bool FGNTerminalMutualExclusionTest::RunTest(const FString& Parameters)
 		// It did not win the night, and the reason is that the accumulation does
 		// not land on 6.0:
 		//
-		//   GrandpaNightGameMode.cpp:285  CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour;
-		//   GrandpaNightGameMode.cpp:306  if (CurrentGameHour >= 6.0f) { ResolveWin(...); }
+		//   GrandpaNightGameMode.cpp:1686  CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour;
+		//   GrandpaNightGameMode.cpp:1743  if (CurrentGameHour >= 6.0f) { ResolveWin(...); }
 		//
 		// 1.0f / 10.0f is 0.1f, which is 0.100000001490116119384765625, not
 		// 0.1. Sixty float32 additions of it end at 5.9999968, which is BELOW
-		// 6.0f. So the comparison at :306 is false on frame 60, the night does
+		// 6.0f. So the comparison at :1743 is false on frame 60, the night does
 		// not end, and — this is the part that made the failure so confusing —
 		// the log line printed later says "night_hours=6.000" anyway, because
 		// LogTerminal formats with %.3f and 5.9999968 rounds to 6.000
-		// (GrandpaNightGameMode.cpp:1305). The log looked like proof of a win
+		// (GrandpaNightGameMode.cpp:3508). The log looked like proof of a win
 		// that had not happened.
 		//
 		// The comment further up this file claimed sixty additions of 0.1f reach
@@ -2064,9 +2061,9 @@ bool FGNTerminalMutualExclusionTest::RunTest(const FString& Parameters)
 
 		// And the clock really did STOP rather than spin — and the exact figure is
 		// ZERO, not 60 and not 1.0. NotifyPlayerDied latches bNotifiedDeath
-		// BEFORE it opens the scare beat (GrandpaNightGameMode.cpp:1000-1012), and
-		// Tick's early-out on `bNightOver || bNotifiedDeath` (:250-253) sits ABOVE
-		// the `CurrentGameHour +=` / `NightElapsedSeconds +=` pair (:285, :292).
+		// BEFORE it opens the scare beat (GrandpaNightGameMode.cpp:2834-2851), and
+		// Tick's early-out on `bNightOver || bNotifiedDeath` (:1651) sits ABOVE
+		// the `CurrentGameHour +=` / `NightElapsedSeconds +=` pair (:1686, :1693).
 		// So the night clock never advanced by so much as one frame after the
 		// death: the scare beat and the chase update run above the early-out,
 		// the clock does not. Asserting zero rather than "small" is the point —
@@ -2211,7 +2208,7 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 		// 120, NOT 60, IN BOTH CASES. Sixty is the nominal night length and it is
 		// NOT enough: see the long comment in the win-then-death block above.
 		// Sixty float32 additions of 0.1f end at 5.9999968, below the 6.0f the
-		// dawn test compares against (GrandpaNightGameMode.cpp:306), so a 60-frame
+		// dawn test compares against (GrandpaNightGameMode.cpp:1743), so a 60-frame
 		// run simply does not win. The previous version of this block asserted
 		// "the 1 fps night is won" after 60 frames and read 0.
 
@@ -2227,7 +2224,7 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 		// catch that by asserting `CoarseHour == FineHour` to 0.01. It cannot
 		// work, and for a structural reason rather than a tolerance one: once a
 		// night is won, Tick returns on bNightOver BEFORE the accumulators
-		// (GrandpaNightGameMode.cpp:250-253, above :285 and :292), so each world
+		// (GrandpaNightGameMode.cpp:1651, above :1686 and :1693), so each world
 		// stops on whatever frame first crossed 6.0. The 1 fps run can only land
 		// that on a whole second; the 60 fps run lands within 1/60 s of the same
 		// instant. The two clocks are therefore correct and the two FINAL VALUES
@@ -2289,10 +2286,10 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("and the game hour has not moved off midnight"),
 			World.GameMode->GetCurrentGameHour() == 0.0f);
 		// The stall has to be reported, once, or a broken night is a silent one.
-		// bLoggedBadClockRate exists for exactly this (GrandpaNightGameMode.h:667).
+		// bLoggedBadClockRate exists for exactly this (GrandpaNightGameMode.h:1192).
 		//
 		// ⚠ PURE FORMAT CLAIM, AND THE GATE IS LOAD-BEARING HERE RATHER THAN
-		// COSMETIC. This line is a bare UE_LOG at GrandpaNightGameMode.cpp:267, not
+		// COSMETIC. This line is a bare UE_LOG at GrandpaNightGameMode.cpp:1667, not
 		// a LogTerminal line, so the audit ledger does not hold it and it can only
 		// be read off the sink.
 		if (World.RequireLogShape(TEXT("the stalled clock's own warning, exactly once")))
@@ -2310,8 +2307,8 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 		// phase, and only then are the zero counts worth anything.
 		//
 		// BeginJumpscare is the right probe: from TerminalState == None and
-		// bNightOver == false it is the legal entry (GrandpaNightGameMode.cpp:361,
-		// :371 are the two guards that would refuse it), it writes a real
+		// bNightOver == false it is the legal entry (GrandpaNightGameMode.cpp:1811,
+		// :1821 are the two guards that would refuse it), it writes a real
 		// " state=Jumpscare" line into the ledger, and it happens AFTER every
 		// stalled frame, so it cannot have influenced the clock assertions above.
 		World.GameMode->BeginJumpscare(FName(TEXT("test_positive_control")));
@@ -2385,11 +2382,11 @@ bool FGNJumpscareHandoffTest::RunTest(const FString& Parameters)
 	// change, and the reason is the shipped code, not a preference: CommitDeath
 	// sets TerminalState = Death, fires OnDeathCommitted, and then calls
 	// ResolveLose, which sets TerminalState = Lose (GrandpaNightGameMode.cpp
-	// :454-485). By the time this Tick returns, the chain has finished and the
+	// :1885-1936). By the time this Tick returns, the chain has finished and the
 	// state a caller can see is Lose. Death is what a death screen reads from
 	// INSIDE its own hook, and it stays readable afterwards in the log line —
 	// which is asserted two lines down, and which is why the enum's own comment
-	// says so (GrandpaNightGameMode.h:44-50).
+	// says so (GrandpaNightGameMode.h:56-63).
 	//
 	// The mangled copy asserted Death here and Lose a few lines later. Those
 	// cannot both be true, and Lose is the one the code actually leaves behind.
@@ -2422,13 +2419,13 @@ bool FGNJumpscareHandoffTest::RunTest(const FString& Parameters)
 			DeathLine.Contains(TEXT("trigger=jumpscare_handoff"), ESearchCase::CaseSensitive));
 		// And it deliberately does NOT carry the result prose: that belongs to the
 		// loss line alone, or a grep counting results counts one death twice
-		// (GrandpaNightGameMode.cpp:456-460).
+		// (GrandpaNightGameMode.cpp:3462-3522).
 		TestFalse(TEXT("and the death line carries no result prose, or a result counter would count one death twice"),
 			DeathLine.Contains(GNLoseProseToken, ESearchCase::CaseSensitive));
 
 		// The hand-off line names the destination, so "the beat ended" and "the beat
 		// ended IN death" are distinguishable in the log. This one is written with a
-		// bare UE_LOG at GrandpaNightGameMode.cpp:341 and is therefore never in the
+		// bare UE_LOG at GrandpaNightGameMode.cpp:1791 and is therefore never in the
 		// audit ledger at all — a pure format claim, and the reason the gate exists.
 		TestTrue(TEXT("the beat's completion line names the state it handed off to"),
 			World.Sink->FirstContaining(GNJumpscareHandoffToken).Contains(

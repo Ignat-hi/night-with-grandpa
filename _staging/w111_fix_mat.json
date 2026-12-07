@@ -1,0 +1,37 @@
+{
+ "phase": "done",
+ "errors": [],
+ "materials": [
+  {
+   "path": "/Game/GN_Character/GN_Cloth",
+   "loaded": true,
+   "class": "Material",
+   "two_sided_before": "False",
+   "two_sided_set": "True",
+   "save_returned": true,
+   "two_sided_on_disk": "True",
+   "class_on_disk": "Material"
+  },
+  {
+   "path": "/Game/GN_Character/GN_Face",
+   "loaded": true,
+   "class": "Material",
+   "two_sided_before": "False",
+   "two_sided_set": "True",
+   "save_returned": true,
+   "two_sided_on_disk": "True",
+   "class_on_disk": "Material"
+  },
+  {
+   "path": "/Game/GN_Character/GN_Metal",
+   "loaded": true,
+   "class": "Material",
+   "two_sided_before": "False",
+   "two_sided_set": "True",
+   "save_returned": true,
+   "two_sided_on_disk": "True",
+   "class_on_disk": "Material"
+  }
+ ],
+ "saved": 3
+}

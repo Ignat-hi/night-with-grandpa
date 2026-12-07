@@ -84,12 +84,17 @@ public:
 			DXGIResult = SLFactory->CreateSwapChainForHwnd(pDevice, hWnd, pDesc, pFullScreenDesc, pRestrictToOutput, ppSwapChain);
 		}
 
-		if (FStreamlineDXGISwapChainProxy::IsEnabled())
+		// A failed CreateSwapChain leaves the out-pointer null: skip both the proxy and the
+		// registration instead of asserting on a wrap that cannot succeed.
+		if (*ppSwapChain != nullptr)
 		{
-			ensure(FStreamlineDXGISwapChainProxy::WrapSwapChain(ppSwapChain, StreamlineRHI, bUseStreamlineProxy));
-		}
+			if (FStreamlineDXGISwapChainProxy::IsEnabled())
+			{
+				ensure(FStreamlineDXGISwapChainProxy::WrapSwapChain(ppSwapChain, StreamlineRHI, bUseStreamlineProxy));
+			}
 
-		StreamlineRHI->OnSwapchainCreated(*ppSwapChain, bUseStreamlineProxy);
+			StreamlineRHI->OnSwapchainCreated(*ppSwapChain, bUseStreamlineProxy);
+		}
 		return DXGIResult;
 	}
 
@@ -110,12 +115,17 @@ public:
 			DXGIResult = SLFactory->CreateSwapChain(pDevice, pDesc, ppSwapChain);
 		}
 
-		if (FStreamlineDXGISwapChainProxy::IsEnabled())
+		// A failed CreateSwapChain leaves the out-pointer null: skip both the proxy and the
+		// registration instead of asserting on a wrap that cannot succeed.
+		if (*ppSwapChain != nullptr)
 		{
-			ensure(FStreamlineDXGISwapChainProxy::WrapSwapChain(ppSwapChain, StreamlineRHI, bUseStreamlineProxy));
-		}
+			if (FStreamlineDXGISwapChainProxy::IsEnabled())
+			{
+				ensure(FStreamlineDXGISwapChainProxy::WrapSwapChain(ppSwapChain, StreamlineRHI, bUseStreamlineProxy));
+			}
 
-		StreamlineRHI->OnSwapchainCreated(*ppSwapChain, bUseStreamlineProxy);
+			StreamlineRHI->OnSwapchainCreated(*ppSwapChain, bUseStreamlineProxy);
+		}
 		return DXGIResult;
 	}
 private:
@@ -308,7 +318,7 @@ public:
 		}
 		else
 		{
-			UE_LOG(LogStreamlineD3D11RHI, Log, TEXT("SLgetNativeInterface(%p) failed (%d, %s)"), NativeSwapchain, Result, ANSI_TO_TCHAR(sl::getResultAsStr(Result)));
+			UE_LOG(LogStreamlineD3D11RHI, Log, TEXT("SLgetNativeInterface(%p) failed (%d, %s)"), NativeSwapchain, static_cast<int32>(Result), ANSI_TO_TCHAR(sl::getResultAsStr(Result)));
 		}
 		return false;
 	}

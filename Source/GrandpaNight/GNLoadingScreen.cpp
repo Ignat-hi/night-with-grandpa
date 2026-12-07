@@ -137,34 +137,28 @@ namespace GNLoadingPrivate
 	const FLinearColor RainFar(0.100f, 0.115f, 0.135f, 1.0f);
 	const FLinearColor RainMid(0.150f, 0.170f, 0.200f, 1.0f);
 	const FLinearColor RainNear(0.230f, 0.250f, 0.290f, 1.0f);
-	/** The pool of light. Sodium-vapour warm, and FAINT on purpose: below the
-	 *  non-text floor and below the render test's significance threshold, so it
-	 *  contributes mood without registering as an element. The test asserts its
-	 *  absence rather than accepting it - see above.
+	/** The pool of light. Sodium-vapour warm and FAINT on purpose: an
+	 *  accumulated wash, not a slab, sitting under the 3:1 non-text floor.
 	 *
-	 *  ⛔ DIMMED 2026-10-01, 0.045 -> 0.0104, and the design note above is where
-	 *  the reasoning lives. The intent was always right - a wash, not a slab -
-	 *  and the RENDER disagreed with the arithmetic that supported it:
+	 *  ⛔ THE ALPHA IS THE MECHANISM, AND IT WAS 1.0 UNTIL 2026-12-06. Seven
+	 *  nested UBorders share this colour; with alpha 1.0 the innermost ring
+	 *  covered the six behind it and the render measured ONE flat RGB value
+	 *  across the whole pool (90,86,83, RV09) - no falloff, while the build
+	 *  comment described seven steps. The ring alpha is 0.045 so the layers
+	 *  really do accumulate: coverage 0.045 -> 0.088 -> 0.129 -> 0.168 ->
+	 *  0.206 -> 0.241 -> 0.276 by the centre. The RGB is divided by that 0.276
+	 *  centre coverage, so the centre keeps the brightness the 2026-10-01 dim
+	 *  approved (0.0104 linear) and the steps outside it fade DOWN instead of
+	 *  the whole wash getting brighter.
 	 *
-	 *    the note predicted 0.045 linear -> sRGB 0.239 -> 1.90:1, and the render
-	 *    measured a peak of 0.234 sRGB, which is the prediction, right on. The
-	 *    pool was rendering exactly as authored.
-	 *
-	 *    What the note got wrong is the denominator. 1.90:1 is (0.045+0.05) /
-	 *    (0.0+0.05) - it assumes the pool sits on PURE BLACK. It does not. The
-	 *    backdrop under it renders at about 0.015, so the real ratio is
-	 *    (0.234+0.05) / (0.015+0.05) = 4.36:1, measured, on a 156,454 px cluster
-	 *    - comfortably clear of the 3:1 non-text floor, i.e. the wash had become
-	 *    a visible element, which is the one outcome this file says it must not be.
-	 *
-	 *    Scaling linear by 0.231 lands the peak near sRGB 0.12, which measures
-	 *    about 2.6:1 - under the floor with margin, still visibly a warm wash
-	 *    rather than nothing at all. The hue ratio is untouched, so it is still
-	 *    sodium-warm and still not a boundary. If this ever needs to be brighter
-	 *    for art reasons, the fix is to raise the BACKDROP under it, not the
-	 *    pool: the contrast that matters is the difference, and darkening the
-	 *    surround is what raises it without making the wash an element. */
-	const FLinearColor Pool(0.0104f, 0.0092f, 0.0079f, 1.0f);
+	 *  Measured on the shipped render: the pool is a 156 432-px cluster at
+	 *  2.44:1 (testrun_w251_rhi_rhi.log:7015) - under the floor, and NOT below
+	 *  the render test's significance threshold. The text here used to claim it
+	 *  was, and that the test asserted its absence; both were false. It is the
+	 *  largest cluster in the frame; what the design needs is its CONTRAST under
+	 *  3:1, which is the property the test holds. If it ever needs to be
+	 *  brighter for art reasons, raise the BACKDROP under it, not the pool. */
+	const FLinearColor Pool(0.0378f, 0.0335f, 0.0287f, 0.045f);
 
 	// ---------------------------------------------------------------------
 	// THE AAA PASS - what moved, and the measurement behind each move
@@ -193,8 +187,16 @@ namespace GNLoadingPrivate
 	constexpr float PercentRowHeight = 30.0f;
 
 	/** Fixed layout metrics. Chosen once, here, so nothing in the build is a
-	 *  magic number scattered through a widget tree. */
-	constexpr float ColumnWidth = 460.0f;
+	 *  magic number scattered through a widget tree.
+	 *
+	 * ⛔ 600, NOT 460 (2026-12-06). The English Factory hero, "Leather Factory
+	 * No. 4", measures 592 px at 46 pt / 96 DPI - a calibrated PIL advance of
+	 * 444 px x 4/3, checked against the render's own "Black Pond" (303 px
+	 * measured). At 460 it overran its own rule and bar by ~130 px and, at the
+	 * old 856-px minimum viewport, ran ~120 px under the light pool - breaking
+	 * the one thing GNLoadingLockupRect/GNLoadingMinimumViewportWidth exist to
+	 * prove. The minimum width follows this constant and is now 996. */
+	constexpr float ColumnWidth = 600.0f;
 	constexpr float DividerHeight = 1.0f;
 	constexpr float BarHeight = 3.0f;
 
@@ -224,32 +226,62 @@ namespace GNLoadingPrivate
 	 *   overline cap ~13 + pad 10 + hero cap ~46 + pad 6 + status cap ~15 + pad 26
 	 *   + rule 1 + pad 14 + bar 3 + pad 10 + percent row 30 = 174.
 	 *
-	 * ? AND IT WAS 174, WHICH WAS NOT ENOUGH - this is the correction.
+	 * ? AND 174 WAS NOT ENOUGH. Those are FONT SIZES, and a font's rendered line
+	 * box is taller than its point size: the 2026-09-30 render measured a row at
+	 * 55px where this arithmetic says 43. So the declared height is the sum plus
+	 * slack, and the slack sits at the BOTTOM of the block - where the missing
+	 * height would have been - inside the declared measure rather than beside it.
 	 *
-	 * Those cap heights are FONT SIZES, and a font's rendered line box is taller
-	 * than its point size. The 55px measured for a row on 2026-09-30 was 43px of
-	 * this arithmetic plus a line box this file cannot compute, which is exactly
-	 * why the test's own comment calls the 174 sum "a deliberate over-estimate".
-	 * An over-estimate is only safe as a CLIP SIZE if something is added to it.
-	 * Declaring exactly the over-estimate means the true rendered height might
-	 * exceed it by the part nobody can see - and the symptom of that is the LAST
-	 * row going, which is the percentage, the one element whose absence makes the
-	 * screen lie rather than look unfinished.
-	 *
-	 * So it is 174 + 36 of slack = 210, which is 20.7% of the row sum. The slack
-	 * sits at the BOTTOM of the block, which is where the missing height would
-	 * have been, and it sits inside the declared measure rather than beside it, so
-	 * the canvas slot's Offsets.Bottom is the number that grew and the rows above
-	 * it do not move. The horizontal geometry is untouched, so the
-	 * pool/lockup disjointness GNLoadingMinimumViewportWidth() exists to prove is
-	 * unaffected.
+	 * ? AND 36px OF SLACK WAS STILL 7px SHORT. The 2026-12-06 review measured the
+	 * rendered content at ~217px in the same PNG: 159px to the divider plus 58px
+	 * of constants below it. 210 would have clipped the last 7px of the
+	 * percentage row the moment the +48 bottom-offset bug (see the slot in
+	 * BuildTree) was corrected. It is 220, which clears 217 and keeps the 174 row
+	 * sum as an over-estimate rather than a target. The canvas slot's
+	 * Offsets.Bottom is the number that grew, so the rows above do not move. The
+	 * horizontal geometry is untouched, so the pool/lockup disjointness
+	 * GNLoadingMinimumViewportWidth() exists to prove is unaffected.
 	 */
-	constexpr float ColumnHeight = 210.0f;
+	constexpr float ColumnHeight = 220.0f;
 	// Guarded from the tests' side by
-	// NightWithGrandpa.Loading.Widget.LayoutSurvivesEveryViewport, which restates
-	// the row composition independently and asserts BOTH the sum and the headroom
-	// over it. See the note above for why two copies is the right answer here
-	// rather than the usual second-source-to-drift mistake.
+	// NightWithGrandpa.Loading.Widget.LayoutSurvivesEveryViewport, which reads the
+	// composed rows from GNLoadingLockupRows() and asserts BOTH the sum and the
+	// headroom over it. Both numbers are production's now - this constant and the
+	// row table - so a row that grows without this being updated fails a test
+	// that can see the growth (RV21-3).
+
+	/**
+	 * THE LOCKUP'S ROW COMPOSITION - the one table the build and the tests read.
+	 *
+	 * Every height and every gap the six rows are built with comes from here:
+	 * BuildTree calls this for each row's font size or SizeBox height and for the
+	 * bottom padding under it, and GNLoadingLockupRows() publishes the same rows
+	 * (in composition order, with the cumulative Top) for the layout test. One
+	 * table, so "the row the screen draws" and "the row the product reports"
+	 * cannot drift apart; the expected values live in the test, which is the side
+	 * that is SUPPOSED to disagree when this changes.
+	 *
+	 * Height for the three type rows is the FONT SIZE, not a measured line box -
+	 * a font draws taller than its point size, which is why ColumnHeight above
+	 * carries slack instead of being the sum of this table.
+	 */
+	FGNLoadingLockupRow LockupRow(EGNLoadingLockupRowKind Kind)
+	{
+		switch (Kind)
+		{
+		case EGNLoadingLockupRowKind::Overline:	return { Kind, OverlineSize, OverlineToHero };
+		case EGNLoadingLockupRowKind::Area:		return { Kind, AreaSize, HeroToStatus };
+		case EGNLoadingLockupRowKind::Status:	return { Kind, StatusSize, StatusToDivider };
+		case EGNLoadingLockupRowKind::Divider:	return { Kind, DividerHeight, DividerToBar };
+		case EGNLoadingLockupRowKind::Bar:		return { Kind, BarHeight, BarToPercent };
+		case EGNLoadingLockupRowKind::Percent:	return { Kind, PercentRowHeight, 0.0f };
+		}
+		// Unreachable for every enumerator the enum has today. Returned rather
+		// than asserted so a bad cast in a future caller cannot crash a shipping
+		// build; the zero row is visible as a zero-height row in the published
+		// table, and the layout test names it.
+		return { Kind, 0.0f, 0.0f };
+	}
 
 	/** THE LOCKUP IS BOTTOM-LEFT, NOT CENTRED. Two reasons, and the second is
 	 *  the one that matters: the eye on a progress screen wants a fixed place to
@@ -331,23 +363,18 @@ namespace GNLoadingPrivate
 	//   Rain dim  0.100        -> 0.349        -> 0.100    ->  3.00:1
 	//   Rain mid  0.150        -> 0.428        -> 0.150    ->  4.00:1
 	//   Rain near 0.230        -> 0.523        -> 0.230    -> 5.60:1
-	//   Pool      0.045        -> 0.239        -> 0.045    ->  1.90:1  <- see below
+	//   Pool centre 0.0104    -> 0.104        -> 0.0104   ->  1.21:1 on black
+	//   (measured over the live backdrop: 2.44:1 on 156 432 px - see below)
 	//
-	// The pool is the one element BELOW the floor, and that is deliberate and it
-	// is the honest exception in this file: the pool is a wash of light, not a
-	// boundary. A gradient has no edge to read, and a 1.90:1 wash is what a real
-	// sodium lamp through rain measures. Making it clear 3:1 would turn the pool
-	// into a visible slab and ruin the effect it exists to create.
-	//
-	// ⛔ SO IT IS NOT COUNTED AS A CLUSTER, and this is the one place in the file
-	// where a measurement is deliberately arranged rather than merely accepted.
-	// RendersWithMeasuredContrast will therefore assert that the pool is ABSENT
-	// from the significant clusters - that is, it asserts the wash is faint
-	// enough not to register - and GNLoadingTheLightIsFaint checks the palette
-	// value directly. If someone brightens the pool to make it more visible, the
-	// render test fails and names the pool. That is better than either alternative
-	// available: a carve-out that silently exempts it, or a pool bright enough to
-	// count as a hard-edged element it is not.
+	// The pool is the one element BELOW the floor, deliberately: a wash of light,
+	// not a boundary, and a gradient has no edge to read. MEASURED on the shipped
+	// render it is a 156 432-px cluster at 2.44:1 (testrun_w251_rhi_rhi.log:7015),
+	// under 3:1 and the largest cluster in the frame. The old text here claimed
+	// it was below the render test's significance threshold and that the test
+	// asserted its absence - both false: a 340x460 wash cannot be insignificant
+	// against a 461-px threshold. The test now locates the pool by its measured
+	// luminance and holds it UNDER 3:1 on its own terms; brighten it and that
+	// assertion fails and names the pool.
 
 	/**
 	 * THE ONE PLACE A TRANSLATED STRING IS ALLOWED TO LIVE.
@@ -549,10 +576,14 @@ FText GNLoadingTextForOverline(EGNMenuLanguage Language)
 	// something else. The year is a fact, not a translation - FText::
 	// AsCultureInvariant for the reason GNMenuWidget.cpp:2038-2044 gives, and
 	// 1979 is the same in both languages.
+	// ⛔ THE RUSSIAN PATTERN CARRIES {0} TOO. It used to be the literal
+	// "Ночь с Дедом · 1979", so the title argument was silently unused: a rename
+	// would update English and leave Russian baked into this file. Both patterns
+	// are now "{0} · 1979" and the menu's string fills both.
 	return FText::Format(
 		GNLoadingPrivate::Translate(
 			NSLOCTEXT("GrandpaNight", "LoadingOverline", "{0} · 1979"),
-			TEXT("Ночь с Дедом · 1979"), Language),
+			TEXT("{0} · 1979"), Language),
 		GNMenuTextForGameTitle(Language));
 }
 
@@ -664,6 +695,44 @@ FGNLoadingRect GNLoadingPoolRect(float ViewportWidth, float ViewportHeight)
 	Rect.SizeX = GNLoadingPrivate::PoolWidth;
 	Rect.SizeY = GNLoadingPrivate::PoolHeight;
 	return Rect;
+}
+
+const TArray<FGNLoadingLockupRow>& GNLoadingLockupRows()
+{
+	// Composed ONCE, from the same GNLoadingPrivate::LockupRow table BuildTree
+	// reads. The Top offsets are the running sum of the rows above, so this is a
+	// full vertical composition rather than a bag of heights: a test can check
+	// that the rows stack with no gap or overlap of their own, not merely that
+	// six numbers are the right six numbers.
+	static const TArray<FGNLoadingLockupRow> Rows = []()
+	{
+		// COMPOSITION ORDER, top to bottom. BuildTree adds its rows in this
+		// order; the layout test compares kind by kind against its own expected
+		// table, so a reorder in EITHER list is a red test rather than a screen
+		// whose published metrics describe a different block.
+		const EGNLoadingLockupRowKind Order[] =
+		{
+			EGNLoadingLockupRowKind::Overline,
+			EGNLoadingLockupRowKind::Area,
+			EGNLoadingLockupRowKind::Status,
+			EGNLoadingLockupRowKind::Divider,
+			EGNLoadingLockupRowKind::Bar,
+			EGNLoadingLockupRowKind::Percent,
+		};
+
+		TArray<FGNLoadingLockupRow> Composed;
+		Composed.Reserve(static_cast<int32>(UE_ARRAY_COUNT(Order)));
+		float Top = 0.0f;
+		for (EGNLoadingLockupRowKind Kind : Order)
+		{
+			FGNLoadingLockupRow Row = GNLoadingPrivate::LockupRow(Kind);
+			Row.Top = Top;
+			Top += Row.Height + Row.GapBelow;
+			Composed.Add(Row);
+		}
+		return Composed;
+	}();
+	return Rows;
 }
 
 EGNLoadingScreenPhase GNLoadingNextPhase(EGNLoadingScreenPhase Phase)
@@ -844,13 +913,15 @@ void UGNLoadingScreen::BuildTree()
 	// the render and those two functions must describe the same screen, and the
 	// only thing keeping them in step is that both read the same numbers. A slot
 	// built from a literal here is a screen the tests cannot describe, which
-	// makes TextNeverSitsOnTheLight a passing assertion about a fiction.
+	// makes LayoutSurvivesEveryViewport a passing assertion about a fiction.
 
-	// THE POOL OF LIGHT. Seven nested UBorders, each inset 22px from the last, so
-	// the accumulated alpha makes a stepped radial falloff: 7 layers of 0.045
-	// linear is 0.045 -> 0.088 -> 0.128 -> 0.166 -> 0.201 -> 0.235 -> 0.267 by
-	// the centre. All of it is FPool below the render test's significance
-	// threshold, so the wash does not register as an element.
+	// THE POOL OF LIGHT. Seven nested UBorders, each inset 22px from the last.
+	// The falloff is ALPHA ACCUMULATION, not a gradient in the brush: every ring
+	// carries the same Pool colour at alpha 0.045, so coverage rises 0.045 ->
+	// 0.088 -> 0.129 -> 0.168 -> 0.206 -> 0.241 -> 0.276 by the centre. Pool's
+	// RGB is divided by that 0.276 so the centre keeps the approved peak; see
+	// its declaration for why the alpha is load-bearing and what the render
+	// measured before it was.
 	//
 	// Why a stack of rectangles and not a radial-gradient material or a generated
 	// texture: a material needs an asset the MCP bridge cannot author (there are
@@ -889,10 +960,10 @@ void UGNLoadingScreen::BuildTree()
 		{
 			continue;
 		}
-		// ONE colour for every ring, deliberately. The falloff comes from alpha
-		// ACCUMULATION as the rings nest, not from a gradient in the brush - a
-		// per-ring colour ramp would make the innermost ring the brightest and
-		// the outermost invisible, which inverts the effect.
+		// ONE colour for every ring, deliberately - that is what makes the nesting
+		// an accumulation. A per-ring colour ramp would move the falloff into the
+		// brushes and leave the alpha stack decorative, which is the state this
+		// code was in while its comment described seven steps.
 		RingBorder->SetBrushColor(GNLoadingPrivate::Pool);
 		RingBox->AddChild(RingBorder);
 		PoolRings.Add(RingBorder);
@@ -924,14 +995,14 @@ void UGNLoadingScreen::BuildTree()
 	// class exists to protect and the atmosphere is exactly where it could be
 	// lost: a moving, repeating element near a bar reads as that bar. Three
 	// things keep them apart. The rain falls DOWNWARD, which no progress
-	// indicator does. It is 1px wide against a 460px bar. And it does not touch
+	// indicator does. It is 1px wide against a 600px bar. And it does not touch
 	// the bar's row - the streaks are spread across the upper 100% of the frame
 	// by a deterministic offset while the bar sits in the lockup at the bottom,
 	// so there is no frame in which a streak is level with the fill.
 	//
 	// The offsets come from Deterministic01, not a clock, so two captures of the
 	// same state are the same image - see the render-gate note on that function.
-	// ⛔ ALL FIVE PARALLEL ARRAYS ARE APPENDED TOGETHER, at the very end of the
+	// ⛔ ALL FOUR PARALLEL ARRAYS ARE APPENDED TOGETHER, at the very end of the
 	// loop body, and never before an early continue. RainSpeeds, RainLengths,
 	// RainWidgets and RainSlots are all indexed by the SAME streak number, and a
 	// continue that skipped one append would shift every array after it by one -
@@ -940,8 +1011,9 @@ void UGNLoadingScreen::BuildTree()
 	// careful: every array is appended in one place, so there is no path that can
 	// append to some of them.
 	//
-	// (The X jitter is a fifth value and it is NOT in an array - it is baked into
-	// the slot's position once, which is correct, because x never changes.)
+	// (The X jitter is a fifth VALUE and it is NOT in an array - it is baked into
+	// the slot's ANCHOR once, which is correct, because x never changes. It is a
+	// viewport FRACTION, not a pixel; see the anchor below.)
 	for (int32 Streak = 0; Streak < GNLoadingPrivate::RainStreaks; ++Streak)
 	{
 		const float SpeedJitter = GNLoadingPrivate::Deterministic01(Streak, 23);
@@ -996,9 +1068,12 @@ void UGNLoadingScreen::BuildTree()
 		// layout rect behind.
 		if (UCanvasPanelSlot* StreakSlot = Cast<UCanvasPanelSlot>(Root->AddChild(StreakBox)))
 		{
-			// A POINT anchor at the top-left of the viewport, alignment at the
-			// streak's own top, so the slot's Position is the streak's x/y in
-			// absolute pixels and the fall is a single SetPosition per streak.
+			// A POINT anchor at the TOP of the viewport, with x placed by a FRACTION
+			// of the viewport width and alignment at the streak's own top. The y
+			// Position is absolute pixels and the fall is a single SetPosition per
+			// streak; x is zero, so the anchor does the horizontal scaling.
+			// ⛔ The old code put the 0..1 jitter straight into Position.X - one
+			// pixel at most - and the whole field collapsed into a 1-px column.
 			//
 			// ⛔ SetAutoSize(false) WITH AN EXPLICIT SetSize, or the streak's height
 			// is decided by its USizeBox rather than by the slot - and since the box
@@ -1006,10 +1081,10 @@ void UGNLoadingScreen::BuildTree()
 			// well is belt and braces, and the alternative (relying on the box
 			// alone) is how a slot silently collapses to a zero rect if the box's
 			// override is ever removed.
-			StreakSlot->SetAnchors(FAnchors(0.0f, 0.0f, 0.0f, 0.0f));
+			StreakSlot->SetAnchors(FAnchors(XJitter, 0.0f, XJitter, 0.0f));
 			StreakSlot->SetAlignment(FVector2D(0.0f, 0.0f));
 			StreakSlot->SetAutoSize(false);
-			StreakSlot->SetPosition(FVector2D(XJitter, 0.0f));
+			StreakSlot->SetPosition(FVector2D::ZeroVector);
 			StreakSlot->SetSize(FVector2D(GNLoadingPrivate::RainWidth, Length));
 			StreakSlot->SetZOrder(2);
 
@@ -1079,9 +1154,10 @@ void UGNLoadingScreen::BuildTree()
 	// reference corner and Right/Bottom is the SIZE - they are different fields of the
 	// same margin, not a left/top and a right/bottom coordinate.
 	//
-	// So the pair means: the box is positioned LockupInsetLeft pixels right of the
-	// anchor and LockupInsetBottom pixels above it, and it is ColumnWidth wide and
-	// ColumnHeight tall. Both setters are called and each writes half the margin,
+	// So the pair means: the box's bottom-left corner sits LockupInsetLeft pixels
+	// right of the viewport's left edge and LockupInsetBottom pixels ABOVE its
+	// bottom edge - which is why the y offset is NEGATED at the SetPosition call.
+	// It is ColumnWidth wide and ColumnHeight tall. Both setters are called and each writes half the margin,
 	// which is why the ORDER DOES NOT MATTER and why neither can be dropped - calling
 	// only SetSize would leave the box at the corner, and calling only SetPosition
 	// would leave it zero-sized.
@@ -1092,7 +1168,8 @@ void UGNLoadingScreen::BuildTree()
 	// LayoutSurvivesEveryViewport prove the light never sits on the type. If the
 	// content outgrows ColumnHeight the slot CLIPS rather than growing - which is why
 	// the height is the hand-summed value documented at its declaration and not a
-	// guess, and why it is 174 rather than the old fixed 200.
+	// guess, and why it is 220 (the 174 row sum plus measured line-box slack)
+	// rather than the old fixed 200.
 	if (UCanvasPanelSlot* ContainerSlot = Cast<UCanvasPanelSlot>(Root->AddChild(Container)))
 	{
 		ContainerSlot->SetAnchors(FAnchors(GNLoadingPrivate::LockupAnchorX,
@@ -1100,8 +1177,12 @@ void UGNLoadingScreen::BuildTree()
 			GNLoadingPrivate::LockupAnchorY));
 		ContainerSlot->SetAlignment(FVector2D(0.0f, 1.0f));
 		ContainerSlot->SetAutoSize(false);
+		// ⛔ NEGATED. With a bottom-edge anchor and bottom alignment, a POSITIVE y
+		// offset moves the block DOWN - the +48 this code shipped with pushed the
+		// bar and the percentage row below the viewport. The offset is how far
+		// ABOVE the bottom edge the block sits.
 		ContainerSlot->SetPosition(FVector2D(GNLoadingPrivate::LockupInsetLeft,
-			GNLoadingPrivate::LockupInsetBottom));
+			-GNLoadingPrivate::LockupInsetBottom));
 		ContainerSlot->SetSize(FVector2D(GNLoadingPrivate::ColumnWidth,
 			GNLoadingPrivate::ColumnHeight));
 		ContainerSlot->SetZOrder(3);
@@ -1146,10 +1227,23 @@ void UGNLoadingScreen::BuildTree()
 		return true;
 	};
 
+	// THE COMPOSITION, READ FROM THE ONE TABLE. Every height and every gap the
+	// six rows below are built with comes from GNLoadingPrivate::LockupRow - the
+	// same table GNLoadingLockupRows publishes to the layout test - so a row
+	// resized or removed in the product moves both the screen and the test that
+	// checks it. The row ORDER here is the composition order the published table
+	// returns; the test compares kind by kind, so the two cannot drift silently.
+	const FGNLoadingLockupRow OverlineRowDef = GNLoadingPrivate::LockupRow(EGNLoadingLockupRowKind::Overline);
+	const FGNLoadingLockupRow AreaRowDef = GNLoadingPrivate::LockupRow(EGNLoadingLockupRowKind::Area);
+	const FGNLoadingLockupRow StatusRowDef = GNLoadingPrivate::LockupRow(EGNLoadingLockupRowKind::Status);
+	const FGNLoadingLockupRow DividerRowDef = GNLoadingPrivate::LockupRow(EGNLoadingLockupRowKind::Divider);
+	const FGNLoadingLockupRow BarRowDef = GNLoadingPrivate::LockupRow(EGNLoadingLockupRowKind::Bar);
+	const FGNLoadingLockupRow PercentRowDef = GNLoadingPrivate::LockupRow(EGNLoadingLockupRowKind::Percent);
+
 	// ROW 1 - the overline. The game's name and the year, quiet, in the corner.
-	if (AddTypeRow(TEXT("GNLoadingOverline"), GNLoadingPrivate::OverlineSize,
+	if (AddTypeRow(TEXT("GNLoadingOverline"), OverlineRowDef.Height,
 			GNLoadingPrivate::Overline, ETextJustify::Left,
-			GNLoadingPrivate::OverlineToHero, OverlineText))
+			OverlineRowDef.GapBelow, OverlineText))
 	{
 		OverlineText->SetText(GetOverlineText());
 	}
@@ -1158,9 +1252,9 @@ void UGNLoadingScreen::BuildTree()
 	// places the player is about to be in. It was 26px under a 40px game title;
 	// it is now 46px under a 13px overline, which is the hierarchy the screen
 	// should have had from the start.
-	if (AddTypeRow(TEXT("GNLoadingArea"), GNLoadingPrivate::AreaSize,
+	if (AddTypeRow(TEXT("GNLoadingArea"), AreaRowDef.Height,
 			GNLoadingPrivate::Area, ETextJustify::Left,
-			GNLoadingPrivate::HeroToStatus, AreaText))
+			AreaRowDef.GapBelow, AreaText))
 	{
 		AreaText->SetText(GetAreaText());
 	}
@@ -1170,9 +1264,9 @@ void UGNLoadingScreen::BuildTree()
 	// the number out: the old comment justified this line left so that "the type
 	// stays still while the number moves", and that mitigation never worked
 	// because the number was in the line and the line changed width anyway.
-	if (AddTypeRow(TEXT("GNLoadingStatus"), GNLoadingPrivate::StatusSize,
+	if (AddTypeRow(TEXT("GNLoadingStatus"), StatusRowDef.Height,
 			GNLoadingPrivate::Status, ETextJustify::Left,
-			GNLoadingPrivate::StatusToDivider, StatusText))
+			StatusRowDef.GapBelow, StatusText))
 	{
 		StatusText->SetText(GetStatusText());
 	}
@@ -1185,7 +1279,7 @@ void UGNLoadingScreen::BuildTree()
 	if (DividerBox != nullptr)
 	{
 		DividerBox->SetWidthOverride(GNLoadingPrivate::ColumnWidth);
-		DividerBox->SetHeightOverride(GNLoadingPrivate::DividerHeight);
+		DividerBox->SetHeightOverride(DividerRowDef.Height);
 		UBorder* Rule = WidgetTree->ConstructWidget<UBorder>(
 			UBorder::StaticClass(), TEXT("GNLoadingDivider"));
 		if (Rule != nullptr)
@@ -1197,7 +1291,7 @@ void UGNLoadingScreen::BuildTree()
 		if (		UVerticalBoxSlot* VBoxSlot = Cast<UVerticalBoxSlot>(Column->AddChildToVerticalBox(DividerBox)))
 		{
 			VBoxSlot->SetHorizontalAlignment(HAlign_Left);
-			VBoxSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, GNLoadingPrivate::DividerToBar));
+			VBoxSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, DividerRowDef.GapBelow));
 		}
 	}
 
@@ -1209,7 +1303,7 @@ void UGNLoadingScreen::BuildTree()
 	if (BarBox != nullptr)
 	{
 		BarBox->SetWidthOverride(GNLoadingPrivate::ColumnWidth);
-		BarBox->SetHeightOverride(GNLoadingPrivate::BarHeight);
+		BarBox->SetHeightOverride(BarRowDef.Height);
 		UProgressBar* NewBar = WidgetTree->ConstructWidget<UProgressBar>(
 			UProgressBar::StaticClass(), TEXT("GNLoadingBar"));
 		if (NewBar != nullptr)
@@ -1258,7 +1352,7 @@ void UGNLoadingScreen::BuildTree()
 		if (		UVerticalBoxSlot* VBoxSlot = Cast<UVerticalBoxSlot>(Column->AddChildToVerticalBox(BarBox)))
 		{
 			VBoxSlot->SetHorizontalAlignment(HAlign_Left);
-			VBoxSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, GNLoadingPrivate::BarToPercent));
+			VBoxSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, BarRowDef.GapBelow));
 		}
 	}
 
@@ -1280,7 +1374,7 @@ void UGNLoadingScreen::BuildTree()
 	if (PercentBox != nullptr)
 	{
 		PercentBox->SetWidthOverride(GNLoadingPrivate::ColumnWidth);
-		PercentBox->SetHeightOverride(GNLoadingPrivate::PercentRowHeight);
+		PercentBox->SetHeightOverride(PercentRowDef.Height);
 		UHorizontalBox* PercentRow = WidgetTree->ConstructWidget<UHorizontalBox>(
 			UHorizontalBox::StaticClass(), TEXT("GNLoadingPercentRow"));
 		if (PercentRow != nullptr)
@@ -1340,6 +1434,11 @@ void UGNLoadingScreen::BuildTree()
 		if (		UVerticalBoxSlot* VBoxSlot = Cast<UVerticalBoxSlot>(Column->AddChildToVerticalBox(PercentBox)))
 		{
 			VBoxSlot->SetHorizontalAlignment(HAlign_Left);
+			// The percent row is the LAST row, so its gap is zero today - but it
+			// is still read from the table rather than assumed, because a nonzero
+			// bottom gap here would grow the content height the clipping
+			// assertions measure and the build would otherwise not apply it.
+			VBoxSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, PercentRowDef.GapBelow));
 		}
 	}
 
@@ -1397,7 +1496,6 @@ bool UGNLoadingScreen::BeginLoadForArea(EGNLoadingScreenPhase InPhase, const FSo
 	// same reason AdvancePhase resets it - and a caller that removed the screen on
 	// a stale CanDismissNow would never see the new area at all.
 	SecondsInState = 0.0f;
-	bDwellRunning = false;
 
 	// NO SOURCE IS A REAL OUTCOME, so it is handled as one. A null path is a legal
 	// call from a caller that has not decided what to stream yet, and
@@ -1499,7 +1597,6 @@ EGNLoadingScreenPhase UGNLoadingScreen::AdvancePhase()
 	// down in its first frame, which is the stutter defect the dwell exists to
 	// prevent, reintroduced through the reset path.
 	SecondsInState = 0.0f;
-	bDwellRunning = false;
 	ApplyState();
 	return Phase;
 }
@@ -1567,17 +1664,18 @@ void UGNLoadingScreen::SetProgressState(EGNLoadingProgressState InState)
 		return;
 	}
 
-	// ⛔ LEAVING COMPLETE RESETS THE DWELL'S MEMORY, here rather than at each call
+	// ⛔ ENTERING COMPLETE RESETS THE DWELL'S CLOCK, here rather than at each call
 	// site. Every state change funnels through this function - it is the only
-	// writer of ProgressState - so putting the reset here means it cannot be
-	// forgotten by a fourth caller. And the asymmetry is deliberate: the clock
-	// SecondsInState is NOT reset on entry to Complete, because a completion that
-	// arrives in the middle of a stream should be measured from when the SCREEN
-	// started showing, not from the frame the handle happened to report done.
-	if (ProgressState == EGNLoadingProgressState::Complete
-		&& InState != EGNLoadingProgressState::Complete)
+	// writer of ProgressState - so the reset cannot be forgotten by a fourth
+	// caller. SecondsInState otherwise measures from the START OF THE LOAD: a
+	// 2.3 s load arrived with the 0.75 s hold already expired, so the completion
+	// frame was instantly dismissible - the exact stutter the hold exists to
+	// prevent. The reset is on the ENTRY edge only, so a repeated Complete report
+	// while already Complete does not restart the hold.
+	if (InState == EGNLoadingProgressState::Complete
+		&& ProgressState != EGNLoadingProgressState::Complete)
 	{
-		bDwellRunning = false;
+		SecondsInState = 0.0f;
 	}
 
 	ProgressState = InState;
@@ -1738,21 +1836,15 @@ void UGNLoadingScreen::AdvanceDwell(float InDeltaSeconds)
 	// can call it, and a clock that runs backwards on a negative argument would
 	// make the dwell un-monotone for no reason.
 	SecondsInState += FMath::Max(0.0f, InDeltaSeconds);
-
-	if (ProgressState == EGNLoadingProgressState::Complete)
-	{
-		bDwellRunning = true;
-	}
 }
 
 float UGNLoadingScreen::GetCompletionDwellRemaining() const
 {
-	// The engine's completion, then the pure arithmetic. Note that it reads
-	// ProgressState and NOT bDwellRunning: bDwellRunning is this class's memory of
-	// having SEEN a completion, and a caller asking "may I dismiss" wants to know
-	// what the engine says now. bDwellRunning's job is the reset on leaving
-	// Complete, which is where a screen that had completed and then moved on would
-	// otherwise inherit the previous area's hold.
+	// The engine's completion, then the pure arithmetic. It reads ProgressState
+	// rather than a cached flag: a caller asking "may I dismiss" wants to know
+	// what the engine says NOW. The clock starts when Complete is entered (see
+	// SetProgressState), so the remainder is a hold on the completion rather than
+	// on the load's duration.
 	return GNLoadingDwellRemaining(ProgressState == EGNLoadingProgressState::Complete,
 		SecondsInState, MinimumDwellSeconds);
 }
@@ -1877,10 +1969,11 @@ void UGNLoadingScreen::AdvanceAtmosphere(float InDeltaSeconds)
 
 void UGNLoadingScreen::ApplyAtmosphere()
 {
-	// Called from BuildTree and from SetReducedMotion - never from the tick. The
-	// per-frame rain movement is a canvas POSITION and lives in NativeTick, which
-	// is the one place a per-frame write belongs. This function handles the
-	// VISIBILITY decision, which changes only when the motion switch changes.
+	// Called from BuildTree, from SetReducedMotion, and from NativeTick's animated
+	// branch. The tick call is what makes the pool's sway animate; the visibility
+	// writes are idempotent, so being called per frame costs nothing. The rain's
+	// per-frame POSITION still lives in NativeTick - this function owns visibility
+	// and the pool's brightness, and neither is a position.
 
 	if (RainSlots.Num() == 0 || RainSpeeds.Num() == 0 || RainLengths.Num() == 0)
 	{
@@ -1944,11 +2037,11 @@ void UGNLoadingScreen::ApplyAtmosphere()
 		// this class's tick. This function's job is only the visibility state.
 	}
 
-	// The pool's own drift: a slow, sub-pixel sway of the whole wash. Present
-	// because a perfectly static light reads as a background gradient and a
-	// breathing one reads as a lamp. Sub-pixel on purpose - GNLoadingPoolSway is
-	// in PIXELS, and the ring slots are moved by that much on a 30-second cycle,
-	// so it is not the sort of "motion" that provokes anything.
+	// The pool's own drift: a slow sway of the wash's brightness. Present because
+	// a perfectly static light reads as a background gradient and a breathing one
+	// reads as a lamp. Small on purpose - the multiplier moves brightness by at
+	// most 0.7%, and it is applied to the BORDER's colour. ⛔ The ring slots are
+	// NOT moved; the old comment here said they were, and no slot is touched.
 	if (PoolRings.Num() > 0)
 	{
 		const float Sway = IsAtmosphereAnimated() ? ComputePoolSway(AtmospherePhase) : 0.0f;
@@ -1956,9 +2049,9 @@ void UGNLoadingScreen::ApplyAtmosphere()
 		{
 			// The rings are children of their own USizeBoxes, so there is no slot
 			// to move here without re-fetching it; the sway is applied to the
-			// BORDER's colour instead, as a warm-up of the tint. A 0.4% brightness
-			// change on a 1.9:1 wash is invisible as a flicker and is what stops
-			// the pool looking like a printed gradient.
+			// BORDER's colour instead, as a warm-up of the tint. A sub-1%
+			// brightness change on a 2.44:1 wash is invisible as a flicker and is
+			// what stops the pool looking like a printed gradient.
 			// ⛔ AND IT CANNOT TOUCH THE BAR. GNLoadingPrivate::Pool is the only
 			// colour named on this line; LastReportedProgress does not exist in
 			// this function's scope as anything but a field it does not write.
@@ -2005,6 +2098,12 @@ void UGNLoadingScreen::NativeTick(const FGeometry& MyGeometry, float InDeltaTime
 	// is nothing to see even if this ran.
 	if (IsAtmosphereAnimated())
 	{
+		// THE SWAY, EVERY FRAME. ApplyAtmosphere's visibility writes are
+		// idempotent, so calling it here also absorbs a motion-flag flip on the
+		// same frame; the reason the call exists is the pool's brightness, which
+		// otherwise only ever gets the phase-0 sample from BuildTree.
+		ApplyAtmosphere();
+
 		const UWorld* const World = GetWorld();
 		// ⛔ NOT `World->GetViewport()`. UWorld has no such accessor - the only
 		// viewport-shaped member on it is `UGameViewportClient* GetGameViewport()`
@@ -2054,11 +2153,12 @@ void UGNLoadingScreen::NativeTick(const FGeometry& MyGeometry, float InDeltaTime
 			// reproducible: advancing 3.5s then 0.5s lands where advancing 4.0s
 			// did. A frame-rate-dependent accumulation would not, and an
 			// unreproducible atmosphere makes the render gate a coin flip.
-			// RainTop is a FRACTION of the viewport height, not a pixel offset - it is
-		// a starting bias, and it must scale like everything else here or the
-		// field starts at a different relative depth per resolution.
-		const float Travel = FMath::Fmod(
-				AtmospherePhase * RainSpeeds[Streak] + GNLoadingPrivate::RainTop * Span,
+			// ⛔ BOTH TERMS ARE IN PIXELS. RainSpeeds are viewport FRACTIONS per
+			// second and RainTop is a viewport FRACTION, so each is multiplied by
+			// the Span - the speed term used to be missing its Span, which made a
+			// streak travel 0.02..0.08 px/s and never cross the frame.
+			const float Travel = FMath::Fmod(
+				AtmospherePhase * RainSpeeds[Streak] * Span + GNLoadingPrivate::RainTop * Span,
 				Span);
 			const FVector2D Position = RainSlot->GetPosition();
 			RainSlot->SetPosition(FVector2D(Position.X, Travel));

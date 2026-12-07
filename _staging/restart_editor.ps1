@@ -2,7 +2,7 @@
 # Usage: pwsh -File restart_editor.ps1 [-WaitSec 90]
 param([int]$WaitSec = 90)
 
-$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $prj = 'E:\GNight\NightWithGrandpa.uproject'
 $args = @($prj,'-ModelContextProtocolStartServer','-ModelContextProtocolPort=8000','-dred=2','-gpucrashdebugging')
 

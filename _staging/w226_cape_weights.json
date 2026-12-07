@@ -1,0 +1,231 @@
+{
+ "source": "E:\\GNight\\Art\\GN_Grandpa_v43.fbx",
+ "floor": 0.01,
+ "errors": [],
+ "slots": {
+  "cape_slot2": {
+   "faces": 32590,
+   "verts": 16693,
+   "unweighted": 0,
+   "z_cm": [
+    12.728,
+    189.565
+   ],
+   "hist": [
+    {
+     "bone": "pelvis",
+     "verts": 5720,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "head",
+     "verts": 3885,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "clavicle.R",
+     "verts": 2455,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "clavicle.L",
+     "verts": 2452,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "spine_01",
+     "verts": 1007,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "spine_02",
+     "verts": 596,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "spine_03",
+     "verts": 434,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "neck",
+     "verts": 144,
+     "max_weight": 1.0
+    }
+   ]
+  },
+  "metal_slot1": {
+   "faces": 7760,
+   "verts": 7774,
+   "unweighted": 0,
+   "z_cm": [
+    0.0,
+    174.549
+   ],
+   "hist": [
+    {
+     "bone": "upperarm.R",
+     "verts": 701,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "upperarm.L",
+     "verts": 691,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "jaw",
+     "verts": 604,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "clavicle.L",
+     "verts": 579,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "clavicle.R",
+     "verts": 579,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "thigh.R",
+     "verts": 513,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "thigh.L",
+     "verts": 508,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "spine_02",
+     "verts": 493,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "spine_01",
+     "verts": 450,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "forearm.L",
+     "verts": 362,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "forearm.R",
+     "verts": 352,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "pelvis",
+     "verts": 338,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "spine_03",
+     "verts": 326,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "shin.L",
+     "verts": 228,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "foot.R",
+     "verts": 226,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "foot.L",
+     "verts": 225,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "shin.R",
+     "verts": 222,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "hand.L",
+     "verts": 121,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "hand.R",
+     "verts": 121,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "head",
+     "verts": 64,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "fingers.L",
+     "verts": 36,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "fingers.R",
+     "verts": 36,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "neck",
+     "verts": 29,
+     "max_weight": 1.0
+    }
+   ]
+  },
+  "face_slot0": {
+   "faces": 957,
+   "verts": 1868,
+   "unweighted": 0,
+   "z_cm": [
+    151.45,
+    173.82
+   ],
+   "hist": [
+    {
+     "bone": "head",
+     "verts": 1843,
+     "max_weight": 1.0
+    },
+    {
+     "bone": "jaw",
+     "verts": 1124,
+     "max_weight": 1.0
+    }
+   ]
+  }
+ },
+ "vertex_groups": [
+  "pelvis",
+  "spine_01",
+  "spine_02",
+  "spine_03",
+  "neck",
+  "head",
+  "jaw",
+  "clavicle.L",
+  "upperarm.L",
+  "forearm.L",
+  "hand.L",
+  "fingers.L",
+  "clavicle.R",
+  "upperarm.R",
+  "forearm.R",
+  "hand.R",
+  "fingers.R",
+  "thigh.L",
+  "shin.L",
+  "foot.L",
+  "thigh.R",
+  "shin.R",
+  "foot.R"
+ ],
+ "polygon_count": 41307
+}

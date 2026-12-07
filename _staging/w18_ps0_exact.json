@@ -1,0 +1,27 @@
+[
+ {
+  "label": "AAA_DeadTrunk_01",
+  "min_dist_cm": 3326.9358586807784,
+  "verdict": "clear"
+ },
+ {
+  "label": "AAA_DeadTrunk_02",
+  "min_dist_cm": 1891.6886605170582,
+  "verdict": "clear"
+ },
+ {
+  "label": "AAA_Treeline_05",
+  "min_dist_cm": 550.6294971357,
+  "verdict": "clear"
+ },
+ {
+  "label": "AAA_Treeline_18",
+  "min_dist_cm": 265.78169085430534,
+  "verdict": "clear"
+ },
+ {
+  "label": "AAA_ApronTree_07",
+  "min_dist_cm": 973.0498655618843,
+  "verdict": "clear"
+ }
+]

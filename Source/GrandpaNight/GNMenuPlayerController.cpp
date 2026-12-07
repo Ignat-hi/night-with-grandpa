@@ -1,5 +1,5 @@
 // Night with Grandpa - see GNMenuPlayerController.h for why this class exists.
-// It is three lines of behaviour and the header carries the reasoning.
+// It is one assignment of behaviour and the header carries the reasoning.
 
 #include "GNMenuPlayerController.h"
 
@@ -13,8 +13,4 @@ AGNMenuPlayerController::AGNMenuPlayerController()
 	// the controller stops processing input, HandleMenuToggle is never called, and
 	// nothing can unpause.
 	bShouldPerformFullTickWhenPaused = true;
-
-	// Recorded so TicksWhilePaused() can answer, since the engine's flag cannot
-	// be read from outside the class either.
-	bTicksWhilePaused = bShouldPerformFullTickWhenPaused;
 }

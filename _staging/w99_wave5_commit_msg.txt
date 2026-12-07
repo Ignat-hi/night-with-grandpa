@@ -1,0 +1,22 @@
+w99: the full working tree -- UE 5.9 migration, review waves 1-5
+
+Committed at the owner's instruction on 2026-12-07: commit all changes, push,
+and make the repository public.
+
+Contents: the complete Unreal Engine 5.9 upgrade (project target, config,
+plugins, source, tests, content) plus the w99 read-only review waves and their
+implementation lanes. Wave records and evidence: _staging/w99_review_LEDGER.md
+and _staging/w99_*.  The last full gates before this snapshot:
+
+  * wave-4 suite: 269 found / 267 Success / 2 Fail under -nullrhi
+    (_staging/testrun_w99w4b_nullrhi.log). Both reds are by design:
+    GrandpaNight.Cloth.SimConstraintsAreAuthored (the v4 cloak import wiped
+    the authored tethers; the repair lane E1 is staged with a driver) and
+    NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels.
+  * wave-5 build gate: Result: Succeeded (_staging/w99_wave5_build.log:106).
+
+Also included by the same instruction: untracked WIP art (~626 MB) and the
+_staging wave receipts. Wave-5 lane B18 (RV17-M4 legend action identity) had
+reported and was verified before the snapshot; lanes S1 (settings BUG-1 chain)
+and B19 (loading lockup, stale pointers) were interrupted mid-lane when the
+order arrived, and their edits are committed exactly as they stood on disk.

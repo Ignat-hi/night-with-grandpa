@@ -1,0 +1,683 @@
+{
+ "phase": "done",
+ "frame": 1097,
+ "errors": [],
+ "shots": [
+  {
+   "tag": "c_lamp_sim",
+   "blend": 1.0,
+   "nocloth": false,
+   "hidden": false,
+   "exposure": "lamp",
+   "dist_cm": 330.0,
+   "frame": 52,
+   "place": {
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 330.0
+   },
+   "light": {
+    "mode": "lamp",
+    "intensity": 4791.6,
+    "attenuation": 8000.0,
+    "inner": 48.0,
+    "outer": 70.0,
+    "d_cm": 330.0
+   },
+   "replaces": 0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "hidden_flag": false,
+   "comp_visible": true,
+   "bounds": "(<Struct 'Vector' (0x00000002385A1AF0) {x: 91.311154, y: -602.896852, z: 116.000000}>, <Struct 'Vector' (0x00000002385A16E0) {x: 152.393295, y: 133.426154, z: 96.000000}>)",
+   "proj_feet_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     508.2724
+    ]
+   },
+   "proj_chest_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     299.3026
+    ]
+   },
+   "proj_head_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     125.1612
+    ]
+   },
+   "proj_chest": [
+    0.49999993446920055,
+    0.3472187935034803
+   ],
+   "chest_in_frame": true,
+   "cam_at_shot": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "png": "E:/GNight/Saved/shots/w270_c_lamp_sim.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,-670.0,20.0) buf_min=(-27.64,-31.26,-29.15) buf_max=(28.58,112.59,51.58) buf_center=(0.47,40.66,11.22) buf_span=(56.22,143.86,80.73) world_center=(34.4,-647.4,31.4) raw=[0=(24.1,102.2,46.2)] [1=(23.5,100.4,46.5)] [2=(23.1,101.8,49.1)] ",
+   "await_frames": 1,
+   "landed": true
+  },
+  {
+   "tag": "c_lamp_mask",
+   "blend": 1.0,
+   "nocloth": false,
+   "hidden": true,
+   "exposure": "lamp",
+   "dist_cm": 330.0,
+   "frame": 248,
+   "place": {
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 330.0
+   },
+   "light": {
+    "mode": "lamp",
+    "intensity": 4791.6,
+    "attenuation": 8000.0,
+    "inner": 48.0,
+    "outer": 70.0,
+    "d_cm": 330.0
+   },
+   "replaces": 0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "hidden_flag": false,
+   "comp_visible": true,
+   "bounds": "(<Struct 'Vector' (0x00000002385A2130) {x: 91.311154, y: -602.896852, z: 116.000000}>, <Struct 'Vector' (0x00000002385A21D0) {x: 152.393295, y: 133.426154, z: 96.000000}>)",
+   "proj_feet_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     508.2724
+    ]
+   },
+   "proj_chest_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     299.3026
+    ]
+   },
+   "proj_head_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     125.1612
+    ]
+   },
+   "proj_chest": [
+    0.49999993446920055,
+    0.3472187935034803
+   ],
+   "chest_in_frame": true,
+   "cam_at_shot": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "png": "E:/GNight/Saved/shots/w270_c_lamp_mask.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,-670.0,20.0) buf_min=(-27.59,-31.30,-29.16) buf_max=(28.74,112.23,47.45) buf_center=(0.57,40.46,9.14) buf_span=(56.33,143.54,76.60) world_center=(34.3,-647.6,29.3) raw=[0=(27.4,104.7,40.8)] [1=(27.1,103.0,40.8)] [2=(27.3,105.2,41.6)] ",
+   "await_frames": 1,
+   "landed": true
+  },
+  {
+   "tag": "c_lamp_rigid",
+   "blend": 0.0,
+   "nocloth": false,
+   "hidden": false,
+   "exposure": "lamp",
+   "dist_cm": 330.0,
+   "frame": 304,
+   "place": {
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 330.0
+   },
+   "light": {
+    "mode": "lamp",
+    "intensity": 4791.6,
+    "attenuation": 8000.0,
+    "inner": 48.0,
+    "outer": 70.0,
+    "d_cm": 330.0
+   },
+   "replaces": 0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "hidden_flag": false,
+   "comp_visible": true,
+   "bounds": "(<Struct 'Vector' (0x00000002385A2950) {x: 91.311154, y: -602.896852, z: 115.987853}>, <Struct 'Vector' (0x00000002385A1C80) {x: 152.393295, y: 133.426154, z: 96.012147}>)",
+   "proj_feet_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     508.2724
+    ]
+   },
+   "proj_chest_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     299.3026
+    ]
+   },
+   "proj_head_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     125.1612
+    ]
+   },
+   "proj_chest": [
+    0.49999993446920055,
+    0.3472187935034803
+   ],
+   "chest_in_frame": true,
+   "cam_at_shot": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "png": "E:/GNight/Saved/shots/w270_c_lamp_rigid.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,-670.0,20.0) buf_min=(-29.33,-31.25,-29.15) buf_max=(30.81,116.99,46.00) buf_center=(0.74,42.87,8.43) buf_span=(60.13,148.25,75.15) world_center=(36.4,-646.3,28.5) raw=[0=(28.2,106.7,38.9)] [1=(28.5,105.3,38.2)] [2=(27.8,107.3,39.8)] ",
+   "await_frames": 1,
+   "landed": true
+  },
+  {
+   "tag": "c_lamp_nocloth",
+   "blend": 1.0,
+   "nocloth": true,
+   "hidden": false,
+   "exposure": "lamp",
+   "dist_cm": 330.0,
+   "frame": 365,
+   "place": {
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 330.0
+   },
+   "light": {
+    "mode": "lamp",
+    "intensity": 4791.6,
+    "attenuation": 8000.0,
+    "inner": 48.0,
+    "outer": 70.0,
+    "d_cm": 330.0
+   },
+   "replaces": 0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "hidden_flag": false,
+   "comp_visible": true,
+   "bounds": "(<Struct 'Vector' (0x00000002385A1AF0) {x: 91.311154, y: -602.896852, z: 116.000000}>, <Struct 'Vector' (0x00000002385A1C30) {x: 152.393295, y: 133.426154, z: 96.000000}>)",
+   "proj_feet_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     508.2724
+    ]
+   },
+   "proj_chest_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     299.3026
+    ]
+   },
+   "proj_head_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     125.1612
+    ]
+   },
+   "proj_chest": [
+    0.49999993446920055,
+    0.3472187935034803
+   ],
+   "chest_in_frame": true,
+   "cam_at_shot": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "png": "E:/GNight/Saved/shots/w270_c_lamp_nocloth.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=0 (no simulated positions: buffer empty)",
+   "await_frames": 1,
+   "landed": true
+  },
+  {
+   "tag": "c_lamp_close",
+   "blend": 1.0,
+   "nocloth": false,
+   "hidden": false,
+   "exposure": "lamp",
+   "dist_cm": 230.0,
+   "frame": 426,
+   "place": {
+    "want": [
+     0.0,
+     -770.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 230.0
+   },
+   "light": {
+    "mode": "lamp",
+    "intensity": 2327.6,
+    "attenuation": 8000.0,
+    "inner": 48.0,
+    "outer": 70.0,
+    "d_cm": 230.0
+   },
+   "replaces": 0,
+   "actual": [
+    0.0,
+    -770.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "hidden_flag": false,
+   "comp_visible": true,
+   "bounds": "(<Struct 'Vector' (0x00000002385A2E50) {x: 91.311154, y: -702.896852, z: 115.987853}>, <Struct 'Vector' (0x00000002385A1C80) {x: 152.393295, y: 133.426154, z: 96.012147}>)",
+   "proj_feet_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     541.869
+    ]
+   },
+   "proj_chest_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     242.0429
+    ]
+   },
+   "proj_head_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     -7.8122
+    ]
+   },
+   "proj_chest": [
+    0.49999993446920055,
+    0.28079222737819026
+   ],
+   "chest_in_frame": true,
+   "cam_at_shot": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "png": "E:/GNight/Saved/shots/w270_c_lamp_close.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,-770.0,20.0) buf_min=(-29.33,-31.25,-29.15) buf_max=(30.81,116.99,46.00) buf_center=(0.74,42.87,8.43) buf_span=(60.13,148.25,75.15) world_center=(36.4,-746.3,28.5) raw=[0=(28.2,106.7,38.9)] [1=(28.5,105.3,38.2)] [2=(27.8,107.3,39.8)] ",
+   "await_frames": 1,
+   "landed": true
+  },
+  {
+   "tag": "c_game_sim",
+   "blend": 1.0,
+   "nocloth": false,
+   "hidden": false,
+   "exposure": "game",
+   "dist_cm": 330.0,
+   "frame": 487,
+   "place": {
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 330.0
+   },
+   "light": {
+    "mode": "game",
+    "intensity": 0.0,
+    "attenuation": 2800.0,
+    "inner": 7.0,
+    "outer": 13.5
+   },
+   "replaces": 0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "hidden_flag": false,
+   "comp_visible": true,
+   "bounds": "(<Struct 'Vector' (0x00000002385A1C30) {x: 91.311154, y: -602.896852, z: 115.983587}>, <Struct 'Vector' (0x00000002385A15F0) {x: 152.393295, y: 133.426154, z: 96.016413}>)",
+   "proj_feet_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     508.2724
+    ]
+   },
+   "proj_chest_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     299.3026
+    ]
+   },
+   "proj_head_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     125.1612
+    ]
+   },
+   "proj_chest": [
+    0.49999993446920055,
+    0.3472187935034803
+   ],
+   "chest_in_frame": true,
+   "cam_at_shot": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "png": "E:/GNight/Saved/shots/w270_c_game_sim.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,-670.0,20.0) buf_min=(-27.19,-31.25,-29.15) buf_max=(27.79,116.99,45.79) buf_center=(0.30,42.87,8.32) buf_span=(54.98,148.24,74.93) world_center=(36.2,-646.0,28.4) raw=[0=(27.8,106.7,39.0)] [1=(27.8,105.2,38.5)] [2=(27.6,107.2,39.9)] ",
+   "await_frames": 1,
+   "landed": true
+  },
+  {
+   "tag": "c_game_mask",
+   "blend": 1.0,
+   "nocloth": false,
+   "hidden": true,
+   "exposure": "game",
+   "dist_cm": 330.0,
+   "frame": 923,
+   "place": {
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 330.0
+   },
+   "light": {
+    "mode": "game",
+    "intensity": 0.0,
+    "attenuation": 2800.0,
+    "inner": 7.0,
+    "outer": 13.5
+   },
+   "replaces": 0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "hidden_flag": false,
+   "comp_visible": true,
+   "bounds": "(<Struct 'Vector' (0x00000002385A33A0) {x: 91.311154, y: -602.896852, z: 115.983595}>, <Struct 'Vector' (0x00000002385A2EF0) {x: 152.393295, y: 133.426154, z: 96.016405}>)",
+   "proj_feet_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     508.2724
+    ]
+   },
+   "proj_chest_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     299.3026
+    ]
+   },
+   "proj_head_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     125.1612
+    ]
+   },
+   "proj_chest": [
+    0.49999993446920055,
+    0.3472187935034803
+   ],
+   "chest_in_frame": true,
+   "cam_at_shot": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "png": "E:/GNight/Saved/shots/w270_c_game_mask.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,-670.0,20.0) buf_min=(-27.18,-31.25,-29.15) buf_max=(27.76,116.98,45.78) buf_center=(0.29,42.86,8.31) buf_span=(54.94,148.23,74.92) world_center=(36.2,-646.0,28.4) raw=[0=(27.8,106.7,39.0)] [1=(27.8,105.2,38.5)] [2=(27.5,107.2,40.0)] ",
+   "await_frames": 1,
+   "landed": true
+  },
+  {
+   "tag": "c_game_nocloth",
+   "blend": 1.0,
+   "nocloth": true,
+   "hidden": false,
+   "exposure": "game",
+   "dist_cm": 330.0,
+   "frame": 979,
+   "place": {
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 330.0
+   },
+   "light": {
+    "mode": "game",
+    "intensity": 0.0,
+    "attenuation": 2800.0,
+    "inner": 7.0,
+    "outer": 13.5
+   },
+   "replaces": 0,
+   "actual": [
+    0.0,
+    -670.0,
+    116.0
+   ],
+   "actual_yaw": 34.0,
+   "loc_err_cm": 0.0,
+   "yaw_err_deg": 0.0,
+   "hidden_flag": false,
+   "comp_visible": true,
+   "bounds": "(<Struct 'Vector' (0x00000002385A1FA0) {x: 91.311154, y: -602.896852, z: 116.000000}>, <Struct 'Vector' (0x00000002385A34E0) {x: 152.393295, y: 133.426154, z: 96.000000}>)",
+   "proj_feet_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     508.2724
+    ]
+   },
+   "proj_chest_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     299.3026
+    ]
+   },
+   "proj_head_raw": {
+    "ok": true,
+    "p": [
+     762.9999,
+     125.1612
+    ]
+   },
+   "proj_chest": [
+    0.49999993446920055,
+    0.3472187935034803
+   ],
+   "chest_in_frame": true,
+   "cam_at_shot": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "png": "E:/GNight/Saved/shots/w270_c_game_nocloth.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=0 (no simulated positions: buffer empty)",
+   "await_frames": 1,
+   "landed": true
+  }
+ ],
+ "light_orig": {
+  "intensity": 0.0,
+  "atten": 2800.0,
+  "inner": 7.0,
+  "outer": 13.5,
+  "mobility": "<ComponentMobility.MOVABLE: 2>",
+  "visible": true,
+  "class": "SpotLightComponent"
+ },
+ "stage": {
+  "pawn": [
+   0.0,
+   -1000.0,
+   101.28
+  ],
+  "cam_loc": [
+   0.0,
+   -1000.0,
+   159.28
+  ],
+  "cam_rot": [
+   0.0,
+   90.0,
+   -0.0
+  ],
+  "threat_spawn": [
+   0.0,
+   2600.0,
+   116.0
+  ],
+  "ai": {
+   "class": "AIController",
+   "stop_movement": "ok",
+   "destroyed_via": "destroy_actor"
+  },
+  "threat_tick": {
+   "set": false,
+   "readback": "unreadable"
+  },
+  "mesh": "<Object '/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43' (0x00000001BDF68C00) Class 'SkeletalMesh'>"
+ },
+ "blend_readback": {
+  "1.0": 1.0,
+  "0.0": 0.0
+ },
+ "nocloth_readback": {
+  "False": {
+   "api": "disable_cloth_simulation",
+   "value": false
+  },
+  "True": {
+   "api": "disable_cloth_simulation",
+   "value": true
+  }
+ }
+}

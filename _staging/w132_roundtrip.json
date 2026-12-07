@@ -1,0 +1,254 @@
+{
+ "source": "E:/GNight/Art/GN_Grandpa_v43.fbx",
+ "errors": [],
+ "diff": {},
+ "source_stats": {
+  "tag": "source",
+  "mesh_objects": 1,
+  "armatures": 1,
+  "actions": 4,
+  "action_names": [
+   "GN_Endo|GN_Endo|GN_Charge",
+   "GN_Endo|GN_Endo|GN_Grab",
+   "GN_Endo|GN_Endo|GN_Idle",
+   "GN_Endo|GN_Endo|GN_Walk"
+  ],
+  "verts": 25999,
+  "polys": 40977,
+  "materials": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "uv_layers": [
+   "UVMap"
+  ],
+  "vgroups": [
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle.L",
+   "upperarm.L",
+   "forearm.L",
+   "hand.L",
+   "fingers.L",
+   "clavicle.R",
+   "upperarm.R",
+   "forearm.R",
+   "hand.R",
+   "fingers.R",
+   "thigh.L",
+   "shin.L",
+   "foot.L",
+   "thigh.R",
+   "shin.R",
+   "foot.R"
+  ],
+  "bones": [
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle.L",
+   "upperarm.L",
+   "forearm.L",
+   "hand.L",
+   "fingers.L",
+   "clavicle.R",
+   "upperarm.R",
+   "forearm.R",
+   "hand.R",
+   "fingers.R",
+   "thigh.L",
+   "shin.L",
+   "foot.L",
+   "thigh.R",
+   "shin.R",
+   "foot.R"
+  ],
+  "bone_parents": [
+   null,
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "spine_03",
+   "clavicle.L",
+   "upperarm.L",
+   "forearm.L",
+   "hand.L",
+   "spine_03",
+   "clavicle.R",
+   "upperarm.R",
+   "forearm.R",
+   "hand.R",
+   "pelvis",
+   "thigh.L",
+   "shin.L",
+   "pelvis",
+   "thigh.R",
+   "shin.R"
+  ],
+  "loc": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "weight_mass": 25999.0,
+  "bounds": {
+   "x": [
+    -0.3435,
+    0.369
+   ],
+   "y": [
+    -0.2636,
+    0.253
+   ],
+   "z": [
+    -0.0249,
+    1.8956
+   ]
+  },
+  "pos_sha": "8e8e09e14275e61f4d51e5381b5b32b4",
+  "islands": 54
+ },
+ "exported": "E:/GNight/_staging/w132_roundtrip.fbx",
+ "roundtrip_stats": {
+  "tag": "roundtrip",
+  "mesh_objects": 1,
+  "armatures": 1,
+  "actions": 0,
+  "action_names": [],
+  "verts": 25999,
+  "polys": 40977,
+  "materials": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "uv_layers": [
+   "UVMap"
+  ],
+  "vgroups": [
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle.L",
+   "upperarm.L",
+   "forearm.L",
+   "hand.L",
+   "fingers.L",
+   "clavicle.R",
+   "upperarm.R",
+   "forearm.R",
+   "hand.R",
+   "fingers.R",
+   "thigh.L",
+   "shin.L",
+   "foot.L",
+   "thigh.R",
+   "shin.R",
+   "foot.R"
+  ],
+  "bones": [
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle.L",
+   "upperarm.L",
+   "forearm.L",
+   "hand.L",
+   "fingers.L",
+   "clavicle.R",
+   "upperarm.R",
+   "forearm.R",
+   "hand.R",
+   "fingers.R",
+   "thigh.L",
+   "shin.L",
+   "foot.L",
+   "thigh.R",
+   "shin.R",
+   "foot.R"
+  ],
+  "bone_parents": [
+   null,
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "spine_03",
+   "clavicle.L",
+   "upperarm.L",
+   "forearm.L",
+   "hand.L",
+   "spine_03",
+   "clavicle.R",
+   "upperarm.R",
+   "forearm.R",
+   "hand.R",
+   "pelvis",
+   "thigh.L",
+   "shin.L",
+   "pelvis",
+   "thigh.R",
+   "shin.R"
+  ],
+  "loc": [
+   -0.0,
+   0.0,
+   -0.0
+  ],
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "weight_mass": 25999.0,
+  "bounds": {
+   "x": [
+    -0.3435,
+    0.369
+   ],
+   "y": [
+    -0.2636,
+    0.253
+   ],
+   "z": [
+    -0.0249,
+    1.8956
+   ]
+  },
+  "pos_sha": "8e8e09e14275e61f4d51e5381b5b32b4",
+  "islands": 54
+ },
+ "lossless": true
+}

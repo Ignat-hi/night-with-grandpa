@@ -1,0 +1,33 @@
+{
+ "errors": [],
+ "mats_loaded": [
+  true,
+  true,
+  true
+ ],
+ "materials_cold": [
+  "/Game/GN_Character/GN_Face.GN_Face",
+  "/Game/GN_Character/GN_Metal.GN_Metal",
+  "/Game/GN_Character/GN_Cloth.GN_Cloth"
+ ],
+ "physics": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+ "cloth_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+ "cloth_phys": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+ "census_after": "<Struct 'GNClothAuthorResult' (0x00000002C587E580) {passed: True, asset_path: \"/Game/GN_Character/GN_Grandpa_v43\", stages: ((Stage=\"section_table\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 1.000000),(\"has_active_clothing\", 1.000000),(\"section_resolves\", 1.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 1.000000)),Notes=\"[0 mat=0 tris=3452 verts=1794] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=32662 verts=16738 BOUND] \"),(Stage=\"binding\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 1.000000),(\"has_active_clothing\", 1.000000),(\"section_resolves\", 1.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 1.000000),(\"resolved_is_wrapper\", 1.000000),(\"inner_asset_is_chaos\", 1.000000),(\"inner_sim_models\", 1.000000)),Notes=\"LOD",
+ "bounds": {
+  "half": [
+   49.218414306640625,
+   66.17391777038574,
+   162.55362033843994
+  ],
+  "origin": [
+   0.0,
+   18.6807804107666,
+   172.0311574935913
+  ],
+  "sphere": 182.27758826875993
+ },
+ "n_bones": 25,
+ "bad_scales": [],
+ "ok": true
+}

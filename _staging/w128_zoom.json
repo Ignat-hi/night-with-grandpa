@@ -1,0 +1,60 @@
+{
+ "crops": [
+  {
+   "name": "w128_hole_full",
+   "src": "w119_front_full.png",
+   "box": [
+    720,
+    400,
+    840,
+    500
+   ],
+   "zoom": 9
+  },
+  {
+   "name": "w128_hole_cloak",
+   "src": "w119_front_cloak.png",
+   "box": [
+    720,
+    400,
+    840,
+    500
+   ],
+   "zoom": 9
+  },
+  {
+   "name": "w128_feet_full",
+   "src": "w119_front_full.png",
+   "box": [
+    700,
+    520,
+    820,
+    620
+   ],
+   "zoom": 9
+  },
+  {
+   "name": "w128_face_hood",
+   "src": "w119_front_full.png",
+   "box": [
+    730,
+    230,
+    810,
+    310
+   ],
+   "zoom": 9
+  },
+  {
+   "name": "w128_peak_side",
+   "src": "w119_left_full.png",
+   "box": [
+    720,
+    210,
+    830,
+    330
+   ],
+   "zoom": 9
+  }
+ ],
+ "errors": []
+}

@@ -60,6 +60,16 @@ void UStreamlineLibraryDeepDVC::GetDeepDVCOnScreenMessages(TMultiMap<FCoreDelega
 	{
 		return;
 	}
+
+	// Surface a requested-but-unsupported mode the way the DLSS-G library does: a
+	// non-shipping on-screen warning instead of a silent no-op.
+	if (ShowDeepDVCSDebugOnScreenMessages() && DLSSErrorState.bIsDeepDVCModeUnsupported)
+	{
+		const FText Message = FText::FromString(FString::Printf(
+			TEXT("DeepDVC mode %s is not supported by the current hardware; DeepDVC stays off. See QueryDeepDVCSupport."),
+			*StaticEnum<EStreamlineDeepDVCMode>()->GetNameStringByValue(int64(DLSSErrorState.InvalidDeepDVCMode))));
+		OutMessages.Add(FCoreDelegates::EOnScreenMessageSeverity::Warning, Message);
+	}
 }
 #endif
 
@@ -68,8 +78,6 @@ void UStreamlineLibraryDeepDVC::GetDeepDVCOnScreenMessages(TMultiMap<FCoreDelega
 bool UStreamlineLibraryDeepDVC::IsDeepDVCModeSupported(EStreamlineDeepDVCMode DeepDVCMode)
 {
 	TRY_INIT_STREAMLINE_DEEPDVC_LIBRARY_AND_RETURN(false)
-
-		const UEnum* Enum = StaticEnum<EStreamlineDeepDVCMode>();
 
 	if (ValidateEnumValue(DeepDVCMode, __FUNCTION__))
 	{
@@ -157,8 +165,6 @@ void UStreamlineLibraryDeepDVC::SetDeepDVCMode(EStreamlineDeepDVCMode DeepDVCMod
 
 #if WITH_STREAMLINE
 
-	const UEnum* Enum = StaticEnum<EStreamlineDeepDVCMode>();
-
 	if (ValidateEnumValue(DeepDVCMode, __FUNCTION__))
 	{
 		static auto CVarDeepDVCEnable = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Streamline.DeepDVC.Enable"));
@@ -197,17 +203,12 @@ EStreamlineDeepDVCMode UStreamlineLibraryDeepDVC::GetDeepDVCMode()
 EStreamlineDeepDVCMode UStreamlineLibraryDeepDVC::GetDefaultDeepDVCMode()
 {
 	TRY_INIT_STREAMLINE_DEEPDVC_LIBRARY_AND_RETURN(EStreamlineDeepDVCMode::Off);
-	if (UStreamlineLibraryDeepDVC::IsDeepDVCSupported())
-	{
-		return EStreamlineDeepDVCMode::Off;
-	}
-	else
-	{
-		return EStreamlineDeepDVCMode::Off;
-	}
+	// Both the supported and the unsupported arm returned Off; keep the value, drop the
+	// branch that implied a difference.
+	return EStreamlineDeepDVCMode::Off;
 }
 
-STREAMLINEDEEPDVCBLUEPRINT_API void UStreamlineLibraryDeepDVC::SetDeepDVCIntensity(float Intensity)
+void UStreamlineLibraryDeepDVC::SetDeepDVCIntensity(float Intensity)
 {
 	TRY_INIT_STREAMLINE_DEEPDVC_LIBRARY_AND_RETURN(void());
 
@@ -223,7 +224,7 @@ STREAMLINEDEEPDVCBLUEPRINT_API void UStreamlineLibraryDeepDVC::SetDeepDVCIntensi
 
 }
 
-STREAMLINEDEEPDVCBLUEPRINT_API float UStreamlineLibraryDeepDVC::GetDeepDVCIntensity()
+float UStreamlineLibraryDeepDVC::GetDeepDVCIntensity()
 {
 	TRY_INIT_STREAMLINE_DEEPDVC_LIBRARY_AND_RETURN(0.0f);
 
@@ -239,7 +240,7 @@ STREAMLINEDEEPDVCBLUEPRINT_API float UStreamlineLibraryDeepDVC::GetDeepDVCIntens
 	return 0.0f;
 }
 
-STREAMLINEDEEPDVCBLUEPRINT_API void UStreamlineLibraryDeepDVC::SetDeepDVCSaturationBoost(float SaturationBoost)
+void UStreamlineLibraryDeepDVC::SetDeepDVCSaturationBoost(float SaturationBoost)
 {
 	TRY_INIT_STREAMLINE_DEEPDVC_LIBRARY_AND_RETURN(void());
 
@@ -254,7 +255,7 @@ STREAMLINEDEEPDVCBLUEPRINT_API void UStreamlineLibraryDeepDVC::SetDeepDVCSaturat
 #endif
 }
 
-STREAMLINEDEEPDVCBLUEPRINT_API float UStreamlineLibraryDeepDVC::GetDeepDVCSaturationBoost()
+float UStreamlineLibraryDeepDVC::GetDeepDVCSaturationBoost()
 {
 	TRY_INIT_STREAMLINE_DEEPDVC_LIBRARY_AND_RETURN(0.0f);
 

@@ -39,7 +39,7 @@ if ($mode -eq 'nodlss') {
             '-ModelContextProtocolPort=8000','-NoSplash')
   Write-Output "=== mode=plain : baseline ==="
 }
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" -ArgumentList $argl -WindowStyle Normal
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" -ArgumentList $argl -WindowStyle Normal
 
 $log = "E:\GNight\Saved\Logs\NightWithGrandpa.log"
 $deadline = (Get-Date).AddSeconds(150)

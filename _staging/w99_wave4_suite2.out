@@ -1,0 +1,47 @@
+=== suite: nullrhi  ->  E:\GNight\_staging\testrun_w99w4b_nullrhi.log ===
+    filter (requested): Automation RunTests GrandpaNight+NightWithGrandpa
+    filter (AS THE ENGINE WILL SEE IT -- quoted, one argv element):
+      -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit"
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" -Mode=ValidatePlatforms -OutputSDKs  -AllPlatforms  -project="E:/GNight/NightWithGrandpa.uproject" -log="E:/GNight/Saved/Logs/AutoSDKInfo.txt" -verbose -timestamps
+Log file: E:\GNight\Saved\Logs\AutoSDKInfo.txt
+##PlatformValidate: Win64 VALID 10.0.26100.0
+##PlatformValidate: Mac INVALID 26.1.1
+##PlatformValidate: IOS INVALID 26.1.1
+##PlatformValidate: Android INVALID r27c
+##PlatformValidate: Linux INVALID v26_clang-20.1.8-rockylinux8
+##PlatformValidate: LinuxArm64 INVALID <UNKNOWN>
+##PlatformValidate: TVOS INVALID 26.1.1
+##PlatformValidate: VisionOS INVALID <UNKNOWN>
+##PlatformValidate: Wasm INVALID 6.0.10
+Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform VisionOS. Check your SDK.json files
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 1.1kb
+
+=== VERDICT (nullrhi) ===
+  file          : testrun_w99w4b_nullrhi.log.copy
+  lines         : 7258   [2026.12.07-03.33.09:206 .. 2026.12.07-03.33.46:100]
+  --- filter, as the engine received it ---
+    engine saw  : -unattended -nopause -nosplash -log -NoLiveCoding -nullrhi -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit" -abslog=E:\GNight\_staging\testrun_w99w4b_nullrhi.log
+    engine used : 'GrandpaNight+NightWithGrandpa'
+  --- arithmetic (authoritative) ---
+    found       : 269
+    verdict     : 269   (Success 267 + Fail 2)
+    no verdict  : 0   (a 'Result={None}' line is a MISSING verdict)
+    MISSING     : 0
+    render      : 3   (0 under -nullrhi means ABSENT from the roster, not skipped)
+    roster      : 269 paths enumerated under the banner
+    found=N completed=269 missing=0
+  --- corroboration only (a marker can be flushed by a crash) ---
+    TEST COMPLETE: 1
+    Queue Empty  : 0
+    crash lines  : 0
+  STATE          : COMPLETE-FAILED
+
+  FAIL[1] COMPLETE but 2 test(s) FAILED. This is a real, finished, red run.
+  The failing test paths are listed by the caller, from the same copy.
+
+  FAILED TESTS:
+    [2026.12.07-03.33.40:494][643]LogAutomationController: Error: Test Completed. Result={Fail} Name={SimConstraintsAreAuthored} Path={GrandpaNight.Cloth.SimConstraintsAreAuthored}
+    [2026.12.07-03.33.43:584][841]LogAutomationController: Error: Test Completed. Result={Fail} Name={EscapeAndLoseGatesResolveAgainstRealLevels} Path={NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels}
+  EXITCODE 1

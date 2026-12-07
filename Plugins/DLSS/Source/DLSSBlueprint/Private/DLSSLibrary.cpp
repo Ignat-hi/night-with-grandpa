@@ -155,7 +155,7 @@ static EDLSSQualityMode ToEDLSSQualityMode(UDLSSMode InDLSSQualityMode)
 	case UDLSSMode::Off:
 		checkf(InDLSSQualityMode != UDLSSMode::Off, TEXT("ToEDLSSQualityMode should not be called with an InDLSSQualityMode of UDLSSMode::Off from the higher level code"));
 	default:
-		checkf(false, TEXT("ToEDLSSQualityMode should not be called with an out of range InDLSSQualityMode %d InDLSSQualityMode from the higher level code"), InDLSSQualityMode);
+		checkf(false, TEXT("ToEDLSSQualityMode should not be called with an out of range InDLSSQualityMode %d InDLSSQualityMode from the higher level code"), int32(InDLSSQualityMode));
 
 	case UDLSSMode::Performance:
 		return EDLSSQualityMode::Performance;
@@ -221,7 +221,7 @@ bool UDLSSLibrary::IsDLSSModeSupported(UDLSSMode DLSSMode)
 	{
 #if !UE_BUILD_SHIPPING
 		FFrame::KismetExecutionMessage(*FString::Printf(
-			TEXT("IsDLSSModeSupported should not be called with an invalid DLSSMode enum value (%d) \"%s\""),
+			TEXT("IsDLSSModeSupported should not be called with an invalid DLSSMode enum value (%lld) \"%s\""),
 			int64(DLSSMode), *StaticEnum<UDLSSMode>()->GetDisplayNameTextByValue(int64(DLSSMode)).ToString()),
 			ELogVerbosity::Error, IsDLSSModeSupportedInvalidEnumValueError);
 #endif 
@@ -521,33 +521,72 @@ void UDLSSLibrary::EnableDLSSRR(bool bEnabled)
 
 	bDenoisingRequested = bEnabled;
 	static IConsoleVariable* CVarDLSSRREnable = IConsoleManager::Get().FindConsoleVariable(TEXT("r.NGX.DLSS.DenoiserMode"));
+	if (CVarDLSSRREnable == nullptr)
+	{
+		UE_LOG(LogDLSSBlueprint, Warning, TEXT("EnableDLSSRR: r.NGX.DLSS.DenoiserMode is not registered, so DLSS Ray Reconstruction cannot be toggled"));
+		return;
+	}
 	const bool bDLSSRREnabled = CVarDLSSRREnable->GetInt() != 0;
 	if (bDLSSRREnabled == bEnabled)
 	{
 		return;
 	}
 
+	// Every other console variable this function touches is resolved once and used through a
+	// null check: a renderer configuration without Lumen (or with the denoiser cvars missing)
+	// has nothing to disable, and a missing pointer must not crash a Blueprint call.
+	static IConsoleVariable* CVarShadowDenoiser     = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.Denoiser"));
+	static IConsoleVariable* CVarLumenSSR           = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.ScreenSpaceReconstruction"));
+	static IConsoleVariable* CVarLumenTemporal      = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.Temporal"));
+	static IConsoleVariable* CVarLumenBilateral     = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.BilateralFilter"));
+	static IConsoleVariable* CVarTemporalAAUpscaler = IConsoleManager::Get().FindConsoleVariable(TEXT("r.TemporalAA.Upscaler"));
+#if SUPPORT_RAW_STOCHASTIC_REFLECTIONS
+	static IConsoleVariable* CVarLumenExportHitT    = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.ExportHitT"));
+#endif
+
+	auto ReadCVarInt = [](IConsoleVariable* CVar)
+	{
+		return CVar != nullptr ? CVar->GetInt() : 0;
+	};
+
 	// Denoising currently only runs as an upscaler pass, so only enable DLSS-RR if DLSS-SR is enabled
 	if (bEnabled && IsDLSSEnabled())
 	{
 		CVarDLSSRREnable->Set(1);
-		PreviousShadowDenoiser       = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.Denoiser"))->GetInt();
-		IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.Denoiser"))->Set(0);
-		PreviousLumenSSR             = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.ScreenSpaceReconstruction"))->GetInt();
-		PreviousLumenTemporal        = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.Temporal"))->GetInt();
+		PreviousShadowDenoiser = ReadCVarInt(CVarShadowDenoiser);
+		PreviousLumenSSR = ReadCVarInt(CVarLumenSSR);
+		PreviousLumenTemporal = ReadCVarInt(CVarLumenTemporal);
 #if SUPPORT_RAW_STOCHASTIC_REFLECTIONS
-		PreviousLumenReflectionExportHitT = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.ExportHitT"))->GetInt();
+		PreviousLumenReflectionExportHitT = ReadCVarInt(CVarLumenExportHitT);
 #endif
-		IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.ScreenSpaceReconstruction"))->Set(0);
-		IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.Temporal"))->Set(0);
+		if (CVarShadowDenoiser != nullptr)
+		{
+			CVarShadowDenoiser->Set(0);
+		}
+		if (CVarLumenSSR != nullptr)
+		{
+			CVarLumenSSR->Set(0);
+		}
+		if (CVarLumenTemporal != nullptr)
+		{
+			CVarLumenTemporal->Set(0);
+		}
 #if SUPPORT_RAW_STOCHASTIC_REFLECTIONS
-		IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.ExportHitT"))->Set(1);
+		if (CVarLumenExportHitT != nullptr)
+		{
+			CVarLumenExportHitT->Set(1);
+		}
 #endif
-		static const auto CVarTemporalAAUpscaler = IConsoleManager::Get().FindConsoleVariable(TEXT("r.TemporalAA.Upscaler"));
-		CVarTemporalAAUpscaler->Set(1, ECVF_SetByCommandline);
-		PreviousLumenBilateralFilter = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.BilateralFilter"))->GetInt();
+		if (CVarTemporalAAUpscaler != nullptr)
+		{
+			CVarTemporalAAUpscaler->Set(1, ECVF_SetByCommandline);
+		}
+		PreviousLumenBilateralFilter = ReadCVarInt(CVarLumenBilateral);
 #if !UE_VERSION_OLDER_THAN(5,4,0)
-		IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.BilateralFilter"))->SetWithCurrentPriority(0);
+		if (CVarLumenBilateral != nullptr)
+		{
+			CVarLumenBilateral->SetWithCurrentPriority(0);
+		}
 #else
 		if (PreviousLumenBilateralFilter != 0)
 		{
@@ -559,14 +598,29 @@ void UDLSSLibrary::EnableDLSSRR(bool bEnabled)
 	else if (!bEnabled)
 	{
 		CVarDLSSRREnable->Set(0);
-		IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.Denoiser"))->Set(PreviousShadowDenoiser);
-		IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.ScreenSpaceReconstruction"))->Set(PreviousLumenSSR);
-		IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.Temporal"))->Set(PreviousLumenTemporal);
+		if (CVarShadowDenoiser != nullptr)
+		{
+			CVarShadowDenoiser->Set(PreviousShadowDenoiser);
+		}
+		if (CVarLumenSSR != nullptr)
+		{
+			CVarLumenSSR->Set(PreviousLumenSSR);
+		}
+		if (CVarLumenTemporal != nullptr)
+		{
+			CVarLumenTemporal->Set(PreviousLumenTemporal);
+		}
 #if SUPPORT_RAW_STOCHASTIC_REFLECTIONS
-		IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.ExportHitT"))->Set(PreviousLumenReflectionExportHitT);
+		if (CVarLumenExportHitT != nullptr)
+		{
+			CVarLumenExportHitT->Set(PreviousLumenReflectionExportHitT);
+		}
 #endif
 #if !UE_VERSION_OLDER_THAN(5,4,0)
-		IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.BilateralFilter"))->SetWithCurrentPriority(PreviousLumenBilateralFilter);
+		if (CVarLumenBilateral != nullptr)
+		{
+			CVarLumenBilateral->SetWithCurrentPriority(PreviousLumenBilateralFilter);
+		}
 #endif
 	}
 #endif
@@ -724,7 +778,7 @@ void UDLSSLibrary::SetDLSSMode(UObject* WorldContextObject, UDLSSMode DLSSMode)
 	{
 #if !UE_BUILD_SHIPPING
 		FFrame::KismetExecutionMessage(*FString::Printf(
-			TEXT("SetDLSSMode should not be called with an invalid DLSSMode enum value (%d) \"%s\""), 
+			TEXT("SetDLSSMode should not be called with an invalid DLSSMode enum value (%lld) \"%s\""), 
 			int64(DLSSMode), *StaticEnum<UDLSSMode>()->GetDisplayNameTextByValue(int64(DLSSMode)).ToString()),
 			ELogVerbosity::Error, SetDLSSModeInvalidEnumValueError);
 #endif 
@@ -843,7 +897,7 @@ bool UDLSSLibrary::TryInitDLSSLibrary()
 	DLSSModule->GetDLSSSRMinDriverVersion(MinDLSSSRDriverVersionMajor, MinDLSSSRDriverVersionMinor);
 	DLSSModule->GetDLSSRRMinDriverVersion(MinDLSSRRDriverVersionMajor, MinDLSSRRDriverVersionMinor);
 
-	checkf((DLSSModule->GetDLSSUpscaler() != nullptr) || (DLSSModule->QueryDLSSSRSupport() != EDLSSSupport::Supported), TEXT("mismatch between not having a valid DLSSModule->GetDLSSUpscaler() while also reporting DLSS as being supported by DLSSModule->QueryDLSSSRSupport() %u "), DLSSModule->QueryDLSSSRSupport());
+	checkf((DLSSModule->GetDLSSUpscaler() != nullptr) || (DLSSModule->QueryDLSSSRSupport() != EDLSSSupport::Supported), TEXT("mismatch between not having a valid DLSSModule->GetDLSSUpscaler() while also reporting DLSS as being supported by DLSSModule->QueryDLSSSRSupport() %u "), int32(DLSSModule->QueryDLSSSRSupport()));
 
 	bDLSSLibraryInitialized = true;
 

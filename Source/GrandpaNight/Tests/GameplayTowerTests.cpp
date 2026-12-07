@@ -7,13 +7,15 @@
 // that have to move through it, and it is deliberately written against the
 // CLASS DEFAULTS rather than against a level, because:
 //
-//   * the level's actor placement is the art lane's business and was re-saved
-//     twice on 30.09 (L_TowerNight.umap, 168 023 B at 13:12:39), so a test that
-//     read placements would be testing yesterday's map;
+//   * the level's actor placement is the art lane's business and the map has
+//     been re-saved repeatedly since it was authored, so a test that read
+//     placements would be testing yesterday's map. ⛔ The "168 023 B at
+//     13.12.39" this line used to carry is a 30.09 measurement and is not
+//     quoted as current - a live .umap's byte count is a moving target;
 //   * a contract that only holds for one map's current state stops being a
 //     contract, and this project's own history is a list of assertions that
-//     were really descriptions of a fixed bug (see GNChaseTests.cpp:253-290 on
-//     exactly that mistake).
+//     were really descriptions of a fixed bug (see GNChaseTests.cpp's own
+//     beat-table block on exactly that mistake).
 //
 // THE CENTRAL FINDING THIS FILE ENCODES
 // -------------------------------------
@@ -22,9 +24,11 @@
 // not have at all. Measured this session from source, and from the tower's own
 // geometry via _staging/build/gameplay_tower.py:
 //
-//   player  JumpZVelocity 480   GNCharacter.cpp:113    apex 117.6 cm
-//   threat  JumpZVelocity 0     GNThreat.cpp:603       apex 0.0 cm
-//   deck pitch                  420 cm                 GNThreat.h:120
+//   player  JumpZVelocity 480   GNCharacter.cpp:156    apex 117.6 cm
+//   threat  JumpZVelocity 0     GNThreat.cpp:965       apex 0.0 cm
+//   deck pitch                  420 cm                 transcribed in ReadNumbers;
+//                                                      GNThreat.h:121 names it in
+//                                                      the vertical-lethal comment
 //   walk-jump horizontal reach  235.1 cm               derived, gravity 980
 //
 // 117.6 cm of apex against a 420 cm deck pitch is a 302 cm shortfall, and the
@@ -46,7 +50,7 @@
 //       silently stopped describing the tower.
 //   (B) CONTRACTS THAT REQUIRE A VERB WHICH DOES NOT EXIST. These are the
 //       traversal contract itself. They use the project's own SkipWithReason
-//       convention (GNChaseTests.cpp:246-251) and say, in the warning text,
+//       convention (GNChaseTestPrivate::SkipWithReason) and say, in the warning text,
 //       exactly which feature is missing and what would close the hole. A skip
 //       is NOT a pass and the warning says so.
 //
@@ -55,33 +59,33 @@
 // Because a red suite is not a deliverable, and because the fix is not in this
 // lane: it needs a movement component on GNCharacter and a way to make the
 // navmesh-aware agent follow across a gap that Recast will refuse to link
-// (DefaultEngine.ini:862 authors AgentStepHeight=45 and bCanJump=False, so
+// (DefaultEngine.ini:936 authors AgentStepHeight=45 and bCanJump=False, so
 // there is no agent configuration that makes a 420 cm deck pitch walkable
 // without stairs). Both files are claimed by other lanes in this wave.
 //
 // The exact patch proposals are in Research/gameplay_tower_2026-09-30.md.
 //
-// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED 5.8.3 HEADER
+// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED 5.9 HEADER
 // -----------------------------------------------------------
-// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4297-4302 defines
-// IMPLEMENT_SIMPLE_AUTOMATION_TEST(TClass, PrettyName, TFlags). Its two
-// static_asserts (AutomationTest.h:4127-4134) require at least one application
+// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4595 defines
+// IMPLEMENT_SIMPLE_AUTOMATION_TEST_PRIVATE (the public macro's doc block is
+// :4584). Its two static_asserts (AutomationTest.h:4601-4602) require at least one application
 // context and EXACTLY ONE of SmokeFilter|EngineFilter|ProductFilter|
 // PerfFilter|StressFilter|NegativeFilter. ProductFilter, not EngineFilter,
 // because these assert PROJECT design numbers (420 cm of deck pitch, a 0 cm
-// jump budget), not engine behaviour - the same choice GNChaseTests.cpp:121-124
-// and GNNThreatCollisionTests.cpp:139-140 make. EditorContext |
+// jump budget), not engine behaviour - the same choice GNChaseTests.cpp:271
+// and GNNThreatCollisionTests.cpp:162 make. EditorContext |
 // CommandletContext because the file is headless by construction; ClientContext
 // is deliberately absent and NonNullRHI is NOT set, so this stays runnable under
 // the -nullrhi commandlet.
 //
-// NO Build.cs CHANGE IS REQUIRED. GrandpaNight.Build.cs:32 already puts the flat
+// NO Build.cs CHANGE IS REQUIRED. GrandpaNight.Build.cs:93 already puts the flat
 // module root on the include path (PublicIncludePaths.Add("GrandpaNight")), so
 // this file writes "Character/GNCharacter.h"-style paths relative to that root.
 //
 // ASSERTION GOTCHAS THAT ARE LOAD-BEARING HERE, all verified against
-// AutomationTest.h in this build (see GNChaseTests.cpp:147-161 for the same
-// list with its citations):
+// AutomationTest.h in this build (see GNChaseTests.cpp's own header block for
+// the same list with its citations):
 //   * TestEqual HAS NO ENUM OVERLOAD - int32, int64, SIZE_T, float, double,
 //     FVector, FTransform, FRotator, FColor, FLinearColor, const TCHAR*,
 //     FStringView, FString, FUtf8StringView, FText, FName, and nothing else.
@@ -92,17 +96,17 @@
 //     is therefore stated with real separation, and each says by how much in
 //     its own assertion text.
 //
-// NOT YET EXECUTED. Phase A is author-only: no editor, no UBT (the wave brief
-// WAVE_BRIEF_2026-09-30.md section 0). UNVERIFIED: that this file compiles.
-// What would settle it: build the module and run
+// STATUS, measured 2026-12-07. This file COMPILES and all nine tests run:
+// 9/9 `Result={Success}` for the NightWithGrandpa.Tower.* roots in
+// _staging/testrun_w99_nullrhi.log (run 2026-12-06). ⛔ The paragraph this
+// replaced said "NOT YET EXECUTED ... UNVERIFIED: that this file compiles" -
+// the opposite of the run - and a reader arriving here first was told the
+// file had no receipt. The two tests that warn "this is not a pass" (8 and 9)
+// still report exactly that, and a green suite does not convert a warned skip
+// into coverage; what would close each is named in its own warning. The run
+// command is unchanged and still requires the quoted form:
 //   Automation RunTests GrandpaNight+NightWithGrandpa
-// and confirm the count went UP by 9 over whatever the other gameplay lanes add -
-// three sibling files (GameplayParkTests.cpp / GameplayFactoryTests.cpp /
-// GameplayHomeTests.cpp) exist in this directory from the parallel lanes, so
-// 100+9 is a FLOOR and predicting the total from here would be inventing a
-// number. The narrow claim this file can make is that it contributes exactly 9,
-// all rooted NightWithGrandpa.Tower.*, and all run under that command with no
-// rename.
+// This file contributes exactly 9 tests, all rooted NightWithGrandpa.Tower.*.
 
 #include "Misc/AutomationTest.h"
 
@@ -144,7 +148,7 @@ namespace GNTowerGameplayTestPrivate
 	 *
 	 * The two deck-pitch figures disagree by 20 cm and the disagreement is ON
 	 * THE LEVEL, not here:
-	 *   420 cm  GNThreat.h:120, the value the shipped flashlight knob's own
+	 *   420 cm  GNThreat.h:121, the value the shipped flashlight knob's own
 	 *           comment is written against ("the tower's deck pitch is 420 cm")
 	 *   400 cm  the pitch the six SM_TowerLadder placements are actually on
 	 *           (loc z 0, 400, 800, 1200, 1600, 1720) - measured this session
@@ -157,10 +161,10 @@ namespace GNTowerGameplayTestPrivate
 	 * pass.
 	 *
 	 * ONE MEMBER IS A COPY, AND SAYS SO. FallDeathHeightCm is 150, read from
-	 * GNCharacter.h:1067 -- which is in the PRIVATE section (the header's
-	 * access specifiers are at :80 public, :536 protected, :829 private) and has
-	 * NO public getter. WalkSpeed and SprintSpeed have getters
-	 * (GetWalkSpeed :425, GetSprintSpeed :428) and are read through them;
+	 * GNCharacter.h:1325 -- which is in the PRIVATE section (the header's
+	 * access specifiers are at :108 public, :772 protected, :1077 private) and
+	 * has NO public getter. WalkSpeed and SprintSpeed have getters
+	 * (GetWalkSpeed :636, GetSprintSpeed :639) and are read through them;
 	 * FallDeathHeight has neither, so the value below is a literal.
 	 *
 	 * A literal in a test pins NOTHING about the product. It is here because the
@@ -174,25 +178,25 @@ namespace GNTowerGameplayTestPrivate
 	 */
 	struct FTowerNumbers
 	{
-		float DeckPitchCm;          // 420, GNThreat.h:120
+		float DeckPitchCm;          // 420, GNThreat.h:121 (comment; transcribed here)
 		float LadderPitchCm;        // 400, measured from the six placements
-		float PlayerJumpZVelocity;  // 480, GNCharacter.cpp:113
-		float ThreatJumpZVelocity;  // 0,   GNThreat.cpp:603
-		float PlayerWalkSpeed;      // 240, GNCharacter.h:425 GetWalkSpeed()
-		float PlayerSprintSpeed;    // 400, GNCharacter.h:428 GetSprintSpeed()
-		float FallDeathHeightCm;    // 150, GNCharacter.h:1067 -- SEE THE CAVEAT
-		float AttackDistance;       // 220, GNThreat.h:102
-		float FlashlightLethal;     // 900, GNThreat.h:106
-		float FlashlightVertical;   // 900, GNThreat.h:123
-		float StalkAcceptance;      // 440, GNThreat.h:60
-		float ThreatWanderSpeed;    // 170, GNThreat.h:145
+		float PlayerJumpZVelocity;  // 480, GNCharacter.cpp:156
+		float ThreatJumpZVelocity;  // 0,   GNThreat.cpp:965
+		float PlayerWalkSpeed;      // 240, GNCharacter.h:636 GetWalkSpeed()
+		float PlayerSprintSpeed;    // 400, GNCharacter.h:639 GetSprintSpeed()
+		float FallDeathHeightCm;    // 150, GNCharacter.h:1325 -- SEE THE CAVEAT
+		float AttackDistance;       // 220, GNThreat.h:103
+		float FlashlightLethal;     // 900, GNThreat.h:107
+		float FlashlightVertical;   // 900, GNThreat.h:124
+		float StalkAcceptance;      // 440, GNThreat.h:59
+		float ThreatWanderSpeed;    // 170, GNThreat.h:146
 	};
 
 	/** Ballistic apex for a jump, cm. T = 2v/g and h = v^2/2g; the same
-	 *  derivation GNCharacter.cpp:84-90 writes out, with gravity 980 cm/s^2
+	 *  derivation GNCharacter.cpp:119-123 writes out, with gravity 980 cm/s^2
 	 *  inherited from BaseEngine.ini because this project's DefaultEngine.ini
-	 *  has no DefaultGravityZ key at all (GNCharacter.cpp:78-82 says so and
-	 *  says it was checked). */
+	 *  has no DefaultGravityZ key at all (that same block says so and says it
+	 *  was checked). */
 	static float JumpApexCm(const float JumpZVelocity)
 	{
 		return (JumpZVelocity * JumpZVelocity) / (2.0f * 980.0f);
@@ -235,7 +239,7 @@ namespace GNTowerGameplayTestPrivate
 	/**
 	 * Refuse to run a contract whose feature does not exist yet.
 	 *
-	 * Transcribed from GNChaseTests.cpp:246-251 so the two files cannot drift
+	 * Transcribed from GNChaseTestPrivate::SkipWithReason so the two files cannot drift
 	 * in what a skip MEANS. The wording is load-bearing: "this is not a pass".
 	 * A green suite that quietly skipped the traversal contract would read as
 	 * evidence that the tower is traversable, which is the exact failure this
@@ -259,7 +263,7 @@ namespace GNTowerGameplayTestPrivate
 	 * Transcribed from GNHomeTestPrivate::BufferContainsAscii in
 	 * GameplayHomeTests.cpp, so the two files cannot drift in what a search
 	 * MEANS - the same reason SkipWithReason above is transcribed from
-	 * GNChaseTests.cpp:246. Named rather than line-numbered on purpose: a
+	 * GNChaseTestPrivate::SkipWithReason. Named rather than line-numbered on purpose: a
 	 * cross-file line reference is dead the moment either file is edited, and
 	 * this session moved both of them.
 	 */
@@ -433,11 +437,11 @@ bool FGTowerThreatCannotChangeLevelTest::RunTest(const FString& Parameters)
 	const FTowerNumbers N = ReadNumbers();
 	const float ThreatApex = JumpApexCm(N.ThreatJumpZVelocity);
 
-	// JumpZVelocity is 0 and bCanWalkOffLedges is false (GNThreat.cpp:602-603).
+	// JumpZVelocity is 0 and bCanWalkOffLedges is false (GNThreat.cpp:964-965).
 	// Together those are not "he climbs badly", they are "he has no vertical
 	// motion whatsoever": his apex is exactly zero, so no gap of any size is
 	// clearable and there is no arithmetic in which he changes level by moving.
-	TestEqual(TEXT("the antagonist's jump velocity is exactly zero (GNThreat.cpp:603)"),
+	TestEqual(TEXT("the antagonist's jump velocity is exactly zero (GNThreat.cpp:965)"),
 		N.ThreatJumpZVelocity, 0.0f);
 	TestEqual(TEXT("so his jump apex is exactly zero, not merely small"),
 		ThreatApex, 0.0f);
@@ -447,23 +451,27 @@ bool FGTowerThreatCannotChangeLevelTest::RunTest(const FString& Parameters)
 	// Ledges as well, because "cannot jump" alone would still leave him a way
 	// down: bCanWalkOffLedges = false is what removes it.
 	const AGNThreat* const ThreatCDO = GetDefault<AGNThreat>();
-	TestFalse(TEXT("and he cannot walk off a ledge either (GNThreat.cpp:602)"),
+	TestFalse(TEXT("and he cannot walk off a ledge either (GNThreat.cpp:964)"),
 		ThreatCDO->GetCharacterMovement()->bCanWalkOffLedges);
 
 	// The asymmetry is the finding. The player has 117.6 cm of apex and the
-	// antagonist has 0.0, on a level whose decks are 400 cm apart. Printed with
+	// antagonist has 0.0, on a level whose deck pitch is 420 cm. Printed with
 	// the numbers so the next reader does not have to reconstruct them.
+	//
+	// ⛔ THE THRESHOLD IS THE AGENT'S 45 cm STEP, not `ThreatApex * 100`. The
+	// old form degenerated to `117.6 > 0` because ThreatApex is exactly zero:
+	// it would have passed for a 0.5 cm apex while the message claimed "a 3.6x
+	// difference in capability" - a ratio no line of this test computed.
 	TestTrue(*FString::Printf(
 			TEXT("player apex %.1f cm vs threat apex %.1f cm on a %.1f cm deck pitch: the player "
-				 "can move vertically and the antagonist cannot move vertically AT ALL, which "
-				 "is a 3.6x difference in capability on the one level where verticality is "
-				 "the whole design"),
+				 "clears the agent's own 45 cm step and the antagonist has no vertical motion "
+				 "at all, on the one level where verticality is the whole design"),
 			JumpApexCm(N.PlayerJumpZVelocity), ThreatApex, N.DeckPitchCm),
-		JumpApexCm(N.PlayerJumpZVelocity) > ThreatApex * 100.0f);
+		JumpApexCm(N.PlayerJumpZVelocity) > 45.0f);
 
 	// CONSEQUENCE, and it is the one that matters for CHASE_2: the antagonist's
 	// only movement primitive is AAIController::MoveToLocation (GNThreat.cpp
-	// :1455, :1475, :1496, :1522 - four call sites, no other), which paths on
+	// :2041, :2061, :2082, :2123 - four call sites, no other), which paths on
 	// the navmesh. With a zero vertical budget and no ledge-walking, a deck the
 	// navmesh does not connect is a deck he cannot leave, at any state.
 	//
@@ -495,7 +503,7 @@ bool FGTowerNavAgentCannotLinkDecksTest::RunTest(const FString& Parameters)
 	const FTowerNumbers N = ReadNumbers();
 
 	// Authored agent values, re-read from the project's own ini this session:
-	// Config/DefaultEngine.ini:862, the +SupportedAgents=(...) row under the
+	// Config/DefaultEngine.ini:936, the +SupportedAgents=(...) row under the
 	// [/Script/NavigationSystem.NavigationSystemV1] header at :816.
 	//   AgentRadius=44  AgentHeight=196  AgentStepHeight=45
 	//   bCanWalk=True   bCanJump=False   bCanCrouch=False
@@ -524,7 +532,7 @@ bool FGTowerNavAgentCannotLinkDecksTest::RunTest(const FString& Parameters)
 	// connections and its ledge links both require it. Asserted in both
 	// directions so a config change that sets it true is caught here rather
 	// than becoming a mysterious new navmesh.
-	TestFalse(TEXT("the authored nav agent cannot jump either (DefaultEngine.ini:862 "
+	TestFalse(TEXT("the authored nav agent cannot jump either (DefaultEngine.ini:936 "
 				  "bCanJump=False), so Recast will not emit an off-mesh link across the gap"),
 		bAgentCanJump);
 
@@ -596,7 +604,7 @@ bool FGTowerFlashlightDeckAboveTest::RunTest(const FString& Parameters)
 			TEXT("at the shipped default the vertical bound (%.0f cm) does NOT exempt the deck "
 				 "above (%.0f cm pitch): aiming down the shaft from one deck up is inside the "
 				 "lethal sphere AND inside the vertical extent, so the LETHAL branch runs and "
-				 "the deck above is a death trap rather than the safe place GNThreat.h:120-121 "
+				 "the deck above is a death trap rather than the safe place GNThreat.h:121 "
 				 "says it was meant to be"),
 			N.FlashlightVertical, N.DeckPitchCm),
 		N.FlashlightVertical > N.DeckPitchCm);
@@ -621,7 +629,7 @@ bool FGTowerFlashlightDeckAboveTest::RunTest(const FString& Parameters)
 	// asserted as a BRACKET: widening it past the ladder pitch still fails here.
 	//
 	// Neither pitch is authored in code - 420 is a UPROPERTY comment
-	// (GNThreat.h:120) and 400 is measured from the ladder placements
+	// (GNThreat.h:121) and 400 is measured from the ladder placements
 	// (Research\tower_home_shell_plan_2026-09-29.md:57-62) - so both are read
 	// through FTowerNumbers and the bracket moves if the level's geometry does.
 	TestTrue(*FString::Printf(
@@ -653,13 +661,13 @@ bool FGTowerStalkAcceptanceRadiusTest::RunTest(const FString& Parameters)
 	// precisely so a level could tune it, and that "L_TowerNight wants ~120". The
 	// shipped default is 440, which is the Park/Factory value the comment says it
 	// reproduces.
-	TestEqual(TEXT("StalkAcceptanceRadius ships at the park value (GNThreat.h:60)"),
+	TestEqual(TEXT("StalkAcceptanceRadius ships at the park value (GNThreat.h:59)"),
 		N.StalkAcceptance, 440.0f);
 
 	// 440 cm against a deck whose own footprint is a few hundred cm means the
 	// Stalk "arrival" test is satisfied by standing on a DIFFERENT DECK. The
 	// acceptance radius is passed straight to MoveToLocation
-	// (GNThreat.cpp:1475), and the move destination is the projected noise
+	// (GNThreat.cpp:2061), and the move destination is the projected noise
 	// location - so a noise heard two decks up resolves onto the deck above and
 	// the 440 cm acceptance declares him arrived while he is nowhere near the
 	// player. The result is a Stalk that ends in "he listened, and there was
@@ -703,16 +711,18 @@ bool FGTowerFallDeathAsymmetryTest::RunTest(const FString& Parameters)
 	const FTowerNumbers N = ReadNumbers();
 
 	// The player's fall death is real and is the tower's second verb: FallDeathHeight
-	// 150 cm (GNCharacter.h:1067), enforced in Landed() against the height
-	// recorded in OnMovementModeChanged (GNCharacter.cpp:707-734). On a 400 cm
+	// 150 cm (GNCharacter.h:1325), enforced in AGNCharacter::Landed against the
+	// height recorded in AGNCharacter::OnMovementModeChanged (both functions are
+	// named rather than line-numbered: their positions in GNCharacter.cpp moved
+	// three times in three truth passes). On a 400 cm
 	// deck pitch that is a 2-deck drop and then death, so a missed footing on
 	// the climb is fatal.
-	TestEqual(TEXT("FallDeathHeight is 150 cm (GNCharacter.h:1067, copied -- see the "
+	TestEqual(TEXT("FallDeathHeight is 150 cm (GNCharacter.h:1325, copied -- see the "
 				  "private-field caveat in ReadNumbers)"),
 		N.FallDeathHeightCm, 150.0f);
 	TestTrue(*FString::Printf(
 			TEXT("a fall of %.0f cm kills the player, so a %.0f cm ladder pitch is two fatal decks: "
-				 "the climb's cost for missing is total, which is what GDD.md:169's 'padenie = "
+				 "the climb's cost for missing is total, which is what GDD.md:232's 'padenie = "
 				 "smert' needs"),
 			N.FallDeathHeightCm, N.LadderPitchCm),
 		N.LadderPitchCm > N.FallDeathHeightCm);
@@ -771,7 +781,8 @@ bool FGTowerShaftAttenuationIsAuthoredNotWiredTest::RunTest(const FString& Param
 	//
 	// So the tower inverts the usual relationship: sound gives you presence but
 	// not position; light gives you position but costs battery AND alerts him
-	// (GNThreat.cpp:1595-1616 - in the beam at range he retreats, up close it
+	// (AGNThreat::OnPlayerFlashlight, GNThreat.cpp:1916; the scare branch is
+	// :2282 - in the beam at range he retreats, up close it
 	// kills). That is a good design and it is the project's, not mine: GDD.md:159
 	// already asks for "the whole tower hums" and for him climbing.
 	//
@@ -792,20 +803,20 @@ bool FGTowerShaftAttenuationIsAuthoredNotWiredTest::RunTest(const FString& Param
 	// ⛔ WHAT IS NOT WIRED, and it is precisely the half the design needs. The
 	// four USoundAttenuation assets - ATT_GN_Park_Open / _Factory_Open /
 	// _Tower_Close / _Home_Close - exist on disk under
-	// Content/Audio/Attenuation (1818-1933 B each) and are named at
-	// GNAudioDirector.cpp:1788. The honest statement that no consumer exists
-	// for them yet is at GNAudioDirector.cpp:1810-1813 - ONE HUNDRED AND
-	// EIGHTY-THREE LINES after the function opens at :1778, and NOT at the
-	// :1726 / :1747-1755 this test used to cite. ⛔ Both of those old
-	// citations were checked in this session and are STALE: :1726 reads
-	// "// than merely inert." and :1747 begins the SetVolumeMultiplier /
-	// FadeIn comment. A skip whose justification cites the wrong lines is worse
-	// than no skip, because the next reader inherits a phantom citation - which
-	// is exactly what this project's own rule says about an inherited
-	// citation. The code path that makes it true is at :1820
-	// (`FSoundAttenuationSettings Settings;`, default-constructed inline) and
-	// :1937 (`Component.AdjustAttenuation(Settings);`), so no asset is ever
-	// loaded; a module-wide grep for SetSoundAttenuation returns 0.
+	// Content/Audio/Attenuation (1818-1933 B each) and are named in
+	// UGNAudioDirector::ApplySpatialAttenuation, GNAudioDirector.cpp:2372-2373.
+	// The honest statement that no consumer exists for them yet is at
+	// GNAudioDirector.cpp:2395-2396, inside that same function, which opens at
+	// :2363. ⛔ The earlier citations - :1788, :1810-1813, "183 lines after
+	// :1778", and before them :1726 / :1747-1755 - were all re-checked and are
+	// all stale; the numbers above were re-read on 2026-12-07. A skip whose
+	// justification cites the wrong lines is worse than no skip, because the
+	// next reader inherits a phantom citation - which is exactly what this
+	// project's own rule says about an inherited citation. The code path that
+	// makes it true is at :2405 (`FSoundAttenuationSettings Settings;`,
+	// default-constructed inline) and :2522
+	// (`Component.AdjustAttenuation(Settings);`), so no asset is ever loaded; a
+	// module-wide grep for SetSoundAttenuation returns 0.
 	//
 	// THE DISTINCTION THAT MATTERS, and it is not pedantry: reverb lengthens and
 	// colours a sound WITHOUT moving it, while attenuation decides how loud a
@@ -822,12 +833,13 @@ bool FGTowerShaftAttenuationIsAuthoredNotWiredTest::RunTest(const FString& Param
 	// "Can the player hear this room" is decided by whether the LISTENER's
 	// position falls inside the volume's brush, and that is arithmetic:
 	//
-	//   AudioDevice.cpp:4937  GetAudioVolumeSettings(Listener.WorldID,
+	//   AudioDevice.cpp:5002  GetAudioVolumeSettings(Listener.WorldID,
 	//                       Listener.Transform.GetLocation(), ...)
-	//   AudioDevice.cpp:3627  if (Proxy.BodyInstance->GetSquaredDistanceToBody(
+	//   AudioDevice.cpp:3652  void FAudioDevice::GetAudioVolumeSettings(...)
+	//   AudioDevice.cpp:3663  if (Proxy.BodyInstance->GetSquaredDistanceToBody(
 	//                       Location, DistanceSqr, Dummy) && DistanceSqr == 0.f)
 	//
-	// Reverb in 5.8 is resolved PER LISTENER, by position, with a STRICT inside
+	// Reverb in 5.9 is resolved PER LISTENER, by position, with a STRICT inside
 	// test - so it is a point-in-volume question, not a per-source property, and
 	// it needs no world. The rest of this body asserts it. The consumer question
 	// is NOT dropped, it is now an assertion of its own kind further down: the
@@ -1104,11 +1116,12 @@ bool FGTowerShaftAttenuationIsAuthoredNotWiredTest::RunTest(const FString& Param
 	AddInfo(TEXT(
 		"THE TICKET THAT REMAINS, unchanged by anything above, and stated here so the skip's "
 		"finding does not die with the skip: the four USoundAttenuation assets are authored and "
-		"referenced by nothing. GNAudioDirector.cpp:1820 default-constructs "
-		"FSoundAttenuationSettings and :1937 calls Component.AdjustAttenuation(Settings), so no "
+		"referenced by nothing. GNAudioDirector.cpp:2405 default-constructs "
+		"FSoundAttenuationSettings and :2522 calls Component.AdjustAttenuation(Settings), so no "
 		"asset is ever loaded - and the 'no consumer exists for them yet' sentence is at "
-		":1810-1813, NOT at the :1726 / :1747-1755 this test used to cite, both of which were "
-		"checked in this session and name unrelated comments. Closing it needs a consumer (a "
+		":2395-2396, not at the :1788 / :1810-1813 (or older :1726 / :1747-1755) this test used "
+		"to cite, every one of which was re-checked on 2026-12-07 and now names unrelated "
+		"comments. Closing it needs a consumer (a "
 		"per-space sound asset, or an audio component in the level) and therefore a .umap edit: "
 		"NEEDS-PHASE-B item A4 in Research/gameplay_tower_2026-09-30.md."));
 
@@ -1206,12 +1219,13 @@ bool FGTowerJumpTuningWindowIsEmptyTest::RunTest(const FString& Parameters)
 			Apex, VerticalGapCm, VerticalGapCm - Apex),
 		Apex < VerticalGapCm);
 
-	// THE ARGUMENT. GNCharacter.cpp:96-104 documents a SECOND constraint on
+	// THE ARGUMENT. GNCharacter.cpp:133-155 documents a SECOND constraint on
 	// JumpZVelocity, from LEVELS_TOWER_HOMEDAWN_SPEC.md:400: "make ONE gap per
 	// route exceed standing jump range so the player must find a ladder", with
 	// the Z7 window sized at a 2.4 m (240 cm) gap that must NOT clear at a walk.
-	// GNCharacter.cpp:91-105 shows 480 was chosen precisely because 450 left only
-	// 0.4 cm of margin on the 2.2 m gap and collapsed the two-route design.
+	// The same block shows 480 was chosen precisely because 450 left only
+	// 0.4 cm of margin on the 2.2 m gap and collapsed the two-route design
+	// (the chosen value is written at GNCharacter.cpp:156).
 	//
 	// So JumpZVelocity has a FLOOR (clear 126 cm vertically) and a CEILING (do
 	// not clear 240 cm horizontally at a walk), and the window is EMPTY:
@@ -1225,8 +1239,16 @@ bool FGTowerJumpTuningWindowIsEmptyTest::RunTest(const FString& Parameters)
 	// because it is the thing that decides WHERE the fix goes. A lane that reads
 	// only "player is short by 8 cm" will retune the jump and break the Z7 gate
 	// without ever knowing why.
-	const float FloorV0 = 496.95f;
-	const float CeilingV0 = 490.00f;
+	// ⛔ BOTH BOUNDS ARE COMPUTED FROM THEIR INPUTS, not typed. The literals
+	// this replaced (496.95 / 490.00) were the right answers, hand-derived from
+	// VerticalGapCm and the 240 cm gate - so editing either input left the test
+	// green while its failure text printed a derivation that no longer held.
+	// Gravity is the same 980 the apex/reach helpers above use; the gate and the
+	// walk speed are named once here so the ceiling really moves with them.
+	const float Gravity = 980.0f;
+	const float LadderGateCm = 240.0f;
+	const float FloorV0 = FMath::Sqrt(2.0f * Gravity * VerticalGapCm);
+	const float CeilingV0 = LadderGateCm * Gravity / (2.0f * N.PlayerWalkSpeed);
 	TestTrue(*FString::Printf(
 			TEXT("the JumpZVelocity window is EMPTY: clearing the %.0f cm vertical gap needs "
 				 "v0 >= %.2f, while keeping the documented 240 cm ladder gate shut at a walk "
@@ -1247,7 +1269,7 @@ bool FGTowerJumpTuningWindowIsEmptyTest::RunTest(const FString& Parameters)
 		N.PlayerJumpZVelocity < FloorV0);
 	TestTrue(*FString::Printf(
 			TEXT("and its walk-jump reach %.1f cm is under the 240 cm Z7 ladder gate, so the "
-				 "two-route design GNCharacter.cpp:91-105 chose 480 to preserve is intact"),
+				 "two-route design GNCharacter.cpp:133-155 chose 480 to preserve is intact"),
 			WalkReach),
 		WalkReach < 240.0f);
 

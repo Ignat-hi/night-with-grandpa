@@ -1,0 +1,49 @@
+{
+ "p": {
+  "before": {
+   "A_skel_exists": true,
+   "B_skel_exists": true,
+   "A_mesh_skel": "/Game/TempW35m/T11_a_Skeleton.T11_a_Skeleton",
+   "B_mesh_skel": "/Game/TempW35m/T11_b_Skeleton.T11_b_Skeleton",
+   "anim_skels": {
+    "T11_bGN_Endo_GN_Idle": "/Game/TempW35m/T11_b_Skeleton.T11_b_Skeleton",
+    "T11_bGN_Endo_GN_Walk": "/Game/TempW35m/T11_b_Skeleton.T11_b_Skeleton",
+    "T11_bGN_Endo_GN_Charge": "/Game/TempW35m/T11_b_Skeleton.T11_b_Skeleton",
+    "T11_bGN_Endo_GN_Grab": "/Game/TempW35m/T11_b_Skeleton.T11_b_Skeleton"
+   }
+  },
+  "P1_delete_referenced": {
+   "ret": "True",
+   "exists_after": false,
+   "A_mesh_skel_after": null
+  },
+  "P2_rename_onto_freed": {
+   "ret": "True",
+   "src_exists": false,
+   "dst_exists": true,
+   "B_mesh_skel_after": "/Game/TempW35m/T11_a_Skeleton.T11_a_Skeleton",
+   "anim_skels_after": {
+    "T11_bGN_Endo_GN_Idle": "/Game/TempW35m/T11_a_Skeleton.T11_a_Skeleton",
+    "T11_bGN_Endo_GN_Walk": "/Game/TempW35m/T11_a_Skeleton.T11_a_Skeleton",
+    "T11_bGN_Endo_GN_Charge": "/Game/TempW35m/T11_a_Skeleton.T11_a_Skeleton",
+    "T11_bGN_Endo_GN_Grab": "/Game/TempW35m/T11_a_Skeleton.T11_a_Skeleton"
+   }
+  },
+  "P3_delete_unreferenced": {
+   "ret": "True",
+   "exists_after": false
+  },
+  "P4_replace_in_place": {
+   "mesh_old_valid_before": true,
+   "mesh_old_name": "T11_b",
+   "mesh_old_valid_after": true,
+   "mesh_ptr_same": true,
+   "mesh_path": "/Game/TempW35m/T11_b.T11_b",
+   "idle_old_valid_after": true,
+   "idle_ptr": "/Game/TempW35m/T11_bGN_Endo_GN_Idle.T11_bGN_Endo_GN_Idle",
+   "anim_count_after": 3,
+   "mesh_skel_after": "/Game/TempW35m/T11_a_Skeleton.T11_a_Skeleton"
+  }
+ },
+ "errors": []
+}

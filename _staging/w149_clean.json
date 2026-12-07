@@ -1,0 +1,68 @@
+{
+ "frame": 313,
+ "phase": "done",
+ "errors": [],
+ "shots": [
+  {
+   "label": "w149_front_4m_nolight",
+   "png": "E:/GNight/Saved/shots\\w149_front_4m_nolight.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "intensity": 0.0,
+   "frame": 171
+  },
+  {
+   "label": "w149_front_2m_nolight",
+   "png": "E:/GNight/Saved/shots\\w149_front_2m_nolight.png",
+   "azimuth": 0.0,
+   "dist": 200.0,
+   "aim_z": 95.0,
+   "intensity": 0.0,
+   "frame": 202
+  },
+  {
+   "label": "w149_left_4m_nolight",
+   "png": "E:/GNight/Saved/shots\\w149_left_4m_nolight.png",
+   "azimuth": 270.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "intensity": 0.0,
+   "frame": 222
+  },
+  {
+   "label": "w149_back_4m_nolight",
+   "png": "E:/GNight/Saved/shots\\w149_back_4m_nolight.png",
+   "azimuth": 180.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "intensity": 0.0,
+   "frame": 242
+  },
+  {
+   "label": "w149_front_4m_flash",
+   "png": "E:/GNight/Saved/shots\\w149_front_4m_flash.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "intensity": 1500.0,
+   "frame": 262
+  },
+  {
+   "label": "w149_front_2m_flash",
+   "png": "E:/GNight/Saved/shots\\w149_front_2m_flash.png",
+   "azimuth": 0.0,
+   "dist": 200.0,
+   "aim_z": 95.0,
+   "intensity": 1500.0,
+   "frame": 282
+  }
+ ],
+ "yaw": {
+  "yaw": 0.0
+ },
+ "notes": [
+  "tick callback registered"
+ ],
+ "editor_world": "L_ParkNight"
+}

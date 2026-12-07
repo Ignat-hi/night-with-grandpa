@@ -100,8 +100,8 @@ INI_PATH = os.path.join(ROOT, "Config/DefaultEngine.ini")
 # file is one directory deeper, under Public/Chaos/. Both are probed; the first that parses as
 # EPhysicalSurface wins, and neither is trusted blindly.
 ENGINE_ENUM_CANDIDATES = [
-    r"C:/Users/Ignat/UE5.8/UE_5.8/Engine/Source/Runtime/PhysicsCore/Public/Chaos/ChaosEngineInterface.h",
-    r"C:/Users/Ignat/UE5.8/UE_5.8/Engine/Source/Runtime/PhysicsCore/Public/ChaosEngineInterface.h",
+    r"E:/fortnite/UE_5.9/Engine/Source/Runtime/PhysicsCore/Public/Chaos/ChaosEngineInterface.h",
+    r"E:/fortnite/UE_5.9/Engine/Source/Runtime/PhysicsCore/Public/ChaosEngineInterface.h",
 ]
 
 

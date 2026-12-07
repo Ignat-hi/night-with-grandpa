@@ -165,14 +165,16 @@ enum class EGNMenuRowBand : uint8
  * a test rather than four literals scattered through BuildTree.
  *
  * ⛔ FONT SIZE IS NOT THE STYLING LANE'S TO SET, AND THIS IS THE REASON.
- * FGNMenuStyle::FontSize (GNMenuStyle.h:90) returns 34/18/18/14 for the same
- * four roles. Two type scales on one screen is the same "second source to
+ * The old FGNMenuStyle::FontSize returned 34/18/18/14 for the same four roles -
+ * a SECOND type scale, with zero production call sites, now deleted
+ * (GNMenuStyle.h). Two type scales on one screen is the same "second source to
  * drift" the enum DisplayNames exist to avoid, and the tie is broken this way:
- * FGNMenuStyle's COLOURS are a different palette from FGNMenuButtonPalette, and
- * a title set in GNMenuStyle's colour at GNMenuLayout's size would be a third
+ * FGNMenuStyle's colours are derived from FGNMenuButtonPalette now, and a title
+ * set in a stale copy's colour at GNMenuLayout's size would be a third
  * combination nobody chose. The rows on this screen are painted entirely from
- * FGNMenuButtonPalette (GNMenuButtonAnim.h:59), so the type scale that goes
- * with them lives here. REPORTED AS A DEPENDENCY, not resolved unilaterally.
+ * FGNMenuButtonPalette (GNMenuButtonAnim.h:286-353), so the type scale that
+ * goes with them lives here. REPORTED AS A DEPENDENCY, not resolved
+ * unilaterally.
  */
 struct FGNMenuTypeScale
 {
@@ -259,10 +261,12 @@ struct FGNMenuSpacing
 	 *  player's eye registers a seam before it registers a word. */
 	float GroupGap = 8.0f;
 
-	/** The rows' own vertical inset, which together with the 21px label is what
-	 *  makes a row 55px tall. This is the number the measured 18x55 overflow was
-	 *  computed from, so it is named rather than inlined. OFF MODULE, and the
-	 *  reason is above: it is a comfort value, not a spacing step. */
+	/** The rows' own vertical inset. RowHeight() is 21 + 2*11 = 43; the 55px
+	 *  measured in the 2026-09-30 render was the FONT'S line box, not this
+	 *  arithmetic, and the previous wording here ("together with the 21px label
+	 *  is what makes a row 55px tall") claimed 21+22=55 when it is 43. The
+	 *  measured 18x55 overflow is kept as history, not as this struct's sum.
+	 *  OFF MODULE, deliberately: a comfort value, not a spacing step. */
 	float RowInsetY = 11.0f;
 	/** The accent bar's gutter to the label. OFF MODULE because it is DERIVED:
 	 *  it is AccentWidth (3) plus a 16px gutter, and 19 is what that sums to.
@@ -303,10 +307,10 @@ namespace GNMenuLayout
 	 *  quarantine actually IS - there is no widget and no colour involved. */
 	GRANDPANIGHT_API float SlotTopPaddingFor(EGNMenuRowBand Band);
 
-	/** How tall one row is, derived rather than guessed. The measured 55px of the
-	 *  2026-09-30 overflow (GNMenuWidgetRenderTests.cpp:919-921) came from
-	 *  arithmetic on a font size and two paddings, so the arithmetic is here
-	 *  where a test can ask it a question. */
+	/** How tall one row is, derived rather than guessed: Row + 2 * RowInsetY =
+	 *  43. The 55px measured in the 2026-09-30 render was the font's LINE BOX,
+	 *  which is taller than its point size and is not a number this module can
+	 *  compute; 43 is the floor the arithmetic can defend. */
 	GRANDPANIGHT_API float RowHeight();
 
 	/** How tall a whole page is, for a given number of rows and bands.
@@ -427,6 +431,13 @@ public:
 	 *  it every row breathes in lockstep and the screen reads as a screensaver
 	 *  instead of as a menu. */
 	void SetAnimPhase(float InPhase) { Anim.Phase = InPhase; }
+
+	/** Which colour band this row paints in. Pushed by the page at attach time
+	 *  from the same band that decides its spacing, so a row the page groups as
+	 *  destructive also paints the destructive accent and wash — before this
+	 *  existed, `Anim.Band` was written only by tests and by EvaluateSettled,
+	 *  which has no production caller, so every shipped row painted Primary. */
+	void SetBand(EGNMenuButtonBand InBand) { Anim.Band = InBand; }
 
 	/** The colours this row is painting right now. Read-only, and public because
 	 *  it is the only way to check the styling without a GPU - see
@@ -576,9 +587,22 @@ class GRANDPANIGHT_API UGNMenuWidget : public UUserWidget
 public:
 	UGNMenuWidget(const FObjectInitializer& ObjectInitializer);
 
-	/** Switches page and rebuilds. Safe to call every time the menu opens: the
-	 *  tree is torn down and rebuilt from the model, so a row added to
-	 *  UGNMenuSystem appears here with no change to this file. */
+	/** Switches page and rebuilds the ROWS from the model. Safe to call every
+	 *  time the menu opens: a row added to UGNMenuSystem appears here with no
+	 *  change to this file.
+	 *
+	 *  ⛔ "REBUILDS" DOES NOT MEAN THE WHOLE TREE. BuildTree runs once - from
+	 *  UUserWidget::Initialize, while Page is still its default MainMenu - and
+	 *  every later call returns on bTreeBuilt. So on the shipped route the page
+	 *  furniture (title, eyebrow, subtitle, rule) is built once with the DEFAULT
+	 *  page, and ShowPage only rebuilds the rows and collapses or shows the
+	 *  furniture it finds. A widget constructed with NewObject and then shown
+	 *  without CreateWidget takes the other route: its first BuildTree runs with
+	 *  the requested page already assigned, so the furniture is page-aware. The
+	 *  two trees are structurally different - the Settings eyebrow and subtitle
+	 *  are never added to the column on that route, and are collapsed column
+	 *  children on the shipped one - and that divergence is reported rather than
+	 *  concealed. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void ShowPage(EGNMenuPage InPage);
 
@@ -657,10 +681,15 @@ public:
 	 *  selection that appears to accept input and does nothing. */
 	int32 GetSelectedRowIndex() const { return SelectedRowIndex; }
 
-	/** Moves the selection by Delta rows and wraps. Skips refused rows. This is
-	 *  what Up and Down do, and what a gamepad's stick does, and it is the whole
-	 *  of the menu's keyboard support - a focus state that nothing can reach is
-	 *  not a focus state. */
+	/** Moves the selection by Delta rows and wraps. Skips refused rows.
+	 *
+	 *  ⛔ NO PRODUCTION INPUT BINDS THIS, and the old text claiming "this is what
+	 *  Up and Down do ... the whole of the menu's keyboard support" described a
+	 *  wiring that does not exist. The keyboard and gamepad reach the menu
+	 *  through Slate's own button focus; this API's product caller is ShowPage's
+	 *  re-arm, plus tests and automation. It exists because the rows' own visuals
+	 *  read the selection, and because a future explicit key binding should have
+	 *  a correct function to call rather than a new one to invent. */
 	void MoveSelection(int32 Delta);
 
 	/** Fires the selected row through the same path a click does, and says
@@ -690,7 +719,10 @@ public:
 
 	/** How tall this page's content is, from the layout policy rather than from
 	 *  a render. 720 and 1080 are the heights that have to work; the settings
-	 *  page's 1120px overflow is the reason that question is asked at all. */
+	 *  page's overflow is the reason that question is asked at all - 24 rows at
+	 *  the model's 43px row height is 1148px of rows alone, 1436 with the
+	 *  controls legend. The old "1120px" was the 2026-09-30 measurement of an
+	 *  18-row page that no longer exists. */
 	float GetContentHeight() const;
 
 	/** The controls legend as the Settings page drew it, or an empty string on
@@ -780,11 +812,15 @@ private:
 	 *  ASKING for it: this page is only on screen while the night is paused. */
 	void AddObjectiveSection();
 
-	/** Puts Slate's focus on the selected row, if there is one and if this
-	 *  widget has an owning player. Silently does nothing without a player
-	 *  controller, which is a real case in a commandlet and in every test here -
-	 *  so the selection is recorded in SelectedRowIndex REGARDLESS and a test
-	 *  asserts the index rather than a Slate side effect it cannot observe. */
+	/** Puts Slate's focus on the selected row, if there is one, this widget has
+	 *  an owning player, and the row has a cached Slate widget. Without a player
+	 *  controller it does nothing, which is a real case in a commandlet and in
+	 *  every test here - the selection is recorded in SelectedRowIndex REGARDLESS
+	 *  and a test asserts the index rather than a Slate side effect it cannot
+	 *  observe. If the player exists but the row is not in the Slate tree yet,
+	 *  the request is recorded in bFocusRequestPending and NativeTick retries it;
+	 *  the shipped ShowPage-before-AddToPlayerScreen sequence used to drop it
+	 *  silently. */
 	void ApplySlateFocus();
 
 	/** Writes the entrance onto the page's furniture and its rows. Split from the
@@ -839,6 +875,11 @@ private:
 	static constexpr float RevealRowTravel = 12.0f;
 
 	int32 SelectedRowIndex = INDEX_NONE;
+	/** A Slate focus request that could not be made yet. ShowPage arms the
+	 *  selection before AddToPlayerScreen, and UWidget::SetUserFocus returns
+	 *  silently when the widget has no cached Slate widget; NativeTick retries
+	 *  until the request is made or the selection changes. */
+	bool bFocusRequestPending = false;
 
 	/** The legend's body text as it was drawn on the last Settings page, and how
 	 *  many lines it took. Cleared by every RebuildRows so a stale count cannot
@@ -856,8 +897,12 @@ private:
 	/** UNCHANGED from the measured-correct value of 2026-09-30
 	 *  (0.02, 0.02, 0.03) at alpha 0.88, which sampled as #686872 and matched
 	 *  the code exactly. Everything in this file that needed changing was the
-	 *  BUTTON, and the one thing that was already right was left alone. */
-	FLinearColor BackdropColor = FLinearColor(0.02f, 0.02f, 0.03f, 0.88f);
+	 *  BUTTON, and the one thing that was already right was left alone.
+	 *
+	 *  The numbers live in GNMenuButtonAnim::BackdropColor so this member,
+	 *  FGNMenuStyle::Backdrop() and the tests' backdrop all read one constant
+	 *  instead of three copies kept equal by comments. */
+	FLinearColor BackdropColor = GNMenuButtonAnim::BackdropColor;
 };
 
 /**

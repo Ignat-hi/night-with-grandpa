@@ -1,0 +1,2141 @@
+{
+ "phase": "done",
+ "frame": 9986,
+ "errors": [
+  "camera: type object 'GameplayStatics' has no attribute 'begin_spawn_actor_from_class'",
+  "key light: type object 'GameplayStatics' has no attribute 'begin_spawn_actor_from_class'"
+ ],
+ "samples": [
+  {
+   "label": "w197_00",
+   "png": "E:/GNight/Saved/shots/w197_00.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      13.27,
+      13.27,
+      61.04
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      10.38,
+      10.38,
+      51.72
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_01",
+   "png": "E:/GNight/Saved/shots/w197_01.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      13.55,
+      13.55,
+      60.89
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      10.58,
+      10.58,
+      51.61
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_02",
+   "png": "E:/GNight/Saved/shots/w197_02.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      13.27,
+      13.27,
+      61.04
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      10.38,
+      10.38,
+      51.72
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_03",
+   "png": "E:/GNight/Saved/shots/w197_03.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      13.66,
+      13.66,
+      60.82
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      10.67,
+      10.67,
+      51.56
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_04",
+   "png": "E:/GNight/Saved/shots/w197_04.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      14.2,
+      14.2,
+      60.5
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      11.07,
+      11.07,
+      51.32
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_05",
+   "png": "E:/GNight/Saved/shots/w197_05.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      14.02,
+      14.02,
+      60.6
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      10.94,
+      10.94,
+      51.4
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_06",
+   "png": "E:/GNight/Saved/shots/w197_06.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      13.27,
+      13.27,
+      61.04
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      10.38,
+      10.38,
+      51.72
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_07",
+   "png": "E:/GNight/Saved/shots/w197_07.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      13.32,
+      13.32,
+      61.02
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      10.41,
+      10.41,
+      51.7
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_08",
+   "png": "E:/GNight/Saved/shots/w197_08.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      14.2,
+      14.2,
+      60.5
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      11.07,
+      11.07,
+      51.32
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_09",
+   "png": "E:/GNight/Saved/shots/w197_09.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      14.2,
+      14.2,
+      60.5
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      11.07,
+      11.07,
+      51.32
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_10",
+   "png": "E:/GNight/Saved/shots/w197_10.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      13.29,
+      13.29,
+      61.03
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      10.39,
+      10.39,
+      51.72
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  },
+  {
+   "label": "w197_11",
+   "png": "E:/GNight/Saved/shots/w197_11.png",
+   "loc": [
+    0.0,
+    2600.0,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.IDLE: 0>",
+   "anim": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "pose": {
+    "head": {
+     "exists": true,
+     "loc": [
+      13.27,
+      13.27,
+      61.04
+     ]
+    },
+    "neck": {
+     "exists": true,
+     "loc": [
+      10.38,
+      10.38,
+      51.72
+     ]
+    },
+    "pelvis": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      0.22
+     ]
+    },
+    "foot.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "foot.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "shin.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "thigh.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "hand.R": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    },
+    "spine_02": {
+     "exists": true,
+     "loc": [
+      2.63,
+      2.63,
+      23.21
+     ]
+    },
+    "clavicle.L": {
+     "exists": true,
+     "loc": [
+      0.0,
+      0.0,
+      -96.0
+     ]
+    }
+   }
+  }
+ ],
+ "anim": {
+  "anim_wander": "GN_Grandpa_Anim_GN_Endo_GN_Idle",
+  "anim_patrol": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+  "anim_stalk": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+  "anim_charge": "GN_Grandpa_Anim_GN_Endo_GN_Charge",
+  "anim_attack": "GN_Grandpa_Anim_GN_Endo_GN_Grab",
+  "anim_retreat": "GN_Grandpa_Anim_GN_Endo_GN_Walk",
+  "current": "GN_Grandpa_Anim_GN_Endo_GN_Walk"
+ },
+ "bones": {},
+ "nav": {
+  "polls": [
+   {
+    "t": 1.1,
+    "ok": false
+   },
+   {
+    "t": 2.7,
+    "ok": false
+   },
+   {
+    "t": 3.5,
+    "ok": false
+   },
+   {
+    "t": 4.4,
+    "ok": false
+   },
+   {
+    "t": 5.3,
+    "ok": false
+   },
+   {
+    "t": 6.1,
+    "ok": false
+   },
+   {
+    "t": 7.0,
+    "ok": false
+   },
+   {
+    "t": 7.9,
+    "ok": false
+   },
+   {
+    "t": 8.8,
+    "ok": false
+   },
+   {
+    "t": 9.6,
+    "ok": false
+   },
+   {
+    "t": 10.5,
+    "ok": false
+   },
+   {
+    "t": 11.4,
+    "ok": false
+   },
+   {
+    "t": 12.3,
+    "ok": false
+   },
+   {
+    "t": 13.1,
+    "ok": false
+   },
+   {
+    "t": 14.0,
+    "ok": false
+   },
+   {
+    "t": 14.9,
+    "ok": false
+   },
+   {
+    "t": 15.8,
+    "ok": false
+   },
+   {
+    "t": 16.6,
+    "ok": false
+   },
+   {
+    "t": 17.5,
+    "ok": false
+   },
+   {
+    "t": 18.4,
+    "ok": false
+   },
+   {
+    "t": 19.2,
+    "ok": false
+   },
+   {
+    "t": 20.1,
+    "ok": false
+   },
+   {
+    "t": 21.0,
+    "ok": false
+   },
+   {
+    "t": 21.9,
+    "ok": false
+   },
+   {
+    "t": 22.7,
+    "ok": false
+   },
+   {
+    "t": 23.6,
+    "ok": false
+   },
+   {
+    "t": 24.5,
+    "ok": false
+   },
+   {
+    "t": 25.4,
+    "ok": false
+   },
+   {
+    "t": 26.3,
+    "ok": false
+   },
+   {
+    "t": 27.2,
+    "ok": false
+   },
+   {
+    "t": 28.1,
+    "ok": false
+   },
+   {
+    "t": 29.0,
+    "ok": false
+   },
+   {
+    "t": 29.9,
+    "ok": false
+   },
+   {
+    "t": 30.8,
+    "ok": false
+   },
+   {
+    "t": 31.7,
+    "ok": false
+   },
+   {
+    "t": 32.6,
+    "ok": false
+   },
+   {
+    "t": 33.5,
+    "ok": false
+   },
+   {
+    "t": 34.4,
+    "ok": false
+   },
+   {
+    "t": 35.3,
+    "ok": false
+   },
+   {
+    "t": 36.2,
+    "ok": false
+   },
+   {
+    "t": 37.1,
+    "ok": false
+   },
+   {
+    "t": 38.0,
+    "ok": false
+   },
+   {
+    "t": 38.9,
+    "ok": false
+   },
+   {
+    "t": 39.8,
+    "ok": false
+   },
+   {
+    "t": 40.7,
+    "ok": false
+   },
+   {
+    "t": 41.6,
+    "ok": false
+   },
+   {
+    "t": 42.6,
+    "ok": false
+   },
+   {
+    "t": 43.5,
+    "ok": false
+   },
+   {
+    "t": 44.4,
+    "ok": false
+   },
+   {
+    "t": 45.3,
+    "ok": false
+   },
+   {
+    "t": 46.2,
+    "ok": false
+   },
+   {
+    "t": 47.1,
+    "ok": false
+   },
+   {
+    "t": 48.0,
+    "ok": false
+   },
+   {
+    "t": 49.0,
+    "ok": false
+   },
+   {
+    "t": 49.9,
+    "ok": false
+   },
+   {
+    "t": 50.8,
+    "ok": false
+   },
+   {
+    "t": 51.7,
+    "ok": false
+   },
+   {
+    "t": 52.7,
+    "ok": false
+   },
+   {
+    "t": 53.6,
+    "ok": false
+   },
+   {
+    "t": 54.5,
+    "ok": false
+   },
+   {
+    "t": 55.4,
+    "ok": false
+   },
+   {
+    "t": 56.4,
+    "ok": false
+   },
+   {
+    "t": 57.3,
+    "ok": false
+   },
+   {
+    "t": 58.2,
+    "ok": false
+   },
+   {
+    "t": 59.2,
+    "ok": false
+   },
+   {
+    "t": 60.1,
+    "ok": false
+   },
+   {
+    "t": 61.0,
+    "ok": false
+   },
+   {
+    "t": 62.0,
+    "ok": false
+   },
+   {
+    "t": 62.9,
+    "ok": false
+   },
+   {
+    "t": 63.8,
+    "ok": false
+   },
+   {
+    "t": 64.8,
+    "ok": false
+   },
+   {
+    "t": 65.7,
+    "ok": false
+   },
+   {
+    "t": 66.6,
+    "ok": false
+   },
+   {
+    "t": 67.5,
+    "ok": false
+   },
+   {
+    "t": 68.5,
+    "ok": false
+   },
+   {
+    "t": 69.4,
+    "ok": false
+   },
+   {
+    "t": 70.3,
+    "ok": false
+   },
+   {
+    "t": 71.3,
+    "ok": false
+   },
+   {
+    "t": 72.2,
+    "ok": false
+   },
+   {
+    "t": 73.1,
+    "ok": false
+   },
+   {
+    "t": 74.1,
+    "ok": false
+   },
+   {
+    "t": 75.0,
+    "ok": false
+   },
+   {
+    "t": 75.9,
+    "ok": false
+   },
+   {
+    "t": 76.8,
+    "ok": false
+   },
+   {
+    "t": 77.8,
+    "ok": false
+   },
+   {
+    "t": 78.7,
+    "ok": false
+   },
+   {
+    "t": 79.7,
+    "ok": false
+   },
+   {
+    "t": 80.6,
+    "ok": false
+   },
+   {
+    "t": 81.5,
+    "ok": false
+   },
+   {
+    "t": 82.5,
+    "ok": false
+   },
+   {
+    "t": 83.4,
+    "ok": false
+   },
+   {
+    "t": 84.4,
+    "ok": false
+   },
+   {
+    "t": 85.3,
+    "ok": false
+   },
+   {
+    "t": 86.2,
+    "ok": false
+   },
+   {
+    "t": 87.2,
+    "ok": false
+   },
+   {
+    "t": 88.1,
+    "ok": false
+   },
+   {
+    "t": 89.0,
+    "ok": false
+   },
+   {
+    "t": 90.0,
+    "ok": false
+   },
+   {
+    "t": 90.9,
+    "ok": false
+   },
+   {
+    "t": 91.9,
+    "ok": false
+   },
+   {
+    "t": 92.8,
+    "ok": false
+   },
+   {
+    "t": 93.7,
+    "ok": false
+   },
+   {
+    "t": 94.7,
+    "ok": false
+   },
+   {
+    "t": 95.6,
+    "ok": false
+   },
+   {
+    "t": 96.5,
+    "ok": false
+   },
+   {
+    "t": 97.5,
+    "ok": false
+   },
+   {
+    "t": 98.4,
+    "ok": false
+   },
+   {
+    "t": 99.4,
+    "ok": false
+   },
+   {
+    "t": 100.3,
+    "ok": false
+   },
+   {
+    "t": 101.2,
+    "ok": false
+   },
+   {
+    "t": 102.2,
+    "ok": false
+   },
+   {
+    "t": 103.1,
+    "ok": false
+   },
+   {
+    "t": 104.1,
+    "ok": false
+   },
+   {
+    "t": 105.0,
+    "ok": false
+   },
+   {
+    "t": 105.9,
+    "ok": false
+   },
+   {
+    "t": 106.9,
+    "ok": false
+   },
+   {
+    "t": 107.8,
+    "ok": false
+   },
+   {
+    "t": 108.7,
+    "ok": false
+   },
+   {
+    "t": 109.7,
+    "ok": false
+   },
+   {
+    "t": 110.6,
+    "ok": false
+   },
+   {
+    "t": 111.6,
+    "ok": false
+   },
+   {
+    "t": 112.5,
+    "ok": false
+   },
+   {
+    "t": 113.4,
+    "ok": false
+   },
+   {
+    "t": 114.4,
+    "ok": false
+   },
+   {
+    "t": 115.3,
+    "ok": false
+   },
+   {
+    "t": 116.3,
+    "ok": false
+   },
+   {
+    "t": 117.2,
+    "ok": false
+   },
+   {
+    "t": 118.1,
+    "ok": false
+   },
+   {
+    "t": 119.1,
+    "ok": false
+   },
+   {
+    "t": 120.0,
+    "ok": false
+   },
+   {
+    "t": 120.9,
+    "ok": false
+   },
+   {
+    "t": 121.9,
+    "ok": false
+   },
+   {
+    "t": 122.8,
+    "ok": false
+   },
+   {
+    "t": 123.8,
+    "ok": false
+   },
+   {
+    "t": 124.7,
+    "ok": false
+   },
+   {
+    "t": 125.7,
+    "ok": false
+   },
+   {
+    "t": 126.6,
+    "ok": false
+   },
+   {
+    "t": 127.6,
+    "ok": false
+   },
+   {
+    "t": 128.5,
+    "ok": false
+   },
+   {
+    "t": 129.5,
+    "ok": false
+   },
+   {
+    "t": 130.4,
+    "ok": false
+   },
+   {
+    "t": 131.3,
+    "ok": false
+   },
+   {
+    "t": 132.3,
+    "ok": false
+   },
+   {
+    "t": 133.2,
+    "ok": false
+   },
+   {
+    "t": 134.2,
+    "ok": false
+   },
+   {
+    "t": 135.4,
+    "ok": false
+   },
+   {
+    "t": 136.4,
+    "ok": false
+   },
+   {
+    "t": 137.3,
+    "ok": false
+   },
+   {
+    "t": 138.3,
+    "ok": false
+   },
+   {
+    "t": 139.2,
+    "ok": false
+   },
+   {
+    "t": 140.2,
+    "ok": false
+   },
+   {
+    "t": 141.1,
+    "ok": false
+   },
+   {
+    "t": 142.0,
+    "ok": false
+   },
+   {
+    "t": 143.0,
+    "ok": false
+   },
+   {
+    "t": 143.9,
+    "ok": false
+   },
+   {
+    "t": 144.9,
+    "ok": false
+   },
+   {
+    "t": 145.8,
+    "ok": false
+   },
+   {
+    "t": 146.8,
+    "ok": false
+   },
+   {
+    "t": 147.7,
+    "ok": false
+   },
+   {
+    "t": 148.6,
+    "ok": false
+   },
+   {
+    "t": 149.6,
+    "ok": false
+   },
+   {
+    "t": 150.5,
+    "ok": false
+   }
+  ],
+  "ready": false
+ },
+ "notes": [
+  "tick registered"
+ ],
+ "editor_world": "L_ParkNight",
+ "world": "L_ParkNight",
+ "paused_before": true,
+ "paused_after": false,
+ "player_parked": [
+  24000.0,
+  24000.0,
+  200.0
+ ],
+ "move": {
+  "dest": [
+   -1820.0,
+   780.0,
+   113.98
+  ],
+  "result": "<PathFollowingRequestResult.FAILED: 0>",
+  "call": "kw",
+  "status_after": "<PathFollowingStatus.IDLE: 0>"
+ },
+ "walk_start": [
+  0.0,
+  2600.0,
+  113.98
+ ],
+ "reissues": [
+  {
+   "dest": [
+    -1820.0,
+    780.0,
+    113.98
+   ],
+   "result": "<PathFollowingRequestResult.FAILED: 0>",
+   "call": "kw",
+   "status_after": "<PathFollowingStatus.IDLE: 0>"
+  },
+  {
+   "dest": [
+    -1820.0,
+    780.0,
+    113.98
+   ],
+   "result": "<PathFollowingRequestResult.FAILED: 0>",
+   "call": "kw",
+   "status_after": "<PathFollowingStatus.IDLE: 0>"
+  }
+ ],
+ "bones_resolved": [
+  "clavicle.L",
+  "foot.L",
+  "foot.R",
+  "hand.L",
+  "hand.R",
+  "head",
+  "neck",
+  "pelvis",
+  "shin.L",
+  "shin.R",
+  "spine_02",
+  "thigh.L",
+  "thigh.R"
+ ]
+}

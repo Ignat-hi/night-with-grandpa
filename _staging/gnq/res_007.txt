@@ -1,0 +1,9 @@
+ROTPROOF pos Rotator(1,2,3) -> roll=1.0 pitch=2.0 yaw=3.0
+ROTPROOF kw Rotator(roll=10,pitch=20,yaw=30) -> roll=10.0 pitch=20.0 yaw=30.0
+world_before='L_ParkNight'
+load_level(/Game/GrandpaNight/Maps/L_TowerNight)=True
+world_after='L_TowerNight'
+map_name_assert='L_TowerNight'
+sm_actor_rows=77
+wrote E:\GNight\_staging\w42_tower_rot_census.json
+CENSUS DONE

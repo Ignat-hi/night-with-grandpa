@@ -1,0 +1,410 @@
+{
+ "variants": {
+  "cm29": {
+   "mesh": true,
+   "skel": true,
+   "bone_count": 25,
+   "names_match_live": true,
+   "bad_scales": [
+    [
+     "root",
+     100.0
+    ]
+   ],
+   "max_abs_translation": 0.95,
+   "watch": {
+    "pelvis": {
+     "t": [
+      0.0,
+      -0.95,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -0.07,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -0.1612,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -0.1612,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -0.1404,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -0.1005,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "composed_spine02_cm": 1.18,
+   "gate_scales_all_one": false,
+   "gate_composed_118": false,
+   "mesh_half_extent": [
+    35.62,
+    96.03,
+    25.83
+   ],
+   "mesh_origin": [
+    1.27,
+    93.54,
+    -0.53
+   ],
+   "gate_mesh_cm": false,
+   "desc": "CONTROL: cm nodes + x100 pose basis (the live defect)"
+  },
+  "cm31": {
+   "mesh": true,
+   "skel": true,
+   "bone_count": 25,
+   "names_match_live": true,
+   "bad_scales": [],
+   "max_abs_translation": 95.0,
+   "watch": {
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0356,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "composed_spine02_cm": 118.12,
+   "gate_scales_all_one": true,
+   "gate_composed_118": true,
+   "mesh_half_extent": [
+    48.55,
+    169.45,
+    27.32
+   ],
+   "mesh_origin": [
+    0.0,
+    176.86,
+    -2.02
+   ],
+   "gate_mesh_cm": false,
+   "desc": "cm nodes + pose basis /100"
+  },
+  "cm32": {
+   "mesh": true,
+   "skel": true,
+   "bone_count": 25,
+   "names_match_live": true,
+   "bad_scales": [
+    [
+     "root",
+     100.0
+    ]
+   ],
+   "max_abs_translation": 0.95,
+   "watch": {
+    "pelvis": {
+     "t": [
+      0.0,
+      -0.95,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -0.07,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -0.1612,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -0.1612,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -0.1404,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -0.1005,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "composed_spine02_cm": 1.18,
+   "gate_scales_all_one": false,
+   "gate_composed_118": false,
+   "mesh_half_extent": [
+    35.62,
+    96.03,
+    25.83
+   ],
+   "mesh_origin": [
+    1.27,
+    93.54,
+    -0.53
+   ],
+   "gate_mesh_cm": false,
+   "desc": "cm nodes + Pose node REMOVED"
+  },
+  "cm33": {
+   "mesh": true,
+   "skel": true,
+   "bone_count": 25,
+   "names_match_live": true,
+   "bad_scales": [],
+   "max_abs_translation": 95.0,
+   "watch": {
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0356,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "composed_spine02_cm": 118.12,
+   "gate_scales_all_one": true,
+   "gate_composed_118": true,
+   "mesh_half_extent": [
+    35.62,
+    96.03,
+    25.83
+   ],
+   "mesh_origin": [
+    1.27,
+    93.54,
+    -0.53
+   ],
+   "gate_mesh_cm": false,
+   "desc": "cm nodes + pose basis /100 + cluster TLink basis /100"
+  }
+ },
+ "errors": [],
+ "live_control": {
+  "mesh_half_extent": [
+   35.62,
+   25.83,
+   96.03
+  ]
+ }
+}

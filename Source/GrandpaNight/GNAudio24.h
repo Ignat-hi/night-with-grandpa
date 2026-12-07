@@ -3,14 +3,14 @@
 // A USoundWave that went through the import pipeline lives in Content/ as
 // 16-bit, so a 24-bit master is read from disk in C++ and handed to the mixer
 // as 32-bit float through a procedural wave. The reader (FGNWaveReader) and the
-// float payload (UGNFloatProceduralWave) are both load-bearing: see
-// CreateFloatVoiceFrom24BitWave() for why a plain USoundWaveProcedural cannot
-// carry that payload.
+// float payload (UGNFloatProceduralWave) are both load-bearing, and both are
+// consumed by UGNAudioDirector, which owns the 24-bit voice path. There is no
+// second subsystem: a dead UGNAudio24Subsystem used to claim that ownership
+// here, and was deleted because it had zero callers.
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Subsystems/GameInstanceSubsystem.h"
 #include "Sound/SoundWaveProcedural.h"
 #include "AudioMixerTypes.h" // Audio::EAudioMixerStreamDataFormat
 
@@ -95,69 +95,13 @@ public:
 	virtual Audio::EAudioMixerStreamDataFormat::Type GetGeneratedPCMDataFormat() const override;
 };
 
-/**
- * Builds and owns the project's 24-bit voices.
- *
- * A GameInstance subsystem, not a World one: a voice outlives any single map
- * load, and the cache must not be torn down on a level swap.
+/*
+ * There is deliberately no UGNAudio24Subsystem here. It was a GameInstance
+ * subsystem whose four entry points (CreateFloatVoiceFrom24BitWave, GetWaveInfo,
+ * GetGNEngineMaxChannels, IsHighPrecisionPathAvailable) had zero callers in
+ * Source/, Config/ and Content/ — UGNAudioDirector builds and owns the float
+ * voices (GNAudioDirector.cpp StartClipOnVoice). Its cache also returned the
+ * same USoundWaveProcedural twice, and a procedural wave drains its FIFO on
+ * render, so a replay would have been silent. Deleted 2026-12-06 rather than
+ * left as a second, wrong owner of the 24-bit path.
  */
-UCLASS()
-class GRANDPANIGHT_API UGNAudio24Subsystem : public UGameInstanceSubsystem
-{
-	GENERATED_BODY()
-
-public:
-	virtual void Deinitialize() override;
-
-	/**
-	 * Mix rate the project wants. A file that disagrees is still built at the
-	 * file's own rate and logged, because resampling here would discard exactly
-	 * the precision the 24-bit source was kept for.
-	 */
-	UPROPERTY(BlueprintReadOnly, Category = "GN|Audio24")
-	float TargetSampleRate = 48000.f;
-
-	/**
-	 * Reads a 24-bit WAV and returns a float procedural voice for it, cached by
-	 * path so a repeat request neither re-reads the file nor allocates a second
-	 * voice.
-	 *
-	 * Returns nullptr with a specific reason in OutError when the file is
-	 * missing, not a RIFF/WAVE, has no `fmt ` before its `data`, is truncated,
-	 * or uses a channel count / bit depth this reader will not guess at.
-	 * OutDurationSeconds is zero on failure and is the voice's own Duration on
-	 * success, on both the fresh and the cached path.
-	 */
-	UFUNCTION(BlueprintCallable, Category = "GN|Audio24")
-	USoundWaveProcedural* CreateFloatVoiceFrom24BitWave(const FString& FilePath, FString& OutError, float& OutDurationSeconds);
-
-	/** Header facts only, no payload decode. Same failure modes as above. */
-	UFUNCTION(BlueprintCallable, Category = "GN|Audio24")
-	bool GetWaveInfo(const FString& FilePath, FGNWaveInfo& OutInfo, FString& OutError) const;
-
-	/**
-	 * The engine's declared ceiling on audio channel count (MAX_AUDIOCHANNELS,
-	 * AudioDefines.h:10). This is the ini-settable maximum, NOT the live
-	 * device's channel count: FAudioDevice::GetMaxChannels() is a cvar- and
-	 * platform-scaled runtime value and needs a live FAudioDevice to ask.
-	 */
-	UFUNCTION(BlueprintPure, Category = "GN|Audio24")
-	static int32 GetGNEngineMaxChannels();
-
-	/**
-	 * False when the process cannot render audio at all — a dedicated server, a
-	 * commandlet, or -nosound. A voice built under -nosound is not broken, it
-	 * is simply never pulled, so callers can skip the whole read.
-	 */
-	UFUNCTION(BlueprintPure, Category = "GN|Audio24")
-	static bool IsHighPrecisionPathAvailable();
-
-private:
-	/**
-	 * Strong refs by path. TWeakObjectPtr would be wrong here: a queued voice
-	 * with no owner is collected mid-playback, the line goes silent, and
-	 * nothing in this class would report it.
-	 */
-	UPROPERTY(Transient)
-	TMap<FString, TObjectPtr<USoundWaveProcedural>> VoiceCache;
-};

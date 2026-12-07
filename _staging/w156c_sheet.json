@@ -1,0 +1,47 @@
+{
+  "file": "E:\\GNight\\_staging\\geo\\GN_CloakCloth_sim.fbx",
+  "arrays": [
+    {
+      "name": "Vertices",
+      "declared": 13758,
+      "parsed": 13758,
+      "line": 33
+    },
+    {
+      "name": "PolygonVertexIndex",
+      "declared": 27000,
+      "parsed": 27000,
+      "line": 36
+    },
+    {
+      "name": "Normals",
+      "declared": 13758,
+      "parsed": 13758,
+      "line": 45
+    },
+    {
+      "name": "Colors",
+      "declared": 18344,
+      "parsed": 18344,
+      "line": 54
+    },
+    {
+      "name": "UV",
+      "declared": 9172,
+      "parsed": 9172,
+      "line": 63
+    },
+    {
+      "name": "UVIndex",
+      "declared": 4586,
+      "parsed": 4586,
+      "line": 66
+    },
+    {
+      "name": "Materials",
+      "declared": 1,
+      "parsed": 1,
+      "line": 75
+    }
+  ]
+}

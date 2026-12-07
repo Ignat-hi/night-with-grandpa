@@ -1,0 +1,48 @@
+audio: expose a player-facing music volume, and the master knob that was dead code
+
+The -4 dBTP fix (65ae158) corrected THIS mix. It cannot answer the next
+listener, because "the music is too loud" is a ratio between music and
+dialogue and only the player knows where they want it. There was no control.
+
+UGNGameUserSettings::MasterLoudnessDb had the whole chain - UPROPERTY(Config)
+persistence, a setter that marshals onto the audio thread through
+SetTransientPrimaryVolume, an apply pass - and ZERO callers. A master knob is
+also not the answer on its own: it moves the music/dialogue ratio by zero.
+
+- MusicLoudnessDb (Config, default 0, clamp -24..+6 dB). 0 dB is byte-identical
+  to the mix REAPER rendered, so a player who never touches the row hears
+  exactly the graded files.
+- Applied at ONE place, the VolumeDb += EarModeGainAdjustmentDb(Role) carrier
+  in StartClipOnVoice, so it rides the same path as the ear-mode and state
+  trims and cannot square against FActiveSound::GetVolume. Music role only.
+- RefreshPlayerMusicTrim() re-levels a PLAYING bed from Tick, so moving the
+  row is audible on a 60 s cue instead of at the next one.
+- MusicVolume (ordinal 3) and MasterVolume (ordinal 4) appended, never
+  inserted: ordinals persist in player configs.
+
+The fix exposed a real defect. Every scalar row used to be an HDR row, so
+"grey the scalars while HDR is inactive" was only accidentally correct.
+r.AllowHDR is ECVF_ReadOnly with default 0, so both new rows would have
+shipped permanently grey on every SDR machine and no tree assertion would have
+seen it - a gated row still renders. Narrowed to IsHDROnlyScalar() and
+asserted directly.
+
+Evidence, fresh process: a Development archive whose cooked config did not even
+contain the key was given MusicLoudnessDb=-6.000000, launched, menu clicked, a
+night played - _staging/w51_musictrim_dev.log:1876 "music trim applied
+trim_db=-6.00 gain=0.5012 delta_db=-6.00", :1890 one-shot gain_db=-3.00
+trim_db=-6.00, :1967 bed gain_db=-8.00 trim_db=-6.00. The authored trims are
+still the authored trims and the player's -6 dB sits on top of each.
+
+Suite 238/237/1 under -nullrhi, 244/243/1 with RHI up (+4 tests, render
+population unchanged at 7, only the intentional EscapeAndLoseGates red).
+
+Render gate: RenderWidgetToPng takes a canvas size (defaults unchanged) and
+gn_settings_full.png photographs the whole page at 1280x1900. 1600 was not
+enough: the assertion GetContentHeight() <= 1600 passed and the PNG still cut
+off Back, because that number describes the 720 layout, not what a taller
+canvas paints. The crop is judged by eyes.
+
+Audit: P0-4 closed; new P1-7 records that the AA row prints "not set" while the
+config holds AAMode=DLSSUltraPerf (root cause: GetSelectableAAModes collapses
+six DLSS rows to one representative, so FindIndex returns INDEX_NONE).

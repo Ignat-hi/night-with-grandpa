@@ -1,0 +1,89 @@
+{
+  "shot_half_fov_h": 17.7,
+  "w7_measured": 37.5,
+  "bare_spawn": {
+    "field_of_view": 90.0,
+    "current_focal_length": 35.0,
+    "aspect_ratio": 1.7778,
+    "current_horizontal_fov": 37.4974,
+    "filmback": {
+      "sensor_width": "TypeError: 'CameraFilmbackSettings' object is not callable",
+      "sensor_height": "TypeError: 'CameraFilmbackSettings' object is not callable",
+      "sensor_aspect_ratio": "TypeError: 'CameraFilmbackSettings' object is not callable",
+      "squeeze_factor": "TypeError: 'CameraFilmbackSettings' object is not callable",
+      "min_focal_length": "TypeError: 'CameraFilmbackSettings' object is not callable",
+      "max_focal_length": "TypeError: 'CameraFilmbackSettings' object is not callable",
+      "aspect_ratio": "TypeError: 'CameraFilmbackSettings' object is not callable"
+    },
+    "lens_settings": {
+      "sensor_width": "TypeError: 'CameraLensSettings' object is not callable",
+      "sensor_height": "TypeError: 'CameraLensSettings' object is not callable",
+      "sensor_aspect_ratio": "TypeError: 'CameraLensSettings' object is not callable",
+      "squeeze_factor": "TypeError: 'CameraLensSettings' object is not callable",
+      "min_focal_length": "TypeError: 'CameraLensSettings' object is not callable",
+      "max_focal_length": "TypeError: 'CameraLensSettings' object is not callable",
+      "aspect_ratio": "TypeError: 'CameraLensSettings' object is not callable"
+    },
+    "crop_settings": {
+      "sensor_width": "TypeError: 'PlateCropSettings' object is not callable",
+      "sensor_height": "TypeError: 'PlateCropSettings' object is not callable",
+      "sensor_aspect_ratio": "TypeError: 'PlateCropSettings' object is not callable",
+      "squeeze_factor": "TypeError: 'PlateCropSettings' object is not callable",
+      "min_focal_length": "TypeError: 'PlateCropSettings' object is not callable",
+      "max_focal_length": "TypeError: 'PlateCropSettings' object is not callable",
+      "aspect_ratio": "TypeError: 'PlateCropSettings' object is not callable"
+    },
+    "get_horizontal_field_of_view": 37.4974,
+    "get_vertical_field_of_view": 21.6186,
+    "actor_class": "CineCameraActor"
+  },
+  "write_roundtrip": {},
+  "sequences": {
+    "CS_01_Gate": {
+      "asset_path": "/Game/GrandpaNight/Cutscenes/CS_01_Gate",
+      "get_bindings_status": "ok",
+      "bindings": [
+        {
+          "binding_name": "CS_01_Gate_Cam",
+          "template_status": "ok",
+          "template_class": "CineCameraActor",
+          "is_cine_camera": false
+        }
+      ]
+    },
+    "CS_02_Factory": {
+      "asset_path": "/Game/GrandpaNight/Cutscenes/CS_02_Factory",
+      "get_bindings_status": "ok",
+      "bindings": [
+        {
+          "binding_name": "CS_02_Factory_Cam",
+          "template_status": "ok",
+          "template_class": "CineCameraActor",
+          "is_cine_camera": false
+        }
+      ]
+    },
+    "CS_03_Dawn": {
+      "asset_path": "/Game/GrandpaNight/Cutscenes/CS_03_Dawn",
+      "get_bindings_status": "ok",
+      "bindings": [
+        {
+          "binding_name": "CS_03_Dawn_Cam",
+          "template_status": "ok",
+          "template_class": "CineCameraActor",
+          "is_cine_camera": false
+        }
+      ]
+    }
+  },
+  "errors": [
+    "Q1 exception: Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/w11b_fov_truth.py\", line 135, in <module>\n    st, _ = safe(cam.set_current_focal_length, f)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'CineCameraComponent' object has no attribute 'set_current_focal_length'\n"
+  ],
+  "engine_semantics": {
+    "UCameraComponent::FieldOfView default": "CameraComponent.cpp:79 -> 90.0",
+    "is_FOV_full_or_half": "FULL horizontal FOV",
+    "proof": "CameraStackTypes.cpp:331 HalfXFOV = DegreesToRadians(ViewInfo.FOV / 2.f); :339 MatrixHalfFOV = ViewInfo.FOV * PI / 360.0f  ('division by 360 instead of 180 because we want the half-FOV'); header CameraComponent.h:37 'The horizontal field of view (in degrees)'; CineCameraComponent.cpp:301 RadiansToDegrees(2.f * Atan(CropedSensorWidth/(2.f*CurrentFocalLength)))",
+    "half_angle_for_half_fov_17_7": "field_of_view must be 35.4, not 17.7",
+    "half_angle_implied_by_w7_37_5": 18.75
+  }
+}

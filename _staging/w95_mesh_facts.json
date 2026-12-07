@@ -1,0 +1,20 @@
+{
+ "mesh_path": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
+ "bounds_origin": [
+  0.0,
+  18.681,
+  172.031
+ ],
+ "bounds_box_extent": [
+  49.218,
+  66.174,
+  162.554
+ ],
+ "bounds_sphere_radius": 182.278,
+ "height_cm_from_box": 325.1,
+ "width_cm_from_box": 98.4,
+ "depth_cm_from_box": 132.3,
+ "bp_component_count": 1,
+ "bp_error": "'SkeletalMeshComponent' object has no attribute 'get_relative_scale3d'",
+ "skeleton_error": "'SkeletalMesh' object has no attribute 'get_skeleton'"
+}

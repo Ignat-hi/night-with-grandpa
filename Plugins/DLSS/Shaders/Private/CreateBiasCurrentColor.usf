@@ -46,19 +46,20 @@ void CreateBiasCurrentColorMain(
 	uint GroupIndex : SV_GroupIndex)
 {
 
-	uint2 PixelPos = min(DispatchThreadId + DepthStencil_ViewportMin, DepthStencil_ViewportMax - 1);
+	uint2 PixelPos = DispatchThreadId + DepthStencil_ViewportMin;
 	uint2 OutputPixelPos = BiasCurrentColor_ViewportMin + DispatchThreadId;
-	const bool bInsideViewport = all(PixelPos.xy < DepthStencil_ViewportMax);
-
-	BRANCH
-	if (!bInsideViewport)
-		return;
 
 	const uint kResponsiveStencilMask = CustomOffset;
-	
-	int2 SceneStencilUV = (int2)PixelPos;
-	uint SceneStencilRef = StencilTexture.Load(int3(SceneStencilUV, 0)) STENCIL_COMPONENT_SWIZZLE;
-	float bIsResponsiveDLSSPixel = (SceneStencilRef == kResponsiveStencilMask) ? 1.f : 0.f;
+
+	// Pixels outside the depth stencil viewport get no bias (0) instead of duplicating the
+	// edge stencil value into the mask.
+	float bIsResponsiveDLSSPixel = 0.f;
+	if (all(PixelPos < DepthStencil_ViewportMax))
+	{
+		int2 SceneStencilUV = (int2)PixelPos;
+		uint SceneStencilRef = StencilTexture.Load(int3(SceneStencilUV, 0)) STENCIL_COMPONENT_SWIZZLE;
+		bIsResponsiveDLSSPixel = (SceneStencilRef == kResponsiveStencilMask) ? 1.f : 0.f;
+	}
 
 	OutBiasCurrentColorTexture[OutputPixelPos] = bIsResponsiveDLSSPixel;
 }

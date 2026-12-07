@@ -64,6 +64,7 @@
 #include "Misc/AutomationTest.h"
 
 #include "Blueprint/WidgetTree.h"
+#include "Components/Border.h"      // UBorder - the accent bar is located through its own cached geometry
 #include "Components/TextBlock.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -192,15 +193,22 @@ namespace GNRenderTestsPrivate
 	 * coordinates: it reports what is actually on screen and lets the assertion
 	 * ask a question about it. Every number in the report below came out of here.
 	 */
-	TArray<FColourRun> MeasureRuns(const TArray<FColor>& Pixels, int32 X, int32 Tolerance = 3)
+	TArray<FColourRun> MeasureRuns(const TArray<FColor>& Pixels, int32 X,
+		int32 Tolerance = 3, int32 Width = DrawW)
 	{
 		TArray<FColourRun> Runs;
-		const int32 Height = Pixels.Num() / DrawW;
-		if (X < 0 || X >= DrawW)
+		// ⛔ THE STRIDE COMES FROM THE CANVAS, NOT FROM DrawW (RV25-4). The function
+		// used to divide by the global while RenderWidgetToPng supports a taller
+		// canvas for the settings page - so measuring any non-1280 capture would
+		// have walked the buffer at the wrong stride and produced flat runs that
+		// are not runs. No caller does that today; the parameter is here so the
+		// next one can.
+		const int32 Height = (Width > 0) ? (Pixels.Num() / Width) : 0;
+		if (X < 0 || X >= Width)
 		{
 			return Runs;
 		}
-		auto At = [&Pixels, X](int32 Y) -> FColor { return Pixels[Y * DrawW + X]; };
+		auto At = [&Pixels, X, Width](int32 Y) -> FColor { return Pixels[Y * Width + X]; };
 		FColourRun Current;
 		Current.StartY = 0;
 		Current.Colour = At(0);
@@ -223,94 +231,6 @@ namespace GNRenderTestsPrivate
 		return Runs;
 	}
 
-	/** The first run whose luminance is within `Factor` of Target, and at least
-	 *  MinLength pixels tall - a menu row is taller than a hairline, and a match
-	 *  two pixels high is an antialiased glyph, not a slab. */
-	bool FindRunNearLuminance(const TArray<FColourRun>& Runs, float Target,
-		float Factor, int32 MinLength, FColourRun& Out)
-	{
-		for (const FColourRun& Run : Runs)
-		{
-			if (Run.Length() < MinLength || Target <= 0.0f)
-			{
-				continue;
-			}
-			const float Lum = PixelLuminance(Run.Colour);
-			if (Lum >= Target / Factor && Lum <= Target * Factor)
-			{
-				Out = Run;
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/** The ACCENT BAR column's reddest flat run, and how red it is.
-	 *
-	 *  Returned as an out-parameter rather than a bool because the caller has to
-	 *  print the number either way: a check that reports only pass/fail makes a
-	 *  near-miss indistinguishable from a hit. */
-	int32 ReddestDelta(const TArray<FColourRun>& Runs, int32 MinLength, FColourRun& Out)
-	{
-		int32 Best = 0;
-		for (const FColourRun& Run : Runs)
-		{
-			if (Run.Length() < MinLength)
-			{
-				continue;
-			}
-			const int32 Delta = Run.Colour.R - Run.Colour.B;
-			if (Delta > Best)
-			{
-				Best = Delta;
-				Out = Run;
-			}
-		}
-		return Best;
-	}
-
-	/** WHERE the accent bar is, found by scanning rather than assumed.
-	 *
-	 *  This used to be `constexpr int32 AccentX = 58;` with the comment "the
-	 *  backdrop's padding is 56 and the bar is 3px wide, both authored in
-	 *  GNMenuWidget.cpp". That is a hardcoded layout constant in a test, and it
-	 *  rots silently: the run measured column 58 as #000000, R-B = 0, a
-	 *  single pixel at y=0 - which reads identically whether the bar moved,
-	 *  whether the padding changed, or whether the bar is genuinely gone. The
-	 *  failure message named a column, not a defect.
-	 *
-	 *  A layout number belongs in one place. So this scans every column for the
-	 *  reddest qualifying run and reports where it found it, and the assertion
-	 *  below asks the question that was always meant: is there a red bar on this
-	 *  page at all, is it at least a few pixels tall, and is it redder than blue.
-	 *  That is stronger than the hardcoded version, not weaker - it cannot be
-	 *  satisfied by a page that lost the bar, which the old one could be, by
-	 *  simply having its padding change.
-	 */
-	struct FAccentHit
-	{
-		int32 X = INDEX_NONE;
-		int32 Delta = 0;
-		FColourRun Run;
-	};
-
-	static FAccentHit LocateAccentBar(const TArray<FColor>& Pixels, int32 MinLength)
-	{
-		FAccentHit Best;
-		for (int32 X = 0; X < DrawW; ++X)
-		{
-			const TArray<FColourRun> Runs = MeasureRuns(Pixels, X);
-			FColourRun Run;
-			const int32 Delta = ReddestDelta(Runs, MinLength, Run);
-			if (Delta > Best.Delta)
-			{
-				Best.X = X;
-				Best.Delta = Delta;
-				Best.Run = Run;
-			}
-		}
-		return Best;
-	}
 
 	/** A standalone game instance, so the settings page has a REAL model behind
 	 *  it. Without one the page is a single Back row, and "the settings page
@@ -337,7 +257,18 @@ namespace GNRenderTestsPrivate
 			}
 			GameInstance->InitializeStandalone(TEXT("GNMenuRenderWorld"));
 			World = GameInstance->GetWorld();
-			return Test.TestNotNull(TEXT("InitializeStandalone produced a world"), World);
+			if (!Test.TestNotNull(TEXT("InitializeStandalone produced a world"), World))
+			{
+				// ⛔ TEARDOWN ON THE FAILURE PATH (RV25-5). The caller returns false
+				// without Destroy(), so an initialized instance left alive here would
+				// keep UGNMenuSystem and its pause-retry ticker in the process for the
+				// rest of the automation run - perturbing every later test in the same
+				// process, which is exactly what the teardown comment above exists to
+				// prevent.
+				Destroy();
+				return false;
+			}
+			return true;
 		}
 
 		void Destroy()
@@ -386,7 +317,9 @@ namespace GNRenderTestsPrivate
 		// Width/Height default to the 1280x720 frame every existing caller wants,
 		// and exist as parameters for ONE reason: a page taller than 720 px can
 		// only be photographed whole on a taller canvas. The settings page is now
-		// such a page (21 rows, ~1200 px of content), and its LAST rows - the
+		// such a page - its live row count and content height are printed by the
+		// settings test rather than restated here, which is the fix for the stale
+		// "21 rows / ~1200 px" this comment used to carry - and its LAST rows - the
 		// volume rows and the Back row that lets a player leave - are exactly the
 		// ones a 720 px capture cannot show. A gate that cannot see the bottom of
 		// the page is a gate with a blind spot at the one row that is a soft-lock
@@ -619,9 +552,24 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 	// AccentX = 58, derived from "the backdrop's padding is 56 and the bar is 3px
 	// wide". That is gone: a layout constant duplicated in a test is the same
 	// class of error as the actor-label and actor-name mixup, and it rots
-	// silently. The bar is located by scanning every column - see
-	// LocateAccentBar - so this block only needs the one probe column.
+	// silently. The bar is now located from its OWN widget's geometry (see the
+	// accent block below), so this block only needs the one probe column.
+	//
+	// ⛔ AND THE PROBE COLUMN IS GUARDED (RV25-4). 300 is a test choice, not a
+	// layout constant - it cannot be derived without knowing font metrics - so
+	// the one thing that can be asserted is that it still lies INSIDE the row
+	// region. BackdropX has moved before (56 -> 72); if it ever grows past the
+	// probe, the whole column becomes backdrop, `Longest` becomes the backdrop,
+	// and the slab assertion would fail naming a slab rather than the probe.
+	const FGNMenuSpacing& ProbeSpace = GNMenuLayout::Spacing();
+	const int32 SlabLeft = static_cast<int32>(ProbeSpace.BackdropX + ProbeSpace.AccentWidth);
+	const int32 SlabRight = DrawW - static_cast<int32>(ProbeSpace.BackdropX);
 	constexpr int32 ProbeX = 300;
+	TestTrue(FString::Printf(
+			TEXT("the probe column %d is inside the slab region [%d .. %d] - a probe that "
+				 "left it would measure backdrop and call it a row"),
+			ProbeX, SlabLeft, SlabRight),
+		ProbeX > SlabLeft && ProbeX < SlabRight);
 	const TArray<FColourRun> Runs = MeasureRuns(Pixels, ProbeX);
 	AddInfo(FString::Printf(TEXT("column x=%d split into %d flat runs"),
 		ProbeX, Runs.Num()));
@@ -637,10 +585,16 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 		}
 	}
 
-	// The slab: the longest flat run in the content column, which is the one that
-	// runs from the last row to the bottom of the frame. Picked by length rather
-	// than by index, because the index depends on font metrics and a row's start
-	// Y is not a number anyone should be told to hardcode.
+	// WHAT THE LONGEST RUN ACTUALLY IS (RV25-7). It is the BACKDROP below the
+	// last row - measured y=412..719, #05060A on the committed capture - not a
+	// row slab. The comment here used to call it "the slab", and the assertion
+	// below used to say "the row slab is dark", which sent a reader debugging a
+	// light row to a statement about the backdrop. The check that can actually
+	// fail for a light row slab is the separate shipped-grey loop further down,
+	// which scans every run for the #A1A1AB the class-default brush measured.
+	// What THIS run is good for is that the page's lower half is the authored
+	// dark and not the engine default, and the bottom-edge assertion below is
+	// what makes "it is the backdrop" a measurement rather than a name.
 	const FColourRun* Longest = nullptr;
 	for (const FColourRun& Run : Runs)
 	{
@@ -678,8 +632,17 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 		Longest->Colour.R, Longest->Colour.G, Longest->Colour.B,
 		PixelLuminance(Longest->Colour), RowRunCount));
 
-	TestTrue(TEXT("the row slab is dark, not the engine's light grey"),
+	TestTrue(TEXT("the backdrop below the rows is dark, not the engine's light grey"),
 		BrightestChannel(Longest->Colour) < 0x80);
+
+	// And it IS the backdrop below the rows, not a row: the run reaches the
+	// frame's last pixel row. Without this the assertion above is just "some
+	// long run is dark", which is what a row would also be.
+	TestTrue(FString::Printf(
+			TEXT("the long run below the rows reaches the frame's bottom edge (y %d..%d of %d) - "
+				 "that is the backdrop, not a row"),
+			Longest->StartY, Longest->EndY, DrawH),
+		Longest->EndY == DrawH - 1);
 
 	// The shipped defect, as an assertion rather than a story. The flag is
 	// accumulated and asserted once, at the end - a TestFalse(..., false) written
@@ -720,22 +683,69 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 	// the bar is on screen at all, which the pre-fix code could not pass because
 	// the bar did not exist.
 	//
-	// ⛔ IT USED TO PIN A COLUMN. `constexpr int32 AccentX = 58` with the comment
-	// "the backdrop's padding is 56 and the bar is 3px wide". That measured
-	// #000000, R-B = 0, one pixel at y=0 - a failure message that named a column
-	// instead of a defect, and that would have gone GREEN the moment the padding
-	// moved even with the bar deleted. The bar is now located by scanning.
-	const FAccentHit Accent = LocateAccentBar(Pixels, /*MinLength=*/6);
-	AddInfo(FString::Printf(
-		TEXT("accent bar located at x=%d (the old hardcoded column was 58): reddest run "
-			 "y %d..%d, #%02X%02X%02X, R-B = %d"),
-		Accent.X, Accent.Run.StartY, Accent.Run.EndY,
-		Accent.Run.Colour.R, Accent.Run.Colour.G, Accent.Run.Colour.B, Accent.Delta));
+	// ⛔ IT USED TO PIN A COLUMN, AND THEN IT SCANNED - AND BOTH WERE WRONG.
+	// `constexpr int32 AccentX = 58` measured #000000, R-B = 0, one pixel at
+	// y=0: a failure message that named a column instead of a defect. The scan
+	// that replaced it (LocateAccentBar) was re-run by RV25 against the committed
+	// capture and its winner was x=67, y=164..172, #0A0200, R-B=10 - which is
+	// 60 px ABOVE the first row, a red subpixel fringe of the subtitle. The real
+	// bar columns measured R-B 2/2/0 and never reached the scan's own >8 bar, so
+	// the assertion below passed on text antialiasing and would have stayed green
+	// with the bar deleted. That is the exact species this file exists to
+	// refuse, one level down from the one it was written for.
+	//
+	// So the bar is located the only way a pixel test can locate it without
+	// hardcoding a coordinate: through the BORDER'S OWN cached geometry, read
+	// after the draw that produced this framebuffer. FWidgetRenderer draws at the
+	// origin of an exactly DrawW x DrawH target, so absolute Slate geometry is
+	// buffer coordinates. The assertion is relational - the bar's centre pixel
+	// must be redder than the slab a few px to its right at the same height -
+	// which no text fringe can satisfy, because the sample point is derived from
+	// the widget the row built for the bar and a fringe is not there.
+	//
+	// The bar is a child of the row, not of this widget: the row's tree is
+	// GNMenuRowAccentBox (USizeBox, width = Spacing().AccentWidth) wrapping
+	// GNMenuRowAccent (UBorder, the bar) - GNMenuWidget.cpp:1695-1696.
+	const UGNMenuRowWidget* const FirstRow = Widget->GetRows()[0].Get();
+	const UWidget* const AccentWidget = FirstRow != nullptr && FirstRow->WidgetTree != nullptr
+		? FirstRow->WidgetTree->FindWidget(TEXT("GNMenuRowAccent"))
+		: nullptr;
+	if (!TestNotNull(TEXT("row 0 built the GNMenuRowAccent border - the bar itself, not its "
+						   "antialiasing"), AccentWidget))
+	{
+		return false;
+	}
+	const FGeometry AccentGeometry = AccentWidget->GetCachedGeometry();
+	const FVector2D AccentPos = AccentGeometry.GetAbsolutePosition();
+	const FVector2D AccentSize = AccentGeometry.GetAbsoluteSize();
 	TestTrue(FString::Printf(
-			TEXT("the accent bar is on screen SOMEWHERE on this page and redder than it is blue "
-				 "(best column x=%d, R-B = %d, needed > 8)"),
-			Accent.X, Accent.Delta),
-		Accent.X != INDEX_NONE && Accent.Delta > 8);
+			TEXT("the accent bar has real geometry (%.1f,%.1f %.1fx%.1f), one "
+				 "Spacing().AccentWidth = %.0f px wide"),
+			AccentPos.X, AccentPos.Y, AccentSize.X, AccentSize.Y, ProbeSpace.AccentWidth),
+		AccentSize.X >= 1.0f && AccentSize.X <= ProbeSpace.AccentWidth + 1.0f
+			&& AccentSize.Y >= 10.0f && AccentPos.X >= 0.0f && AccentPos.Y >= 0.0f);
+
+	const int32 BarX = FMath::Clamp(
+		FMath::RoundToInt32(AccentPos.X + AccentSize.X * 0.5f), 0, DrawW - 1);
+	const int32 BarY = FMath::Clamp(
+		FMath::RoundToInt32(AccentPos.Y + AccentSize.Y * 0.5f), 0, DrawH - 1);
+	const int32 SlabX = FMath::Clamp(
+		BarX + FMath::RoundToInt32(AccentSize.X) + 4, 0, DrawW - 1);
+	const FColor BarPixel = Pixels[BarY * DrawW + BarX];
+	const FColor SlabPixel = Pixels[BarY * DrawW + SlabX];
+	const int32 BarDelta = static_cast<int32>(BarPixel.R) - static_cast<int32>(BarPixel.B);
+	const int32 SlabDelta = static_cast<int32>(SlabPixel.R) - static_cast<int32>(SlabPixel.B);
+	AddInfo(FString::Printf(
+		TEXT("accent bar from its own geometry: x %d, y %d (%.1fx%.1f). Bar #%02X%02X%02X, "
+			 "R-B = %d; slab at x=%d #%02X%02X%02X, R-B = %d"),
+		BarX, BarY, AccentSize.X, AccentSize.Y,
+		BarPixel.R, BarPixel.G, BarPixel.B, BarDelta,
+		SlabX, SlabPixel.R, SlabPixel.G, SlabPixel.B, SlabDelta));
+	TestTrue(FString::Printf(
+			TEXT("the accent bar's own pixel is redder than the slab beside it "
+				 "(bar R-B %d at x=%d vs slab R-B %d at x=%d)"),
+			BarDelta, BarX, SlabDelta, SlabX),
+		BarDelta > SlabDelta && BarDelta > 0);
 
 	// ⛔ THE MAIN MENU'S THREE ROWS FIT - AND THE HONEST WAY TO ASK IS ARITHMETIC,
 	// NOT PIXEL COUNTING.
@@ -849,9 +859,37 @@ bool FGNMenuMainHoverRendersTheAnimatedState::RunTest(const FString& Parameters)
 	}
 
 	// The state BEFORE, and the state AFTER a settled hover, read from the row
-	// itself. The render below is then a third, independent witness: it is the
-	// only one that says the difference reached the screen.
+	// itself, plus TWO captures of the same widget - REST first, then hovered -
+	// because a struct assertion is not a claim about the screen.
+	//
+	// ⛔ THE REST FRAME IS THE HALF THAT WAS MISSING (RV25-2). This test used to
+	// render ONE frame, the hovered one, and assert only `White > 0` - and White
+	// counts any pixel with R, G and B above 96, which the title and the eyebrow
+	// supply on every frame. So deleting `HoverWash->SetBrushColor(Look.Wash)`
+	// and `Accent->SetBrushColor(Look.Accent)` from ApplyAppearance
+	// (GNMenuWidget.cpp:1948-1967) would leave the struct assertion below green
+	// (it reads the anim values, not the pixels) and `White > 0` green (the
+	// header text is still there), with the hover no longer reaching the screen
+	// at all - the exact regression the comment above claims this test exists to
+	// catch. The difference is now measured by comparing the two captures.
 	const FGNMenuButtonAnim::FAppearance Rest = Row->GetAppearance();
+
+	int32 RestWhite = 0;
+	int32 RestOpaque = 0;
+	TArray<FColor> RestPixels;
+	if (!RenderWidgetToPng(Widget, TEXT("gn_menu_main_rest.png"), RestWhite, RestOpaque, &RestPixels))
+	{
+		AddError(TEXT("the resting menu could not be rendered to a PNG, so there is no "
+					  "before-frame to compare the hover against"));
+		return false;
+	}
+	if (RestPixels.Num() != DrawW * DrawH)
+	{
+		AddError(FString::Printf(
+			TEXT("the rest capture is %d px, not %dx%d - the comparison below would read "
+				 "past the buffer"), RestPixels.Num(), DrawW, DrawH));
+		return false;
+	}
 
 	// 30 frames of 1/60 s, stepped through the SAME AdvanceAppearance the
 	// per-frame tick uses - not a single big jump, because the exponential kernel
@@ -886,6 +924,61 @@ bool FGNMenuMainHoverRendersTheAnimatedState::RunTest(const FString& Parameters)
 		*(FPaths::ProjectSavedDir() / TEXT("shots") / TEXT("gn_menu_main_hover.png"))));
 
 	TestTrue(TEXT("the hovered menu still drew text"), White > 0);
+	TestTrue(TEXT("and the rest frame that it is compared against drew text too"),
+		RestWhite > 0);
+
+	// The comparison. Error metric: the largest channel difference between the
+	// two captures of the same widget. The measured pair on the committed PNGs
+	// differs in 1763 pixels with a maximum delta of 160 at (73,238) - the accent
+	// bar, which is the row's own widget and moves on hover. A 500-pixel floor and
+	// a 24-level peak leave room for a restyle but cannot be met by a hover that
+	// never reaches the screen: two identical frames differ in 0 pixels at delta 0.
+	if (Pixels.Num() != RestPixels.Num())
+	{
+		AddError(FString::Printf(
+			TEXT("the hover capture is %d px against the rest capture's %d - the frames "
+				 "cannot be compared"), Pixels.Num(), RestPixels.Num()));
+		return false;
+	}
+	int32 DifferingPixels = 0;
+	int32 MaxDelta = 0;
+	int32 MaxX = INDEX_NONE;
+	int32 MaxY = INDEX_NONE;
+	for (int32 Y = 0; Y < DrawH; ++Y)
+	{
+		for (int32 X = 0; X < DrawW; ++X)
+		{
+			const FColor& Before = RestPixels[Y * DrawW + X];
+			const FColor& After = Pixels[Y * DrawW + X];
+			const int32 Delta = FMath::Max3(
+				FMath::Abs(static_cast<int32>(After.R) - static_cast<int32>(Before.R)),
+				FMath::Abs(static_cast<int32>(After.G) - static_cast<int32>(Before.G)),
+				FMath::Abs(static_cast<int32>(After.B) - static_cast<int32>(Before.B)));
+			if (Delta > 0)
+			{
+				++DifferingPixels;
+			}
+			if (Delta > MaxDelta)
+			{
+				MaxDelta = Delta;
+				MaxX = X;
+				MaxY = Y;
+			}
+		}
+	}
+	AddInfo(FString::Printf(
+		TEXT("hover vs rest: %d px differ, max channel delta %d at (%d,%d)"),
+		DifferingPixels, MaxDelta, MaxX, MaxY));
+	TestTrue(FString::Printf(
+			TEXT("the settled hover is visible in the pixels, not only in the anim struct "
+				 "(%d px differ, needed >= 500)"),
+			DifferingPixels),
+		DifferingPixels >= 500);
+	TestTrue(FString::Printf(
+			TEXT("and the strongest difference is a real colour change, not dithering "
+				 "(max channel delta %d, needed >= 24)"),
+			MaxDelta),
+		MaxDelta >= 24);
 
 	return true;
 }
@@ -1023,9 +1116,13 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 				  "expectations are in the same language"),
 		GNMenuLoc::HasOverride());
 
-	// The entrance, settled. 18 rows at 55px is 1120px of content on a 720px
-	// frame, so the SCROLL BOX is what makes this page usable - and the first
-	// row is the one a player sees, so it has to be arrived before the shutter.
+	// The entrance, settled. The page is the 2 non-model rows plus every discrete
+	// and scalar setting row the model lists - 24 today (17 + 5, plus
+	// NitsCalibration and Back; GNMenuSystem.cpp:1997-2045) - which is well past a
+	// 720px frame, so the SCROLL BOX is what makes this page usable. The live
+	// height is printed by the assertion near the end of this function rather than
+	// restated here. The first row is the one a player sees, so it has to be
+	// arrived before the shutter.
 	Widget->AdvanceReveal(0.9f, 45);
 
 	const int32 Rows = Widget->GetRows().Num();
@@ -1048,14 +1145,16 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 	//
 	// What is here instead is the identity, read off the built tree.
 	//
-	// ? AND THE NON-MMODEL COUNT IS 2, NOT 1. The leading literal is the number
-	// of rows on this page that are NOT settings, and the block above is why it
-	// is not simply read off the page: `1` was Back, and the HDR nits calibration
-	// row now sits in front of it (GNMenuWidget.cpp, RebuildRows) because
-	// outcome #8 was unreachable from a player until a row dispatched
-	// EGNMenuAction::NitsCalibration existed. The count is still derived from the
-	// model rather than written down - 18 -> 19 here, and the model terms below
-	// are what make that a fact about the product instead of a snapshot.
+	// ? AND THE NON-MODEL COUNT IS 2, NOT 1. The leading literal is the only
+	// number typed here: the rows on this page that are NOT settings. `1` was
+	// Back; the HDR nits calibration row now sits in front of it
+	// (GNMenuWidget.cpp, RebuildRows) because outcome #8 was unreachable from a
+	// player until a row dispatched EGNMenuAction::NitsCalibration existed. The
+	// rest of the identity is read from the model - 17 discrete + 5 scalar today
+	// (GNMenuSystem.cpp:1997-2045), so any row added to either list moves the
+	// expectation with it, and the assertion is a fact about the product instead
+	// of a snapshot. The stale "18 -> 19" this replaced described a page two
+	// rewrites old.
 	//
 	// The identity assertions this block was written for are below and unchanged:
 	// the LAST row is still Back (:1050), which is the row that lets a player
@@ -1132,17 +1231,19 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 
 	// The one assertion in here that is genuinely about the RENDER rather than
 	// about the tree, and it is correct for its purpose. A settings screen with
-	// 18 rows and no value strings on the right would still put white pixels on
-	// the left - which is exactly why the assertions above are here and why this
-	// one alone is not enough.
+	// every row built but no value strings on the right would still put white
+	// pixels on the left - which is exactly why the assertions above are here and
+	// why this one alone is not enough.
 	TestTrue(TEXT("the settings page drew something on screen"),
 		White > 0);
 
 	// ---- THE BOTTOM OF THE PAGE, WHICH A 720p FRAME CANNOT SHOW --------------
 	//
 	// WHY A SECOND CAPTURE AND NOT A BIGGER ONE. gn_settings.png is a 1280x720
-	// frame and the page is ~1200 px of content, so that PNG shows the title and
-	// the first nine rows - Display Mode through Reflections - and stops. Every
+	// frame and the page is taller than it - MEASURED 2026-11-04: 1436 px for 24
+	// rows (`_staging\testrun_w89d_rhi_rhi.log:7241`), and the controls legend
+	// section alone is ~288 px - so that PNG shows the title and the first screen
+	// of rows and stops. Every
 	// row added to the END of the page is therefore invisible to the only render
 	// anyone looks at, which is how two new volume rows could have shipped
 	// unphotographed. It also puts the Back row below the fold, and "can the
@@ -1220,10 +1321,13 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 		Widget->GetContentHeight() <= static_cast<float>(FullHeight));
 
 	// A page that overflows 720px silently loses its bottom rows - and the bottom
-	// row is the way out. MEASURED on 2026-09-30: 18 rows at 55px plus the title
-	// is 1120px, so a 1280x720 frame showed the title and TEN rows and put Back
-	// below the fold, while every assertion in the suite counted 18 rows and
-	// 128 widgets and passed. That is why the rows live in a UScrollBox.
+	// row is the way out. MEASURED on 2026-09-30, when the page had 18 rows: 18 x
+	// 55 px = 990 px of rows plus the title block's ~130 px = 1120 px, so a
+	// 1280x720 frame showed the title and TEN rows and put Back below the fold,
+	// while every assertion in the suite counted that page's rows and widgets and
+	// passed. That is why the rows live in a UScrollBox. (The page has more rows
+	// now; the arithmetic that matters is the same and the live height is printed
+	// by the assertion below.)
 	//
 	// ⛔ AND IT IS NOW ASSERTED RATHER THAN REPORTED, BECAUSE THE ARITHMETIC
 	// EXISTS NOW. The old comment here said "Reported, not asserted: the frame

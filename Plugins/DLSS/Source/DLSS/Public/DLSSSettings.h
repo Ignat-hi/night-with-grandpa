@@ -166,7 +166,7 @@ public:
 		EDLSSPreset DLAAPreset = EDLSSPreset::Default;
 
 	/** DLSS quality mode preset setting. Allows selecting a different DL model than the default */
-	// NOT IMPLEMENTED YET UPROPERTY(Config, EditAnywhere, Category = "DLSS-SR Settings", DisplayName = "DLSS Ultra Quality Preset", AdvancedDisplay)
+	UPROPERTY(Config, EditAnywhere, Category = "DLSS-SR Settings", DisplayName = "DLSS Ultra Quality Preset", AdvancedDisplay)
 		EDLSSPreset DLSSUltraQualityPreset = EDLSSPreset::Default;
 
 	/** DLSS quality mode preset setting. Allows selecting a different DL model than the default */
@@ -204,7 +204,7 @@ public:
 		EDLSSRRPreset DLAARRPreset = EDLSSRRPreset::Default;
 
 	/** DLSS-RR quality mode preset setting. Allows selecting a different DL model than the default */
-	// NOT IMPLEMENTED YET UPROPERTY(Config, EditAnywhere, Category = "DLSS-SR Settings", DisplayName = "DLSS Ultra Quality Preset", AdvancedDisplay)
+	UPROPERTY(Config, EditAnywhere, Category = "DLSS-RR Settings", DisplayName = "DLSS-RR Ultra Quality Preset", AdvancedDisplay)
 		EDLSSRRPreset DLSSRRUltraQualityPreset = EDLSSRRPreset::Default;
 
 	/** DLSS-RR quality mode preset setting. Allows selecting a different DL model than the default */

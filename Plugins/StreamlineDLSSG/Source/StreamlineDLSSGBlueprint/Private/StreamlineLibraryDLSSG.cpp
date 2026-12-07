@@ -299,7 +299,7 @@ void UStreamlineLibraryDLSSG::SetDLSSGMode(EStreamlineDLSSGMode DLSSGMode)
 #endif	// WITH_STREAMLINE
 }
 
-STREAMLINEDLSSGBLUEPRINT_API void UStreamlineLibraryDLSSG::GetDLSSGFrameTiming(float& FrameRateInHertz, int32& FramesPresented)
+void UStreamlineLibraryDLSSG::GetDLSSGFrameTiming(float& FrameRateInHertz, int32& FramesPresented)
 {
 	TRY_INIT_STREAMLINE_DLSSG_LIBRARY_AND_RETURN(void());
 
@@ -313,7 +313,10 @@ bool UStreamlineLibraryDLSSG::GetDLSSGIsVsyncSupportAvailable()
 #if WITH_STREAMLINE
 	return IsStreamlineVsyncSupportAvailable();
 #else
-	return true;
+	// Non-Streamline stub: every sibling stub reports absence (GetDLSSGMode returns Off,
+	// IsDLSSGSupported is false). Claiming vsync support here would let a UI advertise a
+	// feature that cannot exist on this platform at all.
+	return false;
 #endif
 }
 

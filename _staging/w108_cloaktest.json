@@ -1,0 +1,321 @@
+{
+ "frame": 228,
+ "phase": "done",
+ "errors": [
+  "set mesh nocloth: SkeletalMeshComponent: Failed to convert parameter 'new_mesh' when calling function 'SkeletalMeshComponent.SetSkeletalMeshAsset' on 'Charact",
+  "set mesh nocloth: SkeletalMeshComponent: Failed to convert parameter 'new_mesh' when calling function 'SkeletalMeshComponent.SetSkeletalMeshAsset' on 'Charact",
+  "set mesh nocloth: SkeletalMeshComponent: Failed to convert parameter 'new_mesh' when calling function 'SkeletalMeshComponent.SetSkeletalMeshAsset' on 'Charact"
+ ],
+ "notes": [
+  "tick callback registered"
+ ],
+ "shots": [
+  {
+   "label": "w108_orig_az000",
+   "png": "E:/GNight/Saved/shots\\w108_orig_az000.png",
+   "variant": "orig",
+   "azimuth": 0.0,
+   "mesh_on_component": "GN_Grandpa_v43",
+   "cam_loc": [
+    300.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "scale": 1.0,
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "frame": 106
+  },
+  {
+   "label": "w108_nocloth_az000",
+   "png": "E:/GNight/Saved/shots\\w108_nocloth_az000.png",
+   "variant": "nocloth",
+   "azimuth": 0.0,
+   "mesh_on_component": "GN_Grandpa_v43",
+   "cam_loc": [
+    300.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "scale": 1.0,
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "frame": 133
+  },
+  {
+   "label": "w108_orig_az090",
+   "png": "E:/GNight/Saved/shots\\w108_orig_az090.png",
+   "variant": "orig",
+   "azimuth": 90.0,
+   "mesh_on_component": "GN_Grandpa_v43",
+   "cam_loc": [
+    0.0,
+    2900.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "scale": 1.0,
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "frame": 149
+  },
+  {
+   "label": "w108_nocloth_az090",
+   "png": "E:/GNight/Saved/shots\\w108_nocloth_az090.png",
+   "variant": "nocloth",
+   "azimuth": 90.0,
+   "mesh_on_component": "GN_Grandpa_v43",
+   "cam_loc": [
+    0.0,
+    2900.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "scale": 1.0,
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "frame": 165
+  },
+  {
+   "label": "w108_orig_az225",
+   "png": "E:/GNight/Saved/shots\\w108_orig_az225.png",
+   "variant": "orig",
+   "azimuth": 225.0,
+   "mesh_on_component": "GN_Grandpa_v43",
+   "cam_loc": [
+    -212.13,
+    2387.87,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "scale": 1.0,
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "frame": 181
+  },
+  {
+   "label": "w108_nocloth_az225",
+   "png": "E:/GNight/Saved/shots\\w108_nocloth_az225.png",
+   "variant": "nocloth",
+   "azimuth": 225.0,
+   "mesh_on_component": "GN_Grandpa_v43",
+   "cam_loc": [
+    -212.13,
+    2387.87,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "scale": 1.0,
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "frame": 197
+  }
+ ],
+ "dup": {
+  "duplicated": true,
+  "clothing_before": [
+   "/Game/GN_Character/GN_Grandpa_v43_probeA.GN_Grandpa_v43_probeA:ChaosClothAssetSKMClothingAsset_0"
+  ],
+  "cleared": "err SkeletalMesh: Property 'MeshClothingAssets' for attribute 'mesh_clothing_assets' on 'SkeletalMesh' is read-only and cannot be set",
+  "clothing_after": [
+   "/Game/GN_Character/GN_Grandpa_v43_probeA.GN_Grandpa_v43_probeA:ChaosClothAssetSKMClothingAsset_0"
+  ],
+  "saved": true
+ },
+ "scale": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "cloth_census": "census err census_cloth_binding() required argument 'mesh_lod_index' (pos 2) not found",
+ "editor_world": "L_ParkNight",
+ "bones_after_scale": {
+  "root": [
+   0.0,
+   2600.0,
+   20.0
+  ],
+  "head": [
+   13.11,
+   2613.11,
+   175.05
+  ],
+  "foot_l": [
+   18.81,
+   2605.5,
+   32.03
+  ],
+  "hand_l": [
+   15.6,
+   2579.33,
+   111.31
+  ],
+  "_head_above_root_cm": 155.05
+ },
+ "applied": [
+  {
+   "shot": "orig_az000",
+   "mesh": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43"
+  },
+  {
+   "shot": "orig_az090",
+   "mesh": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43"
+  },
+  {
+   "shot": "orig_az225",
+   "mesh": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43"
+  }
+ ]
+}

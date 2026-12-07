@@ -1,0 +1,397 @@
+{
+ "errors": [
+  "author: 'tuple' object has no attribute 'stages'"
+ ],
+ "notes": [],
+ "census_before": {
+  "attrs": [
+   "asset_path",
+   "assign",
+   "cast",
+   "copy",
+   "export_text",
+   "failures",
+   "get_editor_property",
+   "import_text",
+   "passed",
+   "set_editor_properties",
+   "set_editor_property",
+   "stages",
+   "static_struct",
+   "to_dict",
+   "to_tuple"
+  ],
+  "passed": "True",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+  "stages": [
+   {
+    "attrs": [
+     "assign",
+     "cast",
+     "copy",
+     "export_text",
+     "get_editor_property",
+     "import_text",
+     "notes",
+     "numbers",
+     "passed",
+     "set_editor_properties",
+     "set_editor_property",
+     "stage",
+     "static_struct",
+     "to_dict",
+     "to_tuple"
+    ],
+    "stage": "load",
+    "passed": "True",
+    "notes": "/Game/GN_Character/CA_GN_Cloak",
+    "numbers": {
+     "is_chaos_cloth_asset": 1.0
+    }
+   },
+   {
+    "attrs": [
+     "assign",
+     "cast",
+     "copy",
+     "export_text",
+     "get_editor_property",
+     "import_text",
+     "notes",
+     "numbers",
+     "passed",
+     "set_editor_properties",
+     "set_editor_property",
+     "stage",
+     "static_struct",
+     "to_dict",
+     "to_tuple"
+    ],
+    "stage": "cast",
+    "passed": "True",
+    "notes": "class=ChaosClothAsset",
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "num_collections": 1.0
+    }
+   },
+   {
+    "attrs": [
+     "assign",
+     "cast",
+     "copy",
+     "export_text",
+     "get_editor_property",
+     "import_text",
+     "notes",
+     "numbers",
+     "passed",
+     "set_editor_properties",
+     "set_editor_property",
+     "stage",
+     "static_struct",
+     "to_dict",
+     "to_tuple"
+    ],
+    "stage": "collections",
+    "passed": "True",
+    "notes": "PinWeights,MaxDistance,TearMask",
+    "numbers": {
+     "sim_verts": 5153.0,
+     "tethers": 5153.0,
+     "weight_maps": 3.0,
+     "sim_data_valid": 1.0,
+     "render_data_valid": 1.0
+    }
+   }
+  ]
+ },
+ "author": {
+  "attrs": [
+   "count",
+   "index"
+  ],
+  "stages": []
+ },
+ "census_after": {
+  "attrs": [
+   "asset_path",
+   "assign",
+   "cast",
+   "copy",
+   "export_text",
+   "failures",
+   "get_editor_property",
+   "import_text",
+   "passed",
+   "set_editor_properties",
+   "set_editor_property",
+   "stages",
+   "static_struct",
+   "to_dict",
+   "to_tuple"
+  ],
+  "passed": "True",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+  "stages": [
+   {
+    "attrs": [
+     "assign",
+     "cast",
+     "copy",
+     "export_text",
+     "get_editor_property",
+     "import_text",
+     "notes",
+     "numbers",
+     "passed",
+     "set_editor_properties",
+     "set_editor_property",
+     "stage",
+     "static_struct",
+     "to_dict",
+     "to_tuple"
+    ],
+    "stage": "load",
+    "passed": "True",
+    "notes": "/Game/GN_Character/CA_GN_Cloak",
+    "numbers": {
+     "is_chaos_cloth_asset": 1.0
+    }
+   },
+   {
+    "attrs": [
+     "assign",
+     "cast",
+     "copy",
+     "export_text",
+     "get_editor_property",
+     "import_text",
+     "notes",
+     "numbers",
+     "passed",
+     "set_editor_properties",
+     "set_editor_property",
+     "stage",
+     "static_struct",
+     "to_dict",
+     "to_tuple"
+    ],
+    "stage": "cast",
+    "passed": "True",
+    "notes": "class=ChaosClothAsset",
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "num_collections": 1.0
+    }
+   },
+   {
+    "attrs": [
+     "assign",
+     "cast",
+     "copy",
+     "export_text",
+     "get_editor_property",
+     "import_text",
+     "notes",
+     "numbers",
+     "passed",
+     "set_editor_properties",
+     "set_editor_property",
+     "stage",
+     "static_struct",
+     "to_dict",
+     "to_tuple"
+    ],
+    "stage": "collections",
+    "passed": "True",
+    "notes": "PinWeights,MaxDistance,TearMask",
+    "numbers": {
+     "sim_verts": 5153.0,
+     "tethers": 5153.0,
+     "weight_maps": 3.0,
+     "sim_data_valid": 1.0,
+     "render_data_valid": 1.0
+    }
+   }
+  ]
+ },
+ "binding_s0": {
+  "attrs": [
+   "asset_path",
+   "assign",
+   "cast",
+   "copy",
+   "export_text",
+   "failures",
+   "get_editor_property",
+   "import_text",
+   "passed",
+   "set_editor_properties",
+   "set_editor_property",
+   "stages",
+   "static_struct",
+   "to_dict",
+   "to_tuple"
+  ],
+  "passed": "True",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+  "stages": [
+   {
+    "attrs": [
+     "assign",
+     "cast",
+     "copy",
+     "export_text",
+     "get_editor_property",
+     "import_text",
+     "notes",
+     "numbers",
+     "passed",
+     "set_editor_properties",
+     "set_editor_property",
+     "stage",
+     "static_struct",
+     "to_dict",
+     "to_tuple"
+    ],
+    "stage": "section_table",
+    "passed": "True",
+    "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32590 verts=16704 BOUND] ",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 0.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0
+    }
+   },
+   {
+    "attrs": [
+     "assign",
+     "cast",
+     "copy",
+     "export_text",
+     "get_editor_property",
+     "import_text",
+     "notes",
+     "numbers",
+     "passed",
+     "set_editor_properties",
+     "set_editor_property",
+     "stage",
+     "static_struct",
+     "to_dict",
+     "to_tuple"
+    ],
+    "stage": "binding",
+    "passed": "True",
+    "notes": "LOD 0 section 0 -> UNBOUND",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 0.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0
+    }
+   }
+  ]
+ },
+ "binding_s2": {
+  "attrs": [
+   "asset_path",
+   "assign",
+   "cast",
+   "copy",
+   "export_text",
+   "failures",
+   "get_editor_property",
+   "import_text",
+   "passed",
+   "set_editor_properties",
+   "set_editor_property",
+   "stages",
+   "static_struct",
+   "to_dict",
+   "to_tuple"
+  ],
+  "passed": "True",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+  "stages": [
+   {
+    "attrs": [
+     "assign",
+     "cast",
+     "copy",
+     "export_text",
+     "get_editor_property",
+     "import_text",
+     "notes",
+     "numbers",
+     "passed",
+     "set_editor_properties",
+     "set_editor_property",
+     "stage",
+     "static_struct",
+     "to_dict",
+     "to_tuple"
+    ],
+    "stage": "section_table",
+    "passed": "True",
+    "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32590 verts=16704 BOUND] ",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 1.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0
+    }
+   },
+   {
+    "attrs": [
+     "assign",
+     "cast",
+     "copy",
+     "export_text",
+     "get_editor_property",
+     "import_text",
+     "notes",
+     "numbers",
+     "passed",
+     "set_editor_properties",
+     "set_editor_property",
+     "stage",
+     "static_struct",
+     "to_dict",
+     "to_tuple"
+    ],
+    "stage": "binding",
+    "passed": "True",
+    "notes": "LOD 0 section 2 -> wrapper ChaosClothAssetSKMClothingAsset_2 -> CA_GN_Cloak (1 sim model(s))",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 1.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0,
+     "resolved_is_wrapper": 1.0,
+     "inner_asset_is_chaos": 1.0,
+     "inner_sim_models": 1.0
+    }
+   }
+  ]
+ },
+ "phase": "done"
+}

@@ -18,14 +18,14 @@
 //
 //   * Every runtime caller of the three public footstep entry points was a
 //     console command. Across the whole module:
-//         PlayFootstep      <- gn.audio.step   (GNAudioDirector.cpp:2934)
-//         PlaySurfaceStep   <- gn.audio.step2  (GNAudioDirector.cpp:3074)
-//         PlayPuddleSplash  <- gn.audio.splash (GNAudioDirector.cpp:3093)
+//         PlayFootstep      <- gn.audio.step   (GNAudioDirector.cpp:3289)
+//         PlaySurfaceStep   <- gn.audio.step2  (GNAudioDirector.cpp:3416)
+//         PlayPuddleSplash  <- gn.audio.splash (GNAudioDirector.cpp:3454)
 //     Every other reference is the declaration or a test. So the shipped build
 //     was SILENT on the player's own footsteps.
 //
 //   * The seam that three research notes name as "the natural place to drive
-//     this" has no implementer. OnFootstepTaken (GNCharacter.h:547) is a
+//     this" has no implementer. OnFootstepTaken (GNCharacter.h:762) is a
 //     BlueprintImplementableEvent, and a latin1 byte scan of all 647 files under
 //     Content/ (643 .uasset + 4 .umap) finds "OnFootstepTaken" in 0 of them and
 //     "K2Node_OverrideFunction" in 0 of them. The same scan's POSITIVE control
@@ -36,7 +36,7 @@
 //
 // In a game whose antagonist hunts by sound, a player who cannot hear themselves
 // walk is not a polish item. Worse, it was an INCONSISTENCY: the same steps were
-// still reported to UAISense_Hearing::ReportNoiseEvent (GNCharacter.cpp:1693), so
+// still reported to UAISense_Hearing::ReportNoiseEvent (GNCharacter.cpp:2277), so
 // Grandpa heard them and the audio bus stayed empty.
 //
 // ===========================================================================
@@ -166,7 +166,7 @@ namespace GNFootstepTestPrivate
 			//   direct PlaySurfaceStep=1 -> the audio path itself is completely healthy
 			//
 			// and ResolveLocalPlayerController gates on that iterator
-			// (GNAudioDirector.cpp:2708), so EmitPlayerFootsteps returned at its
+			// (GNAudioDirector.cpp:3073-3080), so EmitPlayerFootsteps returned at its
 			// `if (!Pawn)` guard with no log line at all. The product was never broken.
 			// UGGameInstance::InitializeStandalone builds and InitWorld()s a world but
 			// does not take it the last step to "actors are initialized", which a real
@@ -377,7 +377,7 @@ bool FGNFootstepFiresOnPlayerMovementTest::RunTest(const FString& Parameters)
 	// fast path on the private `bIsLocalPlayerController`, which is only ever set
 	// by an explicit designation - SpawnActor alone does not set it, and a
 	// standalone synthesized world has no ULocalPlayer to set it indirectly.
-	// So ResolveLocalPlayerController (GNAudioDirector.cpp:2696) walked the
+	// So ResolveLocalPlayerController (GNAudioDirector.cpp:3061) walked the
 	// controller list, rejected this one on IsLocalController(), returned nullptr,
 	// and the emitter returned at its `if (!Pawn)` guard before reaching ANY of the
 	// logic this test is about. The failure it produced was honest and correctly
@@ -413,7 +413,7 @@ bool FGNFootstepFiresOnPlayerMovementTest::RunTest(const FString& Parameters)
 	}
 
 	// Read the cadence OFF THE PAWN rather than typing 120, the same discipline
-	// GNCharacter.h:440-444 asks of its own readers. It also lets the stimulus be
+	// GNCharacter.h:633 asks of its own readers. It also lets the stimulus be
 	// expressed in the product's units: one interval plus a margin, so a retune
 	// of FootstepIntervalDistance moves the stimulus with it instead of leaving
 	// the test pinned to a constant that has since moved.
@@ -759,13 +759,15 @@ bool FGNFootstepSurfaceMappingTest::RunTest(const FString& Parameters)
 	// The three slots, NAMED rather than counted: a test asserting "3 rows" passes
 	// just as happily if the three rows are the wrong three rows.
 	//
-	// ⛔ BOTH SIDES CAST TO int32 AND THAT IS NOT OPTIONAL STYLE. UE 5.8's
-	// FAutomationTestBase has NO templated TestEqual - AutomationTest.h:1985-2003
-	// enumerates int32, int64, SIZE_T, float, double, FVector, FTransform,
-	// FRotator, FColor, FLinearColor, TCHAR*, FStringView, FString, FUtf8StringView,
-	// FText and FName, and nothing else. Passing two EGNSurface values would not
-	// compile. The cast is the house pattern as well as the only legal one
-	// (GameplayParkTests.cpp:1087-1093 does exactly this on EGNSceneId), and the
+	// ⛔ THE COMMENT HERE USED TO SAY THE CASTS WERE COMPULSORY, AND THAT WAS
+	// FALSE. It claimed FAutomationTestBase had no templated TestEqual and that
+	// passing two EGNSurface values "would not compile". UE 5.9 does have one —
+	// `template<typename ValueType> bool TestEqual(const TCHAR* What, const
+	// ValueType& Actual, const ValueType& Expected)` at AutomationTest.h:2324-2333
+	// — and an uncast comparison is legal exactly because of it; the volume test
+	// relies on that overload, uncast, at GNAudioVolumeTests.cpp:204-211. The
+	// casts are kept because they are the house pattern (GameplayParkTests.cpp
+	// does the same on EGNSceneId), NOT because the language requires them. The
 	// `What` string carries the enum names so a failure stays diagnosable.
 	TestEqual(TEXT("SurfaceType_Default maps to WetConcrete (0) - it is what DetermineSurfaceType returns "
 		"for a null material, and with zero PhysicalMaterial assets in the project it is what every "

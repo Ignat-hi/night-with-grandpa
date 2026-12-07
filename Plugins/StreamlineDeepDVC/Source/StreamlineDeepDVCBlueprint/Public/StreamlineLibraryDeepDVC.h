@@ -40,7 +40,6 @@ enum class EStreamlineDeepDVCMode : uint8
 UCLASS(MinimalAPI)
 class  UStreamlineLibraryDeepDVC : public UBlueprintFunctionLibrary
 {
-	friend class FStreamlineBlueprintModule;
 	GENERATED_BODY()
 public:
 
@@ -81,7 +80,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Streamline|DeepDVC", meta = (DisplayName = "Set DeepDVC Intensity"))
 	static UE_API void SetDeepDVCIntensity(float Intensity);
 
-	/* Read the console variables to infer the current DeepDVC intensity ("r.Streamline.DeepDVC.Intensity) */
+	/* Read the console variable to infer the current DeepDVC intensity (r.Streamline.DeepDVC.Intensity) */
 	UFUNCTION(BlueprintPure, Category = "Streamline|DeepDVC", meta = (DisplayName = "Get DeepDVC Intensity"))
 	static UE_API float GetDeepDVCIntensity();
 
@@ -89,7 +88,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Streamline|DeepDVC", meta = (DisplayName = "Set DeepDVC  Saturation Boost"))
 	static UE_API void SetDeepDVCSaturationBoost(float Intensity);
 
-	/* Read the console variables to infer the current DeepDVC saturation boost ("r.Streamline.DeepDVC.SaturationBoost) */
+	/* Read the console variable to infer the current DeepDVC saturation boost (r.Streamline.DeepDVC.SaturationBoost) */
 	UFUNCTION(BlueprintPure, Category = "Streamline|DeepDVC", meta = (DisplayName = "Get DeepDVC Saturation Boost"))
 	static UE_API float GetDeepDVCSaturationBoost();
 

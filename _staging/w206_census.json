@@ -1,0 +1,157 @@
+{
+ "errors": [],
+ "notes": [],
+ "library": "<class 'GNClothAuthorLibrary'>",
+ "has": {
+  "census_cloth_asset": true,
+  "census_cloth_binding": true,
+  "repair_cloth_sim_constraints": true,
+  "author_cloth_asset": true,
+  "bind_cloth_asset_to_section": true
+ },
+ "cloth_census": {
+  "b_passed": "ERR 'GNClothAuthorResult' object has no attribute 'b_passed'",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+  "stages": [
+   {
+    "stage": "load",
+    "b_passed": null,
+    "notes": "/Game/GN_Character/CA_GN_Cloak",
+    "numbers": {
+     "is_chaos_cloth_asset": 1.0
+    }
+   },
+   {
+    "stage": "cast",
+    "b_passed": null,
+    "notes": "class=ChaosClothAsset",
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "num_collections": 1.0
+    }
+   },
+   {
+    "stage": "collections",
+    "b_passed": null,
+    "notes": "PinWeights,MaxDistance,TearMask",
+    "numbers": {
+     "sim_verts": 5153.0,
+     "tethers": 5153.0,
+     "weight_maps": 3.0,
+     "sim_data_valid": 1.0,
+     "render_data_valid": 1.0
+    }
+   }
+  ]
+ },
+ "binding_s0": {
+  "b_passed": "ERR 'GNClothAuthorResult' object has no attribute 'b_passed'",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+  "stages": [
+   {
+    "stage": "section_table",
+    "b_passed": null,
+    "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32590 verts=16704 BOUND] ",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 0.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0
+    }
+   },
+   {
+    "stage": "binding",
+    "b_passed": null,
+    "notes": "LOD 0 section 0 -> UNBOUND",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 0.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0
+    }
+   }
+  ]
+ },
+ "binding_s1": {
+  "b_passed": "ERR 'GNClothAuthorResult' object has no attribute 'b_passed'",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+  "stages": [
+   {
+    "stage": "section_table",
+    "b_passed": null,
+    "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32590 verts=16704 BOUND] ",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 0.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0
+    }
+   },
+   {
+    "stage": "binding",
+    "b_passed": null,
+    "notes": "LOD 0 section 1 -> UNBOUND",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 0.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0
+    }
+   }
+  ]
+ },
+ "binding_s2": {
+  "b_passed": "ERR 'GNClothAuthorResult' object has no attribute 'b_passed'",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+  "stages": [
+   {
+    "stage": "section_table",
+    "b_passed": null,
+    "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32590 verts=16704 BOUND] ",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 1.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0
+    }
+   },
+   {
+    "stage": "binding",
+    "b_passed": null,
+    "notes": "LOD 0 section 2 -> wrapper ChaosClothAssetSKMClothingAsset_2 -> CA_GN_Cloak (1 sim model(s))",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 1.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0,
+     "resolved_is_wrapper": 1.0,
+     "inner_asset_is_chaos": 1.0,
+     "inner_sim_models": 1.0
+    }
+   }
+  ]
+ },
+ "phase": "done"
+}

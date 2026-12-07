@@ -1,0 +1,94 @@
+{
+ "pairs": [
+  {
+   "anim": "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "anim_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "mesh_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "same_asset": true
+  },
+  {
+   "anim": "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "anim_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "mesh_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "same_asset": true
+  },
+  {
+   "anim": "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge.GN_Grandpa_Anim_GN_Endo_GN_Charge",
+   "anim_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "mesh_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "same_asset": true
+  },
+  {
+   "anim": "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.GN_Grandpa_Anim_GN_Endo_GN_Grab",
+   "anim_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "mesh_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "same_asset": true
+  }
+ ],
+ "assets": {
+  "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43": {
+   "path": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
+   "loaded": true,
+   "class": "SkeletalMesh",
+   "skeleton_prop": "skeleton",
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "skeleton_bones": null
+  },
+  "/Game/GN_Character/GN_Grandpa.GN_Grandpa": {
+   "path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+   "loaded": true,
+   "class": "SkeletalMesh",
+   "skeleton_prop": "skeleton",
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "skeleton_bones": null
+  },
+  "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton": {
+   "path": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "loaded": true,
+   "class": "Skeleton",
+   "errors": [
+    "skeleton: Skeleton: Failed to find property 'skeleton' for attribute '",
+    "target_skeleton: Skeleton: Failed to find property 'target_skeleton' for attr"
+   ],
+   "skeleton": null,
+   "skeleton_bones": null
+  },
+  "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.GN_Grandpa_Anim_GN_Endo_GN_Idle": {
+   "path": "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "loaded": true,
+   "class": "AnimSequence",
+   "skeleton_prop": "skeleton",
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "skeleton_bones": null,
+   "play_length_s": 2.967
+  },
+  "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk": {
+   "path": "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "loaded": true,
+   "class": "AnimSequence",
+   "skeleton_prop": "skeleton",
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "skeleton_bones": null,
+   "play_length_s": 1.3
+  },
+  "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge.GN_Grandpa_Anim_GN_Endo_GN_Charge": {
+   "path": "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge.GN_Grandpa_Anim_GN_Endo_GN_Charge",
+   "loaded": true,
+   "class": "AnimSequence",
+   "skeleton_prop": "skeleton",
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "skeleton_bones": null,
+   "play_length_s": 1.467
+  },
+  "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.GN_Grandpa_Anim_GN_Endo_GN_Grab": {
+   "path": "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.GN_Grandpa_Anim_GN_Endo_GN_Grab",
+   "loaded": true,
+   "class": "AnimSequence",
+   "skeleton_prop": "skeleton",
+   "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "skeleton_bones": null,
+   "play_length_s": 0.767
+  }
+ },
+ "mesh_bone_names_error": "SkeletalMesh: Failed to find property 'ref_skeleton' for attribute 'ref_skeleton' on 'SkeletalMesh'"
+}

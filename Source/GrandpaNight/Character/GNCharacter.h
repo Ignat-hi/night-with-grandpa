@@ -7,7 +7,7 @@
 //
 //   verb     resource   gives you            costs you            key
 //   LISTEN   stamina    hearing (audio)      your sprint reserve  Ctrl
-//   PEEK     battery    sight (visual)       torch charge         ⛔ none
+//   PEEK     battery    sight (visual)       torch charge         Q
 //   LIGHT    battery    sight + the beam     torch charge         F
 //   SPRINT   stamina    escape               torch nothing        Shift
 //
@@ -20,11 +20,11 @@
 // Tests/GNFearToolsTests.cpp ("ListenSurvivesAnEmptyBattery").
 //
 // WHY PEEK COSTS BATTERY. Peeking is the visual verb, and in this game looking
-// means the torch — GDD.md:28 hides you in bushes, the gazebo, the toilet and the
+// means the torch — GDD.md:77 hides you in bushes, the gazebo, the toilet and the
 // carousel, all of which you cannot see past without the beam. So peek spends
 // the same charge the beam does, and it is refused outright when the light is
 // off. That is what gives listen and peek different *meanings* and not merely
-// different animations: listening is the Factory verb (GDD.md:29, «Фонарик тут
+// different animations: listening is the Factory verb (GDD.md:78, «Фонарик тут
 // почти бесполезен ... приходится идти на слух»), peeking is the Park verb.
 
 #pragma once
@@ -74,8 +74,9 @@ enum class EGNBatteryBand : uint8
 };
 
 /**
- * One line of the controls legend: the key caps as a player reads them, the
- * verb in both languages, and the FKeys the line claims are bound.
+ * One line of the controls legend: WHICH input action it describes, the key caps
+ * as a player reads them, the verb in both languages, and the FKeys the line
+ * claims are bound.
  *
  * Declared at file scope, above the UCLASS, like EGNBatteryBand above it. Two
  * reasons, and NEITHER of them is "UHT would reject it": a nested struct of a
@@ -87,6 +88,21 @@ enum class EGNBatteryBand : uint8
  */
 struct FGNControlLegendRow
 {
+	/** The UInputAction subobject this line describes, by the name its MakeAction
+	 *  call in the constructor gives it: "GNIA_Crouch", "GNIA_Sprint", ...
+	 *
+	 *  THE IDENTITY, and it exists so a pairing is assertable. Keys, KeysRu and
+	 *  the verbs are copy; without this field nothing said WHOSE copy, and review
+	 *  finding M4 proved it: swapping the MappedKeys of the crouch and sprint
+	 *  rows left every assertion green while the settings screen told a player
+	 *  that C sprints and Shift crouches.
+	 *
+	 *  FName rather than an enum or a UInputAction pointer. The constructor
+	 *  already names every action "GNIA_<Verb>" at its MakeAction call, so this is
+	 *  the identity the source already carries; an enum would be a second list to
+	 *  go stale, and a pointer would tie this static table to a CDO instance that
+	 *  does not exist when the table is built. */
+	FName ActionName;
 	/** "W A S D", "Ctrl", "Esc" - what is printed on the key caps. */
 	FString Keys;
 	/** The same label in Russian, WHERE THE LABEL IS A WORD RATHER THAN A CAP.
@@ -162,7 +178,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
 	TObjectPtr<UInputAction> SprintAction;
 
-	/** GDD.md:167: «прыгает по настилам» — the decking jumps the Tower is built
+	/** GDD.md:232: «прыгает по настилам» — the decking jumps the Tower is built
 	 *  around. SpaceBar, which GAMEPLAY_LOOP.md §6.5 reserves for breath-hold
 	 *  *inside a HideVolume*; that volume does not exist yet, so Space is free
 	 *  and a later breath-hold binding must defer to bCanJump the way §6.5
@@ -297,7 +313,7 @@ public:
 	float GetFlashlightBatterySeconds() const { return FlashlightBatterySeconds; }
 
 	/**
-	 * Battery pickup. GDD.md:42 «батарейки собираются по уровню».
+	 * Battery pickup. GDD.md:91 «батарейки собираются по уровню».
 	 *
 	 * ⛔ NO PICKUP ACTOR EXISTS and this file cannot make one — it would be a
 	 * .uasset under Content/, which is outside this change's write set. What
@@ -540,7 +556,7 @@ public:
 	 *  over every .uasset/.umap found none), so nothing could ever open it,
 	 *  `bSprintActive` was false forever, and the loudness axis topped out at
 	 *  walk 0.55 — below `AGNThreat::ChargeHearingThreshold` 0.75
-	 *  (GNThreat.h:67). Sprint, and with it the whole chase beat, was
+	 *  (GNThreat.h:66). Sprint, and with it the whole chase beat, was
 	 *  unreachable. The cause was ownership, not a missing wire: the thing that
 	 *  should have been raising the gate is a Chase state machine that did not
 	 *  exist anywhere in the module.
@@ -603,10 +619,11 @@ public:
 	// literals it typed itself. A test that re-declares 0.55 and 0.75 tests its
 	// own arithmetic; a test that reads them off the CDO tests the design.
 	//
-	// GetGaitNoiseLoudness is the important one: it is the SAME expression
-	// EmitFootstepNoise evaluates, so asserting through it cannot pass while the
-	// shipped path computes something else. The multipliers are read-only here;
-	// nothing outside the class writes them.
+	// GetGaitNoiseLoudness and EmitFootstepNoise both call ComputeGaitLoudness
+	// (private, below), so asserting through the getter cannot pass while the
+	// shipped path computes something else. They used to be two hand-copied
+	// blocks, which made that guarantee a comment with no mechanism behind it.
+	// The multipliers are read-only here; nothing outside the class writes them.
 
 	/** Emitted loudness for a gait, exactly as EmitFootstepNoise computes it.
 	 *  0.2475 crouched, 0.55 walking, 1.65 sprinting at the shipped defaults. */
@@ -724,28 +741,22 @@ public:
 	/**
 	 * Peek: lean out without stepping out.
 	 *
-	 * ⛔ ⛔ THERE IS NO KEY FOR THIS AND NONE IS INVENTED HERE. The seven real
-	 * bindings are Move (WASD+arrows), Look (mouse), Flashlight (F), Listen
-	 * (LeftControl), Crouch (C), Sprint (LeftShift), Jump (SpaceBar) —
-	 * InitializeInputBootstrap, and there is no eighth MapKey in it. E is NOT
-	 * bound: GDD.md:43 reserves E for cover/hide («Укрытия (E)»), and
-	 * ui_spec §2.5 item N-4 files that as a separate `GNIA_Interact` action plus
-	 * a HideVolume actor. Silently taking E here would collide with the GDD's
-	 * own verb and pre-empt N-4. Sharing Ctrl with listen would destroy the
-	 * distinction this function exists to create. So peek is shipped as a
-	 * complete, callable ability with no key, and the key is reported as an LO /
-	 * Config decision rather than guessed at.
+	 * BOUND TO Q. This block used to say "THERE IS NO KEY FOR THIS", and that was
+	 * true when it was written: peek had a full implementation, six tests, an FOV
+	 * offset and a camera move, and no way in. The key, the `PeekAction` member
+	 * (above) and the Q MapKey in InitializeInputBootstrap were added afterwards;
+	 * the prohibition is preserved here as history, not as a rule. The current
+	 * input table is nine UInputActions and sixteen MapKey entries.
 	 *
-	 * WHY NO `PeekAction` MEMBER EITHER. The runtime IMC is read back by
-	 * UGNUIStatics::FormatControlsList (GNUIStatics.cpp:367-448), which renders
-	 * one line per action and joins that action's keys — an action mapped to
-	 * nothing would render as a literal "Peek — " row in the Controls tab, i.e.
-	 * shipping a visible defect to avoid an invisible one. A Blueprint may
-	 * instead map a real GNIA_Peek asset onto this function from the level lane.
+	 * E is still NOT bound, and that part of the old block remains the rule:
+	 * GDD.md:92 reserves E for cover/hide («Укрытия (E)»), and ui_spec §2.5 item
+	 * N-4 files that as a separate `GNIA_Interact` action plus a HideVolume actor.
+	 * Q was chosen because it collides with no future verb.
 	 *
 	 * Refused (each with its own [GNLog] line, and each a no-op rather than a
-	 * partial entry): while dead, while the battery is exhausted, and while the
-	 * light is off — peeking is looking, and looking here means the torch.
+	 * partial entry): while dead, while listening (listening claims the eyes and
+	 * forces the torch off), while the battery is exhausted, and while the light
+	 * is off — peeking is looking, and looking here means the torch.
 	 * Ends by itself after PeekMaxDuration, on any movement input, when
 	 * listening starts, when the light goes out, and when the battery dies.
 	 */
@@ -788,12 +799,24 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
-	/** Builds the runtime IMC + 7 UInputActions. Called from the constructor and
-	 *  nowhere else: SetupPlayerInputComponent binds these actions, and the engine
-	 *  calls that BEFORE BeginPlay, so assets created in BeginPlay are still null
-	 *  at bind time and every keypress is silently dropped. AddMappingContext is
-	 *  the only half that needs BeginPlay, because it requires a LocalPlayer. */
+	/** Builds the runtime IMC + nine UInputActions (eight verbs plus the menu).
+	 *  Called from the constructor and nowhere else: SetupPlayerInputComponent
+	 *  binds these actions, and the engine calls that BEFORE BeginPlay, so assets
+	 *  created in BeginPlay are still null at bind time and every keypress is
+	 *  silently dropped. There is no Blueprint-override path - see the function's
+	 *  own comment for why the old early-return branch was unreachable. */
 	void InitializeInputBootstrap();
+
+	/** Adds DefaultMappingContext to the owning local player's Enhanced Input
+	 *  subsystem, if a player controller and local player exist and the context is
+	 *  not already applied.
+	 *
+	 *  TWO CALLERS, on purpose: BeginPlay (the initial spawn) and
+	 *  SetupPlayerInputComponent (a pawn spawned into an already-begun world runs
+	 *  BeginPlay before possession, so GetController() is null there; PawnClientRestart
+	 *  calls SetupPlayerInputComponent after possession). HasMappingContext makes
+	 *  the pair idempotent. */
+	void AddRuntimeMappingContext();
 
 	/** Fires on every touchdown. Two jobs: the fall-death check and the landing
 	 *  noise. Overridden rather than polled from Tick because Landed() is the
@@ -815,31 +838,31 @@ protected:
 	float FlashlightRange = 2400.0f;
 
 	// ---------------------------------------------------------------------
-	// Battery (GDD.md:42, GDD.md:139) — every number justified against the
+	// Battery (GDD.md:91) — every number justified against the
 	// shipped night length. Read that derivation before changing any of them;
 	// the whole set is a single argument and the numbers are not independent.
 	// ---------------------------------------------------------------------
 	//
 	// THE PACING ANCHOR, measured not guessed. AGrandpaNightGameMode advances
 	// the clock at `CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour`
-	// (GrandpaNightGameMode.cpp:285) with
-	// `float RealSecondsPerGameHour = 60.0f` (GrandpaNightGameMode.h:301) and
-	// ends the night at `CurrentGameHour >= 6.0f` (GrandpaNightGameMode.cpp:306).
+	// (GrandpaNightGameMode.cpp:1686) with
+	// `float RealSecondsPerGameHour = 60.0f` (GrandpaNightGameMode.h:416) and
+	// ends the night at `CurrentGameHour >= 6.0f` (GrandpaNightGameMode.cpp:1743).
 	// So the shipped night is 6 x 60 = 360 s, and the GameMode's own comment at
-	// :278 states that wall-time figure independently ("`6 * RealSecondsPerGameHour`
-	// seconds of WALL time whatever the frame rate"). GDD.md:44 separately
+	// :1679-1685 states that wall-time figure independently ("`6 * RealSecondsPerGameHour`
+	// seconds of WALL time whatever the frame rate"). GDD.md:93 separately
 	// promises «фаза 2 — реальные 8 минут до 6:00», i.e. 480 s, so a
 	// designer-authored night may be up to 480 s. The battery is therefore sized
 	// against 480 and has to be survivable at 360.
 
 	/** Seconds of continuous burn at FlashlightBatteryDrainRate.
 	 *
-	 *  480 = exactly GDD.md:44's 8-minute night, and 1.33x the shipped 360 s.
+	 *  480 = exactly GDD.md:93's 8-minute night, and 1.33x the shipped 360 s.
 	 *  THE INVARIANT: a player who holds the beam on for the whole night
 	 *  reaches dawn, and at the worst legal night length reaches it at exactly
 	 *  zero. The battery may cost you margin; it may never cost you the night.
 	 *  A capacity under 360 s would make "light on all night" fatal, which
-	 *  contradicts GDD.md:44's «дожить» and turns a pacing pressure into a
+	 *  contradicts GDD.md:93's «дожить» and turns a pacing pressure into a
 	 *  deathtrap with no counterplay.
 	 *
 	 *  Also exactly divisible by the 5-cell gauge of ui_spec §4.3 (96 s/cell),
@@ -851,7 +874,7 @@ protected:
 	/** Charge units burned per second while the beam is lit or a peek is
 	 *  running. 1.0 makes one unit one second, which is the same convention
 	 *  UpdateSprint already uses for the stamina pool ("One stamina unit is one
-	 *  second of sprint", GNCharacter.cpp:284-285), so the two resources are
+	 *  second of sprint", GNCharacter.cpp:575), so the two resources are
 	 *  read the same way in the HUD and in the log. */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
 	float FlashlightBatteryDrainRate = 1.0f;
@@ -862,7 +885,7 @@ protected:
 	 *  240 makes the BREAK-EVEN DUTY CYCLE EXACTLY 50 %: over a 360 s night,
 	 *  180 s in the beam and 180 s in the dark is precisely neutral, above half
 	 *  you finish short and below half you finish ahead. That single number is
-	 *  what turns GDD.md:42's «экономь» into arithmetic a player can do in their
+	 *  what turns GDD.md:91's «экономь» into arithmetic a player can do in their
 	 *  head, instead of a vibe.
 	 *
 	 *  Recovery is 2x faster than drain on purpose: an overspend must be a
@@ -902,7 +925,7 @@ protected:
 	/** Dimmest the beam ever gets, as a fraction of FlashlightIntensity.
 	 *  0.25 and not 0: a hard blackout is a strobe rather than a failing bulb,
 	 *  and ui_spec §2.5 item N-8 (a photosensitivity control) is still
-	 *  unresolved while GDD.md:46 mandates a red flash regardless, so the
+	 *  unresolved while GDD.md:95 mandates a red flash regardless, so the
 	 *  floor stays conservative until someone owns that decision. */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
 	float BatteryFlickerFloor = 0.25f;
@@ -910,8 +933,8 @@ protected:
 	/** Loudness of the dying bulb, emitted through the verified
 	 *  UAISense_Hearing::ReportNoiseEvent path.
 	 *
-	 *  0.35 is ABOVE AGNThreat::StalkHearingThreshold 0.30 (GNThreat.h:51) and
-	 *  BELOW ChargeHearingThreshold 0.75 (GNThreat.h:67), so a dying flashlight
+	 *  0.35 is ABOVE AGNThreat::StalkHearingThreshold 0.30 (GNThreat.h:50) and
+	 *  BELOW ChargeHearingThreshold 0.75 (GNThreat.h:66), so a dying flashlight
 	 *  makes him COME — and never makes him charge. Exactly one band, on
 	 *  purpose: the warning is «он идёт», not «ты уже мёртв». At the engine's
 	 *  shipped HearingRange 4000 cm that is an audible radius of 1400 cm = 14 m
@@ -1032,14 +1055,14 @@ protected:
 	float PeekMaxDuration = 2.5f;
 
 	/** Lateral camera offset at full lean, in cm. 40 cm clears a bush and the
-	 *  gazebo's edge (GDD.md:28's cover list) and stays a plausible lean rather
+	 *  gazebo's edge (GDD.md:77's cover list) and stays a plausible lean rather
 	 *  than a teleport.
 	 *
 	 *  ⛔ THE PART THAT MATTERS IS WHAT DOES NOT MOVE. This offsets the CAMERA
 	 *  only; the actor's capsule and its rotation are untouched. Grandpa's beam
 	 *  test reads `Player->GetActorLocation()`, `Player->GetActorForwardVector()`,
 	 *  `Player->GetFlashlightRange()` and `Player->IsFlashlightOn()`
-	 *  (GNThreat.cpp:901-903, :891), so a leaned camera is genuinely invisible
+	 *  (GNThreat.cpp:2244-2247), so a leaned camera is genuinely invisible
 	 *  to it: you see around the corner and the aim cone has not moved a
 	 *  centimetre. That is "look without exposing yourself" as a real mechanical
 	 *  property of the current threat code, not a promise. The limit to report:
@@ -1073,7 +1096,8 @@ private:
 	void HandleFlashlight();
 	void HandleListenStart();
 	void HandleListenEnd();
-	/** Q down / Q up. The only path in the module that calls SetPeeking(true). */
+	/** Q down / Q up. The input-layer path into SetPeeking(true); the verb driver
+	 *  (GNVerbDriver.cpp) calls SetPeeking(true) too, and that is deliberate. */
 	void HandlePeekStart();
 	void HandlePeekEnd();
 	void HandleCrouch();
@@ -1093,6 +1117,12 @@ private:
 	 */
 	void HandleMenuToggle();
 	void EmitFootstepNoise();
+
+	/** The gait arithmetic, in ONE place. Both the public GetGaitNoiseLoudness
+	 *  getter and EmitFootstepNoise call this, so the getter measures the shipped
+	 *  expression instead of a hand-copied mirror of it. */
+	static float ComputeGaitLoudness(float BaseLoudness, float CrouchedMultiplier,
+		float SprintMultiplier, bool bSprinting, bool bCrouched);
 
 	/** Drains or recovers the pool for this frame, and owns the [GNLog] line
 	 *  about the exhaustion latch. Split out of Tick so the two halves of a
@@ -1157,7 +1187,7 @@ private:
 	/** Kills the beam and fires OnFlashlightToggled + the GameMode hop, with no
 	 *  bDead guard. SetFlashlight() is guarded (a dead player may not toggle the
 	 *  light) but TriggerDeath() must still put the torch out *audibly* — the
-	 *  GDD.md:45 death beat is the light going dark. Before this helper existed
+	 *  death beat is the light going dark. Before this helper existed
 	 *  the light-off was a silent no-op, because SetFlashlight() early-returns on
 	 *  bDead and TriggerDeath() calls it after latching. One code path, no
 	 *  ordering trap. */
@@ -1301,9 +1331,9 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Noise")
 	float CrouchedNoiseMultiplier = 0.45f;
 
-	/** --- Falling (GDD.md:167 «падение = смерть») ---
+	/** --- Falling (GDD.md:232 «падение = смерть») ---
 	 *
-	 *  GDD.md:167 says falling is death; LEVELS_TOWER_HOMEDAWN_SPEC.md §2.7.4
+	 *  GDD.md:232 says falling is death; LEVELS_TOWER_HOMEDAWN_SPEC.md §2.7.4
 	 *  fixes the tolerance at 1.5 m and is explicit that there is NO fall-damage
 	 *  curve — the threshold is binary. So this is a single height, not a ramp.
 	 */
@@ -1345,7 +1375,7 @@ private:
 	 * happen - GNVerbDriver.h says so on `GetBatteryChargeSeconds`. They are
 	 * different contracts, not the same contract written twice:
 	 *
-	 *   * `FallDeathHeight` is a GAME rule ("GDD.md:167, falling is death"). It
+	 *   * `FallDeathHeight` is a GAME rule ("GDD.md:232, falling is death"). It
 	 *     is measured in Landed(), so it only ever runs on a pawn that LANDS.
 	 *   * this margin is a SAFETY rule. It is measured every tick, and the pawn
 	 *     that leaves the world never lands at all - which is exactly why the
@@ -1361,7 +1391,7 @@ private:
 	 * How far ahead of the pawn the prevention probe looks, in cm.
 	 *
 	 * A property of the capsule, not a round number: the capsule radius is 34 cm
-	 * (GNCharacter.cpp:43 InitCapsuleSize(34, 82)), so 200 cm reaches 166 cm
+	 * (GNCharacter.cpp:47 InitCapsuleSize(34, 82)), so 200 cm reaches 166 cm
 	 * past the leading edge, about five capsule radii. Retune this ratio if
 	 * either number moves - not this number alone.
 	 */

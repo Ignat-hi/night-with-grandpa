@@ -1,0 +1,352 @@
+{
+ "dry": true,
+ "gates": {
+  "G1a_instrument_proven": true,
+  "G1b_referencers_known": false,
+  "G2_fresh_scales_one": true,
+  "G2_fresh_bone_count_25": true,
+  "G3_bounds_kept": true,
+  "G4_mesh_points_at_expected_skeleton": false,
+  "G5_cloth_count_1": true,
+  "G6_anims_kept": false,
+  "G7_after_scales_one": false
+ },
+ "referencers": {
+  "GN_Grandpa_Anim_GN_Endo_GN_Idle": [],
+  "GN_Grandpa_Anim_GN_Endo_GN_Walk": [
+   "/Game/GN_Character/BP_Threat"
+  ],
+  "GN_Grandpa_Anim_GN_Endo_GN_Charge": [
+   "/Game/GN_Character/BP_Threat"
+  ],
+  "GN_Grandpa_Anim_GN_Endo_GN_Grab": [
+   "/Game/GN_Character/BP_Threat"
+  ],
+  "GN_Grandpa_v43": [],
+  "GN_Grandpa_Skeleton": [
+   "/Game/GN_Character/CA_GN_Cloak",
+   "/Game/GN_Character/GN_Grandpa",
+   "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge",
+   "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab",
+   "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle",
+   "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk",
+   "/Game/GN_Character/GN_Grandpa_v43"
+  ],
+  "GN_Grandpa_PhysicsAsset": [
+   "/Game/GN_Character/CA_GN_Cloak",
+   "/Game/GN_Character/GN_Grandpa",
+   "/Game/GN_Character/GN_Grandpa_v43"
+  ]
+ },
+ "before": {
+  "bounds": {
+   "half": [
+    35.62,
+    25.83,
+    96.03
+   ],
+   "origin": [
+    1.27,
+    0.53,
+    93.54
+   ]
+  },
+  "skeleton_ptr": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "cloth": {
+   "count": 1,
+   "list": [
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0"
+   ]
+  },
+  "physics_ptr": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+  "anims": {
+   "GN_Grandpa_Anim_GN_Endo_GN_Idle": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "GN_Grandpa_Anim_GN_Endo_GN_Walk": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "GN_Grandpa_Anim_GN_Endo_GN_Charge": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "GN_Grandpa_Anim_GN_Endo_GN_Grab": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton"
+  },
+  "refpose": {
+   "bone_count": 25,
+   "bad_scales": [
+    [
+     "GN_Endo",
+     100.0
+    ]
+   ],
+   "scales_all_one": false,
+   "max_abs_translation": 0.95,
+   "watch": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -0.95,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -0.07,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -0.1612,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -0.1005,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "after": {
+  "bounds": {
+   "half": [
+    35.62,
+    25.83,
+    96.03
+   ],
+   "origin": [
+    1.27,
+    0.53,
+    93.54
+   ]
+  },
+  "skeleton_ptr": "/Game/GN_Character/GN_Grandpa_v43_Skeleton.GN_Grandpa_v43_Skeleton",
+  "cloth": {
+   "count": 1,
+   "list": [
+    "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0"
+   ]
+  },
+  "physics_ptr": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+  "anims": {
+   "GN_Grandpa_Anim_GN_Endo_GN_Idle": null,
+   "GN_Grandpa_Anim_GN_Endo_GN_Walk": null,
+   "GN_Grandpa_Anim_GN_Endo_GN_Charge": null,
+   "GN_Grandpa_Anim_GN_Endo_GN_Grab": null
+  },
+  "refpose": {
+   "bone_count": 25,
+   "bad_scales": [
+    [
+     "GN_Endo",
+     100.0
+    ]
+   ],
+   "scales_all_one": false,
+   "max_abs_translation": 0.95,
+   "watch": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -0.95,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -0.07,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -0.1612,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -0.1005,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "errors": [],
+ "delete_asset": "True",
+ "fresh_skeleton": {
+  "bone_count": 25,
+  "bad_scales": [],
+  "scales_all_one": true,
+  "max_abs_translation": 95.0,
+  "watch": {
+   "GN_Endo": {
+    "t": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "root": {
+    "t": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "pelvis": {
+    "t": [
+     0.0,
+     -95.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "spine_01": {
+    "t": [
+     0.0,
+     -7.0,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "spine_02": {
+    "t": [
+     0.0,
+     -16.1245,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "head": {
+    "t": [
+     0.0,
+     -10.0499,
+     0.0
+    ],
+    "s": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "rename": "False",
+ "rename_assets": "False",
+ "saved": false
+}

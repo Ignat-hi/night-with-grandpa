@@ -1,0 +1,79 @@
+{
+  "lenses": {
+    "CS_01_Gate": [
+      {
+        "binding": "CS_01_Gate_Cam",
+        "field_of_view": 35.4,
+        "current_focal_length": 37.225,
+        "derived_horizontal_fov": 35.4,
+        "implied_half_angle_deg": 17.7,
+        "frame_width_deg": 35.4,
+        "verdict": "PASS"
+      }
+    ],
+    "CS_02_Factory": [
+      {
+        "binding": "CS_02_Factory_Cam",
+        "field_of_view": 35.4,
+        "current_focal_length": 37.225,
+        "derived_horizontal_fov": 35.4,
+        "implied_half_angle_deg": 17.7,
+        "frame_width_deg": 35.4,
+        "verdict": "PASS"
+      }
+    ],
+    "CS_03_Dawn": [
+      {
+        "binding": "CS_03_Dawn_Cam",
+        "field_of_view": 35.4,
+        "current_focal_length": 37.225,
+        "derived_horizontal_fov": 35.4,
+        "implied_half_angle_deg": 17.7,
+        "frame_width_deg": 35.4,
+        "verdict": "PASS"
+      }
+    ]
+  },
+  "cloth": {
+    "used_with_clothing": true
+  },
+  "surfaces": {
+    "/Game/Art/Park/SM_Ground_Park_Geo": {
+      "slot_materials": [
+        {
+          "material": "M_Asphalt002",
+          "phys_material": "PM_GN_WetConcrete"
+        }
+      ],
+      "census_repr": "<Struct 'GNSurfaceCensus' (0x0000000239FCAB00) {loaded: True, mesh_path: \"/Game/Art/Park/SM_Ground_Park_Geo\", slot_count: 1, distinct_ordinals: (1), distinct_surfaces: (\"WetConcrete\"), slots: ((SlotIndex=0,MaterialPath=\"/Game/Art/AC_Asphalt002/M_Asphalt002.M_Asphalt002\",SurfaceOrdinal=1,Notes=\"physm"
+    },
+    "/Game/Art/Factory/SM_FactoryFloor_v2": {
+      "slot_materials": [
+        {
+          "material": "M_Concrete002_Ground",
+          "phys_material": "PM_GN_WetConcrete"
+        }
+      ],
+      "census_repr": "<Struct 'GNSurfaceCensus' (0x0000000239FCAE00) {loaded: True, mesh_path: \"/Game/Art/Factory/SM_FactoryFloor_v2\", slot_count: 1, distinct_ordinals: (1), distinct_surfaces: (\"WetConcrete\"), slots: ((SlotIndex=0,MaterialPath=\"/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground\",SurfaceOr"
+    },
+    "/Game/Art/Tower/SM_Tower_Ground": {
+      "slot_materials": [
+        {
+          "material": "M_Tower_Concrete",
+          "phys_material": "PM_GN_WetConcrete"
+        }
+      ],
+      "census_repr": "<Struct 'GNSurfaceCensus' (0x0000000239FCBAC0) {loaded: True, mesh_path: \"/Game/Art/Tower/SM_Tower_Ground\", slot_count: 1, distinct_ordinals: (1), distinct_surfaces: (\"WetConcrete\"), slots: ((SlotIndex=0,MaterialPath=\"/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete\",SurfaceOrdinal=1,Notes=\"phy"
+    },
+    "/Game/Art/Home/SM_Home_Ground": {
+      "slot_materials": [
+        {
+          "material": "M_Home_Courtyard_Gravel",
+          "phys_material": "PM_GN_WetConcrete"
+        }
+      ],
+      "census_repr": "<Struct 'GNSurfaceCensus' (0x0000000239FCC3C0) {loaded: True, mesh_path: \"/Game/Art/Home/SM_Home_Ground\", slot_count: 1, distinct_ordinals: (1), distinct_surfaces: (\"WetConcrete\"), slots: ((SlotIndex=0,MaterialPath=\"/Game/Art/LevelMats/M_Home_Courtyard_Gravel.M_Home_Courtyard_Gravel\",SurfaceOrdinal="
+    }
+  },
+  "errors": []
+}

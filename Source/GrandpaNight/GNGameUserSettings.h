@@ -3,9 +3,12 @@
 // reflections and global illumination — not just lighting.
 //
 // Every console variable written from this file was verified against the
-// INSTALLED UE 5.8.3 source tree or the INSTALLED NVIDIA plugin source, by
+// INSTALLED engine source tree or the INSTALLED NVIDIA plugin source, by
 // locating the registration site and reading its declared type and
 // EConsoleVariableFlags. NOT documentation, NOT memory, NOT a boot log.
+// Most citations were taken against 5.8.3; the project now builds against 5.9,
+// and the citations re-read during the 5.9 migration say so explicitly. Treat
+// an unmarked 5.8.3 line number as historical until it is re-read.
 // An invented cvar is a silent no-op and this project has already shipped four
 // of them (r.NGX.DLSSAA.Mode, r.NGX.DLSS.Quality, r.NGX.DLSSAA.DLAAEnable,
 // r.Streamline.DLSSRR.Enable — none of which exists in the DLSS plugin).
@@ -56,9 +59,19 @@ enum class EGN_Reflections : uint8
 {
 	/** Standalone screen-space reflections — cheapest, no Lumen cost. */
 	ScreenSpace		UMETA(DisplayName = "Screen Space"),
-	/** Lumen reflections (screen trace + software trace fallback). */
+	/**
+	 * Lumen reflections. In 5.9 the tracing backend is not selectable per
+	 * feature: reflections follow the shared r.Lumen.HardwareRayTracing switch
+	 * (LumenHardwareRayTracingCommon.cpp:18-31), so this row is Lumen with
+	 * software tracing unless hardware is selected elsewhere (GI or RayTraced).
+	 */
 	Lumen			UMETA(DisplayName = "Lumen"),
-	/** Lumen reflections with hardware ray tracing — sharpest. */
+	/**
+	 * Lumen reflections that request the shared hardware switch. 5.9 has no
+	 * reflection-only HW toggle — LumenReflectionTracing.cpp:340,:1351 read the
+	 * global — so this row writes r.Lumen.HardwareRayTracing and the backend
+	 * change applies to GI as well.
+	 */
 	RayTraced		UMETA(DisplayName = "Ray Traced (HW)")
 };
 
@@ -94,26 +107,26 @@ enum class EGN_Reflections : uint8
  * ⛔ DECISION 2026-09-26 — THE SIX DLSS ROWS ARE ONE ROW. They were relabelled
  * to name the ROUTE ("DLSS Super Resolution") rather than a quality mode, and
  * every one of them now writes the same thing: r.NGX.DLSS.Enable=1 with
- * r.NGX.DLSS.Preset=0 (Default), i.e. "Super Resolution on, model chosen by
- * the plugin/SDK, quality mode chosen by the render resolution". The menu shows
- * ONE DLSS row plus the separate Ray Reconstruction toggle.
+ * r.NGX.DLSS.Preset=12 (EDLSSPreset::L), i.e. "Super Resolution on, the L
+ * model, quality mode chosen by the render resolution". The menu shows ONE DLSS
+ * row plus the separate Ray Reconstruction toggle.
  *
  * Why not keep six rows with honest labels: four of the six resolve to the
  * SAME model (Quality, Balanced, Ultra Quality and DLAA all name preset K), so
  * honest per-row labels would be four identical strings in a dropdown — worse
  * than the lie, because it is unusable AND still wrong.
  *
- * Why preset 0 and not a forced K/L/M — this is also a CORRECTNESS fix, not only
- * an honesty one. The old mapping wrote K for Quality/Balanced/UltraQuality/DLAA,
- * M for Performance and L for UltraPerformance. But the class cannot know which
- * of those modes the resolution will select, so forcing M on a "Performance"
- * row would apply the Performance-tuned model to a frame that actually rendered
- * in Quality. r.NGX.DLSS.Preset is an override on top of the per-mode default
- * from UDLSSSettings (DLSSUpscaler.cpp:409-413), so writing 0 removes the
- * override and lets each mode get the model NVIDIA's own worked example pairs
- * with it: K for DLAA/Balanced/Quality, M for Performance, L for
- * UltraPerformance (ProgrammingGuideDLSS.md v2.14.1, quoted in
- * Research/FOR_RESEARCHER.md F14).
+ * ⛔ WHY PRESET 12 AND NOT 0 (this block used to argue the opposite, and the
+ * cpp is the measured record — reverting it was shipped as a regression once
+ * already). "Write 0 and let the plugin choose" was measured to LOSE to the
+ * ini's 12 and produce 38 observations of Default(0) and none of Preset L(12):
+ * the class cannot leave the model unspecified while the shipped
+ * Config/DefaultEngine.ini:490 pins 12, because a 0 written at the class's
+ * priority loses and reads back as a refusal. L is the project's target preset
+ * (Config/DefaultEngine.ini:481-490) and the plugin's documented default for
+ * Ultra Performance (DLSSSettings.h:43). The quality MODE is still decided by
+ * the input resolution — DLSSUpscaler.cpp:1284-1343 — so pinning L does not
+ * pin Quality vs Performance.
  *
  * A future wave CAN deliver the real modes: UDLSSLibrary exposes
  * GetDLSSModeInformation(Mode, Resolution, bIsSupported, OptimalScreenPercentage,
@@ -258,7 +271,8 @@ enum class EGN_FrameGenMode : uint8
 /**
  * NVIDIA Reflex mode, as the PLAYER chooses it. THREE options, not a boolean -
  * and the reason is the shipped default, not a preference: this project already
- * ships t.Streamline.Reflex.Enable=1 / Mode=1 (Config\DefaultEngine.ini:577-578),
+ * ships t.Streamline.Reflex.Enable=1 / Mode=1 (Config\DefaultEngine.ini:572-573
+ * — re-measured 2026-12-07; this cited ":577-578"),
  * so the honest control is Off / On / Boost and a two-state toggle would hide
  * Boost from a player who can reach it.
  *
@@ -305,7 +319,8 @@ enum class EGN_ReflexMode : uint8
  * say so, so read this before wiring a menu row to it. The owner's requirement
  * is verbatim: "we have to have lossless sources & lossless quality in engine +
  * lossy quality level selectable". The first half already ships
- * (Config/DefaultEngine.ini:632 DefaultAudioCompressionType=PCM). The second
+ * (Config/DefaultEngine.ini:707 DefaultAudioCompressionType=PCM — re-measured
+ * 2026-12-07; the ":632" this cited is the commentary now). The second
  * half cannot be a cvar, and the five reasons are evidence, not opinion:
  *
  *  1. USoundWave::CompressionQuality is never READ at runtime. Its only
@@ -331,7 +346,8 @@ enum class EGN_ReflexMode : uint8
  *  5. There is no cvar to fall back on. No cvar matching Audio.*ompress exists
  *     anywhere in Engine/Source/Runtime, and the literal string
  *     "AudioCompressionQuality" has ZERO hits in Engine/Source — which is what
- *     Config/DefaultEngine.ini:619 already recorded. The one other quality knob,
+ *     Config/DefaultEngine.ini:677-694 already recorded (the earlier ":619"
+ *     pointed into that paragraph but not at the sentence). The one other quality knob,
  *     CompressionQualityModifier (AudioCompressionSettingsUtils.cpp:156-159),
  *     is read out of a PLATFORM ini and multiplied into that same cook-time
  *     value.
@@ -339,7 +355,7 @@ enum class EGN_ReflexMode : uint8
  * ⛔ AND THE 1..100 SCALE IS INVERTED IN THE PROJECT'S OWN CONFIG COMMENT, so
  * never author an import script from it. SoundWave.h:427 reads verbatim:
  * "1..100 with 1 being best compression and 100 being best quality" — 1 is the
- * SMALLEST file, 100 is the BEST quality. Config/DefaultEngine.ini:622-623 says
+ * SMALLEST file, 100 is the BEST quality. Config/DefaultEngine.ini:686-688 says
  * "1 = BEST QUALITY", which is backwards; the Vorbis encoder corroborates the
  * header, because AudioFormatOgg.cpp:79-84 passes
  * QualityInfo.Quality * 0.85 / 100 straight into vorbis_encode_init_vbr, so a
@@ -372,9 +388,12 @@ enum class EGN_AudioQuality : uint8
 {
 	/**
 	 * Uncompressed PCM. Bit-exact, and what the project already ships
-	 * (DefaultEngine.ini:632) and what the 44 XTTS voice lines already are on
-	 * disk — RIFF fmt tag 1, 48 kHz, 16-bit, mono, per DefaultEngine.ini:614-618
+	 * (DefaultEngine.ini:707) and what the 44 VoxCPM2 voice lines already are on
+	 * disk — RIFF fmt tag 1, 48 kHz, 16-bit, mono, per DefaultEngine.ini:673-674
 	 * and GNVoiceSubsystem.cpp:25. The default, per the project owner.
+	 *
+	 * ⛔ "XTTS" was the old name for these lines and is false provenance: the
+	 * project record is VoxCPM2 (AGENTS.md §4, known-false-claims.md §33).
 	 */
 	Lossless	UMETA(DisplayName = "Lossless (PCM)"),
 	/**
@@ -449,14 +468,22 @@ public:
 	static UGNGameUserSettings* GetGNSettings();
 
 	// --- GI ---
+	//
+	// ⚠ THE SETTERS RECORD WHICH OF THE TWO LUMEN ROWS WAS CHOSEN LAST.
+	// UE 5.9 has ONE shared tracing backend for Lumen GI and reflections
+	// (r.Lumen.HardwareRayTracing), so "software GI + hardware reflections" is
+	// not representable. When the two rows disagree, the row the player touched
+	// most recently wins and the other field is reconciled — see the block on
+	// bGILumenBackendChosen for the exact rule. The flag is transient: at boot
+	// nobody touched either row, and the documented hardware precedence holds.
 	UFUNCTION(BlueprintCallable, Category = "Graphics")
-	void SetGIMode(EGN_GIMode Mode) { GIMode = Mode; }
+	void SetGIMode(EGN_GIMode Mode) { GIMode = Mode; bGILumenBackendChosen = true; }
 	UFUNCTION(BlueprintPure, Category = "Graphics")
 	EGN_GIMode GetGIMode() const { return GIMode; }
 
 	// --- Reflections ---
 	UFUNCTION(BlueprintCallable, Category = "Graphics")
-	void SetReflectionsMode(EGN_Reflections Mode) { ReflectionsMode = Mode; }
+	void SetReflectionsMode(EGN_Reflections Mode) { ReflectionsMode = Mode; bGILumenBackendChosen = false; }
 	UFUNCTION(BlueprintPure, Category = "Graphics")
 	EGN_Reflections GetReflectionsMode() const { return ReflectionsMode; }
 
@@ -472,10 +499,22 @@ public:
 	// choosing a row is what transfers the DLSS surface from the project config
 	// to the player — see bGNDLSSSurfaceOwned. A one-line setter cannot do that
 	// and must not be inlined back to one.
+	//
+	// D10 (RR invariant), direction 1 of 2: selecting a NON-DLSS row forces
+	// bRayReconstruction off in the same act, because RR cannot run without DLSS
+	// upscaling. Direction 2 lives on SetRayReconstruction. Both directions are
+	// logged, so the row can never read "On" while
+	// r.NGX.DLSS.DenoiserMode=0 without a line saying who turned it off.
 	UFUNCTION(BlueprintCallable, Category = "Graphics")
 	void SetAAMode(EGN_AAMode Mode);
 	UFUNCTION(BlueprintPure, Category = "Graphics")
-	EGN_AAMode GetAAMode() const { return AAMode; }
+	EGN_AAMode GetAAMode() const;
+
+	/** True only when the player owns the DLSS surface AND that ownership is
+	 *  backed by a player action under the current provenance schema. A persisted
+	 *  flag written by the pre-fix boot — or by nothing at all — reads false.
+	 *  See bGNDLSSSurfaceOwned and GNDLSSOwnershipSchema. */
+	bool IsDLSSSurfaceOwnedByPlayer() const;
 
 	// --- DLSS Ray Reconstruction (denoiser) -----------------------------------
 	// The cvar is r.NGX.DLSS.DenoiserMode, registered at
@@ -487,10 +526,15 @@ public:
 	// Like SetAAMode, this takes ownership of the DLSS surface: the denoiser
 	// mode is only meaningful while DLSS is live, so deciding it is deciding
 	// DLSS state.
+	//
+	// D10, direction 2: turning RR ON while the AA row is not DLSS selects the
+	// representative DLSS row in the same act. Turning it on where DLSS cannot
+	// run at all is refused and recorded, never latched into a state the apply
+	// would then have to contradict.
 	UFUNCTION(BlueprintCallable, Category = "Graphics")
 	void SetRayReconstruction(bool bEnabled);
 	UFUNCTION(BlueprintPure, Category = "Graphics")
-	bool IsRayReconstructionEnabled() const { return bRayReconstruction; }
+	bool IsRayReconstructionEnabled() const;
 
 	// --- Nanite ---
 	//
@@ -506,12 +550,13 @@ public:
 	//     ECVF_Scalability | ECVF_RenderThreadSafe) - writable, default 1,
 	//     and carrying an OnChanged delegate that builds a
 	//     FGlobalComponentRecreateRenderStateContext, so it applies at once.
-	//   * Config/DefaultEngine.ini:243 sets r.Nanite.ProjectEnabled=True.
+	//   * Config/DefaultEngine.ini:239 sets r.Nanite.ProjectEnabled=True
+	//     (re-measured 2026-12-07; this cited ":243", which is a comment line).
 	// So defaulting this property to false would make the first Apply silently
 	// switch off something the player never touched.
 	//
 	// The Off state is MEANINGFUL, which is what makes the toggle honest rather
-	// than decorative: Config/DefaultEngine.ini:20 sets
+	// than decorative: Config/DefaultEngine.ini:16 sets
 	// bGenerateNaniteFallbackMeshes=True, so every Nanite mesh in this project
 	// has a fallback mesh to become. Off does not mean the geometry vanishes.
 	UFUNCTION(BlueprintPure, Category = "Graphics")
@@ -648,7 +693,8 @@ public:
 	 * including this one. It can only already BE on, if a boot-time source
 	 * asked for it — Config/DefaultEngine.ini [SystemSettings]
 	 * r.PathTracing=1, which the project currently sets to False at
-	 * DefaultEngine.ini:340 — because the ini path goes through
+	 * DefaultEngine.ini:236 and again at :403 (re-measured 2026-12-07; this
+	 * cited ":340") — because the ini path goes through
 	 * IConsoleVariable::Set directly (ConfigUtilities.cpp:365) and does not
 	 * consult the read-only flag. That is the whole difference between config
 	 * and menu: config can set it, the menu cannot.
@@ -961,8 +1007,10 @@ public:
 	void ApplyGraphicsSettings();
 
 	// --- HDR display output -------------------------------------------------
-	// Thin wrappers over the UE 5.8 UGameUserSettings HDR API. The parent
-	// already declares and persists every HDR field as UPROPERTY(config):
+	// Thin wrappers over the engine's UGameUserSettings HDR API — present and
+	// unchanged in 5.9, re-read this pass at GameUserSettings.cpp:1145-1169
+	// (SupportsHDRDisplayOutput / the force-off on an unsupported panel). The
+	// parent already declares and persists every HDR field as UPROPERTY(config):
 	//   bUseHDRDisplayOutput, bUseHDRDisplayCalibration, HDRDisplayOutputNits,
 	//   HDRPaperWhiteNits, HDRUILuminanceNits, bIsHDRUILuminanceSeparate
 	// (GameUserSettings.h:598-620). They are deliberately NOT redeclared here:
@@ -1333,6 +1381,29 @@ protected:
 	/** Engine hook — the settings menu's "restore defaults" lands here. */
 	virtual void SetToDefaults() override;
 
+	/** Binds the post-module re-apply. The engine's own boot apply runs inside
+	 *  GEngine->Init, before the DLSS module registers r.NGX.DLSS.* at the
+	 *  PostEngineInit phase, so a persisted AA/RR choice cannot be honoured
+	 *  there. OnFEngineLoopInitComplete fires after every module phase and
+	 *  after GIsRunning is set, which is the first moment it can be. */
+	virtual void PostInitProperties() override;
+
+	/** The post-module-loop re-apply itself. See the definition. */
+	void HandleEngineLoopInitComplete();
+
+	/** The OnFEngineLoopInitComplete binding PostInitProperties made. Stored so a
+	 *  second bind cannot stack on the same instance.
+	 *
+	 *  ⛔ THE CLASS HAS NO DESTRUCTOR AND NO BeginDestroy OVERRIDE — it is created
+	 *  by the engine and lives for the process — so nothing unbinds it today, and
+	 *  that is safe rather than leaky: AddUObject holds a TWeakObjectPtr and the
+	 *  multicast broadcast goes through ExecuteIfSafe, so a dead instance is
+	 *  skipped. The reason the handle is stored anyway is the OTHER half of
+	 *  R1: a settings object is constructed by later game engines (PIE) and by
+	 *  tests, and those must not apply over the real one — see the guard in the
+	 *  handler. */
+	FDelegateHandle EngineLoopInitCompleteHandle;
+
 	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
 	EGN_GIMode GIMode = EGN_GIMode::LumenHW;
 
@@ -1342,14 +1413,31 @@ protected:
 	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
 	EGN_Shadows ShadowsMode = EGN_Shadows::VSM;
 
-	/** TSR, not DLSSQuality. TSR is the only upscaler guaranteed live on every
-	 *  supported tier including the no-RT floor, and it is also what the DLSS
-	 *  plugin itself puts on the view when active (DLSSUpscalerModularFeature
-	 *  .cpp:300-302, "The TSR is required for the DLSS"). A DLSS default would
-	 *  depend on the plugin having loaded before this object was constructed. */
+	/** ⛔ DLSSQuality, NOT TSR, and this is the D9 reconciliation with the ini.
+	 *  The project SHIPS DLSS Super Resolution on: Config/DefaultEngine.ini:480
+	 *  (r.NGX.DLSS.Enable=1), :490 (Preset=12) and :497 (DenoiserMode=1), and
+	 *  the 2026-10-01 receipt proves Preset L reaching the renderer. A class
+	 *  default of TSR made the menu say TSR while DLSS ran, and made
+	 *  SetToDefaults() switch DLSS OFF on a fresh profile. The default now
+	 *  names what the project actually runs.
+	 *
+	 *  Does NOT depend on the plugin being loaded at construction time, which
+	 *  the old TSR comment feared: the value is data. The engine's own boot
+	 *  apply runs BEFORE the DLSS module registers its cvars, so it leaves this
+	 *  surface untouched; the first post-module apply (PostInitProperties binds
+	 *  FCoreDelegates::OnFEngineLoopInitComplete for exactly this) then probes
+	 *  for real — player-owned applies coerce an undeliverable row to a recorded
+	 *  fallback, config-owned applies read the live cvars and set the field from
+	 *  them. SetToDefaults() deliberately does NOT probe: at boot the probe
+	 *  answers false on every machine, and a TSR default latched there would
+	 *  override the ini on the machines that ship DLSS. */
 	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
-	EGN_AAMode AAMode = EGN_AAMode::TSR;
+	EGN_AAMode AAMode = EGN_AAMode::DLSSQuality;
 
+	/** Ray Reconstruction, true because the project ships it (ini :497). It is
+	 *  only ever authoritative while the AA row is a DLSS row: D10's invariant
+	 *  is enforced by both setters and re-checked by every apply, so the row
+	 *  cannot read On while r.NGX.DLSS.DenoiserMode is 0. */
 	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
 	bool bRayReconstruction = true;
 
@@ -1464,7 +1552,7 @@ protected:
 	// a true-peak limiter at -4 dBFS (see Research/AUDIO_MASTERING.md).
 	//
 	// Why SetTransientPrimaryVolume and not a cvar or a SoundClass: loudness is
-	// not a console variable in UE 5.8. Verified against this install:
+	// not a console variable in UE 5.9. Verified against this install:
 	// "AudioCompressionQuality" does not exist in engine source or BaseEngine.ini;
 	// FAudioDevice exposes no GetMasterSoundClass(); and the sound-class route
 	// (GetSoundClassCurrentProperties) needs a USoundClass asset, of which this
@@ -1509,9 +1597,11 @@ protected:
 	 *
 	 * Default Lossless, per the project owner ("we have to have lossless sources
 	 * & lossless quality in engine + lossy quality level selectable"), and per
-	 * what the project already ships: Config/DefaultEngine.ini:632
-	 * DefaultAudioCompressionType=PCM, with the 44 XTTS voice lines already
-	 * bit-exact PCM on disk (DefaultEngine.ini:614-618).
+	 * what the project already ships: Config/DefaultEngine.ini:707
+	 * DefaultAudioCompressionType=PCM, with the 44 VoxCPM2 voice lines already
+	 * bit-exact PCM on disk (DefaultEngine.ini:673-674 — that paragraph still
+	 * calls them "XTTS", which is the false provenance of known-false-claims
+	 * §33, preserved in Config because this lane does not own it).
 	 *
 	 * ⚠ THIS PERSISTS AN ASSET CHOICE, NOT A CODEC. Setting it to Lossy does not
 	 * re-encode anything; it makes ResolveAudioTierWave() hand back the
@@ -1652,10 +1742,11 @@ protected:
 	//
 	// ⛔ READ THE EGN_AudioQuality DOC BLOCK BEFORE USING ANY OF THIS. The short
 	// version: a SoundWave's codec is decided when the asset is imported and
-	// cooked, and UE 5.8.3 offers NO runtime codec switch. The engine's only
+	// cooked, and UE 5.9 offers NO runtime codec switch. The engine's only
 	// public codec setter, USoundWave::SetSoundAssetCompressionType, has its
-	// whole body inside #if WITH_EDITOR (SoundWave.cpp:1565-1592, #if at :1567,
-	// #endif at :1591) and is an empty function in a shipped build. So a tier
+	// whole body inside #if WITH_EDITOR (SoundWave.cpp:1810-1834 in the 5.9
+	// tree, #if at :1810, #endif at :1834) and is an empty function in a
+	// shipped build. So a tier
 	// selection here is an ASSET SELECTION between two already-imported asset
 	// sets, not a cvar write. Everything below is that and nothing more.
 	//
@@ -1664,13 +1755,13 @@ protected:
 	//
 	//   1. Lossless tier (the default, and what the project already ships):
 	//      import each cue with SoundAssetCompressionType = PCM, or leave it on
-	//      ProjectDefined and let Config/DefaultEngine.ini:632
+	//      ProjectDefined and let Config/DefaultEngine.ini:707
 	//      DefaultAudioCompressionType=PCM resolve it. PCM is bit-exact.
 	//   2. Lossy tier: import the SAME cue a second time, into the lossy content
 	//      root (GetLossyAudioRoot()), with SoundAssetCompressionType = OGG and
 	//      CompressionQuality = N where N is 1..100 with 100 the BEST quality
 	//      (SoundWave.h:427 — 1 is the smallest file, NOT the best quality;
-	//      Config/DefaultEngine.ini:622-623 has that backwards and the Config
+	//      Config/DefaultEngine.ini:686-688 has that backwards and the Config
 	//      lane owns the fix). The two tiers must be DIFFERENT ASSETS, because
 	//      one asset can only be one codec.
 	//   3. Cook both sets into the same build. The engine does this by itself as
@@ -1725,7 +1816,7 @@ protected:
 	 * Lossy is offered, so the row list and the writer cannot drift apart.
 	 *
 	 * Lossless is always selectable: it is the tier the project already ships
-	 * (Config/DefaultEngine.ini:632) and there is nothing to configure, so
+	 * (Config/DefaultEngine.ini:707) and there is nothing to configure, so
 	 * there is nothing that could make it unavailable.
 	 *
 	 * Lossy is selectable only when the asset registry actually holds at least
@@ -1742,7 +1833,7 @@ protected:
 	 *
 	 * The menu keys its explanatory line off this predicate: the answer to "can
 	 * this menu change the codec of an already-imported SoundWave?" is no, in
-	 * UE 5.8.3, and it will not start being yes. See the EGN_AudioQuality doc
+	 * UE 5.9, and it will not start being yes. See the EGN_AudioQuality doc
 	 * block for the five pieces of engine evidence.
 	 *
 	 * It is a constant, and it is deliberately exposed as a callable rather than
@@ -1815,11 +1906,18 @@ protected:
 	 *
 	 * ONCE per package, because a caller that resolves every frame must not
 	 * make this log a warning every frame — and because a genuine defect that
-	 * repeats sixty times a second is a defect nobody reads. Every call also
-	 * goes into UnappliedCVarNames(), so the menu's existing "requested but not
-	 * applied" line reports the audio tier exactly as it reports a cvar a
-	 * stronger source owns and a frame-gen mode the hardware refused. There is
-	 * no new reporting channel and no new UI concept.
+	 * repeats sixty times a second is a defect nobody reads.
+	 *
+	 * ⛔ TIMING, stated because the old wording promised delivery it did not
+	 * have: a miss happens on the PLAYBACK path, outside any apply pass, and
+	 * the apply pass's staging array is reset at the next pass's start. Calling
+	 * GNNoteUnapplied here therefore lost the entry before anything could
+	 * publish it. The name is now queued in the out-of-pass list, which the
+	 * NEXT settings apply seeds into its own verification pass — so the menu's
+	 * existing "requested but not applied" line reports the audio tier exactly
+	 * as it reports a cvar a stronger source owns, one apply later than the
+	 * click that caused it. There is no new reporting channel and no new UI
+	 * concept.
 	 *
 	 * @param PackagePath the cue that stayed on its own asset, for the log line.
 	 * @param Reason      why, in the log line's own words — the difference
@@ -1881,9 +1979,9 @@ protected:
 	// SetToDefaults, and by nothing else.
 	EGN_HDRCalibStep HDROutputCalibrationStep = EGN_HDRCalibStep::Idle;
 
-	// --- DLSS surface ownership (transient, never persisted) ------------------
-	// ⛔ THIS FLAG IS THE WHO DLSS-PRECEDENCE FIX. Read it before touching the
-	// AA or DLSS cvars.
+	// --- DLSS surface ownership (PERSISTED, and that is the D9 fix) ----------
+	// ⛔ THIS FLAG IS BOTH THE WHO-DLSS-PRECEDENCE FIX AND THE LAUNCH-APPLY
+	// CONTRACT. Read it before touching the AA or DLSS cvars.
 	//
 	// THE MECHANISM. Config/DefaultEngine.ini expresses the project's shipped
 	// DLSS default (r.NGX.DLSS.Enable=1, .Preset=12, r.NGX.DLSSRR.Preset=6,
@@ -1894,24 +1992,119 @@ protected:
 	// assumed — NightWithGrandpa.log:2525:
 	//   GN settings: 'r.NGX.DLSS.Preset' did not take - requested 0, effective 12
 	// and the same class of refusal is why selecting TSR could not switch DLSS
-	// off: nothing wrote r.NGX.DLSS.Enable=0, and a 0x03 write would have lost
-	// to 0x05 anyway. Full audit in _staging/build/DLSS_PRECEDENCE.md.
+	// off at 0x03. Full audit in _staging/build/DLSS_PRECEDENCE.md.
 	//
-	// WHY A FLAG AND NOT AN UNCONDITIONAL 0x0E WRITE. This class's default AA
-	// row is TSR (AAMode, below), and "TSR" now honestly means "TSR, DLSS off".
-	// An unconditional escalated write would therefore switch DLSS OFF at every
-	// boot and destroy the shipped, log-proven default (log:647-654,
-	// log:2813 DLSS-SR=1 DLSS-RR=1) for a player who never opened the menu —
-	// which the fix is explicitly required not to do. So the ini keeps sole
-	// authority until the player actually expresses a DLSS-relevant choice, and
-	// this flag is the handover point.
+	// ⛔ WHY IT IS NOW A Config PROPERTY (it used to be transient, and that was
+	// the launch-apply defect). Because it did not survive a restart, every
+	// launch began with the ini in sole charge: a player who had chosen TSR got
+	// the ini's DLSS on the next boot while the menu still displayed TSR, and a
+	// fresh profile got the opposite — SetToDefaults() latched the flag inside
+	// ValidateSettings, so the outer apply escalated TSR over the shipped DLSS
+	// default. Both failure modes are the same sentence: the persisted choice
+	// and the runtime did not agree. Persisting the flag gives the class one
+	// unambiguous owner per launch:
 	//
-	// Set to true by SetAAMode, SetRayReconstruction and SetToDefaults — the
-	// three places where the player states an intent about AA/DLSS. False
-	// everywhere else, and it is deliberately NOT a UPROPERTY, so it cannot come
-	// back from disk: every launch starts with the project default in force
-	// again. Same transient-by-design contract as bLastApplyVerified above.
+	//   false (config owns)  — nobody has chosen: the ini's DLSS default is
+	//                          authoritative, ApplyGraphicsSettings writes
+	//                          NOTHING to the AA/DLSS cvars, and it reconciles
+	//                          AAMode / bRayReconstruction FROM the live cvars
+	//                          so the menu can only show what runs.
+	//   true  (player owns)  — the class is the authority: every apply writes
+	//                          r.AntiAliasingMethod, r.NGX.DLSS.Enable, .Preset
+	//                          and .DenoiserMode at ECVF_SetByCode (0x0E), and
+	//                          the persisted fields are what the runtime holds.
+	//
+	// ⛔ ONE EXCEPTION, AND IT IS THE ENGINE'S BOOT ORDER, NOT A CHOICE: the
+	// engine's only boot apply (GameEngine.cpp:1252-1253) runs before the
+	// PostEngineInit module phase that registers r.NGX.DLSS.* (DLSS.uplugin:31,
+	// LaunchEngineLoop.cpp:5005), so at that moment the probe answers false and
+	// the cvars do not exist. Every branch above is therefore gated on
+	// GIsRunning (ApplyGraphicsSettings, bDLSSProbeTrustworthy); the boot apply
+	// leaves the surface exactly as loaded, logs `settings AA deferred …`, and
+	// PostInitProperties' FCoreDelegates::OnFEngineLoopInitComplete hook runs
+	// the real apply once all module phases are complete. Both bullets describe
+	// that post-module apply.
+	//
+	// Set true by SetAAMode and SetRayReconstruction — the two places a player
+	// states an intent — and, MID-SESSION ONLY, by SetToDefaults. ⛔ BUG-1: THE
+	// TWO CALLERS OF SetToDefaults NEED OPPOSITE THINGS, and the latch used to
+	// serve only one of them.
+	//
+	//   * The engine's boot construction (UnrealEngine.cpp:17353-17355) calls
+	//     SetToDefaults() on a brand-new object BEFORE LoadSettings() on EVERY
+	//     profile, fresh or upgraded. Claiming the surface there meant an ini
+	//     with no bGNDLSSSurfaceOwned key loaded as player-owned — the exact
+	//     opposite of what this block promised — and the owner branch then
+	//     applied whatever stale AA row that ini carried.
+	//   * A menu "Restore Defaults" runs mid-session and MUST claim it. The ini
+	//     is read at boot and never re-asserts, so a player who chose TSR
+	//     earlier in the session has 0x0E writes on those cvars, and a reset
+	//     that left the latch false would show the DLSS row over a renderer
+	//     still running TSR.
+	//
+	// GIsRunning is the boundary, and it is the same one ApplyGraphicsSettings
+	// uses for the DLSS probe: it is still false inside `GEngine->Init`
+	// (LaunchEngineLoop.cpp:5068 sets it after every module phase) and true for
+	// every menu action. SetToDefaults therefore latches only when GIsRunning;
+	// at boot it leaves the flag false and LoadConfig decides.
+	//
+	// The reset still states the SHIPPED default unconditionally — the DLSS row
+	// with RR on, matching Config/DefaultEngine.ini — and does NOT probe: a
+	// reset can land before the PostEngineInit module phase has registered
+	// r.NGX.DLSS.*, where the probe is false on every machine and a TSR result
+	// would override the ini on the very machines that ship DLSS. The RV02-01
+	// defect was that the OLD hardcoded default (TSR, DLSS off) was what got
+	// owned on a fresh profile; it was the value, not the latch.
+	//
+	// ⛔ AND A PERSISTED `true` IS NOT PROOF OF INTENT BY ITSELF. The build that
+	// shipped before this fix wrote this flag — and the fields above it — from
+	// SetToDefaults on every boot and then SaveConfig'd the whole section
+	// (ApplyGraphicsSettings), so every profile that ever ran it holds `true`
+	// with no player action behind it. GNDLSSOwnershipSchema below is the
+	// marker that separates that boot default from a player's choice: ownership
+	// is honoured only when the schema is current. The first apply of this
+	// build clears an unbacked `true` and logs it, and its own SaveConfig
+	// rewrites the section, so the disk heals as well.
+	//
+	// What remains true of the old text: a pre-fix ini with no ownership key at
+	// all loads config-owned, and the post-module apply reconciles the fields to
+	// the live cvars, so the menu tells the truth even though a pre-fix menu
+	// choice cannot be recovered.
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics|NVIDIA")
 	bool bGNDLSSSurfaceOwned = false;
+
+	/** Provenance marker for bGNDLSSSurfaceOwned. 0 = the flag was NOT written by
+	 *  a player action under this schema (a pre-fix profile, or a boot-time
+	 *  default), so it is not honoured and the surface is config-owned. 1 = a
+	 *  player action latched ownership: SetAAMode, SetRayReconstruction, or a
+	 *  mid-session SetToDefaults (Restore Defaults).
+	 *
+	 *  It exists because the pre-fix build wrote bGNDLSSSurfaceOwned=true from
+	 *  SetToDefaults on every boot, so a persisted `true` cannot by itself
+	 *  distinguish a player's choice from that boot default. Bump this value
+	 *  only when the persisted fields' meaning changes again; an older value
+	 *  then demotes the flag exactly as 0 does today.
+	 *
+	 *  Deliberately not Blueprint-exposed: bookkeeping, not a setting. */
+	UPROPERTY(Config)
+	int32 GNDLSSOwnershipSchema = 0;
+
+	/** The schema value a player action writes. See GNDLSSOwnershipSchema. */
+	static constexpr int32 GNDLSSOwnershipSchemaCurrent = 1;
+
+	/** Which of the two shared-backend Lumen rows the player chose LAST.
+	 *  Transient by design: at boot nobody has chosen, and the documented
+	 *  resolution — hardware whenever any row requests it — holds.
+	 *
+	 *  UE 5.9 registers ONE r.Lumen.HardwareRayTracing for GI and reflections
+	 *  (LumenHardwareRayTracingCommon.cpp:18-31), so GIMode=LumenSW together
+	 *  with ReflectionsMode=RayTraced is not representable. Without this flag
+	 *  the two writers fight inside one apply and the later arm silently wins,
+	 *  which is how the persisted GIMode ended up saying LumenSW while the cvar
+	 *  held 1 and the menu row was a lie. SetGIMode sets it true,
+	 *  SetReflectionsMode sets it false; ApplyGraphicsSettings reconciles the
+	 *  losing field and logs the coercion. */
+	bool bGILumenBackendChosen = false;
 
 	/** The same handover, for r.Nanite, and it exists because r.Nanite is
 	 *  ECVF_Scalability (0x02) while [SystemSettings] and device profiles sit at
@@ -1922,10 +2115,10 @@ protected:
 	 *  coupling them would let choosing an AA row escalate the Nanite write (and
 	 *  switching Nanite escalate the DLSS one).
 	 *
-	 *  Deliberately NOT a UPROPERTY, on the same transient-by-design contract as
-	 *  bGNDLSSSurfaceOwned: every launch starts with the project default in force
-	 *  again, so a player who never opens the menu cannot inherit a stale 0x0E
-	 *  write from a previous session. */
+	 *  Deliberately NOT a UPROPERTY, unlike bGNDLSSSurfaceOwned: Nanite has no
+	 *  launch-apply defect of its own to fix, and a launch must start with the
+	 *  project default in force, so a player who never opens the menu cannot
+	 *  inherit a stale 0x0E write from a previous session. */
 	bool bGNNaniteSurfaceOwned = false;
 
 	// --- nits clamp policy (compile-time constants, deliberately not config:

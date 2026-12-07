@@ -1,0 +1,103 @@
+{
+ "2112_-2095": {
+  "note": "CURRENT (the blocker)",
+  "hits": [
+   "PersistentLevel.StaticMeshActor_150",
+   "PersistentLevel.StaticMeshActor_0",
+   "PersistentLevel.StaticMeshActor_137",
+   "PersistentLevel.StaticMeshActor_162"
+  ],
+  "clear": false
+ },
+ "2400_-1900": {
+  "note": "+x +y",
+  "hits": [
+   "PersistentLevel.StaticMeshActor_150",
+   "PersistentLevel.StaticMeshActor_0",
+   "PersistentLevel.StaticMeshActor_163",
+   "PersistentLevel.StaticMeshActor_137",
+   "PersistentLevel.StaticMeshActor_162"
+  ],
+  "clear": false
+ },
+ "1750_-1900": {
+  "note": "-x +y",
+  "hits": [
+   "PersistentLevel.StaticMeshActor_0",
+   "PersistentLevel.StaticMeshActor_137",
+   "PersistentLevel.StaticMeshActor_160",
+   "PersistentLevel.StaticMeshActor_162"
+  ],
+  "clear": false
+ },
+ "2400_-2350": {
+  "note": "+x -y",
+  "hits": [
+   "PersistentLevel.StaticMeshActor_150",
+   "PersistentLevel.StaticMeshActor_138",
+   "PersistentLevel.StaticMeshActor_299",
+   "PersistentLevel.StaticMeshActor_0",
+   "PersistentLevel.StaticMeshActor_137",
+   "PersistentLevel.StaticMeshActor_162"
+  ],
+  "clear": false
+ },
+ "1750_-2350": {
+  "note": "-x -y",
+  "hits": [
+   "PersistentLevel.StaticMeshActor_160",
+   "PersistentLevel.StaticMeshActor_138",
+   "PersistentLevel.StaticMeshActor_299",
+   "PersistentLevel.StaticMeshActor_0",
+   "PersistentLevel.StaticMeshActor_137",
+   "PersistentLevel.StaticMeshActor_162"
+  ],
+  "clear": false
+ },
+ "2600_-2100": {
+  "note": "+x",
+  "hits": [
+   "PersistentLevel.StaticMeshActor_150",
+   "PersistentLevel.StaticMeshActor_0",
+   "PersistentLevel.StaticMeshActor_137"
+  ],
+  "clear": false
+ },
+ "1600_-2100": {
+  "note": "-x",
+  "hits": [
+   "PersistentLevel.StaticMeshActor_0",
+   "PersistentLevel.StaticMeshActor_137",
+   "PersistentLevel.StaticMeshActor_160",
+   "PersistentLevel.StaticMeshActor_162"
+  ],
+  "clear": false
+ },
+ "2112_-2600": {
+  "note": "-y",
+  "hits": [
+   "PersistentLevel.StaticMeshActor_138",
+   "PersistentLevel.StaticMeshActor_0",
+   "PersistentLevel.StaticMeshActor_137"
+  ],
+  "clear": false
+ },
+ "2112_-1650": {
+  "note": "+y",
+  "hits": [
+   "PersistentLevel.StaticMeshActor_163",
+   "PersistentLevel.StaticMeshActor_0",
+   "PersistentLevel.StaticMeshActor_137",
+   "PersistentLevel.StaticMeshActor_151"
+  ],
+  "clear": false
+ },
+ "3000_-2100": {
+  "note": "far +x",
+  "hits": [
+   "PersistentLevel.StaticMeshActor_150",
+   "PersistentLevel.StaticMeshActor_0"
+  ],
+  "clear": false
+ }
+}

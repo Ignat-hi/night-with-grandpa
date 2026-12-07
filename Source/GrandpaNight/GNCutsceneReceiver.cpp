@@ -138,52 +138,52 @@ namespace GNCutscenePrivate
 			{
 				for (int32 Index = 0; Index < Enum->NumEnums(); ++Index)
 				{
-		const int64 Raw = Enum->GetValueByIndex(Index);
-		if (Raw == static_cast<int64>(EGNVoiceLineId::None))
-		{
-			continue;
-		}
+					const int64 Raw = Enum->GetValueByIndex(Index);
+					if (Raw == static_cast<int64>(EGNVoiceLineId::None))
+					{
+						continue;
+					}
 
-		// ⛔ SKIP THE UENUM _MAX SENTINEL. Measured on a live PIE run of
-		// L_ParkNight, which is the only way this shows up:
-		//
-		//   cutscene voice id table MISMATCH derived=23 expected=22
-		//   ... [egnvoicelineid_max=23 grandma_01=19 ... ignat_10=10]
-		//
-		// UHT appends a `_MAX` entry to a UENUM, so the reflected enum has a
-		// 23rd value that is not a voice line. The skip above is by VALUE and
-		// only catches None (0), so the sentinel - ordinal 23 - sailed through
-		// and VoiceEnumNameToKey turned it into the key "egnvoicelineid_max".
-		// The map therefore carried one phantom row and the count check fired on
-		// every run.
-		//
-		// Two notes on how this was found, because both are the same mistake:
-		//
-		//  - The check was correct and the CODE was wrong. It compared a derived
-		//    set against GNNumVoiceLineIds(), which is the right comparison, and
-		//    it was right to complain.
-		//  - ⛔ I REFUTED THE OBVIOUS HYPOTHESIS WITH A BAD INSTRUMENT. A byte
-		//    scan of the built module for "_MAX" came back absent, and I took
-		//    that as proof the sentinel did not exist. It did: the name is
-		//    EGNVoiceLineId_MAX, and a literal substring scan for "_MAX" over a
-		//    compiled binary is not evidence of absence - reflection data is not
-		//    stored the way source strings are. This is the SAME trap as the
-		//    cutscene assets, where a name-table hit produced a phantom
-		//    bindings=1 and the real answer was binding_count 0. A grep that says
-		//    "not found" in a binary has proved nothing until something else
-		//    corroborates it.
-		//
-		// The fix is by NAME because _MAX is UHT's documented sentinel spelling
-		// and the alternative - comparing against GNNumVoiceLineIds() - cannot
-		// identify WHICH entry is at fault, only that one is. The map now holds
-		// exactly the 22 real lines.
-		const FString EnumName = Enum->GetNameStringByIndex(Index);
-		if (EnumName.EndsWith(TEXT("_MAX"), ESearchCase::CaseSensitive))
-		{
-			continue;
-		}
+					// ⛔ SKIP THE UENUM _MAX SENTINEL. Measured on a live PIE run of
+					// L_ParkNight, which is the only way this shows up:
+					//
+					//   cutscene voice id table MISMATCH derived=23 expected=22
+					//   ... [egnvoicelineid_max=23 grandma_01=19 ... ignat_10=10]
+					//
+					// UHT appends a `_MAX` entry to a UENUM, so the reflected enum has a
+					// 23rd value that is not a voice line. The skip above is by VALUE and
+					// only catches None (0), so the sentinel - ordinal 23 - sailed through
+					// and VoiceEnumNameToKey turned it into the key "egnvoicelineid_max".
+					// The map therefore carried one phantom row and the count check fired on
+					// every run.
+					//
+					// Two notes on how this was found, because both are the same mistake:
+					//
+					//  - The check was correct and the CODE was wrong. It compared a derived
+					//    set against GNNumVoiceLineIds(), which is the right comparison, and
+					//    it was right to complain.
+					//  - ⛔ I REFUTED THE OBVIOUS HYPOTHESIS WITH A BAD INSTRUMENT. A byte
+					//    scan of the built module for "_MAX" came back absent, and I took
+					//    that as proof the sentinel did not exist. It did: the name is
+					//    EGNVoiceLineId_MAX, and a literal substring scan for "_MAX" over a
+					//    compiled binary is not evidence of absence - reflection data is not
+					//    stored the way source strings are. This is the SAME trap as the
+					//    cutscene assets, where a name-table hit produced a phantom
+					//    bindings=1 and the real answer was binding_count 0. A grep that says
+					//    "not found" in a binary has proved nothing until something else
+					//    corroborates it.
+					//
+					// The fix is by NAME because _MAX is UHT's documented sentinel spelling
+					// and the alternative - comparing against GNNumVoiceLineIds() - cannot
+					// identify WHICH entry is at fault, only that one is. The map now holds
+					// exactly the 22 real lines.
+					const FString EnumName = Enum->GetNameStringByIndex(Index);
+					if (EnumName.EndsWith(TEXT("_MAX"), ESearchCase::CaseSensitive))
+					{
+						continue;
+					}
 
-		const FString Key = VoiceEnumNameToKey(EnumName);
+					const FString Key = VoiceEnumNameToKey(EnumName);
 					if (!Key.IsEmpty())
 					{
 						Map.Add(Key, static_cast<EGNVoiceLineId>(Raw));
@@ -196,45 +196,45 @@ namespace GNCutscenePrivate
 			// entry this file's naming rule mis-spells. Said out loud, because
 			// the alternative is a line that is simply unreachable from a
 			// cutscene.
-		const int32 Expected = GNNumVoiceLineIds();
-		if (Map.Num() != Expected)
-		{
-			// ⛔ AND THE WARNING NAMES THE KEYS. It reported a bare
-			// "derived=23 expected=22" on a live PIE run of L_ParkNight, and a bare
-			// count is not actionable: EGNVoiceLineId has exactly 22 real entries
-			// (Ignat01-10, Grandpa01-08, Grandma01-04), and VoiceEnumNameToKey
-			// applied to those 22 names yields 22 DISTINCT keys - so 23 is not
-			// derivable by reading the source. Three hypotheses were formed and all
-			// three were wrong, one of them a hidden _MAX sentinel that `_MAX`
-			// being absent from the built module then refuted. A count that cannot
-			// be explained by reading the code is the same defect as a layout
-			// constant that cannot: it reports a number and withholds the thing the
-			// reader needs. So it prints every key, and - the part that actually
-			// isolates the culprit - every id's ORDINAL, because a 23rd entry can
-			// only be an ordinal the switch in GNVoiceSubsystem.cpp:179-204 does
-			// not cover, and the manifest names its ids in the same ordinals.
-			//
-			// `VoiceIdToKey` is NOT called here on purpose: it is file-static in
-			// GNVoiceSubsystem.cpp and deliberately not exported, so asking it
-			// "is this key real?" from here would mean widening an API for a log
-			// line. GNNumVoiceLineIds() is the exported authority and it is already
-			// the other half of this comparison.
-			TArray<FString> Described;
-			Described.Reserve(Map.Num());
-			for (const TPair<FString, EGNVoiceLineId>& Pair : Map)
+			const int32 Expected = GNNumVoiceLineIds();
+			if (Map.Num() != Expected)
 			{
-				Described.Add(FString::Printf(TEXT("%s=%d"),
-					*Pair.Key, static_cast<int32>(Pair.Value)));
-			}
-			Described.Sort();
+				// ⛔ AND THE WARNING NAMES THE KEYS. It reported a bare
+				// "derived=23 expected=22" on a live PIE run of L_ParkNight, and a bare
+				// count is not actionable: EGNVoiceLineId has exactly 22 real entries
+				// (Ignat01-10, Grandpa01-08, Grandma01-04), and VoiceEnumNameToKey
+				// applied to those 22 names yields 22 DISTINCT keys - so 23 is not
+				// derivable by reading the source. Three hypotheses were formed and all
+				// three were wrong, one of them a hidden _MAX sentinel that `_MAX`
+				// being absent from the built module then refuted. A count that cannot
+				// be explained by reading the code is the same defect as a layout
+				// constant that cannot: it reports a number and withholds the thing the
+				// reader needs. So it prints every key, and - the part that actually
+				// isolates the culprit - every id's ORDINAL, because a 23rd entry can
+				// only be an ordinal the switch in GNVoiceSubsystem.cpp:179-204 does
+				// not cover, and the manifest names its ids in the same ordinals.
+				//
+				// `VoiceIdToKey` is NOT called here on purpose: it is file-static in
+				// GNVoiceSubsystem.cpp and deliberately not exported, so asking it
+				// "is this key real?" from here would mean widening an API for a log
+				// line. GNNumVoiceLineIds() is the exported authority and it is already
+				// the other half of this comparison.
+				TArray<FString> Described;
+				Described.Reserve(Map.Num());
+				for (const TPair<FString, EGNVoiceLineId>& Pair : Map)
+				{
+					Described.Add(FString::Printf(TEXT("%s=%d"),
+						*Pair.Key, static_cast<int32>(Pair.Value)));
+				}
+				Described.Sort();
 
-			UE_LOG(LogGNLog, Warning,
-				TEXT("[GNLog] cutscene voice id table MISMATCH derived=%d expected=%d. "
-					 "Every derived key, as key=ordinal - the ordinal is what "
-					 "GNVoiceSubsystem::VoiceIdToKey switches on, so an entry here "
-					 "that is NOT a real line shows as an ordinal it does not cover: [%s]"),
-				Map.Num(), Expected, *FString::Join(Described, TEXT(" ")));
-		}
+				UE_LOG(LogGNLog, Warning,
+					TEXT("[GNLog] cutscene voice id table MISMATCH derived=%d expected=%d. "
+					"Every derived key, as key=ordinal - the ordinal is what "
+					"GNVoiceSubsystem::VoiceIdToKey switches on, so an entry here "
+					"that is NOT a real line shows as an ordinal it does not cover: [%s]"),
+					Map.Num(), Expected, *FString::Join(Described, TEXT(" ")));
+			}
 		}
 		return Map;
 	}
@@ -627,11 +627,20 @@ bool UGNCutsceneReceiver::ApplyGameplayFlag(const FString& Flag, float Value, in
 	{
 		// The one flag pair with a real C++ target. SetPlayerInputLocked owns
 		// the stacking, the controller identity and the log line.
-		SetPlayerInputLocked(Name == FlagInputLocked);
+		const bool bWantLocked = (Name == FlagInputLocked);
+		SetPlayerInputLocked(bWantLocked);
 		UE_LOG(LogGNLog, Log,
 			TEXT("[GNLog] cutscene flag at %s flag=%s target=C++ (player input) locked=%d"),
 			*Site, *Name, bPlayerInputLocked ? 1 : 0);
-		return true;
+		// ⛔ REPORT WHAT HAPPENED, NOT WHAT WAS ASKED FOR (RV12-F8). SetPlayerInputLocked
+		// is void: with no player controller it logs `reason=no-player-controller` and
+		// deliberately leaves the state unchanged, and until 2026-12-06 this branch
+		// returned true anyway - so the mirror logged accepted=1 and MirroredEventCount
+		// credited a lock that never happened, while the receiver's own line said it was
+		// refused. The equality keeps an already-in-state call a SUCCESS (the idempotent
+		// no-op the stacking guard exists for) and makes a refused one visible to the
+		// mirror as accepted=0.
+		return bPlayerInputLocked == bWantLocked;
 	}
 
 	if (Name == FlagCarousel || Name == FlagChaseArmed || Name == FlagScareArmed || Name == FlagDawn)
@@ -831,14 +840,26 @@ FString UGNCutsceneReceiver::DescribeSite() const
 //
 //   gn.cutscene.event PlayVoiceLine grandpa_02
 //   gn.cutscene.event PlaySting Stinger_Whisper
-//   gn.cutscene.event SetGameplayFlag "" "" GN_InputLocked
-//   gn.cutscene.event SetGameplayFlag "" "" GN_ScareArmed 0.75
+//   gn.cutscene.event Action=SetGameplayFlag Flag=GN_InputLocked
+//   gn.cutscene.event Action=SetGameplayFlag Flag=GN_ScareArmed Value=0.75
+//
+// ⛔ AN EMPTY "" ARGUMENT CANNOT SKIP A POSITION (RV12-F9), and the two examples
+// that used `"" ""` above were never invocable. The console manager tokenises the
+// command line with FParse::Token (ConsoleManager.cpp:3163) and that call returns
+// `Arg.Len() > 0` (Parse.cpp:935-1016), so the FIRST empty quoted token ENDS the
+// argument list: `SetGameplayFlag "" "" GN_InputLocked` arrives as one argument and
+// is refused with reason=empty-Flag. The named form needs no empty tokens. Both
+// forms are accepted below, so the two positional examples that always worked keep
+// working; when ANY argument contains '=' the named form is used.
 
 static FAutoConsoleCommand GNCutsceneEventCmd(
 	TEXT("gn.cutscene.event"),
 	TEXT("Fire one cutscene payload exactly as a Sequencer event key would.\n")
-	TEXT("  gn.cutscene.event <Action> <LineId> <CueId> <Flag> <Value> <IntArg>\n")
-	TEXT("  Action is PlayVoiceLine | PlaySting | SetGameplayFlag. Unused arguments are \"\"."),
+	TEXT("  positional: gn.cutscene.event <Action> <LineId> <CueId> <Flag> <Value> <IntArg>\n")
+	TEXT("  named:      gn.cutscene.event Action=SetGameplayFlag Flag=GN_InputLocked\n")
+	TEXT("  Action is PlayVoiceLine | PlaySting | SetGameplayFlag. An EMPTY \"\" argument\n")
+	TEXT("  cannot skip a position - the tokenizer stops at an empty token, so the argument\n")
+	TEXT("  list is truncated there. Use the named form whenever a middle argument is unused."),
 	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
 	{
 		auto Arg = [&Args](int32 Index)
@@ -846,13 +867,65 @@ static FAutoConsoleCommand GNCutsceneEventCmd(
 			return Args.IsValidIndex(Index) ? Args[Index] : FString();
 		};
 
+		// ---- the two accepted forms ------------------------------------------------
+		// Named (`Key=Value`, any order, absent keys stay empty) whenever any argument
+		// contains '=', positional otherwise. Named is the only form that can express an
+		// unused MIDDLE argument - see the empty-token note above the command (RV12-F9).
+		FString Action, LineId, CueId, Flag, Value, IntArg;
+		bool bNamed = false;
+		for (const FString& Candidate : Args)
+		{
+			if (Candidate.Contains(TEXT("=")))
+			{
+				bNamed = true;
+				break;
+			}
+		}
+		if (bNamed)
+		{
+			auto Named = [&Args](const TCHAR* Key, FString& Out)
+			{
+				const FString Prefix = FString::Printf(TEXT("%s="), Key);
+				for (const FString& Candidate : Args)
+				{
+					if (Candidate.StartsWith(Prefix, ESearchCase::IgnoreCase))
+					{
+						Out = Candidate.RightChop(Prefix.Len());
+						return;
+					}
+				}
+			};
+			Named(TEXT("Action"), Action);
+			Named(TEXT("LineId"), LineId);
+			Named(TEXT("CueId"), CueId);
+			Named(TEXT("Flag"), Flag);
+			Named(TEXT("Value"), Value);
+			Named(TEXT("IntArg"), IntArg);
+		}
+		else
+		{
+			Action = Arg(0);
+			LineId = Arg(1);
+			CueId = Arg(2);
+			Flag = Arg(3);
+			Value = Arg(4);
+			IntArg = Arg(5);
+		}
+
 		// A TObjectIterator rather than a world scan on purpose: the receiver is
 		// on a Director Blueprint, and asking "how many are there" first turns
 		// the two failure modes a person actually hits - no receiver at all, and
 		// two of them because an actor was copied - into two distinct lines.
 		UGNCutsceneReceiver* Receiver = nullptr;
 		int32 Count = 0;
-		for (TObjectIterator<UGNCutsceneReceiver> It(It); It; ++It)
+		// ⛔ NO `It(It)`. That is SELF-INITIALISATION (RV12-F1): the initializer names the
+		// variable being declared, so the implicitly generated copy constructor reads an
+		// uninitialised TObjectIteratorBase (UObjectIterator.h:346-431) and the loop walks
+		// a garbage object array - UB, a possible crash on console entry or scope exit,
+		// and a possible bogus receiver. The zero-argument form is the supported idiom:
+		// every parameter of that constructor defaults (UObjectIterator.h:482-485), and
+		// every other TObjectIterator in this project already uses it.
+		for (TObjectIterator<UGNCutsceneReceiver> It; It; ++It)
 		{
 			++Count;
 			if (!Receiver)
@@ -873,5 +946,5 @@ static FAutoConsoleCommand GNCutsceneEventCmd(
 				TEXT("[GNLog] cutscene console: %d receivers in the world, firing the first — the rest will not be driven"), Count);
 		}
 
-		Receiver->HandleCutsceneEvent(Arg(0), Arg(1), Arg(2), Arg(3), Arg(4), Arg(5));
+		Receiver->HandleCutsceneEvent(Action, LineId, CueId, Flag, Value, IntArg);
 	}));

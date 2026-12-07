@@ -1,0 +1,307 @@
+[
+ {
+  "label": "AAA_DeadTrunk_01",
+  "internal": "PersistentLevel.StaticMeshActor_69",
+  "loc": [
+   -1020,
+   -522,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1.2,
+   1.2,
+   1.2
+  ],
+  "amin": [
+   -1204.7,
+   -542.5,
+   -3.3
+  ],
+  "amax": [
+   -838.6,
+   -509.2,
+   31.5
+  ],
+  "origin_dist": 3496.4,
+  "sm": [
+   "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_69.StaticMeshComponent0"
+  ],
+  "mesh": "/Game/Art/Park/PH_dead_tree_trunk.PH_dead_tree_trunk",
+  "mesh_local_min": [
+   -153.91,
+   -17.08,
+   -2.77
+  ],
+  "mesh_local_max": [
+   151.19,
+   10.67,
+   26.27
+  ],
+  "corners_inside_mesh": 0,
+  "capsule_centre_local": [
+   2600.0,
+   -1315.0,
+   166.67
+  ],
+  "outside_faces": [
+   [
+    "x",
+    2448.81
+   ],
+   [
+    "y",
+    -1297.92
+   ],
+   [
+    "z",
+    140.4
+   ]
+  ],
+  "verdict": "CANNOT BLOCK"
+ },
+ {
+  "label": "AAA_DeadTrunk_02",
+  "internal": "PersistentLevel.StaticMeshActor_70",
+  "loc": [
+   1020,
+   -522,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   37.0
+  ],
+  "scale": [
+   1.2,
+   1.2,
+   1.2
+  ],
+  "amin": [
+   864.8,
+   -649.5,
+   -3.3
+  ],
+  "amax": [
+   1177.2,
+   -402.6,
+   31.5
+  ],
+  "origin_dist": 1912.2,
+  "sm": [
+   "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_70.StaticMeshComponent0"
+  ],
+  "mesh": "/Game/Art/Park/PH_dead_tree_trunk.PH_dead_tree_trunk",
+  "mesh_local_min": [
+   -153.91,
+   -17.08,
+   -2.77
+  ],
+  "mesh_local_max": [
+   151.19,
+   10.67,
+   26.27
+  ],
+  "corners_inside_mesh": 0,
+  "capsule_centre_local": [
+   -72.61,
+   -1591.84,
+   166.67
+  ],
+  "outside_faces": [
+   [
+    "y",
+    -1574.76
+   ],
+   [
+    "z",
+    140.4
+   ]
+  ],
+  "verdict": "CANNOT BLOCK"
+ },
+ {
+  "label": "AAA_Treeline_05",
+  "internal": "PersistentLevel.StaticMeshActor_137",
+  "loc": [
+   1250,
+   -2500,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   -55.0,
+   0
+  ],
+  "scale": [
+   2.64162,
+   2.64162,
+   2.64162
+  ],
+  "amin": [
+   935.4,
+   -2794.3,
+   -469.0
+  ],
+  "amax": [
+   2310.1,
+   -1719.0,
+   957.7
+  ],
+  "origin_dist": 939.4,
+  "sm": [
+   "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_137.StaticMeshComponent0"
+  ],
+  "mesh": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid",
+  "mesh_local_min": [
+   -205.23,
+   -111.42,
+   -1.7
+  ],
+  "mesh_local_max": [
+   215.54,
+   295.65,
+   338.96
+  ],
+  "corners_inside_mesh": 0,
+  "capsule_centre_local": [
+   246.58,
+   151.42,
+   -220.15
+  ],
+  "outside_faces": [
+   [
+    "x",
+    31.04
+   ],
+   [
+    "z",
+    -218.45
+   ]
+  ],
+  "verdict": "CANNOT BLOCK"
+ },
+ {
+  "label": "AAA_Treeline_18",
+  "internal": "PersistentLevel.StaticMeshActor_150",
+  "loc": [
+   2500,
+   -2083.3,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   18.0,
+   0
+  ],
+  "scale": [
+   2.76243,
+   2.76243,
+   2.76243
+  ],
+  "amin": [
+   2128.0,
+   -2212.1,
+   -57.7
+  ],
+  "amax": [
+   2670.2,
+   -1944.5,
+   756.6
+  ],
+  "origin_dist": 400.3,
+  "sm": [
+   "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_150.StaticMeshComponent0"
+  ],
+  "mesh": "/Game/Art/Park/SM_ParkTree_Broad.SM_ParkTree_Broad",
+  "mesh_local_min": [
+   -54.7,
+   -46.61,
+   -4.18
+  ],
+  "mesh_local_max": [
+   63.42,
+   50.24,
+   267.36
+  ],
+  "corners_inside_mesh": 0,
+  "capsule_centre_local": [
+   -160.09,
+   -6.05,
+   24.11
+  ],
+  "outside_faces": [
+   [
+    "x",
+    -105.38
+   ]
+  ],
+  "verdict": "CANNOT BLOCK"
+ },
+ {
+  "label": "AAA_ApronTree_07",
+  "internal": "PersistentLevel.StaticMeshActor_162",
+  "loc": [
+   3200,
+   -2095,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   37.0,
+   0
+  ],
+  "scale": [
+   2.76243,
+   2.76243,
+   2.76243
+  ],
+  "amin": [
+   2634.8,
+   -2223.8,
+   -100.2
+  ],
+  "amax": [
+   3346.9,
+   -1956.2,
+   695.3
+  ],
+  "origin_dist": 1100.0,
+  "sm": [
+   "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_162.StaticMeshComponent0"
+  ],
+  "mesh": "/Game/Art/Park/SM_ParkTree_Broad.SM_ParkTree_Broad",
+  "mesh_local_min": [
+   -54.7,
+   -46.61,
+   -4.18
+  ],
+  "mesh_local_max": [
+   63.42,
+   50.24,
+   267.36
+  ],
+  "corners_inside_mesh": 0,
+  "capsule_centre_local": [
+   -361.59,
+   -1.81,
+   -181.82
+  ],
+  "outside_faces": [
+   [
+    "x",
+    -306.88
+   ],
+   [
+    "z",
+    -177.64
+   ]
+  ],
+  "verdict": "CANNOT BLOCK"
+ }
+]

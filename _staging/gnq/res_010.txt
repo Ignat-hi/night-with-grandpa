@@ -1,0 +1,20 @@
+way1_editor_world_name='L_TowerNight'
+way2_package=/Game/GrandpaNight/Maps/L_TowerNight
+way3_world_path='/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight'
+SM_COUNT=77
+PASS Tower_Gauge_Z3_a         rot=[0.0, 90.0, 0.0]
+PASS Tower_Gauge_Z3_b         rot=[0.0, -90.0, 0.0]
+PASS Tower_Kit_PipeLamp_Z3    rot=[0.0, -90.0, 0.0]
+PASS Tower_Kit_PowerBox       rot=[0.0, 90.0, 0.0]
+PASS Tower_Kit_UtilBox_Z1     rot=[0.0, 90.0, 0.0]
+PASS Tower_Kit_UtilBox_Z3     rot=[0.0, -90.0, 0.0]
+PASS Tower_Sconce_Z2          rot=[0.0, -90.0, 0.0]
+PASS Tower_Sconce_Z3          rot=[0.0, 90.0, 0.0]
+PASS Tower_Sign_Z3            rot=[0.0, -90.0, 0.0]
+PASS Tower_Valve_Z3_a         rot=[0.0, 90.0, 0.0]
+PASS Tower_Valve_Z3_b         rot=[0.0, -90.0, 0.0]
+PASS Tower_Valve_Z3_c         rot=[0.0, 90.0, 180.0]
+PASS Tower_Vent_Z2            rot=[0.0, 90.0, 0.0]
+VERIFY ok=13 bad=0 missing=0 expected=13 -> PASS
+wrote E:\GNight\_staging\w44_tower_fresh_verify.json
+FRESHVERIFY DONE

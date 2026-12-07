@@ -1,0 +1,171 @@
+{
+ "frame": 482,
+ "phase": "done",
+ "notes": [
+  "tick callback registered"
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "label": "front",
+   "png": "E:/GNight/Saved/shots\\w98_front_f221.png",
+   "dist_cm": 330.0,
+   "angle_deg": 0.0,
+   "light": true,
+   "cam": [
+    330.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  },
+  {
+   "label": "side",
+   "png": "E:/GNight/Saved/shots\\w98_side_f261.png",
+   "dist_cm": 330.0,
+   "angle_deg": 90.0,
+   "light": true,
+   "cam": [
+    0.0,
+    -350.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  },
+  {
+   "label": "back",
+   "png": "E:/GNight/Saved/shots\\w98_back_f301.png",
+   "dist_cm": 330.0,
+   "angle_deg": 180.0,
+   "light": true,
+   "cam": [
+    -330.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  },
+  {
+   "label": "torso",
+   "png": "E:/GNight/Saved/shots\\w98_torso_f341.png",
+   "dist_cm": 180.0,
+   "angle_deg": 0.0,
+   "light": true,
+   "cam": [
+    180.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  },
+  {
+   "label": "head",
+   "png": "E:/GNight/Saved/shots\\w98_head_f381.png",
+   "dist_cm": 100.0,
+   "angle_deg": 0.0,
+   "light": true,
+   "cam": [
+    100.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  },
+  {
+   "label": "dark_front",
+   "png": "E:/GNight/Saved/shots\\w98_dark_front_f421.png",
+   "dist_cm": 330.0,
+   "angle_deg": 0.0,
+   "light": false,
+   "cam": [
+    330.0,
+    -680.0,
+    159.3
+   ],
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  }
+ ],
+ "editor_world": "L_ParkNight",
+ "map_name": "L_ParkNight",
+ "threat": {
+  "label": "GN_Grandpa_Threat",
+  "bounds_at_spawn": {
+   "origin": [
+    82.0,
+    2682.0,
+    122.8
+   ],
+   "extent": [
+    144.2,
+    144.2,
+    96.0
+   ]
+  }
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "crops": [
+  {
+   "name": "w120_head_front_full",
+   "src": "w119_front_full.png",
+   "box": [
+    700,
+    180,
+    830,
+    330
+   ],
+   "zoom": 6,
+   "out_size": [
+    780,
+    900
+   ],
+   "png": "E:/GNight/Saved/shots\\w120_head_front_full.png"
+  },
+  {
+   "name": "w120_feet_front_full",
+   "src": "w119_front_full.png",
+   "box": [
+    690,
+    500,
+    830,
+    610
+   ],
+   "zoom": 6,
+   "out_size": [
+    840,
+    660
+   ],
+   "png": "E:/GNight/Saved/shots\\w120_feet_front_full.png"
+  },
+  {
+   "name": "w120_left_cloak_holes",
+   "src": "w119_left_cloak.png",
+   "box": [
+    720,
+    350,
+    830,
+    540
+   ],
+   "zoom": 8,
+   "out_size": [
+    880,
+    1520
+   ],
+   "png": "E:/GNight/Saved/shots\\w120_left_cloak_holes.png"
+  },
+  {
+   "name": "w120_front_cloak_body",
+   "src": "w119_front_cloak.png",
+   "box": [
+    690,
+    200,
+    860,
+    560
+   ],
+   "zoom": 4,
+   "out_size": [
+    680,
+    1440
+   ],
+   "png": "E:/GNight/Saved/shots\\w120_front_cloak_body.png"
+  }
+ ],
+ "measures": {
+  "face_x": {
+   "min": 753,
+   "max": 775,
+   "mean": 769.27,
+   "n": 30
+  },
+  "face_y": {
+   "min": 251,
+   "max": 261
+  },
+  "torso_x": {
+   "min": 718,
+   "max": 898
+  },
+  "torso_centre_x": 808.0,
+  "face_offset_from_torso_centre_px": -38.7,
+  "lowest_bright_snow_row": 609
+ },
+ "errors": []
+}

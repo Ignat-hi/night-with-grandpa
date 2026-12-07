@@ -1,0 +1,389 @@
+{
+ "frame": 373,
+ "phase": "done",
+ "errors": [],
+ "shots": [
+  {
+   "label": "w155_lit_front_4m",
+   "png": "E:/GNight/Saved/shots\\w155_lit_front_4m.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "frame": 171
+  },
+  {
+   "label": "w155_lit_front_2m",
+   "png": "E:/GNight/Saved/shots\\w155_lit_front_2m.png",
+   "azimuth": 0.0,
+   "dist": 250.0,
+   "aim_z": 95.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "frame": 202
+  },
+  {
+   "label": "w155_lit_front_2m_nocloth",
+   "png": "E:/GNight/Saved/shots\\w155_lit_front_2m_nocloth.png",
+   "azimuth": 0.0,
+   "dist": 250.0,
+   "aim_z": 95.0,
+   "cloth": false,
+   "intensity": 3000.0,
+   "frame": 222
+  },
+  {
+   "label": "w155_lit_hip_2m",
+   "png": "E:/GNight/Saved/shots\\w155_lit_hip_2m.png",
+   "azimuth": 0.0,
+   "dist": 200.0,
+   "aim_z": 70.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "frame": 242
+  },
+  {
+   "label": "w155_lit_hip_2m_nocloth",
+   "png": "E:/GNight/Saved/shots\\w155_lit_hip_2m_nocloth.png",
+   "azimuth": 0.0,
+   "dist": 200.0,
+   "aim_z": 70.0,
+   "cloth": false,
+   "intensity": 3000.0,
+   "frame": 262
+  },
+  {
+   "label": "w155_lit_side_2m",
+   "png": "E:/GNight/Saved/shots\\w155_lit_side_2m.png",
+   "azimuth": 270.0,
+   "dist": 250.0,
+   "aim_z": 95.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "frame": 282
+  },
+  {
+   "label": "w155_lit_back_4m",
+   "png": "E:/GNight/Saved/shots\\w155_lit_back_4m.png",
+   "azimuth": 180.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "frame": 302
+  },
+  {
+   "label": "w155_lit_feet_1m",
+   "png": "E:/GNight/Saved/shots\\w155_lit_feet_1m.png",
+   "azimuth": 0.0,
+   "dist": 120.0,
+   "aim_z": 30.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "frame": 322
+  },
+  {
+   "label": "w155_lit_feet_1m_nocloth",
+   "png": "E:/GNight/Saved/shots\\w155_lit_feet_1m_nocloth.png",
+   "azimuth": 0.0,
+   "dist": 120.0,
+   "aim_z": 30.0,
+   "cloth": false,
+   "intensity": 3000.0,
+   "frame": 342
+  }
+ ],
+ "bones": {
+  "head": {
+   "world": [
+    18.53,
+    2600.0,
+    181.84
+   ],
+   "rel_cm": [
+    18.53,
+    0.0,
+    59.01
+   ]
+  },
+  "neck": {
+   "world": [
+    14.49,
+    2600.0,
+    172.64
+   ],
+   "rel_cm": [
+    14.49,
+    0.0,
+    49.81
+   ]
+  },
+  "spine_03": {
+   "world": [
+    9.21,
+    2600.0,
+    159.64
+   ],
+   "rel_cm": [
+    9.21,
+    0.0,
+    36.81
+   ]
+  },
+  "spine02": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "spine_02": {
+   "world": [
+    3.66,
+    2600.0,
+    144.5
+   ],
+   "rel_cm": [
+    3.66,
+    0.0,
+    21.67
+   ]
+  },
+  "pelvis": {
+   "world": [
+    0.0,
+    2600.0,
+    121.8
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -1.03
+   ]
+  },
+  "hips": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "hand.L": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "hand.R": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "hand_l": {
+   "world": [
+    -3.59,
+    2574.36,
+    118.12
+   ],
+   "rel_cm": [
+    -3.59,
+    -25.64,
+    -4.71
+   ]
+  },
+  "hand_r": {
+   "world": [
+    -3.59,
+    2625.65,
+    118.12
+   ],
+   "rel_cm": [
+    -3.59,
+    25.65,
+    -4.71
+   ]
+  },
+  "lowerarm_l": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "lowerarm_r": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "forearm.L": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "forearm.R": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "foot.L": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "foot.R": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "foot_l": {
+   "world": [
+    17.18,
+    2590.6,
+    38.86
+   ],
+   "rel_cm": [
+    17.18,
+    -9.4,
+    -83.97
+   ]
+  },
+  "foot_r": {
+   "world": [
+    -48.09,
+    2610.31,
+    57.72
+   ],
+   "rel_cm": [
+    -48.09,
+    10.31,
+    -65.11
+   ]
+  },
+  "shin.L": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "shin.R": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "toe.L": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "toe.R": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  }
+ },
+ "notes": [
+  "tick callback registered"
+ ],
+ "editor_world": "L_ParkNight",
+ "yaw": {
+  "yaw": 0.0
+ },
+ "num_sections": 3,
+ "pawn_rot": {
+  "yaw": 90.0
+ },
+ "ctrl_rot": {
+  "yaw": 180.0
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "phase": "done",
+ "frame": 278,
+ "errors": [
+  "bounds: SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'",
+  "bounds: SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'",
+  "bounds: SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'",
+  "bounds: SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'",
+  "bounds: SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'",
+  "bounds: SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'",
+  "bounds: SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'",
+  "bounds: SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'"
+ ],
+ "shots": [
+  {
+   "tag": "idle_simon",
+   "png": "E:/GNight/Saved/shots/w199_idle_simon.png",
+   "loc": [
+    32.66,
+    2643.33,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "bounds_extent": null
+  },
+  {
+   "tag": "idle_simoff",
+   "png": "E:/GNight/Saved/shots/w199_idle_simoff.png",
+   "loc": [
+    135.0,
+    2779.12,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "bounds_extent": null
+  },
+  {
+   "tag": "walk_simon",
+   "png": "E:/GNight/Saved/shots/w199_walk_simon.png",
+   "loc": [
+    233.91,
+    2841.67,
+    113.98
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "bounds_extent": null
+  },
+  {
+   "tag": "walk_simoff",
+   "png": "E:/GNight/Saved/shots/w199_walk_simoff.png",
+   "loc": [
+    362.67,
+    2845.8,
+    113.73
+   ],
+   "status": "<PathFollowingStatus.MOVING: 3>",
+   "bounds_extent": null
+  }
+ ],
+ "nav": {
+  "ready": true
+ },
+ "bounds": {},
+ "editor_world": "L_ParkNight",
+ "editor_nav_ok": 9,
+ "paused_before": true,
+ "paused_after": false,
+ "sim_flag_name": "disable_cloth_simulation",
+ "flag_applied": {
+  "idle_simon": "disable_cloth_simulation",
+  "idle_simoff": "disable_cloth_simulation",
+  "walk_simon": "disable_cloth_simulation",
+  "walk_simoff": "disable_cloth_simulation"
+ },
+ "legs": [
+  {
+   "dir": 0.0,
+   "result": "<PathFollowingRequestResult.REQUEST_SUCCESSFUL: 2>"
+  }
+ ]
+}

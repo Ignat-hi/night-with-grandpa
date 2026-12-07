@@ -2437,7 +2437,7 @@ def main():
 # 12b. MANIFEST
 # =====================================================================
 
-ENGINE = r"C:\Users\Ignat\UE5.8\UE_5.8\Engine"
+ENGINE = r"E:\fortnite\UE_5.9\Engine"
 
 
 def write_manifest(D, bed_path, L, R):

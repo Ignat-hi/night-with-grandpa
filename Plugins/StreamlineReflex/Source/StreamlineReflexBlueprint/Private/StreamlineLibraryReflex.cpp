@@ -53,6 +53,28 @@ static EStreamlineReflexMode ReflexModeEnumFromFlags(int32 ReflexFlags)
 	}
 
 }
+
+// The Streamline Reflex implementation is promoted to modular features by
+// RegisterStreamlineReflexHooks() at PostEngineInit. A caller that runs before that
+// registration finds an empty feature list, so an explicit request would previously be
+// dropped without a trace. Mirror the two cvars the handler owns instead, and let
+// GetReflexMode() read them back. Returns false if the cvars do not exist yet either.
+static bool ApplyReflexModeDirectlyToCVars(EStreamlineReflexMode Mode)
+{
+	IConsoleVariable* CVarEnable = IConsoleManager::Get().FindConsoleVariable(TEXT("t.Streamline.Reflex.Enable"));
+	IConsoleVariable* CVarMode = IConsoleManager::Get().FindConsoleVariable(TEXT("t.Streamline.Reflex.Mode"));
+	if (!CVarEnable || !CVarMode)
+	{
+		return false;
+	}
+
+	// t.Streamline.Reflex.Mode uses the sl::ReflexMode values: 0 off, 1 low latency,
+	// 2 low latency with boost. EStreamlineReflexMode::Boost is 3 and must map to 2.
+	const int32 ModeValue = Mode == EStreamlineReflexMode::Boost ? 2 : (Mode == EStreamlineReflexMode::Enabled ? 1 : 0);
+	CVarEnable->SetWithCurrentPriority(Mode != EStreamlineReflexMode::Off ? 1 : 0);
+	CVarMode->SetWithCurrentPriority(ModeValue);
+	return true;
+}
 #endif
 
 void UStreamlineLibraryReflex::SetReflexMode(const EStreamlineReflexMode Mode)
@@ -62,6 +84,7 @@ void UStreamlineLibraryReflex::SetReflexMode(const EStreamlineReflexMode Mode)
 	{
 		TArray<IMaxTickRateHandlerModule*> MaxTickRateHandlerModules = IModularFeatures::Get()
 			.GetModularFeatureImplementations<IMaxTickRateHandlerModule>(IMaxTickRateHandlerModule::GetModularFeatureName());
+		bool bStreamlineHandlerFound = false;
 		for (IMaxTickRateHandlerModule* MaxTickRateHandler : MaxTickRateHandlerModules)
 		{
 			if (MaxTickRateHandler != GetStreamlineReflexMaxTickRateHandler())
@@ -69,8 +92,27 @@ void UStreamlineLibraryReflex::SetReflexMode(const EStreamlineReflexMode Mode)
 				continue;
 			}
 
+			bStreamlineHandlerFound = true;
 			MaxTickRateHandler->SetEnabled(Mode != EStreamlineReflexMode::Off);
 			MaxTickRateHandler->SetFlags(static_cast<uint32>(Mode));
+		}
+
+		if (!bStreamlineHandlerFound)
+		{
+			static bool bLoggedEarlyApply = false;
+			const bool bCVarsUpdated = ApplyReflexModeDirectlyToCVars(Mode);
+			if (!bLoggedEarlyApply)
+			{
+				bLoggedEarlyApply = true;
+				if (bCVarsUpdated)
+				{
+					UE_LOG(LogStreamlineReflexBlueprint, Log, TEXT("%s called before the Streamline Reflex handlers were registered; applied mode %d directly to t.Streamline.Reflex.Enable/Mode"), ANSI_TO_TCHAR(__FUNCTION__), static_cast<int32>(Mode));
+				}
+				else
+				{
+					UE_LOG(LogStreamlineReflexBlueprint, Log, TEXT("%s called before the Streamline Reflex handlers were registered and the Reflex cvars do not exist yet; the request was dropped"), ANSI_TO_TCHAR(__FUNCTION__));
+				}
+			}
 		}
 	}
 #endif
@@ -81,6 +123,7 @@ EStreamlineReflexMode UStreamlineLibraryReflex::GetReflexMode()
 #if WITH_STREAMLINE
 	TArray<IMaxTickRateHandlerModule*> MaxTickRateHandlerModules = IModularFeatures::Get()
 		.GetModularFeatureImplementations<IMaxTickRateHandlerModule>(IMaxTickRateHandlerModule::GetModularFeatureName());
+	bool bStreamlineHandlerFound = false;
 	for (IMaxTickRateHandlerModule* MaxTickRateHandler : MaxTickRateHandlerModules)
 	{
 		if (MaxTickRateHandler != GetStreamlineReflexMaxTickRateHandler())
@@ -88,9 +131,31 @@ EStreamlineReflexMode UStreamlineLibraryReflex::GetReflexMode()
 			continue;
 		}
 
+		bStreamlineHandlerFound = true;
 		if (MaxTickRateHandler->GetEnabled())
 		{
 			return ReflexModeEnumFromFlags(MaxTickRateHandler->GetFlags());
+		}
+	}
+
+	// Before the handler is registered there is nothing to interrogate; read back the
+	// cvars the handler owns so an early caller sees its own request instead of Off.
+	// The Auto/DLSS-G path still needs the handler: it depends on DLSS-G state.
+	if (!bStreamlineHandlerFound)
+	{
+		const IConsoleVariable* CVarEnable = IConsoleManager::Get().FindConsoleVariable(TEXT("t.Streamline.Reflex.Enable"));
+		const IConsoleVariable* CVarMode = IConsoleManager::Get().FindConsoleVariable(TEXT("t.Streamline.Reflex.Mode"));
+		if (CVarEnable && CVarMode && CVarEnable->GetInt() != 0)
+		{
+			switch (FMath::Clamp(CVarMode->GetInt(), 0, 2))
+			{
+				case 1:
+					return EStreamlineReflexMode::Enabled;
+				case 2:
+					return EStreamlineReflexMode::Boost;
+				default:
+					break;
+			}
 		}
 	}
 #endif

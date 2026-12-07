@@ -1,11 +1,14 @@
 // GNMenuStyle.cpp -- implementation of FGNMenuStyle.
 //
-// ⛔ NOT ONE COLOUR LITERAL APPEARS IN THIS FILE, AND THAT IS THE WHOLE POINT.
-// Every colour is read out of FGNMenuButtonPalette by name. The previous version
-// of this file carried its own 34/18/18/14 type scale and its own eight sRGB
-// literals, none of which any code called, next to a live palette that was
-// twenty times darker - a second source for one screen, which is a defect rather
-// than a style. See GNMenuStyle.h for the measurement and the reasoning.
+// TWO COLOUR LITERALS USED TO LIVE HERE AND ONE IS NOW SHARED. The backdrop
+// reads GNMenuButtonAnim::BackdropColor (the same constant the page's default
+// member uses), and the rule is authored below as sRGB bytes because #8A93A0
+// appears in no palette. Every OTHER colour is read out of
+// FGNMenuButtonPalette by name. The previous version of this file carried its
+// own 34/18/18/14 type scale and its own eight sRGB literals, none of which any
+// code called, next to a live palette that was twenty times darker - a second
+// source for one screen, which is a defect rather than a style. See
+// GNMenuStyle.h for the measurement and the reasoning.
 
 #include "GNMenuStyle.h"
 
@@ -20,16 +23,14 @@
 
 FLinearColor FGNMenuStyle::Backdrop()
 {
-	// Restated from UGNMenuWidget::BackdropColor (GNMenuWidget.h:716), which is
-	// the MEASURED value and the live one. The opaque sRGB #242830 this used to
-	// return composited to the same colour with no alpha, which is not a
-	// difference you can see and is a real difference to a panel: the translucent
-	// one lets the scene read through behind the menu.
-	//
-	// There is exactly one number here and one in that header, and they must stay
-	// equal. They are equal. If you change one, change the other, and note that
-	// the page is the copy that ships.
-	return FLinearColor(0.020f, 0.020f, 0.030f, 0.88f);
+	// THE SAME CONSTANT THE PAGE USES, not a restatement of it:
+	// GNMenuButtonAnim::BackdropColor is the initialiser of
+	// UGNMenuWidget::BackdropColor (GNMenuWidget.h:905), so the two cannot
+	// disagree. The opaque sRGB #242830 this used to return composited to the
+	// same colour with no alpha, which is not a difference you can see and is a
+	// real difference to a panel: the translucent one lets the scene read
+	// through behind the menu.
+	return GNMenuButtonAnim::BackdropColor;
 }
 
 FLinearColor FGNMenuStyle::Rule()
@@ -142,7 +143,7 @@ void FGNMenuStyle::ApplyToText(UTextBlock& Block, EGNMenuTextRole Role)
 	// ⛔ NO SetFontSize HERE, AND ITS ABSENCE IS THE POINT. This function used to
 	// take an EGNMenuFontSize and call FGNMenuStyle::FontSize, which returned
 	// 34/18/18/14 - a second type scale for one screen, with zero call sites.
-	// The scale that goes with a role is FGNMenuTypeScale (GNMenuWidget.h:167),
+	// The scale that goes with a role is FGNMenuTypeScale (GNMenuWidget.h:179),
 	// and it is the one the rows are actually laid out with. Setting a size here
 	// would pair this file's colours with the layout lane's sizes, which is the
 	// third combination nobody chose.

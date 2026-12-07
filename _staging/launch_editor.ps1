@@ -1,5 +1,5 @@
 param([string]$ExecRaw = 'py E:/GNight/_staging/probe2.py')
-$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $prj = 'E:\GNight\NightWithGrandpa.uproject'
 $stamp = (Get-Date -Format 'yyyyMMdd-HHmmss')
 $logs = 'E:\GNight\Research\logs'

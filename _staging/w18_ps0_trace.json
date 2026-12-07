@@ -1,0 +1,10 @@
+{
+ "P0_control": null,
+ "instrument_live": false,
+ "P1_x_sweep": 229.8314208984375,
+ "P2_y_sweep": null,
+ "mesh": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid",
+ "components": [
+  "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_137.StaticMeshComponent0"
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "errors": [],
+ "steps": {
+  "orig_open": 809,
+  "open_before": 809,
+  "box": [
+   -0.106,
+   0.042,
+   0.524,
+   0.724
+  ],
+  "ring_faces": 175,
+  "boundary_edges": 97,
+  "fills": [
+   {
+    "edges": 48,
+    "faces": 0,
+    "z": 0.625
+   },
+   {
+    "edges": 49,
+    "faces": 1,
+    "z": 0.624
+   }
+  ],
+  "verts_after": 25960,
+  "polys_after": 40849,
+  "open_after": 0
+ },
+ "shots_orig": [
+  "E:/GNight/Saved/shots/w137_orig_front.png",
+  "E:/GNight/Saved/shots/w137_orig_34.png"
+ ],
+ "shots_patch": [
+  "E:/GNight/Saved/shots/w137_patch_front.png",
+  "E:/GNight/Saved/shots/w137_patch_34.png"
+ ],
+ "staged": "E:/GNight/_staging/w137_patched.fbx",
+ "ok": true
+}

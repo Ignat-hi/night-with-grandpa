@@ -1,0 +1,92 @@
+{
+ "t": {
+  "step3": {
+   "skel": "/Game/TempW35p/ACore_Skeleton.ACore_Skeleton",
+   "exists": true,
+   "anim_frame0": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "anim_skels": [
+    "/Game/TempW35p/ACore_Skeleton.ACore_Skeleton",
+    "/Game/TempW35p/ACore_Skeleton.ACore_Skeleton",
+    "/Game/TempW35p/ACore_Skeleton.ACore_Skeleton",
+    "/Game/TempW35p/ACore_Skeleton.ACore_Skeleton"
+   ]
+  },
+  "step3b": {
+   "mesh_exists": false,
+   "skel_survived": true,
+   "anims_survived": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "step4": {
+   "ret": "True",
+   "dst": true,
+   "anim_skels_after": [
+    "/Game/TempW35p/Freed_Skeleton.Freed_Skeleton",
+    "/Game/TempW35p/Freed_Skeleton.Freed_Skeleton",
+    "/Game/TempW35p/Freed_Skeleton.Freed_Skeleton",
+    "/Game/TempW35p/Freed_Skeleton.Freed_Skeleton"
+   ]
+  },
+  "step5": {
+   "mesh_exists": true,
+   "skel_exists": true,
+   "mesh_skel": "/Game/TempW35p/Freed_Skeleton.Freed_Skeleton",
+   "anim_exists": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "anim_skels_after": [
+    "/Game/TempW35p/Freed_Skeleton.Freed_Skeleton",
+    "/Game/TempW35p/Freed_Skeleton.Freed_Skeleton",
+    "/Game/TempW35p/Freed_Skeleton.Freed_Skeleton",
+    "/Game/TempW35p/Freed_Skeleton.Freed_Skeleton"
+   ]
+  },
+  "step6": {
+   "before": [
+    "ACoreGN_Endo_GN_Charge",
+    "ACoreGN_Endo_GN_Grab",
+    "ACoreGN_Endo_GN_Idle",
+    "ACoreGN_Endo_GN_Walk",
+    "Freed",
+    "Freed_Skeleton"
+   ],
+   "after": [
+    "ACoreGN_Endo_GN_Charge",
+    "ACoreGN_Endo_GN_Grab",
+    "ACoreGN_Endo_GN_Idle",
+    "ACoreGN_Endo_GN_Walk",
+    "Freed",
+    "Freed_Skeleton"
+   ],
+   "new": []
+  }
+ },
+ "errors": [],
+ "gates": {
+  "skeleton_survives_mesh_delete": true,
+  "anims_follow_rename": false,
+  "mesh_import_reused_existing_skeleton": false,
+  "anim_ptrs_severed_by_mesh_import": [],
+  "anims_created_when_mesh_already_exists": false,
+  "final_folder": [
+   "ACoreGN_Endo_GN_Charge",
+   "ACoreGN_Endo_GN_Grab",
+   "ACoreGN_Endo_GN_Idle",
+   "ACoreGN_Endo_GN_Walk",
+   "Freed",
+   "Freed_Skeleton"
+  ]
+ }
+}

@@ -1,0 +1,198 @@
+{
+ "errors": [],
+ "gates": {
+  "body_has_cloth_slot": true,
+  "uv_chosen": true,
+  "garment_material_shared": true,
+  "garment_all_smooth": true,
+  "old_cloth_faces_present": true,
+  "delete_actually_removed": true,
+  "material_order": true,
+  "no_duplicate_material": true,
+  "cloth_faces_match_v4": true,
+  "no_unweighted": true,
+  "single_uv": true,
+  "all_smooth": true,
+  "height_cm_in_range": true,
+  "armature_survived": true,
+  "island_count_unchanged": true,
+  "actions_survived": true
+ },
+ "uv": {
+  "shipped_cloth_uvmap": {
+   "u": [
+    0.0,
+    0.0
+   ],
+   "v": [
+    0.0,
+    0.0
+   ],
+   "n": 97770
+  },
+  "garment": {
+   "GN_Cloth_UV0_TrimChart": {
+    "u": [
+     7.5314,
+     1605.2137
+    ],
+    "v": [
+     7.5314,
+     2048.0
+    ],
+    "n": 97347
+   },
+   "GN_Cloth_UV1_Cylindrical": {
+    "u": [
+     0.0001,
+     1.0
+    ],
+    "v": [
+     0.0792,
+     1.0
+    ],
+    "n": 97347
+   }
+  },
+  "chosen": "GN_Cloth_UV1_Cylindrical",
+  "ranking": [
+   {
+    "layer": "GN_Cloth_UV1_Cylindrical",
+    "bbox_distance": 2.0793
+   },
+   {
+    "layer": "GN_Cloth_UV0_TrimChart",
+    "bbox_distance": 3668.2765
+   }
+  ],
+  "kept_as": "UVMap",
+  "merged_cloth_uvmap": {
+   "u": [
+    0.0001,
+    1.0
+   ],
+   "v": [
+    0.0792,
+    1.0
+   ],
+   "n": 97347
+  }
+ },
+ "before": {
+  "object": "GN_Grandpa",
+  "verts": 26335,
+  "polys": 41307,
+  "materials": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "faces_per_slot": {
+   "GN_Face": 957,
+   "GN_Metal": 7760,
+   "GN_Cloth": 32590
+  },
+  "groups": 23,
+  "uv_layers": [
+   "UVMap"
+  ],
+  "islands": 54,
+  "armatures": [
+   "GN_Endo"
+  ],
+  "actions": [
+   "GN_Endo|GN_Endo|GN_Charge",
+   "GN_Endo|GN_Endo|GN_Grab",
+   "GN_Endo|GN_Endo|GN_Idle",
+   "GN_Endo|GN_Endo|GN_Walk"
+  ]
+ },
+ "after": {
+  "object": "GN_Grandpa",
+  "verts": 26273,
+  "polys": 41166,
+  "materials": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "faces_per_slot": {
+   "GN_Face": 957,
+   "GN_Metal": 7760,
+   "GN_Cloth": 32449
+  },
+  "groups": 24,
+  "uv_layers": [
+   "UVMap"
+  ],
+  "islands": 54,
+  "smooth_faces": 41166,
+  "unweighted": 0,
+  "z_cm": [
+   0.0,
+   181.87
+  ]
+ },
+ "actions_brought_by_append": [
+  "GN_Charge",
+  "GN_Grab",
+  "GN_Idle",
+  "GN_Walk"
+ ],
+ "actions_after_append_cleanup": [
+  "GN_Endo|GN_Endo|GN_Charge",
+  "GN_Endo|GN_Endo|GN_Grab",
+  "GN_Endo|GN_Endo|GN_Idle",
+  "GN_Endo|GN_Endo|GN_Walk"
+ ],
+ "garment": {
+  "verts": 16631,
+  "polys": 32449,
+  "materials": [
+   "GN_Cloth.001"
+  ],
+  "groups": 24,
+  "uv_layers": [
+   "GN_Cloth_UV0_TrimChart",
+   "GN_Cloth_UV1_Cylindrical"
+  ],
+  "matrix_world_identity": true,
+  "modifiers": [
+   [
+    "ARMATURE",
+    "GN_Endo.001"
+   ]
+  ]
+ },
+ "old_cloth_faces": 32590,
+ "after_delete": {
+  "verts": 9642,
+  "polys": 8717,
+  "removed_verts": 0,
+  "faces_per_slot": {
+   "GN_Face": 957,
+   "GN_Metal": 7760
+  }
+ },
+ "actions_before": [
+  "GN_Endo|GN_Endo|GN_Charge",
+  "GN_Endo|GN_Endo|GN_Grab",
+  "GN_Endo|GN_Endo|GN_Idle",
+  "GN_Endo|GN_Endo|GN_Walk"
+ ],
+ "actions_now": [
+  "GN_Endo|GN_Endo|GN_Charge",
+  "GN_Endo|GN_Endo|GN_Grab",
+  "GN_Endo|GN_Endo|GN_Idle",
+  "GN_Endo|GN_Endo|GN_Walk"
+ ],
+ "blocking": [],
+ "actions_exported_as": [
+  "GN_Charge",
+  "GN_Grab",
+  "GN_Idle",
+  "GN_Walk"
+ ],
+ "staged": "E:/GNight/_staging/w294_v43_v4.fbx",
+ "staged_bytes": 2393500
+}

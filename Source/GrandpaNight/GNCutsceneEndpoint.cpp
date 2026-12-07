@@ -2,7 +2,6 @@
 
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
-#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -14,7 +13,6 @@
 
 #include "GNCutsceneReceiver.h"
 #include "GNMenuSystem.h"
-#include "GNShotDirector.h"
 #include "GNAudioDirector.h"          // LogGNLog, declared at GNAudioDirector.h:126
 
 // The three MovieScene includes are legal HERE and only here - see the header's
@@ -442,11 +440,19 @@ int32 AGNCutsceneEndpoint::LoadScriptTable(FName CutsceneName,
 		return 0;
 	}
 
+	// ⛔ A DROPPED ROW IS A REFUSAL, NOT A SHRUNKEN TABLE (RV12-F5). Both skips below
+	// used to `continue` silently, and only a fully EMPTY result was reported. A stale
+	// or hand-edited table whose GN_InputFree row (CS_01_Gate index 2) lost its
+	// time_seconds loaded with 6 rows, played every other beat, and left the player
+	// input-locked for the rest of the night - with nothing in the log saying so,
+	// because ScriptTableEventCount simply read 6 and the cutscene reached FINISHED.
+	int32 DroppedRows = 0;
 	for (const TSharedPtr<FJsonValue>& Value : *Events)
 	{
 		const TSharedPtr<FJsonObject>* Object = nullptr;
 		if (!Value.IsValid() || !Value->TryGetObject(Object) || Object == nullptr)
 		{
+			++DroppedRows;
 			continue;
 		}
 
@@ -455,6 +461,7 @@ int32 AGNCutsceneEndpoint::LoadScriptTable(FName CutsceneName,
 		if (!(*Object)->TryGetNumberField(TEXT("index"), Event.Index) ||
 			!(*Object)->TryGetNumberField(TEXT("time_seconds"), Event.TimeSeconds))
 		{
+			++DroppedRows;
 			continue;
 		}
 		// Optional, and only for diffing the table against the asset.
@@ -474,9 +481,35 @@ int32 AGNCutsceneEndpoint::LoadScriptTable(FName CutsceneName,
 		OutEvents.Add(Event);
 	}
 
+	if (DroppedRows > 0)
+	{
+		// The partial table is NOT handed back: a caller that ignored the zero would
+		// otherwise dispatch a beat pattern the author never wrote.
+		OutRefusal = FString::Printf(
+			TEXT("script-table-row-dropped dropped=%d parsed=%d path='%s' — every row must carry a numeric index and time_seconds"),
+			DroppedRows, OutEvents.Num(), *File);
+		OutEvents.Reset();
+		return 0;
+	}
+
 	if (OutEvents.Num() == 0)
 	{
 		OutRefusal = FString::Printf(TEXT("script-table-empty path='%s'"), *File);
+		return 0;
+	}
+
+	// The table declares its own row count (`event_keys`, written and read back by
+	// _staging/build/bake_cutscene_scripts.py), and until 2026-12-06 nothing read it.
+	// A mismatch means the rows and the metadata came from different generations of
+	// the file, so the table cannot be trusted to be complete.
+	int32 DeclaredEventKeys = INDEX_NONE;
+	if (Root->TryGetNumberField(TEXT("event_keys"), DeclaredEventKeys)
+		&& DeclaredEventKeys != OutEvents.Num())
+	{
+		OutRefusal = FString::Printf(
+			TEXT("script-table-count-mismatch declared=%d parsed=%d path='%s'"),
+			DeclaredEventKeys, OutEvents.Num(), *File);
+		OutEvents.Reset();
 		return 0;
 	}
 
@@ -582,6 +615,9 @@ void AGNCutsceneEndpoint::Tick(float DeltaSeconds)
 			TEXT("[GNLog] cutscene endpoint FINISHED cutscene='%s' mirrored_events=%d engine_bound=%d"),
 			*ActiveCutsceneName.ToString(), MirroredEventCount, EngineBoundEventCount);
 		bPlaying = false;
+		// A naturally finished cutscene has no further use for its sequence actor, and
+		// leaving it alive is what made the next playback's actor a second one (RV12-F6).
+		DestroySequenceActor();
 	}
 }
 
@@ -664,6 +700,15 @@ bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
 		StopCutscene();
 	}
 
+	// ⛔ THE NAME IS ASSIGNED HERE, BEFORE ANY PLAN LINE (RV12-F4). LogPlaybackPlan
+	// used to run before the assignment, so the PLAN line named the previous cutscene
+	// on a replay and 'None' on the first play. A real PIE receipt reads
+	// `PLAN cutscene='None' path='.../CS_01_Gate'` (_staging/testrun_w98b_nullrhi.log:4113).
+	// Everything below this point either starts THIS cutscene or refuses after the
+	// previous one has already been stopped, so no other playback's identity can be
+	// overwritten by a refusal.
+	ActiveCutsceneName = CutsceneName;
+
 	FMovieSceneSequencePlaybackSettings Settings;
 	// bAutoPlay is a uint32 : 1 at MovieSceneSequencePlaybackSettings.h:69-70.
 	// There is NO AutoPlayMethod on this struct in 5.8 - do not write one.
@@ -712,8 +757,7 @@ bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
 		// that can never speak a line.
 		LastRefusalReason = TEXT("no-event-track");
 		Player->Stop();
-		SequenceActor = nullptr;
-		SequencePlayer = nullptr;
+		DestroySequenceActor();
 		UE_LOG(LogGNLog, Warning,
 			TEXT("[GNLog] cutscene endpoint REFUSED reason=no-event-track cutscene='%s' path='%s' (a cut with no script would report success and never speak)"),
 			*CutsceneName.ToString(), *Path);
@@ -727,8 +771,7 @@ bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
 		// an unvoiced room. Refused, loudly.
 		LastRefusalReason = TEXT("no-payload-route");
 		Player->Stop();
-		SequenceActor = nullptr;
-		SequencePlayer = nullptr;
+		DestroySequenceActor();
 		UE_LOG(LogGNLog, Warning,
 			TEXT("[GNLog] cutscene endpoint REFUSED reason=no-payload-route cutscene='%s' event_keys=%d engine_bound=0 mirror=0"),
 			*CutsceneName.ToString(), EventKeys);
@@ -766,7 +809,24 @@ bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
 		if (bTableMayDrive)
 		{
 			FString TableRefusal;
-			ScriptTableEventCount = LoadScriptTable(CutsceneName, ScriptEvents, TableRefusal);
+			const int32 TableCount = LoadScriptTable(CutsceneName, ScriptEvents, TableRefusal);
+			ScriptTableEventCount = TableCount;
+
+			// ⛔ THE TABLE IS BAKED FROM THIS ASSET, so a count that differs means it was
+			// baked from a DIFFERENT version of it - and a stale table plays the wrong beat
+			// pattern with no warning of its own (RV12-F5). The declared `event_keys`
+			// check inside LoadScriptTable catches a self-inconsistent file; this one
+			// catches a self-consistent file baked from another asset. Handled exactly
+			// like an unusable table: the editor falls through to the authored payload
+			// map, a cooked build refuses rather than play it.
+			if (TableCount > 0 && TableCount != EventKeys)
+			{
+				TableRefusal = FString::Printf(
+					TEXT("script-table-asset-mismatch table_events=%d asset_event_keys=%d"),
+					TableCount, EventKeys);
+				ScriptTableEventCount = 0;
+				ScriptEvents.Reset();
+			}
 
 			if (ScriptTableEventCount > 0)
 			{
@@ -790,8 +850,7 @@ bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
 					*CutsceneName.ToString(), *TableRefusal);
 #else
 				Player->Stop();
-				SequenceActor = nullptr;
-				SequencePlayer = nullptr;
+				DestroySequenceActor();
 				UE_LOG(LogGNLog, Warning,
 					TEXT("[GNLog] cutscene endpoint REFUSED reason=payloads-editor-only-data cutscene='%s' event_keys=%d engine_bound=0 table_reason='%s'"),
 					*CutsceneName.ToString(), EventKeys, *TableRefusal);
@@ -808,13 +867,29 @@ bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
 
 	MirroredEventCount = 0;
 	MirroredUpToSeconds = FirstWindowOpenBoundSeconds;
-	ActiveCutsceneName = CutsceneName;
-	bPlaying = true;
 
 	// MovieSceneSequencePlayer.h:192-193. The camera cut track evaluates from
 	// here, which is the FIRST thing that has ever made it evaluate.
 	Player->Play();
 
+	// ⛔ Play() IS VOID AND CAN EARLY-RETURN WITHOUT STARTING (RV12-F7). PlayInternal
+	// returns before Status becomes Playing when an observer cannot observe the
+	// sequence or a latent action is queued (MovieSceneSequencePlayer.cpp:311-322), and
+	// IsPlaying() is exactly `Status == Playing` (:764-767). Without this check the
+	// endpoint reported success - bPlaying=true, `return true` - for a cutscene that
+	// never started, which is the one thing its contract forbids
+	// (GNCutsceneEndpoint.h: "It never returns true for a cutscene that did not start").
+	if (!Player->IsPlaying())
+	{
+		LastRefusalReason = TEXT("play-did-not-start");
+		DestroySequenceActor();
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint REFUSED reason=play-did-not-start cutscene='%s' path='%s' (Play() returned with the player not Playing)"),
+			*CutsceneName.ToString(), *Path);
+		return false;
+	}
+
+	bPlaying = true;
 	return true;
 }
 
@@ -831,6 +906,10 @@ bool AGNCutsceneEndpoint::StopCutscene()
 	UE_LOG(LogGNLog, Log,
 		TEXT("[GNLog] cutscene endpoint STOPPED cutscene='%s' mirrored_events=%d"),
 		*ActiveCutsceneName.ToString(), MirroredEventCount);
+	// ⛔ Stop() does not remove the engine-spawned actor; Destroy() does. Without this,
+	// every replay (PlayCutsceneByName stops the live one first) leaked one
+	// ALevelSequenceActor into the level until unload (RV12-F6).
+	DestroySequenceActor();
 	bPlaying = false;
 	return true;
 }
@@ -844,6 +923,23 @@ void AGNCutsceneEndpoint::LogPlaybackPlan(const FString& Path, int32 EventKeys, 
 		bMirrorEventPayloads ? 1 : 0);
 }
 
+void AGNCutsceneEndpoint::DestroySequenceActor()
+{
+	// CreateLevelSequencePlayer spawns an ALevelSequenceActor with RF_Transient
+	// (LevelSequencePlayer.cpp:64-85) and hands it to the endpoint; ULevelSequencePlayer
+	// ::Stop only stops playback and leaves the actor in the level. Destroy() is the call
+	// that removes it, and the pointers are cleared so nothing later reads a pending-kill
+	// actor. Called from every refusal that got as far as creating a player, from
+	// StopCutscene, from the natural-FINISHED path in Tick, and from the Play()-failed
+	// path - which together cover every lifecycle exit (RV12-F6).
+	if (AActor* const Actor = Cast<AActor>(SequenceActor))
+	{
+		Actor->Destroy();
+	}
+	SequenceActor = nullptr;
+	SequencePlayer = nullptr;
+}
+
 // ===========================================================================
 // The mirror
 // ===========================================================================
@@ -852,7 +948,7 @@ bool AGNCutsceneEndpoint::KeyFallsInMirrorWindow(double FromSeconds, double ToSe
 	double KeySeconds)
 {
 	// (From, To] and nothing else. Deliberately not `>= From`: Tick hands the next
-	// window the previous window's `To` as its `From` (:395), so consecutive
+	// window the previous window's `To` as its `From` (:608), so consecutive
 	// windows SHARE an endpoint and a key sitting exactly on it would be admitted
 	// twice - a doubled voice line. Deliberately not `> To` either, for the
 	// mirrored reason: a key at To belongs to the window that just closed.
@@ -957,10 +1053,20 @@ int32 AGNCutsceneEndpoint::MirrorEventsInWindow(double FromSeconds, double ToSec
 
 	int32 Fired = 0;
 
-	for (const auto& Pair : Keys)
+	// ⛔ THE LOOP COUNTER IS THE FLATTENED INDEX, AND `Index` IS NOT (RV12-F3).
+	// GatherEventKeys builds a FLATTENED (section, index-within-section) array, and
+	// DescribeEventPayload's EventIndex argument indexes THAT array (`Keys[EventIndex]`).
+	// Pair.Value is the key's position inside its own section, so with a second trigger
+	// section the mirror would read the FIRST section's key 0 payload for the second
+	// section's key 0 - the wrong voice line at the right time, duplicate
+	// `event_index=` values in the log, and the header's {0..event_keys-1}-each-once
+	// criterion unsatisfiable. All three shipped assets have one section, which is why
+	// this was latent. Everything index-of-a-key uses FlatIndex; everything
+	// index-within-a-channel uses Index.
+	for (int32 FlatIndex = 0; FlatIndex < Keys.Num(); ++FlatIndex)
 	{
-		const UMovieSceneEventTriggerSection* const Section = Pair.Key;
-		const int32 Index = Pair.Value;
+		const UMovieSceneEventTriggerSection* const Section = Keys[FlatIndex].Key;
+		const int32 Index = Keys[FlatIndex].Value;
 
 		const TArrayView<const FMovieSceneEvent> Events = Section->EventChannel.GetData().GetValues();
 		if (!Events.IsValidIndex(Index))
@@ -993,9 +1099,20 @@ int32 AGNCutsceneEndpoint::MirrorEventsInWindow(double FromSeconds, double ToSec
 		// was unreadable. The public accessor is GetValue() and it returns an
 		// FFrameNumber, hence the second .Value and the explicit double cast - a
 		// static_cast<double> on the FFrameNumber itself has no conversion.
-		const double ClampedKey = FMath::Clamp(KeySeconds,
-			static_cast<double>(Range.GetLowerBound().GetValue().Value),
-			static_cast<double>(Range.GetUpperBound().GetValue().Value));
+		//
+		// ⛔ AND THE BOUNDS ARE FRAMES, SO THEY CONVERT WITH THE SAME DIVISOR AS THE
+		// KEY (RV12-F2 / RV26-04). GetPlaybackRange() is a TRange<FFrameNumber> at the
+		// TICK resolution (MovieScene.h:805-809), not seconds. Until 2026-12-06 this
+		// compared seconds against raw frame numbers: inert on the three shipped
+		// assets only because their playback range starts at frame 0 and a
+		// 216000-"second" upper bound can never bind. A sequence with a non-zero
+		// playback start would clamp every key UP to a frame count read as seconds,
+		// mirror nothing, and report a silent `mirrored_events=0`.
+		const double RangeStartSeconds =
+			static_cast<double>(Range.GetLowerBound().GetValue().Value) / FramesPerSecond;
+		const double RangeEndSeconds =
+			static_cast<double>(Range.GetUpperBound().GetValue().Value) / FramesPerSecond;
+		const double ClampedKey = FMath::Clamp(KeySeconds, RangeStartSeconds, RangeEndSeconds);
 
 		// Half-open window (From, To]. A key exactly at From already fired on the
 		// previous tick; a key at To fires now. This is what makes each key fire
@@ -1017,11 +1134,11 @@ int32 AGNCutsceneEndpoint::MirrorEventsInWindow(double FromSeconds, double ToSec
 
 		FGNCutscenePayload Payload;
 		FString Refusal;
-		if (!DescribeEventPayload(Asset, Index, Payload, Refusal))
+		if (!DescribeEventPayload(Asset, FlatIndex, Payload, Refusal))
 		{
 			UE_LOG(LogGNLog, Warning,
 				TEXT("[GNLog] cutscene REFUSED at cutscene='%s' event_index=%d reason=%s"),
-				*ActiveCutsceneName.ToString(), Index, *Refusal);
+				*ActiveCutsceneName.ToString(), FlatIndex, *Refusal);
 			continue;
 		}
 
@@ -1044,14 +1161,14 @@ int32 AGNCutsceneEndpoint::MirrorEventsInWindow(double FromSeconds, double ToSec
 		{
 			UE_LOG(LogGNLog, Log,
 				TEXT("[GNLog] cutscene mirrored cutscene='%s' event_index=%d t=%.3fs action='%s' line_id='%s' flag='%s' accepted=%d"),
-				*ActiveCutsceneName.ToString(), Index, ClampedKey,
+				*ActiveCutsceneName.ToString(), FlatIndex, ClampedKey,
 				*Payload.Action, *Payload.LineId, *Payload.Flag, 1);
 		}
 		else
 		{
 			UE_LOG(LogGNLog, Warning,
 				TEXT("[GNLog] cutscene mirrored cutscene='%s' event_index=%d t=%.3fs action='%s' line_id='%s' flag='%s' accepted=0"),
-				*ActiveCutsceneName.ToString(), Index, ClampedKey,
+				*ActiveCutsceneName.ToString(), FlatIndex, ClampedKey,
 				*Payload.Action, *Payload.LineId, *Payload.Flag);
 		}
 	}

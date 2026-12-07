@@ -1,0 +1,21 @@
+{
+ "source_actions": [
+  "GN_Endo|GN_Endo|GN_Charge",
+  "GN_Endo|GN_Endo|GN_Grab",
+  "GN_Endo|GN_Endo|GN_Idle",
+  "GN_Endo|GN_Endo|GN_Walk"
+ ],
+ "renamed_to": [
+  "GN_Charge",
+  "GN_Grab",
+  "GN_Idle",
+  "GN_Walk"
+ ],
+ "after_roundtrip": [
+  "GN_Endo|GN_Endo|GN_Charge",
+  "GN_Endo|GN_Endo|GN_Grab",
+  "GN_Endo|GN_Endo|GN_Idle",
+  "GN_Endo|GN_Endo|GN_Walk"
+ ],
+ "matches_source": true
+}

@@ -2,46 +2,50 @@
 //
 // WHAT THIS FILE COVERS, AND WHAT IT DELIBERATELY DOES NOT
 // -------------------------------------------------------
-// Four contracts, in the order they matter:
+// EIGHT tests, in the order they matter:
 //
 //   1. The engine's "PhysicsActor" profile really is QueryAndPhysics + PhysicsBody
 //      and really does block both Pawn and WorldStatic. This is what makes it a
 //      usable BASE, and the WorldStatic half is also what proves the narrowing in
 //      AGNThreat::ApplyEndoskeletonCollision is doing real work rather than
 //      restating the profile. World-free: reads UCollisionProfile directly.
-//   2. Grandpa's movement capsule is R 44 / half-height 96, and the player's is
-//      R 34 / half-height 82. Needs a world — see the fixture.
+//   2. The two movement capsules: Grandpa R 44 / half-height 98 (196 cm tall),
+//      the player R 34 / half-height 82 (164 cm). Asserted at :700-710; the
+//      production call is GNThreat.cpp:890 InitCapsuleSize(44.0f, 98.0f).
 //   3. His mesh's profile and the whole channel table, as BeginPlay leaves it.
-//      Needs a world.
 //   4. That table is restored by a BeginPlay-style re-apply after something
-//      external has clobbered it. Needs a world.
+//      external has clobbered it.
+//   5. MeshKeepsCollisionBodies: the mesh a spawned threat actually gets carries
+//      collision bodies, and they are ENABLED and SHAPED on the same bodies.
+//   6. GrandpaMeshesCarryPhysics: both shipped Grandpa meshes carry a
+//      PhysicsAsset whose bodies are enabled, shaped and block Pawn.
+//   7. RenderedHeightMatchesTheCapsule: the mesh renders at the capsule's height.
+//   8. The four animation sequences load, decode and move the bones.
 //
-// ⛔ THIS FILE DOES NOT TEST THE PHYSICS ASSET. It asserts the PROFILE, never the
-// number of bodies. `GN_Grandpa_PhysicsAsset.uasset` currently holds 2 bodies
-// (pelvis, spine_03) and the rebuild to 11 lives in
-// `_staging\build\rebuild_physics.py`, which has to run IN THE EDITOR. Two
-// reasons the profile tests cannot stand in for it:
+// ⛔ "THE C++ CLASS NEVER ASSIGNS A USkeletalMesh, SO THERE ARE ZERO BODIES" IS
+// RETRACTED. It was true when this header was written and it is false today:
+// AGNThreat::BeginPlay unconditionally loads
+// /Game/GN_Character/GN_Grandpa_v43 and calls SetSkeletalMesh
+// (GNThreat.cpp:1186 LoadObject, :1190 SetSkeletalMesh; the only guard is the
+// already-v43 case at :1178-1185), so a spawned AGNThreat DOES have
+// a mesh and its PhysicsAsset, before and after any rebuild. Tests 5-7 are the
+// body-count, enablement and rendered-height gates that premise said could not
+// exist, and they pass on a bare spawned actor.
 //
-//   * The C++ class never assigns a USkeletalMesh to GetMesh(). BP_Threat does.
-//     A spawned AGNThreat therefore has a mesh with NO PhysicsAsset and therefore
-//     ZERO collision bodies, before or after the rebuild. There is nothing here
-//     to count.
-//   * Even once 11 bodies exist, they are the DATA. These tests are the
-//     COMPONENT CONTRACT that makes those data able to do anything at all. The
-//     second half of PHYSICS_REBUILD.md 6.3 is the proof: with CharacterMesh —
-//     QueryOnly, Pawn=Ignore — 11 perfect bodies still do not stop the player.
-//
-//   So a green run of this file means "the profile is right". It does NOT mean
-//   "the physics is fixed". The two-step gate is in the summary that accompanied
-//   this file; the short form is: (1) run this suite, (2) then run
-//   rebuild_physics.py in the editor and confirm PHYSICS_REBUILD.md 7 V1 reports
-//   11 bodies, (3) then do the PIE walk-into-the-arm test from 7 V2, which is the
-//   only assertion in the whole chain that can observe all three at once.
+// What REMAINS true, and is worth keeping: these are the COMPONENT/DATA contract,
+// not a solver test. Even a perfect PhysicsAsset is DATA, and the second half of
+// PHYSICS_REBUILD.md 6.3 is the proof that data alone is not enough: with
+// CharacterMesh - QueryOnly, Pawn=Ignore - 11 perfect bodies still do not stop
+// the player. So a green run of this file means "the profile and the bodies are
+// right"; it does NOT mean "the physics is fixed". The gate is: (1) run this
+// suite, (2) confirm PHYSICS_REBUILD.md 7 V1's body count in the editor, (3) do
+// the PIE walk-into-the-arm test from 7 V2, which is the only assertion in the
+// whole chain that can observe all three at once.
 //
 // WHAT IS NOT COVERED HERE, AND WHY
 // ---------------------------------
 //   * PossessedBy's `SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore)` on the
-//     capsule (GNThreat.cpp:304). That needs a controller, and a controller needs
+//     capsule (GNThreat.cpp:1507). That needs a controller, and a controller needs
 //     an AI system and a navmesh — a level, not a unit test. It is a PIE
 //     regression, not a unit assertion.
 //   * Whether a limb rod actually stops the player's capsule in the solver. That
@@ -51,30 +55,31 @@
 //     from PHYSICS_REBUILD.md 3.3's own overlap figures, but cloth has no
 //     collision system in this project yet, so nothing can be asserted.
 //
-// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED 5.8.3 HEADER
-// -----------------------------------------------------------
-// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4297-4302
+// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED UE 5.9 HEADER
+// -------------------------------------------------------------
+// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4773-4778 (the same
+// tokens the 5.8.3 header had at :4297-4302):
 //
 //     #define IMPLEMENT_SIMPLE_AUTOMATION_TEST( TClass, PrettyName, TFlags ) \
 //         IMPLEMENT_SIMPLE_AUTOMATION_TEST_PRIVATE(TClass, FAutomationTestBase, \
 //             PrettyName, TFlags, __FILE__, __LINE__) \
 //         namespace { TClass TClass##AutomationTestInstance( TEXT(#TClass) ); }
 //
-// …which expands through the macro at :4121-4150. That one is where the two
+// …which expands through the macro at :4595-4612. That one is where the two
 // static_asserts live, and they are the reason the flag choice below is not
 // arbitrary:
 //
-//   :4127  static_assert(!!((TFlags) & EAutomationTestFlags_ApplicationContextMask),
+//   :4601  static_assert(!!((TFlags) & EAutomationTestFlags_ApplicationContextMask),
 //              "AutomationTest has no application flag. It shouldn't run.")
-//   :4128-4134  static_assert( one of exactly-one-of
+//   :4602-4608  static_assert( one of exactly-one-of
 //              SmokeFilter | EngineFilter | ProductFilter | PerfFilter |
 //              StressFilter | NegativeFilter, from EAutomationTestFlags_FilterMask )
 //
 // and the masks, quoted:
 //
-//   :144  EAutomationTestFlags_ApplicationContextMask = EditorContext |
+//   :151  EAutomationTestFlags_ApplicationContextMask = EditorContext |
 //         ClientContext | ServerContext | CommandletContext | ProgramContext
-//   :149  EAutomationTestFlags_FilterMask = SmokeFilter | EngineFilter |
+//   :156  EAutomationTestFlags_FilterMask = SmokeFilter | EngineFilter |
 //         ProductFilter | PerfFilter | StressFilter | NegativeFilter
 //
 // So: at least one application context (chosen below) and EXACTLY ONE filter
@@ -82,7 +87,7 @@
 // decision rather than engine behaviour — the same call GNAudioDirectorTests.cpp:89-92
 // makes. EditorContext | CommandletContext because the whole file is headless by
 // construction and needs nothing from a game window or a LocalPlayer, so
-// ClientContext is deliberately absent. It does NOT set NonNullRHI (:105), so it
+// ClientContext is deliberately absent. It does NOT set NonNullRHI (:106), so it
 // stays runnable under a null-RHI commandlet.
 //
 // NO Build.cs CHANGE IS REQUIRED. GrandpaNight.Build.cs:32 already puts the flat
@@ -94,22 +99,20 @@
 // establish that pattern, so no new symbol and no new link dependency is
 // introduced.
 //
-// NOT YET EXECUTED. This file was written in a pass where the build was off
-// limits, so it has been compiled by nothing and run by nothing. Every engine
-// API it calls has been read out of the installed 5.8.3 source and the citation
-// is in the comment at the call site, but a citation is not a compile.
+// COMPILED AND EXECUTED. This section used to say "NOT YET EXECUTED ... compiled
+// by nothing and run by nothing", and that was true only on the day the file was
+// written, in a pass where the build was off limits. It is not true now: the
+// file is part of the module and its tests are on the automation roster, so every
+// full suite run compiles and executes them (current counts: BUILD_REPORT.md).
+// Every engine API called below was re-read against the installed UE 5.9 source
+// for this revision, and the citation is at the call site.
 //
-// UNVERIFIED: that this file compiles. What would settle it: build the module
-// (GrandpaNight.Build.cs needs no change) and run
-//   Automation RunTests NightWithGrandpa.GNThreat.Collision
-// The three world-backed tests are the ones to watch — FScopedTestWorld is
-// modelled on CQTest's ActorTestSpawner, but it was transcribed from source
-// rather than executed, and a first run is what proves the transcription.
-// UNVERIFIED: that FScopedTestWorld builds a world with a non-null physics scene
-// in this project's editor and commandlet configurations. What would settle it:
-// the same run — if IsUsable() is false the tests do not fail, they SKIP with a
-// warning naming the reason, so a skipped run is itself the signal to
-// investigate rather than a pass.
+// What was genuinely unproven when the file was written, and is now settled by
+// the runs: FScopedTestWorld builds a world with a non-null physics scene, and
+// the six world-backed tests execute rather than skipping. If IsUsable() is ever
+// false they still SKIP with a warning naming the reason - a skipped run is
+// visible in the log, not a silent pass - but the expected state is that they
+// run.
 
 #include "Misc/AutomationTest.h"
 
@@ -153,7 +156,7 @@
 
 namespace GNNThreatCollisionTestPrivate
 {
-	// Quoted in the file header. Exactly one filter (ProductFilter, AutomationTest.h:133),
+	// Quoted in the file header. Exactly one filter (ProductFilter, AutomationTest.h:140),
 	// at least one application context (:144).
 	static constexpr EAutomationTestFlags GNThreatCollisionTestFlags =
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
@@ -392,13 +395,13 @@ namespace GNNThreatCollisionTestPrivate
 		// because Custom is what the engine *intends* at this point. Overriding a
 		// single channel invalidates the profile name, by design:
 		//
-		//     BodyInstance.cpp:571   FBodyInstance::SetResponseToChannel
-		//     BodyInstance.cpp:573       if (CollisionResponses.SetResponse(...))
-		//     BodyInstance.cpp:574           InvalidateCollisionProfileName();
-		//     BodyInstance.cpp:564   void FBodyInstance::InvalidateCollisionProfileName()
-		//     BodyInstance.cpp:566       CollisionProfileName = UCollisionProfile::CustomCollisionProfileName;
+		//     BodyInstance.cpp:572   FBodyInstance::SetResponseToChannel
+		//     BodyInstance.cpp:574       if (CollisionResponses.SetResponse(...))
+		//     BodyInstance.cpp:576           InvalidateCollisionProfileName();
+		//     BodyInstance.cpp:565   void FBodyInstance::InvalidateCollisionProfileName()
+		//     BodyInstance.cpp:567       CollisionProfileName = UCollisionProfile::CustomCollisionProfileName;
 		//
-		// ApplyEndoskeletonCollision (GNThreat.cpp:110) sets the PhysicsActor
+		// ApplyEndoskeletonCollision (GNThreat.cpp:1019) sets the PhysicsActor
 		// profile and then narrows five individual channels — which is the whole
 		// point of the function. So the name is Custom from the moment the
 		// narrowing lands, and it stays Custom forever after. Asserting
@@ -411,21 +414,24 @@ namespace GNNThreatCollisionTestPrivate
 		// un-narrowed channels that must still equal what PhysicsActor declares.
 		// The name adds nothing those do not already cover.
 		Test.TestEqual(TEXT("the profile NAME reads Custom after narrowing, because SetResponseToChannel "
-			"invalidates it by design (BodyInstance.cpp:564-570) — and that is the documented outcome, not a defect"),
+			"invalidates it by design (BodyInstance.cpp:565-570) — and that is the documented outcome, not a defect"),
 			Mesh->GetCollisionProfileName(), UCollisionProfile::CustomCollisionProfileName);
 
-		// FAutomationTestBase::TestEqual has NO generic overload for enums
-		// (AutomationTest.h:1985-2003 lists int32, int64, SIZE_T, float, double,
-		// FVector, FTransform, FRotator, FColor, FLinearColor, TCHAR*,
-		// FStringView, FString, FUtf8StringView, FText, FName — and nothing
-		// else), so every enum comparison below is cast to int32 explicitly
-		// rather than relying on the enum-to-integral conversion picking an
-		// overload. The cast also makes a failure message unambiguous.
+		// FAutomationTestBase::TestEqual's non-template overloads are
+		// AutomationTest.h:2124-2142 (int32, int64, SIZE_T, float, double, FVector,
+		// FTransform, FRotator, FColor, FLinearColor, TCHAR*, FStringView, FString,
+		// FUtf8StringView, FText, FName). A same-type template also exists at
+		// :2325, but its failure path (:2297-2306) prints "The two values are not
+		// equal." with NO values for any type that has no ToString, so an enum
+		// pair reaching it compiles and reports nothing useful. Every enum
+		// comparison below is therefore cast to int32 explicitly: that selects the
+		// int32 overload at :2124 and makes a failure message name both numbers.
+		// The cast is a diagnostic choice, not a workaround for a missing overload.
 		//
-		// QueryAndPhysics, not QueryOnly. EngineTypes.h:1811-1812 documents
+		// QueryAndPhysics, not QueryOnly. EngineTypes.h:1811/:1817 documents
 		// QueryOnly as "Only used for spatial queries (raycasts, sweeps, and
 		// overlaps). Cannot be used for simulation (rigid body, constraints)",
-		// and the intersection matrix at EngineTypes.h:1884 resolves
+		// and the intersection matrix at EngineTypes.h:1895 resolves
 		// QueryAndPhysics x QueryOnly to QueryOnly. A QueryOnly limb body
 		// against the player's QueryAndPhysics capsule therefore produces no
 		// contact constraint at all — it is detectable and it cannot obstruct.
@@ -569,7 +575,7 @@ namespace GNNThreatCollisionTestPrivate
 
 // ===========================================================================
 // 1. The base profile. World-free, and it runs first because if PhysicsActor
-//    stops being what BaseEngine.ini:3113 says, every other test here is
+//    stops being what BaseEngine.ini:3115 says, every other test here is
 //    asserting against a fiction.
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatPhysicsActorBaseProfileTest,
@@ -603,10 +609,12 @@ bool FGNNThreatPhysicsActorBaseProfileTest::RunTest(const FString& Parameters)
 		static_cast<int32>(Template.ObjectType.GetValue()),
 		static_cast<int32>(ECC_PhysicsBody));
 
-	// FCollisionResponseContainer::GetResponse is EngineTypes.h:1762. The
+	// FCollisionResponseContainer::GetResponse is EngineTypes.h:1768. The
 	// profile's empty CustomResponses means every channel takes the default,
-	// which is ECR_Block (FCollisionResponseTemplate's ctor, EngineTypes.h:1428,
-	// with the note at :1748), so both of these hold — and the WorldStatic one is
+	// which is ECR_Block: FCollisionResponseTemplate default-constructs its
+	// ResponseToChannels (CollisionProfile.h:65, ctor declared :82) and the
+	// container's default ctor sets every channel to ECR_Block
+	// (EngineTypes.h:1754-1755), so both of these hold — and the WorldStatic one is
 	// the assertion that makes AGNThreat::ApplyEndoskeletonCollision's narrowing
 	// load-bearing rather than decorative.
 	TestEqual(TEXT("PhysicsActor blocks Pawn, so it is sufficient for the fix on its own"),
@@ -618,7 +626,7 @@ bool FGNNThreatPhysicsActorBaseProfileTest::RunTest(const FString& Parameters)
 
 	// The profile the constructor is replacing, so the regression this whole
 	// change exists to fix is pinned by a test rather than by a comment.
-	// BaseEngine.ini:3112, verbatim:
+	// BaseEngine.ini:3114, verbatim:
 	//   +Profiles=(Name="CharacterMesh",CollisionEnabled=QueryOnly,
 	//     ObjectTypeName="Pawn",CustomResponses=((Channel="Pawn",
 	//     Response=ECR_Ignore),(Channel="Vehicle",Response=ECR_Ignore),
@@ -635,7 +643,7 @@ bool FGNNThreatPhysicsActorBaseProfileTest::RunTest(const FString& Parameters)
 	}
 
 	// And the player's capsule profile, which is what the limb bodies have to
-	// block. BaseEngine.ini:3110:
+	// block. BaseEngine.ini:3112:
 	//   +Profiles=(Name="Pawn",CollisionEnabled=QueryAndPhysics,
 	//     ObjectTypeName="Pawn",CustomResponses=((Channel="Visibility",
 	//     Response=ECR_Ignore)),...)
@@ -694,7 +702,7 @@ bool FGNNThreatCapsuleSizesTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// GNThreat.cpp:865 - InitCapsuleSize(44.0f, 98.0f). UCapsuleComponent's
+	// GNThreat.cpp:890 - InitCapsuleSize(44.0f, 98.0f). UCapsuleComponent's
 	// accessor pair is CapsuleComponent.h:202 and :208.
 	TestEqual(TEXT("Grandpa capsule radius is 44"), GrandpaCapsule->GetScaledCapsuleRadius(), 44.0f);
 	TestEqual(TEXT("Grandpa capsule HALF-height is 98"), GrandpaCapsule->GetScaledCapsuleHalfHeight(), 98.0f);
@@ -721,7 +729,7 @@ bool FGNNThreatCapsuleSizesTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// GNCharacter.cpp:23 — InitCapsuleSize(34.0f, 82.0f).
+	// GNCharacter.cpp:47 — InitCapsuleSize(34.0f, 82.0f).
 	TestEqual(TEXT("player capsule radius is 34"), PlayerCapsule->GetScaledCapsuleRadius(), 34.0f);
 	TestEqual(TEXT("player capsule HALF-height is 82"), PlayerCapsule->GetScaledCapsuleHalfHeight(), 82.0f);
 	TestEqual(TEXT("player capsule total height is 164"),
@@ -858,10 +866,10 @@ bool FGNNThreatCollisionSurvivesReapplyTest::RunTest(const FString& Parameters)
 	// (1) and (3) are the same thing, and they are THE SAME RULE AS
 	// ExpectNarrowedEndoskeletonTable: narrowing a single channel renames the
 	// profile to Custom, by design —
-	//     BodyInstance.cpp:571  FBodyInstance::SetResponseToChannel
-	//     BodyInstance.cpp:574      InvalidateCollisionProfileName();
-	//     BodyInstance.cpp:566          CollisionProfileName = ...CustomCollisionProfileName;
-	// AGNThreat's constructor calls ApplyEndoskeletonCollision (GNThreat.cpp:46),
+	//     BodyInstance.cpp:572  FBodyInstance::SetResponseToChannel
+	//     BodyInstance.cpp:576      InvalidateCollisionProfileName();
+	//     BodyInstance.cpp:567          CollisionProfileName = ...CustomCollisionProfileName;
+	// AGNThreat's constructor calls ApplyEndoskeletonCollision (GNThreat.cpp:892),
 	// which sets PhysicsActor and then narrows five channels, so the name is
 	// Custom from the moment construction finishes. And (3) is self-defeating as
 	// written: the very next line, SetCollisionResponseToChannel(ECC_Pawn,
@@ -870,7 +878,7 @@ bool FGNNThreatCollisionSurvivesReapplyTest::RunTest(const FString& Parameters)
 	// of anything here.
 	//
 	// (2) is a different matter, and it is a REPORT rather than a rewrite.
-	// GNThreat.cpp:177-183 documents that the constructor's channel table is
+	// GNThreat.cpp:1299-1315 documents that the constructor's channel table is
 	// thrown away by UPrimitiveComponent::PostInitProperties re-reading the
 	// profile, which would put WorldStatic back to Block. On 5.8.3 it does not:
 	// the narrowed table survives, so WorldStatic reads Ignore. That is the
@@ -893,7 +901,7 @@ bool FGNNThreatCollisionSurvivesReapplyTest::RunTest(const FString& Parameters)
 		static_cast<int32>(ECC_PhysicsBody));
 	AddInfo(FString::Printf(
 		TEXT("pre-BeginPlay state: profile name '%s' (Custom is CORRECT here - narrowing renames it, ")
-		TEXT("BodyInstance.cpp:564-570), WorldStatic=%d, Pawn=%d. GNThreat.cpp:177-183 predicts ")
+		TEXT("BodyInstance.cpp:565-570), WorldStatic=%d, Pawn=%d. GNThreat.cpp:1299-1315 predicts ")
 		TEXT("WorldStatic=Block (0) from a PostInitProperties profile re-read; 5.8.3 observed %d. ")
 		TEXT("See the report: production comment and engine disagree, and the observed value is the ")
 		TEXT("narrowed one this design wants."),
@@ -995,18 +1003,26 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 
 	USkeletalMesh* const MeshAsset = Mesh->GetSkeletalMeshAsset();
 
-	// The bare C++ actor ships no mesh of its own -- BP_Threat owns that -- so with no asset
-	// there is nothing to assert a body count ON. That is a skip with a reason, not a pass and
-	// not a failure: the claim under test is about the MESH, and a mesh that was never assigned
-	// has no opinion about physics.
-	if (!TestNotNull(TEXT(
-			"the threat has a USkeletalMesh asset (BP_Threat assigns it; a bare C++ actor does not)"),
-		MeshAsset))
+	// ⛔ F9/F11, FIXED 2026-12-06 (w99 RV23). This branch used to say "SKIPPED ... not a pass
+	// and not a failure" and return true. Both halves were wrong:
+	//   * `TestNotNull` records an ERROR when the pointer is null, and a UE 5.9 automation test
+	//     is successful only if it has no errors (AutomationTest.cpp:1508), so the branch was a
+	//     HARD FAILURE no matter what it returned;
+	//   * "a bare C++ actor ships no mesh" is retracted. BeginPlay unconditionally loads v43 and
+	//     calls SetSkeletalMesh (GNThreat.cpp:1186/:1190), so a null asset here means the swap
+	//     itself failed -- which is exactly what this gate should fail on.
+	// The return is `false` for consistency with every other failure path in the file; the
+	// verdict is already decided by the error above.
+	TestNotNull(TEXT(
+		"the threat has a USkeletalMesh asset (the BeginPlay v43 swap at GNThreat.cpp:1186-1190 "
+		"must have assigned it)"),
+		MeshAsset);
+	if (MeshAsset == nullptr)
 	{
-		AddInfo(TEXT("SKIPPED the body count: no skeletal mesh asset on this actor. This test "
-					 "gates the MESH, so it needs one."));
+		AddInfo(TEXT("body count NOT evaluated: no skeletal mesh asset. The error above already "
+					 "makes this test RED; this is not a skip."));
 		Grandpa->Destroy();
-		return true;
+		return false;
 	}
 
 	// GetPhysicsAsset() is SkinnedMeshComponent.h:2205 and the body array is the public
@@ -1017,7 +1033,8 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 	// ⛔ ADDED 2026-10-04: PRESENCE IS NOT ENABLEMENT.
 	//
 	// `BodyCount >= 1` is satisfied by a body that blocks nothing. The engine's own read of
-	// the per-body switch is BodyInstance.cpp:4789-4804:
+	// the per-body switch is BodyInstance.cpp:4816-4831; the arm that maps
+	// CollisionReponse == BodyCollision_Disabled is :4827-4830:
 	//
 	//     if (USkeletalMeshComponent* SkelMeshComp = Cast<USkeletalMeshComponent>(InOwnerComp))
 	//     {
@@ -1055,6 +1072,7 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 	// block asserts.
 	int32 BodiesWithCollision = 0;
 	int32 BodiesDisabled = 0;
+	int32 BodiesEnabledAndShaped = 0;
 	TArray<FString> DisabledBoneNames;
 	TArray<FString> ShapelessBoneNames;
 	if (PhysicsAsset != nullptr)
@@ -1066,21 +1084,30 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 				continue;
 			}
 			const FString BoneNameStr = BodySetup->BoneName.ToString();
-			if (BodySetup->CollisionReponse == EBodyCollisionResponse::BodyCollision_Disabled)
+			const bool bEnabled =
+				BodySetup->CollisionReponse != EBodyCollisionResponse::BodyCollision_Disabled;
+			if (bEnabled)
+			{
+				++BodiesWithCollision;
+			}
+			else
 			{
 				++BodiesDisabled;
 				DisabledBoneNames.AddUnique(BoneNameStr);
 			}
-			else
-			{
-				++BodiesWithCollision;
-			}
 			// A body with no simple geometry generates no shapes, so it blocks nothing even
 			// with CollisionReponse enabled. AggGeom is BodySetup.h:159; GetElementCount() is
-			// AggregateGeom.h:72.
-			if (BodySetup->AggGeom.GetElementCount() <= 0)
+			// AggregateGeom.h:72. Enabled and shaped are counted on the SAME body on purpose:
+			// one enabled-but-empty body plus one shaped-but-disabled body used to satisfy
+			// two independent counts while nothing in the asset could block.
+			const bool bShaped = BodySetup->AggGeom.GetElementCount() > 0;
+			if (!bShaped)
 			{
 				ShapelessBoneNames.AddUnique(BoneNameStr);
+			}
+			if (bEnabled && bShaped)
+			{
+				++BodiesEnabledAndShaped;
 			}
 		}
 	}
@@ -1091,9 +1118,9 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 		PhysicsAsset ? *PhysicsAsset->GetName() : TEXT("<NONE>"),
 		BodyCount));
 	AddInfo(FString::Printf(
-		TEXT("collision_enablement: with_collision=%d disabled=%d shapeless=%d "
+		TEXT("collision_enablement: with_collision=%d disabled=%d enabled_and_shaped=%d shapeless=%d "
 		     "collision_disable_table=%d (self-vs-self, NOT world collision)"),
-		BodiesWithCollision, BodiesDisabled, ShapelessBoneNames.Num(),
+		BodiesWithCollision, BodiesDisabled, BodiesEnabledAndShaped, ShapelessBoneNames.Num(),
 		PhysicsAsset ? PhysicsAsset->CollisionDisableTable.Num() : 0));
 	if (DisabledBoneNames.Num() > 0)
 	{
@@ -1117,25 +1144,55 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 *MeshAsset->GetName(), BodyCount),
 		BodyCount >= 1);
 
+	// ⛔ F1, FIXED 2026-12-06 (w99 RV23): THE COUNTS ABOVE USED TO GO NOWHERE BUT AddInfo.
+	// A PhysicsAsset whose every body is CollisionReponse=BodyCollision_Disabled passed
+	// every assertion in this test: BodyCount >= 1 (present), NoInstance == 0 (instances
+	// exist), the old runtime NoCollision check == 0 (the engine maps Disabled to
+	// PhysicsOnly - BodyInstance.cpp:4827-4830 - NEVER NoCollision, so that check could not
+	// fire for the configuration it named) and BodiesWithShapes >= 1 (geometry exists).
+	// The antagonist blocks nothing and the gate was green. These two assertions are the
+	// missing leg, and they are asserted on the ASSET as well as at runtime below.
+	TestEqual(FString::Printf(
+		TEXT("no body in %s is authored BodyCollision_Disabled (%d are: %s). A disabled body is "
+			 "demoted to PhysicsOnly + all-channels-Ignore at runtime, so it stops blocking the "
+			 "player while remaining a present, resolvable, shaped entry"),
+		PhysicsAsset ? *PhysicsAsset->GetName() : TEXT("<none>"),
+		BodiesDisabled, *FString::Join(DisabledBoneNames, TEXT(","))),
+		BodiesDisabled, 0);
+
+	// Enabled AND shaped, on the SAME body. Two independent counts over all bodies let an
+	// enabled-but-empty body plus a disabled-but-shaped body satisfy both while nothing in
+	// the asset can block.
+	TestTrue(FString::Printf(
+		TEXT("%s has at least one body that is BOTH enabled and shaped (%d of %d do) -- enabled "
+			 "and shaped counted on different bodies can both be non-zero while nothing blocks"),
+		PhysicsAsset ? *PhysicsAsset->GetName() : TEXT("<none>"),
+		BodiesEnabledAndShaped, BodyCount),
+		BodiesEnabledAndShaped >= 1);
+
 	// ⛔ AND NOW THE ASSERTION THAT ACTUALLY MATTERS, RUNTIME-SIDE. Added 2026-10-04.
 	//
 	// This test is the one that HAS a live USkeletalMeshComponent, so it is the only place in
 	// the project that can read the enablement the physics scene itself uses rather than
 	// inferring it from the asset. `GetBodyInstance` is
-	// USkeletalMeshComponent::GetBodyInstance(FName, bool, int32), SkeletalMeshComponent.h:2017.
-	// `FBodyInstance::GetCollisionEnabled(bool)` is BodyInstance.h:1274.
+	// USkeletalMeshComponent::GetBodyInstance(FName, bool, int32), SkeletalMeshComponent.h:2011.
+	// `FBodyInstance::GetCollisionEnabled(bool)` is BodyInstance.h:1275.
 	//
-	// Three separate ways a body can be present, resolvable, non-zero in the count, and inert
+	// Four separate ways a body can be present, resolvable, non-zero in the count, and inert
 	// are asserted, because any one of them alone would leave the antagonist a ghost:
 	//   * no runtime FBodyInstance was ever created for it;
-	//   * CollisionReponse == BodyCollision_Disabled, which BodyInstance.cpp:4800-4804 turns
-	//     into SetAllChannels(ECR_Ignore) + ECollisionEnabled::PhysicsOnly;
-	//   * an empty AggGeom, which generates no shapes at all (BodySetup.h:159).
+	//   * CollisionReponse == BodyCollision_Disabled, which BodyInstance.cpp:4827-4830 turns
+	//     into SetAllChannels(ECR_Ignore) + ECollisionEnabled::PhysicsOnly. NOTE the runtime
+	//     value is PhysicsOnly, NEVER NoCollision - the old check here compared against
+	//     NoCollision and therefore could not fire for the configuration it named;
+	//   * an empty AggGeom, which generates no shapes at all (BodySetup.h:159);
+	//   * a runtime body that does not BLOCK ECC_Pawn, which is the one thing the whole
+	//     collision table exists to do. This replaces the broken NoCollision proxy above.
 	if (PhysicsAsset != nullptr)
 	{
 		int32 BodiesWithShapes = 0;
 		TArray<FString> NoInstance;
-		TArray<FString> NoCollisionAtRuntime;
+		TArray<FString> NotBlockingPawn;
 		for (const USkeletalBodySetup* const BodySetup : PhysicsAsset->SkeletalBodySetups)
 		{
 			if (BodySetup == nullptr)
@@ -1153,16 +1210,16 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 				NoInstance.AddUnique(BoneNameStr);
 				continue;
 			}
-			if (Body->GetCollisionEnabled() == ECollisionEnabled::NoCollision)
+			if (Body->GetResponseToChannel(ECC_Pawn) != ECR_Block)
 			{
-				NoCollisionAtRuntime.AddUnique(BoneNameStr);
+				NotBlockingPawn.AddUnique(BoneNameStr);
 			}
 		}
 
 		const FString PhysName = PhysicsAsset->GetName();
 		AddInfo(FString::Printf(
-			TEXT("runtime: with_shapes=%d no_instance=%d no_collision=%d"),
-			BodiesWithShapes, NoInstance.Num(), NoCollisionAtRuntime.Num()));
+			TEXT("runtime: with_shapes=%d no_instance=%d not_blocking_pawn=%d"),
+			BodiesWithShapes, NoInstance.Num(), NotBlockingPawn.Num()));
 
 		TestEqual(FString::Printf(
 			TEXT("every body in %s instantiated a runtime FBodyInstance (missing %d: %s) -- a body "
@@ -1171,12 +1228,12 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 			NoInstance.Num(), 0);
 
 		TestEqual(FString::Printf(
-			TEXT("no body in %s reports ECollisionEnabled::NoCollision at runtime (offending %d: "
-				 "%s). BodyInstance.cpp:4800-4804 turns CollisionReponse=BodyCollision_Disabled "
-				 "into SetAllChannels(ECR_Ignore) + PhysicsOnly, which is present-and-inert: the "
-				 "body count stays >= 1 and the antagonist stops blocking the player"),
-			*PhysName, NoCollisionAtRuntime.Num(), *FString::Join(NoCollisionAtRuntime, TEXT(","))),
-			NoCollisionAtRuntime.Num(), 0);
+			TEXT("every instantiated body in %s BLOCKS ECC_Pawn at runtime (offending %d: %s). "
+				 "This is the assertion the old NoCollision check could not make: "
+				 "BodyInstance.cpp:4827-4830 turns CollisionReponse=BodyCollision_Disabled into "
+				 "SetAllChannels(ECR_Ignore) + PhysicsOnly, which is present-and-inert"),
+			*PhysName, NotBlockingPawn.Num(), *FString::Join(NotBlockingPawn, TEXT(","))),
+			NotBlockingPawn.Num(), 0);
 
 		TestTrue(FString::Printf(
 			TEXT("%s has at least one body that actually carries collision geometry (%d of %d do) "
@@ -1227,11 +1284,15 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 
 // ⛔ WHY A SECOND, WORLD-FREE TEST, when the one above already counts bodies.
 //
-// The one above runs on a spawned AGNThreat, and a BARE C++ actor ships no USkeletalMesh --
-// BP_Threat assigns that -- so with no mesh asset it takes the SKIP branch and reports nothing.
-// That is honest but it is not a gate: a test that skips on the very configuration it is
-// guarding cannot fail, and the configuration being guarded is "which mesh asset does the
-// antagonist resolve to".
+// The one above asserts one spawned actor's runtime state. This one asserts BOTH shipped MESH
+// ASSETS directly, with no world at all, so a broken asset is red even when the world fixture
+// cannot run — and the shipped GN_Grandpa is checked too, not only v43, because a gate that
+// watched only the new asset would be satisfied by deleting the old one.
+//
+// (This paragraph used to say the spawned actor takes a SKIP branch because "a bare C++ actor
+// ships no USkeletalMesh -- BP_Threat assigns that". That is retracted: BeginPlay loads v43
+// and calls SetSkeletalMesh itself, GNThreat.cpp:1186/:1190, and the sibling test depends on
+// exactly that. The branch was also a hard failure, not a skip — see F9 there.)
 //
 // So the claim is asserted where it is decidable with no world at all: on the MESH ASSET. It is
 // written to be RED on v43 as it shipped and GREEN only once GN_Grandpa_PhysicsAsset is
@@ -1275,7 +1336,7 @@ bool FGNNThreatGrandpaMeshesCarryPhysicsTest::RunTest(const FString& Parameters)
 		// `FBodyInstance::GetCollisionEnabled` the way MeshKeepsCollisionBodies does -- there is
 		// no instantiated component here, by design. What it CAN read is the AUTHORED state,
 		// and that is where the defect lives: `UBodySetupCore::CollisionReponse`
-		// (BodySetupCore.h:41) is what BodyInstance.cpp:4796/:4800 branch on when the physics
+		// (BodySetupCore.h:41) is what BodyInstance.cpp:4823/:4827 branch on when the physics
 		// state is built, so a body authored BodyCollision_Disabled is inert from the moment it
 		// is created, in this world or any other. Asserted here so the world-free gate is not
 		// satisfiable by an asset that blocks nothing.
@@ -1287,6 +1348,7 @@ bool FGNNThreatGrandpaMeshesCarryPhysicsTest::RunTest(const FString& Parameters)
 		// each other. That is correct ragdoll behaviour and must not fail a gate.
 		int32 BodiesWithCollision = 0;
 		int32 BodiesWithShapes = 0;
+		int32 BodiesEnabledAndShaped = 0;
 		int32 BodiesDisabled = 0;
 		TArray<FString> DisabledBoneNames;
 		TArray<FString> ShapelessBoneNames;
@@ -1299,22 +1361,32 @@ bool FGNNThreatGrandpaMeshesCarryPhysicsTest::RunTest(const FString& Parameters)
 					continue;
 				}
 				const FString BoneNameStr = BodySetup->BoneName.ToString();
-				if (BodySetup->CollisionReponse == EBodyCollisionResponse::BodyCollision_Disabled)
+				const bool bEnabled =
+					BodySetup->CollisionReponse != EBodyCollisionResponse::BodyCollision_Disabled;
+				if (bEnabled)
+				{
+					++BodiesWithCollision;
+				}
+				else
 				{
 					++BodiesDisabled;
 					DisabledBoneNames.AddUnique(BoneNameStr);
 				}
-				else
-				{
-					++BodiesWithCollision;
-				}
-				if (BodySetup->AggGeom.GetElementCount() > 0)
+				const bool bShaped = BodySetup->AggGeom.GetElementCount() > 0;
+				if (bShaped)
 				{
 					++BodiesWithShapes;
 				}
 				else
 				{
 					ShapelessBoneNames.AddUnique(BoneNameStr);
+				}
+				// F8: counted on the SAME body. Two independent counts let an
+				// enabled-but-empty body plus a disabled-but-shaped one satisfy both
+				// while nothing in the asset can block.
+				if (bEnabled && bShaped)
+				{
+					++BodiesEnabledAndShaped;
 				}
 			}
 		}
@@ -1326,9 +1398,10 @@ bool FGNNThreatGrandpaMeshesCarryPhysicsTest::RunTest(const FString& Parameters)
 			Mesh->GetSkeleton() ? *Mesh->GetSkeleton()->GetName() : TEXT("none")));
 		AddInfo(FString::Printf(
 			TEXT("%s: collision_enablement with_collision=%d disabled=%d with_shapes=%d "
-			     "shapeless=%d collision_disable_table=%d (self-vs-self, NOT world collision)"),
+			     "enabled_and_shaped=%d shapeless=%d collision_disable_table=%d "
+			     "(self-vs-self, NOT world collision)"),
 			*Mesh->GetName(), BodiesWithCollision, BodiesDisabled, BodiesWithShapes,
-			ShapelessBoneNames.Num(),
+			BodiesEnabledAndShaped, ShapelessBoneNames.Num(),
 			PhysicsAsset ? PhysicsAsset->CollisionDisableTable.Num() : 0));
 		if (DisabledBoneNames.Num() > 0)
 		{
@@ -1356,11 +1429,11 @@ BodyCount >= 1);
 		// instantiated component here and `FBodyInstance::GetCollisionEnabled` cannot be read.
 		// What CAN be read is the authored state, and that is where the defect lives:
 		// `UBodySetupCore::CollisionReponse` (BodySetupCore.h:41) is what
-		// BodyInstance.cpp:4796/:4800 branch on when the physics state is built, so a body
+		// BodyInstance.cpp:4823/:4827 branch on when the physics state is built, so a body
 		// authored BodyCollision_Disabled is inert from the moment it is created.
 		TestTrue(FString::Printf(
 			TEXT("%s: at least one body is authored with collision ENABLED (%d of %d). "
-			     "BodyInstance.cpp:4800-4804 maps CollisionReponse=BodyCollision_Disabled to "
+			     "BodyInstance.cpp:4827-4830 maps CollisionReponse=BodyCollision_Disabled to "
 			     "SetAllChannels(ECR_Ignore) + PhysicsOnly, so a fully-disabled asset satisfies "
 			     "BodyCount >= 1 and stops colliding with the player. Offending bones: %s"),
 			*MeshName, BodiesWithCollision, BodyCount,
@@ -1373,6 +1446,21 @@ BodyCount >= 1);
 			*MeshName, BodiesWithShapes, BodyCount,
 			*FString::Join(ShapelessBoneNames, TEXT(","))),
 			BodiesWithShapes >= 1);
+
+		// ⛔ F8, FIXED 2026-12-06 (w99 RV23). The two gates above are INDEPENDENT counts over
+		// all bodies, so one enabled-but-empty body plus one disabled-but-shaped body
+		// satisfies both while nothing in the asset can block. This is the conjunction their
+		// messages describe and the previous code did not assert. It cannot weaken either
+		// gate: a body that is enabled AND shaped implies both counts are non-zero.
+		// The runtime half of F8 — that the instantiated bodies BLOCK ECC_Pawn — is asserted
+		// over every body in MeshKeepsCollisionBodies (the `not_blocking_pawn` gate), which
+		// includes any body counted here.
+		TestTrue(FString::Printf(
+			TEXT("%s: at least one body is BOTH authored with collision enabled AND carries a "
+			     "non-empty AggGeom (%d of %d do) — enabled and shaped on different bodies can "
+			     "both be non-zero while nothing in the asset can block"),
+			*MeshName, BodiesEnabledAndShaped, BodyCount),
+			BodiesEnabledAndShaped >= 1);
 
 		// The bodies must name bones this mesh actually has, or they exist on paper only.
 		const USkeleton* const Skeleton = Mesh->GetSkeleton();
@@ -1407,15 +1495,16 @@ BodyCount >= 1);
 // ===========================================================================
 // N. The RENDERED height, which is the one number no earlier test touched.
 //
-// WHY THIS EXISTS: the capsule is asserted at 192 cm above and the mesh is
-// whatever the asset says it is -- nothing tied the two together. v43 measured
-// 325.1 cm (USkeletalMesh::GetBounds().BoxExtent.Z 162.554 x 2) against a 192 cm
-// capsule with runtime scale 1.0, which is why every PIE capture framed his
-// shins. GNThreat.cpp now derives the correction from the asset bounds and the
-// capsule height; this gate asserts the rendered result, not the code path.
+// WHY THIS EXISTS: the capsule is asserted at 196 cm above (half-height 98) and
+// the mesh is whatever the asset says it is -- nothing tied the two together.
+// v43 measured 325.1 cm (USkeletalMesh::GetBounds().BoxExtent.Z 162.554 x 2)
+// against a 196 cm capsule with runtime scale 1.0, which is why every PIE
+// capture framed his shins. GNThreat.cpp derives the correction from the asset
+// bounds and the capsule height (GNThreat.cpp:1279-1285); this gate asserts the
+// rendered result, not the code path.
 //
-// PROVEN LOAD-BEARING by deleting that block: raw 325.1 cm at scale 1.0 lands
-// outside the 180..205 band and both assertions go red.
+// PROVEN LOAD-BEARING by deleting that block: raw 325.1 cm at scale 1.0 leaves
+// |rendered - capsule| = 129.1 cm and the tracking assertion below goes red.
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatMeshRenderedHeightTest,
 	"NightWithGrandpa.GNThreat.Mesh.RenderedHeightMatchesTheCapsule",
@@ -1469,16 +1558,20 @@ bool FGNNThreatMeshRenderedHeightTest::RunTest(const FString& Parameters)
 	TestTrue(FString::Printf(TEXT("the mesh has a measurable height (%.1f cm raw)"), MeshHeightCm),
 		MeshHeightCm > 50.0);
 
-	// The gate. The band accepts a reimport that lands a centimetre or two off and
-	// rejects the 1.70x asset that shipped.
-	TestTrue(FString::Printf(
-		TEXT("the RENDERED threat is human-scale: %s is %.1f cm raw, component scale %.4f, ")
-		TEXT("rendered %.1f cm, capsule %.1f cm"),
-		*Mesh->GetName(), MeshHeightCm, ScaleZ, RenderedCm, CapsuleCm),
-		RenderedCm >= 180.0 && RenderedCm <= 205.0);
+	// ⛔ THE HARDCODED 180..205 BAND IS GONE (w99 RV23-F14). It was a layout
+	// constant, not a property of the design: retune the capsule to 210 and the
+	// derivation keeps the delta at 0 while the band falsely fails. The tracking
+	// assertion below is the real gate and is strictly stronger -- it compares the
+	// rendered height against the capsule the code derives it from, so it follows a
+	// retune instead of fighting it.
+	AddInfo(FString::Printf(
+		TEXT("rendered height: %s is %.1f cm raw, component scale %.4f, rendered %.1f cm, ")
+		TEXT("capsule %.1f cm"),
+		*Mesh->GetName(), MeshHeightCm, ScaleZ, RenderedCm, CapsuleCm));
 
-	// Stated separately, because "it happens to land in the band" is weaker than
-	// "the scale is derived from the capsule and therefore tracks it".
+	// "The scale is derived from the capsule and therefore tracks it" -- and this
+	// assertion catches both a missing derivation (325.1 vs 196, delta 129.1) and a
+	// derivation that targets the wrong height.
 	TestTrue(FString::Printf(
 		TEXT("the rendered height tracks the capsule (%.1f vs %.1f cm, |delta| %.2f)"),
 		RenderedCm, CapsuleCm, FMath::Abs(RenderedCm - CapsuleCm)),
@@ -1751,7 +1844,7 @@ bool FGNNThreatAnimBoneScaleTest::RunTest(const FString& Parameters)
 			TEXT("intra-clip pose delta %.1f cm ('%s'); fingerprint %.2f; ")
 			TEXT("delta from the BIND pose %.1f cm ('%s') / %.1f deg ('%s'); ")
 			TEXT("rotation over the clip %.1f deg ('%s' at t=%.2f), %d of %d bones rotate >1 deg"),
-			*Sequence->GetName(), NumBones, UE_ARRAY_COUNT(Times), Samples,
+			*Sequence->GetName(), NumBones, static_cast<int32>(UE_ARRAY_COUNT(Times)), Samples,
 			WorstScaleDeviation, *WorstScaleBone, WorstTime,
 			WorstScale.X, WorstScale.Y, WorstScale.Z, MaxTranslationCm, *MaxTranslationBone,
 			PoseDeltaCm, *PoseDeltaBone, Fingerprint,
@@ -1762,10 +1855,11 @@ bool FGNNThreatAnimBoneScaleTest::RunTest(const FString& Parameters)
 		Fingerprints.Add(Fingerprint);
 
 		// CONTROL. If the compressed stream could not be read the loop above would
-		// still have counted samples, but every transform would be identity -- so the
-		// clip length and the bone count are asserted separately, and the largest
-		// translation is asserted non-zero below on the Idle clip only, because a
-		// rig's Idle pose is never exactly its bind translation.
+		// still have counted samples -- `Samples` counts calls made, not data decoded --
+		// so length and sample count alone prove nothing about DECODING. The per-clip
+		// motion gate below (PoseDeltaCm / RotDeltaDeg) is what separates "decoded"
+		// from "handed the reference pose", and the fingerprint comparison after the
+		// loop is the cross-clip half of the same control.
 		TestTrue(FString::Printf(TEXT("%s: the clip has a length (%.3f s)"), *Sequence->GetName(), Length),
 			Length > 0.01);
 		TestTrue(FString::Printf(TEXT("%s: a real pose was sampled (%d transforms)"),
@@ -1779,6 +1873,19 @@ bool FGNNThreatAnimBoneScaleTest::RunTest(const FString& Parameters)
 			*Sequence->GetName(), WorstScaleDeviation, *WorstScaleBone, WorstScaleBoneIndex,
 			WorstTime, WorstScale.X, WorstScale.Y, WorstScale.Z),
 			WorstScaleDeviation <= 0.05);
+
+		// ⛔ THE PER-CLIP DECODE GATE (w99 RV23-F2). Length > 0 and Samples == the loop
+		// budget both hold when every transform comes back identity, so neither is
+		// evidence that THIS clip was decoded. Motion is. The rotation half is the one
+		// that survives constant translations: on non-root bones translation is constant
+		// by construction, so a clip frozen in rotation still reads 0.0 cm.
+		// Measured 2026-12-06: Idle moves 2/25 bones by 31.9 deg; Walk / Charge / Grab
+		// move 9/25 by 43.8 / 33.8 / 77.0 deg, so every clip clears this widely.
+		TestTrue(FString::Printf(
+			TEXT("%s: the clip was DECODED, not handed back as the reference pose -- intra-clip ")
+			TEXT("motion %.2f cm ('%s') / %.1f deg ('%s'); a fallback pose reads 0.00 cm and 0.0 deg"),
+			*Sequence->GetName(), PoseDeltaCm, *PoseDeltaBone, RotDeltaDeg, *RotDeltaBone),
+			PoseDeltaCm > 0.0 || RotDeltaDeg > 1.0);
 	}
 
 	TestTrue(FString::Printf(TEXT("every sequence was sampled (%d bone samples)"), GrandSamples),
@@ -1806,11 +1913,18 @@ bool FGNNThreatAnimBoneScaleTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	TestTrue(FString::Printf(
-		TEXT("the four clips are four DIFFERENT poses (%d distinct fingerprints of %d clips) -- ")
-		TEXT("a clip that merely repeated the reference pose would make the scale gate vacuous"),
+	// ⛔ F2, FIXED 2026-12-06 (w99 RV23). `>= 2` let ONE clip lose its stream and still pass:
+	// that clip returns identity scale, so its scale gate is vacuously green, and the other
+	// three keep the distinct count at 3. ALL loaded clips must be pairwise distinct.
+	// Measured 2026-12-06: 1771.14 / 1771.53 / 1771.92 / 1772.22 -- four distinct values, so
+	// the equality is safe today, and a clip that falls back to the reference pose makes two
+	// fingerprints equal and turns this red.
+	TestEqual(FString::Printf(
+		TEXT("every clip is a DIFFERENT pose (%d distinct fingerprints of %d clips) -- one clip ")
+		TEXT("falling back to the reference pose makes two fingerprints match, and that clip's ")
+		TEXT("scale gate would be vacuously green"),
 		DistinctFingerprints, Fingerprints.Num()),
-		DistinctFingerprints >= 2);
+		DistinctFingerprints, Fingerprints.Num());
 
 	return true;
 }

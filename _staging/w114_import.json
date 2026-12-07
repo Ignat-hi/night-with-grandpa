@@ -1,0 +1,100 @@
+{
+ "phase": "done",
+ "errors": [],
+ "imports": [
+  {
+   "destination_name": "GN_Grandpa_v43b",
+   "import_uniform_scale": 1.0,
+   "skeleton_loaded": true,
+   "options": {
+    "import_uniform_scale": "set",
+    "import_morph_targets": "refused: 'FbxSkeletalMeshImportData' object has no attribute 'import_morph_targets'",
+    "update_skeleton_reference_pose": "refused: 'FbxSkeletalMeshImportData' object has no attribute 'update_skeleton_reference_pose'",
+    "skeleton": "refused: 'FbxSkeletalMeshImportData' object has no attribute 'skeleton'"
+   },
+   "imported": true,
+   "loaded": true,
+   "class": "SkeletalMesh",
+   "bounds": {
+    "height_cm": 192.054,
+    "width_cm": 71.25,
+    "bottom_z_cm": -2.489,
+    "top_z_cm": 189.565,
+    "origin": [
+     1.274,
+     0.532,
+     93.538
+    ]
+   },
+   "skeleton": "/Game/GN_Character/GN_Grandpa_v43b_Skeleton.GN_Grandpa_v43b_Skeleton",
+   "materials": [
+    "/Game/GN_Character/GN_Face.GN_Face",
+    "/Game/GN_Character/GN_Metal.GN_Metal",
+    "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   ],
+   "clothing": []
+  },
+  {
+   "destination_name": "GN_Grandpa_v43c",
+   "import_uniform_scale": 0.5906,
+   "skeleton_loaded": true,
+   "options": {
+    "import_uniform_scale": "set",
+    "import_morph_targets": "refused: 'FbxSkeletalMeshImportData' object has no attribute 'import_morph_targets'",
+    "update_skeleton_reference_pose": "refused: 'FbxSkeletalMeshImportData' object has no attribute 'update_skeleton_reference_pose'",
+    "skeleton": "refused: 'FbxSkeletalMeshImportData' object has no attribute 'skeleton'"
+   },
+   "imported": true,
+   "loaded": true,
+   "class": "SkeletalMesh",
+   "bounds": {
+    "height_cm": 113.427,
+    "width_cm": 42.08,
+    "bottom_z_cm": -1.47,
+    "top_z_cm": 111.957,
+    "origin": [
+     0.753,
+     0.314,
+     55.243
+    ]
+   },
+   "skeleton": "/Game/GN_Character/GN_Grandpa_v43c_Skeleton.GN_Grandpa_v43c_Skeleton",
+   "materials": [
+    "/Game/GN_Character/GN_Face.GN_Face",
+    "/Game/GN_Character/GN_Metal.GN_Metal",
+    "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   ],
+   "clothing": []
+  }
+ ],
+ "old": {
+  "class": "SkeletalMesh",
+  "bounds": {
+   "height_cm": 325.107,
+   "width_cm": 98.437,
+   "bottom_z_cm": 9.478,
+   "top_z_cm": 334.585,
+   "origin": [
+    0.0,
+    18.681,
+    172.031
+   ]
+  },
+  "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "materials": [
+   "/Game/GN_Character/GN_Face.GN_Face",
+   "/Game/GN_Character/GN_Metal.GN_Metal",
+   "/Game/GN_Character/GN_Cloth.GN_Cloth"
+  ],
+  "clothing": [
+   "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0"
+  ]
+ },
+ "verdict": {
+  "old_height_cm": 325.107,
+  "scale1_height_cm": 192.054,
+  "scale059_height_cm": 113.427,
+  "import_reproduces_mismatch": false,
+  "scaled_import_matches_rig": false
+ }
+}

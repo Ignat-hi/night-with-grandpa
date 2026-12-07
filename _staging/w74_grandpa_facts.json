@@ -1,0 +1,95 @@
+{
+ "frame": 797,
+ "notes": [
+  "slots before swap: []",
+  "swapped to GN_Grandpa_v43",
+  "head anchor = actor + 70 cm (bone read was [-2390.362646275012, 1390.3626462750121, 1.4719974112235725])",
+  "key light spawned at [-2405, 1595, 246]",
+  "boot complete, settling",
+  "first settle done at frame 90",
+  "requested grandpa_v43_front_300 at cam=[-2288, 1712, 186]",
+  "requested grandpa_v43_front_300 at cam=[-2288, 1712, 186]",
+  "requested grandpa_v43_front_300 at cam=[-2288, 1712, 186]",
+  "requested grandpa_v43_front_300 at cam=[-2288, 1712, 186]",
+  "requested grandpa_v43_front_300 at cam=[-2288, 1712, 186]",
+  "requested grandpa_v43_front_300 at cam=[-2288, 1712, 186]",
+  "requested grandpa_v43_front_300 at cam=[-2288, 1712, 186]",
+  "requested grandpa_v43_front_300 at cam=[-2288, 1712, 186]",
+  "requested grandpa_v43_front_300 at cam=[-2288, 1712, 186]",
+  "landed shot 0 grandpa_v43_front_300 (1514384 bytes)",
+  "requested grandpa_v43_front_180 at cam=[-2373, 1627, 186]",
+  "landed shot 1 grandpa_v43_front_180 (1459204 bytes)",
+  "requested grandpa_v43_face_90 at cam=[-2436, 1564, 196]",
+  "landed shot 2 grandpa_v43_face_90 (1653705 bytes)",
+  "requested grandpa_v43_threequarter_200 at cam=[-2500, 1700, 186]",
+  "landed shot 3 grandpa_v43_threequarter_200 (1866425 bytes)",
+  "requested grandpa_v43_side_200 at cam=[-2641, 1641, 186]",
+  "landed shot 4 grandpa_v43_side_200 (1921506 bytes)",
+  "requested grandpa_v43_back_250 at cam=[-2677, 1323, 186]",
+  "landed shot 5 grandpa_v43_back_250 (2050395 bytes)",
+  "key light destroyed",
+  "restored original mesh GN_Grandpa"
+ ],
+ "errors": [],
+ "shots": [
+  "E:/GNight/Saved/shots\\grandpa_v43_front_300.png",
+  "E:/GNight/Saved/shots\\grandpa_v43_front_180.png",
+  "E:/GNight/Saved/shots\\grandpa_v43_face_90.png",
+  "E:/GNight/Saved/shots\\grandpa_v43_threequarter_200.png",
+  "E:/GNight/Saved/shots\\grandpa_v43_side_200.png",
+  "E:/GNight/Saved/shots\\grandpa_v43_back_250.png"
+ ],
+ "threat": {
+  "class": "BP_Threat_C",
+  "label": "GN_Grandpa_Threat",
+  "location": [
+   -2500.0,
+   1500.0,
+   116.0
+  ],
+  "actor_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "forward": [
+   0.7071067811865472,
+   0.7071067811865478,
+   0.0
+  ],
+  "mesh_before_swap": "GN_Grandpa",
+  "mesh_after_swap": "GN_Grandpa_v43",
+  "num_materials": 3,
+  "bone_head": [
+   -2390.362646275012,
+   1390.3626462750121,
+   1.4719974112235725
+  ],
+  "head": [
+   -2500.0,
+   1500.0,
+   186.0
+  ]
+ },
+ "slots": [
+  {
+   "slot": 0,
+   "material": "GN_Face",
+   "class": "Material"
+  },
+  {
+   "slot": 1,
+   "material": "GN_Metal",
+   "class": "Material"
+  },
+  {
+   "slot": 2,
+   "material": "GN_Cloth",
+   "class": "Material"
+  }
+ ],
+ "phase": "done",
+ "editor_world": "L_ParkNight",
+ "slots_before_swap": [],
+ "camera_api": "LevelEditorSubsystem(3-arg)"
+}

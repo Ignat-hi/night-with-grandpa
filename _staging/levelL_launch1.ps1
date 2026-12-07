@@ -20,7 +20,7 @@ param(
 $ErrorActionPreference = 'Continue'
 
 $UPROJ  = 'E:\GNight\NightWithGrandpa.uproject'
-$EDITOR = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$EDITOR = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 
 Write-Output "=== stopping any editor ==="
 Get-Process UnrealEditor -ErrorAction SilentlyContinue | Stop-Process -Force

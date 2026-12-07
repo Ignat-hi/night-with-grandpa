@@ -59,6 +59,7 @@
 // declaration cannot provide. That asymmetry with the production header is
 // deliberate and correct: the header must not drag the menu in, the test may.
 
+#include "Engine/AssetManager.h"          // UAssetManager::GetStreamableManager, the dwell test's completed load
 #include "Engine/TextureRenderTarget2D.h"
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
@@ -177,70 +178,135 @@ namespace GNLoadingScreenTestsPrivate
 	 * nothing in the field-assertion vocabulary has a word for "the number is not
 	 * being drawn".
 	 *
-	 * So the number is asserted against the row composition, and the composition is
-	 * restated HERE as well as in the .cpp. Two copies is normally the thing this
-	 * file exists to prevent - and it is the right exception, because these two
-	 * copies are supposed to DISAGREE when one of them is wrong. A test that read
-	 * the constant from the constant would agree with itself forever.
+	 * So the number is asserted against the row composition. The composition is
+	 * READ from the product (GNLoadingLockupRows), and what is kept here is the
+	 * EXPECTED table - the design values the product's rows must match. Those two
+	 * sides are supposed to DISAGREE when one of them is wrong; a test that read
+	 * only the product would agree with itself forever, which is the hole RV21-3
+	 * recorded and this closes.
 	 *
-	 * ? 210, NOT 174, AND THAT IS THE POINT OF IT. This was 174 - exactly the row
+	 * ? 220, NOT 174, AND THAT IS THE POINT OF IT. This was 174 - exactly the row
 	 * sum - while the comment on the row table below calls that sum "a deliberate
 	 * over-estimate". An over-estimate declared as the clip size with nothing added
 	 * is not a safety margin; it is a bet that the part of the font's line box
 	 * nobody can compute happens to be zero. The headroom assertion below is the
 	 * one that would have caught that, and it was failing on 174 vs 174.
 	 *
-	 * 210 = 174 + 36, and 36/174 = 20.7%. The old comment here claimed "20%
+	 * 220 = 174 + 46, and 46/174 = 26.4%. The old comment here claimed "20%
 	 * headroom" while the numbers were equal; that sentence was a claim about a
-	 * number that was not there, and now it is.
+	 * number that was not there, and now it is. The product constant grew from
+	 * 210 to 220 after the 2026-12-06 review measured the rendered content at
+	 * ~217px in the same PNG (GNLoadingScreen.cpp:229-245), so the test restates
+	 * the number the slot actually clips at, not the older one.
 	 */
-	constexpr float ExpectedLockupHeight = 210.0f;
+	constexpr float ExpectedLockupHeight = 220.0f;
 
-	/** The rows, so the height is derived rather than trusted. Each entry is a
-	 *  row's own height plus the gap below it, in the order BuildTree adds them.
-	 *  The heights are the FONT SIZES the .cpp uses (OverlineSize 13, AreaSize 46,
-	 *  StatusSize 15), which over-state the rendered cap height slightly - so the
-	 *  sum is a deliberate over-estimate and ExpectedLockupHeight is that
-	 *  over-estimate plus slack. The headroom assertion below checks the slack is
-	 *  really there, which is the only thing standing between an over-estimate and
-	 *  a clipped percentage row. */
-	struct FRowMeasure { float Height; float GapBelow; };
-	constexpr FRowMeasure LockupRows[] =
+	/** WHAT THE PRODUCT'S ROWS MUST BE - the EXPECTED side, by design.
+	 *
+	 *  Kind in composition order, the row's own height and the gap under it. The
+	 *  heights are the font sizes / fixed boxes GNLoadingScreen.cpp authors
+	 *  (13 / 46 / 15 / 1 / 3 / 30), so they deliberately over-state the rendered
+	 *  cap height slightly - the sum is an over-estimate and ExpectedLockupHeight
+	 *  is that over-estimate plus slack. The headroom assertion checks the slack
+	 *  is really there, which is the only thing standing between an over-estimate
+	 *  and a clipped percentage row.
+	 *
+	 *  ⛔ RV21-3 IS CLOSED HERE, and the shape of the fix is the point. Before
+	 *  this, this table was the ONLY copy of the composition: raising a font size
+	 *  or a row gap in GNLoadingScreen.cpp grew the block's real content while
+	 *  the left side of every height assertion stayed put, because only the
+	 *  declared height was read live. The rows are now read from the product
+	 *  (GNLoadingLockupRows), so this table is compared against production row by
+	 *  row, and a row resized, added, removed or reordered reddens the layout
+	 *  test by name.
+	 *
+	 *  Keeping a restatement HERE is still right: it is the expected half of a
+	 *  two-sided check. A test that read only the product could say "the product
+	 *  agrees with itself" and nothing more; it could never say "this row is the
+	 *  wrong height".
+	 */
+	struct FExpectedRow
 	{
-		{ 13.0f, 10.0f },   // overline
-		{ 46.0f,  6.0f },   // hero (the area)
-		{ 15.0f, 26.0f },   // status
-		{  1.0f, 14.0f },   // the rule
-		{  3.0f, 10.0f },   // the bar
-		{ 30.0f,  0.0f },   // the percentage row
+		EGNLoadingLockupRowKind Kind;
+		const TCHAR* Label;
+		float Height;
+		float GapBelow;
+	};
+	constexpr FExpectedRow ExpectedLockupRows[] =
+	{
+		{ EGNLoadingLockupRowKind::Overline, TEXT("overline"), 13.0f, 10.0f },
+		{ EGNLoadingLockupRowKind::Area,     TEXT("area"),     46.0f,  6.0f },
+		{ EGNLoadingLockupRowKind::Status,   TEXT("status"),   15.0f, 26.0f },
+		{ EGNLoadingLockupRowKind::Divider,  TEXT("divider"),   1.0f, 14.0f },
+		{ EGNLoadingLockupRowKind::Bar,      TEXT("bar"),       3.0f, 10.0f },
+		{ EGNLoadingLockupRowKind::Percent,  TEXT("percent"),  30.0f,  0.0f },
 	};
 
-	// ⛔ DERIVED, NOT TYPED. These five lines were written as
-	//     float SummedHeight = 0.0f;
-	//     for (const FRowMeasure& Row : LockupRows) { SummedHeight += ...; }
-	// as free statements HERE, at namespace scope, inside
-	// GNLoadingScreenTestsPrivate - which is not a context that has statements.
-	// MSVC parsed the `for` as an old-style function header and reported C2447
-	// ("'{': missing function header"), then desynchronised and reported C1004
-	// at EOF. Both were the same defect; the braces in this file balance
-	// exactly, which is why C1004 was a cascade and not a second bug.
-	//
-	// The fix is NOT `= 174.0f`. SummedHeight is the LEFT side of
-	// `TestEqual(SummedHeight, ExpectedLockupHeight)` at line ~1510, so writing
-	// the expected number in would make that assertion compare 174 to 174 - a
-	// tautology, which is precisely the "assert a literal" failure this file
-	// exists to prevent. The loop has to survive; it just has to run somewhere
-	// a constant expression may live. A constexpr IIFE is that place, and it
-	// also moves the work to compile time.
-	constexpr float SummedHeight = []()
+	/**
+	 * Read the product's composed lockup rows, assert them against the table
+	 * above, and return the composed height.
+	 *
+	 * ⛔ THE PRODUCT'S SIDE OF RV21-3. GNLoadingLockupRows() returns the table
+	 * BuildTree reads for every row height and gap, with each row's Top composed
+	 * in order, so these assertions compare PRODUCTION against this DESIGN
+	 * rather than a test-side restatement against the declared height:
+	 *
+	 *   - a row kind added, removed or reordered fails the count or the per-row
+	 *     kind check, and the message names the row;
+	 *   - a row HEIGHT or GAP changed in GNLoadingScreen.cpp fails the exact
+	 *     comparison for that row - the mutation the old restatement could not
+	 *     see;
+	 *   - the Top chain is checked against the product's own rows, so a
+	 *     composition that stacks wrongly cannot agree with itself.
+	 *
+	 * (The old sum was a constexpr IIFE at namespace scope because free
+	 * statements are illegal there - MSVC parsed the `for` as a function header
+	 * and reported C2447. It lives in a function now, where the loop belongs.)
+	 */
+	float AssertComposedLockupRows(FAutomationTestBase& Test)
 	{
-		float Sum = 0.0f;
-		for (const FRowMeasure& Row : LockupRows)
+		const TArray<FGNLoadingLockupRow>& Composed = GNLoadingLockupRows();
+		const int32 ExpectedCount =
+			static_cast<int32>(UE_ARRAY_COUNT(ExpectedLockupRows));
+
+		Test.TestEqual(FString::Printf(
+				TEXT("the product composes the %d lockup rows this test expects"),
+				ExpectedCount),
+			Composed.Num(), ExpectedCount);
+
+		for (int32 Index = 0; Index < FMath::Min(Composed.Num(), ExpectedCount); ++Index)
 		{
-			Sum += Row.Height + Row.GapBelow;
+			const FGNLoadingLockupRow& Row = Composed[Index];
+			const FExpectedRow& Expected = ExpectedLockupRows[Index];
+
+			Test.TestEqual(FString::Printf(
+					TEXT("row %d is the %s row"), Index, Expected.Label),
+				static_cast<int32>(Row.Kind), static_cast<int32>(Expected.Kind));
+			Test.TestEqual(FString::Printf(
+					TEXT("row %d (the %s row) is %.0f px tall"),
+					Index, Expected.Label, Expected.Height),
+				Row.Height, Expected.Height);
+			Test.TestEqual(FString::Printf(
+					TEXT("the gap under row %d (the %s row) is %.0f px"),
+					Index, Expected.Label, Expected.GapBelow),
+				Row.GapBelow, Expected.GapBelow);
 		}
-		return Sum;
-	}();
+
+		float RunningTop = 0.0f;
+		float ComposedHeight = 0.0f;
+		for (int32 Index = 0; Index < Composed.Num(); ++Index)
+		{
+			const FGNLoadingLockupRow& Row = Composed[Index];
+			Test.TestEqual(FString::Printf(
+					TEXT("row %d's Top is the running sum of the rows above it "
+						 "(%.1f px)"),
+					Index, RunningTop),
+				Row.Top, RunningTop);
+			RunningTop += Row.Height + Row.GapBelow;
+			ComposedHeight += Row.Height + Row.GapBelow;
+		}
+		return ComposedHeight;
+	}
 
 	// --- WCAG 2.1 relative luminance, computed on sRGB values, which is what
 	// WCAG is actually defined on. The 8-bit read is sRGB, so no transfer
@@ -628,11 +694,13 @@ bool FGNLoadingScreenPhasesAdvance::RunTest(const FString& Parameters)
 		EGNLoadingScreenPhase::Tower,
 		EGNLoadingScreenPhase::Home
 	};
+	int32 WalkSteps = 0;
 	for (int32 Step = 0; Step < 3; ++Step)
 	{
 		const EGNLoadingScreenPhase Got = Screen->AdvancePhase();
 		TestEqual(FString::Printf(TEXT("advance %d lands on the expected area"), Step + 1),
 			Got, Expected[Step]);
+		++WalkSteps;
 	}
 
 	// SATURATION, not wrapping. Past the end the phase must hold. A wrapped phase
@@ -646,10 +714,17 @@ bool FGNLoadingScreenPhasesAdvance::RunTest(const FString& Parameters)
 	// The whole walk is exactly the number of phases the enum declares, read from
 	// the enum rather than a hand-written 4 - so adding an area cannot leave this
 	// quietly wrong.
+	//
+	// ⛔ AND THE SECOND ASSERTION MEASURES THE WALK, NOT THE SAME LITERAL AGAIN
+	// (RV21-11). It used to be `TestEqual(Declared, 4)` a second time, two lines
+	// under the first, with a message about a walk it never counted. WalkSteps is
+	// the number of successful AdvancePhase calls above, so the assertion now
+	// fails if the walk and the enum disagree - which is the property the message
+	// always claimed.
 	const int32 Declared = GNLoadingPhaseCount();
 	TestEqual(TEXT("the enum declares four areas"), Declared, 4);
 	TestEqual(TEXT("the walk from Park reaches Home in one step per area"),
-		Declared, 4);
+		WalkSteps, Declared - 1);
 
 	// The label followed the value. This is the "the widget renders the value"
 	// half, and it is what would fail if the area text were hand-typed and had
@@ -784,25 +859,37 @@ bool FGNLoadingIsBilingual::RunTest(const FString& Parameters)
 	// --- 3: THE PARAMETER IS THE ARGUMENT. The bug this catches is one where
 	// Translate() consults a static instead of its parameter, so the Russian
 	// overload returns English unless some global also happens to say Russian.
-	// Asserted in BOTH directions in one scope, because a Translate that ignored
-	// its parameter entirely would pass the Russian assertion if the global
-	// defaulted to Russian, and would pass the English one if it defaulted to
-	// English - only the pair distinguishes "ignores the parameter" from "works".
+	//
+	// ⛔ BOTH DIRECTIONS, AND EACH ONE IS AN INEQUALITY (RV21-12). This block used
+	// to open with an equality between two identical calls - same arguments, no
+	// state change between them - which could only fail on a non-deterministic
+	// function, and its comment still claimed the pair distinguished "ignores the
+	// parameter". The pair that actually distinguishes it is one request per
+	// language, each made under the OPPOSITE global: a Translate that reads the
+	// global instead of its argument returns the wrong language in both.
 	{
 		FScopedLanguageOverride English(EGNMenuLanguage::English);
-		const FText WhileEnglish = GNLoadingTextForPhase(
-			EGNLoadingScreenPhase::Park, EGNMenuLanguage::Russian);
-		TestEqual(FString::Printf(
-				TEXT("a Russian phase name does not depend on a global that says "
-					 "English (got \"%s\")"),
-				*WhileEnglish.ToString()),
-			WhileEnglish.ToString(),
-			GNLoadingTextForPhase(EGNLoadingScreenPhase::Park,
-				EGNMenuLanguage::Russian).ToString());
-		TestTrue(TEXT("...and that value really is Russian, not the English name"),
-			WhileEnglish.ToString()
+		const FString RussianWhileEnglish = GNLoadingTextForPhase(
+			EGNLoadingScreenPhase::Park, EGNMenuLanguage::Russian).ToString();
+		TestTrue(FString::Printf(
+				TEXT("a Russian phase name under an English global really is Russian, "
+					 "not the English name (got \"%s\")"),
+				*RussianWhileEnglish),
+			RussianWhileEnglish
 				!= GNLoadingTextForPhase(EGNLoadingScreenPhase::Park,
 					EGNMenuLanguage::English).ToString());
+	}
+	{
+		FScopedLanguageOverride Russian(EGNMenuLanguage::Russian);
+		const FString EnglishWhileRussian = GNLoadingTextForPhase(
+			EGNLoadingScreenPhase::Park, EGNMenuLanguage::English).ToString();
+		TestTrue(FString::Printf(
+				TEXT("an English phase name under a Russian global really is English, "
+					 "not the Russian name (got \"%s\")"),
+				*EnglishWhileRussian),
+			EnglishWhileRussian
+				!= GNLoadingTextForPhase(EGNLoadingScreenPhase::Park,
+					EGNMenuLanguage::Russian).ToString());
 	}
 
 	// --- 4: THE WIDGET FOLLOWS THE OVERRIDE. This is the composition test: the
@@ -1367,13 +1454,49 @@ bool FGNLoadingHoldsAtCompletion::RunTest(const FString& Parameters)
 	TestEqual(TEXT("a legal hold round-trips"),
 		Screen->GetMinimumDwellSeconds(), 1.25f);
 
-	// A negative DELTA cannot run the clock backwards. The dwell is monotone in
-	// the time the widget has been up, and a caller that passes a negative
-	// (which Slate will not, but a test or a caller with its own clock can)
-	// should not be able to un-complete a hold.
+	// ⛔ A NEGATIVE DELTA CANNOT RUN THE DWELL CLOCK BACKWARDS (RV21-2), AND THE
+	// ASSERTION HAS TO RUN ON A LIVE CLOCK TO MEAN ANYTHING. It used to compare
+	// GetCompletionDwellRemaining() against itself on a cold screen - the getter
+	// returns 0 for ANY input while the state is not Complete
+	// (GNLoadingScreen.cpp:600-615), so the assertion was 0 == 0 and stayed green
+	// if SecondsInState lost its FMath::Max(0.0f, InDeltaSeconds) clamp.
+	//
+	// So the screen is driven to Complete first, through the ONLY door into that
+	// state: a real StreamableHandle whose HasLoadCompleted() reports true
+	// (GNLoadingScreen.cpp:1537-1542). A load of an ALREADY-RESIDENT asset
+	// completes on the very first poll - the product says so itself at
+	// GNLoadingScreen.cpp:1440-1442 - so residency is forced here rather than
+	// hoped for. The engine's default material is the lightest asset guaranteed
+	// to exist in an editor build and it drags no dependency graph with it.
+	const FSoftObjectPath ResidentPath(
+		TEXT("/Engine/EngineMaterials/DefaultMaterial.DefaultMaterial"));
+	const bool bResident =
+		UAssetManager::GetStreamableManager().LoadSynchronous(ResidentPath) != nullptr;
+	if (!TestTrue(TEXT("the engine's default material is loadable, so the dwell clock "
+						"can be driven to a real completion"), bResident))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("a load of an already-resident package starts"),
+		Screen->BeginLoadForArea(EGNLoadingScreenPhase::Park, ResidentPath)))
+	{
+		return false;
+	}
+	Screen->PollProgress();
+	if (!TestEqual(TEXT("polling an already-resident load reports Complete"),
+		Screen->GetProgressState(), EGNLoadingProgressState::Complete))
+	{
+		return false;
+	}
+
 	const float Before = Screen->GetCompletionDwellRemaining();
+	TestTrue(FString::Printf(
+			TEXT("the dwell clock is live, so the assertion below compares two real "
+				 "numbers (%.4f s remaining of %.2f)"),
+			Before, Screen->GetMinimumDwellSeconds()),
+		Before > 0.0f);
 	Screen->AdvanceDwell(-10.0f);
-	TestEqual(TEXT("a negative delta cannot make the screen dismissible"),
+	TestEqual(TEXT("a negative delta cannot run the dwell clock backwards"),
 		Screen->GetCompletionDwellRemaining(), Before);
 
 	return true;
@@ -1617,7 +1740,7 @@ bool FGNLoadingLayoutSurvivesEveryViewport::RunTest(const FString& Parameters)
 	// ⛔ THE DECLARED HEIGHT MUST COVER THE SUM OF THE ROWS. Asserted as a three-way
 	// check rather than one, because any single pair of these can agree while the
 	// screen is wrong:
-	//   1. the rows as restated here, summed;
+	//   1. the rows as the PRODUCT composes them, summed;
 	//   2. the number the production function reports;
 	//   3. the margin between them.
 	// If a row's font grows, (1) rises and (3) shrinks, and the screen clips.
@@ -1639,20 +1762,28 @@ bool FGNLoadingLayoutSurvivesEveryViewport::RunTest(const FString& Parameters)
 	// declared height is caught by (1) while a margin quietly eaten away is
 	// caught by (3). Equality is not lost; it is the boundary both of them now
 	// measure from, and the failure message prints all three numbers.
+	//
+	// ⛔ (1) IS READ FROM THE PRODUCT (RV21-3). AssertComposedLockupRows checks
+	// every row against the expected table above AND returns the composed sum, so
+	// the number below moves when GNLoadingScreen.cpp's row table moves. Before
+	// this it was a test-side restatement, and a product font/gap change left it
+	// frozen while the real block grew.
+	const float SummedHeight = AssertComposedLockupRows(*this);
 	AddInfo(FString::Printf(
-			TEXT("loading: the lockup's declared height is %.0f px, summed from %d "
-				 "rows as %.0f px (a slot whose clip size is too small removes the "
-				 "PERCENTAGE row first, and a missing number is a false green)"),
+			TEXT("loading: the lockup's declared height is %.0f px, composed by the "
+				 "product from %d rows as %.0f px (a slot whose clip size is too "
+				 "small removes the PERCENTAGE row first, and a missing number is a "
+				 "false green)"),
 			GNLoadingLockupRect(1920.0f, 1080.0f).SizeY,
-			UE_ARRAY_COUNT(GNLoadingScreenTestsPrivate::LockupRows),
-			GNLoadingScreenTestsPrivate::SummedHeight));
+			GNLoadingLockupRows().Num(),
+			SummedHeight));
 	TestTrue(FString::Printf(
 			TEXT("the rows fit inside the declared height rather than exceeding it "
 				 "(rows %.0f, declared %.0f) - this is the clipping property, and it "
 				 "is what fails the moment a row grows"),
-			GNLoadingScreenTestsPrivate::SummedHeight,
+			SummedHeight,
 			GNLoadingScreenTestsPrivate::ExpectedLockupHeight),
-		GNLoadingScreenTestsPrivate::SummedHeight
+		SummedHeight
 			<= GNLoadingScreenTestsPrivate::ExpectedLockupHeight);
 	TestEqual(TEXT("and the production function reports that same declared height"),
 		GNLoadingLockupRect(1920.0f, 1080.0f).SizeY,
@@ -1674,30 +1805,31 @@ bool FGNLoadingLayoutSurvivesEveryViewport::RunTest(const FString& Parameters)
 			TEXT("loading: declared %.0f px against a row sum of %.0f px, so %.1f%% "
 				 "of headroom"),
 			GNLoadingScreenTestsPrivate::ExpectedLockupHeight,
-			GNLoadingScreenTestsPrivate::SummedHeight,
+			SummedHeight,
 			100.0 * (GNLoadingScreenTestsPrivate::ExpectedLockupHeight
-				- GNLoadingScreenTestsPrivate::SummedHeight)
-				/ GNLoadingScreenTestsPrivate::SummedHeight));
+				- SummedHeight)
+				/ SummedHeight));
 	TestTrue(FString::Printf(
 			TEXT("the declared height EXCEEDS the row sum rather than matching it "
 				 "(%.0f vs %.0f) - an exact fit clips the last row the moment a font "
 				 "renders taller than its point size"),
 			GNLoadingScreenTestsPrivate::ExpectedLockupHeight,
-			GNLoadingScreenTestsPrivate::SummedHeight),
+			SummedHeight),
 		GNLoadingScreenTestsPrivate::ExpectedLockupHeight
-			> GNLoadingScreenTestsPrivate::SummedHeight);
+			> SummedHeight);
 	// ? AND NOT BY A TOKEN. "Greater" alone would be satisfied by one pixel, and
 	// one pixel of slack is the same bet as none once a font metric moves. The
-	// figure the .cpp comment names is 20.7%, so 15% is the floor asserted here -
-	// derived from the claim, not invented to make the current number pass.
+	// figure the .cpp comment names is 26.4% (46px over the 174px row sum), so
+	// 15% is the floor asserted here - derived from the claim, not invented to
+	// make the current number pass.
 	TestTrue(FString::Printf(
 			TEXT("and the headroom is a real margin rather than a rounding error "
 				 "(%.0f vs %.0f, needs at least 15%%)"),
 			GNLoadingScreenTestsPrivate::ExpectedLockupHeight,
-			GNLoadingScreenTestsPrivate::SummedHeight),
+			SummedHeight),
 		(GNLoadingScreenTestsPrivate::ExpectedLockupHeight
-			- GNLoadingScreenTestsPrivate::SummedHeight)
-			>= 0.15f * GNLoadingScreenTestsPrivate::SummedHeight);
+			- SummedHeight)
+			>= 0.15f * SummedHeight);
 
 	const float Minimum = GNLoadingMinimumViewportWidth();
 	TestTrue(FString::Printf(
@@ -1840,14 +1972,16 @@ bool FGNLoadingReducedMotionStopsTheAtmosphere::RunTest(const FString& Parameter
 		Reduced->AdvanceAtmosphere(0.5f);
 	}
 
-	// ⚠ TestTrue WITH A TOLERANCE, NOT TestEqual ON FLOATS. Five additions of
-	// 0.5f do not land on exactly 5.0f in binary floating point, and TestEqual
-	// compares floats for EXACT equality - so an exact assertion here would pass on
-	// a machine where the addition happened to be exact and fail on one where it
-	// was not. That is a test which is right by luck, and it would have been my own
-	// false failure to chase in Phase B. 1e-3 is far tighter than the property being
-	// checked (this is a clock; sub-millisecond drift is meaningless) and far
-	// looser than the arithmetic error.
+	// ⚠ TestTrue WITH A TOLERANCE, NOT TestEqual ON FLOATS. ⛔ THE OLD COMMENT
+	// HERE WAS WRONG TWICE (RV21-13): it said "five additions" over a loop that
+	// adds 0.5f TEN times, and it justified the tolerance with a rounding error
+	// that cannot occur - 0.5 is 2^-1 and every partial sum of it from 0.0 is
+	// exactly representable, so ten additions land on exactly 5.0f on any IEEE
+	// machine. The tolerance is still the right form, for the reason that
+	// survives: the clock is a float accumulator, the deltas are free to become
+	// non-power-of-two later (a variable frame delta is the obvious next step),
+	// and 1e-3 is far tighter than the property being checked - this is a clock,
+	// and sub-millisecond drift is meaningless.
 	TestTrue(FString::Printf(
 			TEXT("the atmosphere clock advanced (got %.6f, want %.6f)"),
 			Normal->GetAtmospherePhase(), NormalStart + 5.0f),
@@ -2027,8 +2161,11 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 		Opaque, DrawW * DrawH, 100.0f * Opaque / (DrawW * DrawH), Light, LightPct,
 		*(FPaths::ProjectSavedDir() / TEXT("shots") / TEXT("gn_loading_screen.png"))));
 
-	TestTrue(TEXT("the loading screen put type on screen, not just a backdrop"),
-		Light > 0);
+	// ⛔ "TYPE ON SCREEN" IS ASSERTED BELOW, ON LUMINANCE CLUSTERS THAT CLEAR WCAG
+	// AA - not here on `Light > 0` (RV21-10). Light counts any pixel with R, G and
+	// B all above 90, and the empty bar track (sRGB ~94/99/104) plus the pool
+	// centre satisfy that on a screen with no type at all. The count stays as a
+	// diagnostic in the AddInfo above.
 	TestTrue(TEXT("the loading screen backdrop covers the frame"),
 		Opaque > (DrawW * DrawH) / 2);
 
@@ -2050,30 +2187,38 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 	float WorstContrast = MAX_flt;
 	int32 Significant = 0;
 
-	// ⛔ THE POOL IS FOUND BY NAME, not by being exempt. GNLoadingPrivate::Pool is
-	// authored at 1.90:1 on black, which is deliberately BELOW the 3:1 non-text
-	// floor - a wash of light has no edge to read, and brightening it to clear
-	// the floor would turn it into a visible slab and destroy the effect it
-	// exists to create.
+	// ⛔ THE POOL IS LOCATED BY SIZE AND FLOOR, NOT BY A COLOUR BAND (RV21-1).
 	//
-	// So the contrast test cannot ignore it, and does not: this locates the pool's
-	// cluster and asserts it is ABSENT from the significant set. That is stronger
-	// than a carve-out in two ways. A carve-out ("skip clusters below 2:1") would
-	// silently exempt ANY future element somebody found inconvenient. This finds
-	// THIS element by its measured luminance and says so in the failure message, so
-	// if someone brightens the pool to make it more visible the test fails and
-	// NAMES the pool - at which point the decision is deliberate rather than a
-	// side effect of a brightness change.
+	// GNLoadingPrivate::Pool is authored deliberately BELOW the 3:1 non-text floor
+	// - a wash of light has no edge to read, and brightening it to clear the
+	// floor would turn it into a visible slab and destroy the effect it exists to
+	// create. So the contrast test cannot treat it like every other non-text
+	// element, and it does not.
 	//
-	// The band is deliberately WIDE (1.5 to 7.5) because the pool is seven stacked
-	// rings whose alpha accumulation spans a range: 1-(1-0.045)^7 = 0.279 linear
-	// at the centre is 6.6:1, and a single ring alone is 1.90:1. A narrow band
-	// would either miss the bright end or start catching the faint rain (3.00:1),
-	// and the point of this is to identify ONE element.
-	constexpr float PoolLuminanceFloor = 1.5f;
-	constexpr float PoolLuminanceCeiling = 7.5f;
-	int32 PoolClusters = 0;
-	float PoolPeakContrast = 0.0f;
+	// It used to locate it by a luminance BAND, 1.5..7.5, on the theory that only
+	// the pool lived there. The band's justification was the PRE-DIMMING palette
+	// (1-(1-0.045)^7 = 6.6:1 at the centre); the live pool measures 2.44:1, and
+	// the band swallowed everything else in that range as well. A new 2.0:1
+	// decorative rule of >=461 px would have been excluded from WorstContrast,
+	// folded into the pool's peak, and the screen would have stayed green with the
+	// exact element the 3:1 floor exists to catch - while the comment two
+	// paragraphs down claimed it could not hide.
+	//
+	// What actually identifies the pool is its SIZE. The 340x460 px seven-ring
+	// gradient measured 156,432 px in the last RHI run (testrun_w91e_rhi.log:6876),
+	// an order of magnitude above every other element on the screen (the 640x8 bar
+	// track is 5,120 px). So the rule is structural:
+	//   - every significant cluster at or above 3:1 feeds WorstContrast;
+	//   - exactly ONE significant cluster may sit below the floor, and it must be
+	//     pool-sized (>= 50,000 px). A faint rule, divider or icon added tomorrow
+	//     is a SECOND sub-floor cluster and fails, naming both counts;
+	//   - brightening the pool past 3:1 leaves zero sub-floor clusters and fails
+	//     too, so the carve-out cannot widen silently in either direction.
+	constexpr int32 PoolMinimumPixels = 50000;
+	int32 SubFloorClusters = 0;
+	int32 SubFloorPixels = 0;
+	float SubFloorPeakContrast = 0.0f;
+	int32 TextClusterPixels = 0;
 
 	for (const FCluster& Cluster : Clusters)
 	{
@@ -2083,64 +2228,61 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 		}
 		++Significant;
 		BestContrast = FMath::Max(BestContrast, Cluster.Contrast);
-		// WorstContrast is deliberately NOT latched here. It has to be taken AFTER
-		// the pool check below, because the pool is a legitimate significant
-		// element with its own budget, and latching it here made the 3:1 floor
-		// assertion fail on the very element this file says must stay under it.
 		AddInfo(FString::Printf(
 				TEXT("  cluster %d px, peak luminance %.5f, CONTRAST %.2f:1"),
 				Cluster.TotalCount, Cluster.PeakLuminance, Cluster.Contrast));
 
-		// Is this the pool? Its contrast is the lowest of the set by a wide margin
-		// (the bar track is 3.30:1, the faintest rain 3.00:1), so anything in the
-		// pool's band is the pool. Collected rather than asserted inline so the
-		// verdict is made once, below, with a message that can name the cause.
-		if (Cluster.Contrast >= PoolLuminanceFloor
-			&& Cluster.Contrast <= PoolLuminanceCeiling)
+		// A text cluster is one that clears WCAG AA. Counted here rather than
+		// inferred from the raw bright-pixel count, because "type is on screen" is
+		// a claim about TEXT and the old `Light > 0` was satisfied by the empty bar
+		// track and the pool alone (RV21-10).
+		if (Cluster.Contrast >= 4.5f)
 		{
-			++PoolClusters;
-			PoolPeakContrast = FMath::Max(PoolPeakContrast, Cluster.Contrast);
-			// Counted as a distinct luminance - it genuinely is one, and the
-			// "enough distinct elements" floor below is about the screen reading
-			// as DESIGNED - but NOT folded into WorstContrast, because the pool is
-			// asserted separately and on its own terms immediately below.
-			//
-			// This is not a brightness carve-out, and the difference matters. A
-			// carve-out ("ignore anything under 2:1") would silently exempt
-			// whatever else turns out faint, including a future element nobody
-			// looked at. This excludes the pool by IDENTITY - it was located by its
-			// measured luminance - and then makes its own budget explicit: the
-			// pool must sit UNDER 3:1, and every other significant element must sit
-			// OVER it. Brighten the pool and step one fails and names it; add a
-			// faint rule and step two fails and names that. Neither can hide.
+			TextClusterPixels += Cluster.TotalCount;
+		}
+
+		// WorstContrast is deliberately NOT latched before the floor test: the pool
+		// is a legitimate significant element with its own budget, and latching it
+		// here made the 3:1 assertion fail on the very element this file says must
+		// stay under it.
+		if (Cluster.Contrast < 3.0f)
+		{
+			++SubFloorClusters;
+			SubFloorPixels = FMath::Max(SubFloorPixels, Cluster.TotalCount);
+			SubFloorPeakContrast = FMath::Max(SubFloorPeakContrast, Cluster.Contrast);
 			continue;
 		}
 		WorstContrast = FMath::Min(WorstContrast, Cluster.Contrast);
 	}
 
-	// THE POOL VERDICT, ON THE POOL'S OWN TERMS. ⛔ CORRECTED 2026-10-01.
+	// THE POOL VERDICT, ON THE POOL'S OWN TERMS. ⛔ CORRECTED 2026-10-01 (the
+	// unsatisfiable PoolClusters == 0) and re-cut 2026-12-06 (the band).
 	//
-	// This used to assert `PoolClusters == 0` - that the pool is not a
-	// SIGNIFICANT cluster at all. That is unsatisfiable, and the design note
-	// above is what makes it so: it claims the pool is "below the render test's
-	// significance threshold", but the pool is a 340x460 px seven-ring gradient
-	// and measures 156,432 px against a threshold of (1280*720)/2000 = 461 px.
-	// No brightness setting makes a 156k px gradient insignificant, so the
-	// assertion could only ever be satisfied by deleting the effect the file
-	// says must not be deleted.
-	//
-	// What the design actually means, in its own words three paragraphs up, is
-	// "FAINT on purpose: below the non-text floor ... a wash of light has no
-	// edge to read". That is a claim about CONTRAST, and it is measurable:
-	//   measured 4.36:1 before the pool was dimmed, 2.44:1 after.
-	// So the pool is now held to the property it is supposed to have - under
-	// the 3:1 floor - and the locator still names it in the failure.
+	// The pool's own property survives: it sits UNDER the 3:1 floor, and that is
+	// now asserted as "it is the only element that does, and it is too big to be
+	// anything else". The failure message prints the counts in both directions, so
+	// a second faint element and a brightened pool are distinguishable without a
+	// re-run: one extra sub-floor cluster versus zero.
 	TestTrue(FString::Printf(
-			TEXT("the light pool stays UNDER the 3:1 non-text floor, so the wash never "
-				 "becomes an element: located %d cluster(s) in its band, peak %.2f:1, "
-				 "floor 3.00:1"),
-			PoolClusters, PoolPeakContrast),
-		PoolClusters >= 1 && PoolPeakContrast < 3.0f);
+			TEXT("the only significant element below the 3:1 non-text floor is the "
+				 "light pool: %d sub-floor cluster(s), largest %d px (pool floor "
+				 "%d px), peak %.2f:1, floor 3.00:1"),
+			SubFloorClusters, SubFloorPixels, PoolMinimumPixels, SubFloorPeakContrast),
+		SubFloorClusters == 1 && SubFloorPixels >= PoolMinimumPixels);
+
+	// ⛔ AND TYPE, MEASURED AS TYPE (RV21-10). The old assertion was `Light > 0`,
+	// where Light counted any pixel with R, G and B all above 90 - pixels the
+	// empty bar track (sRGB ~94/99/104) and the pool centre supply on a screen
+	// with no type at all (10,939 counted vs ~7,654 in real text clusters in
+	// testrun_w91e_rhi.log:6872-6875). A text cluster here is a significant
+	// luminance population that clears WCAG AA 4.5:1 against the backdrop; 2,000
+	// px is below the measured text coverage and above anything a single glyph or
+	// the ruled/track elements can reach.
+	TestTrue(FString::Printf(
+			TEXT("the screen draws real type, not just bright non-text elements "
+				 "(%d px in clusters clearing 4.5:1, need 2000)"),
+			TextClusterPixels),
+		TextClusterPixels >= 2000);
 
 	// The screen is built out of text (>= 4.5:1, WCAG AA) and four non-text
 	// elements - the rule, the empty bar track and the three depths of rain
@@ -2219,8 +2361,8 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 	int32 RainPixelsUpper = 0;
 	int32 RainPixelsAnywhere = 0;
 	// The upper 55% of the frame, in rows. The lockup is bottom-left and its
-	// declared height is now 210px on a 720px frame, so the block's TOP edge is at
-	// row 720 - 48 - 210 = 462 and everything above that is clear of the type by
+	// declared height is now 220px on a 720px frame, so the block's TOP edge is at
+	// row 720 - 48 - 220 = 452 and everything above that is clear of the type by
 	// arithmetic - see LayoutSurvivesEveryViewport. It was 174px and row 397
 	// before the height was given real headroom; the number here is derived from
 	// GNLoadingLockupRect below rather than restated, so it cannot go stale the

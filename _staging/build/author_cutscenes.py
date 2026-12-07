@@ -736,11 +736,9 @@ CUTSCENES = [C["CS_01_Gate"], C["CS_02_Factory"], C["CS_03_Dawn"]]
 #                 three receipts (_staging/build/w7_camcut_pie.py:434). That is a property of the
 #                 component and it has never been in dispute.
 #   NOT MEASURED  that this property is the HORIZONTAL HALF-ANGLE of the rendered frame. The engine
-#                 source tree was ABSENT at first measurement but is now present at
-#                 C:\Users\Ignat\UE5.8\UE_5.8; the convention is full-angle per
-#                 CameraStackTypes.cpp:337-339 (verified 2026-10-06, see the FOV
-#                 retraction above). A prior claim that "the FRAME is 75 deg wide"
-#                 was REFUTED below.
+#                 source tree is absent from this machine, so the axis convention cannot be derived
+#                 here -- and what is instantiated is UCineCameraComponent, which overrides the base
+#                 class's view calculation, so a base-class claim need not transfer.
 #   REFUTED       that the FRAME is 75 degrees wide. Research/cutscene_fov_calibration_2026-10-05.md
 #                 section 2.2 calibrates the frames at 17.7 deg median over 17 well-conditioned
 #                 states, 90% interval 14.5-22.6 deg, and section 2.3 confirms it on an

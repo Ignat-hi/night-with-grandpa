@@ -1,0 +1,58 @@
+{
+ "phase": "done",
+ "frame": 163,
+ "errors": [],
+ "steps": [
+  {
+   "tag": "sim_on",
+   "png": "E:/GNight/Saved/shots/w210_sim_on.png",
+   "md_requested": null,
+   "md_applied_via": null,
+   "md_read_back": 1.0,
+   "sim_flag": "disable_cloth_simulation",
+   "bounds": {
+    "origin": [
+     79.64,
+     2682.03,
+     113.98
+    ],
+    "extent": [
+     146.64,
+     144.25,
+     96.0
+    ],
+    "max_cm": 146.6
+   }
+  },
+  {
+   "tag": "sim_off",
+   "png": "E:/GNight/Saved/shots/w210_sim_off.png",
+   "md_requested": null,
+   "md_applied_via": null,
+   "md_read_back": 1.0,
+   "sim_flag": "disable_cloth_simulation",
+   "bounds": {
+    "origin": [
+     82.03,
+     2682.03,
+     113.98
+    ],
+    "extent": [
+     144.25,
+     144.25,
+     96.0
+    ],
+    "max_cm": 144.2
+   }
+  }
+ ],
+ "notes": [],
+ "editor_world": "L_ParkNight",
+ "paused_before": true,
+ "wrappers": {
+  "mesh": "GN_Grandpa_v43",
+  "wrapper_count": 3
+ },
+ "md_initial": 1.0,
+ "sim_running_interactor": "True"
+}

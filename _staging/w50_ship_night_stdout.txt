@@ -1,0 +1,26 @@
+launch: E:\GNight\_ship\Beta1\Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight-Win64-Shipping.exe -windowed -ResX=1280 -ResY=720 -nosplash
+window=250545920 waited=3s title='NightWithGrandpa  '
+foreground=True
+client origin=(320,156)
+menu screenshot: E:\GNight\_staging\w45_w50_beta1_ship_night_menu.png
+attempt 1 (foreground=True)
+  y=152: hover repaint=35642 px, cursor verified
+  after press: band=229613 px, whole-frame=849706 px
+  the rows are gone -- the menu closed
+night started: True
+  drive: walk W 5s
+  drive: flashlight
+  drive: sprint W 4s
+t=90s shot=E:\GNight\_staging\w45_w50_beta1_ship_night_t090.png
+  drive: walk W 5s
+  drive: flashlight
+t=185s shot=E:\GNight\_staging\w45_w50_beta1_ship_night_t185.png
+  drive: sprint W 4s
+  drive: walk W 5s
+t=274s shot=E:\GNight\_staging\w45_w50_beta1_ship_night_t274.png
+  drive: flashlight
+  drive: sprint W 4s
+t=369s shot=E:\GNight\_staging\w45_w50_beta1_ship_night_t369.png
+final screenshot: E:\GNight\_staging\w45_w50_beta1_ship_night_final.png
+result: alive=True elapsed_s=369 cpu_s=1723
+scene motion across the night: 334412 px between first and last timed shot

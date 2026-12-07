@@ -51,7 +51,7 @@ param(
 
 $ErrorActionPreference = 'Continue'
 
-$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe  = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $proj = 'E:\GNight\NightWithGrandpa.uproject'
 
 # ⛔ DO NOT name this `$Arms`. PowerShell variable names are CASE-INSENSITIVE, so a

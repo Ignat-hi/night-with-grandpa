@@ -1,0 +1,173 @@
+{
+ "phase": "done",
+ "frame": 172,
+ "errors": [],
+ "shots": [
+  {
+   "tag": "a_front",
+   "side": "front",
+   "blend": 0.0,
+   "frame": 52,
+   "place": {
+    "side": "front",
+    "want": [
+     298.2,
+     2716.11,
+     236.0
+    ],
+    "aim": [
+     -4.47,
+     -158.73,
+     -0.0
+    ]
+   },
+   "cam_loc": [
+    293.99,
+    2714.47,
+    157.59
+   ],
+   "png": "E:/GNight/Saved/shots/w227_a_front.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,2600.0,20.0) buf_min=(-34.79,-29.80,-33.14) buf_max=(37.37,101.56,64.62) buf_center=(1.29,35.88,15.74) buf_span=(72.17,131.36,97.76) world_center=(-34.3,2588.0,35.9) raw=[0=(36.2,95.7,38.1)] [1=(37.0,93.0,39.0)] [2=(37.4,92.6,41.2)] "
+  },
+  {
+   "tag": "a_34",
+   "side": "34",
+   "blend": 0.0,
+   "frame": 70,
+   "place": {
+    "side": "34",
+    "want": [
+     -263.05,
+     2782.22,
+     236.0
+    ],
+    "aim": [
+     -4.47,
+     -34.71,
+     -0.0
+    ]
+   },
+   "cam_loc": [
+    -259.34,
+    2779.64,
+    157.84
+   ],
+   "png": "E:/GNight/Saved/shots/w227_a_34.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,2600.0,20.0) buf_min=(-34.79,-29.78,-33.14) buf_max=(37.37,102.99,61.41) buf_center=(1.29,36.61,14.13) buf_span=(72.17,132.78,94.55) world_center=(-35.0,2587.8,34.3) raw=[0=(36.2,97.1,34.5)] [1=(37.0,94.6,35.5)] [2=(37.4,94.2,37.7)] "
+  },
+  {
+   "tag": "a_side",
+   "side": "side",
+   "blend": 0.0,
+   "frame": 88,
+   "place": {
+    "side": "side",
+    "want": [
+     -263.05,
+     2782.22,
+     236.0
+    ],
+    "aim": [
+     -4.47,
+     -34.71,
+     -0.0
+    ]
+   },
+   "cam_loc": [
+    -259.34,
+    2779.64,
+    157.84
+   ],
+   "png": "E:/GNight/Saved/shots/w227_a_side.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,2600.0,20.0) buf_min=(-34.79,-29.78,-33.14) buf_max=(37.37,103.28,60.90) buf_center=(1.29,36.75,13.88) buf_span=(72.17,133.06,94.04) world_center=(-29.9,2622.3,34.1) raw=[0=(36.2,97.4,34.0)] [1=(37.0,94.8,34.9)] [2=(37.4,94.5,37.1)] "
+  },
+  {
+   "tag": "b_front",
+   "side": "front",
+   "blend": 1.0,
+   "frame": 106,
+   "place": {
+    "side": "front",
+    "want": [
+     182.22,
+     2863.06,
+     236.0
+    ],
+    "aim": [
+     -4.47,
+     -124.71,
+     -0.0
+    ]
+   },
+   "cam_loc": [
+    179.64,
+    2859.35,
+    157.57
+   ],
+   "png": "E:/GNight/Saved/shots/w227_b_front.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,2600.0,20.0) buf_min=(-34.79,-29.78,-33.14) buf_max=(37.37,104.73,57.02) buf_center=(1.29,37.47,11.94) buf_span=(72.17,134.51,90.16) world_center=(-30.5,2622.7,32.1) raw=[0=(36.2,98.9,29.7)] [1=(37.0,96.4,30.8)] [2=(37.4,96.2,33.0)] "
+  },
+  {
+   "tag": "b_34",
+   "side": "34",
+   "blend": 1.0,
+   "frame": 124,
+   "place": {
+    "side": "34",
+    "want": [
+     3.96,
+     2919.98,
+     236.0
+    ],
+    "aim": [
+     -4.47,
+     -90.71,
+     -0.0
+    ]
+   },
+   "cam_loc": [
+    3.91,
+    2915.46,
+    157.63
+   ],
+   "png": "E:/GNight/Saved/shots/w227_b_34.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,2600.0,20.0) buf_min=(-34.79,-29.78,-33.14) buf_max=(37.37,104.73,57.02) buf_center=(1.29,37.47,11.94) buf_span=(72.17,134.51,90.16) world_center=(-30.5,2622.7,32.1) raw=[0=(36.2,98.9,29.7)] [1=(37.0,96.4,30.8)] [2=(37.4,96.2,33.0)] "
+  },
+  {
+   "tag": "b_side",
+   "side": "side",
+   "blend": 1.0,
+   "frame": 142,
+   "place": {
+    "side": "side",
+    "want": [
+     -263.05,
+     2782.22,
+     236.0
+    ],
+    "aim": [
+     -4.47,
+     -34.71,
+     -0.0
+    ]
+   },
+   "cam_loc": [
+    -259.34,
+    2779.64,
+    157.84
+   ],
+   "png": "E:/GNight/Saved/shots/w227_b_side.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,2600.0,20.0) buf_min=(-34.79,-29.78,-33.14) buf_max=(37.37,104.73,57.02) buf_center=(1.29,37.47,11.94) buf_span=(72.17,134.51,90.16) world_center=(-30.5,2622.7,32.1) raw=[0=(36.2,98.9,29.7)] [1=(37.0,96.4,30.8)] [2=(37.4,96.2,33.0)] "
+  }
+ ],
+ "pin": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "yaw": 45.00000000000003,
+ "blend_readback": {
+  "0.0": 0.0,
+  "1.0": 1.0
+ }
+}

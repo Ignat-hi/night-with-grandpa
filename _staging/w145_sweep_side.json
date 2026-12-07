@@ -1,0 +1,530 @@
+{
+ "errors": [],
+ "cloth": {
+  "source_object": "GN_Grandpa",
+  "verts": 25965,
+  "polys": 40905,
+  "materials": [
+   "GN_Face",
+   "GN_Metal",
+   "GN_Cloth"
+  ],
+  "cloth_faces": 32590,
+  "cloth_verts": 16693,
+  "boundary_edges": 840,
+  "nonmanifold_edges": 0
+ },
+ "azimuths": [
+  {
+   "azimuth": 0.0,
+   "cols": 126,
+   "rows": 257,
+   "step_m": 0.008,
+   "open_cells": 24579,
+   "hit_cells": 7803,
+   "enclosed_regions": [
+    {
+     "cells": 1,
+     "u_cm": [
+      -10.8,
+      -10.8
+     ],
+     "z_cm": [
+      14.2,
+      14.2
+     ],
+     "width_cm": 0.0,
+     "height_cm": 0.0,
+     "touches_sweep_border": false
+    }
+   ],
+   "border_regions": 1,
+   "all_regions_top5": [
+    {
+     "cells": 24578,
+     "u_cm": [
+      -50.0,
+      50.0
+     ],
+     "z_cm": [
+      -5.0,
+      199.8
+     ],
+     "width_cm": 100.0,
+     "height_cm": 204.8,
+     "touches_sweep_border": true
+    },
+    {
+     "cells": 1,
+     "u_cm": [
+      -10.8,
+      -10.8
+     ],
+     "z_cm": [
+      14.2,
+      14.2
+     ],
+     "width_cm": 0.0,
+     "height_cm": 0.0,
+     "touches_sweep_border": false
+    }
+   ]
+  },
+  {
+   "azimuth": 90.0,
+   "cols": 126,
+   "rows": 257,
+   "step_m": 0.008,
+   "open_cells": 18928,
+   "hit_cells": 13454,
+   "enclosed_regions": [
+    {
+     "cells": 18,
+     "u_cm": [
+      -12.4,
+      -10.0
+     ],
+     "z_cm": [
+      166.2,
+      171.0
+     ],
+     "width_cm": 2.4,
+     "height_cm": 4.8,
+     "touches_sweep_border": false
+    },
+    {
+     "cells": 1,
+     "u_cm": [
+      -28.4,
+      -28.4
+     ],
+     "z_cm": [
+      16.6,
+      16.6
+     ],
+     "width_cm": 0.0,
+     "height_cm": 0.0,
+     "touches_sweep_border": false
+    }
+   ],
+   "border_regions": 1,
+   "all_regions_top5": [
+    {
+     "cells": 18909,
+     "u_cm": [
+      -50.0,
+      50.0
+     ],
+     "z_cm": [
+      -5.0,
+      199.8
+     ],
+     "width_cm": 100.0,
+     "height_cm": 204.8,
+     "touches_sweep_border": true
+    },
+    {
+     "cells": 18,
+     "u_cm": [
+      -12.4,
+      -10.0
+     ],
+     "z_cm": [
+      166.2,
+      171.0
+     ],
+     "width_cm": 2.4,
+     "height_cm": 4.8,
+     "touches_sweep_border": false
+    },
+    {
+     "cells": 1,
+     "u_cm": [
+      -28.4,
+      -28.4
+     ],
+     "z_cm": [
+      16.6,
+      16.6
+     ],
+     "width_cm": 0.0,
+     "height_cm": 0.0,
+     "touches_sweep_border": false
+    }
+   ]
+  },
+  {
+   "azimuth": 180.0,
+   "cols": 126,
+   "rows": 257,
+   "step_m": 0.008,
+   "open_cells": 24579,
+   "hit_cells": 7803,
+   "enclosed_regions": [
+    {
+     "cells": 1,
+     "u_cm": [
+      10.8,
+      10.8
+     ],
+     "z_cm": [
+      14.2,
+      14.2
+     ],
+     "width_cm": 0.0,
+     "height_cm": 0.0,
+     "touches_sweep_border": false
+    }
+   ],
+   "border_regions": 1,
+   "all_regions_top5": [
+    {
+     "cells": 24578,
+     "u_cm": [
+      -50.0,
+      50.0
+     ],
+     "z_cm": [
+      -5.0,
+      199.8
+     ],
+     "width_cm": 100.0,
+     "height_cm": 204.8,
+     "touches_sweep_border": true
+    },
+    {
+     "cells": 1,
+     "u_cm": [
+      10.8,
+      10.8
+     ],
+     "z_cm": [
+      14.2,
+      14.2
+     ],
+     "width_cm": 0.0,
+     "height_cm": 0.0,
+     "touches_sweep_border": false
+    }
+   ]
+  },
+  {
+   "azimuth": 270.0,
+   "cols": 126,
+   "rows": 257,
+   "step_m": 0.008,
+   "open_cells": 18928,
+   "hit_cells": 13454,
+   "enclosed_regions": [
+    {
+     "cells": 18,
+     "u_cm": [
+      10.0,
+      12.4
+     ],
+     "z_cm": [
+      166.2,
+      171.0
+     ],
+     "width_cm": 2.4,
+     "height_cm": 4.8,
+     "touches_sweep_border": false
+    },
+    {
+     "cells": 1,
+     "u_cm": [
+      28.4,
+      28.4
+     ],
+     "z_cm": [
+      16.6,
+      16.6
+     ],
+     "width_cm": 0.0,
+     "height_cm": 0.0,
+     "touches_sweep_border": false
+    }
+   ],
+   "border_regions": 1,
+   "all_regions_top5": [
+    {
+     "cells": 18909,
+     "u_cm": [
+      -50.0,
+      50.0
+     ],
+     "z_cm": [
+      -5.0,
+      199.8
+     ],
+     "width_cm": 100.0,
+     "height_cm": 204.8,
+     "touches_sweep_border": true
+    },
+    {
+     "cells": 18,
+     "u_cm": [
+      10.0,
+      12.4
+     ],
+     "z_cm": [
+      166.2,
+      171.0
+     ],
+     "width_cm": 2.4,
+     "height_cm": 4.8,
+     "touches_sweep_border": false
+    },
+    {
+     "cells": 1,
+     "u_cm": [
+      28.4,
+      28.4
+     ],
+     "z_cm": [
+      16.6,
+      16.6
+     ],
+     "width_cm": 0.0,
+     "height_cm": 0.0,
+     "touches_sweep_border": false
+    }
+   ]
+  },
+  {
+   "azimuth": 315.0,
+   "cols": 126,
+   "rows": 257,
+   "step_m": 0.008,
+   "open_cells": 20428,
+   "hit_cells": 11954,
+   "enclosed_regions": [
+    {
+     "cells": 5,
+     "u_cm": [
+      -26.8,
+      -26.8
+     ],
+     "z_cm": [
+      24.6,
+      27.8
+     ],
+     "width_cm": 0.0,
+     "height_cm": 3.2,
+     "touches_sweep_border": false
+    },
+    {
+     "cells": 3,
+     "u_cm": [
+      21.2,
+      21.2
+     ],
+     "z_cm": [
+      21.4,
+      23.0
+     ],
+     "width_cm": 0.0,
+     "height_cm": 1.6,
+     "touches_sweep_border": false
+    }
+   ],
+   "border_regions": 1,
+   "all_regions_top5": [
+    {
+     "cells": 20420,
+     "u_cm": [
+      -50.0,
+      50.0
+     ],
+     "z_cm": [
+      -5.0,
+      199.8
+     ],
+     "width_cm": 100.0,
+     "height_cm": 204.8,
+     "touches_sweep_border": true
+    },
+    {
+     "cells": 5,
+     "u_cm": [
+      -26.8,
+      -26.8
+     ],
+     "z_cm": [
+      24.6,
+      27.8
+     ],
+     "width_cm": 0.0,
+     "height_cm": 3.2,
+     "touches_sweep_border": false
+    },
+    {
+     "cells": 3,
+     "u_cm": [
+      21.2,
+      21.2
+     ],
+     "z_cm": [
+      21.4,
+      23.0
+     ],
+     "width_cm": 0.0,
+     "height_cm": 1.6,
+     "touches_sweep_border": false
+    }
+   ]
+  }
+ ],
+ "boundary_loops": [
+  {
+   "verts": 289,
+   "x_cm": [
+    10.6,
+    36.9
+   ],
+   "y_cm": [
+    -1.01,
+    22.89
+   ],
+   "z_cm": [
+    12.97,
+    27.87
+   ]
+  },
+  {
+   "verts": 64,
+   "x_cm": [
+    -24.38,
+    -14.84
+   ],
+   "y_cm": [
+    14.68,
+    22.22
+   ],
+   "z_cm": [
+    15.29,
+    27.87
+   ]
+  },
+  {
+   "verts": 32,
+   "x_cm": [
+    -31.33,
+    -30.54
+   ],
+   "y_cm": [
+    -7.39,
+    -5.12
+   ],
+   "z_cm": [
+    15.4,
+    27.85
+   ]
+  },
+  {
+   "verts": 62,
+   "x_cm": [
+    27.8,
+    30.3
+   ],
+   "y_cm": [
+    -13.77,
+    -8.15
+   ],
+   "z_cm": [
+    13.67,
+    27.8
+   ]
+  },
+  {
+   "verts": 142,
+   "x_cm": [
+    -12.79,
+    8.65
+   ],
+   "y_cm": [
+    20.68,
+    25.3
+   ],
+   "z_cm": [
+    13.09,
+    27.87
+   ]
+  },
+  {
+   "verts": 56,
+   "x_cm": [
+    -33.39,
+    -30.91
+   ],
+   "y_cm": [
+    -15.04,
+    -8.6
+   ],
+   "z_cm": [
+    12.73,
+    27.78
+   ]
+  },
+  {
+   "verts": 48,
+   "x_cm": [
+    -33.39,
+    -29.97
+   ],
+   "y_cm": [
+    -3.94,
+    1.67
+   ],
+   "z_cm": [
+    14.04,
+    27.65
+   ]
+  },
+  {
+   "verts": 48,
+   "x_cm": [
+    -28.98,
+    -23.95
+   ],
+   "y_cm": [
+    9.73,
+    15.13
+   ],
+   "z_cm": [
+    12.99,
+    27.81
+   ]
+  },
+  {
+   "verts": 48,
+   "x_cm": [
+    29.95,
+    35.72
+   ],
+   "y_cm": [
+    -7.43,
+    -1.95
+   ],
+   "z_cm": [
+    13.14,
+    27.84
+   ]
+  },
+  {
+   "verts": 40,
+   "x_cm": [
+    -34.35,
+    -32.23
+   ],
+   "y_cm": [
+    2.44,
+    6.61
+   ],
+   "z_cm": [
+    14.69,
+    27.76
+   ]
+  }
+ ]
+}

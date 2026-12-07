@@ -1,0 +1,44 @@
+{
+ "tree": "AAA_Treeline_05",
+ "orig": {
+  "location": {
+   "x": 1250,
+   "y": -2500,
+   "z": 0
+  },
+  "rotation": {
+   "pitch": -54.999999999999986,
+   "yaw": 0,
+   "roll": 0
+  },
+  "scale": {
+   "x": 2.6416201937188144,
+   "y": 2.6416201937188144,
+   "z": 2.6416201937188144
+  }
+ },
+ "dest": [
+  -1900.0,
+  -3000.0,
+  0.0
+ ],
+ "controls": {
+  "positive": [
+   "AAA_Treeline_05"
+  ],
+  "negative": [],
+  "dest": []
+ },
+ "pawn_fits_after": "1",
+ "lines": [
+  "[2026.10.07-14.10.52:737][359]LogGNLog: [GNLog] playerstart candidate label=PS_Ignat name=PlayerStart_0 loc=(2100.0,-2100.0,200.0) dist_to_centroid=2968.5cm pawn_fits=0 authored_meshes=289 centroid=(-33.5,-36.0)",
+  "[2026.10.07-14.10.52:737][359]LogGNLog: [GNLog] playerstart candidate label=PlayerStart_PIEGate name=PlayerStart_1 loc=(-2500.0,4400.0,124.0) dist_to_centroid=5075.6cm pawn_fits=1 authored_meshes=289 centroid=(-33.5,-36.0)",
+  "[2026.10.07-14.10.52:737][359]LogGNLog: [GNLog] playerstart SELECTED label=PlayerStart_PIEGate name=PlayerStart_1 loc=(-2500.0,4400.0,124.0) dist_to_centroid=5075.6cm candidates=2 authored_meshes=289 engine_would_have_picked=PlayerStart_1",
+  "[2026.10.08-00.10.35:167][254]LogGNLog: [GNLog] playerstart candidate label=PS_Ignat name=PlayerStart_0 loc=(2100.0,-2100.0,200.0) dist_to_centroid=2968.5cm pawn_fits=0 authored_meshes=289 centroid=(-33.5,-36.0)",
+  "[2026.10.08-00.10.35:167][254]LogGNLog: [GNLog] playerstart candidate label=PlayerStart_PIEGate name=PlayerStart_1 loc=(-2500.0,4400.0,124.0) dist_to_centroid=5075.6cm pawn_fits=1 authored_meshes=289 centroid=(-33.5,-36.0)",
+  "[2026.10.08-00.10.35:168][254]LogGNLog: [GNLog] playerstart SELECTED label=PlayerStart_PIEGate name=PlayerStart_1 loc=(-2500.0,4400.0,124.0) dist_to_centroid=5075.6cm candidates=2 authored_meshes=289 engine_would_have_picked=PlayerStart_1",
+  "[2026.10.08-00.28.59:154][566]LogGNLog: [GNLog] playerstart candidate label=PS_Ignat name=PlayerStart_0 loc=(2100.0,-2100.0,200.0) dist_to_centroid=2975.1cm pawn_fits=1 authored_meshes=289 centroid=(-44.4,-37.7)",
+  "[2026.10.08-00.28.59:154][566]LogGNLog: [GNLog] playerstart candidate label=PlayerStart_PIEGate name=PlayerStart_1 loc=(-2500.0,4400.0,124.0) dist_to_centroid=5071.8cm pawn_fits=1 authored_meshes=289 centroid=(-44.4,-37.7)",
+  "[2026.10.08-00.28.59:154][566]LogGNLog: [GNLog] playerstart SELECTED label=PS_Ignat name=PlayerStart_0 loc=(2100.0,-2100.0,200.0) dist_to_centroid=2975.1cm candidates=2 authored_meshes=289 engine_would_have_picked=PlayerStart_1"
+ ]
+}

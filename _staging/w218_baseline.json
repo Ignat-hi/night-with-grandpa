@@ -1,0 +1,55 @@
+{
+ "phase": "done",
+ "frame": 172,
+ "errors": [],
+ "samples": [
+  {
+   "tag": "t002",
+   "frames": 6,
+   "threat_loc": [
+    613.68,
+    4056.06,
+    112.96
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(613.7,4056.1,17.0) buf_min=(-29.04,-29.78,-33.14) buf_max=(30.33,114.19,104.99) buf_center=(0.65,42.21,35.92) buf_span=(59.37,143.97,138.14) world_center=(647.1,4029.3,53.3) raw=[0=(26.4,109.2,32.0)] [1=(26.5,107.8,31.3)] [2=(26.0,110.2,31.6)] ",
+   "front": "E:/GNight/Saved/shots/w218_t002_front.png",
+   "back": "E:/GNight/Saved/shots/w218_t002_back.png"
+  },
+  {
+   "tag": "t100",
+   "frames": 30,
+   "threat_loc": [
+    990.46,
+    4183.91,
+    112.7
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(990.5,4183.9,16.7) buf_min=(-28.61,-29.81,-33.14) buf_max=(29.49,112.03,70.87) buf_center=(0.44,41.11,18.86) buf_span=(58.10,141.85,104.01) world_center=(971.2,4220.8,35.8) raw=[0=(24.6,106.7,38.0)] [1=(24.2,105.5,36.8)] [2=(24.3,108.1,36.8)] ",
+   "front": "E:/GNight/Saved/shots/w218_t100_front.png",
+   "back": "E:/GNight/Saved/shots/w218_t100_back.png"
+  },
+  {
+   "tag": "t300",
+   "frames": 90,
+   "threat_loc": [
+    722.1,
+    4040.51,
+    112.7
+   ],
+   "span": "sim_disabled=0 blend_weight=1.000 assets=3\nasset[0] ChaosClothAssetSKMClothingAsset_0 count=0 (no simulated positions: buffer empty)\nasset[1] ChaosClothAssetSKMClothingAsset_1 count=0 (no simulated positions: buffer empty)\nasset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(722.1,4040.5,16.7) buf_min=(-30.59,-31.55,-33.14) buf_max=(33.17,114.67,98.84) buf_center=(1.29,41.56,32.85) buf_span=(63.76,146.22,131.99) world_center=(684.4,4021.8,50.0) raw=[0=(32.5,109.6,30.5)] [1=(33.0,107.8,31.0)] [2=(33.2,109.5,33.0)] ",
+   "front": "E:/GNight/Saved/shots/w218_t300_front.png",
+   "back": "E:/GNight/Saved/shots/w218_t300_back.png"
+  }
+ ],
+ "editor_world": "L_ParkNight",
+ "paused_before": true,
+ "threat_loc": [
+  0.0,
+  2600.0,
+  116.0
+ ],
+ "threat_yaw": 45.00000000000003,
+ "front": [
+  0.707,
+  -0.707
+ ]
+}

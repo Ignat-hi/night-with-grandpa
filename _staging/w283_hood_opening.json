@@ -1,0 +1,52 @@
+{
+ "errors": [
+  "no hood faces fell inside the face window; nothing cut"
+ ],
+ "ops": {
+  "hood": {
+   "verts": 6372,
+   "faces": 12744,
+   "z_cm": [
+    143.6,
+    181.9
+   ]
+  },
+  "faces_cut": 0,
+  "loose_verts_removed": 0,
+  "faces": [
+   32449,
+   32449
+  ],
+  "verts": [
+   16631,
+   16631
+  ]
+ },
+ "shots": [
+  {
+   "tag": "cloak_front",
+   "png": "E:/GNight/_staging\\w283_cloak_front.png",
+   "bytes": 763866
+  },
+  {
+   "tag": "cloak_three_quarter",
+   "png": "E:/GNight/_staging\\w283_cloak_three_quarter.png",
+   "bytes": 749989
+  },
+  {
+   "tag": "cloak_left",
+   "png": "E:/GNight/_staging\\w283_cloak_left.png",
+   "bytes": 700221
+  },
+  {
+   "tag": "body_front",
+   "png": "E:/GNight/_staging\\w283_body_front.png",
+   "bytes": 801229
+  },
+  {
+   "tag": "head_front",
+   "png": "E:/GNight/_staging\\w283_head_front.png",
+   "bytes": 832475
+  }
+ ]
+}

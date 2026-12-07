@@ -1,0 +1,99 @@
+{
+  "sensor": {
+    "measured_focal_mm": 35.0,
+    "measured_get_horizontal_field_of_view": 37.4974,
+    "implied_effective_sensor_width_mm": 23.759997,
+    "target_field_of_view": 35.4,
+    "focal_length_for_target_mm": 37.225,
+    "check": "HFOV at focal 37.2250 -> 35.4000 (want 35.40)",
+    "clamp_min": "<Struct 'CameraLensSettings' (0x000000022D79CFA0) {min_focal_length: 4.000000, max_focal_length: 1000.000000, min_f_stop: 1.200000, max_f_stop: 22.000000, minimum_focus_distance: 15.000000, squeeze_factor: 1.000000, diaphragm_blade_count: 7}>",
+    "clamp_max": "<Struct 'CameraLensSettings' (0x000000022D79CFA0) {min_focal_length: 4.000000, max_focal_length: 1000.000000, min_f_stop: 1.200000, max_f_stop: 22.000000, minimum_focus_distance: 15.000000, squeeze_factor: 1.000000, diaphragm_blade_count: 7}>"
+  },
+  "template_routes": {
+    "CS_01_Gate": {
+      "template_class": "CineCameraActor",
+      "routes": {
+        "A_get_components_by_class_CineCameraComponent": {
+          "status": "ok",
+          "count": 0,
+          "msg": null
+        },
+        "B_get_components_by_class_CameraComponent": {
+          "status": "ok",
+          "count": 0
+        },
+        "C_get_component_by_class": {
+          "status": "ok",
+          "found": false,
+          "msg": null
+        },
+        "D_path": {
+          "status": "ok",
+          "value": "/Game/GrandpaNight/Cutscenes/CS_01_Gate.CS_01_Gate:MovieScene_0.CineCameraActor_0"
+        },
+        "E_hasattr_get_components_by_class": true,
+        "F_all_ActorComponent": {
+          "status": "ok",
+          "classes": []
+        }
+      }
+    },
+    "CS_02_Factory": {
+      "template_class": "CineCameraActor",
+      "routes": {
+        "A_get_components_by_class_CineCameraComponent": {
+          "status": "ok",
+          "count": 0,
+          "msg": null
+        },
+        "B_get_components_by_class_CameraComponent": {
+          "status": "ok",
+          "count": 0
+        },
+        "C_get_component_by_class": {
+          "status": "ok",
+          "found": false,
+          "msg": null
+        },
+        "D_path": {
+          "status": "ok",
+          "value": "/Game/GrandpaNight/Cutscenes/CS_02_Factory.CS_02_Factory:MovieScene_0.CineCameraActor_0"
+        },
+        "E_hasattr_get_components_by_class": true,
+        "F_all_ActorComponent": {
+          "status": "ok",
+          "classes": []
+        }
+      }
+    },
+    "CS_03_Dawn": {
+      "template_class": "CineCameraActor",
+      "routes": {
+        "A_get_components_by_class_CineCameraComponent": {
+          "status": "ok",
+          "count": 0,
+          "msg": null
+        },
+        "B_get_components_by_class_CameraComponent": {
+          "status": "ok",
+          "count": 0
+        },
+        "C_get_component_by_class": {
+          "status": "ok",
+          "found": false,
+          "msg": null
+        },
+        "D_path": {
+          "status": "ok",
+          "value": "/Game/GrandpaNight/Cutscenes/CS_03_Dawn.CS_03_Dawn:MovieScene_0.CineCameraActor_1"
+        },
+        "E_hasattr_get_components_by_class": true,
+        "F_all_ActorComponent": {
+          "status": "ok",
+          "classes": []
+        }
+      }
+    }
+  },
+  "errors": []
+}

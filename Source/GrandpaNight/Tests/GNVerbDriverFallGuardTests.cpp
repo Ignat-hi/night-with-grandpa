@@ -82,22 +82,23 @@
 //       LogGNLog: [GNLog] verbdriver PAWN_BELOW_FLOOR ... [log]
 //
 // THE CAUSE, read out of the engine's own source, which IS present on this machine
-// at `C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Core` (AGENTS.md's standing
-// "engine source absent, cannot re-derive here" note is wrong and is worth
-// correcting in the next truth pass):
+// at `E:\fortnite\UE_5.9\Engine\Source\Runtime\Core` (the old `C:\Users\Ignat\UE5.8`
+// tree still exists but is EMPTY; every engine line below was re-read against 5.9
+// for the w99 review pass):
 //
 //   1. `EnforceFloorGuard` logs its trip at ERROR severity on purpose, because a
 //      silent clamp is the same disease as a silent pass. That is
-//      `GNVerbDriver.cpp:1337`, `UE_LOG(LogGNLog, Error, "%s", *LastFloorGuardTrip)`,
+//      `GNVerbDriver.cpp:1469`, `UE_LOG(LogGNLog, Error, "%s", *LastFloorGuardTrip)`,
 //      and it is NOT being changed here - the guard is committed and correct.
 //   2. For the duration of a suite the framework installs itself on the log:
-//      `AutomationTest.cpp:1215` `GLog->AddOutputDevice(&AutomationTestOutputDevice)`.
+//      `AutomationTest.cpp:1347` `GLog->AddOutputDevice(&AutomationTestOutputDevice)`.
 //   3. That device turns any Error line logged while a test is running into a test
 //      ERROR EVENT: `AutomationTest.cpp:241-254` builds
 //      `FormattedMsg = FString::Printf(TEXT("%s: %s"), *Category.ToString(), V)` with
 //      `Event.Type = EAutomationEventType::Error` and calls `AddEvent`.
 //   4. `AddEvent` records it, and a recorded error makes the test red:
-//      `AutomationTest.cpp:1796-1800`, and `AutomationTest.cpp:1376`
+//      `AutomationTest.cpp:1920` (the expected-message guard in `AddEvent`), and
+//      `AutomationTest.cpp:1508`
 //      `bTestSuccessful = bTestSuccessful && !CurrentTest->HasAnyErrors() && ...`.
 //
 // So these three tests must trip the guard - that IS their job - and each one was
@@ -117,14 +118,14 @@
 // failures attributed to it without having been measured.
 //
 // THE FIX IS THE ENGINE'S OWN MECHANISM FOR THIS, and it is STRONGER than
-// suppression, not weaker. `AddExpectedErrorPlain` (AutomationTest.h:1866) registers
+// suppression, not weaker. `AddExpectedErrorPlain` (AutomationTest.h:2005) registers
 // a message the test EXPECTS to encounter:
 //
-//   * a matching log line is dropped by `AddEvent`'s guard at `AutomationTest.cpp:1796`
+//   * a matching log line is dropped by `AddEvent`'s guard at `AutomationTest.cpp:1920`
 //     `if (!IsExpectedMessage(InEvent.Message, LogType))`, so the intended Error stops
 //     scoring the test;
 //   * and if it NEVER arrives, `HasMetExpectedMessages` adds a real Error of its own -
-//     `AutomationTest.cpp:1843-1852`, "Expected ... did not occur" - so the test goes
+//     `AutomationTest.cpp:1932-1975`, "Expected ... did not occur" - so the test goes
 //     RED when the guard is gone. Declaring the Error does not mute the guard's
 //     removal. It is a second, independent way of catching it.
 //
@@ -132,12 +133,12 @@
 // MEASURED, not theorised, and it is why `Occurrences` could not be 1 either.
 //
 // (1) The bare token also appears in a line emitted WHETHER OR NOT THE GUARD FIRES.
-// `GNVerbDriver.cpp:1026-1035` logs at Warning severity on every advance in a
+// `GNVerbDriver.cpp:1148-1152` logs at Warning severity on every advance in a
 // geometry-free world:
 //   "floor probe NOT ARMED - ... movement input is unshaped. The PAWN_BELOW_FLOOR guard
 //    is armed regardless and is what makes leaving the world impossible"
 // so `PAWN_BELOW_FLOOR` matches that line too. `trips=` is in the guard's own line
-// (`GNVerbDriver.cpp:1315-1318`, `"...PAWN_BELOW_FLOOR trips=%d phase=%s..."`) and in
+// (`GNVerbDriver.cpp:1447`, `"...PAWN_BELOW_FLOOR trips=%d phase=%s..."`) and in
 // no other, so `trips=` discriminates.
 //
 // (2) And the inflated count is not hypothetical. With the bare token,
@@ -151,9 +152,9 @@
 //
 // THREE, because that test trips twice and the NOT-ARMED warning matches as well. With
 // `Occurrences = 1` the framework compares declared against actual
-// (`AutomationTest.cpp:1826`) and that test would have gone red with "found 3 time(s)"
+// (`AutomationTest.cpp:1964-1967`) and that test would have gone red with "found 3 time(s)"
 // on a perfectly healthy run. So `Occurrences = 0` - "one or more, no upper limit"
-// (`AutomationTest.h:1862-1864`) - is REQUIRED here, not merely cautious. The EXACT
+// (`AutomationTest.h:1993-2001`) - is REQUIRED here, not merely cautious. The EXACT
 // count is pinned instead by a first-class getter that log plumbing cannot perturb:
 // `TestEqual(Driver->GetFloorGuardTripCount(), 1)` and `== 2`, which is a stronger
 // statement than a log-occurrence counter would be.
@@ -251,7 +252,7 @@
 //   | test 5, on the datum          | `FloorZ`     | -150 cm, 2x the margin     | 0     |
 //   | test 5, half the margin       | `FloorZ-75`  | -75 cm                     | 0     |
 //   | test 5, half a cm INSIDE      | `FloorZ-149.5`| -0.5 cm  (the edge, pinned)| 0    |
-//   | test 5, EXACTLY on it         | `FloorZ-150` | 0 cm, the `>` at :1299     | 0     |
+//   | test 5, EXACTLY on it         | `FloorZ-150` | 0 cm, the `>` at :1430     | 0     |
 //   | test 5, half a cm PAST        | `FloorZ-150.5`| +0.5 cm (the edge, pinned)| 1    |
 //   | test 5, twice the margin      | `FloorZ-300` | +150 cm                    | 2     |
 //   | test 2 and 4, the measurement | `FloorZ-427617`| +427467 cm              | 1     |
@@ -278,7 +279,6 @@
 #include "GNVerbDriver.h"
 
 #include "Character/GNCharacter.h"
-#include "GrandpaNightGameMode.h"
 
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -515,7 +515,7 @@ bool FGNVerbDriverFallGuardRestoresALeftWorldPawnTest::RunTest(const FString& Pa
 	// ⛔ THE EXPECTED ERROR IS DECLARED HERE, IMMEDIATELY BEFORE THE TRIP, and this
 	// line is the difference between this test scoring red for doing its job and
 	// scoring green for doing its job. The guard logs the trip at Error severity by
-	// design (`GNVerbDriver.cpp:1337`) and the framework turns any Error logged
+	// design (`GNVerbDriver.cpp:1469`) and the framework turns any Error logged
 	// during a test into a test error (`AutomationTest.cpp:241-254`), so without this
 	// declaration a CORRECT rescue is indistinguishable from a bug.
 	//
@@ -688,9 +688,9 @@ bool FGNVerbDriverFallGuardIgnoresAJumpAndASmallDropTest::RunTest(const FString&
 	// The margin's VALUE cannot be asserted against the product's own fall-death
 	// tolerance, and the reason is worth recording because it is a measurement and
 	// not a shrug: `FallDeathHeight` is `private` in `AGNCharacter`
-	// (GNCharacter.h:851 opens `private`, :1092 declares it) and has NO public
+	// (GNCharacter.h:1077 opens `private`, :1325 declares it) and has NO public
 	// getter - zero `Fall` members in the whole `public` section, measured this
-	// session. `WalkSpeed` and `SprintSpeed` are `protected` at :715 and :727, so
+	// session. `WalkSpeed` and `SprintSpeed` are `protected` at :941 and :953, so
 	// the same applies to them. A test that typed 150.0f here and called it
 	// "matches FallDeathHeight" would be asserting a number with two owners, one of
 	// them a comment - the exact failure GNVerbDriver.h documents on
@@ -945,7 +945,7 @@ bool FGNVerbDriverFallGuardTripSurvivesAReArmTest::RunTest(const FString& Parame
 	//
 	// ⛔ Declared as an EXPECTED error first. This test cannot assert anything about a
 	// trip without causing one, and the guard logs its trip at Error severity by
-	// design (`GNVerbDriver.cpp:1337`), which the framework would otherwise score as a
+	// design (`GNVerbDriver.cpp:1469`), which the framework would otherwise score as a
 	// test failure (`AutomationTest.cpp:241-254`). ⛔ It is NOT what makes this test red
 	// when the guard is gone - `AutomationTest.cpp:1376` short-circuits that check away
 	// once the test has any error, which is why the four assertions below are the
@@ -995,14 +995,14 @@ bool FGNVerbDriverFallGuardTripSurvivesAReArmTest::RunTest(const FString& Parame
 //
 // WHY IT IS WORTH A TEST OF ITS OWN. The guard's comparison is
 //
-//   GNVerbDriver.cpp:1298-1299
+//   GNVerbDriver.cpp:1429-1430
 //     const double Depth = (static_cast<double>(FloorZ) - FloorMarginCm) - Location.Z;
 //     if (Depth <= 0.0) { return false; }
 //
 // which is `<=`, so a pawn EXACTLY `FloorMarginCm` below the datum is still in
 // bounds. The header argues that at length and it is the right call: at exactly the
 // margin the pawn is also at exactly `FallDeathHeight`, where
-// `GNCharacter.cpp:793` kills a drop only on `DropHeight > FallDeathHeight`, so
+// `GNCharacter.cpp:962-963` kills a drop only on `DropHeight > FallDeathHeight`, so
 // `>` on both sides is a matched pair and a `>=` here would report a survivable
 // stair misstep as a containment failure. But an argument in a comment is not a
 // test, and this is the kind of thing a future retune of the margin breaks
@@ -1117,13 +1117,13 @@ bool FGNVerbDriverFallGuardMarginBoundaryIsPinnedOnBothSidesTest::RunTest(const 
 	// ---- THE EDGE ITSELF. --------------------------------------------------------
 	//
 	// ⛔ This is the row the whole file was blamed for, now asserted on purpose.
-	// `Depth == 0.0` exactly, so the `<=` at GNVerbDriver.cpp:1299 admits it. If this
+	// `Depth == 0.0` exactly, so the `<=` at GNVerbDriver.cpp:1430 admits it. If this
 	// ever goes red the margin has been compared with `>=` and the guard has started
 	// calling a survivable stair misstep a containment failure.
 	PlaceAtZ(InBoundsFloorZ);
 	Driver->AdvanceScriptTo(0.4f, Pawn);
 	TestEqual(TEXT("⛔ a pawn EXACTLY FloorMarginCm below the datum is IN BOUNDS - the `>` "
-				   "and not `>=` at GNVerbDriver.cpp:1299, matching GNCharacter.cpp:793's "
+				   "and not `>=` at GNVerbDriver.cpp:1430, matching GNCharacter.cpp:962-963's "
 				   "`DropHeight > FallDeathHeight` on the same number"),
 		Driver->GetFloorGuardTripCount(), 0);
 
@@ -1136,7 +1136,7 @@ bool FGNVerbDriverFallGuardMarginBoundaryIsPinnedOnBothSidesTest::RunTest(const 
 
 	// ...and the guard measured the half centimetre rather than reconstructing it.
 	// One `AdvanceScriptTo` calls `EnforceFloorGuard` at BOTH entry and exit
-	// (GNVerbDriver.cpp:428 and :466); the entry call trips and restores the pawn, so
+	// (GNVerbDriver.cpp:465 and :508); the entry call trips and restores the pawn, so
 	// the exit call finds it in bounds. One placement therefore means one trip, and
 	// this row is what makes that accounting an assertion instead of an assumption.
 	const FString& Trip = Driver->GetFloorGuardTripLine();

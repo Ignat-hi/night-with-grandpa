@@ -1,0 +1,32 @@
+{
+ "errors": [],
+ "disk": {
+  "A_live": {
+   "bytes": 6473140,
+   "mentions_A_live_Skeleton": 4,
+   "mentions_Bnew_Skeleton": 0
+  },
+  "A_live_Skeleton": {
+   "bytes": 6734,
+   "mentions_A_live_Skeleton": 5,
+   "mentions_Bnew_Skeleton": 0
+  },
+  "Bnew": "ABSENT",
+  "Bnew_Skeleton": "ABSENT"
+ },
+ "asset_exists_mesh": true,
+ "asset_exists_skel": true,
+ "fresh_mesh_skel": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton",
+ "fresh_mesh_skel_object_valid": true,
+ "fresh_skel_refpose": {
+  "n": 25,
+  "bad": []
+ },
+ "fresh_anims": {
+  "BnewGN_Endo_GN_Idle": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton",
+  "BnewGN_Endo_GN_Walk": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton",
+  "BnewGN_Endo_GN_Charge": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton",
+  "BnewGN_Endo_GN_Grab": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton"
+ },
+ "VERDICT": "RESOLVES_BY_PATH"
+}

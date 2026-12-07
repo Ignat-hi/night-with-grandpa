@@ -1,0 +1,492 @@
+{
+ "errors": [],
+ "census": {
+  "garment": {
+   "verts": 16715,
+   "faces": 32638,
+   "z_cm": [
+    12.7,
+    189.6
+   ],
+   "verts_weighted": 16715,
+   "groups": 24,
+   "matrix_world": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "bands_before": [
+   {
+    "band_cm": [
+     12.7,
+     32.4
+    ],
+    "verts": 1388,
+    "r_mean_cm": 27.8,
+    "r_min_cm": 15.7,
+    "r_max_cm": 39.3,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     32.4,
+     52.0
+    ],
+    "verts": 1131,
+    "r_mean_cm": 26.2,
+    "r_min_cm": 14.2,
+    "r_max_cm": 37.9,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     52.0,
+     71.7
+    ],
+    "verts": 1413,
+    "r_mean_cm": 24.8,
+    "r_min_cm": 12.9,
+    "r_max_cm": 35.7,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     71.7,
+     91.3
+    ],
+    "verts": 1008,
+    "r_mean_cm": 23.7,
+    "r_min_cm": 11.2,
+    "r_max_cm": 33.8,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     91.3,
+     111.0
+    ],
+    "verts": 1134,
+    "r_mean_cm": 22.5,
+    "r_min_cm": 9.8,
+    "r_max_cm": 32.7,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     111.0,
+     130.6
+    ],
+    "verts": 1512,
+    "r_mean_cm": 20.9,
+    "r_min_cm": 9.7,
+    "r_max_cm": 30.3,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     130.6,
+     150.3
+    ],
+    "verts": 3492,
+    "r_mean_cm": 20.1,
+    "r_min_cm": 7.4,
+    "r_max_cm": 28.7,
+    "gap_deg": 0,
+    "gap_center_deg": 0,
+    "occupied_bins": 24
+   },
+   {
+    "band_cm": [
+     150.3,
+     169.9
+    ],
+    "verts": 2565,
+    "r_mean_cm": 13.5,
+    "r_min_cm": 6.0,
+    "r_max_cm": 19.7,
+    "gap_deg": 120.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 16
+   },
+   {
+    "band_cm": [
+     169.9,
+     189.6
+    ],
+    "verts": 3072,
+    "r_mean_cm": 6.8,
+    "r_min_cm": 0.1,
+    "r_max_cm": 15.9,
+    "gap_deg": 0,
+    "gap_center_deg": 0,
+    "occupied_bins": 24
+   }
+  ],
+  "bones_cm": {
+   "root": [
+    0.0,
+    95.0
+   ],
+   "pelvis": [
+    95.0,
+    102.0
+   ],
+   "spine_01": [
+    102.0,
+    118.0
+   ],
+   "spine_02": [
+    118.0,
+    134.0
+   ],
+   "spine_03": [
+    134.0,
+    148.0
+   ],
+   "neck": [
+    148.0,
+    158.0
+   ],
+   "head": [
+    158.0,
+    180.0
+   ],
+   "jaw": [
+    173.5,
+    158.5
+   ],
+   "clavicle.L": [
+    146.0,
+    148.0
+   ],
+   "upperarm.L": [
+    148.0,
+    118.0
+   ],
+   "forearm.L": [
+    118.0,
+    90.0
+   ],
+   "hand.L": [
+    90.0,
+    78.0
+   ],
+   "fingers.L": [
+    78.0,
+    68.0
+   ],
+   "clavicle.R": [
+    146.0,
+    148.0
+   ],
+   "upperarm.R": [
+    148.0,
+    118.0
+   ],
+   "forearm.R": [
+    118.0,
+    90.0
+   ],
+   "hand.R": [
+    90.0,
+    78.0
+   ],
+   "fingers.R": [
+    78.0,
+    68.0
+   ],
+   "thigh.L": [
+    93.0,
+    52.0
+   ],
+   "shin.L": [
+    52.0,
+    10.0
+   ],
+   "foot.L": [
+    10.0,
+    3.0
+   ],
+   "thigh.R": [
+    93.0,
+    52.0
+   ],
+   "shin.R": [
+    52.0,
+    10.0
+   ],
+   "foot.R": [
+    10.0,
+    3.0
+   ]
+  },
+  "head_top_cm": 180.0,
+  "front_deg": 270.0,
+  "front_evidence": [
+   {
+    "gap_deg": 90.0,
+    "centre_deg": 270.0,
+    "band_cm": [
+     12.7,
+     32.4
+    ]
+   },
+   {
+    "gap_deg": 90.0,
+    "centre_deg": 270.0,
+    "band_cm": [
+     32.4,
+     52.0
+    ]
+   },
+   {
+    "gap_deg": 90.0,
+    "centre_deg": 270.0,
+    "band_cm": [
+     52.0,
+     71.7
+    ]
+   },
+   {
+    "gap_deg": 90.0,
+    "centre_deg": 270.0,
+    "band_cm": [
+     71.7,
+     91.3
+    ]
+   },
+   {
+    "gap_deg": 90.0,
+    "centre_deg": 270.0,
+    "band_cm": [
+     91.3,
+     111.0
+    ]
+   },
+   {
+    "gap_deg": 90.0,
+    "centre_deg": 270.0,
+    "band_cm": [
+     111.0,
+     130.6
+    ]
+   },
+   {
+    "gap_deg": 120.0,
+    "centre_deg": 270.0,
+    "band_cm": [
+     150.3,
+     169.9
+    ]
+   }
+  ],
+  "z_after_cm": [
+   12.7,
+   181.9
+  ],
+  "bands_after": [
+   {
+    "band_cm": [
+     12.7,
+     32.4
+    ],
+    "verts": 1388,
+    "r_mean_cm": 41.1,
+    "r_min_cm": 20.9,
+    "r_max_cm": 64.2,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     32.4,
+     52.0
+    ],
+    "verts": 1131,
+    "r_mean_cm": 33.6,
+    "r_min_cm": 16.2,
+    "r_max_cm": 54.8,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     52.0,
+     71.7
+    ],
+    "verts": 1413,
+    "r_mean_cm": 27.8,
+    "r_min_cm": 13.0,
+    "r_max_cm": 44.0,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     71.7,
+     91.3
+    ],
+    "verts": 1008,
+    "r_mean_cm": 24.0,
+    "r_min_cm": 10.6,
+    "r_max_cm": 37.1,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     91.3,
+     111.0
+    ],
+    "verts": 1134,
+    "r_mean_cm": 22.5,
+    "r_min_cm": 9.6,
+    "r_max_cm": 34.1,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     111.0,
+     130.6
+    ],
+    "verts": 1512,
+    "r_mean_cm": 20.9,
+    "r_min_cm": 9.4,
+    "r_max_cm": 31.3,
+    "gap_deg": 90.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 18
+   },
+   {
+    "band_cm": [
+     130.6,
+     150.3
+    ],
+    "verts": 3408,
+    "r_mean_cm": 19.9,
+    "r_min_cm": 7.3,
+    "r_max_cm": 28.7,
+    "gap_deg": 0,
+    "gap_center_deg": 0,
+    "occupied_bins": 24
+   },
+   {
+    "band_cm": [
+     150.3,
+     169.9
+    ],
+    "verts": 2565,
+    "r_mean_cm": 13.4,
+    "r_min_cm": 6.0,
+    "r_max_cm": 19.4,
+    "gap_deg": 120.0,
+    "gap_center_deg": 270.0,
+    "occupied_bins": 16
+   },
+   {
+    "band_cm": [
+     169.9,
+     189.6
+    ],
+    "verts": 3072,
+    "r_mean_cm": 6.8,
+    "r_min_cm": 0.1,
+    "r_max_cm": 15.8,
+    "gap_deg": 0,
+    "gap_center_deg": 0,
+    "occupied_bins": 24
+   }
+  ],
+  "weights_kept": 16631
+ },
+ "ops": {
+  "verts_moved": 16715,
+  "faces_deleted": 189,
+  "loose_verts_removed": 84,
+  "faces_before": 32638,
+  "faces_after": 32449,
+  "verts_after": 16631
+ },
+ "shots": [
+  {
+   "tag": "cloak_front",
+   "az_from_front_deg": 0.0,
+   "body": false,
+   "th_front_deg": 270.0,
+   "png": "E:/GNight/_staging\\w277_cloak_front.png",
+   "bytes": 739426
+  },
+  {
+   "tag": "cloak_left",
+   "az_from_front_deg": 90.0,
+   "body": false,
+   "th_front_deg": 270.0,
+   "png": "E:/GNight/_staging\\w277_cloak_left.png",
+   "bytes": 689425
+  },
+  {
+   "tag": "cloak_back",
+   "az_from_front_deg": 180.0,
+   "body": false,
+   "th_front_deg": 270.0,
+   "png": "E:/GNight/_staging\\w277_cloak_back.png",
+   "bytes": 716350
+  },
+  {
+   "tag": "cloak_right",
+   "az_from_front_deg": 270.0,
+   "body": false,
+   "th_front_deg": 270.0,
+   "png": "E:/GNight/_staging\\w277_cloak_right.png",
+   "bytes": 669588
+  },
+  {
+   "tag": "body_front",
+   "az_from_front_deg": 0.0,
+   "body": true,
+   "th_front_deg": 270.0,
+   "png": "E:/GNight/_staging\\w277_body_front.png",
+   "bytes": 773411
+  },
+  {
+   "tag": "body_side",
+   "az_from_front_deg": 90.0,
+   "body": true,
+   "th_front_deg": 270.0,
+   "png": "E:/GNight/_staging\\w277_body_side.png",
+   "bytes": 701443
+  }
+ ]
+}

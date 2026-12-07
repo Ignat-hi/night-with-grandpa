@@ -1,0 +1,305 @@
+{
+ "frame": 193,
+ "phase": "done",
+ "errors": [],
+ "notes": [
+  "tick callback registered"
+ ],
+ "shots": [
+  {
+   "label": "w105_az000_all",
+   "png": "E:/GNight/Saved/shots\\w105_az000_all.png",
+   "azimuth": 0.0,
+   "filter": "all",
+   "shown": [
+    {
+     "section": 0,
+     "shown": true
+    },
+    {
+     "section": 1,
+     "shown": true
+    },
+    {
+     "section": 2,
+     "shown": true
+    }
+   ],
+   "pawn": [
+    200.0,
+    2600.0
+   ],
+   "cam_loc": [
+    200.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 81
+  },
+  {
+   "label": "w105_az000_s0",
+   "png": "E:/GNight/Saved/shots\\w105_az000_s0.png",
+   "azimuth": 0.0,
+   "filter": "s0",
+   "shown": [
+    {
+     "section": 0,
+     "shown": true
+    },
+    {
+     "section": 1,
+     "shown": false
+    },
+    {
+     "section": 2,
+     "shown": false
+    }
+   ],
+   "pawn": [
+    200.0,
+    2600.0
+   ],
+   "cam_loc": [
+    200.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 102
+  },
+  {
+   "label": "w105_az000_s1",
+   "png": "E:/GNight/Saved/shots\\w105_az000_s1.png",
+   "azimuth": 0.0,
+   "filter": "s1",
+   "shown": [
+    {
+     "section": 0,
+     "shown": false
+    },
+    {
+     "section": 1,
+     "shown": true
+    },
+    {
+     "section": 2,
+     "shown": false
+    }
+   ],
+   "pawn": [
+    200.0,
+    2600.0
+   ],
+   "cam_loc": [
+    200.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 112
+  },
+  {
+   "label": "w105_az000_s2",
+   "png": "E:/GNight/Saved/shots\\w105_az000_s2.png",
+   "azimuth": 0.0,
+   "filter": "s2",
+   "shown": [
+    {
+     "section": 0,
+     "shown": false
+    },
+    {
+     "section": 1,
+     "shown": false
+    },
+    {
+     "section": 2,
+     "shown": true
+    }
+   ],
+   "pawn": [
+    200.0,
+    2600.0
+   ],
+   "cam_loc": [
+    200.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 122
+  },
+  {
+   "label": "w105_az090_all",
+   "png": "E:/GNight/Saved/shots\\w105_az090_all.png",
+   "azimuth": 90.0,
+   "filter": "all",
+   "shown": [
+    {
+     "section": 0,
+     "shown": true
+    },
+    {
+     "section": 1,
+     "shown": true
+    },
+    {
+     "section": 2,
+     "shown": true
+    }
+   ],
+   "pawn": [
+    0.0,
+    2800.0
+   ],
+   "cam_loc": [
+    0.0,
+    2800.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 132
+  },
+  {
+   "label": "w105_az090_s0",
+   "png": "E:/GNight/Saved/shots\\w105_az090_s0.png",
+   "azimuth": 90.0,
+   "filter": "s0",
+   "shown": [
+    {
+     "section": 0,
+     "shown": true
+    },
+    {
+     "section": 1,
+     "shown": false
+    },
+    {
+     "section": 2,
+     "shown": false
+    }
+   ],
+   "pawn": [
+    0.0,
+    2800.0
+   ],
+   "cam_loc": [
+    0.0,
+    2800.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 142
+  },
+  {
+   "label": "w105_az090_s1",
+   "png": "E:/GNight/Saved/shots\\w105_az090_s1.png",
+   "azimuth": 90.0,
+   "filter": "s1",
+   "shown": [
+    {
+     "section": 0,
+     "shown": false
+    },
+    {
+     "section": 1,
+     "shown": true
+    },
+    {
+     "section": 2,
+     "shown": false
+    }
+   ],
+   "pawn": [
+    0.0,
+    2800.0
+   ],
+   "cam_loc": [
+    0.0,
+    2800.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 152
+  },
+  {
+   "label": "w105_az090_s2",
+   "png": "E:/GNight/Saved/shots\\w105_az090_s2.png",
+   "azimuth": 90.0,
+   "filter": "s2",
+   "shown": [
+    {
+     "section": 0,
+     "shown": false
+    },
+    {
+     "section": 1,
+     "shown": false
+    },
+    {
+     "section": 2,
+     "shown": true
+    }
+   ],
+   "pawn": [
+    0.0,
+    2800.0
+   ],
+   "cam_loc": [
+    0.0,
+    2800.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "frame": 162
+  }
+ ],
+ "editor_world": "L_ParkNight",
+ "sections": [
+  {
+   "i": 0,
+   "material": "/Game/GN_Character/GN_Face.GN_Face"
+  },
+  {
+   "i": 1,
+   "material": "/Game/GN_Character/GN_Metal.GN_Metal"
+  },
+  {
+   "i": 2,
+   "material": "/Game/GN_Character/GN_Cloth.GN_Cloth"
+  }
+ ]
+}

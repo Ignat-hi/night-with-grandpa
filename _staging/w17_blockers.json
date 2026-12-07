@@ -1,0 +1,116 @@
+[
+ {
+  "ref": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_137",
+  "name": "PersistentLevel.StaticMeshActor_137",
+  "label": "AAA_Treeline_05",
+  "tags": [
+   "AAA_park_v2"
+  ],
+  "loc": [
+   1250,
+   -2500,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   -55.0,
+   0
+  ],
+  "scale": [
+   2.6416,
+   2.6416,
+   2.6416
+  ],
+  "aabb_min": [
+   935.4,
+   -2794.3,
+   -469.0
+  ],
+  "aabb_max": [
+   2310.1,
+   -1719.0,
+   957.7
+  ],
+  "components": [
+   {
+    "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_137.StaticMeshComponent0"
+   }
+  ]
+ },
+ {
+  "ref": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_150",
+  "name": "PersistentLevel.StaticMeshActor_150",
+  "label": "AAA_Treeline_18",
+  "tags": [
+   "AAA_park_v2"
+  ],
+  "loc": [
+   2500,
+   -2083.3,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   18.0,
+   0
+  ],
+  "scale": [
+   2.7624,
+   2.7624,
+   2.7624
+  ],
+  "aabb_min": [
+   2128.0,
+   -2212.1,
+   -57.7
+  ],
+  "aabb_max": [
+   2670.2,
+   -1944.5,
+   756.6
+  ],
+  "components": [
+   {
+    "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_150.StaticMeshComponent0"
+   }
+  ]
+ },
+ {
+  "ref": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_162",
+  "name": "PersistentLevel.StaticMeshActor_162",
+  "label": "AAA_ApronTree_07",
+  "tags": [
+   "AAA_park_v2"
+  ],
+  "loc": [
+   2112,
+   -2095,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   37.0,
+   0
+  ],
+  "scale": [
+   2.7624,
+   2.7624,
+   2.7624
+  ],
+  "aabb_min": [
+   1546.8,
+   -2223.8,
+   -100.2
+  ],
+  "aabb_max": [
+   2258.9,
+   -1956.2,
+   695.3
+  ],
+  "components": [
+   {
+    "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_162.StaticMeshComponent0"
+   }
+  ]
+ }
+]

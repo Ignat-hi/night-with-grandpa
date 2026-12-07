@@ -1,0 +1,201 @@
+{
+ "frame": 298,
+ "phase": "done",
+ "errors": [
+  "mats: 'SkeletalMaterial' object has no attribute 'get_name'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'",
+  "camera_state: 'GNMenuPlayerController' object has no attribute 'get_player_camera_manager'"
+ ],
+ "shots": [
+  {
+   "label": "w121_head_front",
+   "png": "E:/GNight/Saved/shots\\w121_head_front.png",
+   "azimuth": 0.0,
+   "dist": 150.0,
+   "cam_z": 185.0,
+   "hidden": [],
+   "mode": "as shipped",
+   "camera": {},
+   "frame": 94
+  },
+  {
+   "label": "w121_torso_front",
+   "png": "E:/GNight/Saved/shots\\w121_torso_front.png",
+   "azimuth": 0.0,
+   "dist": 260.0,
+   "cam_z": 140.0,
+   "hidden": [],
+   "mode": "as shipped",
+   "camera": {},
+   "frame": 123
+  },
+  {
+   "label": "w121_feet_low",
+   "png": "E:/GNight/Saved/shots\\w121_feet_low.png",
+   "azimuth": 0.0,
+   "dist": 200.0,
+   "cam_z": 45.0,
+   "hidden": [],
+   "mode": "as shipped",
+   "camera": {},
+   "frame": 141
+  },
+  {
+   "label": "w121_feet_low_noclothsim",
+   "png": "E:/GNight/Saved/shots\\w121_feet_low_noclothsim.png",
+   "azimuth": 0.0,
+   "dist": 200.0,
+   "cam_z": 45.0,
+   "hidden": [],
+   "mode": "p.ClothPhysics 0",
+   "camera": {},
+   "frame": 159
+  },
+  {
+   "label": "w121_full_front",
+   "png": "E:/GNight/Saved/shots\\w121_full_front.png",
+   "azimuth": 0.0,
+   "dist": 330.0,
+   "cam_z": 110.0,
+   "hidden": [],
+   "mode": "as shipped",
+   "camera": {},
+   "frame": 177
+  },
+  {
+   "label": "w121_full_front_noclothsim",
+   "png": "E:/GNight/Saved/shots\\w121_full_front_noclothsim.png",
+   "azimuth": 0.0,
+   "dist": 330.0,
+   "cam_z": 110.0,
+   "hidden": [],
+   "mode": "p.ClothPhysics 0",
+   "camera": {},
+   "frame": 195
+  },
+  {
+   "label": "w121_full_front_bindpose",
+   "png": "E:/GNight/Saved/shots\\w121_full_front_bindpose.png",
+   "azimuth": 0.0,
+   "dist": 330.0,
+   "cam_z": 110.0,
+   "hidden": [],
+   "mode": "single_node + no anim, p.ClothPhysics 0",
+   "camera": {},
+   "frame": 213
+  },
+  {
+   "label": "w121_feeties_bindpose",
+   "png": "E:/GNight/Saved/shots\\w121_feeties_bindpose.png",
+   "azimuth": 0.0,
+   "dist": 200.0,
+   "cam_z": 45.0,
+   "hidden": [],
+   "mode": "single_node + no anim, p.ClothPhysics 0",
+   "camera": {},
+   "frame": 231
+  },
+  {
+   "label": "w121_sec0_only_face",
+   "png": "E:/GNight/Saved/shots\\w121_sec0_only_face.png",
+   "azimuth": 0.0,
+   "dist": 150.0,
+   "cam_z": 185.0,
+   "hidden": [
+    1,
+    2
+   ],
+   "mode": "as shipped",
+   "camera": {},
+   "frame": 249
+  },
+  {
+   "label": "w121_sec1_only_metal",
+   "png": "E:/GNight/Saved/shots\\w121_sec1_only_metal.png",
+   "azimuth": 0.0,
+   "dist": 150.0,
+   "cam_z": 185.0,
+   "hidden": [
+    0,
+    2
+   ],
+   "mode": "as shipped",
+   "camera": {},
+   "frame": 267
+  }
+ ],
+ "bones": {
+  "root": [
+   0.0,
+   2600.0,
+   26.83
+  ],
+  "head": [
+   6.0,
+   2600.0,
+   184.83
+  ],
+  "foot_l": [
+   3.0,
+   2590.0,
+   36.83
+  ],
+  "foot_r": [
+   3.0,
+   2610.0,
+   36.83
+  ],
+  "calf_l": [
+   0.0,
+   2600.0,
+   26.83
+  ],
+  "thigh_l": [
+   1.0,
+   2591.0,
+   119.83
+  ],
+  "_head_above_root_cm": 158.0,
+  "_foot_below_calf_cm": -10.0
+ },
+ "mats": {},
+ "modes": {
+  "head_front": "as shipped",
+  "torso_front": "as shipped",
+  "feet_low": "as shipped",
+  "feet_low_noclothsim": "p.ClothPhysics 0",
+  "full_front": "as shipped",
+  "full_front_noclothsim": "p.ClothPhysics 0",
+  "full_front_bindpose": "single_node + no anim, p.ClothPhysics 0",
+  "feeties_bindpose": "single_node + no anim, p.ClothPhysics 0",
+  "sec0_only_face": "as shipped",
+  "sec1_only_metal": "as shipped"
+ },
+ "notes": [
+  "tick callback registered"
+ ],
+ "editor_world": "L_ParkNight",
+ "base": [
+  0.0,
+  2600.0,
+  122.83
+ ]
+}

@@ -1,7 +1,7 @@
 # Paint open whisper-mouth (24 irregular teeth) onto the 4K face texture.
 # Mouth located by VLM: closed lips center at (50%, 85%) of texture, width 14%.
 # Design per GDD/AAA plan: open dark aperture, irregular elderly teeth, ragged organic edges.
-import math, random, sys
+import hashlib, math, os, random, shutil, sys
 
 SRC = "E:/GNight/Art/WIP/antag_face_4k.png"
 BAK = "E:/GNight/Art/WIP/antag_face_4k_closed_backup.png"
@@ -13,9 +13,28 @@ except ImportError:
     print("PIL_MISSING")
     sys.exit(1)
 
-import shutil
-shutil.copyfile(SRC, BAK)
-print("backup -> " + BAK)
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# CREATE-ONLY backup.  The old code copied SRC -> BAK on every run, so the second run
+# replaced the clean face with the already-painted one and every v2/v3 run built on top
+# of a painted mouth -- the exact double-paint the backup exists to prevent.
+if not os.path.exists(BAK):
+    shutil.copyfile(SRC, BAK)
+    print("backup -> " + BAK)
+elif _sha256(SRC) != _sha256(BAK):
+    print("REFUSING: %s already differs from its backup %s (already painted).\n"
+          "Restore the clean face from the backup, or use paint_mouth_v3.py."
+          % (SRC, BAK))
+    sys.exit(2)
+else:
+    print("backup already present and clean -> " + BAK)
 
 img = Image.open(SRC).convert("RGBA")
 W, H = img.size

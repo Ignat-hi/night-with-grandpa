@@ -21,7 +21,6 @@
 
 #define UE_API NISBLUEPRINT_API
 
-class FNISUpscaler;
 class FDelegateHandle;
 
 
@@ -51,7 +50,7 @@ class  UNISLibrary : public UBlueprintFunctionLibrary
 	GENERATED_BODY()
 public:
 
-	/** Checks whether NIS is supported by the current GPU. Further details can be retrieved via QueryNISSupport*/
+	/** Checks whether NIS is supported by the current GPU. */
 	UFUNCTION(BlueprintPure, Category = "NIS", meta = (DisplayName = "Is NVIDIA NIS Supported"))
 	static UE_API bool IsNISSupported();
 
@@ -71,7 +70,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "NIS", meta = (DisplayName = "Get NIS Screen Percentage Range"))
 	static UE_API void GetNISScreenPercentageRange(float& MinScreenPercentage, float& MaxScreenPercentage);
 
-	/** Sets the console variables to enable/disable NIS (r.NIS.Enable, r.NIS.Upscaling, r.ScreenPercentage, r.TemporalAA.Upsampling, r.TemporalAA.Upscaler)*/
+	/**
+	 * Sets the console variables to enable/disable NIS upscaling (r.NIS.Upscaling, r.ScreenPercentage,
+	 * r.TemporalAA.Upsampling, r.TemporalAA.Upscaler). r.NIS.Enable is read, never written: it is the
+	 * master switch another system may have turned off. Turning NIS off restores the pre-NIS values.
+	 */
 	UFUNCTION(BlueprintCallable, Category = "NIS", meta = (DisplayName = "Set NIS Mode"))
 	static UE_API void SetNISMode(UNISMode NISMode);
 
@@ -79,7 +82,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "NIS", meta = (DisplayName = "Set NIS Custom Screen Percentage"))
 	static UE_API void SetNISCustomScreenPercentage(float CustomScreenPercentage = 100.0f);
 
-	/* Sets the console variables to enable additional NIS sharpening. Set to 0 to disable (r.NGX.NIS.Sharpness) */
+	/* Sets the console variable to enable additional NIS sharpening. Set to 0 to disable (r.NIS.Sharpness) */
 	UFUNCTION(BlueprintCallable, Category = "NIS", meta = (DisplayName = "Set NIS Sharpness"))
 	static UE_API void SetNISSharpness(float Sharpness);
 	
@@ -89,8 +92,6 @@ public:
 
 
 private:
-	static UNISSupport NISSupport;
-	static FNISUpscaler* NISUpscaler;
 	static float SavedCustomScreenPercentage;
 	static bool bIsCustomMode;
 };

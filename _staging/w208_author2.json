@@ -1,0 +1,246 @@
+{
+ "errors": [],
+ "notes": [],
+ "stamp_before": {
+  "size": 1395749,
+  "mtime": 1794272379.9944158
+ },
+ "census_before": {
+  "python_type": "GNClothAuthorResult",
+  "attrs": [
+   "asset_path",
+   "assign",
+   "cast",
+   "copy",
+   "export_text",
+   "failures",
+   "get_editor_property",
+   "import_text",
+   "passed",
+   "set_editor_properties",
+   "set_editor_property",
+   "stages",
+   "static_struct",
+   "to_dict",
+   "to_tuple"
+  ],
+  "passed": "True",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+  "stages": [
+   {
+    "stage": "load",
+    "passed": "True",
+    "notes": "/Game/GN_Character/CA_GN_Cloak",
+    "numbers": {
+     "is_chaos_cloth_asset": 1.0
+    }
+   },
+   {
+    "stage": "cast",
+    "passed": "True",
+    "notes": "class=ChaosClothAsset",
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "num_collections": 1.0
+    }
+   },
+   {
+    "stage": "collections",
+    "passed": "True",
+    "notes": "PinWeights,MaxDistance,TearMask",
+    "numbers": {
+     "sim_verts": 5153.0,
+     "tethers": 5153.0,
+     "weight_maps": 3.0,
+     "sim_data_valid": 1.0,
+     "render_data_valid": 1.0
+    }
+   }
+  ]
+ },
+ "return_type": "tuple",
+ "return_len": 2,
+ "return_types": [
+  "GNClothAuthorResult",
+  "str"
+ ],
+ "return_repr": [
+  "<Struct 'GNClothAuthorResult' (0x0000000317C53B00) {passed: False, asset_path: \"/Game/GN_Character/CA_GN_Cloak\", stages: ((Stage=\"mesh\",bPassed=True,Numbers=((\"skeleton_bones\", 25.000000),(\"mesh_verts_lod0\", 28125.000000)),Notes=\"/Game/GN_Character/GN_Grandpa_v43\"),(Stage=\"collection\",bPassed=True,N",
+  "stage 'pattern' produced nothing: no sim sheet loaded. ImportClothSimSheet() must run first; a cloth asset with an empty pattern is the empty-shell case this file exists to prevent."
+ ],
+ "author_ret0": {
+  "python_type": "GNClothAuthorResult",
+  "attrs": [
+   "asset_path",
+   "assign",
+   "cast",
+   "copy",
+   "export_text",
+   "failures",
+   "get_editor_property",
+   "import_text",
+   "passed",
+   "set_editor_properties",
+   "set_editor_property",
+   "stages",
+   "static_struct",
+   "to_dict",
+   "to_tuple"
+  ],
+  "passed": "False",
+  "failures": "stage 'pattern' produced nothing: no sim sheet loaded. ImportClothSimSheet() must run first; a cloth asset with an empty pattern is the empty-shell case this file exists to prevent.",
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+  "stages": [
+   {
+    "stage": "mesh",
+    "passed": "True",
+    "notes": "/Game/GN_Character/GN_Grandpa_v43",
+    "numbers": {
+     "skeleton_bones": 25.0,
+     "mesh_verts_lod0": 28125.0
+    }
+   },
+   {
+    "stage": "collection",
+    "passed": "True",
+    "notes": "refbone=spine_02",
+    "numbers": {
+     "gravity_z": -980.665,
+     "air_damping": 0.035,
+     "sub_steps": 4.0
+    }
+   },
+   {
+    "stage": "fabric",
+    "passed": "True",
+    "notes": "engine FDefaultFabric, overridden stiff/damped",
+    "numbers": {
+     "num_fabrics": 1.0,
+     "stretch_stiffness": 100.0,
+     "damping": 0.1
+    }
+   },
+   {
+    "stage": "pattern",
+    "passed": "False",
+    "notes": "no sim sheet loaded. ImportClothSimSheet() must run first; a cloth asset with an empty pattern is the empty-shell case this file exists to prevent.",
+    "numbers": {}
+   }
+  ]
+ },
+ "author_ret1": {
+  "python_type": "str",
+  "attrs": [
+   "capitalize",
+   "casefold",
+   "center",
+   "count",
+   "encode",
+   "endswith",
+   "expandtabs",
+   "find",
+   "format",
+   "format_map",
+   "index",
+   "isalnum",
+   "isalpha",
+   "isascii",
+   "isdecimal",
+   "isdigit",
+   "isidentifier",
+   "islower",
+   "isnumeric",
+   "isprintable",
+   "isspace",
+   "istitle",
+   "isupper",
+   "join",
+   "ljust",
+   "lower",
+   "lstrip",
+   "maketrans",
+   "partition",
+   "removeprefix",
+   "removesuffix",
+   "replace",
+   "rfind",
+   "rindex",
+   "rjust",
+   "rpartition",
+   "rsplit",
+   "rstrip",
+   "split",
+   "splitlines",
+   "startswith",
+   "strip",
+   "swapcase",
+   "title",
+   "translate",
+   "upper",
+   "zfill"
+  ],
+  "stages_err": "'str' object has no attribute 'stages'",
+  "stages": []
+ },
+ "stamp_after": {
+  "size": 1395749,
+  "mtime": 1794272379.9944158
+ },
+ "wrote": false,
+ "census_after": {
+  "python_type": "GNClothAuthorResult",
+  "attrs": [
+   "asset_path",
+   "assign",
+   "cast",
+   "copy",
+   "export_text",
+   "failures",
+   "get_editor_property",
+   "import_text",
+   "passed",
+   "set_editor_properties",
+   "set_editor_property",
+   "stages",
+   "static_struct",
+   "to_dict",
+   "to_tuple"
+  ],
+  "passed": "True",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+  "stages": [
+   {
+    "stage": "load",
+    "passed": "True",
+    "notes": "/Game/GN_Character/CA_GN_Cloak",
+    "numbers": {
+     "is_chaos_cloth_asset": 1.0
+    }
+   },
+   {
+    "stage": "cast",
+    "passed": "True",
+    "notes": "class=ChaosClothAsset",
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "num_collections": 1.0
+    }
+   },
+   {
+    "stage": "collections",
+    "passed": "True",
+    "notes": "PinWeights,MaxDistance,TearMask",
+    "numbers": {
+     "sim_verts": 5153.0,
+     "tethers": 5153.0,
+     "weight_maps": 3.0,
+     "sim_data_valid": 1.0,
+     "render_data_valid": 1.0
+    }
+   }
+  ]
+ },
+ "phase": "done"
+}

@@ -1,0 +1,29 @@
+launch: E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight.exe -windowed -ResX=1280 -ResY=720 -nosplash
+window=17237816 waited=2s title='NightWithGrandpa (64-bit Development PCD3D_SM6) '
+foreground=True
+client origin=(320,156)
+menu screenshot: E:\GNight\_staging\w45_w53_devnight_menu.png
+attempt 1 (foreground=True)
+  y=152: hover repaint=35582 px, cursor verified
+  after press: band=229607 px, whole-frame=849267 px
+  the rows are gone -- the menu closed
+night started: True
+  drive: walk W 5s
+  drive: flashlight
+t=66s shot=E:\GNight\_staging\w45_w53_devnight_t066.png
+  drive: sprint W 4s
+t=120s shot=E:\GNight\_staging\w45_w53_devnight_t120.png
+  drive: walk W 5s
+  drive: flashlight
+t=185s shot=E:\GNight\_staging\w45_w53_devnight_t185.png
+  drive: sprint W 4s
+t=249s shot=E:\GNight\_staging\w45_w53_devnight_t249.png
+  drive: walk W 5s
+  drive: flashlight
+t=305s shot=E:\GNight\_staging\w45_w53_devnight_t305.png
+  drive: sprint W 4s
+t=369s shot=E:\GNight\_staging\w45_w53_devnight_t369.png
+final screenshot: E:\GNight\_staging\w45_w53_devnight_final.png
+result: alive=True elapsed_s=369 cpu_s=2158
+scene motion across the night: 360142 px between first and last timed shot
+DRIVER_EXIT=0

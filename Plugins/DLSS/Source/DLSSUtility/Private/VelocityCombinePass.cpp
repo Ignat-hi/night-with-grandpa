@@ -27,7 +27,6 @@ const int32 kVelocityCombineComputeTileSizeX = FComputeShaderUtils::kGolden2DGro
 const int32 kVelocityCombineComputeTileSizeY = FComputeShaderUtils::kGolden2DGroupSize;
 
 
-class FDilateMotionVectorsDim : SHADER_PERMUTATION_BOOL("DILATE_MOTION_VECTORS");
 class FSupportAlternateMotionVectorDim : SHADER_PERMUTATION_BOOL("SUPPORT_ALTERNATE_MOTION_VECTOR");
 
 class FVelocityCombineCS : public FGlobalShader
@@ -48,7 +47,7 @@ public:
 		OutEnvironment.SetDefine(TEXT("THREADGROUP_SIZEX"), kVelocityCombineComputeTileSizeX);
 		OutEnvironment.SetDefine(TEXT("THREADGROUP_SIZEY"), kVelocityCombineComputeTileSizeY);
 	}
-	using FPermutationDomain = TShaderPermutationDomain<FDilateMotionVectorsDim, FSupportAlternateMotionVectorDim>;
+	using FPermutationDomain = TShaderPermutationDomain<FSupportAlternateMotionVectorDim>;
 
 	DECLARE_GLOBAL_SHADER(FVelocityCombineCS);
 	SHADER_USE_PARAMETER_STRUCT(FVelocityCombineCS, FGlobalShader);
@@ -61,8 +60,6 @@ public:
 
 		SHADER_PARAMETER_RDG_TEXTURE(Texture2D, DepthTexture)
 		SHADER_PARAMETER_SAMPLER(SamplerState, DepthTextureSampler)
-
-		SHADER_PARAMETER(FVector2f, TemporalJitterPixels)
 
 		SHADER_PARAMETER_STRUCT_REF(FViewUniformShaderParameters, View)
 		
@@ -88,17 +85,10 @@ FRDGTextureRef AddVelocityCombinePass(
 	FRDGTextureRef InSceneDepthTexture,
 	FRDGTextureRef InVelocityTexture,
 	FRDGTextureRef AlternateMotionVectorTexture,
-	FIntRect InputViewRect,
-	FIntRect DLSSOutputViewRect,
-	FVector2f TemporalJitterPixels
-	
+	FIntRect InputViewRect
 )
 {
-	// neither current DLSS-SR, nor current DLSS-SR models/preset use dilated motion vectors. 
-	// Eventually we should remove the shader permutation but for now, we keep things the way they are in here
-	const  bool bDilateMotionVectors = false;
-
-	const FIntRect OutputViewRect = FIntRect( FIntPoint::ZeroValue, bDilateMotionVectors ? DLSSOutputViewRect.Size() : InputViewRect.Size());
+	const FIntRect OutputViewRect = FIntRect( FIntPoint::ZeroValue, InputViewRect.Size());
 
 	FRDGTextureDesc CombinedVelocityDesc = FRDGTextureDesc::Create2D(
 		OutputViewRect.Size(),
@@ -147,12 +137,10 @@ FRDGTextureRef AddVelocityCombinePass(
 
 	// various state
 	{
-		PassParameters->TemporalJitterPixels = TemporalJitterPixels;
 		PassParameters->View = View.ViewUniformBuffer;
 	}
 
 	FVelocityCombineCS::FPermutationDomain PermutationVector;
-	PermutationVector.Set<FDilateMotionVectorsDim>(bDilateMotionVectors);
 	PermutationVector.Set<FSupportAlternateMotionVectorDim>(bHasAlternateMotionVectors);
 
 	const FGlobalShaderMap* ShaderMap = GetGlobalShaderMap(View.GetFeatureLevel());
@@ -160,8 +148,7 @@ FRDGTextureRef AddVelocityCombinePass(
 
 	FComputeShaderUtils::AddPass(
 		GraphBuilder,
-		RDG_EVENT_NAME("Velocity Combine%s%s (%dx%d -> %dx%d)", 
-			bDilateMotionVectors ? TEXT(" Dilate") : TEXT(""),
+		RDG_EVENT_NAME("Velocity Combine%s (%dx%d -> %dx%d)",
 			bHasAlternateMotionVectors ? TEXT(" AlternateMotionVectors") : TEXT("SceneMotionVectors"),
 			InputViewRect.Width(), InputViewRect.Height(),
 			OutputViewRect.Width(), OutputViewRect.Height()

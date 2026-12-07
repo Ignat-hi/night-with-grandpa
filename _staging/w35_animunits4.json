@@ -1,0 +1,330 @@
+{
+ "api": {
+  "AnimPoseExtensions": [
+   "acquire_editor_element_handle",
+   "call_method",
+   "cast",
+   "evaluate_animation_blueprint_with_input_pose",
+   "get_anim_pose_at_frame",
+   "get_anim_pose_at_time",
+   "get_bone_names",
+   "get_bone_pose",
+   "get_class",
+   "get_curve_names",
+   "get_curve_weight",
+   "get_default_object",
+   "get_editor_property",
+   "get_fname",
+   "get_full_name",
+   "get_name",
+   "get_outer",
+   "get_outermost",
+   "get_package",
+   "get_path_name",
+   "get_ref_bone_pose",
+   "get_ref_pose_relative_transform",
+   "get_reference_pose",
+   "get_relative_to_ref_pose_transform",
+   "get_relative_transform",
+   "get_socket_names",
+   "get_socket_pose",
+   "get_typed_outer",
+   "get_world",
+   "is_editor_property_overridden",
+   "is_package_external",
+   "is_valid",
+   "modify",
+   "rename",
+   "reset_editor_property",
+   "set_bone_pose",
+   "set_editor_properties",
+   "set_editor_property",
+   "static_class"
+  ],
+  "AnimPoseSpaces": [
+   "LOCAL",
+   "WORLD",
+   "cast",
+   "get_display_name",
+   "name",
+   "static_enum",
+   "value"
+  ]
+ },
+ "control": {
+  "skel_loaded": true,
+  "pose_class": "AnimPose",
+  "pose_members": [
+   "assign",
+   "cast",
+   "copy",
+   "evaluate_animation_blueprint_with_input_pose",
+   "export_text",
+   "get_bone_names",
+   "get_bone_pose",
+   "get_curve_names",
+   "get_curve_weight",
+   "get_editor_property",
+   "get_ref_bone_pose",
+   "get_ref_pose_relative_transform",
+   "get_relative_to_ref_pose_transform",
+   "get_relative_transform",
+   "get_socket_names",
+   "get_socket_pose",
+   "import_text",
+   "is_valid",
+   "set_bone_pose",
+   "set_editor_properties",
+   "set_editor_property",
+   "static_struct",
+   "to_dict",
+   "to_tuple"
+  ],
+  "n_bones": 25,
+  "names_head": [
+   "GN_Endo",
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head"
+  ],
+  "bones": {
+   "GN_Endo": "unreadable",
+   "root": "unreadable",
+   "pelvis": "unreadable",
+   "spine_01": "unreadable",
+   "spine_02": "unreadable",
+   "spine_03": "unreadable",
+   "neck": "unreadable",
+   "head": "unreadable"
+  },
+  "bad_scales": [],
+  "control_ok": false
+ },
+ "anims": {
+  "GN_Grandpa_Anim_GN_Endo_GN_Idle": {
+   "loaded": true,
+   "dmi_class": "AnimationDataModel",
+   "dmi_bone_tracks": 25,
+   "bones": {
+    "GN_Endo": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "89"
+    },
+    "root": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "89"
+    },
+    "pelvis": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "89"
+    },
+    "spine_01": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "89"
+    },
+    "spine_02": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "89"
+    },
+    "spine_03": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "89"
+    },
+    "neck": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "89"
+    },
+    "head": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "89"
+    }
+   }
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Walk": {
+   "loaded": true,
+   "dmi_class": "AnimationDataModel",
+   "dmi_bone_tracks": 25,
+   "bones": {
+    "GN_Endo": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "39"
+    },
+    "root": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "39"
+    },
+    "pelvis": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "39"
+    },
+    "spine_01": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "39"
+    },
+    "spine_02": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "39"
+    },
+    "spine_03": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "39"
+    },
+    "neck": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "39"
+    },
+    "head": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "39"
+    }
+   }
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Charge": {
+   "loaded": true,
+   "dmi_class": "AnimationDataModel",
+   "dmi_bone_tracks": 25,
+   "bones": {
+    "GN_Endo": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "44"
+    },
+    "root": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "44"
+    },
+    "pelvis": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "44"
+    },
+    "spine_01": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "44"
+    },
+    "spine_02": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "44"
+    },
+    "spine_03": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "44"
+    },
+    "neck": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "44"
+    },
+    "head": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "44"
+    }
+   }
+  },
+  "GN_Grandpa_Anim_GN_Endo_GN_Grab": {
+   "loaded": true,
+   "dmi_class": "AnimationDataModel",
+   "dmi_bone_tracks": 25,
+   "bones": {
+    "GN_Endo": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "23"
+    },
+    "root": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "23"
+    },
+    "pelvis": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "23"
+    },
+    "spine_01": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "23"
+    },
+    "spine_02": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "23"
+    },
+    "spine_03": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "23"
+    },
+    "neck": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "23"
+    },
+    "head": {
+     "rawpos_n": 0,
+     "rawscale_n": 0,
+     "pose_err": "TypeError: get_bone_pose_for_frame() takes at most 4 arguments (6 given)",
+     "nframes_lib": "23"
+    }
+   }
+  }
+ },
+ "errors": []
+}

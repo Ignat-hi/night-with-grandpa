@@ -31,18 +31,24 @@
 //
 // THE PARK CONSTANTS BELOW ARE AUTHORED FACTS, NOT ASSUMPTIONS
 // -----------------------------------------------------------
-// Every one carries the file and line it was measured from, and all of them
-// were re-measured in the 2026-09-30 session rather than inherited:
+// Every one carries the file it was measured from, and the LIVE values were
+// re-measured on 2026-11-02/03 rather than inherited. The two places the level
+// has moved since the v2 art pass are named explicitly, because the script's
+// values are now the ORIGINAL ones and are not what the shipped map contains:
 //
 //   Walled inner rect  X[-1760..1760] Y[-1110..1460]
 //       _staging/build/art_pass_park_v2_plan.txt:115
 //       ("walled park inner rect  X[-1760..1760] Y[-1110..1460] cm")
-//   Threat spawn (BP_Threat_C_0) (-2500, 1500)
-//       _staging/build/art_pass_park_v2.py:253  (THREAT_SPAWN = (-2500.0, 1500.0))
-//       corroborated in prose at art_pass_park_v2.py:163:
-//       "BP_Threat_C_0 is at (-2500,1500,116); v2 keeps a 400 cm no-plant disc
-//        there so nothing is placed inside his spawn."
-//   PlayerStart_0 (2100, -2100)      art_pass_park_v2.py:251
+//   Threat spawn (BP_Threat_C_0) (300, 900)  [LIVE]
+//       _staging/w76_park_fix.json: "PHASE4 threat moved -> [300.0, 900.0, 103.1]"
+//       The v2 script's (-2500, 1500) (art_pass_park_v2.py:253) is the ORIGINAL
+//       authored value; that spawn stood 741 cm OUTSIDE its own wall and was
+//       moved on 2026-11-02.
+//   PlayerStart_0 label "PS_Ignat" (0, -1000, 103.1)  [LIVE]
+//       _staging/w77_gate_court.json (.edits), 2026-11-03
+//       The v2 script's (2100, -2100) (art_pass_park_v2.py:251) is the ORIGINAL.
+//   PlayerStart_1 label "PlayerStart_PIEGate" (-2500, 4400, 124)  [fallback]
+//       _staging/w76_park_fix.json census_after
 //   TargetPoint_0  (-2100, -2100)    art_pass_park_v2.py:252
 //   Plaza = Carousel = Gazebo = statue, all at (0,0,0)
 //       art_pass_park_v2.py:145-147; plaza keep-out 560 cm at :247
@@ -54,33 +60,39 @@
 //
 // WHY THERE IS NO WORLD IN THIS FILE
 // ---------------------------------
-// Every test below reads class defaults through GetDefault<>() and compares
-// them against the constants above. That means the file:
+// The tests above the containment group read class defaults through
+// GetDefault<>() and compare them against the constants above. That means they:
 //   * cannot skip - there is no UWorld to fail to build;
 //   * cannot be satisfied by a level that overrode the design, which is the
 //     point - these assert the CONTRACT between the numbers and L_ParkNight,
 //     not what one instance of BP_Threat happens to carry;
-//   * needs no editor, so Phase A can write it and Phase B can run it.
+//   * need no editor, so Phase A can write it and Phase B can run it.
 //
-// EVERY ASSERTION FORM IS DELIBERATELY THE SIMPLEST ONE AVAILABLE
-// --------------------------------------------------------------
-// TestTrue(What, bool) and TestEqual(What, int32, int32) only, and `What` is
-// always TEXT("...") or *FString::Printf(...), both of which decay to
-// const TCHAR*. The float comparison helpers (TestGreaterThan and friends) and
-// the float TestEqual overload are not used: this file was authored in Phase A
-// with no compiler available, and the invariant worth protecting is the
-// CLAIM, not the assertion's template signature. If a helper this file does not
-// use would have caught something, the thing to add is the assertion, not the
-// helper.
+// ⛔ THE CONTAINMENT GROUP IS THE DOCUMENTED EXCEPTION, and it does not skip
+// either: it builds a headless UWorld, and if that world or its floor cannot be
+// built the test FAILS with AddError. The old helper warned and returned true,
+// which shipped five green tests that could report Success while checking
+// nothing - the exact failure AGENTS.md 3 trap 5 records.
+//
+// ASSERTION FORMS USED HERE, AND WHAT IS NOT
+// ------------------------------------------
+// TestTrue, TestFalse and TestEqual - INCLUDING the float overload of
+// TestEqual (the containment datum at 1636-1637 compares two floats). This
+// paragraph used to claim "TestTrue and TestEqual(int32,int32) only" and that
+// the float overload was not used; both claims were false about this very file.
+// The ordered helpers (TestGreaterThan and friends) are genuinely NOT used:
+// they fail when the two values are within a tolerance of each other, and
+// several bounds here are stated with deliberate separation. A comment that
+// misdescribes its own file is the same defect class as a wrong line pointer.
 //
 // WHY NO TEST HERE FAILS TODAY
 // -----------------------------
 // Deliberate. Two of the things this file measures are defects, and both are
 // recorded as CHARACTERISATION - TestFalse plus an AddInfo line naming the
-// number - rather than as an assertion the suite would fail on. Shipping red
-// tests into a suite whose whole value is that it is 100/100 green
-// (WAVE_BRIEF 7) would make the count meaningless, which is the exact failure
-// mode AGENTS.md 3 trap 5 records. The defects are reported in
+// number - rather than as an assertion the suite would fail on. Shipping a red
+// test into a suite whose whole value is that every red is a known defect would
+// make the colour meaningless, which is the exact failure mode AGENTS.md 3
+// trap 5 records. The defects are reported in
 // Research/gameplay_park_2026-09-30.md and they are reproduced loudly by
 // _staging/build/gameplay_park.py --preflight, which DOES exit non-zero on
 // them. One instrument fails loudly; the other documents. That is the split.
@@ -88,18 +100,21 @@
 // ONE DELIBERATE OMISSION, AND IT IS THE IMPORTANT ONE
 // ---------------------------------------------------
 // This file does NOT test the park's win condition, because the park's win
-// condition does not exist. Measured this session:
+// condition - REACHING THE ENTRANCE - does not exist. Re-measured 2026-12-07:
 //
-//   * bClockAwardsWin      - declared NOWHERE (grep over the module: 0 hits)
-//   * AwardNightSurvived() - declared NOWHERE (same grep: 0 hits)
-//   * GrandpaNightGameMode.cpp:950-961 awards the night on
+//   * bClockAwardsWin      - declared NOWHERE; every hit is a comment
+//   * AwardNightSurvived() - declared NOWHERE
+//   * GrandpaNightGameMode.cpp:1747-1767 awards a RESULT on
 //     `if (CurrentGameHour >= 6.0f) ResolveWin(FName(TEXT("dawn_timer")))`
-//     with no per-level test, and that line is ResolveWin's only caller in the
-//     whole module.
+//     with no per-level test and no location objective. ResolveWin now runs
+//     EvaluateDawnGate (:2074), so a night with no live player resolves as a
+//     LOSS - that closes the empty-world false win, but it does NOT add the
+//     park's authored objective: a live player who waits out the clock still
+//     wins without ever reaching a door.
 //
-// So six minutes of standing still in the park wins it, while GDD.md:34 and
-// :50 both say the park is won by REACHING THE ENTRANCE ("Дожить до «дошёл до
-// подъезда»"; "фаза 1 — дойти до подъезда (любое время)" - ANY TIME,
+// So the clock is still the only win route, while GDD.md:93 and :97 both say
+// the park is won by REACHING THE ENTRANCE ("Дожить: фаза 1 — дойти до
+// подъезда (любое время)"; "Победа фазы 1: дверь подъезда" - ANY TIME,
 // explicitly not on a clock). Test 10 below measures WHY that matters (the
 // objective is under a tenth of the night, so the clock can never be the
 // pressure), and the fix plus its dependency on an existing test are written up
@@ -122,7 +137,6 @@
 // it reads no world, needs one.
 #include "Engine/Engine.h"
 #include "Engine/World.h"
-#include "Engine/StaticMeshActor.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
@@ -208,8 +222,8 @@ namespace GNGameplayParkTestPrivate
 	static constexpr float PlazaY = 0.0f;
 
 	/** The visible outer cone of the flashlight, in degrees.
-	 *  GNCharacter.cpp:59  Flashlight->SetOuterConeAngle(13.5f);
-	 *  GNCharacter.cpp:58  Flashlight->SetInnerConeAngle(7.0f);
+	 *  GNCharacter.cpp:63  Flashlight->SetOuterConeAngle(13.5f);
+	 *  GNCharacter.cpp:62  Flashlight->SetInnerConeAngle(7.0f);
 	 *  Re-derived from source this session, not inherited from GAMEPLAY_LOOP
 	 *  3.2, which cites the same pair at ":32-40". */
 	static constexpr float FlashlightVisibleOuterConeDeg = 13.5f;
@@ -250,26 +264,54 @@ namespace GNGameplayParkTestPrivate
 	}
 
 	/**
-	 * Area of a circular segment: the part of a disc of Radius lying beyond a
-	 * straight edge at Distance from the centre.
+	 * Area of the patrol disc that lies inside the walled rectangle, cm^2.
 	 *
-	 * Used for exactly one claim - how much of the walled park his patrol disc
-	 * actually covers - with the standard formula
-	 * r^2 * acos(d/r) - d * sqrt(r^2 - d^2). The park's west wall is 741 cm from
-	 * his spawn and the north wall is 40 cm, so the disc is cut by one dominant
-	 * edge and one negligible one; taking the dominant edge alone is a slight
-	 * OVER-estimate, which is the safe direction for a coverage figure that is
-	 * already reporting a shortfall.
+	 * WHY THIS REPLACED A CIRCULAR-SEGMENT HELPER. The previous code computed
+	 * `CircularSegmentAreaCm2(Radius, ToWall)`, which is the area of a disc
+	 * BEYOND A STRAIGHT EDGE at distance ToWall from its centre. That is the
+	 * right formula only when the spawn is outside the rect. After the 2026-11-02
+	 * spawn move he is INSIDE it, ToWall clamps to 0, and `acos(0)` returns a
+	 * HALF-DISC (5 089 380 cm^2) - a number that describes neither the disc nor
+	 * the intersection and was printed as a coverage "upper bound". The bug was a
+	 * formula kept after its premise changed.
+	 *
+	 * The disc is cut by TWO walls here (east and north), so the exact answer is
+	 * a two-edge inclusion-exclusion with a corner correction. A fixed grid is
+	 * used instead because it is one code path for any number of edges and its
+	 * error is bounded rather than argued: 512 x 512 cells over the overlap's
+	 * bounding box, sampled at cell centres, so the worst-case boundary error is
+	 * under half a cell along the perimeter - well below the 25-point margin on
+	 * the assertion that consumes it. Deterministic: no RNG, no tolerance drift.
 	 */
-	static float CircularSegmentAreaCm2(float Radius, float DistanceToEdge)
+	static float DiscRectIntersectionAreaCm2(float CentreX, float CentreY, float Radius)
 	{
-		if (DistanceToEdge >= Radius)
+		const float MinX = FMath::Max(ParkWallWestX, CentreX - Radius);
+		const float MaxX = FMath::Min(ParkWallEastX, CentreX + Radius);
+		const float MinY = FMath::Max(ParkWallSouthY, CentreY - Radius);
+		const float MaxY = FMath::Min(ParkWallNorthY, CentreY + Radius);
+		if (MaxX <= MinX || MaxY <= MinY)
 		{
 			return 0.0f;
 		}
+
+		constexpr int32 Steps = 512;
+		const float CellW = (MaxX - MinX) / static_cast<float>(Steps);
+		const float CellH = (MaxY - MinY) / static_cast<float>(Steps);
 		const float R2 = Radius * Radius;
-		return R2 * FMath::Acos(DistanceToEdge / Radius)
-			- DistanceToEdge * FMath::Sqrt(R2 - DistanceToEdge * DistanceToEdge);
+		int32 Inside = 0;
+		for (int32 IY = 0; IY < Steps; ++IY)
+		{
+			const float DY = MinY + (static_cast<float>(IY) + 0.5f) * CellH - CentreY;
+			for (int32 IX = 0; IX < Steps; ++IX)
+			{
+				const float DX = MinX + (static_cast<float>(IX) + 0.5f) * CellW - CentreX;
+				if (DX * DX + DY * DY <= R2)
+				{
+					++Inside;
+				}
+			}
+		}
+		return static_cast<float>(Inside) * CellW * CellH;
 	}
 
 	/**
@@ -293,7 +335,7 @@ namespace GNGameplayParkTestPrivate
 //
 // The park is an open rectangle inside a wall. That is a specific acoustic
 // claim and it is worth stating precisely, because the factory it is not:
-// GDD.md:31 says he hears "almost perfectly in the wet air - the drops carry
+// GDD.md:74 says he hears "almost perfectly in the wet air - the drops carry
 // footsteps like a drum", and there is no roof and no machinery between the two
 // of them. The measurable consequence is that the park's playable envelope and
 // his hearing range are THE SAME ORDER OF MAGNITUDE, which no other level in
@@ -353,9 +395,9 @@ bool FGNParkWalkSpansTheShortAxisTest::RunTest(const FString& Parameters)
 	ParkFinding(*this, FString::Printf(
 		TEXT("L_ParkNight acoustics. Walled interior is %.0f x %.0f cm (%.1f x %.1f m), diagonal %.0f cm. "
 			"His hearing is LINEAR in loudness, so audible radius = HearingRange x loudness. At the shipped "
-			"HearingRange %.0f (GNThreat.h:98): a crouch step (%.4f) reaches %.0f cm = %.1f %% of the short "
+			"HearingRange %.0f (GNThreat.h:99): a crouch step (%.4f) reaches %.0f cm = %.1f %% of the short "
 			"axis; a walk (%.2f) reaches %.0f cm = %.1f %%; a sprint (x%.1f = %.2f) reaches %.0f cm = %.1f %% of "
-			"the DIAGONAL. The premise breaks below HearingRange %.0f. GNThreat.h:93-98 defers HearingRange "
+			"the DIAGONAL. The premise breaks below HearingRange %.0f. GNThreat.h:82-99 defers HearingRange "
 			"7273 to a per-BP_Threat, PIE-measured change and says 'Do not fold the two'."),
 		ParkLongAxisCm, ParkShortAxisCm, ParkLongAxisCm / 100.0f, ParkShortAxisCm / 100.0f, ParkDiagonal,
 		Threat->HearingRange,
@@ -391,33 +433,39 @@ bool FGNParkSprintOutrangesTheLevelTest::RunTest(const FString& Parameters)
 	const float ParkDiagonal = PlanarDistanceCm(
 		ParkWallWestX, ParkWallSouthY, ParkWallEastX, ParkWallNorthY);
 
-	// GDD.md:47 calls sprinting «почти самоубийство» - almost suicide - and :24
+	// GDD.md:90 calls sprinting «почти самоубийство» - almost suicide - and :67
 	// has the grandmother's rule as «Если дедушка проснётся - не шуми». A sprint
 	// that is only heard inside one level cannot be almost suicide anywhere, so
 	// the sprint radius has to exceed the level it happens in. At the shipped
 	// numbers it does, by 1.51x the diagonal.
 	TestTrue(*FString::Printf(
 		TEXT("a sprint step is heard to %.0f cm, which EXCEEDS the park's %.0f cm corner-to-corner diagonal - "
-			"GDD.md:47's «почти самоубийство» is literally true here, and nowhere in the park is a sprint a "
+			"GDD.md:90's «почти самоубийство» is literally true here, and nowhere in the park is a sprint a "
 			"private decision"),
 		SprintRadius, ParkDiagonal),
 		SprintRadius > ParkDiagonal);
 
 	// The multiplier has to stay a real multiplier rather than being clamped.
 	// GNChaseTests.cpp:702 already asserts the 3x ratio; what is level-specific
-	// is that the consequence - 1.51 diagonals - depends on the park's SHAPE, so
-	// a designer narrowing the park's walls without touching HearingRange would
-	// silently make sprinting local to this level. Report the threshold that
-	// would do it rather than asserting an opinion about it.
-	const float SprintLocalThreshold = ParkDiagonal / SprintLoudness;
+	// is that the consequence - 1.51 diagonals - depends on the park's SHAPE.
+	// ⛔ DIRECTION CORRECTED 2026-12-07, and it was inverted. Sprint is heard
+	// across the WHOLE park today because the diagonal (4358 cm) is SHORTER than
+	// the sprint radius (6600 cm). Sprint becomes a park-local decision if the
+	// walled interior GROWS until its diagonal exceeds the sprint radius, or,
+	// with the walls fixed, if HearingRange FALLS below diagonal / SprintLoudness.
+	// The previous text said "narrowing" and then printed the HearingRange
+	// threshold twice, in both the diagonal slot and the HearingRange slot.
+	const float MinHearingRangeForWholePark = ParkDiagonal / SprintLoudness;
 	ParkFinding(*this, FString::Printf(
 		TEXT("Sprint is heard to %.0f cm (%.2f x the park's %.0f cm diagonal). Sprinting would become a "
-			"PARK-LOCAL decision only if the walled interior's diagonal fell below %.0f cm, i.e. if "
-			"HearingRange dropped below %.0f. Neither is close. The GDD's 120 m (GDD.md:47) is still %.1fx the "
-			"shipped sprint radius - see GNThreat.h:93-98 and GNChaseTests.cpp:704, which reports that shortfall "
+			"PARK-LOCAL decision only if the walled interior's diagonal GREW past the sprint radius, %.0f cm "
+			"(it is %.0f cm today), i.e. if the walls were moved outward; equivalently, with this geometry, if "
+			"HearingRange dropped below %.0f. Neither is close. The GDD's 120 m (GDD.md:90) is still %.1fx the "
+			"shipped sprint radius - see GNThreat.h:82-99 and GNChaseTests.cpp:704, which reports that shortfall "
 			"as a Finding rather than asserting the design target."),
 		SprintRadius, SprintRadius / ParkDiagonal, ParkDiagonal,
-		SprintLocalThreshold, SprintLocalThreshold,
+		SprintRadius, ParkDiagonal,
+		MinHearingRangeForWholePark,
 		12000.0f / SprintRadius));
 
 	return true;
@@ -454,11 +502,11 @@ bool FGNParkCrouchIsLocalTest::RunTest(const FString& Parameters)
 	//
 	// A crouch reaches 990 cm in a park whose short axis is 2570 cm. So "am I safe
 	// if I crouch?" has a level-specific answer of NO - he is one corner away.
-	// GDD.md:47's «тихо двигайся» buys 38.5 % of the short axis and 22.7 % of the
+	// GDD.md:90's «тихо двигайся» buys 38.5 % of the short axis and 22.7 % of the
 	// diagonal, and 0 % of the time it takes to cross the park.
 	TestTrue(*FString::Printf(
 		TEXT("a crouch step is heard to %.0f cm - LOCAL, not silent: it covers %.1f %% of the park's %.0f cm "
-			"short axis and %.1f %% of its %.0f cm diagonal, so «тихо двигайся» (GDD.md:47) buys proximity, not "
+			"short axis and %.1f %% of its %.0f cm diagonal, so «тихо двигайся» (GDD.md:90) buys proximity, not "
 			"invisibility, and the level has to supply the rest of the stealth"),
 		CrouchRadius, 100.0f * CrouchRadius / ParkShortAxisCm, ParkShortAxisCm,
 		100.0f * CrouchRadius / ParkDiagonal, ParkDiagonal),
@@ -522,26 +570,45 @@ bool FGNParkPatrolDiscMissesThePlazaTest::RunTest(const FString& Parameters)
 
 	// Distance from his spawn to the nearest point of the PLAYABLE envelope.
 	//
-	// CLAMPED, not subtracted: the spawn is outside the west face (X -2500 vs
-	// -1760) and just outside the north face (Y 1500 vs 1460), so the nearest
-	// interior corner is (-1760, 1460) and the distance to it is 741 cm. An
-	// earlier arithmetic pass this session computed `spawn.X - EastX` and got
-	// 4260 cm, which would have reported ZERO patrol coverage - a conclusion wrong
-	// by a factor of five and in the opposite direction.
+	// CLAMPED, not subtracted. The value is asserted to be 0 below - he stands
+	// inside the ring since the 2026-11-02 move - so on the shipped map this is a
+	// probe that fails the moment he is moved outside again, not a distance that
+	// happens to be small. The clamp is what makes it correct in BOTH states: the
+	// pre-fix spawn was 741 cm outside the west face, and `spawn.X - EastX` (the
+	// first arithmetic pass) reported 4260 cm, a coverage of zero.
 	const float NearestInteriorX = FMath::Clamp(ThreatSpawnX, ParkWallWestX, ParkWallEastX);
 	const float NearestInteriorY = FMath::Clamp(ThreatSpawnY, ParkWallSouthY, ParkWallNorthY);
 	const float ToWall = PlanarDistanceCm(ThreatSpawnX, ThreatSpawnY, NearestInteriorX, NearestInteriorY);
 
-	// Wander's own sampling: GNThreat.cpp:1440-1443 draws a random point in a box
+	// Wander's own sampling: GNThreat.cpp:2023-2030 draws a random point in a box
 	// of +/- WanderRadius around SpawnAnchor and THEN projects it onto the
-	// navmesh (GNProjectMoveDestination, :1450). So a random sample landing
-	// outside the wall is silently snapped to whatever is reachable, which means
-	// the effective patch is the DISC INTERSECTED WITH THE WALKABLE WORLD, not
-	// the disc. The disc is the upper bound and the intersection is the truth;
-	// this test measures the upper bound and says so.
-	const float CoveredArea = CircularSegmentAreaCm2(Radius, ToWall);
+	// navmesh (GNProjectMoveDestination, :2038-2041). So a random sample landing
+	// outside the wall is snapped to whatever is reachable, which means the
+	// effective patch is the DISC INTERSECTED WITH THE WALKABLE WORLD - and this
+	// measures the first half of it: the disc intersected with the walled
+	// rectangle. Obstacles inside the ring (the carousel, the gazebo, tree
+	// collision) reduce it further; that reduction is UNVERIFIED headless. The
+	// figure below is therefore an UPPER BOUND ON THE ACHIEVABLE PATCH, but it is
+	// no longer a wrong area: it is the true disc/rectangle intersection.
+	const float CoveredArea = DiscRectIntersectionAreaCm2(ThreatSpawnX, ThreatSpawnY, Radius);
+	const float DiscArea = PI * Radius * Radius;
 	const float InteriorArea = ParkLongAxisCm * ParkShortAxisCm;
 	const float CoveragePercent = 100.0f * CoveredArea / InteriorArea;
+
+	// The coverage claim, asserted rather than only printed. At the shipped
+	// spawn the disc is cut by the east and north walls and covers a bit over
+	// three quarters of the envelope; "more than half" is the design claim (his
+	// patrol is a park-wide threat, not a corner), stated with 25 points of
+	// margin so grid error cannot decide it. Moving him back toward a corner
+	// drops the intersection; cutting WanderRadius drops it; either turns this
+	// red. The strict-subset half proves the walls actually cut the disc, which
+	// is what makes the number an intersection rather than a disc area.
+	TestTrue(*FString::Printf(
+		TEXT("his %.0f cm patrol disc covers %.0f cm^2 of the %.0f cm^2 playable envelope = %.1f %%, "
+			"more than half of the park - and %.0f cm^2 less than the full disc, because the east and "
+			"north walls cut it"),
+		Radius, CoveredArea, InteriorArea, CoveragePercent, DiscArea - CoveredArea),
+		CoveragePercent >= 50.0f && CoveredArea < DiscArea && CoveredArea < InteriorArea);
 
 	// ---- THE ASSERTIONS, NOW THAT THE LEVEL IS FIXED (2026-11-02) --------
 	//
@@ -553,7 +620,7 @@ bool FGNParkPatrolDiscMissesThePlazaTest::RunTest(const FString& Parameters)
 	// old assertions went red against the new value, and they are re-stated here as
 	// the behaviour the level now has.
 	//
-	// Measured at the new spawn (WanderRadius 1800 cm, GNThreat.h:42):
+	// Measured at the new spawn (WanderRadius 1800 cm, GNThreat.h:41):
 	//   1. the plaza at (0,0) is 949 cm away - INSIDE the disc. The level's centre,
 	//      and the only place with a 560 cm keep-out, is patrolled for the first
 	//      time.
@@ -594,10 +661,12 @@ bool FGNParkPatrolDiscMissesThePlazaTest::RunTest(const FString& Parameters)
 			"%.0f cm [art_pass_park_v2_plan.txt:115]. Spawn to nearest interior point: %.0f cm. Spawn to "
 			"plaza: %.0f cm (INSIDE the %.0f cm disc). Spawn to objective: %.0f cm (still outside it). "
 			"Spawn to PlayerStart: %.0f cm. The disc now covers %.0f cm^2 of %.0f cm^2 = %.1f %% of the "
-			"playable envelope and it is centred on the level instead of on the north-west corner. Wander "
-			"samples a box of +/- WanderRadius around SpawnAnchor and projects each sample onto the navmesh "
-			"(GNThreat.cpp:1440-1456), so the effective patch is the disc INTERSECTED WITH the walkable "
-			"world - the figure above is the upper bound."),
+			"playable envelope and it is centred on the level instead of on the north-west corner. That "
+			"area is the TRUE disc/rectangle intersection (512x512 grid over the overlap, not a segment "
+			"formula), and it is still an upper bound on the WALKABLE patch: Wander samples a box of "
+			"+/- WanderRadius around SpawnAnchor and projects each sample onto the navmesh "
+			"(GNThreat.cpp:2023-2030, :2038-2041), and no headless instrument models the interior "
+			"obstacles that clip the projected samples further."),
 		ThreatSpawnX, ThreatSpawnY, ParkLongAxisCm, ParkShortAxisCm, ToWall, ToPlaza, Radius,
 		ToObjective, ToPlayerStart, CoveredArea, InteriorArea, CoveragePercent));
 
@@ -702,7 +771,7 @@ bool FGNParkPatrolContainsStalkGoalTest::RunTest(const FString& Parameters)
 	ParkFinding(*this, FString::Printf(
 		TEXT("Patrol anchoring. SpawnAnchor is captured in BeginPlay and Wander draws +/- WanderRadius "
 			"(%.0f cm) around it [GNThreat.cpp:1440-1443]. StalkAcceptanceRadius is %.0f cm "
-			"[GNThreat.h:60], so a Stalk goal is satisfied anywhere within %.0f cm of the noise. The ratio is "
+			"[GNThreat.h:59], so a Stalk goal is satisfied anywhere within %.0f cm of the noise. The ratio is "
 			"%.1fx. The STRONGER version of this invariant - that a noise heard beyond WanderRadius drags the "
 			"anchor with it - is not asserted here because it depends on where the noise came from, and in this "
 			"level that is the player, whose position relative to the anchor is a PIE question. It is a "
@@ -747,14 +816,22 @@ bool FGNParkDilemmaShellOrderingTest::RunTest(const FString& Parameters)
 
 	// The three ranges, in the order TransitionCheck acts on them:
 	//
-	//   :1592-1593  bInBeam  = (dot > FlashlightBeamDotThreshold) && Dist < FlashlightRange
-	//   :1602-1603  bLethal  = Dist <= FlashlightLethalRange && |dz| <= Vertical
-	//   :1638       bCanKillByProximity && Dist <= AttackDistance
+	//   GNThreat.cpp:2248-2249  bInBeam = (dot > FlashlightBeamDotThreshold) && Dist < FlashlightRange
+	//   :2258-2259              bLethal = Dist <= FlashlightLethalRange && |dz| <= Vertical
+	//   :2309                   proximity kill: bCanKillByProximity && Dist <= AttackDistance
 	//
-	// Reading the code top to bottom: inside AttackDistance he has you whatever the
-	// light is doing; between AttackDistance and FlashlightLethalRange the beam
-	// does nothing at all; between FlashlightLethalRange and FlashlightRange the
-	// beam scares him; beyond FlashlightRange the beam does not exist.
+	// ⛔ THIS PARAGRAPH USED TO DESCRIBE THE SHELL WRONG, and the error mattered:
+	// it said "between AttackDistance and FlashlightLethalRange the beam does
+	// nothing at all". The lethal branch is INSIDE bInBeam, so a beam-ON target at
+	// 220-900 cm with the vertical term satisfied is an INSTANT KILL, not a
+	// no-op. The correct reading of the code top to bottom:
+	//   * inside AttackDistance he has you whatever the light is doing;
+	//   * from AttackDistance up to FlashlightLethalRange, WITH THE BEAM ON and
+	//     the vertical term satisfied, the lethal branch runs (instant Attack);
+	//     with the beam OFF nothing happens above AttackDistance;
+	//   * between FlashlightLethalRange and FlashlightRange a HELD beam for
+	//     FlashlightScareTime puts him into Retreat;
+	//   * beyond FlashlightRange the beam does not exist.
 	//
 	// For that to be a DILEMMA and not a single verdict, the three must be
 	// strictly ordered. Reordering any two silently rewrites the game: Lethal >
@@ -795,9 +872,9 @@ bool FGNParkDilemmaShellOrderingTest::RunTest(const FString& Parameters)
 		TEXT("Flashlight shell against the park. Contact %.0f cm | lethal %.0f cm | beam %.0f cm | scare band "
 			"%.0f cm = %.1f %% of the %.0f cm short axis. Exposure %.2f s; a player who finds him at the far "
 			"edge of the band must stand still for that long while he walks in, and Retreat is %.1f s "
-			"[GNThreat.h:131], so the whole exchange is %.1f s of the player's life. The vertical term "
+			"[GNThreat.h:132], so the whole exchange is %.1f s of the player's life. The vertical term "
 			"(FlashlightVerticalLethalRange %.0f cm) is IMPLIED by the sphere at these defaults, so the park is "
-			"bit-identical to the factory here - GNThreat.h:116-123 says so in the source - and the park gets NO "
+			"bit-identical to the factory here - GNThreat.h:119-124 says so in the source - and the park gets NO "
 			"benefit from the fix the tower needs."),
 		Contact, Lethal, Beam, ScareBand, 100.0f * ScareBand / ParkShortAxisCm, ParkShortAxisCm,
 		Threat->FlashlightScareTime, Threat->RetreatDuration,
@@ -822,14 +899,14 @@ bool FGNParkGameplayConeWiderThanVisualTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// GNThreat.h:108-112 states the rule in the source: "0.925 is a ~22 deg cone
+	// GNThreat.h:107-111 states the rule in the source: "0.925 is a ~22 deg cone
 	// and is the value this test has always used. It is generous on purpose: the
 	// visible spot is a 13.5 deg cone, so the gameplay cone has to be wider than
 	// the visual one or aiming feels like it lies to the player."
 	//
 	// The 13.5 is verified from source this session, not inherited:
-	// GNCharacter.cpp:59  Flashlight->SetOuterConeAngle(13.5f)
-	// GNCharacter.cpp:58  Flashlight->SetInnerConeAngle(7.0f)
+	// GNCharacter.cpp:63  Flashlight->SetOuterConeAngle(13.5f)
+	// GNCharacter.cpp:62  Flashlight->SetInnerConeAngle(7.0f)
 	//
 	// Converting the dot threshold to a half-angle: bInBeam is
 	// DotProduct(playerForward, toGrandpa) > threshold with both operands unit, so
@@ -842,7 +919,7 @@ bool FGNParkGameplayConeWiderThanVisualTest::RunTest(const FString& Parameters)
 
 	TestTrue(*FString::Printf(
 		TEXT("the gameplay cone is %.2f deg half-angle (acos(%.3f)) against a visible %.1f deg outer cone "
-			"(GNCharacter.cpp:59) - aiming the beam at a shape you can SEE must count, or the mechanic lies to "
+			"(GNCharacter.cpp:63) - aiming the beam at a shape you can SEE must count, or the mechanic lies to "
 			"the player in the one level where there is no other reference"),
 		HalfAngleDeg, Threat->FlashlightBeamDotThreshold, FlashlightVisibleOuterConeDeg),
 		HalfAngleDeg >= FlashlightVisibleOuterConeDeg);
@@ -857,8 +934,8 @@ bool FGNParkGameplayConeWiderThanVisualTest::RunTest(const FString& Parameters)
 
 	ParkFinding(*this, FString::Printf(
 		TEXT("Beam cone: gameplay half-angle %.2f deg, visible outer %.1f deg, visible inner 7.0 deg "
-			"[GNCharacter.cpp:58-59], flashlight attenuation radius 2800 cm [GNCharacter.cpp:57]. The gameplay "
-			"cone is %.2fx the visible one, and that ratio is the margin GNThreat.h:108-112 is buying. In the "
+			"[GNCharacter.cpp:62-63], flashlight attenuation radius 2800 cm [GNCharacter.cpp:61]. The gameplay "
+			"cone is %.2fx the visible one, and that ratio is the margin GNThreat.h:107-111 is buying. In the "
 			"park it matters more than anywhere: the level is flat open ground, so the only aiming reference the "
 			"player has IS the visible spot."),
 		HalfAngleDeg, FlashlightVisibleOuterConeDeg, HalfAngleDeg / FlashlightVisibleOuterConeDeg));
@@ -917,7 +994,7 @@ bool FGNParkObjectiveIsATenthOfTheNightTest::RunTest(const FString& Parameters)
 
 	TestTrue(*FString::Printf(
 		TEXT("a competent player crosses the park in %.1f s of walking, which is %.1f %% of the %.0f s night - "
-			"so the dawn timer CANNOT be the pressure in L_ParkNight, and GDD.md:50's «любое время» (ANY TIME) "
+			"so the dawn timer CANNOT be the pressure in L_ParkNight, and GDD.md:93's «любое время» (ANY TIME) "
 			"is the actual design rather than a formality"),
 		WalkSeconds, 100.0f * Fraction, NightSeconds),
 		SecondsPerGameHour > 0.0f && Fraction <= 0.10f);
@@ -928,14 +1005,15 @@ bool FGNParkObjectiveIsATenthOfTheNightTest::RunTest(const FString& Parameters)
 			"corridors are longer (gate->plaza 1150 cm [art_pass_park_v2_plan.txt:83-84]; the spawn now sits "
 			"IN the doorway, so there is no playerstart->gate leg at all). "
 			"At WalkSpeed %.0f cm/s that is %.1f s of walking against a %.0f s night (6 h x "
-			"RealSecondsPerGameHour %.0f [GrandpaNightGameMode.h:327]) = %.1f %%. A player who never stops wins "
+			"RealSecondsPerGameHour %.0f [GrandpaNightGameMode.h:416]) = %.1f %%. A player who never stops wins "
 			"in under a minute; a careful player who hides and waits for him to pass still finishes inside minute "
-			"two. The clock has nothing to measure. AND THE WIN IS CURRENTLY THE CLOCK: "
-			"GrandpaNightGameMode.cpp:950-961 awards the night on `if (CurrentGameHour >= 6.0f) "
-			"ResolveWin(\"dawn_timer\")` with no per-level test, and there is no bClockAwardsWin and no "
-			"AwardNightSurvived() anywhere in the module. So six minutes of standing still in the park wins it, "
-			"against GDD.md:34 and :50 which both say the park is won by reaching the entrance. See Phase-B "
-			"patch proposal P1."),
+			"two. The clock has nothing to measure. AND THE WIN IS STILL THE CLOCK: "
+			"GrandpaNightGameMode.cpp:1747-1767 awards a result on `if (CurrentGameHour >= 6.0f) "
+			"ResolveWin(\"dawn_timer\")` with no per-level location test, and there is no bClockAwardsWin and "
+			"no AwardNightSurvived() anywhere in the module. EvaluateDawnGate (:2074) now refuses a win when no "
+			"live player is present, so an empty world can no longer 'survive' - but a live player who waits out "
+			"the clock still wins without reaching the entrance, against GDD.md:93 and :97 which both say the "
+			"park is won by reaching it. See Phase-B patch proposal P1."),
 		PlayerStartX, PlayerStartY, TargetPointX, TargetPointY, ObjectiveCm,
 		Character->GetWalkSpeed(), WalkSeconds, NightSeconds, SecondsPerGameHour, 100.0f * Fraction));
 
@@ -952,18 +1030,20 @@ bool FGNParkObjectiveIsATenthOfTheNightTest::RunTest(const FString& Parameters)
 //
 // The chain, all of it re-derived in the 2026-09-30 session:
 //
-//   * GNCharacter.h:432-449 - SetChaseGateOpen is "THE ONLY WRITER OF
-//     bChaseGateOpen" and is deliberately NOT a UFUNCTION. Grepped across the
-//     module: its only two PRODUCTION callers are
-//     GrandpaNightGameMode.cpp:1492 (StartChaseBeat, true) and :1542
-//     (EndChaseBeat, false). The other hits are comments and GNChaseTests.
-//   * GNCharacter.h:353 - IsChaseActive() returns bChaseGateOpen.
-//   * GNCharacter.cpp:473-478 - the sprint gate:
+//   * GNCharacter.h:643-660 (implementation GNCharacter.cpp:1665) -
+//     SetChaseGateOpen is "THE ONLY WRITER OF bChaseGateOpen" and is
+//     deliberately NOT a UFUNCTION. Grepped across the module: its only two
+//     PRODUCTION callers are GrandpaNightGameMode.cpp:2573 (inside
+//     StartChaseBeat, which opens at :2516; true) and :2673 (inside
+//     EndChaseBeat, which opens at :2657; false). The other hits are comments
+//     and GNChaseTests.
+//   * GNCharacter.h:563 - IsChaseActive() returns bChaseGateOpen.
+//   * GNCharacter.cpp:687-693 - the sprint gate:
 //     `bChaseGateOpen && bSprintHeld && !bStaminaExhausted && !bListening
 //      && !bPeeking && !IsCrouched()`.
 //
 // So sprinting is STRUCTURALLY IMPOSSIBLE outside a chase beat - which is
-// correct and deliberate (GDD.md:166 scopes Shift to a chase) and has a
+// correct and deliberate (GDD.md:231 scopes Shift to a chase) and has a
 // consequence for this level that nobody has written down: a sprint step is the
 // loudest thing in the game, 1.65, audible to 6600 cm, which is 256.8 % of this
 // park's short axis, and it is reachable only while a beat is open.
@@ -1003,11 +1083,12 @@ bool FGNParkSprintIsReachableOnlyInsideABeatTest::RunTest(const FString& Paramet
 
 	// Sum every beat that is actually enabled. A row with a negative trigger
 	// hour is the documented way a level retires a beat
-	// (GrandpaNightGameMode.cpp:1425-1431), so it contributes zero and saying so
+	// (GrandpaNightGameMode.cpp:2480-2483), so it contributes zero and saying so
 	// is the point: a level that retires CHASE_1 would make this fraction zero
 	// and would need to notice.
 	float SprintWindowSeconds = 0.0f;
 	int32 LiveBeats = 0;
+	int32 ZeroLengthLiveRows = 0;
 	for (int32 Row = 0; Row < GameMode->ChaseBeatRules.Num(); ++Row)
 	{
 		const FGNChaseBeatRule& Rule = GameMode->ChaseBeatRules[Row];
@@ -1017,6 +1098,14 @@ bool FGNParkSprintIsReachableOnlyInsideABeatTest::RunTest(const FString& Paramet
 		}
 		LiveBeats += 1;
 		SprintWindowSeconds += Rule.DurationSeconds;
+		// A live beat with a zero duration contributes NOTHING to the window but
+		// still counts as a beat. That combination used to pass the total-sum
+		// assertion below (other rows made the sum positive), so it is counted
+		// per row and asserted separately.
+		if (Rule.DurationSeconds <= 0.0f)
+		{
+			ZeroLengthLiveRows += 1;
+		}
 	}
 
 	const float NightSeconds = 6.0f * GameMode->RealSecondsPerGameHour;
@@ -1036,7 +1125,7 @@ bool FGNParkSprintIsReachableOnlyInsideABeatTest::RunTest(const FString& Paramet
 	//   1. GDD.md:231-232 defines exactly two chase beats, CHASE_1 (YardSprint)
 	//      and CHASE_2 (TowerClimb), and scopes sprint to them. So exactly two
 	//      live beat rows must exist - a third, or a second going retired
-	//      (TriggerGameHour < 0, the mechanism at GrandpaNightGameMode.cpp:1425),
+	//      (TriggerGameHour < 0, the mechanism at GrandpaNightGameMode.cpp:2480),
 	//      would silently delete a chase the GDD promises.
 	//   2. Every live beat must contribute to the sprint window, or sprint is
 	//      unreachable during a chase and the stamina verb is decorative. That
@@ -1051,17 +1140,23 @@ bool FGNParkSprintIsReachableOnlyInsideABeatTest::RunTest(const FString& Paramet
 				 "and scopes stamina-sprint to them, so exactly two live beat rows must exist - measured %d"),
 			LiveBeats),
 		LiveBeats, 2);
-	TestTrue(*FString::Printf(
-			TEXT("sprint must be reachable for the whole of every live chase beat, or the stamina verb is "
-				 "decorative - the window is %.1f s over %d live beat(s)"),
-			SprintWindowSeconds, LiveBeats),
-		SprintWindowSeconds > 0.0f);
+	// ⛔ PER-ROW, not a total. `SprintWindowSeconds > 0` passed with one live row
+	// of zero length as long as any other row had a duration, so a beat authored
+	// at 0 s - a chase that opens and closes on the same frame - was invisible.
+	// A live row that contributes no sprint time is the failure, and it is
+	// counted where it occurs.
+	TestEqual(*FString::Printf(
+			TEXT("every live beat row has a POSITIVE duration, so each one contributes real sprint time - "
+				 "%d zero-length row(s) among %d live row(s), total %.1f s"),
+			ZeroLengthLiveRows, LiveBeats, SprintWindowSeconds),
+		ZeroLengthLiveRows, 0);
 
 	ParkFinding(*this, FString::Printf(
 		TEXT("Sprint availability in L_ParkNight. SetChaseGateOpen is the only writer of bChaseGateOpen "
-			"[GNCharacter.h:432-449] and has exactly two production callers, StartChaseBeat "
-			"[GrandpaNightGameMode.cpp:1492] and EndChaseBeat [:1542]. The sprint gate is "
-			"GNCharacter.cpp:473-478. %d live beat row(s) totalling %.1f s, against a %.0f s night = %.1f %%. "
+			"[GNCharacter.h:643-660, impl GNCharacter.cpp:1665] and has exactly two production callers, "
+			"StartChaseBeat [GrandpaNightGameMode.cpp:2516, calls it at :2573] and EndChaseBeat "
+			"[:2657, calls it at :2673]. The sprint gate is GNCharacter.cpp:687-693. "
+			"%d live beat row(s) totalling %.1f s, against a %.0f s night = %.1f %%. "
 			"So the loudness ladder a player can actually climb in this level is crouch (%.0f cm) and walk "
 			"(%.0f cm) for %.0f %% of the night, and sprint (%.0f cm) for the rest. A park that carries sound "
 			"further than a factory, in which the loudest sound is almost unavailable, is not the risk "
@@ -1092,11 +1187,13 @@ bool FGNParkSceneIdOrdinalsAreStableTest::RunTest(const FString& Parameters)
 
 	// WHY THIS TEST EXISTS AT ALL, and the finding is bigger than the test.
 	//
-	// EGNSceneId (GNGameTypes.h:27-33) is the ONLY per-level identity type in the
-	// module, and it is REFERENCED NOWHERE. Measured this session: a grep for
-	// `EGNSceneId` over every .h and .cpp in Source/GrandpaNight returns exactly
-	// one hit, and that hit is the declaration itself. Four scenes, a clean enum,
-	// and no gameplay code that knows which level it is in.
+	// EGNSceneId (GNGameTypes.h:26-34) is the ONLY per-level identity type in the
+	// module, and PRODUCTION CODE DOES NOT READ IT. Re-measured 2026-12-07: the
+	// only references anywhere under Source/GrandpaNight are in this file, in
+	// GameplayFactoryTests.cpp (a comment) and in GameplayHomeTests.cpp (which
+	// reflects it). Four scenes, a clean enum, and no gameplay code that knows
+	// which level it is in. The old wording said "a grep returns exactly one hit,
+	// the declaration itself" - false, and it was repeated in two files.
 	//
 	// That is simultaneously a dead-code violation (AGENTS.md 2.6: "No greyboxes,
 	// no TODO stubs, no dead code") and the exact seam a per-level gameplay pass
@@ -1106,19 +1203,17 @@ bool FGNParkSceneIdOrdinalsAreStableTest::RunTest(const FString& Parameters)
 	// So the enum is pinned here BEFORE anyone starts switching on it. The failure
 	// this catches is the classic one: a designer inserts a value or reorders the
 	// four, and every place that persisted an ordinal - a level Blueprint's stored
-	// property, a save, a log line - silently addresses the wrong level. Pinning
-	// costs four assertions and there is no way to notice the shift without them.
+	// property, a save, a log line - silently addresses the wrong level.
 	//
-	// WHY ORDINALS AND NOT DISPLAY NAMES. UEnum::GetValueAsString resolves
-	// StaticEnum<T>(), and GrandpaNightGameMode.cpp:25-27 records that this does not
-	// link in this module - the same reason GNThreat.cpp:26-37 hand-rolls its own
-	// name table. So no reflection is used anywhere in this file, and the enum is
-	// read by casting.
-	//
-	// WHAT IS NOT PROVEN: that no enumerator exists past HomeDawn. Four exact
-	// assertions cannot prove the absence of a fifth. EGNSceneId is a uint8 enum,
-	// so a fifth would be 4 and nothing here would fail. That limit is stated
-	// rather than hidden; proving absence needs reflection this module lacks.
+	// ⛔ THE OLD "StaticEnum DOES NOT LINK HERE" PREMISE WAS FALSE. It cited
+	// GrandpaNightGameMode.cpp:25-27, which are #includes, not a note about
+	// reflection. EGNSceneId is `UENUM(BlueprintType)` (GNGameTypes.h:26), and
+	// GameplayHomeTests.cpp:608 already resolves `StaticEnum<EGNSceneId>()`
+	// successfully in this same suite. The reflection below therefore proves the
+	// absence of a fifth enumerator instead of merely declaring it unprovable:
+	// NumEnums includes the UHT `_MAX` sentinel, so real entries are counted as
+	// values strictly below GetMaxEnumValue(), the exact pattern at
+	// GameplayHomeTests.cpp:640-655.
 	TestEqual(TEXT("EGNSceneId::ParkNight is 0 - the first scene, and the one every ordinal comparison in a "
 		"per-level switch will assume"),
 		static_cast<int32>(EGNSceneId::ParkNight), 0);
@@ -1129,6 +1224,49 @@ bool FGNParkSceneIdOrdinalsAreStableTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("EGNSceneId::HomeDawn is 3"),
 		static_cast<int32>(EGNSceneId::HomeDawn), 3);
 
+	// THE REFLECTED COUNT, which is what turns "four assertions cannot prove
+	// there is no fifth" into a measurement. The `_MAX` sentinel is filtered by
+	// value, not by name: UHT appends it with the enum's maximum value, and a
+	// name test would depend on how the sentinel is spelled.
+	const UEnum* const SceneEnum = StaticEnum<EGNSceneId>();
+	if (!TestNotNull(TEXT("EGNSceneId is reflected (GNGameTypes.h:26 is UENUM(BlueprintType)), so "
+		"StaticEnum<EGNSceneId>() resolves and the count below is a measurement"), SceneEnum))
+	{
+		return false;
+	}
+	const int64 SceneMaxValue = SceneEnum->GetMaxEnumValue();
+	int32 LiveRealEntries = 0;
+	for (int32 Index = 0; Index < SceneEnum->NumEnums(); ++Index)
+	{
+		if (SceneEnum->GetValueByIndex(Index) < SceneMaxValue)
+		{
+			++LiveRealEntries;
+		}
+	}
+	TestEqual(*FString::Printf(
+			TEXT("the REFLECTED enum declares exactly four scene ids (%d real entries after filtering "
+				 "the UHT _MAX sentinel, %d total), so a fifth enumerator cannot exist unnoticed"),
+			LiveRealEntries, SceneEnum->NumEnums()),
+		LiveRealEntries, 4);
+
+	// And every name the rest of the project would look up must be a real entry,
+	// or the count above could pass while all four spellings were stale.
+	static const TCHAR* const SceneNames[] =
+	{
+		TEXT("ParkNight"), TEXT("FactoryNight"), TEXT("TowerNight"), TEXT("HomeDawn")
+	};
+	int32 UnresolvedSceneNames = 0;
+	for (const TCHAR* const SceneName : SceneNames)
+	{
+		if (SceneEnum->GetValueByNameString(SceneName) == INDEX_NONE)
+		{
+			++UnresolvedSceneNames;
+		}
+	}
+	TestEqual(TEXT("all four scene names resolve through GetValueByNameString, so no entry was renamed "
+		"behind the ordinals this test pins"),
+		UnresolvedSceneNames, 0);
+
 	TestTrue(TEXT("the four scene ids are pairwise distinct, so a switch over them cannot have two cases "
 		"reading the same value"),
 		static_cast<int32>(EGNSceneId::ParkNight) != static_cast<int32>(EGNSceneId::FactoryNight)
@@ -1136,13 +1274,12 @@ bool FGNParkSceneIdOrdinalsAreStableTest::RunTest(const FString& Parameters)
 		&& static_cast<int32>(EGNSceneId::TowerNight) != static_cast<int32>(EGNSceneId::HomeDawn));
 
 	ParkFinding(*this, FString::Printf(
-		TEXT("EGNSceneId (GNGameTypes.h:27-33) is the only per-level identity type in the module and is "
-			"REFERENCED NOWHERE - measured 2026-09-30: a grep over every .h/.cpp in Source/GrandpaNight returns "
-			"one hit, the declaration itself. It is a dead-code violation and simultaneously the seam four "
-			"per-level gameplay lanes all need. The ordinals are pinned here so the first switch over them is "
-			"written against a recorded contract. Not proven: that no fifth enumerator exists, because proving "
-			"absence needs StaticEnum and GrandpaNightGameMode.cpp:25-27 records that StaticEnum<T>() does not "
-			"link here. Highest ordinal asserted: %d."),
+		TEXT("EGNSceneId (GNGameTypes.h:26-34) is the only per-level identity type in the module and "
+			"PRODUCTION CODE HAS ZERO READERS of it - re-measured 2026-12-07: every reference under "
+			"Source/GrandpaNight is in a test file. It is a dead-code violation and simultaneously the seam "
+			"four per-level gameplay lanes all need. The ordinals are pinned here, and the REFLECTED enum "
+			"count is asserted above, so the first switch over them is written against a recorded contract "
+			"and a fifth enumerator cannot appear unnoticed. Highest ordinal asserted: %d."),
 		static_cast<int32>(EGNSceneId::HomeDawn)));
 
 	return true;
@@ -1163,10 +1300,10 @@ bool FGNParkFootstepCadenceIsHumanTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// GNCharacter.cpp:118 emits a step every FootstepIntervalDistance CENTIMETRES
+	// GNCharacter.cpp:518 emits a step every FootstepIntervalDistance CENTIMETRES
 	// travelled, and only while velocity > 40 cm/s. So the cadence in seconds is
 	// interval / speed, and the interval is ONE constant for every gait
-	// (GNCharacter.h:1051) - which is why the steps-per-metre rate is identical
+	// (GNCharacter.h:1309) - which is why the steps-per-metre rate is identical
 	// for walking and crouching and only the loudness differs. That is a real
 	// property of the design, and the reason a crouch is 2.22x quieter PER METRE
 	// rather than per second.
@@ -1203,14 +1340,14 @@ bool FGNParkFootstepCadenceIsHumanTest::RunTest(const FString& Parameters)
 		SprintStepSeconds < WalkStepSeconds && SprintStepSeconds >= 0.15f);
 
 	ParkFinding(*this, FString::Printf(
-		TEXT("Footstep cadence. Interval %.0f cm, one constant for every gait (GNCharacter.h:1051, consumed at "
-			"GNCharacter.cpp:118 above a 40 cm/s velocity floor). Walk %.0f cm/s -> %.2f s/step (%.0f "
+		TEXT("Footstep cadence. Interval %.0f cm, one constant for every gait (GNCharacter.h:1309, consumed at "
+			"GNCharacter.cpp:518 above a 40 cm/s velocity floor). Walk %.0f cm/s -> %.2f s/step (%.0f "
 			"steps/min); sprint %.0f cm/s -> %.2f s/step (%.0f steps/min). Steps per METRE is 1/%.0f for both, "
 			"which is why crouching is a loudness multiplier and not a rate change. Crouch SPEED is not a "
 			"project tunable - it comes from ACharacter's own Crouched flag - so the crouch cadence is NOT "
 			"asserted here and the 110 cm/s figure in GAMEPLAY_LOOP 3.2 is an engine default. In the park this "
 			"matters twice over: his footstep is the only wander cue (PlayStateVoiceCue is silent in Wander, "
-			"GNThreat.cpp:984-986), and the player's is the only thing that can give him away."),
+			"GNThreat.cpp:1584-1586), and the player's is the only thing that can give him away."),
 		Interval, WalkSpeed, WalkStepSeconds, 60.0f / WalkStepSeconds,
 		SprintSpeed, SprintStepSeconds, 60.0f / SprintStepSeconds, Interval));
 
@@ -1220,9 +1357,9 @@ bool FGNParkFootstepCadenceIsHumanTest::RunTest(const FString& Parameters)
 // ============================================================================
 // FLOOR CONTAINMENT ON THE PLAYER'S OWN PATH
 //
-// ⛔ WHY THESE FOUR TESTS ARE IN THIS FILE AND NOT IN A `PlayerFall` SUITE.
+// ⛔ WHY THESE FIVE TESTS ARE IN THIS FILE AND NOT IN A `PlayerFall` SUITE.
 // `GameplayParkTests.cpp` states, in its own header, that it holds no UWorld -
-// "Every test below reads class defaults through GetDefault<>()". These four
+// "Every test below reads class defaults through GetDefault<>()". These five
 // break that on purpose, and the reason is that the PAWN is where the defect
 // is: `AGNVerbDriver`'s floor guard exists and works, but the verb driver is
 // spawned ONLY by the `gn.night.verbdriver` console command
@@ -1253,12 +1390,18 @@ namespace GNPlayerContainmentTestPrivate
 	 *  present in every cook and needs no project asset. */
 	static const TCHAR* const CubePath = TEXT("/Engine/BasicShapes/Cube.Cube");
 
-	/** A 200 cm half-thickness, which makes the floor a slab rather than a block
-		 *  and puts the caller's chosen face where the arithmetic says it is. */
+	/** A 100 cm half-thickness (a 200 cm slab), which makes the floor a slab
+	 *  rather than a block and puts the caller's chosen face where the
+	 *  arithmetic says it is. The earlier comment said "200 cm half-thickness"
+	 *  while the constant was 100 - a factor-of-two claim in a comment that the
+	 *  arithmetic below would have contradicted. */
 	static constexpr float SlabHalfThicknessCm = 100.0f;
 
-	/** A slab whose TOP FACE sits at `TopZ`, spanning +-HalfSpan in X and Y. */
-	static FVector SlabCentreForTopFace(float TopZ, float HalfSpan = 2000.0f)
+	/** A slab whose TOP FACE sits at `TopZ`, spanning +-2000 cm in X and Y.
+	 *  It takes no half-span: every caller uses SlabExtent()'s default, and a
+	 *  parameter that nothing varies is a parameter that can silently disagree
+	 *  with the extent it is paired with. */
+	static FVector SlabCentreForTopFace(float TopZ)
 	{
 		return FVector(0.0, 0.0, TopZ - SlabHalfThicknessCm);
 	}
@@ -1268,7 +1411,7 @@ namespace GNPlayerContainmentTestPrivate
 		return FVector(HalfSpan, HalfSpan, SlabHalfThicknessCm);
 	}
 
-	/** The capsule half-height, from GNCharacter.cpp:43 InitCapsuleSize(34, 82). */
+	/** The capsule half-height, from GNCharacter.cpp:47 InitCapsuleSize(34, 82). */
 	static constexpr float CapsuleHalfHeightCm = 82.0f;
 
 	struct FScopedContainmentWorld
@@ -1458,17 +1601,22 @@ namespace GNPlayerContainmentTestPrivate
 		FWorldContext* WorldContext = nullptr;
 	};
 
-	/** Skips LOUDLY: registers a WARNING and returns true, so the suite stays
-	 *  green but the automation report shows the test was never checked. The
-	 *  difference between "passes" and "was never checked" has to be visible in
-	 *  the log rather than in a comment. */
-	static bool SkipContainment(FAutomationTestBase& Test, const FString& Reason)
+	/** FAILS the test when the fixture cannot be built.
+	 *
+	 *  ⛔ THIS USED TO BE A WARNING AND `return true`, which made five tests
+	 *  green on a machine with no usable world while checking nothing. A
+	 *  containment group that cannot build its floor is not a group that
+	 *  passed; it is a group that did not run, and the suite must say so in the
+	 *  only channel it has - a red result. `AddError` + `return false` does
+	 *  that. The reason text is kept because it names WHICH precondition failed.
+	 */
+	static bool FailContainment(FAutomationTestBase& Test, const FString& Reason)
 	{
-		Test.AddWarning(FString::Printf(
-			TEXT("SKIPPED, NOT VERIFIED: %s. Floor containment needs a headless UWorld that can host a ")
-			TEXT("traced cube; nothing in this group may be read as evidence about it if this appears."),
+		Test.AddError(FString::Printf(
+			TEXT("CONTAINMENT NOT EXERCISED: %s. Floor containment needs a headless UWorld that can host a ")
+			TEXT("traced cube; without it this test proves nothing, so it fails rather than warns."),
 			*Reason));
-		return true;
+		return false;
 	}
 }
 
@@ -1483,7 +1631,7 @@ bool FGNPlayerContainmentInstrumentWorksTest::RunTest(const FString& Parameters)
 	FScopedContainmentWorld World(TEXT("ContainmentInstrument"));
 	if (!World.IsUsable())
 	{
-		return SkipContainment(*this, World.DebugName);
+		return FailContainment(*this, World.DebugName);
 	}
 
 	AActor* const Floor = World.AddFloor(SlabCentreForTopFace(0.0f), SlabExtent());
@@ -1553,7 +1701,7 @@ bool FGNPlayerContainmentRestoresAPawnOffWorldTest::RunTest(const FString& Param
 	FScopedContainmentWorld World(TEXT("ContainmentRestore"));
 	if (!World.IsUsable())
 	{
-		return SkipContainment(*this, World.DebugName);
+		return FailContainment(*this, World.DebugName);
 	}
 
 	// THE REASON THIS TEST EXISTS IN THIS SHAPE, and it is not cosmetic.
@@ -1579,7 +1727,7 @@ bool FGNPlayerContainmentRestoresAPawnOffWorldTest::RunTest(const FString& Param
 	AActor* const Floor = World.AddFloor(SlabCentreForTopFace(0.0f), SlabExtent());
 	if (Floor == nullptr)
 	{
-		return SkipContainment(*this, TEXT("the engine cube did not load, so no floor exists"));
+		return FailContainment(*this, TEXT("the engine cube did not load, so no floor exists"));
 	}
 
 	AGNCharacter* const Pawn = World.World->SpawnActor<AGNCharacter>(
@@ -1604,15 +1752,17 @@ bool FGNPlayerContainmentRestoresAPawnOffWorldTest::RunTest(const FString& Param
 	// the engine's overlap resolution (it had spawned inside a 4000 cm cube) and
 	// the datum correctly latched at 2082; a hard-coded 82 would have read that
 	// correct behaviour as a failure.
-	TestTrue(*FString::Printf(TEXT("the latched datum (%.1f) is the pawn's own origin height (%.1f), ")
-		, LatchedZ, Pawn->GetActorLocation().Z),
+	TestTrue(*FString::Printf(TEXT("the latched datum (%.1f) is the pawn's own origin height (%.1f) "
+		"- within 0.01 cm, so the datum follows the pawn's ORIGIN and not the slab's top face"),
+		LatchedZ, Pawn->GetActorLocation().Z),
 		FMath::IsNearlyEqual(LatchedZ, Pawn->GetActorLocation().Z, 0.01f));
 
 	// And it is a plausible standing height on a slab whose top face is z=0: the
 	// capsule's half-height, give or take whatever the engine's spawn-time
 	// overlap resolution chose to do.
-	TestTrue(*FString::Printf(TEXT("which is the capsule half-height %.0f cm above the slab's top face, ")
-		, LatchedZ),
+	TestTrue(*FString::Printf(TEXT("the datum (%.0f) is within 5 cm of the capsule half-height %.0f, "
+		"so the pawn is standing on the slab rather than sunk into it"),
+		LatchedZ, CapsuleHalfHeightCm),
 		FMath::Abs(LatchedZ - CapsuleHalfHeightCm) < 5.0f);
 
 	// The injection: the transform transcribed from
@@ -1621,6 +1771,18 @@ bool FGNPlayerContainmentRestoresAPawnOffWorldTest::RunTest(const FString& Param
 	// to pass by luck cannot.
 	Pawn->SetActorLocation(FVector(-27251.0, 4400.0, -427516.0), false, nullptr,
 		ETeleportType::TeleportPhysics);
+
+	// ⛔ MEASURED, not assumed. The old control computed
+	// `LatchedZ - (-427516) > 400000`, which is arithmetic over the injection
+	// LITERAL and the pre-injection datum: it cannot detect a teleport that did
+	// not happen, which is the one thing a control here has to prove. Reading the
+	// actor back after the call is the measurement.
+	const float InjectedZ = static_cast<float>(Pawn->GetActorLocation().Z);
+	TestTrue(*FString::Printf(
+		TEXT("CONTROL: the teleport actually landed - the pawn reads z=%.1f after being placed at -427516, "
+			"so the rescue below is measured against a real 4.3 km displacement"),
+		InjectedZ),
+		FMath::IsNearlyEqual(InjectedZ, -427516.0f, 1.0f));
 
 	// One tick. This is the assertion that cannot pass on the pre-fix class,
 	// because the pre-fix AGNCharacter has no containment step at all: nothing
@@ -1644,13 +1806,6 @@ bool FGNPlayerContainmentRestoresAPawnOffWorldTest::RunTest(const FString& Param
 		Pawn->GetLastFloorContainmentLine().Contains(TEXT("character PAWN_BELOW_FLOOR"))
 		&& Pawn->GetLastFloorContainmentLine().Contains(TEXT("-27251.0")));
 
-	// THE CONTROL that makes the assertion above non-vacuous: a predicate that
-	// is always true would satisfy "the pawn is back", so the injection is shown
-	// to have actually happened.
-	TestTrue(TEXT("CONTROL: the pawn really was 4.3 km below the datum before the step, so this "
-		"measured a rescue and not a no-op"),
-		LatchedZ - (-427516.0f) > 400000.0f);
-
 	// AND THE CONTROL in the other direction: a pawn standing on the floor trips
 	// nothing. A guard that fires on every sample is not a guard.
 	TestEqual(TEXT("CONTROL: a pawn on the floor trips nothing"),
@@ -1673,7 +1828,7 @@ bool FGNPlayerDatumDoesNotFollowAFallingPawnTest::RunTest(const FString& Paramet
 	FScopedContainmentWorld World(TEXT("ContainmentDatum"));
 	if (!World.IsUsable())
 	{
-		return SkipContainment(*this, World.DebugName);
+		return FailContainment(*this, World.DebugName);
 	}
 
 	// Ten trips expected, one per falling step. The count is the assertion: a
@@ -1685,7 +1840,7 @@ bool FGNPlayerDatumDoesNotFollowAFallingPawnTest::RunTest(const FString& Paramet
 
 	if (World.AddFloor(SlabCentreForTopFace(0.0f), SlabExtent()) == nullptr)
 	{
-		return SkipContainment(*this, TEXT("the engine cube did not load, so no floor exists"));
+		return FailContainment(*this, TEXT("the engine cube did not load, so no floor exists"));
 	}
 
 	AGNCharacter* const Pawn = World.World->SpawnActor<AGNCharacter>(
@@ -1739,7 +1894,7 @@ bool FGNPlayerDatumStepsDownOnAGroundedDescentTest::RunTest(const FString& Param
 	FScopedContainmentWorld World(TEXT("ContainmentDescent"));
 	if (!World.IsUsable())
 	{
-		return SkipContainment(*this, World.DebugName);
+		return FailContainment(*this, World.DebugName);
 	}
 
 	// Two slabs 400 cm apart - the shape of the tower's stacked decks and the
@@ -1754,7 +1909,7 @@ bool FGNPlayerDatumStepsDownOnAGroundedDescentTest::RunTest(const FString& Param
 			LowerDeckTopZ - SlabHalfThicknessCm),
 			SlabExtent(1000.0f)) == nullptr)
 	{
-		return SkipContainment(*this, TEXT("the engine cube did not load, so no floors exist"));
+		return FailContainment(*this, TEXT("the engine cube did not load, so no floors exist"));
 	}
 
 	AGNCharacter* const Pawn = World.World->SpawnActor<AGNCharacter>(
@@ -1819,7 +1974,7 @@ bool FGNPlayerRescuePointNeedsAFloorUnderItTest::RunTest(const FString& Paramete
 	FScopedContainmentWorld World(TEXT("ContainmentNoFloorRescue"));
 	if (!World.IsUsable())
 	{
-		return SkipContainment(*this, World.DebugName);
+		return FailContainment(*this, World.DebugName);
 	}
 
 	// Two trips below, so two expected Error lines. Declared rather than silenced,
@@ -1830,7 +1985,7 @@ bool FGNPlayerRescuePointNeedsAFloorUnderItTest::RunTest(const FString& Paramete
 
 	if (World.AddFloor(SlabCentreForTopFace(0.0f), SlabExtent()) == nullptr)
 	{
-		return SkipContainment(*this, TEXT("the engine cube did not load, so no floor exists"));
+		return FailContainment(*this, TEXT("the engine cube did not load, so no floor exists"));
 	}
 
 	AGNCharacter* const Pawn = World.World->SpawnActor<AGNCharacter>(
@@ -1855,7 +2010,8 @@ bool FGNPlayerRescuePointNeedsAFloorUnderItTest::RunTest(const FString& Paramete
 		ETeleportType::TeleportPhysics);
 	Pawn->UpdateFloorContainment(0.016f);
 
-	TestEqual(TEXT("CONTROL: standing outside the floor is not itself a containment failure, ")
+	TestEqual(TEXT("CONTROL: standing outside the floor is not itself a containment failure - a rule "
+		"that tripped on mere position would fire on every legitimately airborne frame")
 		, Pawn->GetFloorContainmentTrips(), 0);
 
 	// Now drop him. Whatever the rescue point is, it has to be over the slab.
@@ -1952,12 +2108,39 @@ bool FGNParkSpawnAnchorIsTheDesignStartTest::RunTest(const FString& Parameters)
 	static constexpr float InnerSouthY = -1110.0f;
 	static constexpr float InnerNorthY = 1460.0f;
 
-	// The anchor this file asserts on is the one the game now spawns at, and it
-	// agrees with the constants above - which is what makes the correction
-	// closed rather than merely restated.
-	TestEqual(TEXT("the file's PlayerStartX is the DESIGN spawn, which is the one the game uses now"),
-		PlayerStartX, DesignSpawnX);
-	TestEqual(TEXT("and its PlayerStartY likewise"), PlayerStartY, DesignSpawnY);
+	// ⛔ THE LEVEL-SIDE CONTRACT IS GENUINELY ABSENT HERE, AND THIS IS THE PLACE
+	// THAT SAYS SO. Four `TestEqual` calls used to sit in this function
+	// (`PlayerStartX == DesignSpawnX`, `PlayerStartY == DesignSpawnY`,
+	// `AccidentSpawnX == -2500.0f`, `AccidentSpawnY == 4400.0f`) under messages
+	// claiming they would catch a level edit that moved the real start. They
+	// could not: every operand is a `static constexpr float` declared in THIS
+	// translation unit, so every comparison was decided by the compiler. They
+	// measured the test file against itself.
+	//
+	// The authoritative values are the `PlayerStart` actors' transforms inside
+	// `Content/GrandpaNight/Maps/L_ParkNight.umap`, and that is BINARY - an
+	// actor transform is floats in the export stream, not a name-table string, so
+	// the package byte-scan its sibling test files use (`BufferContainsAscii`)
+	// cannot read it either. Reading the transform headless needs a map load,
+	// which no test in this suite performs and which AGENTS.md section 3 trap 7
+	// records as the way five rounds of measurements got aimed at the wrong map.
+	// The claims therefore stand on their recorded measurements -
+	// `_staging/w77_gate_court.json` (`.edits`, `PlayerStart_0` at (0, -1000,
+	// 103.1) yaw 90) and `_staging/w76_park_fix.json` - not on an assertion.
+	// The selection MECHANISM is separately receipted by
+	// `_staging/w21_pie_L_ParkNight_140611.log:3317`, which logs the chosen
+	// start by name (`playerstart SELECTED name=PlayerStart_0
+	// loc=(2100.0,-2100.0,200.0) ... engine_would_have_picked=PlayerStart_1`);
+	// that receipt predates the doorway move, so what it proves is that the
+	// game logs and follows its start choice, not where the current start is.
+	// ⚠ A fresh PIE run against the current map would settle the latter and is
+	// UNVERIFIED here. Turning a map transform into an executable assertion is
+	// NEEDS-PHASE-B: it needs an editor-backed test that loads the map.
+	//
+	// What the assertions below DO check is the transcription: that the constants
+	// above are internally consistent with each other and with the measured wall
+	// ring, so an accidental edit to one of them is caught even though a move of
+	// the level actor is not.
 
 	// ---- THE LOAD-BEARING ASSERTION OF THE WHOLE FILE ------------------------
 	//
@@ -2019,16 +2202,11 @@ bool FGNParkSpawnAnchorIsTheDesignStartTest::RunTest(const FString& Parameters)
 		&& FMath::Abs(DesignSpawnY - GroundMinY) > 3500.0f
 		&& FMath::Abs(GroundMaxY - DesignSpawnY) > 3500.0f);
 
-TestTrue(*FString::Printf(TEXT("the accident spawn stood only %.0f cm from the west edge and %.0f cm "
+	TestTrue(*FString::Printf(TEXT("the accident spawn stood only %.0f cm from the west edge and %.0f cm "
 			"from the north edge of a 120 m slab, which is the whole reason a player walking west "
 			"found the edge in 35 m"),
 			AccidentSpawnX - GroundMinX, GroundMaxY - AccidentSpawnY),
 		AccidentSpawnX - GroundMinX < 3600.0f);
-
-	TestEqual(TEXT("and the two starts are genuinely different actors at genuinely different "
-		), AccidentSpawnX, -2500.0f);
-	TestEqual(TEXT("positions, which is why a rule that reads a NAME rather than a position "
-		), AccidentSpawnY, 4400.0f);
 
 	return true;
 }

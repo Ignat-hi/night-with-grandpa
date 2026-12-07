@@ -1,0 +1,311 @@
+{
+ "phase": "done",
+ "frame": 76,
+ "errors": [],
+ "bones": {
+  "root": {
+   "loc": [
+    -284.9384,
+    3020.6508,
+    17.7245
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "pelvis": {
+   "loc": [
+    -284.9384,
+    3020.6508,
+    113.9449
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "spine_01": {
+   "loc": [
+    -284.9384,
+    3020.6508,
+    121.0348
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "spine_02": {
+   "loc": [
+    -287.7001,
+    3018.1758,
+    136.9398
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "spine_03": {
+   "loc": [
+    -291.8848,
+    3014.4255,
+    152.2743
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "neck": {
+   "loc": [
+    -295.8653,
+    3010.8582,
+    165.4472
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "head": {
+   "loc": [
+    -298.9135,
+    3008.1265,
+    174.7669
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "clavicle.L": {
+   "loc": [
+    -284.9384,
+    3020.6508,
+    17.7245
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "upperarm.L": {
+   "loc": [
+    -284.9384,
+    3020.6508,
+    17.7245
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "hand.L": {
+   "loc": [
+    -284.9384,
+    3020.6508,
+    17.7245
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "thigh.L": {
+   "loc": [
+    -284.9384,
+    3020.6508,
+    17.7245
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "shin.L": {
+   "loc": [
+    -284.9384,
+    3020.6508,
+    17.7245
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  },
+  "foot.L": {
+   "loc": [
+    -284.9384,
+    3020.6508,
+    17.7245
+   ],
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ]
+  }
+ },
+ "notes": [],
+ "editor_world": "L_ParkNight",
+ "game_world": "L_ParkNight",
+ "paused_before": true,
+ "threat_loc": [
+  0.0045,
+  2600.0046,
+  116.0
+ ],
+ "live_mesh": "GN_Grandpa_v43",
+ "skeleton": "GN_Grandpa_Skeleton",
+ "clothing_assets": [
+  "ChaosClothAssetSKMClothingAsset_0",
+  "ChaosClothAssetSKMClothingAsset_1",
+  "ChaosClothAssetSKMClothingAsset_2"
+ ],
+ "cloth_props": {
+  "cloth_geometry_scale": "1.0",
+  "disable_cloth_simulation": "False",
+  "bDisableClothSimulation": "False",
+  "cloth_blend_weight": "1.0"
+ },
+ "relative_scale3d": [
+  1.0128,
+  1.0128,
+  1.0128
+ ],
+ "scaled_bones": [
+  {
+   "bone": "root",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "pelvis",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "spine_01",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "spine_02",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "spine_03",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "neck",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "head",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "clavicle.L",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "upperarm.L",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "hand.L",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "thigh.L",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "shin.L",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  },
+  {
+   "bone": "foot.L",
+   "scale": [
+    1.0128,
+    1.0128,
+    1.0128
+   ],
+   "deviation": 0.0128
+  }
+ ],
+ "scaled_bone_count": 13,
+ "max_scale_deviation": 0.0128
+}

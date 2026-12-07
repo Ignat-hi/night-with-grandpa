@@ -1,0 +1,30 @@
+{
+ "errors": [],
+ "shots": [
+  {
+   "tag": "red_body_front",
+   "png": "E:/GNight/_staging\\w293_red_body_front.png"
+  },
+  {
+   "tag": "red_cloak_front",
+   "png": "E:/GNight/_staging\\w293_red_cloak_front.png"
+  },
+  {
+   "tag": "red_thigh_front",
+   "png": "E:/GNight/_staging\\w293_red_thigh_front.png"
+  },
+  {
+   "tag": "red_cloak_thigh",
+   "png": "E:/GNight/_staging\\w293_red_cloak_thigh.png"
+  }
+ ],
+ "boundary_edges": 863,
+ "boundary_z_histogram_5cm": {
+  "10": 336,
+  "15": 506,
+  "20": 266,
+  "25": 572,
+  "130": 28,
+  "135": 18
+ }
+}

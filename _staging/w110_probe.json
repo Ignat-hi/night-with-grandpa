@@ -1,0 +1,54 @@
+{
+ "frame": 50,
+ "phase": "find",
+ "errors": [],
+ "materials": {
+  "GN_Cloth": {
+   "path": "/Game/GN_Character/GN_Cloth",
+   "loaded": true,
+   "class": "Material",
+   "two_sided": "False",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "shading_model": "<MaterialShadingModel.MSM_CLOTH: 8>"
+  },
+  "GN_Face": {
+   "path": "/Game/GN_Character/GN_Face",
+   "loaded": true,
+   "class": "Material",
+   "two_sided": "False",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>"
+  },
+  "GN_Metal": {
+   "path": "/Game/GN_Character/GN_Metal",
+   "loaded": true,
+   "class": "Material",
+   "two_sided": "False",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>"
+  }
+ },
+ "dups": {
+  "cloth": {
+   "duplicated": false
+  },
+  "face": {
+   "duplicated": true,
+   "class": "Material",
+   "two_sided_before": "False",
+   "set": true,
+   "two_sided_after": "True",
+   "saved": true
+  }
+ },
+ "bounds": {},
+ "shots": [],
+ "scale": null,
+ "bones": {},
+ "sections": {},
+ "clothing": {},
+ "notes": [
+  "tick callback registered"
+ ],
+ "editor_world": "L_ParkNight"
+}

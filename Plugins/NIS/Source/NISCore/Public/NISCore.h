@@ -26,5 +26,4 @@ public:
 
 private:
 	TSharedPtr< FNISViewExtension , ESPMode::ThreadSafe> NISViewExtension;
-	TUniquePtr<FNVImageUpscaler> NISUpscaler;
 };

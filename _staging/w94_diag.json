@@ -1,0 +1,89 @@
+{
+ "notes": [
+  "requested refpose"
+ ],
+ "errors": [
+  "refpose shot never appeared",
+  "idle shot never appeared"
+ ],
+ "phase": "boot",
+ "frame": 2667,
+ "editor_world": "L_ParkNight",
+ "actor_label": "GN_Grandpa_Threat",
+ "actor_loc": [
+  0.0,
+  2600.0,
+  103.1
+ ],
+ "actor_scale": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "comp_is_visible": "<built-in method is_visible of SkeletalMeshComponent object at 0x00000002525ADAB0>",
+ "comp_hidden_in_game": false,
+ "actor_visible": "EXC 'GNThreat' object has no attribute 'is_visible'",
+ "mesh_before": "GN_Grandpa",
+ "mesh_after": "GN_Grandpa_v43",
+ "comp_scale": "unavailable (no get_component_scale in this build)",
+ "ref_bones": {
+  "pelvis": [
+   67.18,
+   2532.82,
+   7.1
+  ],
+  "spine_02": [
+   83.23,
+   2516.77,
+   3.44
+  ],
+  "head": [
+   109.64,
+   2490.36,
+   -11.43
+  ],
+  "hand.L": [
+   0.0,
+   2600.0,
+   7.1
+  ],
+  "foot.L": [
+   0.0,
+   2600.0,
+   7.1
+  ]
+ },
+ "camera_ok": true,
+ "camera_loc": [
+  177,
+  2777,
+  173
+ ],
+ "anim_bones": {
+  "pelvis": [
+   67.18,
+   2532.82,
+   7.1
+  ],
+  "spine_02": [
+   83.23,
+   2516.77,
+   3.44
+  ],
+  "head": [
+   109.64,
+   2490.36,
+   -11.43
+  ],
+  "hand.L": [
+   0.0,
+   2600.0,
+   7.1
+  ],
+  "foot.L": [
+   0.0,
+   2600.0,
+   7.1
+  ]
+ }
+}

@@ -1,6 +1,7 @@
 import io, re, struct, sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-p = r"E:\GNight\_staging\blender\out\GN_Grandpa_v43_cm.fbx"
+p = sys.argv[1] if len(sys.argv) > 1 else r"E:\GNight\_staging\blender\out\GN_Grandpa_v43_cm.fbx"
+mode = sys.argv[2] if len(sys.argv) > 2 else "div"
 d = bytearray(open(p, "rb").read())
 
 # (a) Lcl Translation triples with max|v| > 1000 get divided by 100.
@@ -27,14 +28,26 @@ while True:
             except Exception:
                 pass
         j += 1
-    if len(vals) == 3 and max(abs(v) for v in vals) > 1000.0:
+    # NEVER re-scan inside the consumed record: the name occurs twice per
+    # record ('...Lcl TranslationS\x0f...' + '...Lcl TranslationS\x00...'),
+    # so k+1 re-hits the same triple and applies the op twice (measured:
+    # one mul run produced 95M translations). Advance past the parse end.
+    rec_end = k + 15 + j
+    if len(vals) == 3 and max(abs(v) for v in vals) > 1000.0 and mode == "div":
         for off, v in zip(offs, vals):
             struct.pack_into("<d", d, off, v / 100.0)
         print("  div @%d %s -> %s" % (
             k, tuple(round(v, 2) for v in vals),
             tuple(round(v / 100.0, 3) for v in vals)))
         ndiv += 1
-    i = k + 1
+    if len(vals) == 3 and mode == "mul":
+        for off, v in zip(offs, vals):
+            struct.pack_into("<d", d, off, v * 100.0)
+        print("  mul @%d %s -> %s" % (
+            k, tuple(round(v, 4) for v in vals),
+            tuple(round(v * 100.0, 3) for v in vals)))
+        ndiv += 1
+    i = max(k + 1, rec_end)
 print("divided triples:", ndiv)
 
 # (b) unit declarations by NAME anchor (never blind): first D-double after

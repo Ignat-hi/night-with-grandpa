@@ -1,7 +1,8 @@
 // Night with Grandpa — channel-count-aware submix fold. See GNSpatialDownmix.h for
-// the UE 5.8 API mapping (USubmixEffect and FSubmixEffectKernel do not exist in
-// 5.8.3) and for why the gain matrix defers to the engine's own Ac-3 downmix
-// tables instead of reimplementing one.
+// the UE 5.9 API mapping (USubmixEffect and FSubmixEffectKernel do not exist in
+// 5.9 — re-read against E:\fortnite\UE_5.9 on 2026-12-07) and for why the gain
+// matrix defers to the engine's own Ac-3 downmix tables instead of reimplementing
+// one.
 
 #include "GNSpatialDownmix.h"
 
@@ -46,11 +47,6 @@ namespace GNPrivate
 	constexpr float DefaultCrossoverHz = 120.0f;
 	constexpr float DefaultIldDb = 9.0f;
 
-	/** The engine's own channel-map cache stride. AUDIO_MIXER_MAX_OUTPUT_CHANNELS = 8
-	 *  (AudioMixerCore/Public/AudioMixer.h:70) == ChannelMapMaxNumChannels = 8
-	 *  (DSP/ChannelMap.h:11). */
-	constexpr int32 ChannelMapStride = FGNDownmixMatrix::MaxChannels;
-
 	/** One source-bearing channel pair and how lateral it sits. */
 	struct FGNPairRoute
 	{
@@ -60,7 +56,11 @@ namespace GNPrivate
 		float Lateral;
 	};
 
-	// L/R hard lateral (180 deg), Ls/Rs rear-side (135 deg), Lb/Rb rear-back (150 deg).
+	// The value is the SINE of the azimuth off the front axis, not the azimuth in
+	// degrees: L/R hard lateral sin(90 deg) = 1, Ls/Rs rear-side sin(135 deg) =
+	// 0.70710678, Lb/Rb rear-back sin(150 deg) = 0.5. This line used to label the
+	// L/R pair "180 deg", whose sine is 0 (the rear) — the opposite of the hard
+	// lateral the struct means.
 	constexpr FGNPairRoute PairRoutes[FGNSpatialDspState::NumPairs] =
 	{
 		{ FGNDownmixMatrix::ChL,  FGNDownmixMatrix::ChR,  1.0f },
@@ -109,13 +109,13 @@ namespace GNPrivate
 		OutFar = Norm;
 	}
 
-	/** RBJ one-pole coefficient, A = exp(-2*pi*CutoffHz / SampleRate). The -3 dB
+	/** One-pole alpha, A = 1 - exp(-2*pi*CutoffHz / SampleRate). The -3 dB
 	 *  point of the resulting filter is CutoffHz to within 0.07 % at 120 Hz /
 	 *  48 kHz and 0.15 % at 1600 Hz / 48 kHz, so naming the corner as the -3 dB
 	 *  frequency is honest at every frequency this module uses. */
 	float OnePoleCoefficient(float CutoffHz, float InSampleRate)
 	{
-		return FMath::Exp(-2.0f * UE_PI * CutoffHz / InSampleRate);
+		return 1.0f - FMath::Exp(-2.0f * UE_PI * CutoffHz / InSampleRate);
 	}
 
 	/** A short, reflection-free name for the debug string. */
@@ -187,6 +187,19 @@ bool FGNDownmixMatrix::IsBypass(EGNOutputMode Mode, int32 SubmixChannels, int32 
 	// THE CHANNEL CROSSOVER. False — i.e. actually fold — only when the device is
 	// strictly narrower than the submix. A 7.1.4 device therefore takes a bit-exact
 	// copy and the kernel's DSP state is never even advanced.
+	//
+	// ⚠ THIS IS THE RULE THAT MAKES THE WHOLE STAGE A NO-OP ON THIS PROJECT'S
+	// HARDWARE, and it is recorded here rather than changed, because changing it is
+	// a product decision. The engine slaves the submix width to the device width
+	// (FMixerSubmix::NumChannels, AudioMixerSubmix.cpp:1338-1341, :466), so
+	// SubmixChannels == DeviceChannels on every block and this comparison is
+	// always true. The kernel is therefore reached only through an explicit
+	// BypassPassthrough check — never for DSP. The two ways out, if the owner wants
+	// the fold audible: (a) delete the channel crossover and always process
+	// (removes the "bit-exact on a wide device" property), or (b) force the submix
+	// to a fixed 8 channels independent of the endpoint (needs a submix asset /
+	// engine setting, and makes NumChannels != NumDeviceChannels). Neither is
+	// taken here; the w99 RV13-1 decision is report-only.
 	return DeviceChannels >= SubmixChannels;
 }
 
@@ -196,32 +209,34 @@ void FGNDownmixMatrix::BuildMatrix(int32 InChannels, int32 OutChannels, EGNOutpu
 
 	const int32 In = FMath::Clamp(InChannels, 1, MaxChannels);
 	const int32 Out = FMath::Clamp(OutChannels, 1, MaxChannels);
-	const int32 Stride = GNPrivate::ChannelMapStride;
 
 	// --- DEFER TO THE ENGINE'S OWN DOWNMIX ---------------------------------
 	// Audio::FMixerDevice::Get2DChannelMap (AudioMixerDevice.h:275, AUDIOMIXER_API
 	// so it links through this module's existing AudioMixer dependency) is the
 	// public door onto the hardcoded "Tables based on Ac-3 down-mixing" in
 	// SignalProcessing/Private/ChannelMap.cpp:10-11. It is the same table
-	// FMixerSubmix::DownmixBuffer (AudioMixerSubmix.h:367) and the mixer's own
+	// FMixerSubmix::DownmixBuffer (AudioMixerSubmix.h:371) and the mixer's own
 	// source/bus/endpoint paths use (AudioMixerChannelMaps.cpp:37).
 	//
 	// LAYOUT. The cache is a TArray<TArray<float>> (AudioMixerChannelMaps.cpp:12)
 	// and Get2DChannelMap COPIES the one entry for the requested config (:73), so the
-	// result begins at index 0 — there is no cache offset to skip. Inside a generic
-	// entry the values are Block[out * 8 + in] with a length of Out*8, i.e.
-	// output-major over a stride of ChannelMapMaxNumChannels = 8
-	// (Create2DGenericInputChannelMap, ChannelMap.cpp:219-238). That is
-	// EChannelMapOrder::OutputMajorOrder, the order the mixer demands of its maps
-	// (AudioMixerChannelMaps.cpp:94), so the numbers drop in with no transpose.
+	// result begins at index 0 — there is no cache offset to skip. On the generic
+	// path the entry is the COMPACT, INPUT-MAJOR Block[in * Out + out] with a length
+	// of In*Out, not output-major over a stride of 8. The producer is
+	// Create2DGenericInputChannelMap (ChannelMap.cpp:228-235), which appends
+	// Matrix[out * 8 + in] inside an input-outer / output-inner loop; the
+	// OutputMajorOrder its caller requested is then a no-op, because the transpose
+	// only runs for InputMajorOrder (:427-430). The engine's own consumer proves the
+	// order: DownmixBuffer reads Gains[in * NumDestinationChannels + out]
+	// (BufferVectorOperations.cpp:1101). So the copy below transposes explicitly.
 	//
 	// WIDTHS THAT ARE NOT THE GENERIC PATH. Create2DChannelMap (ChannelMap.cpp:412-423)
 	// special-cases 1 and 4 input channels and NEITHER result can be read with the
 	// indexing above: the mono path emits exactly Out values (:257, :263) and the
-	// quad path emits 4*Out values in INPUT-major order (:319-357) despite the
-	// OutputMajorOrder its caller requested. So 1 and 4 input channels are excluded
-	// here and take the identity fallback — which is also the right answer, because a
-	// 1- or 4-channel input is an UPMIX request rather than a fold.
+	// quad path emits 4*Out values in INPUT-major order (:319-357). So 1 and 4 input
+	// channels are excluded here and take the identity fallback — which is also the
+	// right answer, because a 1- or 4-channel input is an UPMIX request rather than a
+	// fold.
 	//
 	// The block is still VALIDATED before it is trusted, because the layout above is
 	// read out of engine internals rather than off a header contract. Better a
@@ -237,7 +252,7 @@ void FGNDownmixMatrix::BuildMatrix(int32 InChannels, int32 OutChannels, EGNOutpu
 	if (bGenericPath)
 	{
 		Audio::FMixerDevice::Get2DChannelMap(false, In, Out, false, EngineMap);
-		if (EngineMap.Num() >= Out * Stride)
+		if (EngineMap.Num() >= In * Out)
 		{
 			Block = EngineMap.GetData();
 		}
@@ -251,7 +266,7 @@ void FGNDownmixMatrix::BuildMatrix(int32 InChannels, int32 OutChannels, EGNOutpu
 		{
 			for (int32 i = 0; i < In; ++i)
 			{
-				const float Gain = Block[o * Stride + i];
+				const float Gain = Block[i * Out + o];
 				// A downmix gain is never above unity. An all-zero entry is
 				// Get2DChannelMap's own unsupported-configuration fallback
 				// (AudioMixerChannelMaps.cpp:46), caught by the sum test below.
@@ -272,7 +287,7 @@ void FGNDownmixMatrix::BuildMatrix(int32 InChannels, int32 OutChannels, EGNOutpu
 		{
 			for (int32 i = 0; i < In; ++i)
 			{
-				OutGains[o][i] = Block[o * Stride + i];
+				OutGains[o][i] = Block[i * Out + o];
 			}
 		}
 	}
@@ -326,10 +341,13 @@ void FGNDownmixMatrix::BuildMatrix(int32 InChannels, int32 OutChannels, EGNOutpu
 
 	// --- THE BINAURAL REPLACEMENT -----------------------------------------
 	// Everything above is the engine's or a documented correction to it. The head
-	// model is NOT in the engine: there is no binaural fold anywhere in 5.8, which
-	// is the entire reason this module exists. Only the pair gains are replaced —
-	// the interaural DELAY cannot be expressed in a matrix at all and lives in the
-	// kernel's per-pair delay lines.
+	// model is NOT available as a submix fold: re-read against E:\fortnite\UE_5.9
+	// on 2026-12-07, the engine's only ITD support is per-source
+	// (Engine/Plugins/Runtime/Spatialization, ITDSpatializationSourceSettings.h:
+	// 10-24 — a USpatializationPluginSourceSettingsBase), and there is no binaural
+	// fold anywhere in 5.9, which is the entire reason this module exists. Only the
+	// pair gains are replaced — the interaural DELAY cannot be expressed in a matrix
+	// at all and lives in the kernel's per-pair delay lines.
 	if (Mode == EGNOutputMode::HeadphonesBinaural && Out == 2)
 	{
 		// Centre is on-axis: no lateral, so no ILD and no ITD, and it keeps the
@@ -444,6 +462,15 @@ void FGNSpatialDownmixKernel::OnPresetChanged()
 		CurrentSettings = FGNSpatialDownmixSettings();
 	}
 
+	// PUBLISH THE ASSET'S THREE TRIMS. BuildMatrix and the LFE filter read the
+	// FGNDownmixMatrix statics, and until this line the designer-facing
+	// LfeGainDb / LfeCrossoverHz / BinauralIldDb were written by nobody: editing
+	// them on the preset did nothing, while the statics' defaults decided the mix.
+	// One owner, fed from the asset copy on every preset change (including Init).
+	FGNDownmixMatrix::SetLfeGainDb(CurrentSettings.LfeGainDb);
+	FGNDownmixMatrix::SetCrossoverHz(CurrentSettings.LfeCrossoverHz);
+	FGNDownmixMatrix::SetIldDb(CurrentSettings.BinauralIldDb);
+
 	// The LFE corner comes from the FGNDownmixMatrix static rather than from
 	// CurrentSettings, so the filter and the matrix can never disagree about it.
 	LfeCoefficient = GNPrivate::OnePoleCoefficient(FGNDownmixMatrix::GetCrossoverHz(), SampleRate);
@@ -467,8 +494,8 @@ void FGNSpatialDownmixKernel::OnPresetChanged()
 void FGNSpatialDownmixKernel::PassThrough(const float* RESTRICT In, float* RESTRICT Out, int32 NumSamples)
 {
 	// NOT a no-op. The mixer memcpy's the effect's output back over its input
-	// whenever ProcessAudio returns true (AudioMixerSubmix.cpp:1954), so "bypass"
-	// in 5.8 means copying. Returning without writing would leave the output buffer
+	// whenever ProcessAudio returns true (AudioMixerSubmix.cpp:1981), so "bypass"
+	// in 5.9 means copying. Returning without writing would leave the output buffer
 	// holding whatever the previous effect in the chain left there.
 	// FSubmixEffectStereoToQuad does the same copy (SubmixEffectStereoToQuad.cpp:24).
 	FMemory::Memcpy(Out, In, sizeof(float) * NumSamples);
@@ -484,6 +511,14 @@ void FGNSpatialDownmixKernel::EnsureConfiguration(int32 SubmixChannels, int32 De
 	{
 		return;
 	}
+
+	// THE DSP STATE BELONGS TO THE OLD CONFIGURATION. A revision bump means the
+	// mode or a trim moved; the delay rings and filter memory were primed by the
+	// previous layout, and carrying them into a different matrix is at best a
+	// transient of stale samples and at worst an audible echo of the old mode.
+	// The cost is one block of filter settling on a settings change, which is the
+	// intended behaviour of Reset().
+	Dsp.Reset();
 
 	CachedMode = FGNDownmixMatrix::ResolveMode(CurrentSettings.Mode, DeviceChannels);
 
@@ -503,9 +538,9 @@ void FGNSpatialDownmixKernel::EnsureConfiguration(int32 SubmixChannels, int32 De
 void FGNSpatialDownmixKernel::OnProcessAudio(const FSoundEffectSubmixInputData& InData, FSoundEffectSubmixOutputData& OutData)
 {
 	// BOTH buffers are the same width by construction. GenerateEffectChainAudio
-	// asserts InAudioBuffer.Num() == OutBuffer.Num() (AudioMixerSubmix.cpp:1904),
-	// sets OutputData.NumChannels to the submix's own width (:1911) and memcpy's
-	// sizeof(float) * NumSamples back over the input (:1954). There is therefore no
+	// asserts InAudioBuffer.Num() == OutBuffer.Num() (AudioMixerSubmix.cpp:1931),
+	// sets OutputData.NumChannels to the submix's own width (:1938) and memcpy's
+	// sizeof(float) * NumSamples back over the input (:1981). There is therefore no
 	// way to emit a narrower buffer from here, which is why the fold is in place and
 	// zeroes the tail instead of shrinking.
 	const int32 NumChannels = FMath::Clamp(InData.NumChannels, 1, FGNDownmixMatrix::MaxChannels);
@@ -520,7 +555,11 @@ void FGNSpatialDownmixKernel::OnProcessAudio(const FSoundEffectSubmixInputData& 
 	float* const Out = OutData.AudioBuffer->GetData();
 	const int32 NumSamples = InData.NumFrames * NumChannels;
 
-	if (OutData.AudioBuffer->Num() < NumSamples)
+	// BOTH sides, not only the output. The kernel reads NumSamples floats from the
+	// input below; trusting the output width alone would read past the input buffer
+	// on a short block, which is the one failure mode that is memory-unsafe rather
+	// than merely wrong.
+	if (InData.AudioBuffer->Num() < NumSamples || OutData.AudioBuffer->Num() < NumSamples)
 	{
 		return;
 	}
@@ -617,13 +656,16 @@ void FGNSpatialDownmixKernel::OnProcessAudio(const FSoundEffectSubmixInputData& 
 				// Far ear: the matrix's far gain, THEN the interaural delay, THEN
 				// the head-shadow low-pass. Order matters — filtering before the
 				// delay would put the shelf on the wrong spectrum for the arrival.
+				// The left source feeds the RIGHT ear (ear index 1) and the right
+				// source feeds the LEFT ear (index 0), each with its own ring and
+				// filter state: sharing one would interleave two delay lines.
 				const float FarLeft = Dsp.LowPass(
-					Dsp.FarShelfState[p],
-					Dsp.Delayed(p, InFrame[LeftCh] * Gains[1][LeftCh], PairItdSamples[p]),
+					Dsp.FarShelfState[p][1],
+					Dsp.Delayed(p, 1, InFrame[LeftCh] * Gains[1][LeftCh], PairItdSamples[p]),
 					ShelfCoefficient);
 				const float FarRight = Dsp.LowPass(
-					Dsp.FarShelfState[p],
-					Dsp.Delayed(p, InFrame[RightCh] * Gains[0][RightCh], PairItdSamples[p]),
+					Dsp.FarShelfState[p][0],
+					Dsp.Delayed(p, 0, InFrame[RightCh] * Gains[0][RightCh], PairItdSamples[p]),
 					ShelfCoefficient);
 
 				OutFrame[1] += FarLeft;
@@ -736,12 +778,20 @@ namespace GNPrivate
 			return 0;
 		}
 
-		// FAudioDeviceManager::GetAudioDeviceFromWorldContext (AudioDeviceManager.h:110)
-		// then FAudioDevice::GetMaxChannels (AudioDevice.h:652), which is the
-		// engine's own answer for the device width — no assumption of stereo
-		// anywhere on this path.
+		// THE WIDTH IS THE MIXER'S DEVICE CHANNEL COUNT, NOT GetMaxChannels.
+		// FAudioDevice::GetMaxChannels (AudioDevice.h:655) is the concurrent-VOICE
+		// cap — the thing AudioMaxChannels feeds — and on this project it reads 32.
+		// The speaker count is FMixerDevice::GetNumDeviceChannels
+		// (AudioMixer/Public/AudioMixerDevice.h:260), i.e. PlatformInfo.NumChannels.
+		// Using the voice cap here made the diagnostic claim a 32-channel device on a
+		// stereo endpoint and turned every bypass verdict into a false "no".
 		FAudioDevice* const AudioDevice = FAudioDeviceManager::GetAudioDeviceFromWorldContext(World);
-		return AudioDevice != nullptr ? FMath::Max(0, AudioDevice->GetMaxChannels()) : 0;
+		if (AudioDevice == nullptr)
+		{
+			return 0;
+		}
+		const Audio::FMixerDevice* const Mixer = FAudioDeviceManager::GetAudioMixerDeviceFromWorldContext(World);
+		return Mixer != nullptr ? FMath::Max(0, Mixer->GetNumDeviceChannels()) : 0;
 	}
 }
 
@@ -799,6 +849,14 @@ bool UGNSpatialDownmixLibrary::AttachToMasterSubmix(USoundSubmix* Submix)
 		return false;
 	}
 
+	// ROOTED, because nothing else references it. The submix effect chain holds the
+	// preset weakly (FSoundEffectSubmix is a TSharedPtr the mixer owns), and a
+	// transient-package object with no strong UPROPERTY reference is exactly what
+	// the GC collects. The comment on the constructor used to say the chain kept it
+	// alive; it does not, so the stage could vanish on any GC pass and the fold
+	// would silently stop. Detach unroots it.
+	Effect->AddToRoot();
+
 	// Seed the asset copy from the runtime statics so a freshly attached effect
 	// agrees with the module's current state instead of reverting to the UPROPERTY
 	// defaults for one block.
@@ -819,7 +877,7 @@ bool UGNSpatialDownmixLibrary::AttachToMasterSubmix(USoundSubmix* Submix)
 	else
 	{
 		// UAudioMixerBlueprintLibrary::AddMasterSubmixEffect (:228), the same call for
-		// the master submix. Both are the 5.8 replacements for the
+		// the master submix. Both are the 5.9 replacements for the
 		// USubmix::AddSubmixEffect the brief asked for; that function does not exist.
 		UAudioMixerBlueprintLibrary::AddMasterSubmixEffect(World, Effect);
 	}
@@ -852,6 +910,10 @@ void UGNSpatialDownmixLibrary::DetachFromMasterSubmix(USoundSubmix* Submix)
 		{
 			UAudioMixerBlueprintLibrary::RemoveMasterSubmixEffect(World, Effect);
 		}
+		// Balanced with AddToRoot in AttachToMasterSubmix. RemoveSubmixEffect only
+		// takes it off the chain; without this the preset outlives the stage as a
+		// permanent root.
+		Effect->RemoveFromRoot();
 	}
 }
 
@@ -862,11 +924,13 @@ FString UGNSpatialDownmixLibrary::DescribeGNSpatialOutputState()
 	const int32 DeviceChannels = RealDeviceChannels > 0 ? RealDeviceChannels : 2;
 	const EGNOutputMode Resolved = FGNDownmixMatrix::ResolveMode(Requested, DeviceChannels);
 
-	// The submix width this module normally sees. FMixerSubmix::NumChannels is
-	// slaved to the device count (AudioMixerSubmix.cpp:1338-1341, :466), so 8 is the
-	// widest a buffer this effect is handed can be, and quoting it makes the bypass
-	// verdict reproducible instead of dependent on an invisible engine field.
-	const int32 AssumedSubmixChannels = FGNDownmixMatrix::MaxChannels;
+	// THE SUBMIX WIDTH IS THE DEVICE WIDTH. FMixerSubmix::NumChannels is slaved to
+	// MixerDevice->GetNumDeviceChannels() (AudioMixerSubmix.cpp:1347-1350, :473) and
+	// the block's NumChannels is that same value (:1938), so a fixed 8 was a
+	// fiction that made the bypass line read "no" on a stereo endpoint whose kernel
+	// can only ever take the bypass branch. Reporting the device width describes the
+	// buffer the effect actually receives.
+	const int32 AssumedSubmixChannels = DeviceChannels;
 
 	const bool bBypass = FGNDownmixMatrix::IsBypass(Resolved, AssumedSubmixChannels, DeviceChannels);
 	const int32 ModeWidth = FGNDownmixMatrix::GetModeOutputWidth(Resolved);

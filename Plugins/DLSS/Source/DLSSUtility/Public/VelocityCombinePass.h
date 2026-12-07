@@ -27,7 +27,5 @@ extern DLSSUTILITY_API FRDGTextureRef AddVelocityCombinePass(
 	FRDGTextureRef InSceneDepthTexture,
 	FRDGTextureRef InVelocityTexture,
 	FRDGTextureRef AlternateMotionVectorTexture,
-	FIntRect InputViewRect,
-	FIntRect DLSSOutputViewRect,
-	FVector2f TemporalJitterPixels
+	FIntRect InputViewRect
 );

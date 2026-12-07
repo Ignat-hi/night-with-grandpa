@@ -13,9 +13,11 @@
 //     GrandpaNightGameMode.h/.cpp), which is the authority and was untouched;
 //   * GDD.md:166-170, which is the design being policed.
 //
-// Every engine claim below was re-checked against the INSTALLED 5.8.3 source
-// under C:\Users\Ignat\UE5.8\UE_5.8 rather than carried over from the mangled
-// copy, and the citation is at the call site.
+// Every engine claim below was re-checked against the INSTALLED 5.9 source
+// under E:\fortnite\UE_5.9 rather than carried over from the mangled copy, and
+// the citation is at the call site. (RV20-F5: this block used to name a 5.8.3
+// tree at C:\Users\Ignat\UE5.8\UE_5.8, which is not the engine this project
+// builds — NightWithGrandpa.uproject says "EngineAssociation": "5.9".)
 //
 // TWO PLACES WHERE THE RECONSTRUCTION IS DELIBERATELY NOT FAITHFUL:
 //
@@ -48,8 +50,15 @@
 //      test that pins the whole stealth contract, and it is why sprint being
 //      unreachable (the bug the chase work fixed) was a gameplay loss and not
 //      a cosmetic one: the top rung of the ladder IS the chase.
-//   2. The footstep rate limit rejects a burst. Distance-based, not
-//      time-based, so it is pure arithmetic over the real tunables.
+//   2. The footstep rate limit, split into its two honest halves. The real
+//      predicate — the velocity gate, the `>=` boundary and the
+//      LastFootstepLocation reset — is driven through AGNCharacter::Tick and
+//      observed on the shipped [GNLog] chase-noise line
+//      (FootstepRateLimitDrivesTheRealTick, world-requiring). The cadence
+//      arithmetic that no single Tick can express is world-free
+//      (FootstepCadenceFollowsTheTwoSpeeds). It used to be one world-free test
+//      asserting a COPY of the comparison, which could not fail when the
+//      product line moved (RV20-F1).
 //   3. The chase trigger fires at the right noise level — i.e. only a landing
 //      or a sprint escalates Grandpa to Charge, and only a walk escalates him
 //      to Stalk. This is (1) restated as the decision the AI actually makes.
@@ -72,7 +81,7 @@
 //      a Success that measured nothing. It was a `SkipWithReason` until
 //      2026-10-04 and it fired.
 //   9. A fall ends CHASE_2. The reachable half is now ASSERTED, not skipped:
-//      FGNGameModeTestAccessor::SetPlayerCharacter (Tests/GNTestAccessors.h:99)
+//      FGNGameModeTestAccessor::SetPlayerCharacter (Tests/GNTestAccessors.h:160)
 //      landed after this test was written and the skip was never revisited, so
 //      the missing test seam stopped being one. With a live-player NEGATIVE
 //      CONTROL, because UpdateChase treats a NULL player as Captured and would
@@ -89,10 +98,11 @@
 //     whose trigger hour has been reached opens, and one that has not does
 //     not — is asserted in (4) against the CDO table.
 //   * The escape and lose geometry resolving a real beat. Needs the actual
-//     L_ParkNight / L_TowerNight geometry. CORRECTED 2026-09-29: the level
-//     EXISTS. `Content\GrandpaNight\Maps\L_TowerNight.umap` is 114 544 bytes,
-//     written 29.09 06:53:42, and its shaft shell spans world Z 270..1712.
-//     So this is NOT blocked on a missing map any more - and that makes the
+//     L_ParkNight / L_TowerNight geometry. The level EXISTS. RV20-F4: the
+//     114 544-byte figure this header carried was stale; `L_TowerNight.umap`
+//     re-measured 219 867 bytes (AGENTS.md §4, fourth truth pass, 2026-10-05).
+//     Treat any `.umap` size as a moving target - re-measure it, never inherit
+//     one. So this is NOT blocked on a missing map - and that makes the
 //     contract MORE relevant, not less, because the new geometry is what
 //     makes it FAIL. AS OF 2026-10-04 the decidable half (row identity, gate
 //     SHAPE, the shipped 6000 / 1960 values) is ASSERTED in test 8 and the
@@ -101,18 +111,18 @@
 //   * That a fall kills the player. Split, because the two halves have
 //     different answers and lumping them is what kept this one a skip:
 //       - THE LANDING, i.e. AGNCharacter::Landed comparing DropHeight against
-//         FallDeathHeight (150 cm, GNCharacter.h:1092) and calling TriggerDeath
-//         (GNCharacter.cpp:746-748). STILL unexercised, and genuinely so: it
+//         FallDeathHeight (150 cm, GNCharacter.h:1325) and calling TriggerDeath
+//         (GNCharacter.cpp:963-965). STILL unexercised, and genuinely so: it
 //         needs a physics scene, a floor and a real fall, because
 //         OnMovementModeChanged is what records FallStartZ and a character
 //         teleported downward never enters MOVE_Falling. Reported in test 9 as
 //         an AddFinding, because test 9 now asserts something that can fail.
 //       - THE BEAT HALF, i.e. UpdateChase resolving an open beat as Captured
-//         off PlayerCharacter->IsDead() (GrandpaNightGameMode.cpp:1627-1631).
+//         off PlayerCharacter->IsDead() (GrandpaNightGameMode.cpp:2733-2737).
 //         NO LONGER unexercised. The blocker this file recorded for it -
 //         "needs a wired PlayerCharacter, and BeginPlay latched it to null in
 //         this fixture" - was a missing test seam, and the seam landed:
-//         FGNGameModeTestAccessor::SetPlayerCharacter, Tests/GNTestAccessors.h:99.
+//         FGNGameModeTestAccessor::SetPlayerCharacter, Tests/GNTestAccessors.h:160.
 //         It is asserted in test 9 with a live-player negative control, because
 //         UpdateChase treats a NULL player as Captured and would otherwise hand
 //         the test its answer.
@@ -120,60 +130,61 @@
 //     evidence for a PIE run, and the greps for it are in the summary that
 //     accompanied this file.
 //
-// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED 5.8.3 HEADER
-// -----------------------------------------------------------
-// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4297-4302
+// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED 5.9 HEADER
+// ---------------------------------------------------------
+// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4773-4778
 //
 //     #define IMPLEMENT_SIMPLE_AUTOMATION_TEST( TClass, PrettyName, TFlags ) \
 //         IMPLEMENT_SIMPLE_AUTOMATION_TEST_PRIVATE(TClass, FAutomationTestBase, \
 //             PrettyName, TFlags, __FILE__, __LINE__) \
 //         namespace { TClass TClass##AutomationTestInstance( TEXT(#TClass) ); }
 //
-// …expanding through the macro at :4121-4150, whose two static_asserts are why
-// the flag choice is not arbitrary:
+// The expansion carries two static_asserts, and they are why the flag choice is
+// not arbitrary:
 //
-//   :4127  static_assert(!!((TFlags) & EAutomationTestFlags_ApplicationContextMask),
+//   :4601  static_assert(!!((TFlags) & EAutomationTestFlags_ApplicationContextMask),
 //              "AutomationTest has no application flag. It shouldn't run.")
-//   :4128-4134  static_assert( one of exactly-one-of
+//   :4602-4608  static_assert( one of exactly-one-of
 //              SmokeFilter | EngineFilter | ProductFilter | PerfFilter |
 //              StressFilter | NegativeFilter, from EAutomationTestFlags_FilterMask )
 //
 // and the masks, quoted from the same file:
 //
-//   :144  EAutomationTestFlags_ApplicationContextMask = EditorContext |
+//   :151  EAutomationTestFlags_ApplicationContextMask = EditorContext |
 //              ClientContext | ServerContext | CommandletContext | ProgramContext
-//   :149  EAutomationTestFlags_FilterMask = SmokeFilter | EngineFilter |
+//   :156  EAutomationTestFlags_FilterMask = SmokeFilter | EngineFilter |
 //              ProductFilter | PerfFilter | StressFilter | NegativeFilter
 //
 // So: at least one application context, EXACTLY ONE filter. ProductFilter, not
 // EngineFilter, because these assert a PROJECT design decision (a 20 s chase, a
 // 0.75 loudness threshold) rather than engine behaviour — the same call
-// GNNThreatCollisionTests.cpp:139-140 and GNAudioDirectorTests.cpp:89-92 make.
+// GNNThreatCollisionTests.cpp:162 and GNAudioDirectorTests.cpp:119 make
+// (re-pointed 2026-12-06: the old :139-140 / :89-92 pointed at prose, not at the flag).
 // EditorContext | CommandletContext because the whole file is headless by
 // construction and needs no game window and no LocalPlayer, so ClientContext is
-// deliberately absent. It does NOT set NonNullRHI (:105), so it stays runnable
+// deliberately absent. It does NOT set NonNullRHI (:106), so it stays runnable
 // under a null-RHI commandlet; nothing below touches the RHI.
 //
 // The assertion helpers used below and their exact signatures, same header:
-//   :2603  CORE_API bool TestTrue(const TCHAR* What, bool Value);
-//   :2367  CORE_API bool TestFalse(const TCHAR* What, bool Value);
-//   :1988  CORE_API bool TestEqual(const TCHAR* What, const float Actual,
+//   :2742  CORE_API bool TestTrue(const TCHAR* What, bool Value);
+//   :2506  CORE_API bool TestFalse(const TCHAR* What, bool Value);
+//   :2127  CORE_API bool TestEqual(const TCHAR* What, const float Actual,
 //                                  const float Expected,
 //                                  float Tolerance = UE_KINDA_SMALL_NUMBER);
-//   :1985  CORE_API bool TestEqual(const TCHAR* What, const int32 Actual,
+//   :2124  CORE_API bool TestEqual(const TCHAR* What, const int32 Actual,
 //                                  const int32 Expected);
-//   :2247  CORE_API bool TestGreaterThan(const TCHAR* What, const float Actual,
+//   :2386  CORE_API bool TestGreaterThan(const TCHAR* What, const float Actual,
 //                                        const float Expected,
 //                                        float Tolerance = UE_KINDA_SMALL_NUMBER);
-//   :2245  CORE_API bool TestLessThan(const TCHAR* What, const float Actual,
+//   :2384  CORE_API bool TestLessThan(const TCHAR* What, const float Actual,
 //                                     const float Expected,
 //                                     float Tolerance = UE_KINDA_SMALL_NUMBER);
-//   :224   CORE_API void AddWarning(const FString& WarningMessage);
-//   :2449  inline bool TestNotNull(const TCHAR* What, const ValueType* Pointer)
+//   :272   CORE_API void AddWarning(const FString& WarningMessage);
+//   :2588  inline bool TestNotNull(const TCHAR* What, const ValueType* Pointer)
 //
 // THREE OF THOSE ARE LOAD-BEARING AND EASY TO GET WRONG:
 //
-//   * TestEqual HAS NO ENUM OVERLOAD. :1985-2003 lists int32, int64, SIZE_T,
+//   * TestEqual HAS NO ENUM OVERLOAD. :2124-2142 lists int32, int64, SIZE_T,
 //     float, double, FVector, FTransform, FRotator, FColor, FLinearColor,
 //     const TCHAR*, FStringView, FString, FUtf8StringView, FText and FName —
 //     and nothing else. So every enum comparison in this file casts BOTH sides
@@ -193,20 +204,28 @@
 // to that root and not "../". Everything included below is in Core, CoreUObject
 // or Engine, all of which are already PUBLIC dependencies (Build.cs:14-16).
 //
-// NOT YET EXECUTED. This file has been compiled by nothing and run by nothing:
-// the build was off limits in the pass that wrote it, because the editor is
-// held open by another agent and UBT fails under a live Live Coding mutex
-// (README §5 — kill -> build -> relaunch, in that order).
-// UNVERIFIED: that this file compiles. What would settle it: build the module
-// (GrandpaNight.Build.cs needs no change) and run
-//   Automation RunTests NightWithGrandpa.GNChase
-// UNVERIFIED: that FScopedChaseWorld below builds a usable world in this
-// project's editor and commandlet configurations. It is transcribed from the
-// same engine-blessed pattern as GNNThreatCollisionTests.cpp's FScopedTestWorld
-// (itself from Engine/Source/Developer/CQTest/Private/Components/
-// ActorTestSpawner.cpp:80-93). If it cannot, the world-backed tests SKIP with a
-// warning naming the reason — a skipped assertion is not a passing one, so the
-// skip is itself the signal to investigate rather than a pass.
+// ⛔ SUPERSEDED (RV20-F5): the block that stood here said "NOT YET EXECUTED.
+// This file has been compiled by nothing and run by nothing". That was written
+// while the build was off limits and had already stopped being true. Receipt
+// from the 2026-11-23 -nullrhi run, _staging\testrun_w300final_nullrhi.log.copy:
+//   :4491  Result={Success} Path={NightWithGrandpa.GNChase.Beats.ChaseLureReachesItsOwnGates}
+//   :4594  Result={Success} Path={...Beats.ThreatStateMappingIsDeclaredNotForced}
+//   :4613  Result={Success} Path={...Noise.ChaseTriggerFiresAtTheRightNoiseLevel}
+//   :4619  Result={Success} Path={...Noise.FootstepRateLimitRejectsBurst}
+//   :4625  Result={Success} Path={...Noise.NoiseLadderSeparatesGaitThresholds}
+//   :4640  Result={Success} Path={...Stamina.DrainsAndRecoversMonotonically}
+//   :4662  Result={Success} Path={...Stamina.ExhaustionBlocksSprintUntilReserveReturns}
+//   :4684  Result={Success} Path={...Stamina.FallDeathEndsCHASE_2}
+// (FootstepRateLimitRejectsBurst is the pre-split name of the cadence test
+// below; the paths in this list are the roster of that run, not today's.)
+// That receipt also settles the world fixture: the four world-backed paths in
+// it ran and succeeded, so FScopedChaseWorld does build a usable world here.
+// It is transcribed from the same engine-blessed pattern as
+// GNNThreatCollisionTests.cpp's FScopedTestWorld (itself from
+// Engine/Source/Developer/CQTest/Private/Components/ActorTestSpawner.cpp:80-93).
+// If it ever stops building one, the world-backed tests SKIP with a warning
+// naming the reason — a skipped assertion is not a passing one, so the skip is
+// itself the signal to investigate rather than a pass.
 
 #include "Misc/AutomationTest.h"
 
@@ -235,10 +254,19 @@
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
 
+// The real-Tick footstep test observes the shipped [GNLog] chase-noise line,
+// which is the only channel AGNCharacter exposes for a footstep (OnFootstepTaken
+// is a BlueprintImplementableEvent and LastFootstepLocation is protected). These
+// are the same four headers GNTerminalStateTests uses for its sink.
+#include "HAL/CriticalSection.h"
+#include "Misc/OutputDevice.h"
+#include "Misc/OutputDeviceRedirector.h"
+#include "Misc/ScopeLock.h"
+
 namespace GNChaseTestPrivate
 {
 	// Quoted in the file header. Exactly one filter (ProductFilter,
-	// AutomationTest.h:133), at least one application context (:144).
+	// AutomationTest.h:156), at least one application context (:151).
 	static constexpr EAutomationTestFlags GNChaseTestFlags =
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
 
@@ -284,9 +312,9 @@ namespace GNChaseTestPrivate
 	 * error, so every test that called it failed no matter what the code did. It
 	 * was pinning a real production defect (FindChaseBeatRule indexed the table
 	 * by the enum ORDINAL while the None sentinel occupies ordinal 0), that
-	 * defect is fixed (GrandpaNightGameMode.cpp:700 indexes with
+	 * defect is fixed (GrandpaNightGameMode.cpp:2388 indexes with
 	 * `static_cast<int32>(Beat) - 1`, and CheckChaseTriggers maps row N to enum
-	 * N+1 at :769), and the assertion was rewritten rather than deleted.
+	 * N+1 at :2467), and the assertion was rewritten rather than deleted.
 	 *
 	 * WHY IT WAS REWRITTEN RATHER THAN DELETED, because the reasoning generalises.
 	 * A test whose failure text describes a bug that no longer exists is worse
@@ -320,7 +348,7 @@ namespace GNChaseTestPrivate
 		// The enumerator window a row can be named by. EGNChaseBeat is
 		// None=0, YardSprint=1, TowerClimb=2, so rows map to values 1..2 and
 		// CheckChaseTriggers refuses anything outside it (GrandpaNightGameMode.cpp
-		// :770, which marks the row fired and logs "reason=no-enumerator").
+		// :2468-2477, which marks the row fired and logs "reason=no-enumerator").
 		const int32 FirstRealBeat = static_cast<int32>(EGNChaseBeat::YardSprint);
 		const int32 LastRealBeat = static_cast<int32>(EGNChaseBeat::TowerClimb);
 
@@ -338,12 +366,12 @@ namespace GNChaseTestPrivate
 			if (BeatValue < FirstRealBeat || BeatValue > LastRealBeat)
 			{
 				// A table longer than the enum. CheckChaseTriggers already refuses
-				// such a row and marks it fired (GrandpaNightGameMode.cpp:770-779), so
+				// such a row and marks it fired (GrandpaNightGameMode.cpp:2468-2477), so
 				// there is no beat to round-trip and saying so is the whole claim.
 				Test.AddError(*FString::Printf(
 					TEXT("row %d of ChaseBeatRules has no enumerator to name it: rows map to enum values %d..%d "
 						 "because EGNChaseBeat::None occupies 0, and this table has %d rows. The runtime "
-						 "refuses this row and marks it fired (GrandpaNightGameMode.cpp:770-779), so the "
+						 "refuses this row and marks it fired (GrandpaNightGameMode.cpp:2468-2477), so the "
 						 "beat is silently lost for the whole night. Add the enumerator to EGNChaseBeat, or "
 						 "drop the row."),
 					Row, FirstRealBeat, LastRealBeat, GameMode.ChaseBeatRules.Num()));
@@ -397,14 +425,15 @@ namespace GNChaseTestPrivate
 	 * cannot silently drift: a designer retuning the character makes that test
 	 * fail and say so, rather than these numbers quietly becoming fiction.
 	 */
-	static constexpr float GDDChargeThreshold = 0.75f;  // AGNThreat::ChargeHearingThreshold, GNThreat.h:67
-	static constexpr float GDDStalkThreshold = 0.30f;  // AGNThreat::StalkHearingThreshold,  GNThreat.h:51
+	static constexpr float GDDChargeThreshold = 0.75f;  // AGNThreat::ChargeHearingThreshold, GNThreat.h:66
+	static constexpr float GDDStalkThreshold = 0.30f;  // AGNThreat::StalkHearingThreshold,  GNThreat.h:50
 
 	/**
 	 * The whole noise ladder, computed through the character's OWN accessor.
 	 *
 	 * GetGaitNoiseLoudness() is the same three lines EmitFootstepNoise runs
-	 * (GNCharacter.cpp:963-978), so a test through it cannot pass while the
+	 * (accessor at GNCharacter.cpp:1781-1788, the call it makes at :2249-2250),
+	 * so a test through it cannot pass while the
 	 * shipped path computes something else. That is the point of routing through
 	 * it rather than re-deriving 0.55 * 0.45 here: a test that redoes the
 	 * arithmetic tests its own arithmetic.
@@ -451,7 +480,7 @@ namespace GNChaseTestPrivate
 	 * Surface a finding in the automation report WITHOUT looking like a skip.
 	 *
 	 * FAutomationTestBase::TestTrue's What string is only printed on failure, so
-	 * a passing assertion cannot carry a note. AddInfo (AutomationTest.h:1681)
+	 * a passing assertion cannot carry a note. AddInfo (AutomationTest.h:1820)
 	 * writes the line unconditionally and is reported as information, not as a
 	 * warning — which matters, because a warning in this file means "contract
 	 * not exercised" (see SkipWithReason) and a reader must be able to tell
@@ -474,7 +503,7 @@ namespace GNChaseTestPrivate
 	 *   :89  Result->InitializeActorsForPlay(FURL());
 	 *
 	 * UWorld::CreateWorld is World.cpp:2817, UWorld::InitializeActorsForPlay is
-	 * World.h:3958, UWorld::DestroyWorld is World.h:3380.
+	 * World.h:3959, UWorld::DestroyWorld is World.h:3381.
 	 *
 	 * Two differences from CQTest, both deliberate and both matching the sibling
 	 * fixture in GNNThreatCollisionTests.cpp:
@@ -500,26 +529,26 @@ namespace GNChaseTestPrivate
 	 * FallStartZ is never set and the test would measure nothing.
 	 *
 	 * InitializeActorsForPlay is NOT optional, but on its own it is NOT
-	 * SUFFICIENT, and this comment used to claim the wrong thing. It said BeginPlay
-	 * is dispatched when "World->AreActorsInitialized() is true (Actor.cpp:4436-4441)".
-	 * The real gate is
+	 * SUFFICIENT, and this comment used to claim the wrong thing: it said
+	 * BeginPlay is dispatched by the route-initialisation block that sets
+	 * bActorsInitialized. The real gate is
 	 *
-	 *     Actor.cpp:4509
+	 *     Actor.cpp:4546-4547
 	 *         bool bRunBeginPlay = !bDeferBeginPlayAndUpdateOverlaps
 	 *                              && (BeginPlayCallDepth > 0 || World->HasBegunPlay());
 	 *
 	 * — World->HasBegunPlay(). InitializeActorsForPlay sets bStartup and
-	 * bActorsInitialized (World.cpp:6020-6021) and never sets bBegunPlay, which
+	 * bActorsInitialized (World.cpp:6022-6023) and never sets bBegunPlay, which
 	 * belongs to UWorld::BeginPlay, a call a hand-built test world never makes.
 	 * So the fixture produced a world whose pawns had components and had been
 	 * route-initialized but had NOT begun play — and the stamina pool is a member
-	 * filled in BeginPlay (GNCharacter.cpp:235), so every number below was being
+	 * filled in BeginPlay (GNCharacter.cpp:447), so every number below was being
 	 * measured off zero. That is the whole of the "a fresh character starts with a
 	 * full pool ... but it was 0.000000" failure. The fix is the SetBegunPlay
-	 * call below; UWorld::SetBegunPlay is public (World.h:1323 public:, :1325)
-	 * and sets exactly the flag Actor.cpp:4509 reads. UWorld::BeginPlay() is the
-	 * wrong door — World.h:3969-3971 says it will not set BegunPlay on a world
-	 * with no game mode, and a test world has none.
+	 * call below; UWorld::SetBegunPlay is public (World.h:1323, with
+	 * GetBegunPlay at :1326) and sets exactly the flag Actor.cpp:4546 reads.
+	 * UWorld::BeginPlay() is the wrong door — World.h:3967-3972 says it will not
+	 * set BegunPlay on a world with no game mode, and a test world has none.
 	 */
 	struct FScopedChaseWorld
 	{
@@ -608,6 +637,89 @@ namespace GNChaseTestPrivate
 		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		return Params;
 	}
+
+	/**
+	 * The [GNLog] capture the real-Tick footstep test reads.
+	 *
+	 * WHY A LOG SINK AND NOT AN EVENT. AGNCharacter exposes no footstep counter:
+	 * `OnFootstepTaken` is a BlueprintImplementableEvent (GNCharacter.h:762) and
+	 * `LastFootstepLocation` is protected. The [GNLog] `chase noise` line is the
+	 * one shipped observation of a step, so it is what this fixture reads —
+	 * under the same admission rule GNTerminalStateTests uses (category OR the
+	 * `[GNLog]` marker), because that is the format a PIE run greps.
+	 *
+	 * ⛔ THE UNBUFFERED OVERRIDE IS NOT OPTIONAL. FOutputDevice::CanBeUsedOn-
+	 * MultipleThreads defaults to false, and a buffered device is delivered on
+	 * the engine's primary-log thread at a moment the test does not control.
+	 * GNTerminalStateTests lost fifteen assertions to exactly that; the full
+	 * derivation is on its FGNLogSink override (:400-473). Returning true here
+	 * makes the callback synchronous, on the logging thread, in order.
+	 */
+	struct FGNChaseLogSink : public FOutputDevice
+	{
+		virtual void Serialize(const TCHAR* V, ELogVerbosity::Type Verbosity, const FName& Category) override
+		{
+			if (Category == FName(TEXT("LogGNLog")) || FString(V).Contains(TEXT("[GNLog]")))
+			{
+				FScopeLock Lock(&LinesCS);
+				Lines.Add(FString(V));
+			}
+		}
+
+		virtual bool CanBeUsedOnMultipleThreads() const override
+		{
+			return true;
+		}
+
+		void Reset()
+		{
+			FScopeLock Lock(&LinesCS);
+			Lines.Reset();
+		}
+
+		int32 CountContaining(const TCHAR* Needle) const
+		{
+			FScopeLock Lock(&LinesCS);
+			int32 Count = 0;
+			for (int32 Index = 0; Index < Lines.Num(); ++Index)
+			{
+				if (Lines[Index].Contains(Needle))
+				{
+					++Count;
+				}
+			}
+			return Count;
+		}
+
+		mutable FCriticalSection LinesCS;
+		TArray<FString> Lines;
+	};
+
+	/** Attaches a sink for one test body and detaches it on every exit path. */
+	struct FScopedChaseLogSink
+	{
+		explicit FScopedChaseLogSink(FGNChaseLogSink& InSink)
+			: Sink(InSink)
+		{
+			if (GLog != nullptr)
+			{
+				GLog->AddOutputDevice(&Sink);
+			}
+		}
+
+		~FScopedChaseLogSink()
+		{
+			if (GLog != nullptr)
+			{
+				GLog->RemoveOutputDevice(&Sink);
+			}
+		}
+
+		FScopedChaseLogSink(const FScopedChaseLogSink&) = delete;
+		FScopedChaseLogSink& operator=(const FScopedChaseLogSink&) = delete;
+
+		FGNChaseLogSink& Sink;
+	};
 }
 
 // ===========================================================================
@@ -624,7 +736,7 @@ bool FGNChaseNoiseLadderSeparatesTest::RunTest(const FString& Parameters)
 	using namespace GNChaseTestPrivate;
 
 	// Read the DESIGN off the classes, not off this file. AGNThreat's two
-	// thresholds are public UPROPERTYs (GNThreat.h:51 and :67); the character's
+	// thresholds are public UPROPERTYs (GNThreat.h:50 and :67); the character's
 	// noise values are reached through the BlueprintPure getters added for
 	// exactly this purpose (GNCharacter.h, "Noise ladder, read side"). A
 	// designer retuning either side breaks these assertions instead of quietly
@@ -644,12 +756,12 @@ bool FGNChaseNoiseLadderSeparatesTest::RunTest(const FString& Parameters)
 	const float ChargeThreshold = Threat->ChargeHearingThreshold;
 
 	// The two thresholds themselves, pinned. These are the numbers the whole
-	// stealth contract is written in terms of, and GNThreat.h:67 documents
+	// stealth contract is written in terms of, and GNThreat.h:66 documents
 	// ChargeHearingThreshold as the level sprint (1.65) and a landing (0.9) both
 	// cross while walk (0.55) does not.
-	TestEqual(TEXT("StalkHearingThreshold is the shipped 0.30 (GNThreat.h:51)"),
+	TestEqual(TEXT("StalkHearingThreshold is the shipped 0.30 (GNThreat.h:50)"),
 		StalkThreshold, GDDStalkThreshold);
-	TestEqual(TEXT("ChargeHearingThreshold is the shipped 0.75 (GNThreat.h:67)"),
+	TestEqual(TEXT("ChargeHearingThreshold is the shipped 0.75 (GNThreat.h:66)"),
 		ChargeThreshold, GDDChargeThreshold);
 
 	// GDD.md:41 «Дед слышит на 40 м. Бег (Shift) — на 120 м, почти самоубийство.»,
@@ -698,7 +810,7 @@ bool FGNChaseNoiseLadderSeparatesTest::RunTest(const FString& Parameters)
 	// at AISense_Hearing.h:100.
 	//
 	// ⚠ AT THE SHIPPED HearingRange, NEITHER GDD.md:40 DISTANCE IS MET, AND THE
-	// SHORTFALL IS IN THE OPPOSITE DIRECTION TO THE OBVIOUS ONE. GNThreat.h:78-98
+	// SHORTFALL IS IN THE OPPOSITE DIRECTION TO THE OBVIOUS ONE. GNThreat.h:77-95
 	// derives the 40 m / 120 m pair from a range of 7273 — because
 	// 4000 / 0.55 = 7273 is the RANGE at which a 0.55 walk reaches 4000 cm, and
 	// 7273 x 1.65 = 12000 is the radius a 1.65 sprint then reaches — and then
@@ -726,20 +838,27 @@ bool FGNChaseNoiseLadderSeparatesTest::RunTest(const FString& Parameters)
 		WalkRadiusCm, 2200.0f, 1.0f);
 	TestEqual(TEXT("and a sprint to 4000 x 1.65 = 6600 cm — 66 m, short of GDD.md:40's promised 120 m"),
 		SprintRadiusCm, 6600.0f, 1.0f);
-	TestTrue(TEXT("and the 3x loudness ratio does reach him 3x further, because the engine does not clamp loudness to 1"),
-		SprintRadiusCm > 3.0f * WalkRadiusCm);
+	// RV20-F8: this used to be a strict `SprintRadiusCm > 3.0f * WalkRadiusCm`,
+	// which held only by the last float bit (6600.000488 against 6600.0) and
+	// would fail on a mathematically equivalent expression with the other
+	// rounding. The design property is the RATIO, and it is asserted against the
+	// live multiplier with a tolerance four orders of magnitude tighter than any
+	// retune and wider than float noise.
+	const float SprintMultiplier = Character->GetSprintNoiseLoudnessMultiplier();
+	TestEqual(TEXT("the sprint radius is the sprint loudness multiplier times the walk radius, because the engine does not clamp loudness to 1"),
+		SprintRadiusCm / WalkRadiusCm, SprintMultiplier, 1.e-4f);
 	AddFinding(*this, FString::Printf(
 		TEXT("GDD.md:40 promises «Дед слышит на 40 м. Бег (Shift) — на 120 м», and the shipped numbers give "
 			"%.0f m walking and %.0f m sprinting. Both are SHORT, and the walk by a factor of %.1f, not a "
 			"rounding margin. Hitting the GDD needs HearingRange 7273 (+%d %%): walk 22 m -> 40 m, sprint "
-			"66 m -> 120 m. GNThreat.h:93-98 defers that to a per-BP_Threat, PIE-measured change and says "
+			"66 m -> 120 m. GNThreat.h:92-95 defers that to a per-BP_Threat, PIE-measured change and says "
 			"explicitly 'Do not fold the two', so the value is NOT changed here — but every PIE reading of "
 			"«he hears me across the park» is currently measuring against 22 m, not 40 m."),
 		WalkRadiusCm / 100.0f, SprintRadiusCm / 100.0f, 4000.0f / WalkRadiusCm,
 		FMath::RoundToInt((7273.0f / 4000.0f - 1.0f) * 100.0f)));
 
 	// ⛔ NOT ASSERTED HERE, AND IT SHOULD BE. AGNCharacter's dying-bulb loudness
-	// (0.35, GNCharacter.h:648-659) is a FOURTH loudness source and the only one
+	// (0.35, GNCharacter.h:913-929) is a FOURTH loudness source and the only one
 	// deliberately placed between the two thresholds, so that a dying flashlight
 	// makes Grandpa COME and never makes him CHARGE. That is a gameplay promise
 	// and it is true by exactly one number — but the number is a protected
@@ -763,23 +882,26 @@ bool FGNChaseNoiseLadderSeparatesTest::RunTest(const FString& Parameters)
 }
 
 // ===========================================================================
-// 2. THE FOOTSTEP RATE LIMIT REJECTS A BURST. World-free.
+// 2. THE FOOTSTEP CADENCE ARITHMETIC. World-free.
 //
-//    The rate limit is DISTANCE-based, not time-based (GNCharacter.cpp:285-294
+//    The rate limit is DISTANCE-based, not time-based (GNCharacter.cpp:517-525
 //    measures FVector::Dist from LastFootstepLocation against
-//    FootstepIntervalDistance), which is what makes it frame-rate independent
-//    and pure arithmetic — so this needs no world and cannot skip.
+//    FootstepIntervalDistance), which is what makes the cadence a pure ratio of
+//    the two speeds to the interval — so this needs no world and cannot skip.
 //
-//    "Rejects a burst" is asserted as the boundary PAIR: a frame that moved
-//    less than one interval emits nothing, and a frame that moved exactly one
-//    interval emits one. A naive `>` instead of `>=` would still pass a loose
-//    test and would silently halve the cadence at exactly the interval.
+//    ⛔ THE PREDICATE ITSELF IS NOT TESTED HERE, AND THIS BLOCK USED TO PRETEND
+//    IT WAS (RV20-F1). It defined `Emits = TravelledCm >= Interval` — a COPY of
+//    the product's comparison — and asserted against the copy. Changing `>=` to
+//    `>` at GNCharacter.cpp:518, deleting the LastFootstepLocation reset, or
+//    moving the velocity gate all left this test green. The real predicate, on
+//    the real Tick, is the new test immediately below:
+//    NightWithGrandpa.GNChase.Noise.FootstepRateLimitDrivesTheRealTick.
 // ===========================================================================
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseFootstepRateLimitTest,
-	"NightWithGrandpa.GNChase.Noise.FootstepRateLimitRejectsBurst",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseFootstepCadenceTest,
+	"NightWithGrandpa.GNChase.Noise.FootstepCadenceFollowsTheTwoSpeeds",
 	GNChaseTestPrivate::GNChaseTestFlags)
 
-bool FGNChaseFootstepRateLimitTest::RunTest(const FString& Parameters)
+bool FGNChaseFootstepCadenceTest::RunTest(const FString& Parameters)
 {
 	using namespace GNChaseTestPrivate;
 
@@ -796,49 +918,13 @@ bool FGNChaseFootstepRateLimitTest::RunTest(const FString& Parameters)
 
 	TestEqual(TEXT("FootstepIntervalDistance is the shipped 120 cm (GNCharacter.h)"), Interval, 120.0f);
 
-	// The predicate, transcribed from GNCharacter.cpp's Tick:
-	//     const float DistSinceLastStep = FVector::Dist(GetActorLocation(), LastFootstepLocation);
-	//     if (DistSinceLastStep >= FootstepIntervalDistance) { ...emit...; LastFootstepLocation = GetActorLocation(); }
-	// Expressed as a lambda so the assertions below run the SAME comparison the
-	// tick does rather than a paraphrase of it.
-	const auto Emits = [Interval](const float TravelledCm)
-	{
-		return TravelledCm >= Interval;
-	};
-
-	// A burst is many small frames inside one interval. Five frames of 24 cm at
-	// sprint speed is 120 cm of total travel, i.e. exactly one step across the
-	// whole burst and none until the last frame — which is the property that
-	// matters: the limiter counts DISTANCE, so a frame-rate spike cannot
-	// manufacture noise.
-	float Accumulated = 0.0f;
-	int32 EmittedDuringBurst = 0;
-	for (int32 Frame = 0; Frame < 5; ++Frame)
-	{
-		Accumulated += 24.0f;
-		if (Emits(Accumulated))
-		{
-			++EmittedDuringBurst;
-			Accumulated = 0.0f;
-		}
-	}
-	TestEqual(TEXT("a 5x24cm burst emits exactly one footstep, not five"), EmittedDuringBurst, 1);
-
-	TestFalse(TEXT("119cm — one centimetre short of the interval — emits nothing"), Emits(119.0f));
-	TestTrue(TEXT("120cm — exactly the interval — emits one (the comparison is >=, not >)"), Emits(120.0f));
-
-	// A single huge frame is ONE step, not eight: the limiter does not emit once
-	// per interval crossed, it emits once per frame that is over the line. That
-	// is a second, independent property of the same `if`, and it is what makes a
-	// teleport across a gap silent rather than a machine-gun of noise.
-	int32 EmittedFromOneHugeFrame = 0;
-	Accumulated = 1000.0f;
-	if (Emits(Accumulated))
-	{
-		++EmittedFromOneHugeFrame;
-	}
-	TestEqual(TEXT("a single 1000cm frame emits ONE step, not eight intervals' worth"), EmittedFromOneHugeFrame, 1);
-
+	// ⛔ NO TRANSCRIBED PREDICATE HERE. The `Emits` lambda and the burst /
+	// 119-120 / huge-frame assertions that used to sit here asserted a copy of
+	// GNCharacter.cpp:518 and could not fail when the product line moved
+	// (RV20-F1). The real predicate is driven through AGNCharacter::Tick in the
+	// test immediately below; this test keeps only the ratio arithmetic that no
+	// single Tick can express.
+	//
 	// The cadence the design depends on. At SprintSpeed 400 with a 120 cm
 	// interval a sprinting player emits 3.33 steps/s, and at WalkSpeed 240 the
 	// same player emits 2.00 — so sprinting nearly doubles how often he is told
@@ -865,12 +951,166 @@ bool FGNChaseFootstepRateLimitTest::RunTest(const FString& Parameters)
 }
 
 // ===========================================================================
-// 3. THE CHASE TRIGGER FIRES AT THE RIGHT NOISE LEVEL. World-free.
+// 2b. THE REAL FOOTSTEP PREDICATE, ON THE REAL Tick. Needs a world.
 //
-//    (1) restated as the DECISION the AI makes, evaluated through the same two
-//    properties OnPerceptionUpdated compares against (GNThreat.cpp:699-701 for
-//    the charge test, the Stalk commit re-test at :983). If those comparisons
-//    ever move, this fails with the gait named.
+//     RV20-F1: the world-free block above used to assert a transcription of
+//     GNCharacter.cpp:517-525. This drives the product line itself: a spawned
+//     AGNCharacter is moved between manual Tick calls and the only shipped
+//     observation of a step — the [GNLog] `chase noise` line — is counted.
+//
+//     THE THREE CLAUSES OF THE PRODUCT `if`, each with the drift it catches:
+//       * `Move->IsMovingOnGround()` (:515) — asserted directly on the spawned
+//         pawn, because a synthesized world has no floor and a mistaken
+//         movement mode would make every assertion below vacuous;
+//       * `GetVelocity().Size() > 40.0f` (:515) — 500 cm at zero velocity
+//         emits nothing, then the same position with velocity emits one;
+//       * `DistSinceLastStep >= FootstepIntervalDistance` plus the
+//         `LastFootstepLocation` reset (:517-521) — 119 cm from the LAST STEP
+//         emits nothing and 120 cm emits one, which also proves the reset:
+//         with a stale origin the 119 cm move would itself be over the line.
+//
+//     WHY THE GAIT CHANGES: the shipped line is gated on a loudness CHANGE
+//     (:2264-2265), so two walk steps in a row are deliberately one line. The
+//     crouch half changes the loudness (0.55 -> 0.2475) and therefore makes
+//     the second and third steps observable without weakening the product
+//     gate.
+//
+//     ⚠ NOT OBSERVABLE THROUGH THIS CHANNEL: that a single huge frame emits
+//     ONE step rather than one per interval crossed. The `if` shape guarantees
+//     it in the product, but the log gate collapses repeated same-loudness
+//     steps into one line, so a test here would measure the gate, not the
+//     step. Recorded as a residual instead of asserted.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseFootstepRealTickTest,
+	"NightWithGrandpa.GNChase.Noise.FootstepRateLimitDrivesTheRealTick",
+	GNChaseTestPrivate::GNChaseTestFlags)
+
+bool FGNChaseFootstepRealTickTest::RunTest(const FString& Parameters)
+{
+	using namespace GNChaseTestPrivate;
+
+	FScopedChaseWorld World(TEXT("footstep_real_tick"));
+	if (!World.IsUsable())
+	{
+		return GNChaseTestPrivate::SkipWithReason(*this, *World.UnusableReason());
+	}
+
+	FGNChaseLogSink Sink;
+	FScopedChaseLogSink ScopedSink(Sink);
+
+	AGNCharacter* const Pawn = World.World->SpawnActor<AGNCharacter>(
+		AGNCharacter::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, ChaseSpawnParams());
+	TestNotNull(TEXT("an AGNCharacter spawns"), Pawn);
+	if (Pawn == nullptr)
+	{
+		return false;
+	}
+
+	Sink.Reset(); // drop the spawn/BeginPlay lines
+
+	UCharacterMovementComponent* const Move = Pawn->GetCharacterMovement();
+	TestNotNull(TEXT("the movement component resolves"), Move);
+	if (Move == nullptr)
+	{
+		return false;
+	}
+
+	// A SHIPPED player pawn is in MOVE_Walking because it is POSSESSED:
+	// possession reaches ACharacter::Restart (Pawn.cpp:535-545) which calls
+	// CharacterMovement->SetDefaultMovementMode (Character.cpp:1382, :1395).
+	// The spawn-time path needs bRunPhysicsWithNoController (Character.cpp:164-169),
+	// which this fixture does not set and the product does not either. So without
+	// this line the pawn would sit in MOVE_None, `IsMovingOnGround()` would be
+	// false, and every assertion below would be vacuous through the product's
+	// own first clause rather than through a defect.
+	Move->SetMovementMode(MOVE_Walking);
+
+	// The first clause of the product gate, pinned rather than assumed.
+	TestTrue(TEXT("the pawn reports itself moving on the ground, so the footstep block is reachable"),
+		Move->IsMovingOnGround());
+
+	const float Interval = Pawn->GetFootstepIntervalDistance();
+	TestEqual(TEXT("FootstepIntervalDistance is the shipped 120 cm"), Interval, 120.0f);
+
+	const auto TickAt = [Pawn](const float X)
+	{
+		Pawn->SetActorLocation(FVector(X, 0.0f, 0.0f), /*bSweep=*/false,
+			/*OutSweepHitResult=*/nullptr, ETeleportType::TeleportPhysics);
+		FGNCharacterTestAccessor::Tick(*Pawn, 0.1f);
+	};
+
+	// --- clause 2: the velocity gate ---
+	Move->Velocity = FVector::ZeroVector;
+	TickAt(500.0f);
+	TestEqual(TEXT("a 500 cm move at zero velocity emits no step"),
+		Sink.CountContaining(TEXT("chase noise")), 0);
+
+	Move->Velocity = FVector(400.0f, 0.0f, 0.0f);
+	TickAt(500.0f);
+	TestEqual(TEXT("the same position with walk velocity emits exactly one step"),
+		Sink.CountContaining(TEXT("chase noise")), 1);
+	TestEqual(TEXT("at the walk loudness, 0.5500"),
+		Sink.CountContaining(TEXT("loudness=0.5500")), 1);
+	// The step at 500 also reset LastFootstepLocation to 500; everything below
+	// measures from there.
+
+	// --- clause 3: the >= boundary, and the reset, in one pair ---
+	// Crouch FIRST so the loudness changes and the emitted line is observable
+	// (see the header: the log gate requires a loudness change). CMC::Crouch is
+	// the engine implementation ACharacter::Crouch defers to on the movement
+	// tick; bWantsToCrouch alone would do nothing here because the CMC never
+	// ticks in this fixture.
+	Move->Crouch(false);
+	TestTrue(TEXT("the pawn is crouched"), Pawn->IsCrouched());
+
+	TickAt(619.0f); // 119 cm from the step at 500
+	TestEqual(TEXT("119 cm from the LAST STEP emits nothing"),
+		Sink.CountContaining(TEXT("chase noise")), 1);
+
+	TickAt(620.0f); // 120 cm from the step at 500
+	TestEqual(TEXT("120 cm from the last step emits one (the comparison is >=, not >)"),
+		Sink.CountContaining(TEXT("chase noise")), 2);
+	TestEqual(TEXT("and it is the crouch gait at 0.2475"),
+		Sink.CountContaining(TEXT("gait=crouch loudness=0.2475")), 1);
+
+	// --- a third step, to prove the reset moves again ---
+	// UnCrouch changes the loudness back, so the line is observable; the step
+	// is taken at 740 (120 from the crouched step at 620). With a stale
+	// LastFootstepLocation the 739 tick would already be over the line.
+	Move->UnCrouch(false);
+	TestFalse(TEXT("the pawn is standing again"), Pawn->IsCrouched());
+
+	TickAt(739.0f);
+	TestEqual(TEXT("119 cm from the second step emits nothing"),
+		Sink.CountContaining(TEXT("chase noise")), 2);
+
+	TickAt(740.0f);
+	TestEqual(TEXT("120 cm from the second step emits one"),
+		Sink.CountContaining(TEXT("chase noise")), 3);
+
+	// --- the line itself carries the format a PIE reader greps ---
+	TestEqual(TEXT("every step was written in the shipped [GNLog] chase noise format"),
+		Sink.CountContaining(TEXT("[GNLog] chase noise gait=")), 3);
+
+	return true;
+}
+
+// ===========================================================================
+// 3. THE CHASE TRIGGER SEPARATES ON THE LIVE NUMBERS. World-free.
+//
+//    ⛔ RV20-F2: this header used to claim that moving the product comparison
+//    would fail this test. It would not — the lambdas below RESTATE
+//    `LastNoiseLoudness >= threshold` (GNThreat.cpp:1890-1892) instead of
+//    reading it, and no rung here sits on a threshold, so even the restatement
+//    would give the same answers with `>` instead of `>=`.
+//
+//    What this test really pins is the DATA: that the shipped gait loudnesses
+//    and the shipped thresholds still straddle each other, so a retune cannot
+//    silently collapse the ladder or open a charge on a walk. That is worth
+//    asserting. The EXECUTION of the gate is covered by the real handler test
+//    NightWithGrandpa.GNThreat.Perception.WalkStalksAndSprintCharges
+//    (GNThreatPerceptionTests.cpp:294-298), which drives OnPerceptionUpdated
+//    through four stimuli and is the test that fails if the comparison moves.
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseTriggerNoiseLevelTest,
 	"NightWithGrandpa.GNChase.Noise.ChaseTriggerFiresAtTheRightNoiseLevel",
@@ -890,7 +1130,7 @@ bool FGNChaseTriggerNoiseLevelTest::RunTest(const FString& Parameters)
 	}
 
 	// bChargeOnLoudNoise is the level's kill switch for the escalation
-	// (GNThreat.h:75-76). The default must be TRUE, because with it false the
+	// (GNThreat.h:74-75). The default must be TRUE, because with it false the
 	// whole charge-on-a-sprint route is disabled and this suite would be
 	// asserting a game nobody is shipping.
 	TestTrue(TEXT("bChargeOnLoudNoise ships true, or sprint can never cause a charge"),
@@ -900,9 +1140,11 @@ bool FGNChaseTriggerNoiseLevelTest::RunTest(const FString& Parameters)
 	const float StalkThreshold = Threat->StalkHearingThreshold;
 	const float ChargeThreshold = Threat->ChargeHearingThreshold;
 
-	// Transcribed from GNThreat.cpp:699-701:
-	//     const bool bLoudEnoughToCharge = bChargeOnLoudNoise && LastNoiseLoudness >= ChargeHearingThreshold;
+	// Restated from GNThreat.cpp:1890-1892:
+	//     const bool bLoudEnoughToCharge = bChargeOnLoudNoise
+	//         && LastNoiseLoudness >= ChargeHearingThreshold;
 	//     const bool bLoudEnoughToStalk = LastNoiseLoudness >= StalkHearingThreshold;
+	// A restatement, not a read of the product (RV20-F2) - see the header.
 	const auto Charges = [ChargeThreshold](const float Loudness) { return Loudness >= ChargeThreshold; };
 	const auto Stalks = [StalkThreshold](const float Loudness) { return Loudness >= StalkThreshold; };
 
@@ -933,7 +1175,7 @@ bool FGNChaseTriggerNoiseLevelTest::RunTest(const FString& Parameters)
 	// The escalation is a LADDER, not a single switch, and the middle of it is
 	// the interesting half: a landing charges him, which means hopping over a
 	// gap is not a free action even though it makes no forward progress. That is
-	// GNCharacter.h:1003-1013's stated reason for the 0.9 existing at all.
+	// GNCharacter.h:1327-1337's stated reason for the 0.9 existing at all.
 	TestTrue(TEXT("landing charges while walk only stalks — the escalation has three distinct bands"),
 		Stalks(Ladder.Walk) && !Charges(Ladder.Walk) && Charges(Ladder.Landing));
 
@@ -967,7 +1209,7 @@ bool FGNChaseBeatsAreDistinctTest::RunTest(const FString& Parameters)
 	// GDD §12 names exactly two chases. A third row on the CDO would mean a
 	// level or a designer added one, which is legitimate — but it would also
 	// mean EGNChaseBeat has no enumerator for it, which CheckChaseTriggers
-	// refuses at runtime (GrandpaNightGameMode.cpp:734-741). Asserted here so
+	// refuses at runtime (GrandpaNightGameMode.cpp:2468-2477). Asserted here so
 	// the refusal is a known state rather than a surprise.
 	TestEqual(TEXT("the shipped table has exactly the two beats GDD §12 names"),
 		GameMode->ChaseBeatRules.Num(), 2);
@@ -982,7 +1224,7 @@ bool FGNChaseBeatsAreDistinctTest::RunTest(const FString& Parameters)
 	// than as a description: every row must be named by a beat that resolves back
 	// to that same row, and the None sentinel must name nothing at all. This is
 	// stated as a contract rather than as the ordinal-indexing bug it used to pin
-	// because that bug is fixed (GrandpaNightGameMode.cpp:700 indexes with
+	// because that bug is fixed (GrandpaNightGameMode.cpp:2388 indexes with
 	// `static_cast<int32>(Beat) - 1`), and a failure message naming a fixed defect
 	// sends the next reader to re-apply it. See ExpectBeatTableRoundTrips.
 	//
@@ -1049,7 +1291,7 @@ bool FGNChaseBeatsAreDistinctTest::RunTest(const FString& Parameters)
 	// The two recovery RATIOS are 2.0 and 1.25, and that difference is the
 	// design. TestNotEqual has no float overload, so the comparison goes through
 	// FString::Printf — which is one of the real overloads
-	// (AutomationTest.h:2006, `bool TestNotEqual(const TCHAR*, const FString&, const FString&)`).
+	// (AutomationTest.h:2145-2148, `bool TestNotEqual(const TCHAR*, const FString&, const FString&)`).
 	// Four decimals, so the assertion is about the SHAPE of the ratio and not
 	// about float noise in the last bit.
 	TestNotEqual(TEXT("the two recovery ratios are not the same number twice"),
@@ -1059,7 +1301,7 @@ bool FGNChaseBeatsAreDistinctTest::RunTest(const FString& Parameters)
 	// --- The success gates are different SHAPES, not just different numbers ---
 	// CHASE_2's is vertical (GDD.md:169 «вертикальная погоня по башне») and
 	// CHASE_1's is radial («через двор к воротам завода»). UpdateChase tells them
-	// apart on EscapeHeightCm being non-zero (GrandpaNightGameMode.cpp:926-939),
+	// apart on EscapeHeightCm being non-zero (GrandpaNightGameMode.cpp:2744-2759),
 	// so a row that set both would make the radial branch dead code.
 	TestGreaterThan(TEXT("CHASE_1's gate is radial"), Yard->EscapeRadiusCm, 0.0f);
 	TestEqual(TEXT("CHASE_1 sets no height, which is what makes it radial"),
@@ -1072,7 +1314,7 @@ bool FGNChaseBeatsAreDistinctTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("CHASE_2's escape height is 1960 cm of Z - the authored ladder head"),
 		Tower->EscapeHeightCm, 1960.0f);
 
-	// The deck pitch is 420 cm (GNThreat.h:120, FlashlightVerticalLethalRange's
+	// The deck pitch is 420 cm (GNThreat.h:119-120, FlashlightVerticalLethalRange's
 	// comment: "the tower's deck pitch is 420 cm").
 	//
 	// RETUNED 2026-09-29, and the test follows the derivation rather than the old
@@ -1080,10 +1322,11 @@ bool FGNChaseBeatsAreDistinctTest::RunTest(const FString& Parameters)
 	// be satisfied - escape=0cm/2400cm ending outcome=Timeout - and the retune
 	// moved it onto the ladder head the level actually has.
 	//
-	// An EARLIER finding claimed the comment at GrandpaNightGameMode.cpp:113
-	// called 2400 cm "six 420 cm deck pitches" while 6 x 420 = 2520, so the
-	// comment was off by one pitch. That is RETRACTED as moot: the comment
-	// described a value the code no longer ships, and the retune rewrote it.
+	// An EARLIER finding claimed that comment called 2400 cm "six 420 cm deck
+	// pitches" while 6 x 420 = 2520, so the comment was off by one pitch. That
+	// is RETRACTED as moot: it described a value the code no longer ships, and
+	// the retune rewrote it (the current derivation is at
+	// GrandpaNightGameMode.cpp:197-255, the 2400 post-mortem at :228-238).
 	//
 	// What is asserted here is the bound that actually matters. 1960 cm is
 	// 4.67 deck pitches, and the assert below is "at least four whole decks" -
@@ -1102,7 +1345,7 @@ bool FGNChaseBeatsAreDistinctTest::RunTest(const FString& Parameters)
 
 	// --- The gaits, which is the second way the two beats differ ---
 	// CHASE_1 you outrun; CHASE_2 you cannot outrun at all, you only have to
-	// not fall. GrandpaNightGameMode.cpp:100-108 argues this at length and it
+	// not fall. GrandpaNightGameMode.cpp:109-141 argues this at length and it
 	// reduces to two numbers: ChargeSpeed against SprintSpeed, and StalkSpeed
 	// against ChargeSpeed.
 	const AGNCharacter* CharacterCDO = GetDefault<AGNCharacter>();
@@ -1152,7 +1395,7 @@ bool FGNChaseBeatsAreDistinctTest::RunTest(const FString& Parameters)
 
 	// --- A retired beat is a negative trigger hour, not a code change ---
 	// CheckChaseTriggers skips and marks fired on `Rule.TriggerGameHour < 0.0f`
-	// (GrandpaNightGameMode.cpp:744-750). Asserted against the accessor the
+	// (GrandpaNightGameMode.cpp:2480-2486). Asserted against the accessor the
 	// runtime uses, so the "retire a beat" path stays documented by a test.
 	TestTrue(TEXT("a negative trigger hour is how a level retires a beat, and both shipped rows are active"),
 		Yard->TriggerGameHour >= 0.0f && Tower->TriggerGameHour >= 0.0f);
@@ -1241,7 +1484,7 @@ bool FGNChaseDrainPlanArithmeticTest::RunTest(const FString& Parameters)
 
 	// --- The two beats must not OVERLAP ---
 	// This is not cosmetic. StartChaseBeat REFUSES a second beat while one is
-	// active (GrandpaNightGameMode.cpp:777-783): a trigger that lands mid-beat
+	// active (GrandpaNightGameMode.cpp:2531-2541): a trigger that lands mid-beat
 	// is refused rather than replacing the open one, so an overlapping schedule
 	// silently loses CHASE_2 for the whole night. CHASE_1 ends at
 	// 1.0 + 20/60 = 1.333h and CHASE_2 opens at 3.0h, so there is an hour and a
@@ -1262,14 +1505,14 @@ bool FGNChaseDrainPlanArithmeticTest::RunTest(const FString& Parameters)
 	AddFinding(*this, FString::Printf(
 		TEXT("the minimum clock rate for CHASE_1 to resolve before CHASE_2's trigger hour is %.1f s per game "
 			"hour; the shipped value is %.1f. A night would have to be compressed %.1fx before StartChaseBeat "
-			"started refusing CHASE_2 as already-active (GrandpaNightGameMode.cpp:777-783), and that refusal "
+			"started refusing CHASE_2 as already-active (GrandpaNightGameMode.cpp:2531-2541), and that refusal "
 			"loses the beat for the whole night without an error."),
 		MinimumRateForNoOverlap, SecondsPerGameHour, MinimumRateForNoOverlap / SecondsPerGameHour));
 
 	// --- CHASE_1's escape gate: the whole stamina economy, in four lines ---
 	//
 	// The gate is EscapeRadiusCm = 6000, measured from where the PLAYER stood
-	// when the beat opened (GrandpaNightGameMode.cpp:788-796). Over 20 s:
+	// when the beat opened (GrandpaNightGameMode.cpp:2550-2558). Over 20 s:
 	//
 	//   walk only        240 x 20                            = 4800   SHORT
 	//   one clean sprint  400 x 6 + 240 x (20 - 6)           = 5760   STILL SHORT
@@ -1290,15 +1533,12 @@ bool FGNChaseDrainPlanArithmeticTest::RunTest(const FString& Parameters)
 	TestLessThan(TEXT("and ONE clean pool of sprint is still not enough — the gate needs the pool spent twice with a full refill between"),
 		OneSprintDistance, Yard->EscapeRadiusCm);
 
-	// The recovery has to refill the pool in exactly the authored time, or the
-	// second sprint is not available when the plan needs it. RecoveryRate is
-	// SprintStaminaPool / SprintStaminaRecovery (GNCharacter.cpp:384), so over
-	// SprintStaminaRecovery seconds it returns exactly SprintStaminaPool. That
-	// identity is the one being asserted, and it is the reason the recovery time
-	// is a TIME and not a rate.
-	const float YardRecoveryRate = Yard->StaminaPoolSeconds / Yard->StaminaRecoverySeconds;
-	TestEqual(TEXT("CHASE_1's recovery refills the pool in exactly the authored 12 s"),
-		YardRecoveryRate * Yard->StaminaRecoverySeconds, Yard->StaminaPoolSeconds, 0.001f);
+	// The recovery has to refill the pool in exactly the authored 12 s, or the
+	// second sprint is not available when the plan needs it. That 12 s is pinned
+	// as a NUMBER against CHASE_1's own row above (`StaminaRecoverySeconds ==
+	// 12.0f`), not re-derived here. RV20-F7: the assertion that used to stand in
+	// this spot was `(Pool / Recovery) * Recovery == Pool`, which holds for any
+	// positive pair and could not fail on a retune.
 
 	// The plan's own timeline, which is the tightest thing in this file:
 	// pool (6 s) + full recovery (12 s) + the remainder of the beat. The
@@ -1415,7 +1655,7 @@ bool FGNChaseStaminaDrainsAndRecoversTest::RunTest(const FString& Parameters)
 	// is relative to it.
 	const float Pool = Character->GetSprintStaminaPoolSeconds();
 	TestGreaterThan(TEXT("the pool is positive after BeginPlay"), Pool, 0.0f);
-	TestEqual(TEXT("a fresh character starts with a full pool (GNCharacter.cpp:235)"),
+	TestEqual(TEXT("a fresh character starts with a full pool (GNCharacter.cpp:447)"),
 		Character->GetSprintStaminaSeconds(), Pool);
 
 	// --- Drain ---
@@ -1716,7 +1956,7 @@ bool FGNChaseExhaustionBlocksSprintTest::RunTest(const FString& Parameters)
 		Character->IsStaminaExhausted());
 
 	// RefillSprintStamina is the one deliberate escape hatch, and StartChaseBeat
-	// is its only caller (GrandpaNightGameMode.cpp:806). That it is a separate,
+	// is its only caller (GrandpaNightGameMode.cpp:2568). That it is a separate,
 	// explicitly-called function is what makes the latch above a real latch.
 	Character->RefillSprintStamina();
 	TestFalse(TEXT("RefillSprintStamina does clear the latch, and it is the only thing that does"),
@@ -1965,7 +2205,7 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 	// written, and the skip below was never revisited. Quoted, because the whole
 	// verdict turns on it:
 	//
-	//     // Tests/GNTestAccessors.h:99-102
+	//     // Tests/GNTestAccessors.h:160-163
 	//     static void SetPlayerCharacter(AGrandpaNightGameMode& GameMode, AGNCharacter* const InPlayer)
 	//     {
 	//         GameMode.PlayerCharacter = InPlayer;
@@ -1982,11 +2222,12 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 	// GDD.md:169 «падение = смерть» is CHASE_2's other failure mode, alongside
 	// losing him, and it is ALREADY implemented: AGNCharacter::Landed compares
 	// the drop against FallDeathHeight (150 cm) and calls TriggerDeath
-	// (GNCharacter.cpp:738, threshold at :746, death at :748 - RE-DERIVED in this
-	// session; the :664-675/:672/:674 this comment used to cite have drifted, and
-	// FallDeathHeight = 150.0f is at GNCharacter.h:1092, not :1043), and
+	// (Landed at GNCharacter.cpp:955, threshold at :963, death at :965 -
+	// re-derived 2026-12-06; the :738/:746/:748 this comment used to cite had
+	// drifted, and FallDeathHeight = 150.0f is at GNCharacter.h:1325, not
+	// :1092), and
 	// UpdateChase then resolves the beat as Captured off PlayerCharacter->IsDead()
-	// (GrandpaNightGameMode.cpp:1627-1631 - also re-derived; this comment used to
+	// (GrandpaNightGameMode.cpp:2733-2737 - also re-derived; this comment used to
 	// say :1180-1183).
 	//
 	// TWO CLAIMS HERE WERE FALSE OR MISDIRECTED. Both are struck, and what
@@ -1994,42 +2235,44 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 	// either of the things it was standing on.
 	//
 	// (1) "PIE it, on L_TowerNight, which does not exist yet." FALSE. It exists:
-	//     Content\GrandpaNight\Maps\L_TowerNight.umap, 114 544 B, 29.09 06:53:42.
+	//     Content\GrandpaNight\Maps\L_TowerNight.umap, re-measured 219 867 B
+	//     (AGENTS.md §4, fourth truth pass; the 114 544 B here was stale - and a
+	//     .umap size is a moving target, so re-measure before quoting it).
 	//     The level was never the blocker for this contract.
 	//
 	// (2) "untouched by this work" - TRUE, and it was never the reason. Re-checked
 	//     this session rather than inherited: this session's GrandpaNightGameMode
-	//     addition is ProjectAdoptedThreatOntoNavMesh (:263-430), a separate
+	//     addition is ProjectAdoptedThreatOntoNavMesh (declared .h:788, defined
+	//     .cpp:1284, called from threat adoption at :994/:1603), a separate
 	//     function reached from threat adoption that touches nothing in
 	//     UpdateChase, TriggerDeath or the fall arithmetic; and GNThreat.cpp's
-	//     addition is move-request observability (GNPathRequestResultName :59,
-	//     GNLogNavRequest :184, reported at :308/:320 from the four MoveToLocation
-	//     calls at :1087/:1099/:1113/:1138). Neither reaches the fall path, and
-//         GNCharacter.h - where FallDeathHeight = 150.0f (:1092, re-derived this
-	//         session; the comment said :1043) lives - was last
-	//         written 28.09 15:29, before this session. So the path is still
-	//         pre-existing. It also does not matter, which is the point below.
+	//     addition is move-request observability (GNPathRequestResultName :67,
+	//     GNLogNavRequest :278, reported at :564/:586 from the four MoveToLocation
+	//     calls at :2039/:2059/:2080/:2121). Neither reaches the fall path, and
+	//     GNCharacter.h - where FallDeathHeight = 150.0f (:1325) lives - was last
+	//     written 28.09 15:29, before this session. So the path is still
+	//     pre-existing. It also does not matter, which is the point below.
 	//
 	// THE REAL BLOCKER, AND IT IS THE HEADLESS-REACHABLE HALF, NOT THE PHYSICS
 	// HALF. The contract is two halves and only one of them needs a floor:
 	//
 	//   (a) AGNCharacter::Landed -> TriggerDeath above 150 cm. Genuinely needs a
 	//       physics scene, a floor, and a real fall, because
-	//       OnMovementModeChanged (GNCharacter.cpp:723) is what records FallStartZ
-	//       (:734) and a character teleported downward never enters MOVE_Falling.
+	//       OnMovementModeChanged (GNCharacter.cpp:940) is what records FallStartZ
+	//       (:951) and a character teleported downward never enters MOVE_Falling.
 	//       FScopedChaseWorld deliberately does not require a physics scene (unlike
 	//       the sibling fixture in GNNThreatCollisionTests.cpp) so the three tests
 	//       above stay runnable under a null-RHI commandlet. That reasoning holds.
 	//
 	//   (b) UpdateChase resolving an open beat as Captured off PlayerCharacter
-	//       ->IsDead() (GrandpaNightGameMode.cpp:1627-1631 - the line numbers this
+	//       ->IsDead() (GrandpaNightGameMode.cpp:2733-2737 - the line numbers this
 	//       comment used, :1180-1183, have drifted; re-read in this session).
 	//       Needs NO physics at all - just a world, a beat, and a PlayerCharacter
 	//       whose latch is set. The latch is what the seam provides, so (b) is
 	//       asserted below and (a) remains a PIE observation.
 	//
 	// WHY (b) NEEDS THE NEGATIVE CONTROL, and it is the reason this was allowed to
-	// be written at all rather than staying a skip. Line :1627 reads
+	// be written at all rather than staying a skip. GrandpaNightGameMode.cpp:2733-2737 reads
 	//
 	//     if (!PlayerCharacter || PlayerCharacter->IsDead())
 	//         { EndChaseBeat(EGNChaseOutcome::Captured); return; }
@@ -2052,7 +2295,7 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 	// the causal claim rather than the outcome.
 	//
 	// A NOTE ON WHAT TRIGGERDEATH DOES AND DOES NOT DO HERE, so nobody reads more
-	// into step 3 than is there. It latches bDead (GNCharacter.cpp:1670) and calls
+	// into step 3 than is there. It latches bDead (GNCharacter.cpp:2310) and calls
 	// GM->NotifyPlayerDied() - but only via World->GetAuthGameMode, and this
 	// fixture's GameMode was SPAWNED, not installed as the world's AuthGameMode, so
 	// that call does not happen and nothing resolves the beat behind the test's
@@ -2102,7 +2345,7 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 	// ---- STEP 1: THE WIRING, BEFORE ANY OUTCOME IS READ ---------------------------
 	FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, Player);
 
-	TestNotNull(TEXT("the game mode's player is wired - without this, :1627 resolves the beat "
+	TestNotNull(TEXT("the game mode's player is wired - without this, :2733-2737 resolves the beat "
 		"as Captured for a NULL player and every outcome assertion below would be free"),
 		GameMode->GetPlayerCharacter());
 	TestFalse(TEXT("and the player starts alive, or 'a fall killed them' asserts nothing"),
@@ -2111,20 +2354,20 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 	// ---- STEP 2: THE GATE, AND THEN THE NEGATIVE CONTROL -------------------------
 	// No threat is spawned, and that is what keeps this control clean:
 	//   * GetChaseContactDistance() returns 0 without a threat
-	//     (GrandpaNightGameMode.cpp:1378-1382) and the LosesHim branch is guarded on
-	//     `Threat` anyway (:1670), so "he is far away" cannot end the beat;
+	//     (GrandpaNightGameMode.cpp:2396-2401) and the LosesHim branch is guarded
+	//     on `Threat` anyway (:2779), so "he is far away" cannot end the beat;
 	//   * the player has not moved, so (PlayerLoc.Z - ChaseOrigin.Z) is 0 and the
-	//     1960 cm vertical gate cannot fire (:1644-1650);
+	//     1960 cm vertical gate cannot fire (:2750-2756);
 	//   * DeltaSeconds is 0, so ChaseElapsedSeconds stays 0 and CHASE_2's 26 s
-	//     duration cannot expire it (:1688).
+	//     duration cannot expire it (:2811).
 	// So the ONLY way this beat can close is a death, which is the claim.
 	TestFalse(TEXT("a fresh game mode has resolved no chase yet, so 'resolved as Captured' "
 		"below cannot be the initial state handed to us"),
 		GameMode->GetLastChaseOutcome() == EGNChaseOutcome::Captured);
 
 	// StartChaseBeat is the only writer of the character's sprint gate
-	// (GrandpaNightGameMode.cpp:1517) and EndChaseBeat the only one that closes it
-	// (:1567), so BOTH edges are observable here - and a gate left open is a player
+	// (GrandpaNightGameMode.cpp:2573) and EndChaseBeat the only one that closes it
+	// (:2673), so BOTH edges are observable here - and a gate left open is a player
 	// who can sprint with no chase running, which is the same shape of stranded
 	// state the input lock has to be careful about.
 	GameMode->StartChaseBeat(EGNChaseBeat::TowerClimb);
@@ -2145,7 +2388,7 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 		GameMode->GetLastChaseOutcome() == EGNChaseOutcome::None);
 
 	// ---- STEP 3: THE FALL'S OUTCOME, WITHOUT THE PHYSICS --------------------------
-	// TriggerDeath is the exact call AGNCharacter::Landed makes at GNCharacter.cpp:748
+	// TriggerDeath is the exact call AGNCharacter::Landed makes at GNCharacter.cpp:965
 	// once DropHeight > FallDeathHeight. Calling it directly is the whole point:
 	// the LANDING arithmetic needs a physics scene and a real fall, and asserting
 	// it headlessly would mean teleporting the pawn downward, which never enters
@@ -2159,7 +2402,7 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 
 	TestFalse(TEXT("THE CONTRACT: the same open beat resolves as soon as the player is dead"),
 		GameMode->IsChaseActive());
-	TestEqual(TEXT("...as Captured, off PlayerCharacter->IsDead() (GrandpaNightGameMode.cpp:1627-1631)"),
+	TestEqual(TEXT("...as Captured, off PlayerCharacter->IsDead() (GrandpaNightGameMode.cpp:2733-2737)"),
 		ChaseOutcomeToInt(GameMode->GetLastChaseOutcome()),
 		ChaseOutcomeToInt(EGNChaseOutcome::Captured));
 	TestEqual(TEXT("...and the beat it closed is CHASE_2, so nothing else closed it"),
@@ -2170,7 +2413,7 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 		Player->IsChaseActive());
 
 	// And the beat's declared pool is the one it ran with. CHASE_2 declares 8 s
-	// (GrandpaNightGameMode.cpp:150) against CHASE_1's 6 s (:137), so a wrong row
+	// (GrandpaNightGameMode.cpp:169) against CHASE_1's 6 s (:158), so a wrong row
 	// shows up here as well as in the outcome.
 	TestEqual(TEXT("and the pool CHASE_2 declared is the one it ran with (8 s, not the "
 		"yard's 6 s) - a wrong row would show up here as well as in the outcome"),
@@ -2185,7 +2428,7 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 	//     used to be, and that is what the audit counted.
 	GNChaseTestPrivate::AddFinding(*this,
 		TEXT("HALF (a) REMAINS UNEXERCISED and is PIE-only: AGNCharacter::Landed's DropHeight "
-			"> FallDeathHeight (150 cm) comparison at GNCharacter.cpp:746-748 cannot run "
+			"> FallDeathHeight (150 cm) comparison at GNCharacter.cpp:963-965 cannot run "
 			"headlessly, because a teleported pawn never enters MOVE_Falling and so never "
 			"records FallStartZ in OnMovementModeChanged. Half (b) - UpdateChase resolving "
 			"an open beat as Captured off IsDead() - is asserted above, with a live-player "
@@ -2229,7 +2472,7 @@ bool FGNChaseThreatStateMappingIsDeclaredNotForcedTest::RunTest(const FString& P
 	}
 
 	// The threat FIRST, so the game mode's SpawnThreat adopts it off the placed-
-	// actor path (GrandpaNightGameMode.cpp:165-179) rather than needing a
+	// actor path (GrandpaNightGameMode.cpp:982-998) rather than needing a
 	// ThreatClass. Order matters only for realism; the assertions below are on
 	// the threat's own state either way.
 	AGNThreat* Threat = World.World->SpawnActor<AGNThreat>(
@@ -2247,8 +2490,15 @@ bool FGNChaseThreatStateMappingIsDeclaredNotForcedTest::RunTest(const FString& P
 		return false;
 	}
 
+	// RV20-F12: the premise of every assertion below is that the game mode
+	// ADOPTED this placed threat. Without this line a broken adoption leaves
+	// GameMode->Threat null, StartChaseBeat then has nothing to force, and the
+	// whole test passes on a vacuous premise.
+	TestTrue(TEXT("the game mode adopted the placed threat the test goes on to observe"),
+		GameMode->Threat == Threat);
+
 	// The threat's state and speed BEFORE any beat. AGNThreat::BeginPlay ends
-	// with SetState(EGNThreatState::Wander) (GNThreat.cpp:283), which applies
+	// with SetState(EGNThreatState::Wander) (GNThreat.cpp:1459), which applies
 	// WanderSpeed to the movement component.
 	const EGNThreatState StateBefore = Threat->GetThreatState();
 	const float SpeedBefore = Threat->GetCharacterMovement()->MaxWalkSpeed;
@@ -2279,8 +2529,8 @@ bool FGNChaseThreatStateMappingIsDeclaredNotForcedTest::RunTest(const FString& P
 	// value assertions below are then free to be about the design.
 	//
 	// The bug is fixed: FindChaseBeatRule indexes with `static_cast<int32>(Beat)
-	// - 1` (GrandpaNightGameMode.cpp:700) and CheckChaseTriggers maps row N to
-	// enum N+1 (:769), so the assertions here state what the design wants
+	// - 1` (GrandpaNightGameMode.cpp:2388) and CheckChaseTriggers maps row N to
+	// enum N+1 (:2467), so the assertions here state what the design wants
 	// (GDD.md:168 — CHASE_1 is Charge, a 6 s pool, a 6000 cm ground-plane escape
 	// radius) and are right to pass.
 	GNChaseTestPrivate::ExpectBeatTableRoundTrips(*this, *GameMode);
@@ -2319,7 +2569,7 @@ bool FGNChaseThreatStateMappingIsDeclaredNotForcedTest::RunTest(const FString& P
 
 	// The SECOND, independent witness. SetState is the only thing in the module
 	// that writes MaxWalkSpeed on the threat, and each state writes its own
-	// speed (GNThreat.cpp:446-463). A forced Charge would have written 520 and
+	// speed (GNThreat.cpp:1639-1647). A forced Charge would have written 520 and
 	// left WanderSpeed at 170. Checking the number rather than the enum means
 	// the assertion survives a change to how states are stored.
 	TestEqual(TEXT("MaxWalkSpeed is unchanged too, so nothing wrote ChargeSpeed over WanderSpeed"),
@@ -2370,7 +2620,7 @@ bool FGNChaseThreatStateMappingIsDeclaredNotForcedTest::RunTest(const FString& P
 // WHAT IS ASSERTED, and why each half can fail:
 //   1. The loudness is at least the charge threshold, so the stimulus the beat
 //      emits can actually promote a Wanderer - the same gate a sprint footstep
-//      passes (GNThreat.cpp:1787).
+//      passes (GNThreat.cpp:1890-1892).
 //   2. Loudness x HearingRange covers EVERY gate the beat sets, so the sound
 //      arrives from outside the beat's own lose and escape radii. This is the
 //      half that fails first if the rows are retuned against a fixed loudness:
@@ -2425,6 +2675,10 @@ bool FGNChaseLureReachesItsOwnGatesTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, Player);
+
+	// RV20-F6: the state the beat must NOT write, captured before the beat. A
+	// fresh threat is in Wander from BeginPlay's own SetState (GNThreat.cpp:1459).
+	const EGNThreatState StateBeforeLure = Threat->GetThreatState();
 
 	// (1) The loudness DERIVED from the reach still clears the first rung that
 	// can promote. The loudness is not authored any more (w93: authoring it is
@@ -2497,8 +2751,12 @@ bool FGNChaseLureReachesItsOwnGatesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("the emitted loudness is the derived one, not a literal at the call site"),
 		FMath::IsNearlyEqual(Player->LastChaseNoiseLoudness, LureLoudness, 1.e-3f));
 
-	TestFalse(TEXT("the lure did not put the threat into a state of its own accord"),
-		Threat->GetThreatState() == EGNThreatState::Charge);
+	// RV20-F6: this used to exclude only `Charge`, so a regression that wrote
+	// `Stalk` — the weaker escalation state, and the one CHASE_2 declares — would
+	// have passed while the message claimed nothing was written. It now compares
+	// against the captured pre-beat state.
+	TestEqual(TEXT("the lure did not put the threat into a state of its own accord"),
+		static_cast<int32>(Threat->GetThreatState()), static_cast<int32>(StateBeforeLure));
 	GameMode->EndChaseBeat(EGNChaseOutcome::Timeout);
 
 	// (4) The gate observes the DERIVATION, not today's value. Assertion (3)
@@ -2654,7 +2912,7 @@ bool FGNChaseContactMustBeEstablishedTest::RunTest(const FString& Parameters)
 // require a threat before it may claim contact.
 //
 // This cannot be arranged by "not spawning a threat": the GameMode spawns its
-// own when the level placed none (GrandpaNightGameMode.cpp:985), so the fixture
+// own when the level placed none (GrandpaNightGameMode.cpp:1000-1022), so the fixture
 // clears the latch instead.
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseNoThreatIsNotContactTest,

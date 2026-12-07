@@ -97,12 +97,14 @@ base = np.asarray(img).astype(np.float32)
 old_white = np.all(base >= 250, axis=2)
 cols = old_white.sum(axis=0)
 def runs(v, thr, minw):
-    out = []; inr = False
+    out = []; inr = False; s = 0
     for i, x in enumerate(v):
         if x > thr and not inr: inr = True; s = i
         elif x <= thr and inr:
             inr = False
             if i - 1 - s >= minw: out.append((s, i - 1))
+    if inr and len(v) - 1 - s >= minw:      # a run reaching the last column, flushed
+        out.append((s, len(v) - 1))
     return out
 old_rects = runs(cols, 50, 100)
 print("old white col runs:", old_rects)
@@ -319,6 +321,8 @@ print("wrote", OUT_FACE)
 
 # --------------------------------------------------------------- the mask ----
 # Built from the SAME almond polygon -> silhouette and aperture can never drift.
+# Since 2026-12-06 the lid curves below evaluate that polygon's exact Bezier; the
+# earlier sqrt-warp was a different curve, which is why the two could drift.
 #
 # PROFILE: measured as DEPTH INTO THE APERTURE (distance to the nearest lid,
 # normalised), NOT as a centred radius.  A centred ramp goes to zero at the
@@ -335,26 +339,30 @@ for k, e in EYES.items():
     px = xx - e["cx"]; py = yy - e["cy"]
     u = (px * ct + py * st) / e["a"]          # -1..1 across the eye
     v = (-px * st + py * ct) / e["a"]         # same unit -> isotropic
-    # lid heights at this u, from the same Beziers used to build the polygon
-    tu = np.sqrt(np.clip((u + 1.0) * 0.5, 0.0, 1.0))
-    tl = np.sqrt(np.clip((1.0 - u) * 0.5, 0.0, 1.0))
-    y_up = -2.0 * (e["b_up"] / e["a"]) * tu * (1.0 - tu)
-    y_dn =  2.0 * (e["b_dn"] / e["a"]) * tl * (1.0 - tl)
+    # Lid heights at this u, from the SAME Bezier that built the polygon:
+    #   x = a(2t-1), y_up = -4*b_up*t*(1-t)
+    # so with t = (u+1)/2 the lid is y_up = -(b_up/a)(1-u^2).  Using sqrt(t) here
+    # (the old code) made the mask 2.4x flatter than the painted lid at the apex
+    # and 4x at the canthi -- "the SAME almond polygon" was false by construction.
+    tu = np.clip((u + 1.0) * 0.5, 0.0, 1.0)
+    tl = np.clip((1.0 - u) * 0.5, 0.0, 1.0)
+    y_up = -4.0 * (e["b_up"] / e["a"]) * tu * (1.0 - tu)
+    y_dn =  4.0 * (e["b_dn"] / e["a"]) * tl * (1.0 - tl)
     depth = np.minimum(v - y_up, y_dn - v)    # >0 inside, 0 on the boundary
     inside = depth > 0.0
     apm = np.maximum(apm, inside.astype(np.float32))
-    dmin = min(e["b_up"], e["b_dn"]) / e["a"]  # minor radius, normalised
     minor = np.minimum(minor, np.where(inside, depth, 9.0))
     # socket occlusion: heavier under the upper lid and at the outer canthus
     occ *= 1.0 - 0.34 * np.clip((0.55 - v) / 1.10, 0.0, 1.0)
     occ *= 1.0 - 0.16 * np.clip((u - 0.15) / 0.85, 0.0, 1.0)
 
 dmin = min(EYES["R"]["b_up"], EYES["R"]["b_dn"]) / EYES["R"]["a"]
-# The maximum achievable depth in this aperture is min(b_up,b_dn)/2a = 0.138a,
-# so a 0.55*minor depth threshold (0.152a) leaves the core EMPTY -- measured:
-# peak came back 0.64 with no solid region.  Threshold is set at 0.40*minor,
-# which puts a real solid almond core inside the aperture, and the profile is
-# then renormalised so the core peak is 1.0 before occlusion is applied.
+# SOLID_FRAC and the threshold history behind it were tuned against the OLD, 2.4x
+# flatter lid curve (the sqrt-warp corrected above).  With the exact Bezier the
+# aperture is taller: the maximum achievable depth is (b_up+b_dn)/(2a), not the
+# min(b_up,b_dn)/(2a) this paragraph used to quote, so the solid core will be larger
+# than the 0.64-peak measurement that chose 0.40.  The value is left at 0.40 and the
+# mask MUST be re-measured on the next eyes-gated run; nothing here is re-derived.
 SOLID_FRAC = 0.40
 solid = SOLID_FRAC * dmin
 ramp = np.clip(minor / solid, 0.0, 1.0)            # 1.0 when deep enough
@@ -390,7 +398,6 @@ for (y0, y1) in runs(mrows, 3, 3):
 
 # ------------------- VERIFY THE PAINTED RESULT, do not trust the inputs ------
 # --- direct content probe: sample the five required elements by geometry ---
-import numpy as _np
 t_ = math.radians(TILT_DEG)
 for nm, e in EYES.items():
     def at(u, v):

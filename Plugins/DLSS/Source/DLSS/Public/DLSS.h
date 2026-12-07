@@ -87,8 +87,8 @@ private:
 	ENGXSupport NGXSupport = ENGXSupport::NotSupported;
 	EDLSSSupport DLSSSRSupport = EDLSSSupport::NotSupported;
 	EDLSSSupport DLSSRRSupport = EDLSSSupport::NotSupported;
-	int32 MinSRDriverVersionMinor;
-	int32 MinSRDriverVersionMajor;
-	int32 MinRRDriverVersionMinor;
-	int32 MinRRDriverVersionMajor;
+	int32 MinSRDriverVersionMinor = 0;
+	int32 MinSRDriverVersionMajor = 0;
+	int32 MinRRDriverVersionMinor = 0;
+	int32 MinRRDriverVersionMajor = 0;
 };

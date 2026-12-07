@@ -6,9 +6,9 @@
 //   ManagedArrayCollection.h:36-37 requires every attribute in a group to be the same length,
 //   so once Pat.Initialize sizes SimVertices3D, GetSimBoneIndices()/GetSimBoneWeights()
 //   (CollectionClothFacade.h:335-336) each return ONE EMPTY ENTRY PER VERTEX.
-//   ClothAsset.cpp:43 HasValidSkinweights then returns false,
-//   ClothAsset.cpp:552 fires ensureAlwaysMsgf on every SetClothCollections, and
-//   ClothAsset.cpp:554 calls BindMeshToRootBone, whose sim branch is
+//   ClothAsset.cpp:44 HasValidSkinweights then returns false,
+//   ClothAsset.cpp:559 fires ensureAlwaysMsgf on every SetClothCollections, and
+//   ClothAsset.cpp:561 calls BindMeshToRootBone, whose sim branch is
 //   ClothGeometryTools.cpp:839-840:
 //       BoneIndices[VertexIndex]  = { 0 };
 //       BoneWeights[VertexIndex]  = { 1.0f };
@@ -17,7 +17,7 @@
 //
 // ⛔ AND THE BUILD-TIME FIX ALONE WAS NOT ENOUGH -- THERE ARE TWO WRITE SITES.
 //   The one above fires live, inside SetClothCollections. The SECOND is inside
-//   UChaosClothAsset::Serialize (ClothAsset.cpp:188) at :211-232, which re-runs
+//   UChaosClothAsset::Serialize (ClothAsset.cpp:189) at :212-233, which re-runs
 //   BindMeshToRootBone and REPLACES the collection when the PACKAGE's recorded custom
 //   version is below FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation
 //   (= 198, FortniteMainBranchObjectVersions.inl:608). That one re-applies D4 on LOAD,
@@ -25,9 +25,9 @@
 //     * stage [7.6] re-reads the weights off the ASSET after the engine has had its turn,
 //       and REFUSES TO SAVE if the cloak came back degenerate -- covering write site 1;
 //     * write site 2 cannot fire on an asset this module creates fresh and saves with the
-//       same 5.8.3 engine, because the container is stamped with this engine's latest
+//       same 5.9 engine, because the container is stamped with this engine's latest
 //       version, which is >= 198 by construction. That is an argument, not a measurement,
-//       so the receipt also tells the reader to MEASURE it: ClothAsset.cpp:227-228 log
+//       so the receipt also tells the reader to MEASURE it: ClothAsset.cpp:228-229 log
 //       "%ls had invalid simulation mesh skin weights. This asset must be resaved."
 //       ZERO such lines on load is the positive proof. And
 //       Tests/GNClothAssetTests.cpp::SimMeshIsSkinnedToRealBones reads the saved asset back
@@ -301,8 +301,8 @@ public:
 	 * UChaosClothAsset::Build from an OWNED copy of the collection array, verifies the
 	 * result on Asset->GetMaterials(), and only then saves.
 	 *
-	 * Why splitting it is safe: Build() owns GetMaterials() (ClothAsset.cpp:440-442), and its
-	 * only per-material input is the pattern's stored path (:487). Writing that path and
+	 * Why splitting it is safe: Build() owns GetMaterials() (ClothAsset.cpp:447-449), and its
+	 * only per-material input is the pattern's stored path (:489). Writing that path and
 	 * re-Building is therefore the complete operation, not a partial one.
 	 *
 	 * Fails loudly, and does not save, when: the asset path is not a UChaosClothAsset, the
@@ -339,13 +339,20 @@ public:
 	 * Idempotent: existing keys are updated rather than duplicated, and the tether arrays are
 	 * cleared before regeneration. Refuses to save unless the constraints verify on
 	 * `Asset->GetClothCollections()` AFTER `UChaosClothAsset::Build`, because Build copies the
-	 * collection into a new object (ClothAsset.cpp:428-500) and a write that did not survive it
+	 * collection into a new object (ClothAsset.cpp:429-500) and a write that did not survive it
 	 * never reached the solver.
 	 *
+	 * THE RANGE IS THE ASSET'S, NOT THIS CALL'S. Repair never rewrites the MaxDistance range: a
+	 * missing property is created at the default 0..100, and an existing one is preserved exactly
+	 * as authored. The hem distance is compared against the RESOLVED value `Low + weight *
+	 * (High - Low)` in centimetres (ClothGeometryTools.cpp:1829-1832), not against the raw
+	 * weight, so a retuned asset (0..12) verifies against its own range instead of being silently
+	 * reset to 0..100 on every call (w99 review RV01-05).
+	 *
 	 * @param AssetPath          a /Game/... path to the UChaosClothAsset.
-	 * @param HemMaxDistanceCm   the authored max-distance at the hem; the property range is
-	 *                           0..100 and the weight map scales it, so this value must equal
-	 *                           100 * (max weight). Defaults to the author's own 60 cm.
+	 * @param HemMaxDistanceCm   the authored max-distance at the hem, in centimetres, compared
+	 *                           against the resolved per-vertex distance. Defaults to the author's
+	 *                           own 60 cm.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
 		meta = (DisplayName = "Repair GN Cloth Sim Constraints"))
@@ -363,7 +370,7 @@ public:
 	 * repair is: write, Build from an OWNED copy of the collection array, read back off the asset.
 	 *
 	 * WHY IT VERIFIES BY READ-BACK. The four typed getters fall back to `FDefaultSolver` when the
-	 * collection has no Solvers element (CollectionClothFacade.cpp:221-240), and three of this
+	 * collection has no Solvers element (CollectionClothFacade.cpp:221-244), and three of this
 	 * project's authored values ARE those defaults -- so "the asset says 0.033 / 1 sub-step" is
 	 * what a NEVER-WRITTEN asset looks like. A check that cannot tell a write from a silence is the
 	 * exact trap that let a cloak integrate at 33 ms with one sub-step through five receipts.
@@ -379,9 +386,9 @@ public:
 	 *
 	 * WHAT THE BUDGET IS, measured on this build: `ClothEngineTools.cpp:198-211` resolves the
 	 * property into `Low + weight * (High - Low)` centimetres per vertex, and
-	 * `ClothGeometryTools.cpp:1820-1829` pins every vertex under `KinematicDistanceThreshold`
+	 * `ClothGeometryTools.cpp:1829-1836` pins every vertex under `KinematicDistanceThreshold`
 	 * (0.1 cm, `ClothTetherData.h:32`) as kinematic. Tether lengths are geodesic and their mask is
-	 * the WEIGHT MAP, not this range (`ClothTetherData.cpp:72-84`), so retuning does not disturb
+	 * the WEIGHT MAP, not this range (`ClothTetherData.cpp:73-84`), so retuning does not disturb
 	 * the authored tethers.
 	 *
 	 * WHY IT EXISTS. The authored range was 0..100 cm, i.e. a hem vertex could sit a metre from
@@ -659,14 +666,20 @@ public:
 	 *
 	 * The read is `USkeletalMeshComponent::GetClothSimulatedPosition_GameThread`
 	 * (SkeletalMeshComponent.h:2587, implementation SkeletalMeshComponentPhysics.cpp:3794-3818):
-	 * it walks `GetCurrentClothingData_GameThread()` by CLOTHING ASSET INDEX and returns the
-	 * positions the render deformer is about to consume, in WORLD space. Sampling index 0..N-1
-	 * through it needs no proxy, no module link and no engine change.
+	 * it walks `GetCurrentClothingData_GameThread()` by CLOTHING ASSET INDEX and returns
+	 * `ActorData->Positions[i]` VERBATIM -- which is COMPONENT space, not world (measured, w217:
+	 * the actor sat at (-805.7, 3662.2, 113.7) while the buffer reported x -28.4..30.1; the
+	 * earlier "18 m offset" was an inverse transform applied to data that was already local).
+	 * The output labels the raw box `buf_min` / `buf_max` / `buf_center` / `buf_span`, and
+	 * `world_center` is the FORWARD transform of that box. Sampling index 0..N-1 through it
+	 * needs no proxy, no module link and no engine change.
 	 *
 	 * THE ANSWER IS A SPAN, NOT A COUNT. A count proves the buffer exists; only the extent says
-	 * whether the sheet left the body. `local_span` is the same box in COMPONENT space, which is
-	 * the only space in which the 131.29 cm rest span is a meaningful comparison -- world space
-	 * inflates under the actor's rotation.
+	 * whether the sheet left the body. `buf_span` is the box in COMPONENT space, which is the
+	 * only space in which the 131.29 cm rest span is a meaningful comparison -- world space
+	 * inflates under the actor's rotation. (An earlier version of this comment promised a
+	 * `local_span` field and called the buffer world space; the implementation was always
+	 * component space, and these names now match what it emits.)
 	 */
 	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
 		meta = (DisplayName = "Measure Cloth Simulation"))

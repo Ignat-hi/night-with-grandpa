@@ -1,0 +1,583 @@
+{
+ "assert_A_current_level": "/Game/GrandpaNight/Maps/L_ParkNight",
+ "load_level_return": {
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"returnValue\":null}"
+    }
+   ]
+  }
+ },
+ "lamps": {
+  "AAA_Lamp_01": {
+   "label": "AAA_Lamp_01",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_107",
+   "internal_name": "PersistentLevel.StaticMeshActor_107",
+   "location": [
+    989.949,
+    989.949,
+    0
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    37.0
+   ],
+   "scale": [
+    1.808318,
+    1.808318,
+    1.808318
+   ],
+   "aabb_min": [
+    918.059,
+    923.716,
+    -0.0
+   ],
+   "aabb_max": [
+    1061.84,
+    1056.183,
+    699.92
+   ],
+   "aabb_span": [
+    143.781,
+    132.467,
+    699.92
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_107.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_107.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/Park/SM_Park_Lamp.SM_Park_Lamp\"}}"
+   },
+   "mesh_asset": "/Game/Art/Park/SM_Park_Lamp.SM_Park_Lamp",
+   "mesh_local_bounds": {
+    "min": {
+     "x": -35.21681213378906,
+     "y": -19.32467269897461,
+     "z": -6.492587658613047e-07
+    },
+    "max": {
+     "x": 35.21681213378906,
+     "y": 19.324644088745117,
+     "z": 387.0555419921875
+    },
+    "isValid": true
+   }
+  },
+  "AAA_Lamp_02": {
+   "label": "AAA_Lamp_02",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_108",
+   "internal_name": "PersistentLevel.StaticMeshActor_108",
+   "location": [
+    -989.949,
+    989.949,
+    0
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    74.0
+   ],
+   "scale": [
+    1.808318,
+    1.808318,
+    1.808318
+   ],
+   "aabb_min": [
+    -1041.094,
+    919.101,
+    -0.0
+   ],
+   "aabb_max": [
+    -938.805,
+    1060.798,
+    699.92
+   ],
+   "aabb_span": [
+    102.289,
+    141.697,
+    699.92
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_108.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_108.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/Park/SM_Park_Lamp.SM_Park_Lamp\"}}"
+   },
+   "mesh_asset": "/Game/Art/Park/SM_Park_Lamp.SM_Park_Lamp",
+   "mesh_local_bounds": {
+    "min": {
+     "x": -35.21681213378906,
+     "y": -19.32467269897461,
+     "z": -6.492587658613047e-07
+    },
+    "max": {
+     "x": 35.21681213378906,
+     "y": 19.324644088745117,
+     "z": 387.0555419921875
+    },
+    "isValid": true
+   }
+  },
+  "AAA_Lamp_03": {
+   "label": "AAA_Lamp_03",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_109",
+   "internal_name": "PersistentLevel.StaticMeshActor_109",
+   "location": [
+    -989.949,
+    -989.949,
+    0
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    111.0
+   ],
+   "scale": [
+    1.808318,
+    1.808318,
+    1.808318
+   ],
+   "aabb_min": [
+    -1045.396,
+    -1061.926,
+    -0.0
+   ],
+   "aabb_max": [
+    -934.503,
+    -917.973,
+    699.92
+   ],
+   "aabb_span": [
+    110.893,
+    143.953,
+    699.92
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_109.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_109.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/Park/SM_Park_Lamp.SM_Park_Lamp\"}}"
+   },
+   "mesh_asset": "/Game/Art/Park/SM_Park_Lamp.SM_Park_Lamp",
+   "mesh_local_bounds": {
+    "min": {
+     "x": -35.21681213378906,
+     "y": -19.32467269897461,
+     "z": -6.492587658613047e-07
+    },
+    "max": {
+     "x": 35.21681213378906,
+     "y": 19.324644088745117,
+     "z": 387.0555419921875
+    },
+    "isValid": true
+   }
+  },
+  "AAA_Lamp_04": {
+   "label": "AAA_Lamp_04",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_110",
+   "internal_name": "PersistentLevel.StaticMeshActor_110",
+   "location": [
+    989.949,
+    -989.949,
+    0
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    148
+   ],
+   "scale": [
+    1.808318,
+    1.808318,
+    1.808318
+   ],
+   "aabb_min": [
+    917.425,
+    -1053.332,
+    -0.0
+   ],
+   "aabb_max": [
+    1062.474,
+    -926.567,
+    699.92
+   ],
+   "aabb_span": [
+    145.049,
+    126.765,
+    699.92
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_110.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_110.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/Park/SM_Park_Lamp.SM_Park_Lamp\"}}"
+   },
+   "mesh_asset": "/Game/Art/Park/SM_Park_Lamp.SM_Park_Lamp",
+   "mesh_local_bounds": {
+    "min": {
+     "x": -35.21681213378906,
+     "y": -19.32467269897461,
+     "z": -6.492587658613047e-07
+    },
+    "max": {
+     "x": 35.21681213378906,
+     "y": 19.324644088745117,
+     "z": 387.0555419921875
+    },
+    "isValid": true
+   }
+  },
+  "AAA_Lamp_05": {
+   "label": "AAA_Lamp_05",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_58",
+   "internal_name": "PersistentLevel.StaticMeshActor_58",
+   "location": [
+    -1200,
+    1460,
+    170
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    180
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "aabb_min": [
+    -1213.674,
+    1445.962,
+    148.505
+   ],
+   "aabb_max": [
+    -1186.328,
+    1460.0,
+    191.495
+   ],
+   "aabb_span": [
+    27.346,
+    14.038,
+    42.99
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_58.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_58.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp\"}}"
+   },
+   "mesh_asset": null,
+   "mesh_local_bounds": null
+  },
+  "AAA_Lamp_06": {
+   "label": "AAA_Lamp_06",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_59",
+   "internal_name": "PersistentLevel.StaticMeshActor_59",
+   "location": [
+    0,
+    1460,
+    170
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    180
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "aabb_min": [
+    -13.674,
+    1445.962,
+    148.505
+   ],
+   "aabb_max": [
+    13.672,
+    1460.0,
+    191.495
+   ],
+   "aabb_span": [
+    27.346,
+    14.038,
+    42.99
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_59.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_59.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp\"}}"
+   },
+   "mesh_asset": null,
+   "mesh_local_bounds": null
+  },
+  "AAA_Lamp_07": {
+   "label": "AAA_Lamp_07",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_60",
+   "internal_name": "PersistentLevel.StaticMeshActor_60",
+   "location": [
+    1200,
+    1460,
+    170
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    180
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "aabb_min": [
+    1186.326,
+    1445.962,
+    148.505
+   ],
+   "aabb_max": [
+    1213.672,
+    1460.0,
+    191.495
+   ],
+   "aabb_span": [
+    27.346,
+    14.038,
+    42.99
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_60.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_60.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp\"}}"
+   },
+   "mesh_asset": null,
+   "mesh_local_bounds": null
+  },
+  "AAA_Lamp_08": {
+   "label": "AAA_Lamp_08",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_61",
+   "internal_name": "PersistentLevel.StaticMeshActor_61",
+   "location": [
+    -1200,
+    -1110,
+    170
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "aabb_min": [
+    -1213.672,
+    -1110.0,
+    148.505
+   ],
+   "aabb_max": [
+    -1186.326,
+    -1095.962,
+    191.495
+   ],
+   "aabb_span": [
+    27.346,
+    14.038,
+    42.99
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_61.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_61.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp\"}}"
+   },
+   "mesh_asset": null,
+   "mesh_local_bounds": null
+  },
+  "AAA_Lamp_09": {
+   "label": "AAA_Lamp_09",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_62",
+   "internal_name": "PersistentLevel.StaticMeshActor_62",
+   "location": [
+    1200,
+    -1110,
+    170
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "aabb_min": [
+    1186.328,
+    -1110.0,
+    148.505
+   ],
+   "aabb_max": [
+    1213.674,
+    -1095.962,
+    191.495
+   ],
+   "aabb_span": [
+    27.346,
+    14.038,
+    42.99
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_62.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_62.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp\"}}"
+   },
+   "mesh_asset": null,
+   "mesh_local_bounds": null
+  },
+  "AAA_Lamp_10": {
+   "label": "AAA_Lamp_10",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_63",
+   "internal_name": "PersistentLevel.StaticMeshActor_63",
+   "location": [
+    -1760,
+    400,
+    170
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    -90.0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "aabb_min": [
+    -1760.0,
+    386.326,
+    148.505
+   ],
+   "aabb_max": [
+    -1745.962,
+    413.672,
+    191.495
+   ],
+   "aabb_span": [
+    14.038,
+    27.346,
+    42.99
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_63.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_63.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp\"}}"
+   },
+   "mesh_asset": null,
+   "mesh_local_bounds": null
+  },
+  "AAA_Lamp_11": {
+   "label": "AAA_Lamp_11",
+   "find_actors_returned": 1,
+   "exact_matches": 1,
+   "refPath": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_64",
+   "internal_name": "PersistentLevel.StaticMeshActor_64",
+   "location": [
+    1760,
+    400,
+    170
+   ],
+   "rot_rpy": [
+    0,
+    0,
+    90.0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "aabb_min": [
+    1745.962,
+    386.328,
+    148.505
+   ],
+   "aabb_max": [
+    1760.0,
+    413.674,
+    191.495
+   ],
+   "aabb_span": [
+    14.038,
+    27.346,
+    42.99
+   ],
+   "bounds_origin": null,
+   "bounds_extent": null,
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_64.StaticMeshComponent0"
+   ],
+   "component_static_mesh": {
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_64.StaticMeshComponent0": "{\"StaticMesh\":{\"refPath\":\"/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp\"}}"
+   },
+   "mesh_asset": null,
+   "mesh_local_bounds": null
+  }
+ },
+ "errors": []
+}

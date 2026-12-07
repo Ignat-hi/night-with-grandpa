@@ -1,0 +1,27 @@
+Cloak to measured flat charcoal, and Grandpa 192 -> 196 cm
+
+Material only, no re-author and no bind change:
+- GN_Cloth: base colour was a texture named T_GNCloth_BaseColor_Dark sampled into
+  MSM_CLOTH, metallic/roughness came from a ComponentMask, specular was unconnected.
+  Now a flat linear (0.040915, 0.040915, 0.048172) = sRGB 57,57,62 with metallic 0.0,
+  roughness 0.9 and specular 0.15. 12753 -> 11948 B; four orphaned expressions swept.
+- CA_GN_Cloak (1401344 B) and GN_Grandpa_v43 are unmodified; the MaxDistance budget,
+  the solver settings and the cloth bind are untouched.
+
+Height is the capsule and nothing else:
+- GNThreat.cpp:865 InitCapsuleSize(44, 98), so the derivation at :1241-1246 computes
+  196.0 / 181.9 = 1.0777 and the feet stay on the capsule bottom. The +4 cm is spread
+  by a uniform component scale, so proportions are unchanged.
+- Nav agent 192 -> 196 (DefaultEngine.ini:836, :930) because GameplayTowerTests pins
+  agent height == capsule height; the three pinning tests moved to the new numbers.
+- The +2.083% scale moves the world-space equivalent of the 12 cm cloth budget from
+  12.67 to 12.93 cm; the mirror-identity gates and Cloth.SimConstraintsAreAuthored
+  are both re-run and green.
+
+Evidence is the packaged Shipping build, not PIE: two packs cooked by one binary that
+differ only in GN_Cloth (pak hashes B682F85A vs 8F15EBE1, same size), front / side /
+walking frames, 0 torn of 7, and an A/B whose blown specular in the hem box falls
+725 -> 422 px (-42%) while the fold highlights stay at 17.4. Suite 262/261/1, the one
+red being the intentional chase-geometry test.
+
+Research/w300_cloak_and_196cm_2026-11-23.md

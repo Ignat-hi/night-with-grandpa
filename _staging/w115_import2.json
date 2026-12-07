@@ -1,0 +1,48 @@
+{
+ "phase": "done",
+ "errors": [
+  "reload2: Traceback (most recent call last):\n  File \"E:/GNight/_staging/w115_import2.py\", line 179, in <module>\n    unreal.EditorAssetLibrary.unload_asset(NEW_PATH)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: type object 'EditorAssetLibrary' has no attribute 'unload_asset'\n"
+ ],
+ "steps": {
+  "deleted": [
+   "/Game/GN_Character/GN_Grandpa_v43b",
+   "/Game/GN_Character/GN_Grandpa_v43b_Skeleton",
+   "/Game/GN_Character/GN_Grandpa_v43c",
+   "/Game/GN_Character/GN_Grandpa_v43c_Skeleton",
+   "/Game/GN_Character/GN_Grandpa_v43_probeA"
+  ],
+  "options": {
+   "mesh.import_uniform_scale": "set",
+   "mesh.import_morph_targets": "refused: 'FbxSkeletalMeshImportData' object has no attribute 'import_morph_targets'",
+   "ui.skeleton": "set",
+   "ui.create_physics_asset": "set"
+  },
+  "imported": true,
+  "loaded": true,
+  "asset": {
+   "class": "SkeletalMesh",
+   "bounds": {
+    "height_cm": 192.054,
+    "width_cm": 71.25,
+    "bottom_z_cm": -2.489,
+    "top_z_cm": 189.565
+   },
+   "skeleton": "/Game/GN_Character/GN_Grandpa_v43b_Skeleton.GN_Grandpa_v43b_Skeleton",
+   "materials": [
+    "/Game/GN_Character/GN_Face.GN_Face",
+    "/Game/GN_Character/GN_Metal.GN_Metal",
+    "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   ],
+   "clothing": []
+  },
+  "bind_error": "bind_cloth_asset_to_section() takes at most 5 arguments (6 given)",
+  "census": "<Struct 'GNClothAuthorResult' (0x000000021B171AC0) {passed: True, asset_path: \"/Game/GN_Character/GN_Grandpa_v43b\", stages: ((Stage=\"section_table\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 0.000000),(\"has_active_clothing\", 0.000000),(\"section_resolves\", 0.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 0.000000)),Notes=\"[0 mat=0 tris=3452 verts=1794] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=32662 verts=16738] \"),(Stage=\"binding\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 0.000000),(\"has_active_clothing\", 0.000000),(\"section_resolves\", 0.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 0.000000)),Notes=\"LOD 0 section 2 -> UNBOUND\")), failures: \"\"}>"
+ },
+ "skeleton_loaded": true,
+ "verdict": {
+  "height_cm": 192.054,
+  "shared_skeleton": false,
+  "materials_ok": true,
+  "cloth_bound": false
+ }
+}

@@ -1,0 +1,206 @@
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (77,16): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap bmp = new Bitmap(w, hh,
+     | PixelFormat.Format32bppArgb)) {                ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (77,33): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap bmp = new Bitmap(w, hh,
+     | PixelFormat.Format32bppArgb)) {                                 ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (77,47): error CS0103: Имя "PixelFormat" не существует в текущем контексте.         using (Bitmap bmp = new
+     | Bitmap(w, hh, PixelFormat.Format32bppArgb)) {                                               ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (78,20): error CS1069: Не удалось найти имя типа "Graphics" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.             using (Graphics g = Graphics.FromImage(bmp)) {            
+     | ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (78,33): error CS0103: Имя "Graphics" не существует в текущем контексте.             using (Graphics g =
+     | Graphics.FromImage(bmp)) {                                 ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (84,28): error CS0103: Имя "ImageFormat" не существует в текущем контексте.             bmp.Save(path,
+     | ImageFormat.Png);                            ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (89,16): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap b = new Bitmap(path)) {                ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (89,31): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap b = new Bitmap(path)) {                         
+     | ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (94,17): error CS1069: Не удалось найти имя типа "Color" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Primitives, Version=0.0.0.0, Culture=neutral,
+     | PublicKeyToken=b03f5f7f11d50a3a". Попробуйте добавить ссылку на эту сборку.                 Color c =
+     | b.GetPixel(x, y);                 ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (104,16): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap b = new Bitmap(path)) {                ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (104,31): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap b = new Bitmap(path)) {                         
+     | ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (106,62): error CS1069: Не удалось найти имя типа "Color" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Primitives, Version=0.0.0.0, Culture=neutral,
+     | PublicKeyToken=b03f5f7f11d50a3a". Попробуйте добавить ссылку на эту сборку.             for (int y = y0; y <= y1
+     | && y < b.Height; y++) { Color c = b.GetPixel(x, y); s += 0.299 * c.R + 0.587 * c.G + 0.114 * c.B; n++; }        
+     | ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (111,16): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap b = new Bitmap(path)) {                ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (111,31): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap b = new Bitmap(path)) {                         
+     | ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (115,21): error CS1069: Не удалось найти имя типа "Color" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Primitives, Version=0.0.0.0, Culture=neutral,
+     | PublicKeyToken=b03f5f7f11d50a3a". Попробуйте добавить ссылку на эту сборку.                     Color c =
+     | b.GetPixel(x, y);                     ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (122,16): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap b = new Bitmap(path)) {                ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (122,31): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap b = new Bitmap(path)) {                         
+     | ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (126,21): error CS1069: Не удалось найти имя типа "Color" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Primitives, Version=0.0.0.0, Culture=neutral,
+     | PublicKeyToken=b03f5f7f11d50a3a". Попробуйте добавить ссылку на эту сборку.                     Color c =
+     | b.GetPixel(x, y);                     ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (133,16): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap x = new Bitmap(a))                ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (133,31): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap x = new Bitmap(a))                              
+     | ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (134,16): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap y = new Bitmap(b)) {                ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (134,31): error CS1069: Не удалось найти имя типа "Bitmap" в пространстве имен "System.Drawing". Этот тип был
+     | отправлен в сборку "System.Drawing.Common, Version=0.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51".
+     | Попробуйте добавить ссылку на эту сборку.         using (Bitmap y = new Bitmap(b)) {                            
+     | ^
+
+Add-Type: E:\GNight\_staging\w45_beta_probe.ps1:33
+Line |
+  33 |  Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Не удается добавить тип. Произошли ошибки компиляции.
+
+InvalidOperation: E:\GNight\_staging\w45_beta_probe.ps1:189
+Line |
+ 189 |      $w = [FB]::FindWindowByPid([uint32]$p.Id)
+     |           ~~~~
+     | Не удалось найти тип [FB].
+
+InvalidArgument: E:\GNight\_staging\w45_beta_probe.ps1:190
+Line |
+ 190 |      if ($w -ne 0) { $h = [IntPtr]$w; break }
+     |                      ~~~~~~~~~~~~~~~
+     | Не удается преобразовать значение null в тип "System.IntPtr".
+
+## NO_WINDOW

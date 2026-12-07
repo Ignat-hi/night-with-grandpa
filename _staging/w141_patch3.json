@@ -1,0 +1,85 @@
+{
+ "errors": [],
+ "steps": {
+  "open_before": [
+   886,
+   1148
+  ],
+  "band_faces": 168,
+  "loops": [
+   {
+    "edges": 48,
+    "y": 0.205,
+    "x": [
+     -0.078,
+     0.019
+    ],
+    "z": [
+     0.55,
+     0.7
+    ]
+   },
+   {
+    "edges": 48,
+    "y": 0.198,
+    "x": [
+     -0.078,
+     0.019
+    ],
+    "z": [
+     0.55,
+     0.7
+    ]
+   }
+  ],
+  "fills": [
+   {
+    "wall": 0,
+    "y": 0.205,
+    "faces": 48,
+    "rim_verts": 48,
+    "relax_max_cm": 0.355,
+    "material_slots": [
+     2
+    ],
+    "smooth": 48
+   },
+   {
+    "wall": 1,
+    "y": 0.198,
+    "faces": 48,
+    "rim_verts": 48,
+    "relax_max_cm": 0.342,
+    "material_slots": [
+     2
+    ],
+    "smooth": 48
+   }
+  ],
+  "loose_verts_removed": 0,
+  "verts_after": 25965,
+  "polys_after": 40905,
+  "open_after_front": [
+   0,
+   1148
+  ],
+  "open_after_back": [
+   0,
+   1148
+  ],
+  "actions_exported_as": [
+   "GN_Charge",
+   "GN_Grab",
+   "GN_Idle",
+   "GN_Walk"
+  ]
+ },
+ "shots": [
+  "E:/GNight/Saved/shots/w141_orig_back.png",
+  "E:/GNight/Saved/shots/w141_patch_back.png",
+  "E:/GNight/Saved/shots/w141_patch_front.png",
+  "E:/GNight/Saved/shots/w141_patch_34.png"
+ ],
+ "staged": "E:/GNight/_staging/w141_patched.fbx",
+ "ok": true
+}

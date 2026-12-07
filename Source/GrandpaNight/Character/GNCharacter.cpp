@@ -102,15 +102,16 @@ AGNCharacter::AGNCharacter()
 	// DefaultEngine.ini can reach it. Editing that ini line would have looked like
 	// the fix and changed nothing. Hence C++.
 	//
-	// CONSEQUENCE, and it is the reason this is not cosmetic: GNCharacter.h:139
-	// records that the HideVolume does not exist yet, and GNCharacter.h:508-518
-	// binds no `E` / GNIA_Interact. Crouch is therefore currently the ONLY way to
-	// move quietly, and with bCanCrouch false the crouch half of the sound table
+	// CONSEQUENCE, and it is the reason this is not cosmetic: the header records
+	// that the HideVolume does not exist yet (GNCharacter.h:164-167, on
+	// JumpAction) and that `E` / GNIA_Interact is reserved but unbuilt
+	// (GNCharacter.h:735-737, on SetPeeking). Crouch is therefore currently the
+	// ONLY way to move quietly, and with bCanCrouch false the crouch half of the sound table
 	// (0.2475, below StalkHearingThreshold) was unreachable - the whole loudness
 	// gradient collapsed to walk-or-get-seen.
 	GetCharacterMovement()->NavAgentProps.bCanCrouch = true;
 
-	// --- Jump / fall (GDD.md:167 «прыгает по настилам», «падение = смерть») ---
+	// --- Jump / fall (GDD.md:232 «прыгает по настилам», «падение = смерть») ---
 	//
 	// This used to be JumpZVelocity = 0, AirControl = 0, bCanWalkOffLedges =
 	// false. All three together meant the pawn could not leave Z at all and
@@ -204,13 +205,15 @@ void AGNCharacter::InitializeInputBootstrap()
 	// instead") and it takes the editor down at startup. Named subobjects are also
 	// what makes these survive as real subobjects rather than orphans.
 	//
-	// If no assets are assigned (e.g., direct C++ spawn in a test level),
-	// create the mapping context and actions at runtime.
-	if (DefaultMappingContext)
-	{
-		return;
-	}
-
+	// THE CONTEXT IS ALWAYS BUILT HERE. This used to open with
+	// `if (DefaultMappingContext) { return; }`, and that branch was dead: this
+	// runs from the constructor, where DefaultMappingContext is always null (its
+	// native default - Blueprint class defaults are applied after the native
+	// constructor), and no C++ subclass sets it first. A Blueprint that assigned
+	// one would have overwritten it AFTER SetupPlayerInputComponent had already
+	// bound these runtime actions, i.e. dead bindings rather than a working
+	// override, so there was no override path to preserve. Removed rather than
+	// left as a comment claiming a feature that cannot exist.
 	UInputMappingContext* IMC = CreateDefaultSubobject<UInputMappingContext>(TEXT("GNRuntimeIMC"));
 
 	auto MakeAction = [this](const TCHAR* Name, EInputActionValueType ValueType) -> UInputAction*
@@ -276,9 +279,19 @@ void AGNCharacter::InitializeInputBootstrap()
 	MapMoveKey(EKeys::Down,  /*bNegate*/ true,  /*bSwizzleToY*/ true);
 	MapMoveKey(EKeys::Left,  /*bNegate*/ true,  /*bSwizzleToY*/ false);
 	MapMoveKey(EKeys::Right, /*bNegate*/ false, /*bSwizzleToY*/ false);
+	// ONE mapping, not three. Mouse2D is the engine's PAIRED axis: UPlayerInput
+	// copies MouseX's delta into its X and MouseY's into its Y (PlayerInput.cpp
+	// :348-357), so a single Mouse2D mapping already carries both axes.
+	//
+	// ⛔ MouseX and MouseY were ALSO mapped to this action until 2026-12-06, and
+	// that was a real defect, not a redundancy: a 1D key stores its delta in the
+	// raw value's X component, and Enhanced Input merges several mappings of one
+	// action per component with TakeHighestAbsoluteValue. A pure vertical move
+	// (dx=0, dy=10) therefore arrived as (10,10), and HandleLook added dy to YAW
+	// as well as pitch - every look up or down turned the player sideways. Recorded
+	// as history rather than deleted: it is the shape a future "add the missing
+	// axis" edit would naturally reintroduce.
 	IMC->MapKey(LookAction, EKeys::Mouse2D);
-	IMC->MapKey(LookAction, EKeys::MouseX);
-	IMC->MapKey(LookAction, EKeys::MouseY);
 	IMC->MapKey(FlashlightAction, EKeys::F);
 	IMC->MapKey(ListenAction, EKeys::LeftControl);
 	// Peek. The 9th action, and the only MapKey here for a verb that had a full
@@ -293,7 +306,7 @@ void AGNCharacter::InitializeInputBootstrap()
 	// GDD §2.2 / §12: Shift. Bound here so the chase sprint is testable
 	// before todo #0 lands real IMC assets.
 	IMC->MapKey(SprintAction, EKeys::LeftShift);
-	// GDD.md:167 «прыгает по настилам». This is the 7th action — the set was
+	// GDD.md:232 «прыгает по настилам». This is the 7th action — the set was
 	// F / Ctrl / C / Shift with no jump key at all, which was survivable only
 	// because JumpZVelocity was 0.
 	IMC->MapKey(JumpAction, EKeys::SpaceBar);
@@ -318,6 +331,12 @@ const TArray<FGNControlLegendRow>& AGNCharacter::ControlLegend()
 	// mapping context the constructor above actually built and compares it to
 	// MappedKeys here, so the two cannot drift without a red test.
 	//
+	// Each row also carries ActionName, the same "GNIA_..." name its MakeAction
+	// call above passes. That is the identity the test pairs each row's keys with,
+	// and it is not decoration: the old comparison was a set of keys, which cannot
+	// tell the crouch line from the sprint line, so swapping their MappedKeys left
+	// it green (M4).
+	//
 	// Keys is the key CAP, not the verb: "Ctrl" and "Shift" rather than
 	// "LeftControl" and "LeftShift", because a player reads a keyboard, not an
 	// FKey enum. The FKey truth lives in MappedKeys.
@@ -327,15 +346,20 @@ const TArray<FGNControlLegendRow>& AGNCharacter::ControlLegend()
 	static const TArray<FGNControlLegendRow> Rows = []()
 	{
 		TArray<FGNControlLegendRow> Out;
-		// (caps, the same caps in Russian or nullptr, the verb in both languages,
-		// and the FKeys). KeysRu is nullptr for every label that is a key CAP -
-		// "F" is "F" in both languages - and carries a word only where the label
-		// IS a word: "arrows" and "mouse" were the two English words that shipped
-		// on a Russian page in the first frame of this section.
-		auto Add = [&Out](const TCHAR* Keys, const TCHAR* KeysRu, const TCHAR* VerbRu,
-			const TCHAR* VerbEn, TArray<FKey> BoundKeys)
+		// (the input action it describes, caps, the same caps in Russian or
+		// nullptr, the verb in both languages, and the FKeys). The action name is
+		// the one its MakeAction call in the constructor above uses, so the row
+		// says whose keys these are and the test can compare them to THAT action
+		// rather than to the union of every key the legend claims.
+		// KeysRu is nullptr for every label that is a key CAP - "F" is "F" in
+		// both languages - and carries a word only where the label IS a word:
+		// "arrows" and "mouse" were the two English words that shipped on a
+		// Russian page in the first frame of this section.
+		auto Add = [&Out](const TCHAR* ActionName, const TCHAR* Keys, const TCHAR* KeysRu,
+			const TCHAR* VerbRu, const TCHAR* VerbEn, TArray<FKey> BoundKeys)
 		{
 			FGNControlLegendRow Row;
+			Row.ActionName = ActionName;
 			Row.Keys = Keys;
 			Row.KeysRu = (KeysRu != nullptr) ? KeysRu : TEXT("");
 			Row.VerbRu = VerbRu;
@@ -346,23 +370,60 @@ const TArray<FGNControlLegendRow>& AGNCharacter::ControlLegend()
 
 		// The arrows are the same verb and the same eight mappings as WASD
 		// (:271-278). One line, because they are one verb to the player.
-		Add(TEXT("W A S D / arrows"), TEXT("W A S D / стрелки"), TEXT("идти"), TEXT("move"),
+		Add(TEXT("GNIA_Move"), TEXT("W A S D / arrows"), TEXT("W A S D / стрелки"), TEXT("идти"), TEXT("move"),
 			{ EKeys::W, EKeys::S, EKeys::A, EKeys::D,
 			  EKeys::Up, EKeys::Down, EKeys::Left, EKeys::Right });
-		// Look is three mappings for one physical device (:279-281).
-		Add(TEXT("mouse"), TEXT("мышь"), TEXT("смотреть"), TEXT("look"),
-			{ EKeys::Mouse2D, EKeys::MouseX, EKeys::MouseY });
-		Add(TEXT("F"), nullptr, TEXT("фонарь"), TEXT("flashlight"), { EKeys::F });
-		Add(TEXT("Ctrl"), nullptr, TEXT("слушать"), TEXT("listen"), { EKeys::LeftControl });
-		Add(TEXT("C"), nullptr, TEXT("присесть"), TEXT("crouch"), { EKeys::C });
-		Add(TEXT("Shift"), nullptr, TEXT("бежать"), TEXT("sprint"), { EKeys::LeftShift });
-		Add(TEXT("Q"), nullptr, TEXT("выглянуть"), TEXT("peek"), { EKeys::Q });
-		Add(TEXT("Space"), nullptr, TEXT("прыгнуть"), TEXT("jump"), { EKeys::SpaceBar });
-		Add(TEXT("Esc"), nullptr, TEXT("меню"), TEXT("menu"), { EKeys::Escape });
+		// Look is ONE mapping: Mouse2D already carries both axes (:279-292).
+		// MouseX/MouseY were removed with the double mapping they described.
+		Add(TEXT("GNIA_Look"), TEXT("mouse"), TEXT("мышь"), TEXT("смотреть"), TEXT("look"),
+			{ EKeys::Mouse2D });
+		Add(TEXT("GNIA_Flashlight"), TEXT("F"), nullptr, TEXT("фонарь"), TEXT("flashlight"), { EKeys::F });
+		Add(TEXT("GNIA_Listen"), TEXT("Ctrl"), nullptr, TEXT("слушать"), TEXT("listen"), { EKeys::LeftControl });
+		Add(TEXT("GNIA_Crouch"), TEXT("C"), nullptr, TEXT("присесть"), TEXT("crouch"), { EKeys::C });
+		Add(TEXT("GNIA_Sprint"), TEXT("Shift"), nullptr, TEXT("бежать"), TEXT("sprint"), { EKeys::LeftShift });
+		Add(TEXT("GNIA_Peek"), TEXT("Q"), nullptr, TEXT("выглянуть"), TEXT("peek"), { EKeys::Q });
+		Add(TEXT("GNIA_Jump"), TEXT("Space"), nullptr, TEXT("прыгнуть"), TEXT("jump"), { EKeys::SpaceBar });
+		Add(TEXT("GNIA_Menu"), TEXT("Esc"), nullptr, TEXT("меню"), TEXT("menu"), { EKeys::Escape });
 
 		return Out;
 	}();
 	return Rows;
+}
+
+void AGNCharacter::AddRuntimeMappingContext()
+{
+	if (!DefaultMappingContext)
+	{
+		return;
+	}
+
+	APlayerController* const PC = Cast<APlayerController>(GetController());
+	if (PC == nullptr)
+	{
+		return;
+	}
+
+	// The pause-tick flag is NOT set here. bShouldPerformFullTickWhenPaused
+	// is protected on APlayerController with no public setter, so writing
+	// it from this pawn is C2248; a derived class may write it, which is
+	// the entire reason AGNMenuPlayerController exists. See
+	// GNMenuPlayerController.h.
+
+	UEnhancedInputLocalPlayerSubsystem* const Subsystem =
+		ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer());
+	if (Subsystem == nullptr)
+	{
+		return;
+	}
+
+	// Idempotent across the two callers. AddMappingContext has no duplicate guard
+	// of its own for an Untracked context - it would simply overwrite the applied
+	// entry (EnhancedInputSubsystemInterface.cpp:260-280) - and the second add
+	// would also request a needless control-mapping rebuild.
+	if (!Subsystem->HasMappingContext(DefaultMappingContext))
+	{
+		Subsystem->AddMappingContext(DefaultMappingContext, 0);
+	}
 }
 
 void AGNCharacter::BeginPlay()
@@ -380,27 +441,18 @@ void AGNCharacter::BeginPlay()
 
 	// --- Self-contained Enhanced Input bootstrap, step 2 of 2 ---
 	// The assets themselves were built in the constructor (InitializeInputBootstrap)
-	// because SetupPlayerInputComponent binds them before BeginPlay runs. Only the
-	// subsystem registration lives here, because a LocalPlayer does not exist
-	// until the pawn is in a begun world. Idempotent: if a Blueprint assigned real
-	// IMC assets, step 1 did nothing and this adds those instead.
-	if (DefaultMappingContext)
-	{
-		if (APlayerController* PC = Cast<APlayerController>(GetController()))
-		{
-			// The pause-tick flag is NOT set here. bShouldPerformFullTickWhenPaused
-			// is protected on APlayerController with no public setter, so writing
-			// it from this pawn is C2248; a derived class may write it, which is
-			// the entire reason AGNMenuPlayerController exists. See
-			// GNMenuPlayerController.h.
-
-			if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
-				ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
-			{
-				Subsystem->AddMappingContext(DefaultMappingContext, 0);
-			}
-		}
-	}
+	// because SetupPlayerInputComponent binds them before BeginPlay runs. The
+	// subsystem registration lives in AddRuntimeMappingContext, which is ALSO
+	// called from SetupPlayerInputComponent: a pawn spawned into an already-begun
+	// world runs BeginPlay during SpawnActor, BEFORE possession, so GetController()
+	// is null here in exactly the case the retry exists for. SetupPlayerInputComponent
+	// runs on PawnClientRestart, when the controller is available by construction.
+	// Whichever call lands first adds the context; HasMappingContext makes the
+	// other one a no-op.
+	//
+	// There is no "a Blueprint assigned real IMC assets" case. InitializeInputBootstrap
+	// always builds the runtime context and actions; see its own comment.
+	AddRuntimeMappingContext();
 
 	LastFootstepLocation = GetActorLocation();
 	Stamina = SprintStaminaPool;
@@ -461,7 +513,17 @@ void AGNCharacter::Tick(float DeltaSeconds)
 	UpdateSprint(DeltaSeconds);
 
 	// Walking makes noise at fixed distance intervals. Noise drives Grandpa.
-	if (!bDead && GetVelocity().Size() > 40.0f)
+	//
+	// GROUNDED IS PART OF "WALKING". Until 2026-12-06 this gate was velocity-only
+	// and the interval measured a 3D distance, so a jump (480 cm/s, ~0.98 s of
+	// airtime, ~350-400 cm of 3D path against a 120 cm interval) emitted two to
+	// three footstep noises in mid-air, each at walk loudness 0.55 - above
+	// StalkHearingThreshold 0.30 - and then Landed() priced the same fall again at
+	// 0.9. Walking off a ledge emitted one per 120 cm of descent. The landing case
+	// already has its own owner (Landed), so the regular cadence must stop at the
+	// rim of the ground, not at the top of the arc.
+	const UCharacterMovementComponent* const Move = GetCharacterMovement();
+	if (!bDead && Move != nullptr && Move->IsMovingOnGround() && GetVelocity().Size() > 40.0f)
 	{
 		const float DistSinceLastStep = FVector::Dist(GetActorLocation(), LastFootstepLocation);
 		if (DistSinceLastStep >= FootstepIntervalDistance)
@@ -534,9 +596,9 @@ void AGNCharacter::UpdateSprint(float DeltaSeconds)
 		// player would have kept sprinting for one whole frame after the bar
 		// read empty, and anything reading the character on that frame — the
 		// HUD, the footsteps, the chase tests — would disagree with the latch
-		// that had already engaged. GrandpaNightGameMode.h:303 states the
-		// intended contract, that a chase RESOLVES on the frame it resolves and
-		// not the frame after, and NightWithGrandpa.GNChase.Stamina.
+		// that had already engaged. The intended contract is that a chase
+		// RESOLVES on the frame it resolves and not the frame after, and
+		// NightWithGrandpa.GNChase.Stamina.
 		// ExhaustionBlocksSprintUntilReserveReturns asserts it directly.
 		//
 		// Only the transition calls it, so this is not a second per-frame gait
@@ -762,7 +824,8 @@ void AGNCharacter::UpdateCameraForAbilities()
 	//
 	// The lean is +Y, which is the character's right in Unreal's convention (X
 	// forward, Y right, Z up). It is deliberately one-sided: a two-sided lean
-	// would need a key to choose the side, and peek has no key.
+	// would need a key to choose the side, and peek has one key (Q) that is
+	// already spoken for by the verb itself.
 	const FVector ComposedLocation = BaseCameraRelativeLocation
 		+ FVector(0.0f, PeekLeanDistance * PeekBlend, 0.0f);
 
@@ -816,6 +879,15 @@ void AGNCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 	// re-open the menu on the very frame it closes.
 	EIC->BindAction(MenuAction, ETriggerEvent::Started, this, &AGNCharacter::HandleMenuToggle);
 	}
+
+	// THE RETRY. BeginPlay adds this context too, but a pawn spawned into an
+	// already-begun world runs BeginPlay BEFORE it is possessed, so GetController()
+	// is null there and the add is skipped - with no error and no second attempt.
+	// SetupPlayerInputComponent is called on PawnClientRestart, after possession,
+	// so it is the one place the controller exists by construction. Before this
+	// call, such a pawn bound thirteen actions that no mapping context mapped:
+	// every keypress silently dropped, and nothing in the log said so.
+	AddRuntimeMappingContext();
 }
 
 void AGNCharacter::HandleJumpStart()
@@ -837,11 +909,12 @@ void AGNCharacter::HandleJumpEnd()
 
 void AGNCharacter::HandleMenuToggle()
 {
-	// UGNMenuSystem owns the real pause, the input-mode switch and the refusal
-	// reasons (GNMenuSystem.h:19-23). This function asks, and asks in whichever
-	// direction the current state calls for. It writes no cvar and holds no copy
-	// of "is the menu open" - GetActiveScreen()/IsMenuOpen() is that fact, and a
-	// second copy here would be a second owner.
+	// UGNMenuSystem owns the real pause, the input-mode switch, the refusal
+	// reasons (GNMenuSystem.h:19-23) AND the per-screen Escape policy
+	// (GNMenuSystem.h:620-649). This
+	// function resolves the subsystem and reports the outcome; it writes no
+	// cvar and holds no copy of "is the menu open" - IsMenuOpen() is that fact,
+	// and a second copy here would be a second owner.
 	UGameInstance* const GameInstance = UGameplayStatics::GetGameInstance(this);
 	if (GameInstance == nullptr)
 	{
@@ -858,21 +931,23 @@ void AGNCharacter::HandleMenuToggle()
 		return;
 	}
 
-	if (Menu->IsMenuOpen())
-	{
-		Menu->CloseMenu();
-		UE_LOG(LogGNLog, Display, TEXT("[GNLog] menu closed by player screen=%s"),
-			*UEnum::GetValueAsString(Menu->GetActiveScreen()));
-		return;
-	}
+	// ⛔ THE PER-SCREEN POLICY IS NOT HERE. UGNMenuSystem::ToggleMenuFromEscape
+	// is the one owner of what Escape does on each screen (Settings -> back,
+	// PauseMenu -> resume, MainMenu -> dismiss/start the night, NightResult ->
+	// inert). Keeping "if open, close" in this function is exactly how the two
+	// paths drifted apart: RV06-01 found Esc on the settings page closing the
+	// whole menu and starting the night instead of going back. A second copy
+	// here would recreate that the moment either side changed.
+	Menu->ToggleMenuFromEscape();
 
-	// OpenPauseMenu() itself decides whether it is allowed, and logs its own
-	// refusal. Asking and then reporting the RESULT, rather than reporting the
-	// attempt, is the difference between a line that proves the pause opened and
-	// a line that proves a key was pressed.
-	Menu->OpenPauseMenu();
-	UE_LOG(LogGNLog, Display, TEXT("[GNLog] menu pause requested screen=%s blocker=%s"),
+	// Report the RESULT, not the attempt: which screen is up, whether a menu is
+	// still open, and why a pause would be refused right now. This one line
+	// replaces the old two-branch pair ("menu closed by player ..." / "menu
+	// pause requested ..."), neither of which could represent "went back to the
+	// pause menu".
+	UE_LOG(LogGNLog, Display, TEXT("[GNLog] menu toggle screen=%s open=%d blocker=%s"),
 		*UEnum::GetValueAsString(Menu->GetActiveScreen()),
+		Menu->IsMenuOpen() ? 1 : 0,
 		*UEnum::GetValueAsString(Menu->GetPauseBlocker()));
 }
 
@@ -955,7 +1030,7 @@ void AGNCharacter::Landed(const FHitResult& Hit)
 // X[-2154, +2154] Y[-2355, +1574] (chain fence, 17 wall segments, gate), so any
 // rect that contains it must be authored per level; and there is no per-level
 // pawn asset to author it on - DefaultGame.ini sets no DefaultPawnClass override,
-// GrandpaNightGameMode.cpp:68 sets AGNCharacter::StaticClass() directly, and
+// GrandpaNightGameMode.cpp:80 sets AGNCharacter::StaticClass() directly, and
 // there is NO GNCharacter Blueprint anywhere under Content/. A rectangle would
 // therefore be a single C++ default silently applied to four levels, three of
 // which have multi-floor geometry (the tower climbs 0 -> 1960 cm, the home has
@@ -1038,9 +1113,11 @@ void AGNCharacter::UpdateFloorContainment(float DeltaSeconds)
 	const FRotator Rotation = GetActorRotation();
 	UCharacterMovementComponent* const Move = GetCharacterMovement();
 
-	// `IsFalling()` rather than MovementMode, for the reason GNCharacter.cpp:776
-	// already gives: MovementMode is not exposed on the component and
-	// IsFalling() is the public accessor that also covers a custom falling mode.
+	// `IsFalling()`, NOT `MovementMode == MOVE_Falling`. MovementMode is a public
+	// member (CharacterMovementComponent.h:230), so the old claim that it "is not
+	// exposed" was false; the real reason is narrower and holds: IsFalling() also
+	// returns true for custom falling modes, which a raw enum comparison would
+	// miss. The same choice is made in GNVerbDriver::EnforceFloorGuard.
 	const bool bFalling = (Move != nullptr) && Move->IsFalling();
 
 	// One trace, one answer, reused by every decision below.
@@ -1339,6 +1416,21 @@ void AGNCharacter::SetFlashlight(bool bOn)
 		return;
 	}
 
+	// LISTEN AND LIGHT ARE MUTUALLY EXCLUSIVE IN BOTH DIRECTIONS. SetListening(true)
+	// already turns the torch off; this is the other half, and without it Ctrl
+	// followed by F produced bListening && bFlashlightOn simultaneously - the beam
+	// notified the GameMode while the player was supposedly using his ears, not his
+	// eyes. The light wins, with its own line, because the player pressed the light
+	// key and a refusal here would be indistinguishable from a broken F key. Ended
+	// BEFORE the state write below, so no frame ever has both true.
+	if (bOn && bListening)
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] listen ended by flashlight (light and ears are exclusive) stamina=%.2f"),
+			Stamina);
+		SetListening(false);
+	}
+
 	bFlashlightOn = bOn;
 
 	// Peek requires the light, so the light going out ends the peek. Ordered
@@ -1478,6 +1570,19 @@ void AGNCharacter::SetPeeking(bool bActive)
 	// no cost being paid — is a bug the player cannot report.
 	if (bActive)
 	{
+		// Listening claims the eyes as well as the ears - SetListening forces the
+		// torch off - so a peek while listening is refused before the light test
+		// below, which would otherwise report the symptom (light-off) instead of
+		// the cause. Reachable from a Blueprint even though the key path cannot
+		// produce it: turning the light on now ends listening, so F-then-Q never
+		// arrives here with bListening true.
+		if (bListening)
+		{
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] peek refused reason=listening stamina=%.2f"),
+				Stamina);
+			return;
+		}
+
 		// Peeking is looking, and looking here means the torch. Refused rather
 		// than auto-enabling the light, because switching a light on behind the
 		// player's back is a state change they never asked for and it fires the
@@ -1669,21 +1774,31 @@ float AGNCharacter::GetStaminaNormalized() const
 	return FMath::Clamp(Stamina / SprintStaminaPool, 0.0f, 1.0f);
 }
 
-float AGNCharacter::GetGaitNoiseLoudness(bool bSprinting, bool bCrouched) const
+float AGNCharacter::ComputeGaitLoudness(float BaseLoudness, float CrouchedMultiplier,
+	float SprintMultiplier, bool bSprinting, bool bCrouched)
 {
-	// Deliberately the same three lines EmitFootstepNoise runs, in the same
-	// order, with the same precedence. It is a read-only mirror rather than a
-	// refactor of the emit path because EmitFootstepNoise also owns the logging
-	// and the ReportNoiseEvent call, and folding a getter into it would make the
-	// emit path a function that both reports and answers questions.
-	//
 	// GDD §2.2: "Дед слышит на 40 м. Бег (Shift) — на 120 м, почти самоубийство."
 	// 120/40 = 3.0, so sprinting triples the emitted footstep loudness.
+	//
+	// ORDER IS THE CONTRACT: crouch first, then sprint. A crouch-sprint (a table
+	// bug, or a future verb) therefore pays both multipliers, and the emitted
+	// number is the product. Both callers below go through THIS function, so the
+	// getter cannot drift from the emit path - the failure GNCharacter.h's noise
+	// section used to claim was impossible while it was two hand-copied blocks.
 	const float GaitLoudness = bCrouched
-		? FootstepNoiseLoudness * CrouchedNoiseMultiplier
-		: FootstepNoiseLoudness;
+		? BaseLoudness * CrouchedMultiplier
+		: BaseLoudness;
 
-	return bSprinting ? GaitLoudness * SprintNoiseLoudnessMultiplier : GaitLoudness;
+	return bSprinting ? GaitLoudness * SprintMultiplier : GaitLoudness;
+}
+
+float AGNCharacter::GetGaitNoiseLoudness(bool bSprinting, bool bCrouched) const
+{
+	// Forwards to the one implementation. EmitFootstepNoise calls the same
+	// function, so asserting through this getter is asserting the shipped path -
+	// not a mirror of it.
+	return ComputeGaitLoudness(FootstepNoiseLoudness, CrouchedNoiseMultiplier,
+		SprintNoiseLoudnessMultiplier, bSprinting, bCrouched);
 }
 
 // ===========================================================================
@@ -1768,10 +1883,13 @@ EGNBatteryBand AGNCharacter::ClassifyBattery(float Normalized, float LowThreshol
 	//
 	// The previous version only clamped both to >= 0 and never compared them,
 	// while the comment above claimed they were "ordered before they are
-	// compared". With the shipped values (Low 0.05, Critical 0.20) that is
-	// already correct by luck, so the bug was invisible until a test swept all
-	// 100 bands: with Low=0.20 Critical=0.05 the mask came back 0x5 - only Full
-	// and Critical reachable, and the entire Low band was dead.
+	// compared". With the SHIPPED values - Low 0.20, Critical 0.05
+	// (GNCharacter.h:886/:891) - that happened to be correct, so the bug was
+	// invisible until a test swept all 100 bands: with the pair written the other
+	// way round (Low 0.05, Critical 0.20) the mask came back 0x5 - only Full and
+	// Critical reachable, and the entire Low band was dead. This paragraph used to
+	// quote the shipped pair backwards, which made the sort's own justification
+	// unreadable in exactly the way the paragraph is warning about.
 	//
 	// Ordered by VALUE, not by argument position: Critical is the lower
 	// boundary, so the smaller of the two becomes Critical and the larger
@@ -1865,7 +1983,7 @@ void AGNCharacter::AddFlashlightCharge(float Seconds)
 		return;
 	}
 
-	// GDD.md:42 «батарейки собираются по уровню». Clamped at the capacity rather
+	// GDD.md:91 «батарейки собираются по уровню». Clamped at the capacity rather
 	// than allowed to overflow, so a generous pickup wastes its surplus instead
 	// of banking it — otherwise the optimal play is to hoard, and the battery
 	// stops being a budget.
@@ -1894,6 +2012,20 @@ void AGNCharacter::AddFlashlightCharge(float Seconds)
 void AGNCharacter::UpdateFlashlightBattery(float DeltaSeconds)
 {
 	if (bDead)
+	{
+		return;
+	}
+
+	// A CAPACITY OF ZERO MEANS THERE IS NO BATTERY TO MODEL, and the state machine
+	// below must not run on it. With capacity 0, charge is 0 from BeginPlay, so
+	// the exhaustion test fired on the first update - reporting "battery exhausted"
+	// and OnBatteryExhausted while the gauge read Full (GetFlashlightBatteryNormalized
+	// returns 1.0 for capacity <= 0) - and the re-arm test `charge >= 0` cleared the
+	// latch on the next frame, i.e. a ~30 Hz strobe of both log lines and a torch
+	// that could not stay lit. Zero capacity is already defended in three other
+	// places (GetStaminaNormalized, GetFlashlightBatteryNormalized,
+	// SetSprintStaminaProfile); this is the fourth and it was the missing one.
+	if (FlashlightBatteryCapacity <= 0.0f)
 	{
 		return;
 	}
@@ -2020,7 +2152,8 @@ void AGNCharacter::UpdateFlashlightBattery(float DeltaSeconds)
 	// SetFlashlight re-notifies the GameMode and re-fires OnFlashlightToggled.
 	// Routing the flicker through it would call AGNThreat::OnPlayerFlashlight
 	// sixty times a second, and that function primes his target
-	// (GNThreat.cpp:729-738), so a low battery would hand him the player's
+	// (GNThreat.cpp:1914-1930; the priming block is :1926-1928), so a low
+	// battery would hand him the player's
 	// position as a strobe.
 	const bool bFlickering = bFlashlightOn && (BandAfter == EGNBatteryBand::Low || BandAfter == EGNBatteryBand::Critical);
 	// The beam is written EVERY FRAME while it is lit, and the value is
@@ -2067,8 +2200,8 @@ void AGNCharacter::UpdateFlashlightBattery(float DeltaSeconds)
 		if (DyingNoiseTimer >= FMath::Max(DyingFlashlightNoiseInterval, KINDA_SMALL_NUMBER))
 		{
 			DyingNoiseTimer = 0.0f;
-			// 0.35 is above StalkHearingThreshold 0.30 (GNThreat.h:51) and below
-			// ChargeHearingThreshold 0.75 (GNThreat.h:67): a dying torch makes him
+			// 0.35 is above StalkHearingThreshold 0.30 (GNThreat.h:50) and below
+			// ChargeHearingThreshold 0.75 (GNThreat.h:66): a dying torch makes him
 			// come, and never makes him charge. It rides the same
 			// UAISense_Hearing::ReportNoiseEvent path as a footstep, so it needs
 			// no change in GNThreat and is heard by the code that is already there.
@@ -2093,10 +2226,6 @@ void AGNCharacter::UpdateFlashlightBattery(float DeltaSeconds)
 
 void AGNCharacter::EmitFootstepNoise()
 {
-	const float GaitLoudness = IsCrouched()
-		? FootstepNoiseLoudness * CrouchedNoiseMultiplier
-		: FootstepNoiseLoudness;
-
 	// GDD §2.2: "Дед слышит на 40 м. Бег (Shift) — на 120 м, почти самоубийство."
 	// 120/40 = 3.0, so sprinting triples the emitted loudness.
 	//
@@ -2106,8 +2235,8 @@ void AGNCharacter::EmitFootstepNoise()
 	// meant deleting the 3.0 that is the only reason GDD §2.2's 120 m is true.
 	// Verified against source, not assumed:
 	//   - AGNThreat::OnPerceptionUpdated now reads Stimulus.Strength into
-	//     LastNoiseLoudness (GNThreat.cpp:211) and consumes both thresholds
-	//     (GNThreat.cpp:221/222/238/504). The axis is live.
+	//     LastNoiseLoudness (GNThreat.cpp:1880) and consumes both thresholds
+	//     (GNThreat.cpp:1889-1891). The axis is live.
 	//   - UE's model is audible = HearingRange * Loudness, linear, no ceiling:
 	//     AISense_Hearing.cpp:147. The MaxRange clamp at :152 is INACTIVE here
 	//     because ReportNoiseEvent is called with 4 args above, so MaxRange
@@ -2116,24 +2245,23 @@ void AGNCharacter::EmitFootstepNoise()
 	//     still 4000 cm, giving walk 22 m rather than the GDD's 40 m. Raising it
 	//     to 7273 would deliver 40 m and 120 m simultaneously, but it changes how
 	//     far he hears on the already-built L_ParkNight, so it is a measured
-	//     tuning decision for a deliberate pass - see GNThreat.h:90-95. It is
+	//     tuning decision for a deliberate pass - see GNThreat.h:91-95. It is
 	//     deliberately NOT folded in here.
 	// With the axis live the four gaits separate cleanly against the
 	// existing thresholds (0.3 stalk / 0.75 charge). CORRECTED 2026-09-27: the
 	// word "inaudible" that used to sit against crouch here was false, and
 	// believed it would misdescribe the stealth contract. OnPerceptionUpdated
 	// refreshes LastKnownNoiseLocation for EVERY successfully sensed noise
-	// (GNThreat.cpp:689-692) and only the PROMOTION is threshold-gated
-	// (:699-701). So a crouch step at 0.2475 is tracked — if he is already
+	// (GNThreat.cpp:1879-1882) and only the PROMOTION is threshold-gated
+	// (:1889-1891). So a crouch step at 0.2475 is tracked — if he is already
 	// Stalking he will creep to it — it just does not pull him out of Wander.
 	// That is GAMEPLAY_LOOP.md §3.5's table, and the honest summary is:
 	//   crouch 0.2475 -> tracked, no promotion
 	//   walk   0.55   -> tracked, promotes to Stalk      (>= 0.3)
 	//   land   0.9    -> tracked, promotes to Charge     (>= 0.75)
 	//   sprint 1.65   -> tracked, promotes to Charge     (>= 0.75)
-	const float Loudness = bSprintActive
-		? GaitLoudness * SprintNoiseLoudnessMultiplier
-		: GaitLoudness;
+	const float Loudness = ComputeGaitLoudness(FootstepNoiseLoudness,
+		CrouchedNoiseMultiplier, SprintNoiseLoudnessMultiplier, bSprintActive, IsCrouched());
 
 	// [GNLog] the gait, the number it went out at, and the multiplier that
 	// produced it. Gated on BOTH a loudness change and a 100 cm cooldown from
@@ -2142,9 +2270,9 @@ void AGNCharacter::EmitFootstepNoise()
 	// log for the whole night and would bury it.
 	//
 	// The 0.75 charge threshold is NOT compared here, and that is deliberate:
-	// ChargeHearingThreshold is AGNThreat's (GNThreat.h:67) and it is compared
-	// where it is owned, in OnPerceptionUpdated (GNThreat.cpp:700) and the
-	// Stalk commit (:983), both of which already log through
+	// ChargeHearingThreshold is AGNThreat's (GNThreat.h:66) and it is compared
+	// where it is owned, in OnPerceptionUpdated (GNThreat.cpp:1862) and the
+	// Stalk commit (:1901-1903), both of which already log through
 	// `[GNLog] threat state`. Printing a second copy of the threshold in the
 	// character would be the same number with two owners, which is the exact
 	// class of bug this pass exists to remove.
@@ -2183,8 +2311,8 @@ void AGNCharacter::TriggerDeath()
 	// Idempotent by contract: the lethal beam and the proximity check can both
 	// resolve in one frame, and the fall check in Landed() can land on the same
 	// frame as either. The second call must do nothing at all — in particular
-	// OnDeath() must fire exactly once, because the BP death presentation
-	// (GDD.md:45) is not idempotent.
+	// OnDeath() must fire exactly once, because the BP death presentation is
+	// not idempotent.
 	if (bDead)
 	{
 		return;

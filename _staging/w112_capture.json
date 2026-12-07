@@ -1,0 +1,332 @@
+{
+ "frame": 242,
+ "phase": "done",
+ "errors": [],
+ "shots": [
+  {
+   "label": "w112_front270_500",
+   "png": "E:/GNight/Saved/shots\\w112_front270_500.png",
+   "azimuth": 270.0,
+   "dist": 500.0,
+   "aim_z": 90.0,
+   "cam_loc": [
+    -0.0,
+    2100.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "bounds": {
+    "bounds_origin": "err SkeletalMeshComponent: Failed to find property 'bounds_origin' for attribute 'bounds_origi",
+    "bounds_extent": "err SkeletalMeshComponent: Failed to find property 'bounds_extent' for attribute 'bounds_exten",
+    "bounds": "err SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta",
+    "cached_bounds": "err SkeletalMeshComponent: Failed to find property 'cached_bounds' for attribute 'cached_bound"
+   },
+   "frame": 92
+  },
+  {
+   "label": "w112_side000_500",
+   "png": "E:/GNight/Saved/shots\\w112_side000_500.png",
+   "azimuth": 0.0,
+   "dist": 500.0,
+   "aim_z": 90.0,
+   "cam_loc": [
+    500.0,
+    2600.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "bounds": {
+    "bounds_origin": "err SkeletalMeshComponent: Failed to find property 'bounds_origin' for attribute 'bounds_origi",
+    "bounds_extent": "err SkeletalMeshComponent: Failed to find property 'bounds_extent' for attribute 'bounds_exten",
+    "bounds": "err SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta",
+    "cached_bounds": "err SkeletalMeshComponent: Failed to find property 'cached_bounds' for attribute 'cached_bound"
+   },
+   "frame": 147
+  },
+  {
+   "label": "w112_back090_500",
+   "png": "E:/GNight/Saved/shots\\w112_back090_500.png",
+   "azimuth": 90.0,
+   "dist": 500.0,
+   "aim_z": 90.0,
+   "cam_loc": [
+    0.0,
+    3100.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "bounds": {
+    "bounds_origin": "err SkeletalMeshComponent: Failed to find property 'bounds_origin' for attribute 'bounds_origi",
+    "bounds_extent": "err SkeletalMeshComponent: Failed to find property 'bounds_extent' for attribute 'bounds_exten",
+    "bounds": "err SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta",
+    "cached_bounds": "err SkeletalMeshComponent: Failed to find property 'cached_bounds' for attribute 'cached_bound"
+   },
+   "frame": 163
+  },
+  {
+   "label": "w112_quarter225_500",
+   "png": "E:/GNight/Saved/shots\\w112_quarter225_500.png",
+   "azimuth": 225.0,
+   "dist": 500.0,
+   "aim_z": 90.0,
+   "cam_loc": [
+    -353.55,
+    2246.45,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "bounds": {
+    "bounds_origin": "err SkeletalMeshComponent: Failed to find property 'bounds_origin' for attribute 'bounds_origi",
+    "bounds_extent": "err SkeletalMeshComponent: Failed to find property 'bounds_extent' for attribute 'bounds_exten",
+    "bounds": "err SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta",
+    "cached_bounds": "err SkeletalMeshComponent: Failed to find property 'cached_bounds' for attribute 'cached_bound"
+   },
+   "frame": 179
+  },
+  {
+   "label": "w112_head270_170",
+   "png": "E:/GNight/Saved/shots\\w112_head270_170.png",
+   "azimuth": 270.0,
+   "dist": 170.0,
+   "aim_z": 152.0,
+   "cam_loc": [
+    -0.0,
+    2430.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "bounds": {
+    "bounds_origin": "err SkeletalMeshComponent: Failed to find property 'bounds_origin' for attribute 'bounds_origi",
+    "bounds_extent": "err SkeletalMeshComponent: Failed to find property 'bounds_extent' for attribute 'bounds_exten",
+    "bounds": "err SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta",
+    "cached_bounds": "err SkeletalMeshComponent: Failed to find property 'cached_bounds' for attribute 'cached_bound"
+   },
+   "frame": 195
+  },
+  {
+   "label": "w112_front270_300",
+   "png": "E:/GNight/Saved/shots\\w112_front270_300.png",
+   "azimuth": 270.0,
+   "dist": 300.0,
+   "aim_z": 95.0,
+   "cam_loc": [
+    -0.0,
+    2300.0,
+    159.28
+   ],
+   "threat_loc": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bones": {
+    "root": [
+     0.0,
+     2600.0,
+     20.0
+    ],
+    "head": [
+     13.11,
+     2613.11,
+     175.05
+    ],
+    "foot_l": [
+     18.81,
+     2605.5,
+     32.03
+    ],
+    "hand_l": [
+     15.6,
+     2579.33,
+     111.31
+    ],
+    "_head_above_root_cm": 155.05
+   },
+   "bounds": {
+    "bounds_origin": "err SkeletalMeshComponent: Failed to find property 'bounds_origin' for attribute 'bounds_origi",
+    "bounds_extent": "err SkeletalMeshComponent: Failed to find property 'bounds_extent' for attribute 'bounds_exten",
+    "bounds": "err SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta",
+    "cached_bounds": "err SkeletalMeshComponent: Failed to find property 'cached_bounds' for attribute 'cached_bound"
+   },
+   "frame": 211
+  }
+ ],
+ "scale": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "bones": {
+  "root": [
+   0.0,
+   2600.0,
+   20.0
+  ],
+  "head": [
+   13.11,
+   2613.11,
+   175.05
+  ],
+  "foot_l": [
+   18.81,
+   2605.5,
+   32.03
+  ],
+  "hand_l": [
+   15.6,
+   2579.33,
+   111.31
+  ],
+  "_head_above_root_cm": 155.05
+ },
+ "bounds": {
+  "bounds_origin": "err SkeletalMeshComponent: Failed to find property 'bounds_origin' for attribute 'bounds_origi",
+  "bounds_extent": "err SkeletalMeshComponent: Failed to find property 'bounds_extent' for attribute 'bounds_exten",
+  "bounds": "err SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'Skeleta",
+  "cached_bounds": "err SkeletalMeshComponent: Failed to find property 'cached_bounds' for attribute 'cached_bound"
+ },
+ "bounds_at_shots": [],
+ "notes": [
+  "tick callback registered"
+ ],
+ "editor_world": "L_ParkNight",
+ "mesh": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
+ "clothing": [
+  "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0"
+ ]
+}

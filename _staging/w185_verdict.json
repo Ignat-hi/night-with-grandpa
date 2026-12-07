@@ -1,0 +1,83 @@
+{
+ "verdict_old": {
+  "height_before_cm": 192.054,
+  "height_after_cm": 189.565,
+  "height_ok": true,
+  "bottom_near_zero": true,
+  "shared_skeleton": true,
+  "materials_ok": true,
+  "cloth_bound": true,
+  "cloth_wrappers_not_grown": true,
+  "root_scale_is_one": false,
+  "all_ok": false
+ },
+ "verdict_new": {
+  "height_before_cm": 192.054,
+  "height_after_cm": 189.565,
+  "height_ok": true,
+  "bottom_near_zero": true,
+  "shared_skeleton": true,
+  "materials_ok": true,
+  "cloth_bound": true,
+  "cloth_wrappers_not_grown": true,
+  "root_scale_is_one": true,
+  "all_ok": true,
+  "ref_pose_scan_usable": false,
+  "sync_stages_all_passed": true
+ },
+ "evidence": {
+  "source_report": "E:/GNight/_staging/w185_reimport.json",
+  "sync_stages_parsed": {
+   "bone_list": {
+    "passed": true,
+    "numbers": {
+     "mesh_bones": 25.0,
+     "skeleton_bones": 25.0,
+     "mismatched": 0.0
+    }
+   },
+   "source_skeleton": {
+    "passed": true,
+    "numbers": {
+     "skeleton_bones_with_scale_not_one": 0.0,
+     "skeleton_max_abs_scale_minus_one": 0.0
+    }
+   },
+   "before": {
+    "passed": true,
+    "numbers": {
+     "bones_with_scale_not_one": 1.0,
+     "max_abs_scale_minus_one": 99.0,
+     "root_scale_x": 100.0,
+     "spine02_index": 4.0
+    }
+   },
+   "after": {
+    "passed": true,
+    "numbers": {
+     "bones_with_scale_not_one": 0.0,
+     "max_abs_scale_minus_one": 0.0,
+     "root_scale_x": 1.0
+    }
+   },
+   "save": {
+    "passed": true,
+    "numbers": {
+     "saved": 1.0,
+     "file_bytes": 7648925.0
+    }
+   }
+  },
+  "before_stage": {
+   "bones_with_scale_not_one": 1.0,
+   "root_scale_x": 100.0
+  },
+  "after_stage": {
+   "bones_with_scale_not_one": 0.0,
+   "root_scale_x": 1.0
+  },
+  "ref_pose_scan_after_error": "BoneNode: Failed to find property 'transform' for attribute 'transform' on 'BoneNode'",
+  "why_changed": "root_scale_is_one now reads the sync's C++ 'after' stage, which measures the MESH inline ref pose the sync repairs. The previous value came from ref_pose_scan(), whose input (USkeleton.bone_tree) has no 'transform' member in 5.8, so it returned an error and its key was absent; None == 0 -> False."
+ },
+ "note": "Offline re-evaluation of an existing run. No asset was touched."
+}

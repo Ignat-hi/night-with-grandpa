@@ -1,0 +1,143 @@
+{
+ "labels": {
+  "g000": [
+   "clearly",
+   "large hooded figure, ribcage and two raised arm-blocks readable against the sky"
+  ],
+  "g014": [
+   "clearly",
+   "figure readable, hood and raised arms, lit on the near side"
+  ],
+  "g015": [
+   "clearly",
+   "figure large and readable, hood and body lit"
+  ],
+  "g016": [
+   "clearly",
+   "figure readable, hood and body lit against the sky"
+  ],
+  "g017": [
+   "clearly",
+   "figure readable, hood and body lit"
+  ],
+  "g018": [
+   "clearly",
+   "figure readable; the lit form is large in frame"
+  ],
+  "g019": [
+   "clearly",
+   "figure readable, hood and body lit"
+  ],
+  "g020": [
+   "clearly",
+   "figure readable, hood and arms up"
+  ],
+  "g021": [
+   "sliver",
+   "only the raised arm-blocks and a rim-lit edge; the body is out of frame"
+  ],
+  "g022": [
+   "sliver",
+   "a rim-lit sliver of the hood at the frame edge only"
+  ],
+  "g023": [
+   "sliver",
+   "arm-blocks and a hood sliver only"
+  ],
+  "g024": [
+   "clearly",
+   "hood, ribcage and raised arms all readable against the sky"
+  ],
+  "g025": [
+   "clearly",
+   "figure readable, hood and arms up"
+  ],
+  "g026": [
+   "clearly",
+   "figure readable"
+  ],
+  "g027": [
+   "clearly",
+   "figure readable, hood and arms up"
+  ],
+  "g028": [
+   "clearly",
+   "figure readable, hood and arms up"
+  ],
+  "g029": [
+   "clearly",
+   "figure readable, hood and arms up"
+  ],
+  "g030": [
+   "sliver",
+   "the figure is a distant sliver with the arm-blocks up; body not resolved"
+  ],
+  "g031": [
+   "sliver",
+   "distant sliver, arm-blocks up"
+  ],
+  "g032": [
+   "sliver",
+   "distant sliver with a bright rim"
+  ],
+  "g033": [
+   "sliver",
+   "distant sliver"
+  ],
+  "g034": [
+   "sliver",
+   "distant sliver, bright rim"
+  ],
+  "g035": [
+   "sliver",
+   "distant sliver"
+  ],
+  "g036": [
+   "sliver",
+   "distant sliver, bright rim"
+  ],
+  "g037": [
+   "sliver",
+   "distant sliver"
+  ],
+  "g038": [
+   "sliver",
+   "distant sliver, bright rim"
+  ],
+  "g039": [
+   "sliver",
+   "distant sliver, bright rim"
+  ],
+  "g040": [
+   "sliver",
+   "distant sliver"
+  ],
+  "g041": [
+   "sliver",
+   "distant sliver, bright rim"
+  ],
+  "g042": [
+   "sliver",
+   "very distant; only the tall arm-blocks are up"
+  ],
+  "g043": [
+   "sliver",
+   "very distant; arm-blocks up only"
+  ],
+  "g044": [
+   "sliver",
+   "very distant; arm-blocks up only"
+  ],
+  "g045": [
+   "empty",
+   "no part of him: clean roof deck, the stair cage, one lit window"
+  ]
+ },
+ "counts": {
+  "clearly": 14,
+  "clipped": 0,
+  "sliver": 18,
+  "empty": 1
+ },
+ "N": 33
+}

@@ -1,0 +1,25 @@
+{
+ "count": 289,
+ "class_name": "StaticMeshActor",
+ "dir_staticmeshattrs": [
+  "static_class",
+  "static_mesh_component"
+ ],
+ "a.static_mesh_component": "<Object '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_8.StaticMeshComponent0' (0x00000000D3C95A00) Class 'StaticMeshComponent'>",
+ "a.static_mesh_component.static_meshes": "ERR AttributeError(\"'StaticMeshComponent' object has no attribute 'static_meshes'\")",
+ "a.get_editor_property('static_mesh')": "ERR Exception(\"StaticMeshActor: Failed to find property 'static_mesh' for attribute 'static_mesh' on 'StaticMeshActor'\")",
+ "a.get_editor_property('StaticMesh')": "ERR Exception(\"StaticMeshActor: Failed to find property 'StaticMesh' for attribute 'StaticMesh' on 'StaticMeshActor'\")",
+ "a.get_component_by_class(StaticMeshComponent)": "<Object '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_8.StaticMeshComponent0' (0x00000000D3C95A00) Class 'StaticMeshComponent'>",
+ "dir_component_meshattrs": [
+  "enable_texture_color_mesh_painting",
+  "enable_vertex_color_mesh_painting",
+  "overridden_mesh_paint_texture_coordinate_index",
+  "overridden_mesh_paint_texture_resolution",
+  "override_mesh_paint_texture_coordinate_index",
+  "override_mesh_paint_texture_resolution",
+  "prestream_mesh_lo_ds",
+  "prestream_mesh_lods",
+  "set_static_mesh",
+  "static_mesh"
+ ]
+}

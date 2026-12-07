@@ -1,0 +1,106 @@
+{
+ "phase": "done",
+ "step": "rebind",
+ "steps": {
+  "author_cloth": {
+   "script": "E:/GNight/_staging/w209_author.py",
+   "report": "E:\\GNight\\_staging\\w209_author.json",
+   "ran": true,
+   "report_phase": null,
+   "report_errors": [],
+   "report_verdict": {
+    "import_ok": true,
+    "errors": []
+   },
+   "report_blocking": null
+  },
+  "reimport_mesh": {
+   "script": "E:/GNight/_staging/w185_reimport.py",
+   "report": "E:\\GNight\\_staging\\w185_reimport.json",
+   "ran": true,
+   "report_phase": "done",
+   "report_errors": [],
+   "report_verdict": {
+    "height_before_cm": 189.565,
+    "height_after_cm": 181.865,
+    "height_ok": true,
+    "bottom_near_zero": true,
+    "shared_skeleton": true,
+    "materials_ok": true,
+    "cloth_bound": true,
+    "cloth_wrappers_not_grown": true,
+    "root_scale_is_one": false,
+    "sync_stages_all_passed": null,
+    "ref_pose_scan_usable": false,
+    "all_ok": false
+   },
+   "report_blocking": null
+  },
+  "rebind": {
+   "script": "E:/GNight/_staging/w232_rebind.py",
+   "report": "E:\\GNight\\_staging\\w232_rebind.json",
+   "ran": true,
+   "report_phase": null,
+   "report_errors": [],
+   "report_verdict": null,
+   "report_blocking": null,
+   "stages": {
+    "binding_before": "True",
+    "rebind": "True",
+    "binding_after": "True"
+   },
+   "surfaces_stages": [
+    {
+     "stage": "section_table",
+     "passed": null,
+     "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32449 verts=18186 BOUND] ",
+     "numbers": {
+      "clothing_assets_in_array": 3.0,
+      "has_active_clothing": 1.0,
+      "section_resolves": 1.0,
+      "lod_models": 1.0,
+      "sections_in_lod": 3.0,
+      "sections_with_zero_tris": 0.0,
+      "sections_already_bound": 1.0
+     }
+    },
+    {
+     "stage": "binding",
+     "passed": null,
+     "notes": "LOD 0 section 2 -> wrapper ChaosClothAssetSKMClothingAsset_2 -> CA_GN_Cloak (1 sim model(s))",
+     "numbers": {
+      "clothing_assets_in_array": 3.0,
+      "has_active_clothing": 1.0,
+      "section_resolves": 1.0,
+      "lod_models": 1.0,
+      "sections_in_lod": 3.0,
+      "sections_with_zero_tris": 0.0,
+      "sections_already_bound": 1.0,
+      "resolved_is_wrapper": 1.0,
+      "inner_asset_is_chaos": 1.0,
+      "inner_sim_models": 1.0
+     }
+    },
+    {
+     "stage": "mapping",
+     "passed": null,
+     "notes": "len=18186 of 18186 verts | no_sim=10232 zero_tri=0 zero_w=0 w>1=0 nonfinite=0 max_index=5197 | [0 tri=2125,2369,5026 w=1.000 pos=(4.19,0.94,-4.13,0.09)] [1 tri=2125,2369,5026 w=1.000 pos=(3.10,0.02,-2.12,-0.02)] [2 tri=2125,2369,5026 w=1.000 pos=(2.03,0.01,-1.04,-0.01)] ",
+     "numbers": {
+      "verts": 18186.0,
+      "mapping_lods": 1.0,
+      "mapping_len": 18186.0,
+      "no_sim_entries": 10232.0,
+      "zero_tri_entries": 0.0,
+      "zero_weight_entries": 0.0,
+      "weight_above_one": 0.0,
+      "non_finite": 0.0,
+      "max_sim_index": 5197.0,
+      "weight_min": 1.0,
+      "weight_max": 1.0
+     }
+    }
+   ]
+  }
+ },
+ "errors": []
+}

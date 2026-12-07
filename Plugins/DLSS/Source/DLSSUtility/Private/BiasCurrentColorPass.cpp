@@ -24,8 +24,6 @@ const int32 kBiasCurrentColorComputeTileSizeX = FComputeShaderUtils::kGolden2DGr
 const int32 kBiasCurrentColorComputeTileSizeY = FComputeShaderUtils::kGolden2DGroupSize;
 
 
-class FDilateMotionVectorsDimTest : SHADER_PERMUTATION_BOOL("DILATE_MOTION_VECTORS");
-
 class FCreateBiasCurrentColorCS : public FGlobalShader
 {
 public:
@@ -64,69 +62,6 @@ public:
 
 
 IMPLEMENT_GLOBAL_SHADER(FCreateBiasCurrentColorCS, "/Plugin/DLSS/Private/CreateBiasCurrentColor.usf", "CreateBiasCurrentColorMain", SF_Compute);
-
-FRDGTextureRef AddBiasCurrentColorPass(
-	FRDGBuilder& GraphBuilder,
-#if ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION >= 3
-	const FSceneView& View,
-#else
-	const FViewInfo& View,
-#endif
-	const FIntRect& InputViewRect,
-	FRDGTextureRef InSceneDepthTexture,
-	uint32 biasCurrentColorMaskCustomOffset
-)
-{
-
-	const FIntRect OutputViewRect = FIntRect(FIntPoint::ZeroValue, InputViewRect.Size());
-	
-	FRDGTextureDesc BiasCurrentColorDesc = FRDGTextureDesc::Create2D(
-		OutputViewRect.Size(),
-		PF_R16F,
-		FClearValueBinding::Black,
-		TexCreate_ShaderResource | TexCreate_UAV);
-	const TCHAR* OutputName = TEXT("DLSSBiasCurrentColor");
-
-	FRDGTextureRef BiasCurrentColorTexture = GraphBuilder.CreateTexture(BiasCurrentColorDesc, OutputName);
-
-	FCreateBiasCurrentColorCS::FParameters* PassParameters = GraphBuilder.AllocParameters<FCreateBiasCurrentColorCS::FParameters>();
-
-	// input stencil
-	{
-		PassParameters->StencilTexture = GraphBuilder.CreateSRV(FRDGTextureSRVDesc::CreateWithPixelFormat(InSceneDepthTexture, PF_X24_G8));
-		
-		FScreenPassTextureViewport depthStencilViewport(InSceneDepthTexture, InputViewRect);
-		FScreenPassTextureViewportParameters depthStencilViewportParameters = GetScreenPassTextureViewportParameters(depthStencilViewport);
-		PassParameters->DepthStencil = depthStencilViewportParameters;
-	}
-	// input custom offset
-	{
-		PassParameters->CustomOffset = biasCurrentColorMaskCustomOffset;
-	}
-	// output constructed DLSS BiasCurrentColorMask
-	{
-		PassParameters->OutBiasCurrentColorTexture = GraphBuilder.CreateUAV(BiasCurrentColorTexture);
-
-		FScreenPassTextureViewport BiasCurrentColorViewport(BiasCurrentColorTexture, OutputViewRect);
-		FScreenPassTextureViewportParameters BiasCurrentColorViewportParameters = GetScreenPassTextureViewportParameters(BiasCurrentColorViewport);
-		PassParameters->BiasCurrentColor = BiasCurrentColorViewportParameters;
-	}
-	const FGlobalShaderMap* ShaderMap = GetGlobalShaderMap(View.GetFeatureLevel());
-	TShaderMapRef<FCreateBiasCurrentColorCS> ComputeShader(ShaderMap);
-
-	FComputeShaderUtils::AddPass(
-		GraphBuilder,
-		RDG_EVENT_NAME("Create BiasCurrentColorMask %s (%dx%d -> %dx%d)",
-			TEXT("BiasCurrentColor"),
-			InputViewRect.Width(), InputViewRect.Height(),
-			OutputViewRect.Width(), OutputViewRect.Height()
-		),
-		ComputeShader,
-		PassParameters,
-		FComputeShaderUtils::GetGroupCount(OutputViewRect.Size(), FComputeShaderUtils::kGolden2DGroupSize));
-
-	return BiasCurrentColorTexture;
-}
 
 FRDGTextureRef AddBiasCurrentColorPass(
 	FRDGBuilder& GraphBuilder, 

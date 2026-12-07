@@ -1,0 +1,1015 @@
+{
+ "errors": [
+  "component scale: 'SkeletalMeshComponent' object has no attribute 'get_component_scale'"
+ ],
+ "bones": {
+  "root": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   }
+  },
+  "pelvis": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     -0.0,
+     0.0,
+     95.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     -0.0,
+     -0.95,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     102.1
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   }
+  },
+  "spine_01": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     -0.0,
+     6.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     -0.0,
+     0.0,
+     102.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     -0.0,
+     -0.07,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     109.1
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   }
+  },
+  "spine_02": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     -2.0,
+     22.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     -0.0,
+     2.0,
+     118.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     -0.0,
+     -0.1612,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     1.4142,
+     2598.5858,
+     125.1
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   }
+  },
+  "spine_03": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     -4.0,
+     38.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     -0.0,
+     4.0,
+     134.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     -0.0,
+     -0.1612,
+     -0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     2.8284,
+     2597.1716,
+     141.1
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   }
+  },
+  "neck": {
+   "RTS_ACTOR": {
+    "loc": [
+     -0.0,
+     -5.0,
+     52.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     5.0,
+     148.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     -0.1404,
+     -0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     3.5355,
+     2596.4645,
+     155.1
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   }
+  },
+  "head": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     -6.0,
+     62.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     -0.0,
+     6.0,
+     158.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     -0.0,
+     -0.1005,
+     -0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     4.2426,
+     2595.7574,
+     165.1
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   }
+  },
+  "clavicle.L": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "upperarm.L": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "hand.L": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "thigh.L": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "shin.L": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "foot.L": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "clavicle.R": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "hand.R": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "thigh.R": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "shin.R": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "foot.R": {
+   "RTS_ACTOR": {
+    "loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_COMPONENT": {
+    "loc": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_PARENT_BONE_SPACE": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "RTS_WORLD": {
+    "loc": [
+     0.0,
+     2600.0,
+     7.1
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "notes": [],
+ "python": "ok",
+ "editor_world": "L_ParkNight",
+ "actor_count": 314,
+ "threat_candidates": [
+  {
+   "label": "GN_Grandpa_Threat",
+   "class": "BP_Threat_C"
+  }
+ ],
+ "threat_label": "GN_Grandpa_Threat",
+ "threat_class": "BP_Threat_C",
+ "threat_loc": [
+  0.0,
+  2600.0,
+  103.1
+ ],
+ "component_name": "CharacterMesh0",
+ "component_scale": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "skeletal_mesh": "GN_Grandpa",
+ "skeleton": "GN_Grandpa_Skeleton",
+ "clothing_assets": [],
+ "cloth_props": {
+  "cloth_geometry_scale": "1.0",
+  "disable_cloth_simulation": "False",
+  "bDisableClothSimulation": "False",
+  "cloth_blend_weight": "1.0",
+  "master_pose_component": "None"
+ },
+ "transform_spaces_seen": [
+  "RTS_ACTOR",
+  "RTS_COMPONENT",
+  "RTS_PARENT_BONE_SPACE",
+  "RTS_WORLD"
+ ],
+ "scaled_bones": [
+  {
+   "bone": "root",
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "deviation": 99.0
+  },
+  {
+   "bone": "pelvis",
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "deviation": 99.0
+  },
+  {
+   "bone": "spine_01",
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "deviation": 99.0
+  },
+  {
+   "bone": "spine_02",
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "deviation": 99.0
+  },
+  {
+   "bone": "spine_03",
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "deviation": 99.0
+  },
+  {
+   "bone": "neck",
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "deviation": 99.0
+  },
+  {
+   "bone": "head",
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "deviation": 99.0
+  }
+ ],
+ "scaled_bone_count": 7,
+ "max_scale_deviation": 99.0,
+ "done": true,
+ "phase": "done"
+}

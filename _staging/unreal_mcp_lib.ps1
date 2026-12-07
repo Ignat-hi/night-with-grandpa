@@ -1,4 +1,4 @@
-<#  unreal_mcp_lib.ps1 — dot-sourceable streamable-HTTP MCP client for UE 5.8's ModelContextProtocol plugin. #>
+<#  unreal_mcp_lib.ps1 — dot-sourceable streamable-HTTP MCP client for UE 5.9's ModelContextProtocol plugin. #>
 $script:McpBase = 'http://127.0.0.1:8000/mcp'
 
 function Invoke-McpRaw {

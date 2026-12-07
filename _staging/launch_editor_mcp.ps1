@@ -31,7 +31,7 @@ $argList = @(
     "-ModelContextProtocolPort=8000"
 )
 if ($ExtraArgs -ne '') { $argList += $ExtraArgs }
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
     -ArgumentList $argList -WindowStyle Minimized
 
 $deadline = (Get-Date).AddSeconds(420)

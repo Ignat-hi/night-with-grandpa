@@ -1,0 +1,163 @@
+{
+ "phase": "done",
+ "frame": 93,
+ "errors": [],
+ "steps": [
+  {
+   "tag": "front",
+   "place": {
+    "moved": "set_actor_location teleport=True",
+    "wanted": [
+     -426.29,
+     3505.9,
+     200.0
+    ],
+    "aim": null
+   },
+   "after_place": {
+    "pawn": [
+     -426.29,
+     3505.9,
+     200.0
+    ],
+    "rotate": null,
+    "cam_loc": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "cam_rot": null,
+    "dist_pawn_to_threat": [
+     304.1,
+     -304.1,
+     86.3
+    ],
+    "threat": [
+     -730.34,
+     3809.95,
+     113.73
+    ],
+    "view_target": "GNCharacter_0"
+   },
+   "after_wait": {
+    "pawn": [
+     -426.29,
+     3505.9,
+     99.73
+    ],
+    "rotate": null,
+    "cam_loc": [
+     -426.29,
+     3505.9,
+     157.73
+    ],
+    "cam_rot": null,
+    "dist_pawn_to_threat": [
+     476.7,
+     -590.1,
+     -14.0
+    ],
+    "threat": [
+     -903.0,
+     4095.98,
+     113.73
+    ],
+    "view_target": "GNCharacter_0"
+   },
+   "png": "E:/GNight/Saved/shots/w219_front.png"
+  },
+  {
+   "tag": "back",
+   "place": {
+    "moved": "set_actor_location teleport=True",
+    "wanted": [
+     -1207.05,
+     4400.04,
+     200.0
+    ],
+    "aim": null
+   },
+   "after_place": {
+    "pawn": [
+     -1207.05,
+     4400.04,
+     200.0
+    ],
+    "rotate": null,
+    "cam_loc": [
+     -426.29,
+     3505.9,
+     157.73
+    ],
+    "cam_rot": null,
+    "dist_pawn_to_threat": [
+     -304.1,
+     304.1,
+     86.3
+    ],
+    "threat": [
+     -903.0,
+     4095.98,
+     113.73
+    ],
+    "view_target": "GNCharacter_0"
+   },
+   "after_wait": {
+    "pawn": [
+     -1207.05,
+     4400.04,
+     99.66
+    ],
+    "rotate": null,
+    "cam_loc": [
+     -1207.05,
+     4400.04,
+     157.66
+    ],
+    "cam_rot": null,
+    "dist_pawn_to_threat": [
+     -176.8,
+     200.9,
+     -14.1
+    ],
+    "threat": [
+     -1030.27,
+     4199.11,
+     113.73
+    ],
+    "view_target": "GNCharacter_0"
+   },
+   "png": "E:/GNight/Saved/shots/w219_back.png"
+  }
+ ],
+ "pawn_class": "GNCharacter",
+ "pc_class": "GNMenuPlayerController",
+ "cam_class": "PlayerCameraManager",
+ "pawn_lights": 1,
+ "before_place": {
+  "pawn": [
+   0.0,
+   -1000.0,
+   101.28
+  ],
+  "rotate": null,
+  "cam_loc": [
+   0.0,
+   -1000.0,
+   159.28
+  ],
+  "cam_rot": null,
+  "dist_pawn_to_threat": [
+   -0.0,
+   -3600.0,
+   -14.7
+  ],
+  "threat": [
+   0.0,
+   2600.0,
+   116.0
+  ],
+  "view_target": "GNCharacter_0"
+ },
+ "threat_yaw": 45.00000000000003
+}

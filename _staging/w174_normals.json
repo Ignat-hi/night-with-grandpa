@@ -1,0 +1,30 @@
+{
+ "has_custom_normals": true,
+ "GN_Face": {
+  "loops": 5178,
+  "median_deg": 1.059,
+  "p95_deg": 17.127,
+  "max_deg": 59.228,
+  "over_10deg": 540,
+  "over_30deg": 111
+ },
+ "GN_Metal": {
+  "loops": 29728,
+  "median_deg": 0.293,
+  "p95_deg": 15.528,
+  "max_deg": 36.815,
+  "over_10deg": 1656,
+  "over_30deg": 504
+ },
+ "GN_Cloth": {
+  "loops": 97770,
+  "median_deg": 0.549,
+  "p95_deg": 35.712,
+  "max_deg": 92.237,
+  "over_10deg": 14555,
+  "over_30deg": 7457
+ },
+ "worst_deg": 92.237,
+ "smooth_faces": 40905,
+ "flat_faces": 0
+}

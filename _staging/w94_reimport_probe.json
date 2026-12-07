@@ -1,0 +1,68 @@
+{
+ "errors": [],
+ "imports": {
+  "ORIG_defaults": {
+   "fbx": "E:\\GNight\\Art\\GN_Grandpa_v43.fbx",
+   "anims": true,
+   "files": [
+    "/Game/TempW94/Probe94_ORIG_defaults.Probe94_ORIG_defaults",
+    "/Game/TempW94/Probe94_ORIG_defaults_Skeleton.Probe94_ORIG_defaults_Skeleton",
+    "/Game/TempW94/Probe94_ORIG_defaultsGN_Endo_GN_Charge.Probe94_ORIG_defaultsGN_Endo_GN_Charge",
+    "/Game/TempW94/Probe94_ORIG_defaultsGN_Endo_GN_Grab.Probe94_ORIG_defaultsGN_Endo_GN_Grab",
+    "/Game/TempW94/Probe94_ORIG_defaultsGN_Endo_GN_Idle.Probe94_ORIG_defaultsGN_Endo_GN_Idle",
+    "/Game/TempW94/Probe94_ORIG_defaultsGN_Endo_GN_Walk.Probe94_ORIG_defaultsGN_Endo_GN_Walk"
+   ]
+  },
+  "EXPZ_defaults": {
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_expX.fbx",
+   "anims": true,
+   "files": [
+    "/Game/TempW94/Probe94_EXPZ_defaults.Probe94_EXPZ_defaults",
+    "/Game/TempW94/Probe94_EXPZ_defaults_Skeleton.Probe94_EXPZ_defaults_Skeleton",
+    "/Game/TempW94/Probe94_EXPZ_defaultsGN_Endo_GN_Endo_GN_Endo_GN_Charge.Probe94_EXPZ_defaultsGN_Endo_GN_Endo_GN_Endo_GN_Charge",
+    "/Game/TempW94/Probe94_EXPZ_defaultsGN_Endo_GN_Endo_GN_Endo_GN_Grab.Probe94_EXPZ_defaultsGN_Endo_GN_Endo_GN_Endo_GN_Grab",
+    "/Game/TempW94/Probe94_EXPZ_defaultsGN_Endo_GN_Endo_GN_Endo_GN_Idle.Probe94_EXPZ_defaultsGN_Endo_GN_Endo_GN_Endo_GN_Idle",
+    "/Game/TempW94/Probe94_EXPZ_defaultsGN_Endo_GN_Endo_GN_Endo_GN_Walk.Probe94_EXPZ_defaultsGN_Endo_GN_Endo_GN_Endo_GN_Walk"
+   ],
+   "mesh_path": "/Game/TempW94/Probe94_EXPZ_defaults.Probe94_EXPZ_defaults",
+   "skel_path": "/Game/TempW94/Probe94_EXPZ_defaults_Skeleton.Probe94_EXPZ_defaults_Skeleton",
+   "get_bounds": {
+    "half": [
+     35.62499237060547,
+     25.832053184509277,
+     96.02710425853729
+    ],
+    "origin": [
+     1.2741737365722656,
+     0.532496452331543,
+     93.53768455982208
+    ],
+    "sphere": 105.62972974221321
+   },
+   "n_bones": 20,
+   "bad_scales": {
+    "GN_Endo": [
+     100.0,
+     100.00000000000001,
+     100.00000000000001
+    ]
+   }
+  },
+  "ORIG_defaults_noanims": {
+   "fbx": "E:\\GNight\\Art\\GN_Grandpa_v43.fbx",
+   "anims": false,
+   "files": [
+    "/Game/TempW94/Probe94_ORIG_defaults_noanims.Probe94_ORIG_defaults_noanims",
+    "/Game/TempW94/Probe94_ORIG_defaults_noanims_Skeleton.Probe94_ORIG_defaults_noanims_Skeleton"
+   ]
+  },
+  "EXPZ_defaults_noanims": {
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_expX.fbx",
+   "anims": false,
+   "files": [
+    "/Game/TempW94/Probe94_EXPZ_defaults_noanims.Probe94_EXPZ_defaults_noanims",
+    "/Game/TempW94/Probe94_EXPZ_defaults_noanims_Skeleton.Probe94_EXPZ_defaults_noanims_Skeleton"
+   ]
+  }
+ }
+}

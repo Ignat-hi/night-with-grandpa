@@ -1,0 +1,325 @@
+{
+ "frame": 563,
+ "phase": "done",
+ "errors": [],
+ "shots": [
+  {
+   "label": "w167_front_4m",
+   "png": "E:/GNight/Saved/shots\\w167_front_4m.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "hold": 20,
+   "frame": 171
+  },
+  {
+   "label": "w167_front_2m",
+   "png": "E:/GNight/Saved/shots\\w167_front_2m.png",
+   "azimuth": 0.0,
+   "dist": 250.0,
+   "aim_z": 95.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "hold": 20,
+   "frame": 202
+  },
+  {
+   "label": "w167_front_2m_t2",
+   "png": "E:/GNight/Saved/shots\\w167_front_2m_t2.png",
+   "azimuth": 0.0,
+   "dist": 250.0,
+   "aim_z": 95.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "hold": 90,
+   "frame": 292
+  },
+  {
+   "label": "w167_hip_2m",
+   "png": "E:/GNight/Saved/shots\\w167_hip_2m.png",
+   "azimuth": 0.0,
+   "dist": 200.0,
+   "aim_z": 70.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "hold": 20,
+   "frame": 312
+  },
+  {
+   "label": "w167_hip_2m_nocloth",
+   "png": "E:/GNight/Saved/shots\\w167_hip_2m_nocloth.png",
+   "azimuth": 0.0,
+   "dist": 200.0,
+   "aim_z": 70.0,
+   "cloth": false,
+   "intensity": 3000.0,
+   "hold": 20,
+   "frame": 332
+  },
+  {
+   "label": "w167_side_2m",
+   "png": "E:/GNight/Saved/shots\\w167_side_2m.png",
+   "azimuth": 270.0,
+   "dist": 250.0,
+   "aim_z": 95.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "hold": 20,
+   "frame": 352
+  },
+  {
+   "label": "w167_side_2m_nocloth",
+   "png": "E:/GNight/Saved/shots\\w167_side_2m_nocloth.png",
+   "azimuth": 270.0,
+   "dist": 250.0,
+   "aim_z": 95.0,
+   "cloth": false,
+   "intensity": 3000.0,
+   "hold": 20,
+   "frame": 372
+  },
+  {
+   "label": "w167_back_4m",
+   "png": "E:/GNight/Saved/shots\\w167_back_4m.png",
+   "azimuth": 180.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "hold": 20,
+   "frame": 392
+  },
+  {
+   "label": "w167_feet_1m",
+   "png": "E:/GNight/Saved/shots\\w167_feet_1m.png",
+   "azimuth": 0.0,
+   "dist": 120.0,
+   "aim_z": 30.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "hold": 20,
+   "frame": 412
+  },
+  {
+   "label": "w167_front_4m_t2",
+   "png": "E:/GNight/Saved/shots\\w167_front_4m_t2.png",
+   "azimuth": 0.0,
+   "dist": 400.0,
+   "aim_z": 90.0,
+   "cloth": true,
+   "intensity": 3000.0,
+   "hold": 120,
+   "frame": 532
+  }
+ ],
+ "bones": {
+  "head": {
+   "world": [
+    18.53,
+    2600.0,
+    181.84
+   ],
+   "rel_cm": [
+    18.53,
+    0.0,
+    59.01
+   ]
+  },
+  "neck": {
+   "world": [
+    14.49,
+    2600.0,
+    172.64
+   ],
+   "rel_cm": [
+    14.49,
+    0.0,
+    49.81
+   ]
+  },
+  "spine_03": {
+   "world": [
+    9.21,
+    2600.0,
+    159.64
+   ],
+   "rel_cm": [
+    9.21,
+    0.0,
+    36.81
+   ]
+  },
+  "spine_02": {
+   "world": [
+    3.66,
+    2600.0,
+    144.5
+   ],
+   "rel_cm": [
+    3.66,
+    0.0,
+    21.67
+   ]
+  },
+  "spine_01": {
+   "world": [
+    0.0,
+    2600.0,
+    128.8
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    5.97
+   ]
+  },
+  "pelvis": {
+   "world": [
+    0.0,
+    2600.0,
+    121.8
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -1.03
+   ]
+  },
+  "hand.L": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "hand.R": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "foot.L": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "foot.R": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "shin.L": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "shin.R": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "upperarm.L": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "upperarm.R": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "clavicle.L": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  },
+  "clavicle.R": {
+   "world": [
+    0.0,
+    2600.0,
+    26.83
+   ],
+   "rel_cm": [
+    0.0,
+    0.0,
+    -96.0
+   ]
+  }
+ },
+ "notes": [
+  "tick callback registered"
+ ],
+ "editor_world": "L_ParkNight",
+ "yaw": {
+  "yaw": 0.0
+ },
+ "num_sections": 3,
+ "pawn_rot": {
+  "yaw": 90.0
+ },
+ "ctrl_rot": {
+  "yaw": 180.0
+ }
+}

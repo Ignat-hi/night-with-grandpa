@@ -210,7 +210,7 @@ public class GrandpaNight : ModuleRules
   //   file across with it and re-baseline the suite this whole project measures itself by.
   // ---- D4: position-based skin-weight transfer, so the cloak binds to the SPINE --------
   // The defect these four exist for: the cloak's sim vertices were left with ONE EMPTY
-  // bone-index entry each, ClothAsset.cpp:552 fired ensureAlwaysMsgf, :554 called
+  // bone-index entry each, ClothAsset.cpp:559 fired ensureAlwaysMsgf, :561 called
   // BindMeshToRootBone, and ClothGeometryTools.cpp:839-840 bound all 4,586 vertices to
   // bone 0 at weight 1.0. The fix samples the body's own skin weights at each sim vertex's
   // position, using the engine's own operator.

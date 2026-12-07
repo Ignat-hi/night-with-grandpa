@@ -1,0 +1,1156 @@
+{
+ "variants": {
+  "cm36_a0": {
+   "desc": "GOOD mesh+skeleton control, no anim data",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cm36.fbx",
+   "with_anims": false,
+   "mesh": true,
+   "skel": true,
+   "anim_count": 0,
+   "anim_names": [],
+   "assets_seen": [
+    "/Game/TempW35h/Probe_W35H_cm36_a0.Probe_W35H_cm36_a0",
+    "/Game/TempW35h/Probe_W35H_cm36_a0_Skeleton.Probe_W35H_cm36_a0_Skeleton"
+   ],
+   "bounds": {
+    "half": [
+     35.62,
+     25.83,
+     96.03
+    ],
+    "origin": [
+     1.27,
+     0.53,
+     93.54
+    ]
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "ref": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0356,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "bad_scales": [],
+   "composed_spine02_cm": 118.12,
+   "anims": []
+  },
+  "cm36_a1": {
+   "desc": "GOOD mesh+skeleton control, no anim data",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cm36.fbx",
+   "with_anims": true,
+   "mesh": true,
+   "skel": true,
+   "anim_count": 0,
+   "anim_names": [],
+   "assets_seen": [
+    "/Game/TempW35h/Probe_W35H_cm36_a1.Probe_W35H_cm36_a1",
+    "/Game/TempW35h/Probe_W35H_cm36_a1_Skeleton.Probe_W35H_cm36_a1_Skeleton"
+   ],
+   "bounds": {
+    "half": [
+     35.62,
+     25.83,
+     96.03
+    ],
+    "origin": [
+     1.27,
+     0.53,
+     93.54
+    ]
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "ref": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0356,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "bad_scales": [],
+   "composed_spine02_cm": 118.12,
+   "anims": []
+  },
+  "cmanim_a0": {
+   "desc": "ORIG anims, Endo R curve=-90 S=1 T=cm; node R ignored",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cmanim.fbx",
+   "with_anims": false,
+   "mesh": true,
+   "skel": true,
+   "anim_count": 0,
+   "anim_names": [],
+   "assets_seen": [
+    "/Game/TempW35h/Probe_W35H_cmanim_a0.Probe_W35H_cmanim_a0",
+    "/Game/TempW35h/Probe_W35H_cmanim_a0_Skeleton.Probe_W35H_cmanim_a0_Skeleton"
+   ],
+   "bounds": {
+    "half": [
+     49.22,
+     66.17,
+     162.55
+    ],
+    "origin": [
+     0.0,
+     18.68,
+     172.03
+    ]
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "ref": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0357,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "bad_scales": [],
+   "composed_spine02_cm": 118.12,
+   "anims": []
+  },
+  "cmanim_a1": {
+   "desc": "ORIG anims, Endo R curve=-90 S=1 T=cm; node R ignored",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cmanim.fbx",
+   "with_anims": true,
+   "mesh": true,
+   "skel": true,
+   "anim_count": 4,
+   "anim_names": [
+    "Probe_W35H_cmanim_a1GN_Endo_GN_Charge",
+    "Probe_W35H_cmanim_a1GN_Endo_GN_Grab",
+    "Probe_W35H_cmanim_a1GN_Endo_GN_Idle",
+    "Probe_W35H_cmanim_a1GN_Endo_GN_Walk"
+   ],
+   "assets_seen": [
+    "/Game/TempW35h/Probe_W35H_cmanim_a1.Probe_W35H_cmanim_a1",
+    "/Game/TempW35h/Probe_W35H_cmanim_a1GN_Endo_GN_Charge.Probe_W35H_cmanim_a1GN_Endo_GN_Charge",
+    "/Game/TempW35h/Probe_W35H_cmanim_a1GN_Endo_GN_Grab.Probe_W35H_cmanim_a1GN_Endo_GN_Grab",
+    "/Game/TempW35h/Probe_W35H_cmanim_a1GN_Endo_GN_Idle.Probe_W35H_cmanim_a1GN_Endo_GN_Idle",
+    "/Game/TempW35h/Probe_W35H_cmanim_a1GN_Endo_GN_Walk.Probe_W35H_cmanim_a1GN_Endo_GN_Walk",
+    "/Game/TempW35h/Probe_W35H_cmanim_a1_Skeleton.Probe_W35H_cmanim_a1_Skeleton"
+   ],
+   "bounds": {
+    "half": [
+     49.22,
+     66.17,
+     162.55
+    ],
+    "origin": [
+     0.0,
+     18.68,
+     172.03
+    ]
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "ref": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0357,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "bad_scales": [],
+   "composed_spine02_cm": 118.12,
+   "anims": [
+    {
+     "name": "Probe_W35H_cmanim_a1GN_Endo_GN_Charge",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim_a1GN_Endo_GN_Charge.Probe_W35H_cmanim_a1GN_Endo_GN_Charge",
+     "length": 1.4667,
+     "frames": 44
+    },
+    {
+     "name": "Probe_W35H_cmanim_a1GN_Endo_GN_Grab",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim_a1GN_Endo_GN_Grab.Probe_W35H_cmanim_a1GN_Endo_GN_Grab",
+     "length": 0.7667,
+     "frames": 23
+    },
+    {
+     "name": "Probe_W35H_cmanim_a1GN_Endo_GN_Idle",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim_a1GN_Endo_GN_Idle.Probe_W35H_cmanim_a1GN_Endo_GN_Idle",
+     "length": 2.9667,
+     "frames": 89
+    },
+    {
+     "name": "Probe_W35H_cmanim_a1GN_Endo_GN_Walk",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim_a1GN_Endo_GN_Walk.Probe_W35H_cmanim_a1GN_Endo_GN_Walk",
+     "length": 1.3,
+     "frames": 39
+    }
+   ]
+  },
+  "cmanim2_a0": {
+   "desc": "ORIG anims, Endo R curve->0 (cm36-consistent)",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cmanim2.fbx",
+   "with_anims": false,
+   "mesh": true,
+   "skel": true,
+   "anim_count": 0,
+   "anim_names": [],
+   "assets_seen": [
+    "/Game/TempW35h/Probe_W35H_cmanim2_a0.Probe_W35H_cmanim2_a0",
+    "/Game/TempW35h/Probe_W35H_cmanim2_a0_Skeleton.Probe_W35H_cmanim2_a0_Skeleton"
+   ],
+   "bounds": {
+    "half": [
+     49.22,
+     162.55,
+     66.17
+    ],
+    "origin": [
+     0.0,
+     172.03,
+     -18.68
+    ]
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "ref": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0357,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "bad_scales": [],
+   "composed_spine02_cm": 118.12,
+   "anims": []
+  },
+  "cmanim2_a1": {
+   "desc": "ORIG anims, Endo R curve->0 (cm36-consistent)",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cmanim2.fbx",
+   "with_anims": true,
+   "mesh": true,
+   "skel": true,
+   "anim_count": 4,
+   "anim_names": [
+    "Probe_W35H_cmanim2_a1GN_Endo_GN_Charge",
+    "Probe_W35H_cmanim2_a1GN_Endo_GN_Grab",
+    "Probe_W35H_cmanim2_a1GN_Endo_GN_Idle",
+    "Probe_W35H_cmanim2_a1GN_Endo_GN_Walk"
+   ],
+   "assets_seen": [
+    "/Game/TempW35h/Probe_W35H_cmanim2_a1.Probe_W35H_cmanim2_a1",
+    "/Game/TempW35h/Probe_W35H_cmanim2_a1GN_Endo_GN_Charge.Probe_W35H_cmanim2_a1GN_Endo_GN_Charge",
+    "/Game/TempW35h/Probe_W35H_cmanim2_a1GN_Endo_GN_Grab.Probe_W35H_cmanim2_a1GN_Endo_GN_Grab",
+    "/Game/TempW35h/Probe_W35H_cmanim2_a1GN_Endo_GN_Idle.Probe_W35H_cmanim2_a1GN_Endo_GN_Idle",
+    "/Game/TempW35h/Probe_W35H_cmanim2_a1GN_Endo_GN_Walk.Probe_W35H_cmanim2_a1GN_Endo_GN_Walk",
+    "/Game/TempW35h/Probe_W35H_cmanim2_a1_Skeleton.Probe_W35H_cmanim2_a1_Skeleton"
+   ],
+   "bounds": {
+    "half": [
+     49.22,
+     162.55,
+     66.17
+    ],
+    "origin": [
+     0.0,
+     172.03,
+     -18.68
+    ]
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "ref": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0357,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "bad_scales": [],
+   "composed_spine02_cm": 118.12,
+   "anims": [
+    {
+     "name": "Probe_W35H_cmanim2_a1GN_Endo_GN_Charge",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim2_a1GN_Endo_GN_Charge.Probe_W35H_cmanim2_a1GN_Endo_GN_Charge",
+     "length": 1.4667,
+     "frames": 44
+    },
+    {
+     "name": "Probe_W35H_cmanim2_a1GN_Endo_GN_Grab",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim2_a1GN_Endo_GN_Grab.Probe_W35H_cmanim2_a1GN_Endo_GN_Grab",
+     "length": 0.7667,
+     "frames": 23
+    },
+    {
+     "name": "Probe_W35H_cmanim2_a1GN_Endo_GN_Idle",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim2_a1GN_Endo_GN_Idle.Probe_W35H_cmanim2_a1GN_Endo_GN_Idle",
+     "length": 2.9667,
+     "frames": 89
+    },
+    {
+     "name": "Probe_W35H_cmanim2_a1GN_Endo_GN_Walk",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim2_a1GN_Endo_GN_Walk.Probe_W35H_cmanim2_a1GN_Endo_GN_Walk",
+     "length": 1.3,
+     "frames": 39
+    }
+   ]
+  },
+  "cmanim3_a0": {
+   "desc": "ORIG anims, Endo NODE R->-90 (expected: ignored)",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cmanim3.fbx",
+   "with_anims": false,
+   "mesh": true,
+   "skel": true,
+   "anim_count": 0,
+   "anim_names": [],
+   "assets_seen": [
+    "/Game/TempW35h/Probe_W35H_cmanim3_a0.Probe_W35H_cmanim3_a0",
+    "/Game/TempW35h/Probe_W35H_cmanim3_a0_Skeleton.Probe_W35H_cmanim3_a0_Skeleton"
+   ],
+   "bounds": {
+    "half": [
+     49.22,
+     66.17,
+     162.55
+    ],
+    "origin": [
+     0.0,
+     18.68,
+     172.03
+    ]
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "ref": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0357,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "bad_scales": [],
+   "composed_spine02_cm": 118.12,
+   "anims": []
+  },
+  "cmanim3_a1": {
+   "desc": "ORIG anims, Endo NODE R->-90 (expected: ignored)",
+   "fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cmanim3.fbx",
+   "with_anims": true,
+   "mesh": true,
+   "skel": true,
+   "anim_count": 4,
+   "anim_names": [
+    "Probe_W35H_cmanim3_a1GN_Endo_GN_Charge",
+    "Probe_W35H_cmanim3_a1GN_Endo_GN_Grab",
+    "Probe_W35H_cmanim3_a1GN_Endo_GN_Idle",
+    "Probe_W35H_cmanim3_a1GN_Endo_GN_Walk"
+   ],
+   "assets_seen": [
+    "/Game/TempW35h/Probe_W35H_cmanim3_a1.Probe_W35H_cmanim3_a1",
+    "/Game/TempW35h/Probe_W35H_cmanim3_a1GN_Endo_GN_Charge.Probe_W35H_cmanim3_a1GN_Endo_GN_Charge",
+    "/Game/TempW35h/Probe_W35H_cmanim3_a1GN_Endo_GN_Grab.Probe_W35H_cmanim3_a1GN_Endo_GN_Grab",
+    "/Game/TempW35h/Probe_W35H_cmanim3_a1GN_Endo_GN_Idle.Probe_W35H_cmanim3_a1GN_Endo_GN_Idle",
+    "/Game/TempW35h/Probe_W35H_cmanim3_a1GN_Endo_GN_Walk.Probe_W35H_cmanim3_a1GN_Endo_GN_Walk",
+    "/Game/TempW35h/Probe_W35H_cmanim3_a1_Skeleton.Probe_W35H_cmanim3_a1_Skeleton"
+   ],
+   "bounds": {
+    "half": [
+     49.22,
+     66.17,
+     162.55
+    ],
+    "origin": [
+     0.0,
+     18.68,
+     172.03
+    ]
+   },
+   "bone_count": 25,
+   "names_match_live": true,
+   "ref": {
+    "GN_Endo": {
+     "t": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "root": {
+     "t": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "pelvis": {
+     "t": [
+      0.0,
+      -95.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_01": {
+     "t": [
+      0.0,
+      -7.0,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_02": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spine_03": {
+     "t": [
+      0.0,
+      -16.1245,
+      -0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "neck": {
+     "t": [
+      0.0,
+      -14.0357,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "head": {
+     "t": [
+      0.0,
+      -10.0499,
+      0.0
+     ],
+     "s": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "bad_scales": [],
+   "composed_spine02_cm": 118.12,
+   "anims": [
+    {
+     "name": "Probe_W35H_cmanim3_a1GN_Endo_GN_Charge",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim3_a1GN_Endo_GN_Charge.Probe_W35H_cmanim3_a1GN_Endo_GN_Charge",
+     "length": 1.4667,
+     "frames": 44
+    },
+    {
+     "name": "Probe_W35H_cmanim3_a1GN_Endo_GN_Grab",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim3_a1GN_Endo_GN_Grab.Probe_W35H_cmanim3_a1GN_Endo_GN_Grab",
+     "length": 0.7667,
+     "frames": 23
+    },
+    {
+     "name": "Probe_W35H_cmanim3_a1GN_Endo_GN_Idle",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim3_a1GN_Endo_GN_Idle.Probe_W35H_cmanim3_a1GN_Endo_GN_Idle",
+     "length": 2.9667,
+     "frames": 89
+    },
+    {
+     "name": "Probe_W35H_cmanim3_a1GN_Endo_GN_Walk",
+     "path": "/Game/TempW35h/Probe_W35H_cmanim3_a1GN_Endo_GN_Walk.Probe_W35H_cmanim3_a1GN_Endo_GN_Walk",
+     "length": 1.3,
+     "frames": 39
+    }
+   ]
+  }
+ },
+ "errors": [
+  "pose.Probe_W35H_cmanim_a1GN_Endo_GN_Charge: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim_a1GN_Endo_GN_Grab: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim_a1GN_Endo_GN_Idle: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim_a1GN_Endo_GN_Walk: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim2_a1GN_Endo_GN_Charge: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim2_a1GN_Endo_GN_Grab: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim2_a1GN_Endo_GN_Idle: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim2_a1GN_Endo_GN_Walk: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim3_a1GN_Endo_GN_Charge: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim3_a1GN_Endo_GN_Grab: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim3_a1GN_Endo_GN_Idle: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'",
+  "pose.Probe_W35H_cmanim3_a1GN_Endo_GN_Walk: AttributeError: type object 'AnimationLibrary' has no attribute 'get_anim_pose_at_frame'"
+ ],
+ "live_control": {
+  "half": [
+   35.62,
+   25.83,
+   96.03
+  ],
+  "origin": [
+   1.27,
+   0.53,
+   93.54
+  ]
+ }
+}

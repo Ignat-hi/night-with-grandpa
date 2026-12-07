@@ -6,7 +6,7 @@
 //
 //   * no duration is ever cached or divided here — RU and EN are timed by the
 //     subsystem in the language the line is actually playing, and a local timer
-//     would desync by up to 2.857 s (grandpa_04: 5.930 s RU vs 3.073 s EN);
+//     would desync by up to 1.667 s (grandma_03: 2.039 s RU vs 3.706 s EN);
 //   * EGNProximity is never read, because a distance readout deletes the game;
 //   * nothing is ever Collapsed — see ClearSubtitle() for why.
 
@@ -132,8 +132,8 @@ void UGNSubtitleWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 	// Empty text is the ONLY reliable "nothing is playing" test.
 	//
 	// Not IsPlaying(): that is literally `ActiveAudio != nullptr`
-	// (GNVoiceSubsystem.h:107), and the audio component is only created when
-	// the player controller HAS a pawn (GNVoiceSubsystem.cpp:302-313). During a
+	// (GNVoiceSubsystem.h:152), and the audio component is only created when
+	// the player controller HAS a pawn (GNVoiceSubsystem.cpp:623-629). During a
 	// cutscene, or any frame where the pawn is null, PlayVoiceLine still sets
 	// ActiveIndex and still runs LineTimer, so the line is genuinely playing and
 	// genuinely audible-to-subtitle — but IsPlaying() reports false. Keying the

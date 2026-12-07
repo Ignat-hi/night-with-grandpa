@@ -1,0 +1,99 @@
+{
+ "frame": 387,
+ "notes": [
+  "slots before swap: []",
+  "swapped to GN_Grandpa_v43",
+  "head anchor = actor + 70 cm (bone read was [109.63735372498803, 2490.362646275012, -11.428002588776433])",
+  "key light spawned at [95, 2695, 233]",
+  "boot complete, settling",
+  "first settle done at frame 90",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Idle len=2.9666666984558105",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Idle len=2.9666666984558105",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Idle len=2.9666666984558105",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Idle len=2.9666666984558105",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Idle len=2.9666666984558105",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Idle len=2.9666666984558105",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Idle len=2.9666666984558105",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Idle len=2.9666666984558105",
+  "requested w94_idle_250 at cam=[177, 2777, 173]",
+  "requested w94_idle_250 at cam=[177, 2777, 173]",
+  "requested w94_idle_250 at cam=[177, 2777, 173]",
+  "requested w94_idle_250 at cam=[177, 2777, 173]",
+  "requested w94_idle_250 at cam=[177, 2777, 173]",
+  "requested w94_idle_250 at cam=[177, 2777, 173]",
+  "requested w94_idle_250 at cam=[177, 2777, 173]",
+  "requested w94_idle_250 at cam=[177, 2777, 173]",
+  "landed shot 0 w94_idle_250 (1797467 bytes)",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Walk len=1.2999999523162842",
+  "requested w94_walk_250 at cam=[177, 2777, 173]",
+  "landed shot 1 w94_walk_250 (1776339 bytes)",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Charge len=1.4666666984558105",
+  "requested w94_charge_250 at cam=[177, 2777, 173]",
+  "landed shot 2 w94_charge_250 (1774803 bytes)",
+  "playing GN_Grandpa_Anim_GN_Endo_GN_Grab len=0.7666666507720947",
+  "requested w94_grab_250 at cam=[177, 2777, 173]",
+  "landed shot 3 w94_grab_250 (1779430 bytes)",
+  "key light destroyed",
+  "restored original mesh GN_Grandpa"
+ ],
+ "errors": [],
+ "shots": [
+  "E:/GNight/Saved/shots\\w94_idle_250.png",
+  "E:/GNight/Saved/shots\\w94_walk_250.png",
+  "E:/GNight/Saved/shots\\w94_charge_250.png",
+  "E:/GNight/Saved/shots\\w94_grab_250.png"
+ ],
+ "threat": {
+  "class": "BP_Threat_C",
+  "label": "GN_Grandpa_Threat",
+  "location": [
+   0.0,
+   2600.0,
+   103.1
+  ],
+  "actor_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "forward": [
+   0.7071067811865472,
+   0.7071067811865478,
+   0.0
+  ],
+  "mesh_before_swap": "GN_Grandpa",
+  "mesh_after_swap": "GN_Grandpa_v43",
+  "num_materials": 3,
+  "bone_head": [
+   109.63735372498803,
+   2490.362646275012,
+   -11.428002588776433
+  ],
+  "head": [
+   0.0,
+   2600.0,
+   173.1
+  ]
+ },
+ "slots": [
+  {
+   "slot": 0,
+   "material": "GN_Face",
+   "class": "Material"
+  },
+  {
+   "slot": 1,
+   "material": "GN_Metal",
+   "class": "Material"
+  },
+  {
+   "slot": 2,
+   "material": "GN_Cloth",
+   "class": "Material"
+  }
+ ],
+ "phase": "done",
+ "editor_world": "L_ParkNight",
+ "slots_before_swap": [],
+ "camera_api": "LevelEditorSubsystem(3-arg)"
+}

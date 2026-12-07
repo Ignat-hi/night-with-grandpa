@@ -1,0 +1,131 @@
+{
+ "errors": [
+  "cmp shot never appeared"
+ ],
+ "phase": "done",
+ "frame": 634,
+ "editor_world": "L_ParkNight",
+ "new": {
+  "path": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
+  "loaded": true,
+  "bounds": {
+   "half": [
+    49.218414306640625,
+    162.55361795425415,
+    66.17394065856934
+   ],
+   "origin": [
+    0.0,
+    172.0311598777771,
+    -18.680803298950195
+   ],
+   "sphere": 182.2775944518733
+  },
+  "imported_bounds": {
+   "half": [
+    49.218414306640625,
+    162.55361795425415,
+    66.17394065856934
+   ],
+   "origin": [
+    0.0,
+    172.0311598777771,
+    -18.680803298950195
+   ],
+   "sphere": 182.2775944518733
+  },
+  "num_lods_exc": "'SkeletalMesh' object has no attribute 'get_num_lods'",
+  "num_verts_exc": "'SkeletalMesh' object has no attribute 'get_num_lods'",
+  "num_sections_exc": "'SkeletalMesh' object has no attribute 'get_num_lods'",
+  "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "bone_names": [
+   "GN_Endo",
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle_L",
+   "upperarm_L",
+   "forearm_L",
+   "hand_L",
+   "fingers_L",
+   "clavicle_R",
+   "upperarm_R",
+   "forearm_R",
+   "hand_R",
+   "fingers_R",
+   "thigh_L",
+   "shin_L",
+   "foot_L",
+   "thigh_R",
+   "shin_R",
+   "foot_R"
+  ],
+  "slots": [
+   [
+    "GN_Face",
+    "/Game/GN_Character/GN_Face.GN_Face"
+   ],
+   [
+    "GN_Metal",
+    "/Game/GN_Character/GN_Metal.GN_Metal"
+   ],
+   [
+    "GN_Cloth",
+    "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   ]
+  ],
+  "physics": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+  "clothing": 1
+ },
+ "old": {
+  "path": "/Game/TempW94cmp/OldV43.OldV43",
+  "loaded": false
+ },
+ "new_skel": {
+  "bones": 25,
+  "bad_scales": [],
+  "names": [
+   "GN_Endo",
+   "root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle_L",
+   "upperarm_L",
+   "forearm_L",
+   "hand_L",
+   "fingers_L",
+   "clavicle_R",
+   "upperarm_R",
+   "forearm_R",
+   "hand_R",
+   "fingers_R",
+   "thigh_L",
+   "shin_L",
+   "foot_L",
+   "thigh_R",
+   "shin_R",
+   "foot_R"
+  ],
+  "pelvis": [
+   0.0,
+   -95.00000000000001,
+   0.0
+  ]
+ },
+ "idle_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+ "idle_len": 2.9666666984558105,
+ "spawned": [
+  "new",
+  "old"
+ ]
+}

@@ -1,0 +1,10 @@
+=== BINARY BEFORE (no build will run) ===
+  4408832 bytes  07.10.2026 8:59:24
+  SHA256 7AAD49AC58ADD7F9E3BB2558163AA7DB9967FB9F1F3A66F6A21F0DDB49EE52CA
+=== stopping editor ===
+=== pre-arm RestoreEnabled=false ===
+  armed
+=== launch ===
+  pid 5272
+  MCP serving (HTTP 200)
+  LAUNCH OK

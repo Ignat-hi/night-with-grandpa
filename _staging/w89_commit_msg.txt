@@ -1,0 +1,56 @@
+Settings: a controls legend, and the table it prints is the table that binds
+
+The playtest note had two halves. "Why can't I get into the park" was w77;
+"where is the gameplay" was w81's clock and objective line. What neither
+answered is the part a player says next: the night has started and nothing on
+any screen says that Ctrl listens, Q peeks or C crouches. Nine verbs were bound
+in C++ and named in no UI at all.
+
+A heading and nine lines on the Settings page, RU and EN, keys then verb.
+
+THE LEGEND IS NOT WRITTEN IN THE WIDGET. It is AGNCharacter::ControlLegend(),
+defined twenty lines under the MapKey calls it describes (GNCharacter.cpp:311,
+calls at :250-306), and
+NightWithGrandpa.Menu.Widget.ControlsLegendMatchesTheRealBindings walks the
+mapping context the constructor actually built and compares it in both
+directions: every key of every one of the nine UInputActions is claimed, and
+every claimed key is really bound. Load-bearing, measured: deleting the Q line
+alone gives 253 Success + 2 Fail, and the extra red reads "Expected 'GNIA_Peek
+is bound to Q, and the legend names that key' to be true"
+(_staging/testrun_w89_revert_nullrhi_nullrhi.log:6256). Restored: 255/254/1.
+
+TEXT BLOCKS, NOT ROWS, and that is the load-bearing design choice: a row is a
+button with a value column, a click and a focus stop, so nine legend rows would
+be nine keyboard focus stops on nine paragraphs and would change the row count
+every settings test pins. The packaged log says rows=24 before and rows=24
+after (_staging/w73_packaged_run.log:1881 vs the w89 run :1882).
+
+GetContentHeight now counts the block - 4*GroupGap + 10*24 + 16 = 288 px, the
+same expression in the widget and the test - or the one function whose job is
+the honest page height would under-report by the whole legend. Measured by the
+render test: "settings page content: 1436 px for 24 rows" (_staging/
+testrun_w89d_rhi_rhi.log:7241), i.e. 1148 px of rows plus exactly 288.
+
+TWO DEFECTS FOUND BY LOOKING AT THE FRAME, both invisible to assertions:
+1. The section gap was SlotTopPaddingFor(Secondary) * 4, and Secondary is
+   RowGap = 2, so the "section break" was 8 px and the heading read as part of
+   the row above it. Now Spacing().GroupGap * 4 = 32.
+2. The first frame had "arrows" and "mouse" in English on a Russian page. Key
+   CAPS are language-neutral, but those two are WORDS; FGNControlLegendRow
+   gained KeysRu, filled only where the label is a word, and the test asserts
+   that where it exists it differs from Keys and is Cyrillic.
+   Defect frame kept: Research/evidence/w89_settings_legend_before_ru.png.
+
+SPEC DEVIATION, stated: UI_SPEC.md 7 asks for a "Controls tab". This menu has no
+tab mechanism - one page, one scroll box - so the legend is a section of the
+Settings page, which is the reachable honest form of the same content.
+
+Verified: build EXITCODE=0 on Editor Dev / Game Dev / Game Ship, ALL BUILDS OK;
+suite 255/254/1 -nullrhi and 262/261/1 RHI, MISSING 0 in both, the single red
+being the deliberate EscapeAndLoseGates; cooks DEV_EXIT=0 SHIP_EXIT=0 with both
+archives byte-identical to the built binaries; and a packaged Development run
+driven by real mouse clicks - Settings reached, wheel to the bottom, legend
+legible (Research/evidence/w89d_settings_legend_ru.png), "Назад" returns to the
+main menu with 0 "menu world paused=0" lines, and "Играть" resumes the night at
+clock 00:03 (w89d_back_returns_mainmenu.png, w89d_play_resumes_night.png).
+Receipt: Research/w89_controls_legend_2026-11-04.md.

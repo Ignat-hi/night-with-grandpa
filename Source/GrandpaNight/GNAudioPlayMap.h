@@ -21,14 +21,17 @@
 // than an archaeology exercise.
 //
 // WHY IT IS A BlueprintFunctionLibrary AND NOT A SUBSYSTEM
-// It holds no state. Every entry point resolves the two subsystems it needs
-// (the director and the voice subsystem) from the world it is handed, so there
-// is no Initialize to get wrong, no lifetime to get wrong, and no CDO to keep
-// out of the tickable list. A stateless table should not be a subsystem.
+// It holds no state. Every entry point DISCOVERS the two subsystems it needs
+// (the director and the voice subsystem) through ResolveWorld(), which walks
+// GEngine->GetWorldContexts() for the first context that has a game instance —
+// the library is handed nothing, and a Blueprint static call has nowhere to
+// hand it anything. So there is no Initialize to get wrong, no lifetime to get
+// wrong, and no CDO to keep out of the tickable list. A stateless table should
+// not be a subsystem.
 //
 // THE VOICE BOUNDARY — WHY THIS FILE AND NOT THE DIRECTOR
 // GNAudioDirector's registry spans Audio/Generated/ and Audio/Music/ and
-// deliberately does NOT span Audio/Voice/: the 44 XTTS lines are owned by
+// deliberately does NOT span Audio/Voice/: the 44 VoxCPM2 lines are owned by
 // UGNVoiceSubsystem, and the reason is documented in the director's own header
 // (a REAPER audit of an earlier mix found voice sitting inside the ambience
 // reverb bus). So the voice lane is reached HERE, through the subsystem that
@@ -36,12 +39,16 @@
 // PlayOneShot would silently mix it into the spatial bed and undo that fix.
 //
 // GDD LINE NUMBERS
-// Every row cites GDD.md by CURRENT line number. The coverage matrix cites a
-// 170-line revision of the GDD; the file is now 175 lines and the numbers have
-// all moved — e.g. listen mode is GDD.md:45 (matrix says :40), the silent fail
-// state is :51 (matrix says :46), Grandpa's single canonical line is :66 (matrix
-// says :61). Anyone reconciling this table against the matrix needs to know
-// that, or they will conclude the two disagree when they do not.
+// Every row cites GDD.md by CURRENT line number. Re-anchored 2026-12-06 against
+// the file as it is on disk: 233 lines (`wc -l`), every anchor spotted by
+// reading the cited line. The coverage matrix cites a 170-line revision, and
+// the older header here was itself anchored to a 175-line revision — so the
+// whole table was two revisions stale, not one. The mapping a reader needs
+// when comparing against the matrix: listen mode is GDD.md:89 (matrix says
+// :40), the silent fail state is :95 (matrix says :46), Grandpa's single
+// canonical line is :110 (matrix says :61). Anyone reconciling this table
+// against the matrix needs to know that, or they will conclude the two
+// disagree when they do not.
 
 #pragma once
 
@@ -49,8 +56,6 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "GNVoiceSubsystem.h"
 #include "GNAudioPlayMap.generated.h"
-
-class UGNAudioDirector;
 
 /**
  * One named audio beat.
@@ -65,70 +70,70 @@ enum class EGNBeatCue : uint8
 {
 	None = 0,
 
-	// --- Phase 1, the park (GDD.md:33) ---
-	ParkAmbience,				/**< Music bed for the park. GDD.md:33. */
-	ParkOpening,				/**< "Grandpa?.. Is that you?" GDD.md:25. */
-	CarouselTurnsByItself,		/**< The opening scare. GDD.md:25, :167. */
-	GrandpaChecksCarousel,		/**< "I always check the carousel. Always." GDD.md:37. */
-	IgnatHearsBoots,				/**< "I can hear his boots." GDD.md:66. */
-	IgnatRainHidesSteps,			/**< "The rain hides my footsteps." GDD.md:46. */
-	IgnatHeIsListening,			/**< "He stopped. He's listening." GDD.md:34. */
+	// --- Phase 1, the park (GDD.md:77) ---
+	ParkAmbience,				/**< Music bed for the park. GDD.md:77. */
+	ParkOpening,				/**< "Grandpa?.. Is that you?" GDD.md:69. */
+	CarouselTurnsByItself,		/**< The opening scare. GDD.md:69, :225. */
+	GrandpaChecksCarousel,		/**< "I always check the carousel. Always." GDD.md:81. */
+	IgnatHearsBoots,				/**< "I can hear his boots." GDD.md:110. */
+	IgnatRainHidesSteps,			/**< "The rain hides my footsteps." GDD.md:90. */
+	IgnatHeIsListening,			/**< "He stopped. He's listening." GDD.md:89. */
 
-	// --- The night clock (GDD.md:49) ---
-	HourZeroMark,				/**< 0:00, "just six hours till dawn". GDD.md:49. */
-	HourMark,					/**< Every later hour boundary. GDD.md:49. */
+	// --- The night clock (GDD.md:87) ---
+	HourZeroMark,				/**< 0:00, "just six hours till dawn". GDD.md:87. */
+	HourMark,					/**< Every later hour boundary. GDD.md:87. */
 
-	// --- Verbs (GDD.md:46-48) ---
-	FlashlightFirstUse,			/**< "Never point it at his face." GDD.md:47. */
-	HoldBreath,					/**< Cover + hold breath. GDD.md:48. */
-	IgnatFlashlightWarning,		/**< GDD.md:47. */
+	// --- Verbs (GDD.md:90-92) ---
+	FlashlightFirstUse,			/**< "Never point it at his face." GDD.md:91. */
+	HoldBreath,					/**< Cover + hold breath. GDD.md:92. */
+	IgnatFlashlightWarning,		/**< GDD.md:91. */
 
-	// --- The antagonist (GDD.md:64-67) ---
-	GrandpaHush,				/**< "тс-с-с" — the chase/lunge incantation. GDD.md:66. */
-	GrandpaBootsSoaked,			/**< "My boots are soaked." GDD.md:66. */
-	GrandpaRain,					/**< "The rain... my rain." GDD.md:30. */
-	GrandpaInWorkshop,			/**< "It's dark in the workshop." GDD.md:37. */
+	// --- The antagonist (GDD.md:108-111) ---
+	GrandpaHush,				/**< "тс-с-с" — the chase/lunge incantation. GDD.md:110. */
+	GrandpaBootsSoaked,			/**< "My boots are soaked." GDD.md:110. */
+	GrandpaRain,					/**< "The rain... my rain." GDD.md:67. */
+	GrandpaInWorkshop,			/**< "It's dark in the workshop." GDD.md:78. */
 
-	// --- Grandma, by telephone (GDD.md:70, :167) ---
-	GrandmaCallPickup,			/**< CS_INTRO's phone call. GDD.md:167. */
-	GrandmaNotByWindow,			/**< "Don't sit by the window." GDD.md:70. */
-	GrandmaFlashlight,			/**< "Your grandpa's flashlight is in the closet." GDD.md:21. */
-	GrandmaGoodnight,			/**< "Kisses. Sleep tight, dear." GDD.md:21. */
-	IgnatAnswersPhone,			/**< "Grandma, pick up..." GDD.md:70. */
+	// --- Grandma, by telephone (GDD.md:113-114, :225) ---
+	GrandmaCallPickup,			/**< CS_INTRO's phone call. GDD.md:113, :225. */
+	GrandmaNotByWindow,			/**< "Don't sit by the window." GDD.md:114. */
+	GrandmaFlashlight,			/**< "Your grandpa's flashlight is in the closet." GDD.md:65. */
+	GrandmaGoodnight,			/**< "Kisses. Sleep tight, dear." GDD.md:114. */
+	IgnatAnswersPhone,			/**< "Grandma, pick up..." GDD.md:114. */
 
-	// --- Phase 2, the factory (GDD.md:34) ---
-	FactoryAmbience,			/**< Music bed + foley. GDD.md:34. */
-	FactoryFoley,				/**< Machines, leather, dryers, barrels. GDD.md:34. */
-	IgnatSmellsLeather,			/**< "Leather. He worked here." GDD.md:37, :168. */
-	IgnatDontMakeNoise,			/**< "Don't make noise... he hunts by sound." GDD.md:23. */
+	// --- Phase 2, the factory (GDD.md:78) ---
+	FactoryAmbience,			/**< Music bed + foley. GDD.md:78. */
+	FactoryFoley,				/**< Machines, leather, dryers, barrels. GDD.md:78. */
+	IgnatSmellsLeather,			/**< "Leather. He worked here." GDD.md:78, :226. */
+	IgnatDontMakeNoise,			/**< "Don't make noise... he hunts by sound." GDD.md:67. */
 
-	// --- Phase 3, the tower (GDD.md:159) ---
-	TowerAmbience,				/**< "the whole tower hums". GDD.md:159. */
-	GrandpaClimbing,			/**< GDD.md:159. */
+	// --- Phase 3, the tower (GDD.md:204) ---
+	TowerAmbience,				/**< "the whole tower hums". GDD.md:204. */
+	GrandpaClimbing,			/**< GDD.md:204. */
 
-	// --- Phase 4, the flat (GDD.md:163) ---
-	FlatAmbience,				/**< "the flat protects Ignat with familiar sounds". GDD.md:163. */
-	HoldTheDoor,				/**< Ear to the door. GDD.md:163. */
-	PeepholeWatch,				/**< Flashlight as a peephole. GDD.md:163. */
+	// --- Phase 4, the flat (GDD.md:208) ---
+	FlatAmbience,				/**< "the flat protects Ignat with familiar sounds". GDD.md:208. */
+	HoldTheDoor,				/**< Ear to the door. GDD.md:208. */
+	PeepholeWatch,				/**< Flashlight as a peephole. GDD.md:208. */
 
-	// --- Chases (GDD.md:173-174) ---
-	ChaseOneStart,				/**< Yard to the gates, heartbeat music. GDD.md:173. */
-	ChaseTwoStart,				/**< The vertical tower climb. GDD.md:174. */
-	ChaseSurvived,				/**< GDD.md:175. */
+	// --- Chases (GDD.md:231-232) ---
+	ChaseOneStart,				/**< Yard to the gates, heartbeat music. GDD.md:231. */
+	ChaseTwoStart,				/**< The vertical tower climb. GDD.md:232. */
+	ChaseSurvived,				/**< GDD.md:233. */
 
-	// --- Terminal beats (GDD.md:51, :53) ---
-	DoorWin,					/**< Phase 1 win: the entrance door. GDD.md:53. */
-	DawnWin,					/**< Game win: 6:00. GDD.md:53. */
-	DeathSilence,				/**< The fail state IS silence. GDD.md:51. Plays NOTHING. */
-	Jumpscare,					/**< White noise on the scare. GDD.md:51. */
+	// --- Terminal beats (GDD.md:95, :97) ---
+	DoorWin,					/**< Phase 1 win: the entrance door. GDD.md:97. */
+	DawnWin,					/**< Game win: 6:00. GDD.md:97. */
+	DeathSilence,				/**< The fail state IS silence. GDD.md:95. Plays NOTHING. */
+	Jumpscare,					/**< White noise on the scare. GDD.md:95. */
 
-	// --- Cutscenes (GDD.md:167-169) ---
-	CutsceneIntro,				/**< ~60 s, camera over the park. GDD.md:167. */
-	CutsceneMidpoint,			/**< ~45 s, the work-order wall. GDD.md:168. */
-	CutsceneFinale,				/**< ~90 s, rain stops, carousel stops. GDD.md:169. */
+	// --- Cutscenes (GDD.md:225-227) ---
+	CutsceneIntro,				/**< ~60 s, camera over the park. GDD.md:225. */
+	CutsceneMidpoint,			/**< ~45 s, the work-order wall. GDD.md:226. */
+	CutsceneFinale,				/**< ~90 s, rain stops, carousel stops. GDD.md:227. */
 
-	// --- Menu (roadmap item 6, GDD.md:144) ---
-	MenuTitle,					/**< Not a GDD beat. Roadmap item 6. */
+	// --- Menu (roadmap item 6, GDD.md:189) ---
+	MenuTitle,					/**< Not a GDD beat. Roadmap item 6 (GDD.md:189). */
 
 	Count
 };
@@ -179,7 +184,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Audio|Beats")
 	static FName GetBeatName(EGNBeatCue Beat);
 
-	/** The GDD line this beat serves, e.g. "GDD.md:173". Empty = no GDD beat. */
+	/** The GDD line this beat serves, e.g. "GDD.md:231". Empty = no GDD beat. */
 	UFUNCTION(BlueprintPure, Category = "Audio|Beats")
 	static FString GetBeatGddRef(EGNBeatCue Beat);
 

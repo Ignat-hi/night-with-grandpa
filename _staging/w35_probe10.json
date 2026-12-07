@@ -1,0 +1,54 @@
+{
+ "q": {
+  "exists": {
+   "T10_a": true,
+   "T10_a_Skeleton": true,
+   "T10_b": true,
+   "T10_b_Skeleton": true,
+   "T10_c": true,
+   "T10_c_Skeleton": true,
+   "T10_bGN_Endo_GN_Walk": true
+  },
+  "Q1_free_target": true,
+  "Q2_occupied_unsaved": false,
+  "Q3_delete_ret": "True",
+  "Q4_onto_deleted": false,
+  "Q5_anim_skeleton_writable": {
+   "anim_loaded": true,
+   "skel_loaded": true,
+   "current": "/Game/TempW35k/T10_b_Skeleton.T10_b_Skeleton",
+   "writable": false,
+   "exc": "Exception: AnimSequence: Property 'Skeleton' for attribute 'skeleton' on 'AnimSequence' is read-only and cannot be set"
+  },
+  "Q6_mesh_skeleton_writable": {
+   "mesh_loaded": true,
+   "current": "/Game/TempW35k/T10_b_Skeleton.T10_b_Skeleton",
+   "writable": false,
+   "exc": "Exception: SkeletalMesh: Property 'Skeleton' for attribute 'skeleton' on 'SkeletalMesh' is read-only and cannot be set"
+  },
+  "Q7_cloak_skeleton_writable": {
+   "loaded": true,
+   "current": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+   "writable": true
+  }
+ },
+ "errors": [],
+ "disk": {
+  "T10_c_before": {
+   "file": "E:\\GNight\\Content\\TempW35k\\T10_c.uasset",
+   "exists": true
+  },
+  "T10_c_after_delete": {
+   "file": "E:\\GNight\\Content\\TempW35k\\T10_c.uasset",
+   "exists": false
+  },
+  "T10_c_after_save_of_deleted": {
+   "file": "E:\\GNight\\Content\\TempW35k\\T10_c.uasset",
+   "exists": false
+  },
+  "T10_c_final": {
+   "file": "E:\\GNight\\Content\\TempW35k\\T10_c.uasset",
+   "exists": false
+  }
+ }
+}

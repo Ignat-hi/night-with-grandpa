@@ -1,0 +1,309 @@
+{
+ "frame": 572,
+ "phase": "done",
+ "notes": [
+  "tick callback registered",
+  "PIE start requested via editor_request_begin_play",
+  "flashlight fill on: intensity=25000 cones=45/65 radius=3000",
+  "found at f=31, settling 150 frames",
+  "settle done at f=181",
+  "flashlight fill restored to 0",
+  "end play requested",
+  "DONE"
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "label": "full_a000",
+   "png": "E:/GNight/Saved/shots\\w95_cloak_full_a000_f226.png",
+   "dist_cm": 278.4,
+   "angle_deg": 0.0,
+   "aim_z": 122.8,
+   "cam_pitch": 0.0,
+   "cam_z": 122.8,
+   "camera_loc": [
+    278.4,
+    -680.0,
+    28.3
+   ],
+   "aim": {
+    "cam_z": 122.8,
+    "cam_pitch": 0.0,
+    "ray_z": 122.8,
+    "delta": -0.0,
+    "zoff": -0.0
+   },
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  },
+  {
+   "label": "full_a090",
+   "png": "E:/GNight/Saved/shots\\w95_cloak_full_a090_f271.png",
+   "dist_cm": 278.4,
+   "angle_deg": 90.0,
+   "aim_z": 122.8,
+   "cam_pitch": -0.0,
+   "cam_z": 86.3,
+   "camera_loc": [
+    0.0,
+    -401.6,
+    28.3
+   ],
+   "aim": {
+    "cam_z": 86.3,
+    "cam_pitch": -0.0,
+    "ray_z": 86.3,
+    "delta": 36.5,
+    "zoff": -36.5
+   },
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  },
+  {
+   "label": "full_a180",
+   "png": "E:/GNight/Saved/shots\\w95_cloak_full_a180_f316.png",
+   "dist_cm": 278.4,
+   "angle_deg": 180.0,
+   "aim_z": 122.8,
+   "cam_pitch": 0.0,
+   "cam_z": 182.8,
+   "camera_loc": [
+    -278.4,
+    -680.0,
+    101.3
+   ],
+   "aim": {
+    "cam_z": 182.8,
+    "cam_pitch": 0.0,
+    "ray_z": 182.8,
+    "delta": -60.0,
+    "zoff": -60.0
+   },
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  },
+  {
+   "label": "torso_a000",
+   "png": "E:/GNight/Saved/shots\\w95_cloak_torso_a000_f361.png",
+   "dist_cm": 119.03999999999999,
+   "angle_deg": 0.0,
+   "aim_z": 145.84,
+   "cam_pitch": 0.0,
+   "cam_z": 145.8,
+   "camera_loc": [
+    119.0,
+    -680.0,
+    74.4
+   ],
+   "aim": {
+    "cam_z": 145.8,
+    "cam_pitch": 0.0,
+    "ray_z": 145.8,
+    "delta": 0.0,
+    "zoff": -26.9
+   },
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  },
+  {
+   "label": "head_a000",
+   "png": "E:/GNight/Saved/shots\\w95_cloak_head_a000_f406.png",
+   "dist_cm": 80.64,
+   "angle_deg": 0.0,
+   "aim_z": 184.24,
+   "cam_pitch": 0.0,
+   "cam_z": 211.1,
+   "camera_loc": [
+    80.6,
+    -680.0,
+    178.1
+   ],
+   "aim": {
+    "cam_z": 211.1,
+    "cam_pitch": 0.0,
+    "ray_z": 211.1,
+    "delta": -26.9,
+    "zoff": 49.9
+   },
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  },
+  {
+   "label": "torso_a090",
+   "png": "E:/GNight/Saved/shots\\w95_cloak_torso_a090_f451.png",
+   "dist_cm": 119.03999999999999,
+   "angle_deg": 90.0,
+   "aim_z": 145.84,
+   "cam_pitch": -0.0,
+   "cam_z": 99.3,
+   "camera_loc": [
+    0.0,
+    -561.0,
+    27.8
+   ],
+   "aim": {
+    "cam_z": 99.3,
+    "cam_pitch": -0.0,
+    "ray_z": 99.3,
+    "delta": 46.6,
+    "zoff": -26.9
+   },
+   "threat_bounds": {
+    "origin": [
+     82.0,
+     -598.0,
+     116.0
+    ],
+    "extent": [
+     144.2,
+     144.2,
+     96.0
+    ]
+   }
+  }
+ ],
+ "threat": {
+  "class": "BP_Threat_C",
+  "label": "GN_Grandpa_Threat",
+  "bounds_before_pin": {
+   "origin": [
+    82.0,
+    2682.0,
+    122.8
+   ],
+   "extent": [
+    144.2,
+    144.2,
+    96.0
+   ]
+  },
+  "mesh": {
+   "actor_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "components": [
+    {
+     "index": 0,
+     "mesh": "GN_Grandpa_v43",
+     "world_scale_error": "no attribute get_component_scale3d",
+     "bounds_error": "no attribute get_bounds",
+     "bones": {
+      "bones": 0,
+      "how": null,
+      "error": "'SkeletalMeshComponent' object has no attribute 'get_bone_names'"
+     }
+    }
+   ]
+  }
+ },
+ "editor_world": "L_ParkNight",
+ "pie_entry": "editor_request_begin_play",
+ "map_name": "L_ParkNight",
+ "shot_plan_source": "actor_bounds",
+ "shot_plan": {
+  "height_cm": 192.0,
+  "centre_z": 122.8
+ },
+ "shots_list": [
+  [
+   "full_a000",
+   0.0,
+   278.4,
+   122.8
+  ],
+  [
+   "full_a090",
+   90.0,
+   278.4,
+   122.8
+  ],
+  [
+   "full_a180",
+   180.0,
+   278.4,
+   122.8
+  ],
+  [
+   "torso_a000",
+   0.0,
+   119.03999999999999,
+   145.84
+  ],
+  [
+   "head_a000",
+   0.0,
+   80.64,
+   184.24
+  ],
+  [
+   "torso_a090",
+   90.0,
+   119.03999999999999,
+   145.84
+  ]
+ ],
+ "pawn": [
+  0.0,
+  -1000.0,
+  101.27999601364135
+ ],
+ "last_aim": {
+  "cam_z": 99.3,
+  "cam_pitch": -0.0,
+  "ray_z": 99.3,
+  "delta": 46.6,
+  "zoff": -26.9
+ }
+}

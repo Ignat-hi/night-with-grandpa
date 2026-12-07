@@ -1,0 +1,252 @@
+{
+ "errors": [],
+ "binding_before": {
+  "passed": "True",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+  "stages": [
+   {
+    "stage": "section_table",
+    "b_passed": null,
+    "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32449 verts=18186 BOUND] ",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 1.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0
+    }
+   },
+   {
+    "stage": "binding",
+    "b_passed": null,
+    "notes": "LOD 0 section 2 -> wrapper ChaosClothAssetSKMClothingAsset_2 -> CA_GN_Cloak (1 sim model(s))",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 1.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0,
+     "resolved_is_wrapper": 1.0,
+     "inner_asset_is_chaos": 1.0,
+     "inner_sim_models": 1.0
+    }
+   },
+   {
+    "stage": "mapping",
+    "b_passed": null,
+    "notes": "len=18186 of 18186 verts | no_sim=10223 zero_tri=0 zero_w=0 w>1=0 nonfinite=0 max_index=5197 | [0 tri=2125,2369,5026 w=1.000 pos=(4.19,0.94,-4.13,0.09)] [1 tri=2125,2369,5026 w=1.000 pos=(3.10,0.02,-2.12,-0.02)] [2 tri=2125,2369,5026 w=1.000 pos=(2.03,0.01,-1.04,-0.01)] ",
+    "numbers": {
+     "verts": 18186.0,
+     "mapping_lods": 1.0,
+     "mapping_len": 18186.0,
+     "no_sim_entries": 10223.0,
+     "zero_tri_entries": 0.0,
+     "zero_weight_entries": 0.0,
+     "weight_above_one": 0.0,
+     "non_finite": 0.0,
+     "max_sim_index": 5197.0,
+     "weight_min": 1.0,
+     "weight_max": 1.0
+    }
+   }
+  ]
+ },
+ "rebind": {
+  "passed": "True",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+  "stages": [
+   {
+    "stage": "sections",
+    "b_passed": null,
+    "notes": "[0 slot=0 mat=GN_Face verts=1982 tris=3640 z=151.4..173.8 y=-1.3..8.2 x=-8.4..8.3] [1 slot=1 mat=GN_Metal verts=9439 tris=15376 z=-0.0..174.5 y=-16.8..25.4 x=-25.8..25.8] [2 slot=2 mat=GN_Cloth verts=18186 tris=32449 z=12.7..181.9 y=-36.6..28.4 x=-54.7..53.8] ",
+    "numbers": {
+     "sections": 3.0
+    }
+   },
+   {
+    "stage": "surfaces",
+    "b_passed": null,
+    "notes": "source(sim) n=5198 box=(-54.7,-35.4,12.7)..(53.8,28.4,144.0) c=(-0.1,-5.3,90.1) | target(section) n=18186 box=(-54.7,-36.6,12.7)..(53.8,28.4,181.9) c=(0.2,-5.2,119.9) | source_inside_target=100.0% centroid_dist=29.8 | nn identity mean=0.00 p90=0.00 max=0.00 | mirrorY mean=6.68 p90=20.98 max=47.73 | mirrorX mean=1.23 p90=2.88 max=5.70",
+    "numbers": {
+     "sim_n": 5198.0,
+     "target_n": 18186.0,
+     "sim_in_target_box": 5198.0,
+     "sim_in_target_box_pct": 100.0,
+     "centroid_dx": -0.2976232171058655,
+     "centroid_dy": -0.07703447341918945,
+     "centroid_dz": -29.76879119873047,
+     "centroid_dist": 29.77037811279297,
+     "nn_identity_mean_cm": 5.444685302791186e-05,
+     "nn_identity_p90_cm": 8.056149090407416e-05,
+     "nn_identity_max_cm": 0.00010833337000804022,
+     "nn_mirrorY_mean_cm": 6.677098274230957,
+     "nn_mirrorY_p90_cm": 20.9758243560791,
+     "nn_mirrorY_max_cm": 47.72853469848633,
+     "nn_mirrorX_mean_cm": 1.2277792692184448,
+     "nn_mirrorX_p90_cm": 2.8792471885681152,
+     "nn_mirrorX_max_cm": 5.696840286254883,
+     "sim_span_x": 108.51210021972656,
+     "sim_span_y": 63.74110412597656,
+     "sim_span_z": 131.27391052246094,
+     "target_span_x": 108.51214599609375,
+     "target_span_y": 64.97044372558594,
+     "target_span_z": 169.136962890625
+    }
+   },
+   {
+    "stage": "mapping.before",
+    "b_passed": null,
+    "notes": "entries=18186 static=10223 cloth=7873 blend=90 max_src_index=5197 out_of_range=0 nonfinite=0 distinct_tris=6605 unique_sim_verts=5198 bary_neg=10046 bary_neg_worst=-204.872 bary_sum_bad=0",
+    "numbers": {
+     "section_verts": 18186.0,
+     "sim_verts": 5198.0,
+     "cloth_lod": 0.0,
+     "sim_model_index": 0.0,
+     "entries": 18186.0,
+     "static": 10223.0,
+     "cloth": 7873.0,
+     "blend": 90.0,
+     "max_src_index": 5197.0,
+     "out_of_range": 0.0,
+     "nonfinite": 0.0
+    }
+   },
+   {
+    "stage": "mapping.after",
+    "b_passed": null,
+    "notes": "entries=18186 static=10223 cloth=7873 blend=90 max_src_index=5197 out_of_range=0 nonfinite=0 distinct_tris=6605 unique_sim_verts=5198 bary_neg=10046 bary_neg_worst=-204.872 bary_sum_bad=0",
+    "numbers": {
+     "section_verts": 18186.0,
+     "sim_verts": 5198.0,
+     "entries": 18186.0,
+     "static": 10223.0,
+     "cloth": 7873.0,
+     "blend": 90.0,
+     "max_src_index": 5197.0,
+     "out_of_range": 0.0,
+     "nonfinite": 0.0
+    }
+   },
+   {
+    "stage": "resolve.before",
+    "b_passed": null,
+    "notes": "tested=7963 static_skipped=10223 max_err=5.14 avg_err=0.30 over1=100 over2=9 over5=1 over10=0 over20=0 | static_tested=10223 static_over2=6923 static_max_err=43.36 | dyn_over2/n[<40:9/1763 40-80:0/2716 80-120:0/2672 120-144:0/812 144-170:0/0 >=170:0/0] | stat_over2/n[<40:0/0 40-80:0/0 80-120:0/0 120-144:113/3353 144-170:3415/3475 >=170:3395/3395]",
+    "numbers": {
+     "entries": 18186.0,
+     "tested": 7963.0,
+     "static_skipped": 10223.0,
+     "max_err_cm": 5.1390299797058105,
+     "avg_err_cm": 0.2971440851688385,
+     "over1": 100.0,
+     "over2": 9.0,
+     "over5": 1.0,
+     "over10": 0.0,
+     "over20": 0.0,
+     "static_tested": 10223.0,
+     "static_over2": 6923.0,
+     "static_max_err_cm": 43.3626594543457
+    }
+   },
+   {
+    "stage": "resolve.after",
+    "b_passed": null,
+    "notes": "tested=7954 static_skipped=10232 max_err=1.97 avg_err=0.29 over1=91 over2=0 over5=0 over10=0 over20=0 | static_tested=10232 static_over2=6932 static_max_err=43.36 | dyn_over2/n[<40:0/1754 40-80:0/2716 80-120:0/2672 120-144:0/812 144-170:0/0 >=170:0/0] | stat_over2/n[<40:9/9 40-80:0/0 80-120:0/0 120-144:113/3353 144-170:3415/3475 >=170:3395/3395]",
+    "numbers": {
+     "forced_static": 9.0,
+     "tested": 7954.0,
+     "static_skipped": 10232.0,
+     "max_err_cm": 1.9670870304107666,
+     "avg_err_cm": 0.2942308485507965,
+     "over1": 91.0,
+     "over2": 0.0,
+     "over5": 0.0,
+     "over10": 0.0,
+     "over20": 0.0,
+     "static_tested": 10232.0,
+     "static_over2": 6932.0,
+     "static_max_err_cm": 43.3626594543457
+    }
+   },
+   {
+    "stage": "coverage",
+    "b_passed": null,
+    "notes": "forced_static=9 simulated=7954 of 18186 (43.7%) tol=2.0 cm",
+    "numbers": {
+     "simulated": 7954.0,
+     "simulated_pct": 43.736942291259766
+    }
+   },
+   {
+    "stage": "save",
+    "b_passed": null,
+    "notes": "E:/GNight/Content/GN_Character/GN_Grandpa_v43.uasset",
+    "numbers": {
+     "saved": 1.0,
+     "file_bytes": 8136263.0
+    }
+   }
+  ]
+ },
+ "binding_after": {
+  "passed": "True",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/GN_Grandpa_v43",
+  "stages": [
+   {
+    "stage": "section_table",
+    "b_passed": null,
+    "notes": "[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32449 verts=18186 BOUND] ",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 1.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0
+    }
+   },
+   {
+    "stage": "binding",
+    "b_passed": null,
+    "notes": "LOD 0 section 2 -> wrapper ChaosClothAssetSKMClothingAsset_2 -> CA_GN_Cloak (1 sim model(s))",
+    "numbers": {
+     "clothing_assets_in_array": 3.0,
+     "has_active_clothing": 1.0,
+     "section_resolves": 1.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 1.0,
+     "resolved_is_wrapper": 1.0,
+     "inner_asset_is_chaos": 1.0,
+     "inner_sim_models": 1.0
+    }
+   },
+   {
+    "stage": "mapping",
+    "b_passed": null,
+    "notes": "len=18186 of 18186 verts | no_sim=10232 zero_tri=0 zero_w=0 w>1=0 nonfinite=0 max_index=5197 | [0 tri=2125,2369,5026 w=1.000 pos=(4.19,0.94,-4.13,0.09)] [1 tri=2125,2369,5026 w=1.000 pos=(3.10,0.02,-2.12,-0.02)] [2 tri=2125,2369,5026 w=1.000 pos=(2.03,0.01,-1.04,-0.01)] ",
+    "numbers": {
+     "verts": 18186.0,
+     "mapping_lods": 1.0,
+     "mapping_len": 18186.0,
+     "no_sim_entries": 10232.0,
+     "zero_tri_entries": 0.0,
+     "zero_weight_entries": 0.0,
+     "weight_above_one": 0.0,
+     "non_finite": 0.0,
+     "max_sim_index": 5197.0,
+     "weight_min": 1.0,
+     "weight_max": 1.0
+    }
+   }
+  ]
+ }
+}

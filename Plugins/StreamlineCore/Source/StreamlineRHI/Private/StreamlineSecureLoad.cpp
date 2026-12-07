@@ -145,6 +145,33 @@ bool isSignedByNVIDIA(const wchar_t* pathToFile)
 	PCMSG_SIGNER_INFO pSignerInfo = NULL;
 	DWORD dwSignerInfo;
 
+	// Every failure path below must release the store, message and signer-info handles.
+	// Own them with one scope guard instead of freeing them by hand at each return; this
+	// is a leak fix only, the function stays fail-closed (valid defaults to false).
+	struct FCryptHandleCleanup
+	{
+		HCERTSTORE* Store;
+		HCRYPTMSG* Msg;
+		PCMSG_SIGNER_INFO* SignerInfo;
+
+		~FCryptHandleCleanup()
+		{
+			if (*SignerInfo)
+			{
+				LocalFree(*SignerInfo);
+			}
+			if (*Msg && pfnCryptMsgClose)
+			{
+				pfnCryptMsgClose(*Msg);
+			}
+			if (*Store && pfnCertCloseStore)
+			{
+				pfnCertCloseStore(*Store, CERT_CLOSE_STORE_FORCE_FLAG);
+			}
+		}
+	};
+	FCryptHandleCleanup Cleanup = { &hStore, &hMsg, &pSignerInfo };
+
 	if (!pfnCertOpenStore)
 	{
 		// We only support Win10+ so we can search for module in system32 directly
@@ -209,7 +236,6 @@ bool isSignedByNVIDIA(const wchar_t* pathToFile)
 		&dwSignerInfo);
 	if (!bResult)
 	{
-		LocalFree(pSignerInfo);
 		return false;
 	}
 
@@ -241,6 +267,7 @@ bool isSignedByNVIDIA(const wchar_t* pathToFile)
 								if (!hStore2)
 								{
 									LocalFree(pSignerInfo2);
+									pfnCryptMsgClose(hMsg2);
 									return false;
 								}
 
@@ -260,6 +287,7 @@ bool isSignedByNVIDIA(const wchar_t* pathToFile)
 								{
 									LocalFree(pSignerInfo2);
 									pfnCertCloseStore(hStore2, CERT_CLOSE_STORE_FORCE_FLAG);
+									pfnCryptMsgClose(hMsg2);
 									return false;
 								}
 
@@ -320,10 +348,6 @@ bool isSignedByNVIDIA(const wchar_t* pathToFile)
 			break;
 		}
 	}
-
-	LocalFree(pSignerInfo);
-	pfnCryptMsgClose(hMsg);
-	pfnCertCloseStore(hStore, CERT_CLOSE_STORE_FORCE_FLAG);
 
 	return valid;
 }

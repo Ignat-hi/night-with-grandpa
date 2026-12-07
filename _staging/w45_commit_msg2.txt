@@ -1,0 +1,60 @@
+beta0: the front end leaves on PLAY, proven from a fresh packaged run
+
+The packaged Shipping build ran the night and left the menu drawn over it,
+because CloseMenu() changed a fact and no code changed a pixel. SetScreen now
+makes the presented widget follow the screen: Collapsed on Closed, Visible plus
+ShowPage on every open screen, and PresentScreen undoes the collapse so a front
+end that was closed once can be shown again (Esc -> OpenPauseMenu has to reuse
+the same widget, so it is hidden, never destroyed; destroying it would trade a
+stale frame for a paused world with no menu and no cursor).
+
+Why the page is derived from the screen too: without it a pause showed the main
+menu's PLAY/SETTINGS/QUIT over a paused night, so the only visible escape was
+the wrong verb.
+
+VERIFICATION (fresh process, archived binary, not the build tree)
+
+- archived exe SHA256 == built exe SHA256, 487615C3...411D64, 180 826 112 B;
+  BuildCookRun exit 0, BuildCookRun time 107.21 s, BUILD SUCCESSFUL,
+  806 cooked / 7 skipped / 813 total (_staging/w45_buildcookrun_beta0h.log)
+- gate, _staging/w45_beta_probe.ps1 -Tag betafix5, full transcript saved this
+  session to _staging/w45_betafix5_out.txt: FRONT_END_CLOSED_AT=0s, W moves the
+  view (167 522 px), Esc returns the pause page and resume clears it
+  (PAUSE_ROUNDTRIP_OK), 19 night samples over 360 s all changing 78 370-117 970
+  px, alive=True
+- same gate run five times on this archive with the same verdicts; 11 further
+  launches across three harness variants closed the front end on attempt 1,
+  re-derived from the saved captures (_staging/w45_title_box.py: 2041 px with
+  the front end drawn, 0 after the release, in all 11 directories)
+- suite at the committed tree: 234 found / 234 completed / 233 Success / 1 Fail,
+  the single red being EscapeAndLoseGatesResolveAgainstRealLevels, red on
+  purpose (_staging/testrun_w45_menufix_nullrhi.log)
+
+RECEIPT CORRECTIONS - three claims were wrong and are recorded as retractions,
+not softened
+
+- "the night measures 4.73/255, close to black" - the frame that produced it is
+  a normal, very dark view, and it had first been mis-filed as a torn capture.
+  Re-measured: the first frame after PLAY is mean 28.61 and the night holds at
+  30.2-30.3.
+- "the opening second is darker, eye adaptation" - no such gap exists
+  (28.61 at +4 s vs 30.33 at +20 s). What moved the numbers was the camera pose:
+  a view into the palm canopy measures 4.32 for a whole 360 s night.
+- "PrintWindow can return a torn frame, caption repeated six times" - a pixel
+  scan of the title band finds one caption, 0 non-white pixels past x=200, and
+  155 of 155 captures across six runs pass _staging/w45_tear_check.py. The
+  repeated caption was a perception, and the instrument now counts it.
+
+Also fixed in the gate itself: a whole-frame mean can never price a flashlight.
+The torch is proven locally instead - trunk band 25.61 -> 86.89 (3.39x) against
+sky and ground controls at 1.00x - and the script no longer emits a verdict from
+the mean.
+
+Subtitles were not observed in the packaged build (30 samples over ~27 s, two
+bands, title at 2055 px as positive control); which of the three candidate causes
+is UNVERIFIED. Nobody has listened to the audio.
+
+Evidence committed (force-added; *.png and *.log are gitignored):
+Research/evidence/beta0_{torch_off,torch_on,night_settled,night_first_settled,
+frontend_veil,canopy_view}.png, plus the instruments
+_staging/w45_{veil_measure,tear_check,title_box,torch_band,sub_band}.py.

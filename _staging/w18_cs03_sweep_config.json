@@ -1,0 +1,16 @@
+{
+  "_comment": "W18 copy of w16_cs03_sweep_config.json with ONLY shot_w/shot_h changed, per the brief's option (a): drop target filmres to 640x360 to cut the screenshot hitch so ONE night yields enough states for the pre-declared bar (eyes_clearly>=17 AND eyes_incl_slivers>=20). Nothing else is touched: same map (L_HomeDawn), same cutscene (CS_03_Dawn), same 11.0 s cut, same 45 s window, same 420 s night, same 0.30 s sample gap.",
+  "_w18_not_run": "This config was NOT consumed by a run. w16_cs03_sweep.ps1 kills the running UnrealEditor at :115 and :328 and launches its own, so running it would have destroyed the live editor this lane was told to preserve. See w18_RECEIPT.md JOB 2 for the full blocker.",
+  "_w18_how_to_run": "Once an editor relaunch is authorised: copy this file over _staging/w16_cs03_sweep_config.json (the harness reads that hardcoded path at :72 and rewrites it at :144), or point the harness at it. No cutscene key was authored, so there is nothing to revert.",
+  "map": "L_HomeDawn",
+  "cutscene": "CS_03_Dawn",
+  "cs_seconds": 11.0,
+  "window_s": 45.0,
+  "night_s": 420,
+  "sample_gap_s": 0.3,
+  "shot_w": 640,
+  "shot_h": 360,
+  "full_night": false,
+  "hold_editor": true,
+  "editor_world_confirmed": "L_HomeDawn"
+}

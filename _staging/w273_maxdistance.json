@@ -1,0 +1,176 @@
+{
+ "phase": "done",
+ "frame": 457,
+ "errors": [],
+ "shots": [
+  {
+   "tag": "g_sim_330",
+   "blend": 1.0,
+   "nocloth": false,
+   "anim_rate": 0.0,
+   "dist_cm": 330.0,
+   "frame": 47,
+   "place": {
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 330.0
+   },
+   "actual": [
+    0.0,
+    -670.0,
+    115.28
+   ],
+   "loc_err_cm": 0.72,
+   "anim_readback": 0.0,
+   "blend_readback": 1.0,
+   "nocloth_readback": false,
+   "proj_chest": [
+    0.49999993446920055,
+    0.3491582366589327
+   ],
+   "chest_in_frame": true,
+   "png": "E:/GNight/Saved/shots/w273_g_sim_330.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,-670.0,19.3) buf_min=(-28.28,-31.25,-29.15) buf_max=(33.08,109.76,44.24) buf_center=(2.40,39.25,7.55) buf_span=(61.36,141.02,73.39) world_center=(34.3,-649.8,26.9) raw=[0=(29.8,99.6,36.1)] [1=(31.1,98.4,34.8)] [2=(33.1,101.0,34.1)] ",
+   "landed": true
+  },
+  {
+   "tag": "g_nocloth_330",
+   "blend": 1.0,
+   "nocloth": true,
+   "anim_rate": 0.0,
+   "dist_cm": 330.0,
+   "frame": 263,
+   "place": {
+    "want": [
+     0.0,
+     -670.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 330.0
+   },
+   "actual": [
+    0.0,
+    -670.0,
+    115.28
+   ],
+   "loc_err_cm": 0.72,
+   "anim_readback": 0.0,
+   "blend_readback": 1.0,
+   "nocloth_readback": true,
+   "proj_chest": [
+    0.49999993446920055,
+    0.3491582366589327
+   ],
+   "chest_in_frame": true,
+   "png": "E:/GNight/Saved/shots/w273_g_nocloth_330.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=0 (no simulated positions: buffer empty)",
+   "landed": true
+  },
+  {
+   "tag": "g_sim_230",
+   "blend": 1.0,
+   "nocloth": false,
+   "anim_rate": 0.0,
+   "dist_cm": 230.0,
+   "frame": 339,
+   "place": {
+    "want": [
+     0.0,
+     -770.0,
+     116.0
+    ],
+    "want_yaw": 34.0,
+    "cam": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "dist_cm": 230.0
+   },
+   "actual": [
+    0.0,
+    -770.0,
+    115.28
+   ],
+   "loc_err_cm": 0.72,
+   "anim_readback": 0.0,
+   "blend_readback": 1.0,
+   "nocloth_readback": false,
+   "proj_chest": [
+    0.49999993446920055,
+    0.28357482598607886
+   ],
+   "chest_in_frame": true,
+   "png": "E:/GNight/Saved/shots/w273_g_sim_230.png",
+   "span": "asset[2] ChaosClothAssetSKMClothingAsset_2 count=5153 comp_loc=(0.0,-770.0,19.3) buf_min=(-28.28,-31.25,-29.15) buf_max=(33.08,109.77,44.24) buf_center=(2.40,39.26,7.55) buf_span=(61.36,141.03,73.39) world_center=(34.3,-749.8,26.9) raw=[0=(29.8,99.6,36.1)] [1=(31.1,98.4,34.8)] [2=(33.1,101.0,34.1)] ",
+   "landed": true
+  }
+ ],
+ "asset": {
+  "census": [
+   {
+    "passed": true,
+    "failures": "",
+    "stages": "[{stage: \"load\", passed: True, numbers: ((\"is_chaos_cloth_asset\", 1.000000)), notes: \"/Game/GN_Character/CA_GN_Cloak\"}, {stage: \"cast\", passed: True, numbers: ((\"num_simulation_models\", 1.000000),(\"num_collections\", 1.000000)), notes: \"class=ChaosClothAsset\"}, {stage: \"collections\", passed: True, numbers: ((\"sim_verts\", 5153.000000),(\"tethers\", 5153.000000),(\"weight_maps\", 3.000000),(\"sim_data_valid\", 1.000000),(\"render_data_valid\", 1.000000)), notes: \"PinWeights,MaxDistance,TearMask\"}, {stage: \"measure\", passed: True, numbers: ((\"sim_verts_read\", 5153.000000),(\"render_verts_read\", 5153.000000),(\"sim_span_x_cm\", 71.250000),(\"sim_span_y_cm\", 47.226501),(\"sim_span_z_cm\", 131.286911),(\"sim_span_max_cm\", 131.286911),(\"sim_min_z_cm\", 12.728200),(\"sim_max_z_cm\", 144.015106),(\"render_span_x_cm\", 71.250000),(\"render_span_y_cm\", 47.226501),(\"render_span_z_cm\", 131.286911),(\"render_span_max_cm\", 131.286911),(\"render_min_z_cm\", 12.728200),(\"render_max_z_cm\", 144.015106),(\"tethered_sim_verts\", 3027.000000),(\"tether_ref_min_cm\", 3.250478),(\"tether_ref_max_cm\", 103.519852),(\"sim_empty_weights\", 0.000000),(\"sim_distinct_bones\", 6.000000),(\"sim_bone_max_index\", 14.000000),(\"sim_weight_sum_min\", 1.000000),(\"sim_weight_sum_max\", 1.000000),(\"kinematic_verts\", 2126.000000),(\"dynamic_verts\", 3027.000000),(\"solver_gravity_z\", -980.664978),(\"solver_air_damping\", 0.035000),(\"solver_time_step\", 0.033000),(\"solver_sub_steps\", 1.000000),(\"fabric_density\", 0.350000),(\"fabric_damping\", 0.100000),(\"fabric_friction\", 0.800000),(\"fabric_stretch_weft\", 100.000000),(\"fabric_stretch_warp\", 100.000000),(\"fabric_bending_weft\", 100.000000),(\"fabric_collision_thickness\", 1.000000),(\"fabric_layers\", -1.000000)), notes: \"sim[5153] x=-34.351 y=-25.300 z=12.728 .. x=36.899 y=21.927 z=144.015 | span=(71.250, 47.227, 131.287) max=131.287 | render[5153] span=(71.250, 47.227, 131.287) max=131.287 z=12.728..144.015 | tethers 3027/5153 ref=3.250..103.520 | skim empty=0 bones=6 maxidx=14 wsum=1.0000..1.0000 | kinematic=2126 dynamic=3027 | refbone=spine_02 | gravity_z=-980.7 air=0.0350 dt=0.03300 substeps=1 | density=0.350 damping=0.100 friction=0.800 stretch=100.0 bend=100.0 thickness=1.000 layer=-1 | simbone_hist=[pelvis:2867@1.00,clavicle_L:638@1.00,clavicle_R:635@1.00,spine_01:504@1.00,spine_02:293@1.00,spine_03:216@1.00]\"}]"
+   }
+  ],
+  "apply": [
+   {
+    "passed": true,
+    "failures": "",
+    "stages": "[{stage: \"before\", passed: True, numbers: ((\"before_time_step\", 0.033000),(\"before_sub_steps\", 1.000000)), notes: \"dt=0.03300 substeps=1 (engine defaults: dt=0.03300 substeps=1)\"}, {stage: \"asset.lod0.solver\", passed: True, numbers: ((\"gravity_z\", -980.664978),(\"air_damping\", 0.035000),(\"time_step\", 0.016667),(\"sub_steps\", 4.000000),(\"solver_elements\", 1.000000),(\"lods_elements\", 1.000000),(\"expected_time_step\", 0.016667),(\"expected_sub_steps\", 4.000000),(\"verified\", 1.000000)), notes: \"read back gravity_z=-980.7 air=0.0350 dt=0.01667 substeps=4 (engine defaults are dt=0.03300 substeps=1)\"}, {stage: \"asset.readback\", passed: True, numbers: ((\"sim_models\", 1.000000),(\"lods\", 1.000000),(\"lods_ok\", 1.000000)), notes: \"[dt=0.01667 sub=4 OK] \"}, {stage: \"save\", passed: True, numbers: ((\"saved\", 1.000000),(\"file_bytes_before\", 1385574.000000),(\"file_bytes_after\", 1385574.000000)), notes: \"E:/GNight/Content/GN_Character/CA_GN_Cloak.uasset\"}]"
+   }
+  ],
+  "census_after": [
+   {
+    "passed": true,
+    "failures": "",
+    "stages": "[{stage: \"load\", passed: True, numbers: ((\"is_chaos_cloth_asset\", 1.000000)), notes: \"/Game/GN_Character/CA_GN_Cloak\"}, {stage: \"cast\", passed: True, numbers: ((\"num_simulation_models\", 1.000000),(\"num_collections\", 1.000000)), notes: \"class=ChaosClothAsset\"}, {stage: \"collections\", passed: True, numbers: ((\"sim_verts\", 5153.000000),(\"tethers\", 5153.000000),(\"weight_maps\", 3.000000),(\"sim_data_valid\", 1.000000),(\"render_data_valid\", 1.000000)), notes: \"PinWeights,MaxDistance,TearMask\"}, {stage: \"measure\", passed: True, numbers: ((\"sim_verts_read\", 5153.000000),(\"render_verts_read\", 5153.000000),(\"sim_span_x_cm\", 71.250000),(\"sim_span_y_cm\", 47.226501),(\"sim_span_z_cm\", 131.286911),(\"sim_span_max_cm\", 131.286911),(\"sim_min_z_cm\", 12.728200),(\"sim_max_z_cm\", 144.015106),(\"render_span_x_cm\", 71.250000),(\"render_span_y_cm\", 47.226501),(\"render_span_z_cm\", 131.286911),(\"render_span_max_cm\", 131.286911),(\"render_min_z_cm\", 12.728200),(\"render_max_z_cm\", 144.015106),(\"tethered_sim_verts\", 3027.000000),(\"tether_ref_min_cm\", 3.250478),(\"tether_ref_max_cm\", 103.519852),(\"sim_empty_weights\", 0.000000),(\"sim_distinct_bones\", 6.000000),(\"sim_bone_max_index\", 14.000000),(\"sim_weight_sum_min\", 1.000000),(\"sim_weight_sum_max\", 1.000000),(\"kinematic_verts\", 2126.000000),(\"dynamic_verts\", 3027.000000),(\"solver_gravity_z\", -980.664978),(\"solver_air_damping\", 0.035000),(\"solver_time_step\", 0.016667),(\"solver_sub_steps\", 4.000000),(\"fabric_density\", 0.350000),(\"fabric_damping\", 0.100000),(\"fabric_friction\", 0.800000),(\"fabric_stretch_weft\", 100.000000),(\"fabric_stretch_warp\", 100.000000),(\"fabric_bending_weft\", 100.000000),(\"fabric_collision_thickness\", 1.000000),(\"fabric_layers\", -1.000000)), notes: \"sim[5153] x=-34.351 y=-25.300 z=12.728 .. x=36.899 y=21.927 z=144.015 | span=(71.250, 47.227, 131.287) max=131.287 | render[5153] span=(71.250, 47.227, 131.287) max=131.287 z=12.728..144.015 | tethers 3027/5153 ref=3.250..103.520 | skim empty=0 bones=6 maxidx=14 wsum=1.0000..1.0000 | kinematic=2126 dynamic=3027 | refbone=spine_02 | gravity_z=-980.7 air=0.0350 dt=0.01667 substeps=4 | density=0.350 damping=0.100 friction=0.800 stretch=100.0 bend=100.0 thickness=1.000 layer=-1 | simbone_hist=[pelvis:2867@1.00,clavicle_L:638@1.00,clavicle_R:635@1.00,spine_01:504@1.00,spine_02:293@1.00,spine_03:216@1.00]\"}]"
+   }
+  ]
+ },
+ "stage": {
+  "pawn": [
+   0.0,
+   -1000.0,
+   101.28
+  ],
+  "cam_loc": [
+   0.0,
+   -1000.0,
+   159.28
+  ],
+  "cam_rot": [
+   0.0,
+   90.0,
+   -0.0
+  ],
+  "threat_spawn": [
+   0.0,
+   2600.0,
+   122.83
+  ],
+  "ai": {
+   "stop_movement": "ok",
+   "destroyed_via": "destroy_actor",
+   "threat_tick": false
+  },
+  "mesh": "<Object '/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43' (0x00000001FCFC5A00) Class 'SkeletalMesh'>",
+  "blend_at_find": 1.0
+ }
+}

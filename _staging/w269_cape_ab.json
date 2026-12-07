@@ -1,0 +1,8 @@
+{
+ "phase": "failed",
+ "frame": 31,
+ "errors": [
+  "camera spawn/possession: type object 'GameplayStatics' has no attribute 'begin_deferred_actor_spawn_from_class'"
+ ],
+ "shots": []
+}

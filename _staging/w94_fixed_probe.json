@@ -1,0 +1,68 @@
+{
+ "errors": [],
+ "imports": {
+  "ORIG_defaults": {
+   "fbx": "E:\\GNight\\Art\\GN_Grandpa_v43.fbx",
+   "anims": true,
+   "files": [
+    "/Game/TempW94/Probe94_ORIG_defaults.Probe94_ORIG_defaults",
+    "/Game/TempW94/Probe94_ORIG_defaults_Skeleton.Probe94_ORIG_defaults_Skeleton",
+    "/Game/TempW94/Probe94_ORIG_defaultsGN_Endo_GN_Charge.Probe94_ORIG_defaultsGN_Endo_GN_Charge",
+    "/Game/TempW94/Probe94_ORIG_defaultsGN_Endo_GN_Grab.Probe94_ORIG_defaultsGN_Endo_GN_Grab",
+    "/Game/TempW94/Probe94_ORIG_defaultsGN_Endo_GN_Idle.Probe94_ORIG_defaultsGN_Endo_GN_Idle",
+    "/Game/TempW94/Probe94_ORIG_defaultsGN_Endo_GN_Walk.Probe94_ORIG_defaultsGN_Endo_GN_Walk"
+   ]
+  },
+  "FIXED_defaults": {
+   "fbx": "E:\\GNight\\_staging\\w35globals\\gn_v43_fixed.fbx",
+   "anims": true,
+   "files": [
+    "/Game/TempW94/Probe94_FIXED_defaults.Probe94_FIXED_defaults",
+    "/Game/TempW94/Probe94_FIXED_defaults_Skeleton.Probe94_FIXED_defaults_Skeleton",
+    "/Game/TempW94/Probe94_FIXED_defaultsGN_Endo_GN_Charge.Probe94_FIXED_defaultsGN_Endo_GN_Charge",
+    "/Game/TempW94/Probe94_FIXED_defaultsGN_Endo_GN_Grab.Probe94_FIXED_defaultsGN_Endo_GN_Grab",
+    "/Game/TempW94/Probe94_FIXED_defaultsGN_Endo_GN_Idle.Probe94_FIXED_defaultsGN_Endo_GN_Idle",
+    "/Game/TempW94/Probe94_FIXED_defaultsGN_Endo_GN_Walk.Probe94_FIXED_defaultsGN_Endo_GN_Walk"
+   ],
+   "mesh_path": "/Game/TempW94/Probe94_FIXED_defaults.Probe94_FIXED_defaults",
+   "skel_path": "/Game/TempW94/Probe94_FIXED_defaults_Skeleton.Probe94_FIXED_defaults_Skeleton",
+   "get_bounds": {
+    "half": [
+     35.62499237060547,
+     49.175960540771484,
+     93.20792043209076
+    ],
+    "origin": [
+     1.2741737365722656,
+     -8.161720275878906,
+     95.64448130130768
+    ],
+    "sphere": 111.24356883788013
+   },
+   "n_bones": 25,
+   "bad_scales": {
+    "GN_Endo": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   }
+  },
+  "ORIG_defaults_noanims": {
+   "fbx": "E:\\GNight\\Art\\GN_Grandpa_v43.fbx",
+   "anims": false,
+   "files": [
+    "/Game/TempW94/Probe94_ORIG_defaults_noanims.Probe94_ORIG_defaults_noanims",
+    "/Game/TempW94/Probe94_ORIG_defaults_noanims_Skeleton.Probe94_ORIG_defaults_noanims_Skeleton"
+   ]
+  },
+  "FIXED_defaults_noanims": {
+   "fbx": "E:\\GNight\\_staging\\w35globals\\gn_v43_fixed.fbx",
+   "anims": false,
+   "files": [
+    "/Game/TempW94/Probe94_FIXED_defaults_noanims.Probe94_FIXED_defaults_noanims",
+    "/Game/TempW94/Probe94_FIXED_defaults_noanims_Skeleton.Probe94_FIXED_defaults_noanims_Skeleton"
+   ]
+  }
+ }
+}

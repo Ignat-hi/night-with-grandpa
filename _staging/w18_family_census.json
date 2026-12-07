@@ -1,0 +1,156 @@
+{
+ "assert_A": "/Game/GrandpaNight/Maps/L_ParkNight",
+ "present": {
+  "AAA_Lamp": [
+   "AAA_Lamp_01",
+   "AAA_Lamp_02",
+   "AAA_Lamp_03",
+   "AAA_Lamp_04",
+   "AAA_Lamp_05",
+   "AAA_Lamp_06",
+   "AAA_Lamp_07",
+   "AAA_Lamp_08",
+   "AAA_Lamp_09",
+   "AAA_Lamp_10",
+   "AAA_Lamp_11"
+  ],
+  "AAA_Cover": [
+   "AAA_Cover_01",
+   "AAA_Cover_02",
+   "AAA_Cover_03",
+   "AAA_Cover_04",
+   "AAA_Cover_05",
+   "AAA_Cover_06",
+   "AAA_Cover_07",
+   "AAA_Cover_08",
+   "AAA_Cover_09",
+   "AAA_Cover_10",
+   "AAA_Cover_11",
+   "AAA_Cover_12",
+   "AAA_Cover_13",
+   "AAA_Cover_14",
+   "AAA_Cover_15",
+   "AAA_Cover_16",
+   "AAA_Cover_17",
+   "AAA_Cover_18",
+   "AAA_Cover_19",
+   "AAA_Cover_20",
+   "AAA_Cover_21",
+   "AAA_Cover_22",
+   "AAA_Cover_23",
+   "AAA_Cover_24",
+   "AAA_Cover_25",
+   "AAA_Cover_26",
+   "AAA_Cover_27",
+   "AAA_Cover_28",
+   "AAA_Cover_29",
+   "AAA_Cover_30",
+   "AAA_Cover_31",
+   "AAA_Cover_32",
+   "AAA_Cover_33",
+   "AAA_Cover_34",
+   "AAA_Cover_35",
+   "AAA_Cover_36"
+  ],
+  "AAA_Chain": [
+   "AAA_Chain_01",
+   "AAA_Chain_02",
+   "AAA_Chain_03",
+   "AAA_Chain_04",
+   "AAA_Chain_05",
+   "AAA_Chain_06"
+  ],
+  "AAA_WallMoss": [
+   "AAA_WallMoss_01",
+   "AAA_WallMoss_02",
+   "AAA_WallMoss_03",
+   "AAA_WallMoss_04",
+   "AAA_WallMoss_05",
+   "AAA_WallMoss_06",
+   "AAA_WallMoss_07",
+   "AAA_WallMoss_08",
+   "AAA_WallMoss_09",
+   "AAA_WallMoss_10",
+   "AAA_WallMoss_11",
+   "AAA_WallMoss_12",
+   "AAA_WallMoss_13",
+   "AAA_WallMoss_14",
+   "AAA_WallMoss_15",
+   "AAA_WallMoss_16"
+  ],
+  "AAA_DeadTrunk": [
+   "AAA_DeadTrunk_01",
+   "AAA_DeadTrunk_02",
+   "AAA_DeadTrunk_03",
+   "AAA_DeadTrunk_04"
+  ],
+  "AAA_ApronTree": [
+   "AAA_ApronTree_01",
+   "AAA_ApronTree_02",
+   "AAA_ApronTree_03",
+   "AAA_ApronTree_04",
+   "AAA_ApronTree_05",
+   "AAA_ApronTree_06",
+   "AAA_ApronTree_07",
+   "AAA_ApronTree_08"
+  ],
+  "AAA_Treeline": [
+   "AAA_Treeline_01",
+   "AAA_Treeline_02",
+   "AAA_Treeline_03",
+   "AAA_Treeline_04",
+   "AAA_Treeline_05",
+   "AAA_Treeline_06",
+   "AAA_Treeline_07",
+   "AAA_Treeline_08",
+   "AAA_Treeline_09",
+   "AAA_Treeline_10",
+   "AAA_Treeline_11",
+   "AAA_Treeline_12",
+   "AAA_Treeline_13",
+   "AAA_Treeline_14",
+   "AAA_Treeline_15",
+   "AAA_Treeline_16",
+   "AAA_Treeline_17",
+   "AAA_Treeline_18",
+   "AAA_Treeline_19",
+   "AAA_Treeline_20",
+   "AAA_Treeline_21",
+   "AAA_Treeline_22",
+   "AAA_Treeline_23"
+  ]
+ },
+ "absent": {
+  "AAA_Lamp": [],
+  "AAA_Cover": [
+   "AAA_Cover_37",
+   "AAA_Cover_38",
+   "AAA_Cover_39"
+  ],
+  "AAA_Chain": [
+   "AAA_Chain_07",
+   "AAA_Chain_08",
+   "AAA_Chain_09"
+  ],
+  "AAA_WallMoss": [
+   "AAA_WallMoss_17",
+   "AAA_WallMoss_18",
+   "AAA_WallMoss_19"
+  ],
+  "AAA_DeadTrunk": [
+   "AAA_DeadTrunk_05"
+  ],
+  "AAA_ApronTree": [
+   "AAA_ApronTree_09"
+  ],
+  "AAA_Treeline": [
+   "AAA_Treeline_24"
+  ]
+ },
+ "census_present_counts": {
+  "AAA_Lamp": 11,
+  "AAA_Cover": 36,
+  "AAA_Chain": 6,
+  "AAA_WallMoss": 16
+ }
+}

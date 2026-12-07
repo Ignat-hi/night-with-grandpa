@@ -20,28 +20,39 @@
 // can FAIL: there is no assertion here that would still pass if the feature it
 // describes were deleted.
 //
-// ENGINE FACTS THIS FILE IS BUILT AGAINST (all read out of the 5.8 install, not
-// assumed — this project has already been burned by assuming a flag name)
-//  * Test macro: IMPLEMENT_SIMPLE_AUTOMATION_TEST (AutomationTest.h:4110-4111),
-//    defined at :4121. It static_asserts two things at compile time
-//    (AutomationTest.h:4127-4134):
+// ENGINE FACTS THIS FILE IS BUILT AGAINST (re-read 2026-12-06 out of the UE 5.9
+// Preview 2 tree this project is on — NightWithGrandpa.uproject carries
+// EngineAssociation "5.9". Every pointer in THIS block was re-grepped this pass;
+// the ones in the test bodies are covered by the CITATION STATUS note below.)
+//  * Test macro: IMPLEMENT_SIMPLE_AUTOMATION_TEST (AutomationTest.h:4773, and
+//    the WITH_AUTOMATION_WORKER=false form at :4843). It static_asserts two
+//    things at compile time (AutomationTest.h:4601-4608):
 //      - at least one APPLICATION-context flag, from
-//        EAutomationTestFlags_ApplicationContextMask (:144), and
-//      - EXACTLY ONE filter flag, from EAutomationTestFlags_FilterMask (:149),
+//        EAutomationTestFlags_ApplicationContextMask (:151), and
+//      - EXACTLY ONE filter flag, from EAutomationTestFlags_FilterMask (:156),
 //        compared for EQUALITY — so ProductFilter alone, not ProductFilter|Perf.
-//  * Flag names in 5.8 (AutomationTest.h:88-140, verbatim, all confirmed to
-//    exist in this install): EditorContext = 0x00000001,
+//  * Flag names (AutomationTest.h:94-146, verbatim, all confirmed to exist in
+//    this install): EditorContext = 0x00000001,
 //    ClientContext = 0x00000002, ServerContext = 0x00000004,
 //    CommandletContext = 0x00000008, ProgramContext = 0x00000010,
 //    NonNullRHI = 0x00000100, RequiresUser = 0x00000200,
 //    SmokeFilter = 0x01000000, EngineFilter = 0x02000000,
-//    ProductFilter = 0x04000000. ENUM_CLASS_FLAGS at :142 is what makes the
+//    ProductFilter = 0x04000000. ENUM_CLASS_FLAGS at :149 is what makes the
 //    `|` below legal.
 //  * No "RunInEditor"-style member is needed: IMPLEMENT_SIMPLE_AUTOMATION_TEST
-//    passes `false` for the bComplexTest ctor argument (AutomationTest.h:4126).
+//    passes `false` for the bComplexTest ctor argument (AutomationTest.h:4600).
+//
+// CITATION STATUS, 2026-12-06. The GNAudioDirector.cpp/.h line numbers quoted
+// through this file were written against an older tree, and the director was
+// then edited the same day (batch B3), which moved most lines below its header.
+// Pointers in the blocks this pass reworked are current and were re-grepped;
+// the rest are UNVERIFIED against the current source and must be re-grepped by
+// SYMBOL (function or log token), never trusted as they stand. A wrong pointer
+// reads as evidence, so a number here that is not in a reworked block is a
+// claim, not a citation.
 //
 // WHY NO RequiresUser AND NO NonNullRHI ON ANY TEST HERE
-// Both flags exist in 5.8 (:105, :107) and both are the correct answers to
+// Both flags exist in 5.9 (:106, :108) and both are the correct answers to
 // "can this run in an unattended session". For every test in this file the
 // answer is YES, deliberately:
 //   * Nothing here renders. Reading USoundWave::Duration and calling
@@ -68,9 +79,14 @@
 //   * That the mix SOUNDS right. A headless test cannot hear. The mixer test
 //     pins the NUMBERS the mix was computed from, not a judgement about them.
 //
-// ONE GENUINE DEFECT IS DOCUMENTED IN THIS FILE AND REPORTED, NOT PATCHED —
-// see the DEFECT block inside GrandpaNight.Audio.MixerStateDump. The director's
-// own sources are not in this task's writable set.
+// DEFECT 1 IS FIXED, AND IT IS NOW A REGRESSION ASSERTION RATHER THAN A REPORT.
+// The MIXER line used to derive each bed's dB from VolumeMultiplier —
+// 20*log10(1.0), i.e. 0.0 for every bed in every state. The director now
+// records the level it actually asked the fader for (FGNDirectorVoice::
+// TargetGainDb) and prints that, so GrandpaNight.Audio.MixerStateDump ASSERTS
+// the dumped per-bed gain against the mix table. A revert of the recorded
+// target (or a return to the multiplier print) fails that test; it used to
+// leave every assertion in this file green. See the block above MixerStateDump.
 
 #include "Misc/AutomationTest.h"
 
@@ -136,9 +152,12 @@ namespace GNAudioTestPrivate
 	inline constexpr int32 GExpectedVoiceLineCount = 44;
 
 	/**
-	 * The one-shot ring. GNAudioDirector.cpp:215 GOneShotPoolSize = 12, and the
-	 * header budgets 3 beds x 2 voices + 12 one-shots = 18 of AudioMaxChannels'
-	 * 32 (GNAudioDirector.h:30-34).
+	 * The one-shot ring. `GOneShotPoolSize = 12` at GNAudioDirector.cpp:377
+	 * (re-grepped 2026-12-06; the old ":215" predates the B3 edits). The header
+	 * budgets 3 beds x 2 voices + 1 music bus x 2 + 12 one-shots = 20 of
+	 * AudioMaxChannels' 32 (GNAudioDirector.h:102-111). ⛔ The 18-source figure
+	 * this comment used to carry predates the music bus; MixerStateDump asserts
+	 * 20 and reads the bed and pool operands off the director's own startup line.
 	 */
 	inline constexpr int32 GExpectedOneShotPoolSize = 12;
 
@@ -190,7 +209,7 @@ namespace GNAudioTestPrivate
 	 * director's private members that carry the real numbers - OneShots.Num(),
 	 * BedChannels.Num(), KnownClips.Num(), FootstepVariants - have no public
 	 * accessor and the test file may not add one, but the director PRINTS all of
-	 * them itself in one startup line (GNAudioDirector.cpp:425-436):
+	 * them itself in one startup line (GNAudioDirector.cpp:465-475):
 	 *
 	 *   [GNLog] director up: registry=%d clips (generated=%d music=%d),
 	 *   footstep variants=%d over %d surfaces, one-shot pool=%d, beds=%d, ...
@@ -203,7 +222,7 @@ namespace GNAudioTestPrivate
 	 */
 	int32 ReadIntAfter(const FString& Line, const FString& Key, int32 Default)
 	{
-		// FString::Find RETURNS the index in UE 5.8. There is no
+		// FString::Find RETURNS the index in UE 5.9. There is no
 		// Find(SubStr, int32& OutStartIndex, ...) overload left to fill - the
 		// surviving ones are Find(CharRangeType&&, SearchCase, SearchDir,
 		// StartPosition) -> int32 (UnrealString.h.inl:1069) and
@@ -236,7 +255,7 @@ namespace GNAudioTestPrivate
 	/**
 	 * The clip base name out of a `loaded <path>.wav: ...` line, or an empty
 	 * string. The line is emitted by LoadClip with Clip->bLooped already copied
-	 * from the PRIVATE registry entry (GNAudioDirector.cpp:1922 and the format
+	 * from the PRIVATE registry entry (GNAudioDirector.cpp:2715-2717 and the format
 	 * string at :1963-1965), so a `(looped)` suffix on this line IS the live
 	 * registry's verdict on that clip - which is how a test that cannot reach
 	 * KnownClips still reads what it says.
@@ -250,7 +269,7 @@ namespace GNAudioTestPrivate
 		//     if (!Line.Find(TEXT("loaded "), StartAt, ESearchCase::CaseSensitive,
 		//                     ESearchDir::FromStart))
 		//
-		// which is wrong twice over and still type-checks. UE 5.8's surviving
+		// which is wrong twice over and still type-checks. UE 5.9's surviving
 		// FString::Find overloads are Find(SubStr, SearchCase, SearchDir,
 		// StartPosition) -> int32 (UnrealString.h.inl:1069, :1093, :1116) plus
 		// Find(const ElementType* SubStr, int32 InSubStrLen, SearchCase, SearchDir,
@@ -297,7 +316,7 @@ namespace GNAudioTestPrivate
 
 	inline FString ProjectRelativeDir(const TCHAR* Relative)
 	{
-		// Same two-step the director uses at GNAudioDirector.cpp:1065
+		// Same two-step the director uses at GNAudioDirector.cpp:2561
 		// (ConvertRelativePathToFull(FPaths::ProjectDir())) so the test resolves
 		// to the identical tree the director reads from.
 		return FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()) / Relative;
@@ -331,13 +350,13 @@ namespace GNAudioTestPrivate
 
 	/**
 	 * Byte count of a WAV's "data" chunk, read by walking the chunk list the
-	 * same way the director's parser does (GNAudioDirector.cpp:100-140).
+	 * same way the director's parser does (GNAudioDirector.cpp:133, ParsePcmWav).
 	 *
 	 * Why the test needs its own scanner: the chosen clip's PCM length is the
 	 * only public handle on WHICH variant a footstep picked — the director
 	 * keeps the FName in a private pooled struct and the USoundWaveProcedural
 	 * carries no id. Data length is a faithful stand-in because it is what the
-	 * director itself uses to compute Duration (GNAudioDirector.cpp:1110-1111),
+	 * director itself uses to compute Duration (GNAudioDirector.cpp:2672),
 	 * and the test recovers that Duration back into a byte count to close the
 	 * loop (see CollectQueuedPcmByteCounts).
 	 *
@@ -368,8 +387,8 @@ namespace GNAudioTestPrivate
 		};
 
 		// "RIFF" <u32 size> "WAVE" — the size field sits BETWEEN the two tags,
-		// which is the same ordering trap documented at GNVoiceSubsystem.cpp:41-55
-		// and re-commented at GNAudioDirector.cpp:88-98.
+		// which is the same ordering trap documented at GNVoiceSubsystem.cpp:98-112
+		// and re-commented at GNAudioDirector.cpp:79-80.
 		if (ReadU32(0) != 0x46464952u /* RIFF */ || ReadU32(8) != 0x45564157u /* WAVE */)
 		{
 			return 0;
@@ -401,7 +420,7 @@ namespace GNAudioTestPrivate
 				//   +12 nBlockAlign    (u16)
 				//   +14 wBitsPerSample (u16)
 				// These are byte-for-byte the fields the SHIPPING parser walks at
-				// GNAudioDirector.cpp:163-169, one ReadU16Le/ReadU32Le at a time. A
+				// GNAudioDirector.cpp:188-193, one ReadU16Le/ReadU32Le at a time. A
 				// test that audits what the parser accepts has to read the same
 				// bytes at the same offsets, or it is measuring itself instead of
 				// the product.
@@ -425,8 +444,8 @@ namespace GNAudioTestPrivate
 			else if (ChunkId == 0x61746164u /* "data" */)
 			{
 				// The engine's own gate, restated: 16 bit per channel and
-				// SPEAKER_Count == 8 (SoundWave.cpp:1812-1817, :1822-1823), which
-				// the director enforces at GNAudioDirector.cpp:123-133.
+				// SPEAKER_Count == 8 (SoundWave.cpp:2057, :2066), which the
+				// director enforces at GNAudioDirector.cpp:198-208.
 				if (!bSawFmt || BitsPerSample != 16 || Channels < 1 || Channels > 8 || SampleRate <= 0)
 				{
 					return 0;
@@ -444,8 +463,92 @@ namespace GNAudioTestPrivate
 		return 0;
 	}
 
+	/**
+	 * Measured RMS of a 16-bit PCM WAV's "data" chunk, in dBFS re full scale
+	 * (32768). The six bed values in GBedRms are ASSERTED against this rather
+	 * than trusted, which is the point: a re-mastered bed WAV (say a louder
+	 * Rain_Bed_Heavy) used to leave MixerArc's whole arithmetic green, because
+	 * GBedRms is a copy of MANIFEST.md and nothing read the file. Re-measured
+	 * 2026-12-06: all six files reproduce the table to 0.01 dB.
+	 *
+	 * Walks the chunk list rather than assuming a 44-byte header, for the same
+	 * reason ReadPcmByteCount does. Mono is not assumed — the divisor is the
+	 * total sample count, so a stereo file still reads as the mean power of all
+	 * its samples. All six beds are mono 48 kHz today.
+	 */
+	double ReadPcmRmsDb(const FString& Path, bool& bOutOk)
+	{
+		bOutOk = false;
+		TArray<uint8> Bytes;
+		if (!FFileHelper::LoadFileToArray(Bytes, *Path) || Bytes.Num() < 44)
+		{
+			return 0.0;
+		}
+
+		auto ReadU32 = [&Bytes](int32 Offset) -> uint32
+		{
+			return static_cast<uint32>(Bytes[Offset])
+				| (static_cast<uint32>(Bytes[Offset + 1]) << 8)
+				| (static_cast<uint32>(Bytes[Offset + 2]) << 16)
+				| (static_cast<uint32>(Bytes[Offset + 3]) << 24);
+		};
+		if (ReadU32(0) != 0x46464952u /* RIFF */ || ReadU32(8) != 0x45564157u /* WAVE */)
+		{
+			return 0.0;
+		}
+
+		int32 DataOffset = INDEX_NONE;
+		int32 DataSize = 0;
+		int32 Cursor = 12;
+		while (Cursor + 8 <= Bytes.Num())
+		{
+			const uint32 ChunkId = ReadU32(Cursor);
+			const uint32 ChunkSize = ReadU32(Cursor + 4);
+			Cursor += 8;
+			if (static_cast<int64>(ChunkSize) > static_cast<int64>(Bytes.Num() - Cursor))
+			{
+				return 0.0;   // a lying size field must not walk off the buffer
+			}
+			if (ChunkId == 0x61746164u /* "data" */)
+			{
+				DataOffset = Cursor;
+				DataSize = static_cast<int32>(ChunkSize);
+				break;
+			}
+			Cursor += static_cast<int32>(ChunkSize);
+			if ((ChunkSize & 1u) != 0u)
+			{
+				++Cursor;   // RIFF chunks are word aligned
+			}
+		}
+		if (DataOffset == INDEX_NONE || DataSize < 2)
+		{
+			return 0.0;
+		}
+
+		// int64 accumulator: 480 000 samples at full scale square to 1.07e9 each
+		// and overflow int32 after two of them.
+		int64 SumSquares = 0;
+		int32 SampleCount = 0;
+		for (int32 At = DataOffset; At + 1 < DataOffset + DataSize; At += 2)
+		{
+			const int16 Sample = static_cast<int16>(static_cast<uint16>(Bytes[At])
+				| (static_cast<uint16>(Bytes[At + 1]) << 8));
+			SumSquares += static_cast<int64>(Sample) * static_cast<int64>(Sample);
+			++SampleCount;
+		}
+		if (SampleCount == 0 || SumSquares == 0)
+		{
+			return 0.0;
+		}
+
+		const double Rms = FMath::Sqrt(static_cast<double>(SumSquares) / static_cast<double>(SampleCount));
+		bOutOk = true;
+		return 20.0 * FMath::Loge(Rms / 32768.0) / FMath::Loge(10.0);
+	}
+
 	// =====================================================================
-	// The 49 clip ids, mirrored from GNAudioDirector.cpp:165-210
+	// The 49 clip ids, mirrored from GNAudioDirector.cpp:292-337
 	// =====================================================================
 	//
 	// This mirror exists because KnownClips is private. It is not a tautology:
@@ -456,7 +559,7 @@ namespace GNAudioTestPrivate
 
 	inline const TCHAR* const GExpectedClipIds[GExpectedClipCount] =
 	{
-		// 6 looping beds — GNAudioDirector.cpp:168-173
+		// 6 looping beds — GNAudioDirector.cpp:295-300
 		TEXT("Park_Ambience"),
 		TEXT("Rain_Bed_Medium"),
 		TEXT("Rain_Bed_Heavy"),
@@ -464,7 +567,7 @@ namespace GNAudioTestPrivate
 		TEXT("Wind_Bed_Gusty"),
 		TEXT("Factory_RoomTone"),
 
-		// 18 footsteps, 3 surfaces x 6 — GNAudioDirector.cpp:176-184
+		// 18 footsteps, 3 surfaces x 6 — GNAudioDirector.cpp:303-311
 		TEXT("Footstep_WetConcrete_01"), TEXT("Footstep_WetConcrete_02"),
 		TEXT("Footstep_WetConcrete_03"), TEXT("Footstep_WetConcrete_04"),
 		TEXT("Footstep_WetConcrete_05"), TEXT("Footstep_WetConcrete_06"),
@@ -475,25 +578,25 @@ namespace GNAudioTestPrivate
 		TEXT("Footstep_MetalGrate_03"),  TEXT("Footstep_MetalGrate_04"),
 		TEXT("Footstep_MetalGrate_05"),  TEXT("Footstep_MetalGrate_06"),
 
-		// 11 props — GNAudioDirector.cpp:187-190
+		// 11 props — GNAudioDirector.cpp:314-317
 		TEXT("Metal_Creak_01"), TEXT("Metal_Creak_02"), TEXT("Metal_Creak_03"),
 		TEXT("Door_Swing"),      TEXT("Chain_Rattle"),   TEXT("Valve_Hiss"),
 		TEXT("Ratchet_Clank"),   TEXT("Paper_Rustle"),   TEXT("Glass_Break"),
 		TEXT("Bucket_Drop"),     TEXT("Ladder_Rung"),
 
-		// 4 stingers — GNAudioDirector.cpp:193-196
+		// 4 stingers — GNAudioDirector.cpp:320-323
 		TEXT("Stinger_Approach"),
 		TEXT("Stinger_Whisper"),
 		TEXT("Stinger_Jumpscare"),
 		TEXT("Stinger_Death"),
 
-		// 8 Endo layers — GNAudioDirector.cpp:199-202
+		// 8 Endo layers — GNAudioDirector.cpp:326-329
 		TEXT("Endo_Step_Metal_01"), TEXT("Endo_Step_Metal_02"),
 		TEXT("Endo_Step_Metal_03"), TEXT("Endo_Step_Metal_04"),
 		TEXT("Endo_Servo_Whine"),   TEXT("Endo_Jaw_Open"),
 		TEXT("Endo_Jaw_Clack"),     TEXT("Endo_Metal_Impact"),
 
-		// 2 thunder — GNAudioDirector.cpp:208-209
+		// 2 thunder — GNAudioDirector.cpp:336-337
 		TEXT("Distant_Thunder"),
 		TEXT("Distant_Thunder_Close"),
 	};
@@ -501,8 +604,8 @@ namespace GNAudioTestPrivate
 	/**
 	 * The 6 beds are the only looped entries: the registry stores the flag and
 	 * it is the difference between "re-queue forever" and "play once"
-	 * (GNAudioDirector.h:153, :520, and the bed re-queue at
-	 * GNAudioDirector.cpp:604-640). A bed mislabelled bLooped=false would play
+	 * (GNAudioDirector.h:291-295 and :501-505, and the bed re-queue at
+	 * GNAudioDirector.cpp:880-888). A bed mislabelled bLooped=false would play
 	 * for its length and then go silent every 9-12 s, and nothing else in the
 	 * codebase would notice.
 	 */
@@ -529,19 +632,30 @@ namespace GNAudioTestPrivate
 	};
 
 	/**
-	 * Measured, not derived. From
-	 * Get-ChildItem E:\GNight\Audio\Generated -Filter Footstep_*.wav, with the
-	 * payload sizes below being the "data" chunk sizes those files actually
-	 * report through ReadPcmByteCount. Cross-checked against MANIFEST.md's
-	 * Bytes column (rows :78-95), which lists the same files.
+	 * Measured, not derived. Re-measured on disk 2026-12-06 by reading each
+	 * file's chunk list: the values below are the "data" chunk sizes, which is
+	 * also what ReadPcmByteCount returns and what the director uses to compute
+	 * Duration.
+	 *
+	 * ⛔ THE COMMENT HERE USED TO LIST THE WRONG QUANTITY. It printed a sorted
+	 * list of the 18 FILE sizes and called it a cross-check against
+	 * MANIFEST.md's Bytes column — but MANIFEST lists file sizes, and every
+	 * array value below is a data chunk, i.e. exactly 44 bytes SMALLER (the
+	 * canonical 12-byte RIFF header + 24-byte "fmt " chunk + 8-byte "data"
+	 * header). The arrays were right and the "verified by sorting" list was a
+	 * sorted list of file sizes, so it verified nothing about them. The two
+	 * lists, both re-read from disk this pass:
+	 *   data chunk (what the arrays below hold, sorted):
+	 *     28838 29002 29136 29474 29692 29740 30388 30406 30516
+	 *     31088 31236 31360 31512 31968 32106 32168 32912 33304
+	 *   file size (MANIFEST's Bytes column, sorted): the same values + 44 =
+	 *     28882 29046 29180 29518 29736 29784 30432 30450 30560
+	 *     31132 31280 31404 31556 32012 32150 32212 32956 33348
 	 *
 	 * All 18 values are DISTINCT, which is what makes payload size a usable
-	 * proxy for variant identity. Verified by sorting the 18:
-	 *   28882 29046 29180 29518 29736 29784 30432 30450 30560
-	 *   31132 31280 31404 31556 32012 32150 32212 32956 33348
-	 * The tightest pair is 29736 vs 29784 = 48 bytes = 0.5 ms, so the test
-	 * compares exact BYTE counts and never rounded milliseconds — rounding to
-	 * ms would collapse that pair onto one value.
+	 * proxy for variant identity. The tightest pair is 29692 vs 29740 = 48
+	 * bytes = 0.5 ms, so the test compares exact BYTE counts and never rounded
+	 * milliseconds — rounding to ms would collapse that pair onto one value.
 	 *
 	 * The same technique is deliberately NOT used for the other 31 clips: their
 	 * sizes collide (Bucket_Drop and Stinger_Jumpscare are both 74924 bytes;
@@ -569,20 +683,20 @@ namespace GNAudioTestPrivate
 			}
 		}
 		// Unreachable: the three surfaces are the whole EGNSurface domain
-		// (GNAudioDirector.h:113-121) and GExpectedFootsteps covers all three.
+		// (GNAudioDirector.h:240) and GExpectedFootsteps covers all three.
 		checkf(false, TEXT("no expected footstep table for surface %d"), static_cast<int32>(Surface));
 		return GExpectedFootsteps[0];
 	}
 
 	/**
 	 * The variant ids BuildFootstepTable constructs for a surface, built the
-	 * same way the director builds them (GNAudioDirector.cpp:841-864, now read
+	 * same way the director builds them (GNAudioDirector.cpp:966-989, now read
 	 * in this session: the live `BuildFootstepTable` is at :841 and formats
 	 * "%s_%02d" at :861) but from the test's own prefix, so the assertion is
 	 * about the SHAPE the director must produce and not a copy of its output.
 	 *
 	 * The `1..6` below is a MIRROR of the product's own loop bound
-	 * (GNAudioDirector.cpp:859) and is NOT evidence on its own: comparing this
+	 * (GNAudioDirector.cpp:985) and is NOT evidence on its own: comparing this
 	 * function's .Num() against a literal counted the mirror twice. The mirror's
 	 * count is therefore checked against the registry on disk in
 	 * FGNAudioSurfaceVariantTest, and the director's own total is read back off
@@ -603,13 +717,13 @@ namespace GNAudioTestPrivate
 	/**
 	 * Bytes per second of one 16-bit sample on one channel: 48000 * 1 * 2. The
 	 * director divides PCM length by exactly this to get Duration
-	 * (GNAudioDirector.cpp:32-35 and :1110-1111), so the test multiplies
+	 * (GNAudioDirector.cpp:2672, and :2701-2702 on the float lane), so the test multiplies
 	 * Duration back by it to recover which file was queued.
 	 */
 	inline constexpr double GPcmBytesPerSecond = 48000.0 * 1.0 * 2.0;
 
 	// =====================================================================
-	// Mixer table, mirrored from GNAudioDirector.cpp:397-458
+	// Mixer table, mirrored from GNAudioDirector.cpp:592-687 (BuildStateMix)
 	// =====================================================================
 	//
 	// BuildStateMix is private, so its table is mirrored here. The clip ids are
@@ -618,12 +732,18 @@ namespace GNAudioTestPrivate
 	// That is what stops this from being a self-fulfilling table test.
 
 	/**
-	 * Measured RMS in dBFS, from MANIFEST.md §2 "Ambience beds" rows:
+	 * The RMS MANIFEST.md §2 "Ambience beds" records, in dBFS:
 	 *   :65 Park_Ambience -33.64      :60 Rain_Bed_Medium -36.00
 	 *   :61 Rain_Bed_Heavy  -29.98     :62 Wind_Bed_Low    -32.19
 	 *   :63 Wind_Bed_Gusty  -29.60     :64 Factory_RoomTone -33.99
 	 * Stingers from the same section: :117 Stinger_Approach -15.05,
 	 * :118 Stinger_Jumpscare -12.86, :119 Stinger_Whisper -34.55.
+	 *
+	 * THESE ARE EXPECTATIONS, NOT OPERANDS. MixerArc reads each bed WAV's real
+	 * data chunk (ReadPcmRmsDb) and asserts it against this table before using
+	 * the measured value in the power sum, so the arc is computed from the files
+	 * on disk. The table used to be the operand itself, which meant a re-mastered
+	 * bed (a louder Rain_Bed_Heavy) left every assertion green.
 	 */
 	struct FGNMeasuredRms
 	{
@@ -641,21 +761,6 @@ namespace GNAudioTestPrivate
 		{ TEXT("Factory_RoomTone"), -33.99 },
 	};
 
-	inline double MeasuredRmsDb(const TCHAR* ClipId)
-	{
-		for (const FGNMeasuredRms& Entry : GBedRms)
-		{
-			if (FCString::Strcmp(Entry.ClipId, ClipId) == 0)
-			{
-				return Entry.RmsDb;
-			}
-		}
-		// Unreachable for the 6 beds. A silent 0.0 here would make the power sum
-		// read 0 dBFS, which the ordering assertions would catch anyway.
-		checkf(false, TEXT("no measured RMS for bed '%s'"), ClipId);
-		return 0.0;
-	}
-
 	/** One state's three channel trims plus its stinger, from the .cpp table. */
 	struct FGNExpectedMix
 	{
@@ -670,7 +775,7 @@ namespace GNAudioTestPrivate
 		double StingerTrimDb;
 		/**
 		 * The total the .cpp documents for this state, verbatim from the
-		 * comment block at GNAudioDirector.cpp:384-391. Asserted to within
+		 * comment block at GNAudioDirector.cpp:607-624. Asserted to within
 		 * 0.06 dB, which is more than half of the 0.1 dB those figures are
 		 * rounded to, leaving room for double-precision error.
 		 */
@@ -679,17 +784,17 @@ namespace GNAudioTestPrivate
 
 	inline const FGNExpectedMix GExpectedMix[5] =
 	{
-		// Wander — .cpp:403-405. Park_Ambience already carries rain
+		// Wander — .cpp:627-634. Park_Ambience already carries rain
 		// (MANIFEST.md:65 "rain + city blanket + 2 synthesised crow calls"), so
 		// the Rain channel holds it rather than layering a second rain bed.
 		{ EGNThreatAudioState::Wander,  TEXT("Park_Ambience"),   -6.0, TEXT("Wind_Bed_Low"),  -9.0, nullptr,              0.0, nullptr,             0.0,  -37.3 },
-		// Stalk — .cpp:413-420
+		// Stalk — .cpp:636-649
 		{ EGNThreatAudioState::Stalk,   TEXT("Rain_Bed_Medium"), -5.0, TEXT("Wind_Bed_Low"),  -6.0, TEXT("Factory_RoomTone"), -12.0, TEXT("Stinger_Approach"),  -4.0, -35.9 },
-		// Charge — .cpp:424-431
+		// Charge — .cpp:651-660
 		{ EGNThreatAudioState::Charge,  TEXT("Rain_Bed_Heavy"),  -3.0, TEXT("Wind_Bed_Gusty"),-5.0, TEXT("Factory_RoomTone"), -14.0, TEXT("Stinger_Whisper"),   -8.0, -30.6 },
-		// Attack — .cpp:435-445
+		// Attack — .cpp:662-673
 		{ EGNThreatAudioState::Attack,  TEXT("Rain_Bed_Heavy"),   0.0, TEXT("Wind_Bed_Gusty"),-2.0, TEXT("Factory_RoomTone"), -12.0, TEXT("Stinger_Jumpscare"),  0.0, -27.6 },
-		// Retreat — .cpp:451-453. No stinger: "relief should not have a cue on it".
+		// Retreat — .cpp:675-682. No stinger: "relief should not have a cue on it".
 		{ EGNThreatAudioState::Retreat, TEXT("Park_Ambience"),   -8.0, TEXT("Wind_Bed_Low"), -12.0, TEXT("Factory_RoomTone"),  -8.0, nullptr,             0.0,  -37.7 },
 	};
 
@@ -697,18 +802,28 @@ namespace GNAudioTestPrivate
 	 * The incoherent power sum the .cpp documents: 10log10 of
 	 * sum(10^((rms + trim) / 10)) over the channels that are actually playing.
 	 * Uncorrelated beds add in power, not amplitude — that is the whole
-	 * justification for the arc existing at all (GNAudioDirector.cpp:379-383).
+	 * justification for the arc existing at all (GNAudioDirector.cpp:607-611).
 	 * A silent channel contributes nothing, which is why Wander's total is a
 	 * two-term sum.
+	 *
+	 * The RMS comes from RmsByClip, which MixerArc fills from the WAVs
+	 * themselves, so the total is computed from the shipped files rather than
+	 * from a copy of the manifest.
 	 */
-	double ComputeStateTotalDb(const FGNExpectedMix& Mix)
+	double ComputeStateTotalDb(const FGNExpectedMix& Mix, const TMap<FString, double>& RmsByClip)
 	{
 		double LinearSum = 0.0;
-		auto Accumulate = [&LinearSum](const TCHAR* ClipId, double TrimDb)
+		auto Accumulate = [&LinearSum, &RmsByClip](const TCHAR* ClipId, double TrimDb)
 		{
 			if (ClipId != nullptr)
 			{
-				LinearSum += FMath::Pow(10.0, (MeasuredRmsDb(ClipId) + TrimDb) / 10.0);
+				const double* const RmsDb = RmsByClip.Find(FString(ClipId));
+				// Unreachable: MixerArc fills one entry per GBedRms row and the mix
+				// table only names those clips. A missing key would otherwise make
+				// the power sum read 0 dBFS and the ordering assertions would blame
+				// the mix rather than the harness.
+				checkf(RmsDb != nullptr, TEXT("no measured RMS for bed '%s'"), ClipId);
+				LinearSum += FMath::Pow(10.0, (*RmsDb + TrimDb) / 10.0);
 			}
 		};
 		Accumulate(Mix.RainId, Mix.RainTrimDb);
@@ -725,10 +840,10 @@ namespace GNAudioTestPrivate
 	 * Number of VISIBLE enumerators.
 	 *
 	 * UHT appends a hidden MAX to any enum that does not declare one
-	 * (Enum.cpp:1099: "Enums from UHT should contain a max value in the code or
+	 * (Enum.cpp:1100: "Enums from UHT should contain a max value in the code or
 	 * have one generated by UHT"), so a raw GetMaxEnumValue() over-counts by
-	 * one. There is NO NumEnumerateEntries() in 5.8 — that name does not occur
-	 * anywhere under Runtime/CoreUObject/Public/UObject in this install — so
+	 * one. There is NO NumEnumerateEntries() in UE 5.9 — re-grepped 2026-12-06
+	 * across Runtime/CoreUObject and it occurs nowhere — so
 	 * ContainsExistingMax() (Class.h:3149) is the public way to detect the
 	 * synthetic entry and GetMaxEnumValue() (Class.h:3047) the only published
 	 * way to reach the top value. Subtracting that one is the correct count.
@@ -797,7 +912,7 @@ namespace GNAudioTestPrivate
 			GameInstance->InitializeStandalone(TEXT("GNAudioTestWorld"));
 			World = GameInstance->GetWorld();
 
-			// ResolveWorld() forwards to exactly this (GNAudioDirector.cpp:1231-1232),
+			// ResolveWorld() forwards to exactly this (GNAudioDirector.cpp:2993-3004),
 			// so a null here means every Play* entry point will return false for
 			// a reason that has nothing to do with the director.
 			if (!Test.TestNotNull(TEXT("InitializeStandalone produced a world"), World))
@@ -848,8 +963,8 @@ namespace GNAudioTestPrivate
 	 * specific world is currently holding.
 	 *
 	 * The director stores the chosen clip's length on the wave as Duration
-	 * (GNAudioDirector.cpp:934) and the length is recoverable exactly, because
-	 * Duration is Pcm.Num() / 96000 (:1110-1111) and 96000 is exact. A component
+	 * (GNAudioDirector.cpp:2124) and the length is recoverable exactly, because
+	 * Duration is Pcm.Num() / 96000 (:2672) and 96000 is exact. A component
 	 * with no wave, or a wave still sitting at USoundWave's default, is skipped
 	 * rather than reported as a 0-byte clip.
 	 */
@@ -877,6 +992,95 @@ namespace GNAudioTestPrivate
 		return ByteCounts;
 	}
 
+	/**
+	 * Every UAudioComponent registered against one specific world, sounding or
+	 * not. The same filter CollectQueuedPcmByteCounts uses, minus its
+	 * `GetDuration() > 0` skip.
+	 *
+	 * WHY BOTH EXIST. CollectQueuedPcmByteCounts answers "which clip is queued",
+	 * so it is blind to a component that was created and never given a sound.
+	 * The voice-isolation test needs the opposite observation: a refused id must
+	 * leave NOTHING behind, and a component with no Sound is exactly what a
+	 * regression that created the component before resolving the clip would
+	 * leave. Counting only sounding components cannot see that.
+	 */
+	int32 CountAudioComponentsInWorld(UWorld* World)
+	{
+		int32 Count = 0;
+		for (TObjectIterator<UAudioComponent> It; It; ++It)
+		{
+			UAudioComponent* Component = *It;
+			if (Component && Component->GetWorld() == World)
+			{
+				++Count;
+			}
+		}
+		return Count;
+	}
+
+	/**
+	 * The gain a MIXER line reports for one bed channel, parsed out of its own
+	 * token: `[rain:Park_Ambience@-6.0dB]` -> -6.0.
+	 *
+	 * A gain is terminated by its own "dB]" and the tokens are self-contained
+	 * (DumpMixerState's comment says so), so the first "@" after the channel
+	 * head and the first "dB]" after it delimit exactly this channel's number.
+	 *
+	 * THE ARITHMETIC, spelled out because it was wrong once and read plausibly
+	 * both ways: "dB]" is THREE characters (`d`, `B`, `]`) and Line.Find
+	 * returns the index of the FIRST of them, so DbAt is the "d". For the
+	 * literal token `[rain:Park_Ambience@-6.0dB]` that is CloseAt=26,
+	 * AtSign=19, DbAt=24: the "]" of "dB]" is at DbAt + 2, and the token is
+	 * well formed exactly when DbAt + 2 == CloseAt. The previous guard demanded
+	 * DbAt + 3 == CloseAt — the token's "]" three characters after the "d" —
+	 * which no token the product prints can satisfy, so every parse returned
+	 * false in every state.
+	 *
+	 * Returns false when the token is absent or carries no number (`@?` on a
+	 * clip with no component, `[room:silent]`), which the caller must report as
+	 * a MISSING observation rather than scoring it as 0 dB.
+	 */
+	bool ParseChannelGainDb(const FString& Line, const TCHAR* Channel, double& OutDb)
+	{
+		const FString Head = FString::Printf(TEXT("[%s:"), Channel);
+		const int32 HeadAt = Line.Find(Head);
+		if (HeadAt == INDEX_NONE)
+		{
+			return false;
+		}
+		// UE 5.9's Find overloads are (SubStr, SearchCase, SearchDir, StartPosition)
+		// — UnrealString.h.inl:1069/:1093/:1116/:1140 — so the start offset is the
+		// FOURTH argument. A three-argument call with an int third would bind it to
+		// ESearchDir and not compile; the shape is spelled out here because this
+		// project has already shipped one Find call that type-checked against the
+		// wrong parameter (see LoadedClipBaseName's note).
+		const int32 Start = HeadAt + Head.Len();
+		const int32 CloseAt = Line.Find(TEXT("]"), ESearchCase::IgnoreCase, ESearchDir::FromStart, Start);
+		if (CloseAt == INDEX_NONE)
+		{
+			return false;
+		}
+		const int32 AtSign = Line.Find(TEXT("@"), ESearchCase::IgnoreCase, ESearchDir::FromStart, Start);
+		// Bounded by THIS token's close bracket: [room:silent] has no number, and
+		// an unbounded search would take the next channel's '@' instead.
+		if (AtSign == INDEX_NONE || AtSign > CloseAt)
+		{
+			return false;
+		}
+		const int32 DbAt = Line.Find(TEXT("dB]"), ESearchCase::IgnoreCase, ESearchDir::FromStart, AtSign + 1);
+		// DbAt is the index of the 'd'. The "dB]"'s own ']' sits at DbAt + 2
+		// (d, B, ]), and the token is well formed only when that bracket IS this
+		// token's closing bracket: DbAt + 2 == CloseAt. The old guard demanded
+		// DbAt + 3 == CloseAt, i.e. ']' one character past the token boundary,
+		// so it rejected every `[<channel>:<clip>@<n>dB]` token.
+		if (DbAt == INDEX_NONE || DbAt + 2 != CloseAt)
+		{
+			return false;
+		}
+		OutDb = FCString::Atof(*Line.Mid(AtSign + 1, DbAt - AtSign - 1));
+		return true;
+	}
+
 	// =====================================================================
 	// Log capture for the [GNLog] MIXER contract
 	// =====================================================================
@@ -888,8 +1092,8 @@ namespace GNAudioTestPrivate
 	 * form the engine itself calls.
 	 *
 	 * FOutputDeviceRedirector::Get() rather than the old GLog global, which no
-	 * longer exists in 5.8 — OutputDeviceRedirector.h now offers a static Get()
-	 * under the comment "Get the GLog singleton".
+	 * longer exists — OutputDeviceRedirector.h offers a static Get() at :62
+	 * under the comment "Get the GLog singleton" (re-read 2026-12-06, UE 5.9).
 	 */
 	class FGNLogCapture final : public FOutputDevice
 	{
@@ -996,6 +1200,49 @@ namespace GNAudioTestPrivate
 				FPlatformProcess::Sleep(0.005f);
 			}
 		}
+
+		/**
+		 * Wait until the captured line count has not moved for QuietSeconds,
+		 * then return it. Bounded by TimeoutSeconds.
+		 *
+		 * THIS EXISTS FOR THE NEGATIVE ASSERTIONS. "Re-reporting the state emits
+		 * nothing" used to read Num() once, immediately after the second
+		 * SetThreatState call — but the redirector is an asynchronous sink (see
+		 * WaitForLineContaining), so the lines a non-idempotent call emitted were
+		 * still in flight and the count looked unchanged. The check could only
+		 * catch a regression by luck. A quiet window makes the negative claim
+		 * about a DRAINED queue: if the call emitted anything, it lands inside
+		 * the window and the count moves.
+		 *
+		 * A quiet window is not a proof of absence — a line delayed longer than
+		 * QuietSeconds could still slip past — so it is kept well above the
+		 * redirector's observed delivery latency while staying bounded.
+		 */
+		int32 WaitForStableCount(double QuietSeconds = 0.25, double TimeoutSeconds = 3.0) const
+		{
+			const double Deadline = FPlatformTime::Seconds() + TimeoutSeconds;
+			int32 LastCount = Capture.Num();
+			double QuietSince = FPlatformTime::Seconds();
+			for (;;)
+			{
+				FPlatformProcess::Sleep(0.005f);
+				const int32 Now = Capture.Num();
+				const double NowSeconds = FPlatformTime::Seconds();
+				if (Now != LastCount)
+				{
+					LastCount = Now;
+					QuietSince = NowSeconds;
+				}
+				else if (NowSeconds - QuietSince >= QuietSeconds)
+				{
+					return Now;
+				}
+				if (NowSeconds >= Deadline)
+				{
+					return LastCount;
+				}
+			}
+		}
 	};
 }
 
@@ -1003,7 +1250,7 @@ namespace GNAudioTestPrivate
 // 1. Enum-drift guard
 // =========================================================================
 //
-// The header's five static_asserts (GNAudioDirector.h:99-104) pin ORDINALS. That
+// The header's five static_asserts (GNAudioDirector.h:217-221) pin ORDINALS. That
 // is half the job: an ordinal check alone cannot tell "EGNThreatAudioState::
 // Charge == EGNThreatState::Charge" from "EGNThreatAudioState::Retreat happens
 // to share a value with EGNThreatState::Charge". This test pins the NAMES, which
@@ -1029,7 +1276,7 @@ bool FGNAudioEnumMirrorTest::RunTest(const FString& Parameters)
 
 	// Reflection must have registered them under the names the rest of the
 	// project spells, since UEnum::GetValueAsString and the console command at
-	// GNAudioDirector.cpp:1377-1383 both resolve through those names.
+	// GNAudioDirector.h:575-578 both resolve through those names.
 	TestEqual(TEXT("EGNThreatAudioState is registered under its own name"),
 		AudioEnum->GetName(), FString(TEXT("EGNThreatAudioState")));
 	TestEqual(TEXT("EGNThreatState is registered under its own name"),
@@ -1037,12 +1284,12 @@ bool FGNAudioEnumMirrorTest::RunTest(const FString& Parameters)
 
 	// --- count -------------------------------------------------------------
 	// 5 each: GNGameTypes.h:11-15 declares Wander, Stalk, Charge, Attack,
-	// Retreat and nothing else; GNAudioDirector.h:89-93 declares the same five.
+	// Retreat and nothing else; GNAudioDirector.h:205-212 declares the same five.
 	const int32 AudioCount = VisibleEnumCount(AudioEnum);
 	const int32 ThreatCount = VisibleEnumCount(ThreatEnum);
 
 	TestEqual(TEXT("EGNThreatState has 5 visible states (GNGameTypes.h:11-15)"), ThreatCount, 5);
-	TestEqual(TEXT("EGNThreatAudioState has 5 visible states (GNAudioDirector.h:89-93)"), AudioCount, 5);
+	TestEqual(TEXT("EGNThreatAudioState has 5 visible states (GNAudioDirector.h:205-212)"), AudioCount, 5);
 	TestEqual(TEXT("the audio mirror has exactly as many states as the AI"), AudioCount, ThreatCount);
 
 	// --- name mapping, resolved in BOTH enums ------------------------------
@@ -1094,7 +1341,7 @@ bool FGNAudioEnumMirrorTest::RunTest(const FString& Parameters)
 			Entry.Name), InThreat, static_cast<int64>(Entry.Threat));
 
 		// Display names are duplicated character-for-character in both headers
-		// (GNGameTypes.h:11-15 and GNAudioDirector.h:89-93), so a one-sided
+		// (GNGameTypes.h:11-15 and GNAudioDirector.h:205-212), so a one-sided
 		// edit to either UMETA is drift the ordinal asserts cannot see.
 		TestEqual(FString::Printf(TEXT("display name of '%s' matches across both enums"), Entry.Name),
 			AudioEnum->GetDisplayNameTextByValue(InAudio).ToString(),
@@ -1103,7 +1350,7 @@ bool FGNAudioEnumMirrorTest::RunTest(const FString& Parameters)
 
 	// --- the mirror introduces nothing the AI does not have -----------------
 	// The header justifies the split: the audio layer must be able to name a
-	// tier the AI has no state for (GNAudioDirector.h:80-84). Today it names
+	// tier the AI has no state for (GNAudioDirector.h:195-203). Today it names
 	// none, and this is what pins "today". An audio-only state would be a
 	// design decision rather than a bug, so it gets its own assertion and its
 	// own message instead of being folded into the count check above.
@@ -1132,9 +1379,9 @@ bool FGNAudioEnumMirrorTest::RunTest(const FString& Parameters)
 		AudioOnlyStates, 0);
 
 	// --- and the state ORDER still agrees ----------------------------------
-	// MirrorThreatState (GNAudioDirector.h:252-255) is a bare static_cast with
+	// MirrorThreatState (GNAudioDirector.h:572-578) is a bare static_cast with
 	// no validation, and gn.audio.state's argument is a raw ordinal
-	// (GNAudioDirector.cpp:1377-1383). Both are only sound because the two enums
+	// (GNAudioDirector.h:575-578). Both are only sound because the two enums
 	// agree positionally, so the order is asserted explicitly rather than left
 	// to the static_asserts' invisible protection.
 	for (int64 Value = 0; Value <= ThreatEnum->GetMaxEnumValue(); ++Value)
@@ -1156,8 +1403,8 @@ bool FGNAudioEnumMirrorTest::RunTest(const FString& Parameters)
 // =========================================================================
 //
 // WHICH CLOCK, AND WHY NOT A FAKE ONE
-// The gate reads FPlatformTime::Seconds() directly (GNAudioDirector.cpp:706) and
-// compares it against a private double (GNAudioDirector.h:556). There is no
+// The gate reads FPlatformTime::Seconds() directly (GNAudioDirector.cpp:1026-1031) and
+// compares it against a private double (GNAudioDirector.h:1397). There is no
 // seam: no virtual clock, no setter, no injection point, and this task may not
 // edit GNAudioDirector.h/.cpp to add one. A fake-clock test is therefore
 // impossible without modifying the file under test, which would also make the
@@ -1202,9 +1449,9 @@ bool FGNAudioFootstepRateLimitTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// The shipped value, 0.20 s (GNAudioDirector.h:372-373), derived from
+	// The shipped value, 0.20 s (GNAudioDirector.h:928), derived from
 	// FootstepIntervalDistance 120 cm at SprintSpeed 400 cm/s = 3.33 steps/s
-	// (GNAudioDirector.h:365-370). Pinned rather than read, so a change to the
+	// (GNAudioDirector.h:920-927). Pinned rather than read, so a change to the
 	// tuning default becomes a visible test failure instead of a silently
 	// retuned test.
 	constexpr float GateSeconds = 0.20f;
@@ -1291,7 +1538,7 @@ bool FGNAudioFootstepRateLimitTest::RunTest(const FString& Parameters)
 
 	// --- the 5/s ceiling, the reason the gate exists ----------------------
 	// 1 / 0.20 = 5 steps/s. GNCharacter's own emitter is slower than that
-	// (3.33 steps/s at sprint, GNAudioDirector.h:365-370), so the gate passes
+	// (3.33 steps/s at sprint, GNAudioDirector.h:920-927), so the gate passes
 	// every legitimate step and only ever drops strafing spam.
 	const double MaxStepsPerSecond = 1.0 / static_cast<double>(GateSeconds);
 	TestTrue(FString::Printf(TEXT("the gate caps the footstep bus at %.1f/s"), MaxStepsPerSecond),
@@ -1311,7 +1558,7 @@ bool FGNAudioFootstepRateLimitTest::RunTest(const FString& Parameters)
 // two different claims and are tested as two different things.
 //
 // Variant identity is observed through the PCM length the director puts on the
-// wave as Duration (GNAudioDirector.cpp:934). The chosen FName lives in a
+// wave as Duration (GNAudioDirector.cpp:2124). The chosen FName lives in a
 // private pooled struct and is not reachable, but the length is — and all 18
 // footstep payload sizes are distinct (see GExpectedFootsteps), which makes the
 // length a faithful stand-in for the name. The test also recovers the length
@@ -1319,7 +1566,7 @@ bool FGNAudioFootstepRateLimitTest::RunTest(const FString& Parameters)
 // the director's own arithmetic have to agree.
 //
 // Determinism: the director seeds a per-instance FRandomStream with
-// FCrc::StrCrc32("GNAudioDirector.v1") (GNAudioDirector.cpp:262), so a fresh
+// FCrc::StrCrc32("GNAudioDirector.v1") (GNAudioDirector.cpp:458), so a fresh
 // game instance replays the SAME variant sequence on every run. A fresh world
 // per surface means the one-shot ring starts empty each time, so no stale clip
 // from a previous surface can be mistaken for this surface's.
@@ -1334,7 +1581,7 @@ bool FGNAudioSurfaceVariantTest::RunTest(const FString& Parameters)
 
 	// --- the variant table on disk, before any director is involved --------
 	// BuildFootstepTable constructs ids by string formatting
-	// (GNAudioDirector.cpp:646-669) and never consults KnownClips, so a renamed
+	// (GNAudioDirector.cpp:966) and never consults KnownClips, so a renamed
 	// file would leave the table pointing at nothing. This part needs no world.
 	//
 	// The COUNT comes from the registry the director actually resolves against -
@@ -1414,8 +1661,8 @@ bool FGNAudioSurfaceVariantTest::RunTest(const FString& Parameters)
 		{
 // Naming: the prefix and the two-digit index, exactly as
 		// BuildFootstepTable formats them. Re-read in this session: the live
-		// BuildFootstepTable is GNAudioDirector.cpp:841 and the format call is
-		// at :861. The ":666" this comment used to carry is a stale inherited
+		// BuildFootstepTable is GNAudioDirector.cpp:966 and the format call is
+		// at :985. The ":666" this comment used to carry is a stale inherited
 		// pointer - it predates the music lane and no longer resolves to the
 		// footstep table at all.
 			TestEqual(FString::Printf(TEXT("variant %d of %s is named correctly"), Index + 1, Entry.Prefix),
@@ -1453,7 +1700,7 @@ bool FGNAudioSurfaceVariantTest::RunTest(const FString& Parameters)
 	// 48 calls per surface. With the gate disabled the 6-way draw is uniform, so
 	// P(at most 2 distinct values in 48 draws) is about 3e-4 — small enough that
 	// the "at least 3 distinct" threshold is not a flaky assertion, and the
-	// deterministic seed (GNAudioDirector.cpp:262) means even that probability
+	// deterministic seed (GNAudioDirector.cpp:458) means even that probability
 	// is never actually exercised: the same sequence is replayed every run.
 	constexpr int32 CallsPerSurface = 48;
 	constexpr int32 MinDistinctVariants = 3;
@@ -1473,7 +1720,7 @@ bool FGNAudioSurfaceVariantTest::RunTest(const FString& Parameters)
 
 		// The gate is bypassed for this test only: 48 steps at 0.20 s apart
 		// would take 9.6 s per surface. MinFootstepIntervalSeconds is a public
-		// UPROPERTY (GNAudioDirector.h:372-373) and its ClampMin="0.05" is a
+		// UPROPERTY (GNAudioDirector.h:928) and its ClampMin="0.05" is a
 		// details-panel hint rather than a runtime clamp, so 0 is a legal
 		// assignment and the gate's comparison `Now - Last < 0.0` is false.
 		const float SavedGate = Director->MinFootstepIntervalSeconds;
@@ -1548,12 +1795,12 @@ bool FGNAudioSurfaceVariantTest::RunTest(const FString& Parameters)
 // =========================================================================
 //
 // The header claims the 44 XTTS lines are STRUCTURALLY unreachable from the
-// director, not merely unrouted by convention (GNAudioDirector.h:43-56). That is
+// director, not merely unrouted by convention (GNAudioDirector.h:136-161). That is
 // a testable claim and this is the test for it.
 //
 // The claim rests on two things: KnownClips is built only from
-// Audio/Generated/ (GNAudioDirector.cpp:238-243), and ClipFilePath can only ever
-// build a path under that directory (:1065-1066). Both are checked here.
+// Audio/Generated/ (GNAudioDirector.cpp:400-409), and ClipFilePath can only ever
+// build a path under that directory (:2561-2565). Both are checked here.
 //
 // A voice id is refused for a DIFFERENT reason than a missing world, and that
 // distinction is the whole point: PlayOneShot returns false for both. So the
@@ -1595,7 +1842,7 @@ bool FGNAudioVoiceIsolationTest::RunTest(const FString& Parameters)
 			*JoinNames(SharedNames, TEXT(", "))),
 		SharedNames.Num(), 0);
 
-	// The specific id the header names as its example (GNAudioDirector.cpp:1073)
+	// The specific id the header names as its example (GNAudioDirector.cpp:277)
 	// exists as a real file — just not in the directory the director can read.
 	// If it existed nowhere, the isolation test would be proving nothing.
 	TestTrue(TEXT("Audio/Voice/ignat_01_en.wav exists, so 'ignat_01' is a real voice id"),
@@ -1625,7 +1872,7 @@ bool FGNAudioVoiceIsolationTest::RunTest(const FString& Parameters)
 	// in the header's own example, and actual file stems.
 	const TCHAR* const VoiceIdsToRefuse[] =
 	{
-		TEXT("ignat_01"),        // the header's example, GNAudioDirector.cpp:1073
+		TEXT("ignat_01"),        // the header's example, GNAudioDirector.cpp:277
 		TEXT("ignat_01_en"),     // a real file stem: Audio/Voice/ignat_01_en.wav
 		TEXT("ignat_01_ru"),
 		TEXT("grandpa_03"),      // the header's second example, :1073
@@ -1664,6 +1911,18 @@ bool FGNAudioVoiceIsolationTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("only the accepted prop is queued; no refused id consumed a voice slot"),
 		PropObservations, 1);
+
+	// ⛔ AND THE PROBE ABOVE CANNOT SEE THE FAILURE ON ITS OWN.
+	// CollectQueuedPcmByteCounts skips any component whose Sound is null or whose
+	// duration is zero, so a regression that created the component BEFORE
+	// resolving the clip would leave thirteen component objects with no sound,
+	// the count above would stay 1, and the message would claim the refusals left
+	// nothing behind. Count EVERY component in the world instead: one accepted
+	// play means exactly one component, sounding or not.
+	const int32 ComponentsInWorld = CountAudioComponentsInWorld(TestWorld.World);
+	TestEqual(TEXT("one accepted play created exactly ONE UAudioComponent in this world; a refused id "
+			"created none, sounding or silent"),
+		ComponentsInWorld, 1);
 
 	return true;
 }
@@ -1720,8 +1979,8 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 
 	// --- part 2: every file is readable by the director's own parser -------
 	// The director's ParsePcmWav refuses anything that is not 1-8 channels of
-	// 16-bit PCM (GNAudioDirector.cpp:123-133), because the engine gate requires
-	// 16 bit per channel and SPEAKER_Count == 8 (SoundWave.cpp:1812-1817,
+	// 16-bit PCM (GNAudioDirector.cpp:198-208), because the engine gate requires
+	// 16 bit per channel and SPEAKER_Count == 8 (SoundWave.cpp:2057,
 	// :1822-1823). The test applies the same gate, so a file that would be
 	// refused at load time is caught here instead of becoming a silent gap in
 	// the mix.
@@ -1741,7 +2000,7 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 
 	// 9.5 MB, from "Totals: 49 files, 104.15 s of audio, 9.5 MB on disk"
 	// (MANIFEST.md:165). 49 clips x 104.15 s x 96000 bytes/s is the same order,
-	// so the cache bound the header claims (GNAudioDirector.h:141-142) holds
+	// so the cache bound the header claims (GNAudioDirector.h:1048) holds
 	// with room to spare.
 	const double TotalMegabytes = static_cast<double>(TotalPcmBytes) / (1024.0 * 1024.0);
 	TestTrue(FString::Printf(TEXT("the whole library is 9.5 MB on disk (measured %.2f MB of PCM)"),
@@ -1749,20 +2008,20 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 		FMath::IsNearlyEqual(TotalMegabytes, 9.5, 0.5));
 
 	// --- part 3: the 6 looped beds are exactly the looped ones ------------
-	// Registry ordering mirrored from GNAudioDirector.cpp:167-173.
+	// Registry ordering mirrored from GNAudioDirector.cpp:292 (GClipTable).
 	//
 	// ⛔ THIS USED TO PIN THE MIRROR, NOT THE PRODUCT. It counted the ids that
 	// the TEST-LOCAL predicate ExpectedClipIsLooped (a six-way || chain typed at
 	// GNAudioTestPrivate:374-382) marked, and compared that count to a typed 6.
 	// Both sides were test-owned, so the assertion held no matter what
 	// GNClipTable's `bLooped` column said - which is the one thing it claimed to
-	// be about, and the comment above it pointed at GNAudioDirector.cpp:167-173
+	// be about, and the comment above it pointed at GNAudioDirector.cpp:292
 	// as if it had read them. It could not have: KnownClips is private, the
 	// entry struct is private, and this file may not add an accessor.
 	//
 	// It DOES now, without one. LoadClip copies the private registry flag into
-	// the clip (GNAudioDirector.cpp:1922) and PRINTS it in its per-clip line
-	// (format string at :1963-1965, `Clip->bLooped ? " (looped)" : ""`). So
+	// the clip (GNAudioDirector.cpp:2674) and PRINTS it in its per-clip line
+	// (format string at :2715-2717, `Clip->bLooped ? " (looped)" : ""`). So
 	// playing every registered id once and reading what the product says about
 	// it observes the live registry flag for all 49 clips. The comparison is now
 	// mirror-vs-registry, which is a disagreement between two independent things
@@ -1889,7 +2148,7 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 	}
 
 	// Thunder is the only family registered but deliberately unscheduled
-	// (GNAudioDirector.cpp:205-207): a roll wants weather state the project
+	// (GNAudioDirector.cpp:332-334): a roll wants weather state the project
 	// does not have, and a timer here would be a guess. So they must be
 	// reachable and exactly two of them.
 	int32 ThunderCount = 0;
@@ -1932,7 +2191,7 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 
 	// Every id must also survive the SPATIAL path, which is a different
 	// StartClipOnVoice argument list (bDry2D = false plus a falloff, handled at
-	// GNAudioDirector.cpp:996-1040) and so a different set of ways to fail.
+	// GNAudioDirector.cpp:2622-2736) and so a different set of ways to fail.
 	TArray<FString> RefusedSpatially;
 	for (int32 Index = 0; Index < GExpectedClipCount; ++Index)
 	{
@@ -1953,14 +2212,14 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 // 6. Mixer state gain ordering
 // =========================================================================
 //
-// The .cpp documents a five-state arc (GNAudioDirector.cpp:384-391):
+// The .cpp documents a five-state arc (GNAudioDirector.cpp:612-619):
 //   Wander -37.3, Stalk -35.9, Charge -30.6, Attack -27.6, Retreat -37.7 dBFS
 //
 // READ THIS BEFORE CHANGING THE EXPECTATIONS: those five numbers are NOT
 // monotonic in enum order. Retreat (-37.7) is quieter than Wander (-37.3), and
 // deliberately so — the .cpp's own summary is "a ~10 dB arc from patrol to lunge,
 // and the two 'he has gone' states sit back at the bottom"
-// (GNAudioDirector.cpp:393-394). The monotonic claim holds over the ESCALATION
+// (GNAudioDirector.cpp:621-624). The monotonic claim holds over the ESCALATION
 // order Wander -> Stalk -> Charge -> Attack; Retreat is the drop back down, and
 // the test asserts that drop as its own property rather than pretending the
 // sequence never dips.
@@ -1973,21 +2232,48 @@ bool FGNAudioMixerArcTest::RunTest(const FString& Parameters)
 {
 	using namespace GNAudioTestPrivate;
 
-	// --- the documented totals reproduce from the manifest ----------------
-	// Each total is rebuilt as an incoherent power sum from the measured RMS in
-	// MANIFEST.md §2 and the trims in the .cpp mix table, then compared with the
-	// figure the .cpp claims. 0.06 dB is the tolerance: the documented figures
-	// are rounded to 0.1 dB, so half a rounding step is 0.05 and the extra 0.01
-	// absorbs double precision.
+	// --- the measured RMS comes from the WAVs, not from the test ------------
+	// GBedRms is a copy of MANIFEST.md §2, and until this pass it was also the
+	// OPERAND of the power sum below — so a re-mastered bed WAV (a louder
+	// Rain_Bed_Heavy) changed the shipped mix and left every assertion green.
+	// Each value is now read out of the file's own data chunk and asserted
+	// against the table, and the totals are computed from the measured value.
+	// 0.05 dB is the tolerance: whole-chunk RMS is what MANIFEST recorded, and
+	// all six files reproduce the table to 0.01 dB on this machine (2026-12-06).
+	constexpr double BedRmsToleranceDb = 0.05;
+
+	TMap<FString, double> MeasuredBedRms;
+	for (const FGNMeasuredRms& Entry : GBedRms)
+	{
+		bool bReadOk = false;
+		const double FileRmsDb = ReadPcmRmsDb(ClipPath(FName(Entry.ClipId)), bReadOk);
+		TestTrue(FString::Printf(TEXT("%s.wav could be read for its measured RMS"), Entry.ClipId), bReadOk);
+		if (!bReadOk)
+		{
+			continue;   // an unreadable file is reported above; do not score its total
+		}
+		MeasuredBedRms.Add(FString(Entry.ClipId), FileRmsDb);
+		TestTrue(FString::Printf(
+				TEXT("%s's data chunk measures %.2f dBFS RMS, matching the %.2f dBFS MANIFEST.md §2 records"),
+				Entry.ClipId, FileRmsDb, Entry.RmsDb),
+			FMath::Abs(FileRmsDb - Entry.RmsDb) <= BedRmsToleranceDb);
+	}
+
+	// --- the documented totals reproduce from the measured files -----------
+	// Each total is rebuilt as an incoherent power sum from the measured RMS and
+	// the trims in the .cpp mix table, then compared with the figure the .cpp
+	// claims. 0.06 dB is the tolerance: the documented figures are rounded to
+	// 0.1 dB, so half a rounding step is 0.05 and the extra 0.01 absorbs double
+	// precision.
 	constexpr double TotalToleranceDb = 0.06;
 
 	TMap<EGNThreatAudioState, double> ComputedTotals;
 	for (const FGNExpectedMix& Mix : GExpectedMix)
 	{
-		const double Computed = ComputeStateTotalDb(Mix);
+		const double Computed = ComputeStateTotalDb(Mix, MeasuredBedRms);
 		ComputedTotals.Add(Mix.State, Computed);
 
-		TestTrue(FString::Printf(TEXT("%s totals %.2f dBFS, matching the %.1f dBFS documented at GNAudioDirector.cpp:384-391"),
+		TestTrue(FString::Printf(TEXT("%s totals %.2f dBFS from the measured beds, matching the %.1f dBFS documented at GNAudioDirector.cpp:607-624"),
 				*UEnum::GetValueAsString(Mix.State), Computed, Mix.DocumentedTotalDb),
 			FMath::Abs(Computed - Mix.DocumentedTotalDb) <= TotalToleranceDb);
 	}
@@ -2039,13 +2325,13 @@ bool FGNAudioMixerArcTest::RunTest(const FString& Parameters)
 
 	// Wander and Retreat enter silently. Wander has no stinger because nothing
 	// has happened; Retreat has none because "relief should not have a cue on it"
-	// (GNAudioDirector.cpp:450).
+	// (GNAudioDirector.cpp:678).
 	TestNull(TEXT("Wander fires no stinger"), WanderMix.StingerId);
 	TestNull(TEXT("Retreat fires no stinger"), RetreatMix.StingerId);
 
 	// Stalk_Approach: RMS -15.05 (MANIFEST.md:117) at -4 dB gives -19.05, about
 	// 16.9 dB ABOVE Stalk's -35.9 bed — "this is the beat, not the texture"
-	// (GNAudioDirector.cpp:418).
+	// (GNAudioDirector.cpp:646).
 	const double StalkStingerDb = -15.05 + StalkMix.StingerTrimDb;
 	const double StalkStingerOverBed = StalkStingerDb - Stalk;
 	TestTrue(FString::Printf(
@@ -2055,7 +2341,7 @@ bool FGNAudioMixerArcTest::RunTest(const FString& Parameters)
 
 	// Stinger_Whisper: RMS -34.55 (MANIFEST.md:119) at -8 dB gives -42.55, about
 	// 11.9 dB BELOW Charge's -30.6 bed — "something you notice because it is
-	// wrong, not because it is loud" (GNAudioDirector.cpp:428-429).
+	// wrong, not because it is loud" (GNAudioDirector.cpp:657).
 	const double ChargeStingerDb = -34.55 + ChargeMix.StingerTrimDb;
 	const double ChargeStingerUnderBed = Charge - ChargeStingerDb;
 	TestTrue(FString::Printf(
@@ -2065,7 +2351,7 @@ bool FGNAudioMixerArcTest::RunTest(const FString& Parameters)
 	// Stinger_Jumpscare: RMS -12.86 (MANIFEST.md:118) at 0 dB, about 14.8 dB
 	// above Attack's -27.6 bed, and the only file normalised on measured true
 	// peak (-1.50 dBTP, MANIFEST.md:118 and :161) so it is already mix-safe.
-	// The .cpp adds no trim on purpose (GNAudioDirector.cpp:441-442).
+	// The .cpp adds no trim on purpose (GNAudioDirector.cpp:669-670).
 	const double AttackStingerDb = -12.86 + AttackMix.StingerTrimDb;
 	const double AttackStingerOverBed = AttackStingerDb - Attack;
 	TestTrue(FString::Printf(TEXT("Attack's jumpscare sits %.1f dB above its bed"),
@@ -2078,54 +2364,40 @@ bool FGNAudioMixerArcTest::RunTest(const FString& Parameters)
 }
 
 // =========================================================================
-// 7. The mixer state dump, and a genuine defect
+// 7. The mixer state dump, and the defect it used to report
 // =========================================================================
 //
 // The [GNLog] MIXER line is the project's declared evidence for an audio
 // acceptance pass: "The whole mixer on ONE line, so a PIE session produces
 // greppable evidence in Saved/Logs/NightWithGrandpa.log ... This is the call the
-// audio acceptance pass hangs off" (GNAudioDirector.h:347-353). This test pins
-// the part of that contract which holds today: one line per state change,
-// naming the state and the three bed clips.
+// audio acceptance pass hangs off" (GNAudioDirector.h:896-908). This test pins
+// that contract: one line per state change, naming the state, the three bed
+// clips AND the gain each bed is actually playing at.
 //
 // =========================================================================
-// DEFECT 1 (REPORTED, NOT PATCHED — GNAudioDirector.* is not writable here)
-// The per-bed dB in that line is ALWAYS 0.0, for every state, forever.
+// DEFECT 1 — FIXED, AND THIS IS THE REGRESSION COVERAGE
 //
-//   * GNAudioDirector.cpp:1282 prints
-//         20 * log10(max(Component->VolumeMultiplier, KINDA_SMALL_NUMBER))
-//   * The bed path calls SetVolumeMultiplier(1.0f) and then
-//         Component.FadeIn(CrossfadeSeconds, DbToLinear(GainDb), 0, SCurve)
-//     (GNAudioDirector.cpp:981-982), and UAudioComponent::FadeIn does not touch
-//     VolumeMultiplier — it only fills PlayInternalRequestData
-//     (AudioComponent.cpp: UAudioComponent::FadeIn). So the multiplier stays
-//     pinned at 1.0 and the printout reads 0.0 dB for a -6 dB target.
-//   * The only path that leaves a non-1 multiplier on a bed is the re-assert
-//     branch in SetChannelClip (GNAudioDirector.cpp:530-533), which fires only
-//     when a state change keeps the SAME clip. Charge -> Attack does exactly
-//     that for the rain and wind channels — so even the non-zero case reports
-//     the multiplier it just set, not the whole mix.
+// It used to read, here: "The per-bed dB in that line is ALWAYS 0.0, for every
+// state, forever", because DumpMixerState printed
+//     20 * log10(max(Component->VolumeMultiplier, KINDA_SMALL_NUMBER))
+// while the bed path pins the multiplier to 1.0 and puts the gain on the FadeIn
+// fader (StartClipOnVoice, GNAudioDirector.cpp:2341-2342; SetChannelClip's
+// re-assert branch pins it the same way at :801-803). FActiveSound::GetVolume
+// multiplies the two, so the multiplier is 1.0 by design and the printed dB was
+// 0.0 for every bed in every state — the documented arc was not observable in
+// the log at all, and the only path that left a non-1 multiplier was the
+// same-clip re-assert, which reported the multiplier it had just set rather
+// than the whole mix.
 //
-// Consequence: the documented arc (-37.3 / -35.9 / -30.6 / -27.6 / -37.7 dBFS)
-// is not observable in the log at all, and the .cpp's own claim that the dump
-// is "Reported in dB, matching the mix table's units, so a dumped gain can be
-// compared with the BuildStateMix numbers directly" (:1278-1281) does not hold.
+// The fix that landed is the one the report asked for: every voice records the
+// level it was started at (FGNDirectorVoice::TargetGainDb, GNAudioDirector.h:470;
+// written once at GNAudioDirector.cpp:2357 and updated on the re-assert at
+// :806), and DumpMixerState prints THAT field (GNAudioDirector.cpp:3114-3116)
+// instead of deriving dB from the multiplier.
 //
-// FIX (for whoever owns GNAudioDirector.h/.cpp — NOT applied here):
-//   1. Add a per-channel target, e.g.
-//        TArray<float> ChannelTargetGainDb;   // sized like BedChannels
-//      set in SetChannelClip from the GainDb it is already handed (:517, :532,
-//      :539) and cleared in ReleaseVoice / RetireChannel.
-//   2. In DumpMixerState, print that value instead of deriving dB from
-//      VolumeMultiplier:
-//        Beds += FString::Printf(TEXT("[%s:%s@%.1fdB]"), ChannelNames[Index],
-//            *Channel.Incoming.ClipId.ToString(), ChannelTargetGainDb[Index]);
-//      keeping VolumeMultiplier as a separate "@live" field if the running fader
-//      position is wanted, since during a fade the two genuinely differ.
-//   3. One line of regression coverage: assert the dumped per-bed dB equals the
-//      state's documented trim. That is what this test becomes once the fix
-//      lands. It is deliberately NOT asserted as-is, because asserting today's
-//      0.0 would lock the defect in.
+// The assertions below are the promised regression line: the parsed per-bed dB
+// is compared with GExpectedMix state by state. Deleting `Voice.TargetGainDb =
+// VolumeDb` or restoring the multiplier print fails them.
 // =========================================================================
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioMixerStateDumpTest,
@@ -2137,7 +2409,7 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 	using namespace GNAudioTestPrivate;
 
 	// BEFORE the world. The director prints its own live plan in one startup
-	// line (GNAudioDirector.cpp:425-436) and it is emitted from Initialize, which
+	// line (GNAudioDirector.cpp:465-475) and it is emitted from Initialize, which
 	// FGNTestWorld::Create triggers - so a capture installed after the world is
 	// built misses the only line that carries the real pool and bed counts. The
 	// loop below calls ScopedCapture.Capture.Reset(), so the line is read and
@@ -2201,7 +2473,7 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 
 	// The five states in the documented order. Each is distinct and each call is
 	// a genuine transition, so SetThreatState's idempotence guard
-	// (GNAudioDirector.cpp:466-469) cannot swallow one and cost this test its
+	// (GNAudioDirector.cpp:689-703) cannot swallow one and cost this test its
 	// dump line.
 	for (const FGNExpectedMix& Mix : GExpectedMix)
 	{
@@ -2239,8 +2511,8 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 		}
 
 		// The clip ids the director REALLY selected, per channel. The dump's
-		// channel labels are fixed at GNAudioDirector.cpp:1264 and its field order
-		// is rain, wind, room (:1268-1287).
+		// channel labels are fixed at GNAudioDirector.cpp:3090 and its field order
+		// is rain, wind, room (:3092-3139).
 		const FString ExpectedRain = FString::Printf(TEXT("[rain:%s@"), Mix.RainId);
 		const FString ExpectedWind = FString::Printf(TEXT("[wind:%s@"), Mix.WindId);
 		const FString ExpectedRoom = Mix.RoomId != nullptr
@@ -2257,7 +2529,7 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 
 		// The rest of the documented grep contract, so "a log a human can read"
 		// is part of what is pinned: the crossfade flag, the one-shot pool
-		// occupancy over its fixed size of 12 (GNAudioDirector.cpp:215), the
+		// occupancy over its fixed size of 12 (GNAudioDirector.cpp:377), the
 		// cache footprint, the spatial toggle, the listener and the footstep
 		// gate. All seven appear in the header's "ONE line" promise.
 		TestTrue(TEXT("the line reports the crossfade flag"), Line.Contains(TEXT("xfade=")));
@@ -2277,37 +2549,70 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("the line reports the footstep gate"), Line.Contains(TEXT("step_gate=")));
 
 		// Idempotence: reporting the state that is already playing must not
-		// restart the fade or re-fire the stinger (GNAudioDirector.h:239-240,
-		// GNAudioDirector.cpp:466-469). A Blueprint that reports the threat state
+		// restart the fade or re-fire the stinger (GNAudioDirector.h:584-587,
+		// GNAudioDirector.cpp:689-703). A Blueprint that reports the threat state
 		// every frame is the documented caller, so this is the behaviour that
 		// keeps the mix from clicking on and off.
-		const int32 LinesBefore = ScopedCapture.Capture.Num();
+		//
+		// THE NEGATIVE CLAIM IS MADE ABOUT A DRAINED QUEUE. The redirector is an
+		// asynchronous sink (see WaitForLineContaining), so reading Num() once
+		// immediately after the call measured the lines from the FIRST call still
+		// arriving, not the silence of the second. Settle before the call, settle
+		// after it, and compare the two settled counts.
+		const int32 LinesBefore = ScopedCapture.WaitForStableCount();
 		Director->SetThreatState(Mix.State);
-		TestEqual(FString::Printf(TEXT("%s is idempotent: re-reporting it emits nothing"), *StateToken),
-			ScopedCapture.Capture.Num(), LinesBefore);
+		const int32 LinesAfter = ScopedCapture.WaitForStableCount();
+		TestEqual(FString::Printf(TEXT("%s is idempotent: re-reporting it emits nothing (settled %d -> %d)"),
+				*StateToken, LinesBefore, LinesAfter),
+			LinesAfter, LinesBefore);
 
-		// DEFECT 1 evidence. Reported, not asserted: today's 0.0 dB is the bug,
-		// and asserting it would make the fix look like a regression.
-		const int32 RainAt = Line.Find(ExpectedRain);
-		if (RainAt != INDEX_NONE)
+		// DEFECT 1's regression coverage: the dumped per-bed dB is the state's
+		// OWN trim, parsed out of the line. Today's product records the level on
+		// the voice (FGNDirectorVoice::TargetGainDb) and prints it, so the
+		// documented arc is readable from the log and is asserted here. The old
+		// block at this spot printed the same number as "KNOWN DEFECT 1 ... the
+		// MIXER line reports 0 dB" and asserted nothing, so a revert to the
+		// multiplier print left the whole file green.
+		double ObservedRainDb = 0.0;
+		double ObservedWindDb = 0.0;
+		const bool bHaveRainDb = ParseChannelGainDb(Line, TEXT("rain"), ObservedRainDb);
+		const bool bHaveWindDb = ParseChannelGainDb(Line, TEXT("wind"), ObservedWindDb);
+		TestTrue(FString::Printf(TEXT("%s reports a numeric gain for the rain bed"), *StateToken), bHaveRainDb);
+		TestTrue(FString::Printf(TEXT("%s reports a numeric gain for the wind bed"), *StateToken), bHaveWindDb);
+		if (bHaveRainDb)
 		{
-			const int32 AtSign = Line.Find(TEXT("@"), RainAt + ExpectedRain.Len());
-			const int32 DbAt = Line.Find(TEXT("dB]"), RainAt);
-			if (AtSign != INDEX_NONE && DbAt > AtSign)
+			TestEqual(FString::Printf(TEXT("%s's rain bed plays at its documented %.1f dB trim (MIXER line reported %.1f)"),
+					*StateToken, Mix.RainTrimDb, ObservedRainDb),
+				ObservedRainDb, Mix.RainTrimDb);
+		}
+		if (bHaveWindDb)
+		{
+			TestEqual(FString::Printf(TEXT("%s's wind bed plays at its documented %.1f dB trim (MIXER line reported %.1f)"),
+					*StateToken, Mix.WindTrimDb, ObservedWindDb),
+				ObservedWindDb, Mix.WindTrimDb);
+		}
+		if (Mix.RoomId != nullptr)
+		{
+			double ObservedRoomDb = 0.0;
+			const bool bHaveRoomDb = ParseChannelGainDb(Line, TEXT("room"), ObservedRoomDb);
+			TestTrue(FString::Printf(TEXT("%s reports a numeric gain for the room bed"), *StateToken), bHaveRoomDb);
+			if (bHaveRoomDb)
 			{
-				const int32 ObservedDb = FCString::Atoi(*Line.Mid(AtSign + 1, DbAt - AtSign - 1));
-				AddInfo(FString::Printf(
-					TEXT("KNOWN DEFECT 1 — %s requested %.1f dB of trim on '%s'; the MIXER line ")
-					TEXT("reports %d dB. DumpMixerState derives dB from VolumeMultiplier, which the ")
-					TEXT("FadeIn bed path pins to 1.0 (GNAudioDirector.cpp:981-982 and :1282). See the ")
-					TEXT("DEFECT block above and _staging/build/AUDIO_TEST_PLAN.md."),
-					*StateToken, Mix.RainTrimDb, Mix.RainId, ObservedDb));
+				TestEqual(FString::Printf(TEXT("%s's room bed plays at its documented %.1f dB trim (MIXER line reported %.1f)"),
+						*StateToken, Mix.RoomTrimDb, ObservedRoomDb),
+					ObservedRoomDb, Mix.RoomTrimDb);
 			}
 		}
+
+		// The music bus is reported in the same token grammar, and nothing in this
+		// test starts a cue — so the token must say so. This is the assertion that
+		// notices if the music half of the dump silently stops being emitted.
+		TestTrue(FString::Printf(TEXT("%s reports the (idle) music bus on the same line"), *StateToken),
+			Line.Contains(TEXT("[music:silent]")));
 	}
 
 	// The source budget. Both operands now come off the director's OWN startup
-	// line (GNAudioDirector.cpp:425-436): `one-shot pool=%d` is OneShots.Num()
+	// line (GNAudioDirector.cpp:465-475): `one-shot pool=%d` is OneShots.Num()
 	// and `beds=%d` is BedChannels.Num(), read by ReadIntAfter above.
 	//
 	// ⛔ WHAT THIS USED TO BE, and why it was half a fix. It read
@@ -2334,15 +2639,23 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 	// but it is now multiplied by the LIVE bed count, so a fourth bed channel
 	// breaks this row instead of silently overrunning the cap below.
 	constexpr int32 kVoicesPerBedChannel = 2;
+	// The MUSIC BUS is the second concurrency pair the product budgets for, and
+	// this sum used to omit it — the test planned 18 sources for a director whose
+	// own header budgets 20 (GNAudioDirector.h:102-111), so a quality level
+	// capped at 18 would have passed "the plan fits" and silently culled two
+	// voices. MusicChannel is an FGNAmbienceChannel (GNAudioDirector.h:1320),
+	// i.e. the same Incoming/Outgoing pair as a bed, so 2 is structural here in
+	// exactly the way kVoicesPerBedChannel is.
+	constexpr int32 kVoicesPerMusicBus = 2;
 	const int32 BedVoices = LiveBedChannels * kVoicesPerBedChannel;
-	const int32 PlannedSources = BedVoices + LiveOneShotPool;
+	const int32 PlannedSources = BedVoices + kVoicesPerMusicBus + LiveOneShotPool;
 
 	// A missing key reads as the kUnknown sentinel, never as 0, so an absent
 	// field fails here instead of quietly making the plan smaller than the truth.
 	//
 	// The %d is not decoration. This reads bed_channels=%d off the startup line, so
 	// the assertion message has to be able to SHOW the number it is complaining
-	// about - and UE 5.8's checker caught the missing specifier as
+	// about - and UE 5.9's checker caught the missing specifier as
 	// X(NotEnoughSpecifiers, "missing format specifier") against the `int` argument
 	// (FormatStringSan.h:130 walks the format string and the argument list in step).
 	// An assertion that cannot print the value it failed on is a worse receipt.
@@ -2370,9 +2683,10 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 			"unnoticed"),
 		LiveRegistryClips == LiveGeneratedClips + LiveMusicClips);
 
-	TestEqual(TEXT("the concurrent source count the director actually allocated is 18 - "
-			"read as (live beds x 2 voices) + live one-shot pool"),
-		PlannedSources, 18);
+	TestEqual(TEXT("the concurrent source count the director actually allocated is 20 - "
+			"read as (live beds x 2 voices) + (music bus x 2) + live one-shot pool. "
+			"NOT 18: the 18-source figure predates the music bus"),
+		PlannedSources, 20);
 
 	// The test mirror is retained as a CROSS-CHECK, not as the source of the
 	// number. This is the assertion that catches the mirror drifting away from
@@ -2415,24 +2729,26 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 	// property that makes an assertion worth having.
 	//
 	// IT NOW READS THE LIVE CAP, by the same route the engine applies it. The
-	// precedence chain, all read out of this 5.8 install:
+	// precedence chain, re-read 2026-12-06 out of the 5.9 install:
 	//
-	//   1. FAudioDevice::GetQualityLevelSettings()      AudioDevice.cpp:415-420
+	//   1. FAudioDevice::GetQualityLevelSettings()      AudioDevice.cpp:434-439
 	//        const UAudioSettings* AudioSettings = GetDefault<UAudioSettings>();
 	//        const int32 QualityLevel = GEngine ? GEngine->GetGameUserSettings()->GetAudioQualityLevel() : 0;
 	//        return AudioSettings->GetQualityLevelSettings(QualityLevel);
-	//      -> the QualityLevels entry the ini authored (DefaultEngine.ini:654).
+	//      -> the QualityLevels entry the ini authored (UAudioSettings::
+	//         GetQualityLevelSettings clamps the index into QualityLevels,
+	//         AudioSettings.cpp:185-189).
 	//
-	//   2. GameUserSettings.cpp:552-553, on EVERY quality change, not only at init:
+	//   2. GameUserSettings.cpp:555-560, on EVERY quality change, not only at init:
 	//        FAudioQualitySettings AudioSettings = AudioDevice->GetQualityLevelSettings();
 	//        AudioDevice->SetMaxChannels(AudioSettings.MaxChannels);
-	//      AudioDeviceManager.cpp:1634-1638 does the same immediately after
+	//      AudioDeviceManager.cpp:1694-1698 does the same immediately after
 	//      Device->Init(...), from the same static.
 	//
 	//   3. The number that actually CULLS a voice is not that one. It is
-	//      FAudioDevice::GetMaxChannels() - AudioDevice.cpp:881-897 - which
+	//      FAudioDevice::GetMaxChannels() - AudioDevice.cpp:917-933 - which
 	//      folds in the scale cvar and an explicit cvar override and clamps to
-	//      MaxSources. AudioDevice.cpp:4286-4287 uses exactly it to drop the
+	//      MaxSources. AudioDevice.cpp:4322-4323 uses exactly it to drop the
 	//      OLDEST voice, with no warning:
 	//        int32 CurrentMaxChannels = GetMaxChannels();
 	//        FirstActiveIndex = FMath::Max(WaveInstances.Num() - CurrentMaxChannels, 0);
@@ -2441,12 +2757,6 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 	// enforcing right now, and the configured cap that would be re-applied on the
 	// next quality change. The tighter of the two is the one that matters, and
 	// neither is a literal.
-	//
-	// The init ceiling is checked too, because it is the value
-	// AudioDeviceManager.cpp:1634 hands to Device->Init and the one
-	// SetMaxChannels refuses to exceed (AudioDevice.cpp:824-828, "Can't increase
-	// MaxChannels past MaxSources"). A quality level ABOVE it is dead config,
-	// which is the shape of the mistake this assertion used to hide.
 	const UAudioSettings* const AudioSettings = GetDefault<UAudioSettings>();
 	const int32 ConfiguredCap = FAudioDevice::GetQualityLevelSettings().MaxChannels;
 	const int32 InitCeiling = AudioSettings->GetHighestMaxChannels();
@@ -2478,12 +2788,29 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 			PlannedSources, EffectiveCap),
 		PlannedSources <= EffectiveCap);
 
-	TestTrue(FString::Printf(
-			TEXT("the configured quality level's MaxChannels (%d) does not exceed the init ceiling ")
-			TEXT("GetHighestMaxChannels() (%d), or SetMaxChannels silently refuses it ")
-			TEXT("(AudioDevice.cpp:824-828)"),
-			ConfiguredCap, InitCeiling),
-		ConfiguredCap <= InitCeiling);
+	// ⛔ NO ASSERTION HERE, ON PURPOSE, AND THE REASON IS THE POINT.
+	//
+	// This spot used to assert `ConfiguredCap <= InitCeiling`, described as "a
+	// quality level ABOVE the init ceiling is dead config". It could not fail:
+	// ConfiguredCap is ONE ELEMENT of UAudioSettings::QualityLevels (the clamp at
+	// AudioSettings.cpp:185-189 guarantees that) and InitCeiling is the MAXIMUM of
+	// that same array (AudioSettings.cpp:317-328), so "element <= maximum of its
+	// own set" is algebraically true for every config that compiles. Authoring a
+	// level with MaxChannels=999 just raises the ceiling to 999 and the assertion
+	// still passes — it had no input that could make it false.
+	//
+	// The property it claimed to guard is enforced by the ENGINE, not by config:
+	// Init is handed GetHighestMaxChannels() (AudioDeviceManager.cpp:1694-1695),
+	// so MaxSources is at least every authored level, and SetMaxChannels' refusal
+	// (AudioDevice.cpp:860-864, "Can't increase MaxChannels past MaxSources") is
+	// therefore unreachable from authored config. A test that re-derives an
+	// engine invariant from the same two values cannot see a defect in it. The
+	// live caps above are the meaningful check; InitCeiling stays in the AddInfo
+	// as a diagnostic only.
+	AddInfo(FString::Printf(
+		TEXT("init ceiling GetHighestMaxChannels()=%d is the max over the same QualityLevels array ")
+		TEXT("ConfiguredCap comes from, so ConfiguredCap <= InitCeiling is a tautology and is NOT asserted"),
+		InitCeiling));
 
 	return true;
 }
@@ -2493,12 +2820,12 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 // =========================================================================
 //
 // Needs no world to speak of: SetSpatializationEnabled touches nothing but the
-// console variable (GNAudioDirector.cpp:1126-1148).
+// console variable (GNAudioDirector.cpp:2881-2903).
 // au.AllowAudioSpatialization is registered as an int32 at
 // Engine/Source/Runtime/Engine/Private/Audio.cpp:74-80 and re-polled by the
 // audio thread on every buffer (FWaveInstance::GetUseSpatialization,
 // Audio.cpp:1378-1381), which is what makes per-frame use safe — the property
-// the header claims at GNAudioDirector.h:314-316 and which this test exercises
+// the header claims at GNAudioDirector.h:850-865 and which this test exercises
 // directly.
 //
 // The test reads the cvar through IConsoleManager rather than through the
@@ -2506,10 +2833,11 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 // observations. That is not pedantry: a bug making the read-back return a cached
 // copy of the last requested value instead of the live cvar would be invisible to
 // a test that only compared the two against each other. The header calls the
-// read-through deliberate (GNAudioDirector.h:321, :1150-1157) precisely so a
-// console override shows up, and the priority assertions below exist because a
-// console-priority write is a one-way door that already broke
-// r.Lumen.HardwareRayTracing in this project (GNUIStatics.cpp:344-352).
+// read-through deliberate (GNAudioDirector.h:866, and the live-value guard at
+// :860-862) precisely so a console override shows up, and the priority
+// assertions below exist because a console-priority write is a one-way door
+// that already broke r.Lumen.HardwareRayTracing in this project
+// (GNUIStatics.cpp:344-353).
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioSpatializationToggleTest,
 	"GrandpaNight.Audio.SpatialToggle",
@@ -2543,8 +2871,17 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 		{
 			if (Variable)
 			{
-				// Restored at the SAME priority the toggle writes, so the restore
-				// cannot itself be blocked by a higher-priority write.
+				// Restored at the SAME priority the toggle writes,
+				// ECVF_SetByGameSetting. ⛔ THAT IS THE WEAKEST OF THE TWO WRITES
+				// THIS TEST MAKES, NOT THE STRONGEST: GameSetting (0x03) sits
+				// BELOW Console (0x10), Code (0x08), Preview (0x06) and the
+				// ini-sourced priorities, so a higher-priority write would beat
+				// this restore. The comment here used to claim the opposite. In
+				// practice a higher-priority ORIGINAL would have made the test's
+				// own flip fail first (IConsoleVariable::Set refuses to overwrite
+				// a higher priority), so the cvar cannot be left changed by a
+				// passing run — the ordering limits the risk, it does not make
+				// GameSetting strong.
 				Variable->Set(Value, ECVF_SetByGameSetting);
 			}
 		}
@@ -2572,7 +2909,7 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 
 	// --- the flip ----------------------------------------------------------
 	// Start from the opposite of the current value so the director's
-	// early-return guard (GNAudioDirector.cpp:1131-1134) cannot skip the write
+	// early-return guard (GNAudioDirector.cpp:2886-2889) cannot skip the write
 	// and make the test pass without testing anything.
 	Director->SetSpatializationEnabled(!bOriginalEnabled);
 	TestEqual(TEXT("SetSpatializationEnabled writes the cvar"),
@@ -2588,7 +2925,7 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 
 	// --- read-through, not a cached copy -----------------------------------
 	// A console override typed by hand is a first-class case for this project
-	// (GNAudioDirector.h:321: "so a console override is visible immediately").
+	// (GNAudioDirector.h:866: "so a console override is visible immediately").
 	// Writing the cvar behind the director's back must be visible to it.
 	const int32 ForeignWrite = bOriginalEnabled ? 0 : 1;
 	CVar->Set(ForeignWrite, ECVF_SetByGameSetting);
@@ -2596,9 +2933,9 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 		Director->IsSpatializationEnabled() ? 1 : 0, ForeignWrite);
 
 	// And a write the director did not make must be ADOPTED, not fought: the
-	// guard at GNAudioDirector.cpp:1131 compares against the live cvar
+	// guard at GNAudioDirector.cpp:2886 compares against the live cvar
 	// specifically so the next call takes the console's value
-	// (GNAudioDirector.h:1128-1130 and :314-316).
+	// (GNAudioDirector.h:860-862 and :850-865).
 	// A write the director did not make must not leave it holding a stale
 	// private copy. An explicit call still writes what it was asked to write,
 	// even against a foreign value: the old assertion here demanded the
@@ -2608,7 +2945,7 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 	// to a console write would make the menu inert. Read-through is asserted
 	// immediately above (a direct cvar write is visible through the director
 	// at once); what belongs here is that the guard at
-	// GNAudioDirector.cpp:1131 consults the LIVE cvar instead of a cache, and
+	// GNAudioDirector.cpp:2886 consults the LIVE cvar instead of a cache, and
 	// so must still perform a flip that a stale cache would have skipped.
 	Director->SetSpatializationEnabled(bOriginalEnabled);
 	TestEqual(TEXT("an explicit call still writes, even against a foreign value"),
@@ -2660,7 +2997,7 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 		Director->IsSpatializationEnabled() ? 1 : 0, bLastValueWritten ? 1 : 0);
 
 	// Calling with the value it already holds is the early-return branch
-	// (GNAudioDirector.cpp:1131-1134): a no-op, not a rewrite.
+	// (GNAudioDirector.cpp:2886-2889): a no-op, not a rewrite.
 	Director->SetSpatializationEnabled(true);
 	Director->SetSpatializationEnabled(true);
 	Director->SetSpatializationEnabled(true);
@@ -2673,7 +3010,7 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 	// "UGNUIStatics already owns this cvar for the settings menu ... two writers
 	// for one global variable is how a settings toggle and a subsystem start
 	// disagreeing about what the player chose. One writer, one behaviour"
-	// (GNAudioDirector.h:311-314). The delegation is part of the contract and it
+	// (GNAudioDirector.h:854-858). The delegation is part of the contract and it
 	// is observable: UGNUIStatics is a static utility, so calling it must move
 	// the same cvar the director reads.
 	UGNUIStatics::SetSpatializationEnabled(false);
@@ -2706,10 +3043,10 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 //     , ReverbDistanceMin(UE_REAL_TO_FLOAT(AttenuationShapeExtents.X))
 //     , ReverbDistanceMax(UE_REAL_TO_FLOAT(AttenuationShapeExtents.X) + FalloffDistance)
 // Two of those four read AttenuationShapeExtents.X and they read it INSIDE THE
-// CONSTRUCTOR. GNAudioDirector.cpp:1820 default-constructs the struct
-// (`FSoundAttenuationSettings Settings;`), the wet branch at :1849-1850 then
+// CONSTRUCTOR. GNAudioDirector.cpp:2405 default-constructs the struct
+// (`FSoundAttenuationSettings Settings;`), the wet branch at :2434-2435 then
 // assigns AttenuationShapeExtents and FalloffDistance - and before the fix at
-// :1902-1904 NOTHING refreshed the two distances. Both captured 0.0f, because at
+// :2488-2489 NOTHING refreshed the two distances. Both captured 0.0f, because at
 // construction the extent was still ZeroVector.
 //
 // The consequence is the LINEAR ramp at SoundWave.cpp:3909-3915:
@@ -2733,7 +3070,7 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 //
 //     // Every id must also survive the SPATIAL path, which is a different
 //     // StartClipOnVoice argument list (bDry2D = false plus a falloff, handled at
-//     // GNAudioDirector.cpp:996-1040) and so a different set of ways to fail.
+//     // GNAudioDirector.cpp:2622-2736) and so a different set of ways to fail.
 //
 // It names the falloff argument and asserts nothing about it. So the fix landed
 // with zero assertions able to fail if it were reverted, which is the same hole
@@ -2827,7 +3164,7 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 	//
 	// PlayEndoOneShot is the only public entry point that reaches
 	// StartClipOnVoice with bDry2D = false and a non-zero FalloffCm
-	// (GNAudioDirector.cpp:1210-1212, "bDry2D false ... EffectiveFalloff"), so it
+	// (GNAudioDirector.cpp:1557, "bDry2D false ... EffectiveFalloff"), so it
 	// is the one that takes the wet branch of ApplySpatialAttenuation. The clip
 	// chosen does not matter - the attenuation struct depends only on FalloffCm,
 	// never on the clip - so this is a prop rather than one of the six beds to
@@ -2857,7 +3194,7 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 				{
 					AddError(FString::Printf(
 						TEXT("expected exactly ONE new UAudioComponent from one PlayEndoOneShot and found a second. ")
-						TEXT("The component is created lazily at GNAudioDirector.cpp:1636 and pooled from then on, ")
+						TEXT("The component is created lazily at GNAudioDirector.cpp:2146 and pooled from then on, ")
 						TEXT("so more than one means the world diff is not isolating this play and every read-back ")
 						TEXT("below is ambiguous.")));
 					return static_cast<UAudioComponent*>(nullptr);
@@ -2887,7 +3224,7 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 
 	// GATE 1 of 3: whether the engine READS the struct at all.
 	// AudioComponent.cpp:752   AttenuationSettingsToApply = bAllowSpatialization ? GetAttenuationSettingsToApply() : nullptr;
-	// and the director sets it at GNAudioDirector.cpp:1651, `bAllowSpatialization = !bDry2D`.
+	// and the director sets it at GNAudioDirector.cpp:2161, `bAllowSpatialization = !bDry2D`.
 	// Asserted because it is the difference between reading a struct the mixer
 	// reads and reading one the mixer threw away before this test saw it.
 	TestTrue(TEXT("the wet play keeps bAllowSpatialization, which is what makes AudioComponent.cpp:752 hand the "
@@ -2916,7 +3253,7 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 	// defect, and no other reading of the number is available.
 	TestEqual(FString::Printf(
 			TEXT("ReverbDistanceMin equals AttenuationShapeExtents.X (%.4f cm), the field it is derived from at ")
-			TEXT("SoundAttenuation.cpp:75. It read %.4f. Before GNAudioDirector.cpp:1902-1904 refreshed it AFTER ")
+			TEXT("SoundAttenuation.cpp:75. It read %.4f. Before GNAudioDirector.cpp:2488-2489 refreshed it AFTER ")
 			TEXT("the extent was assigned, the constructor had captured it while AttenuationShapeExtents was still ")
 			TEXT("ZeroVector, so both reverb distances were 0.0f and the whole ramp degenerated to a step at ")
 			TEXT("maximum wetness."),
@@ -3011,12 +3348,12 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 
 	// --- the DRY play, read the same way, as the contrast -------------------
 	//
-	// PlayOneShot is the bDry2D = true entry point (GNAudioDirector.cpp:1163-1165,
+	// PlayOneShot is the bDry2D = true entry point (GNAudioDirector.cpp:1552-1554,
 	// "bDry2D true ... FalloffCm 0.0f"), so it takes the neutral block.
 	//
 	// IT DOES NOT REUSE THE COMPONENT ABOVE, and a real red run is what proved
 	// it: AcquireOneShotVoice hands out the next FREE slot of a 12-voice pool
-	// (GNAudioDirector.cpp:1157, :1185), so the dry play created a SECOND
+	// (GNAudioDirector.cpp:1546, :1574), so the dry play created a SECOND
 	// component, and a first draft of this block that re-read `Wet` saw the WET
 	// struct still sitting there and fired three assertions on it. The dry
 	// component is therefore looked up by WHAT IT IS - spatialisation off and
@@ -3130,7 +3467,7 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 
 	TestTrue(
 		TEXT("GATE 3 IS OPEN. bReverb is true on the wet play, set by "
-			 "GNAudioDirector.cpp:1780 (`Component.bReverb = !bDry2D`). This is the assertion that fails on the "
+			 "GNAudioDirector.cpp:2296 (`Component.bReverb = !bDry2D`). This is the assertion that fails on the "
 			 "shipped code: before it, bReverb was a bare bitfield defaulting to false on a zeroed UObject "
 			 "(AudioComponent.h:265), SoundWave.cpp:3829 handed that false through because no USoundClass is "
 			 "assigned anywhere in this project, and SoundWave.cpp:3899 therefore closed the gate for every "
@@ -3234,7 +3571,7 @@ bool FGNAudioReverbGateScopeTest::RunTest(const FString& Parameters)
 
 	// --- the WET play ---------------------------------------------------------
 	// PlayEndoOneShot is the only public entry point that reaches StartClipOnVoice
-	// with bDry2D = false and a non-zero FalloffCm (GNAudioDirector.cpp:1211-1213),
+	// with bDry2D = false and a non-zero FalloffCm (GNAudioDirector.cpp:1599-1601),
 	// so it is the one that takes the wet branch and is the one that gets a send.
 	if (!TestTrue(TEXT("PlayEndoOneShot starts, so the wet path wrote a component"),
 		Director->PlayEndoOneShot(FName(GExpectedClipIds[6]), FVector(1000.0, 0.0, 0.0))))
@@ -3243,8 +3580,8 @@ bool FGNAudioReverbGateScopeTest::RunTest(const FString& Parameters)
 	}
 
 	// --- the DRY play ---------------------------------------------------------
-	// PlayOneShot is the bDry2D = true entry point (GNAudioDirector.cpp:1164-1166),
-	// and it is also how the four stingers fire (GNAudioDirector.cpp:660).
+	// PlayOneShot is the bDry2D = true entry point (GNAudioDirector.cpp:1552-1554),
+	// and it is also how the four stingers fire (GNAudioDirector.cpp:721).
 	if (!TestTrue(TEXT("PlayOneShot starts, so the dry path wrote a component"),
 		Director->PlayOneShot(FName(GExpectedClipIds[7]))))
 	{
@@ -3299,10 +3636,10 @@ bool FGNAudioReverbGateScopeTest::RunTest(const FString& Parameters)
 	// play reuse the wet component, every pair below becomes ambiguous and this
 	// is the assertion that says so first.
 	TestTrue(TEXT("the two plays used two DIFFERENT components - the one-shot pool hands out separate slots "
-				  "(GNAudioDirector.cpp:1157, :1185), so neither read-back below is looking at the other's state"),
+				  "(GNAudioDirector.cpp:1546, :1574), so neither read-back below is looking at the other's state"),
 		Wet != Dry);
 
-	TestTrue(TEXT("the wet play is spatialised (bAllowSpatialization, GNAudioDirector.cpp:1651, `= !bDry2D`), "
+	TestTrue(TEXT("the wet play is spatialised (bAllowSpatialization, GNAudioDirector.cpp:2161, `= !bDry2D`), "
 				  "which is the precondition for AudioComponent.cpp:752 to hand the attenuation struct to the engine"),
 		Wet->bAllowSpatialization);
 	TestFalse(TEXT("the dry play is not spatialised, so AudioComponent.cpp:752 discards the whole struct"),
@@ -3317,7 +3654,7 @@ bool FGNAudioReverbGateScopeTest::RunTest(const FString& Parameters)
 		"can honour it: with bHasAttenuationSettings true, ActiveSound.cpp:1184 calls UpdateAttenuation, "
 		":2055 copies ReverbWetLevelMin/Max and ReverbDistanceMin/Max into ParseParams, and the ramp is the "
 		"branch SoundWave.cpp:3913 actually takes. Gate 3 - SoundWave.cpp:3899 - then lets "
-		"AudioMixerSource.cpp:1632 send it. Before GNAudioDirector.cpp:1780 this was false and no wet prop in "
+		"AudioMixerSource.cpp:1632 send it. Before GNAudioDirector.cpp:2296 this was false and no wet prop in "
 		"the project sent anything to master reverb, ever."),
 		Wet->bReverb);
 
@@ -3356,7 +3693,7 @@ bool FGNAudioReverbGateScopeTest::RunTest(const FString& Parameters)
 				  "Source/GrandpaNight; UAudioComponent::bIsMusic is a bare bitfield, AudioComponent.h:262)"),
 		Wet->bIsMusic);
 	TestFalse(TEXT("bIsMusic is false on the dry play too, so neither play is exempt by being music - the beds "
-				  "are dry structurally, at GNAudioDirector.cpp:1780's own !bDry2D"),
+				  "are dry structurally, at GNAudioDirector.cpp:2296's own !bDry2D"),
 		Dry->bIsMusic);
 
 	return true;

@@ -1,0 +1,107 @@
+{
+ "frame": 2191,
+ "notes": [
+  "key light at [95, 2695, 233]",
+  "first settle done at frame 90",
+  "re-requested w255_full_330 via viewport size (attempt 2)",
+  "re-requested w255_full_330 via 1600x900 (attempt 3)",
+  "re-requested w255_face_90 via viewport size (attempt 2)",
+  "re-requested w255_face_90 via 1600x900 (attempt 3)",
+  "re-requested w255_face_90_dim via viewport size (attempt 2)",
+  "re-requested w255_face_90_dim via 1600x900 (attempt 3)",
+  "re-requested w255_face_90_34 via viewport size (attempt 2)",
+  "re-requested w255_face_90_34 via 1600x900 (attempt 3)",
+  "re-requested w255_shoulders_130 via viewport size (attempt 2)",
+  "re-requested w255_shoulders_130 via 1600x900 (attempt 3)",
+  "re-requested w255_shoulders_130_34 via viewport size (attempt 2)",
+  "re-requested w255_shoulders_130_34 via 1600x900 (attempt 3)"
+ ],
+ "errors": [
+  "shot 0 w255_full_330 never appeared on disk after 3 requests",
+  "shot 1 w255_face_90 never appeared on disk after 3 requests",
+  "shot 2 w255_face_90_dim never appeared on disk after 3 requests",
+  "shot 3 w255_face_90_34 never appeared on disk after 3 requests"
+ ],
+ "shots": [
+  {
+   "label": "w255_shoulders_130",
+   "dist": 130.0,
+   "cam_dz": -6.0,
+   "yaw": 0.0,
+   "aim_dz": -35.0,
+   "fov": 42.0,
+   "cam": [
+    91.92,
+    2691.92,
+    167.1
+   ],
+   "aim": [
+    0.0,
+    2600.0,
+    138.1
+   ],
+   "rot": [
+    -12.58,
+    -135.0,
+    -0.0
+   ],
+   "camera_set": true,
+   "slots_painted": {},
+   "frame": 1546,
+   "light_intensity": 743.6,
+   "requested": "E:/GNight/_staging/w255_shots\\w255_shoulders_130.png",
+   "bytes": 2349084
+  }
+ ],
+ "threat": {
+  "class": "BP_Threat_C",
+  "label": "GN_Grandpa_Threat",
+  "location": [
+   0.0,
+   2600.0,
+   103.1
+  ],
+  "actor_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mesh_before_swap": "GN_Grandpa",
+  "num_materials": 3,
+  "mesh": "GN_Grandpa_v43",
+  "actor_bounds": {
+   "origin": [
+    82.02,
+    2682.02,
+    103.1
+   ],
+   "extent": [
+    144.25,
+    144.25,
+    96.0
+   ]
+  },
+  "head_anchor": [
+   0.0,
+   2600.0,
+   173.1
+  ]
+ },
+ "slots": [
+  {
+   "slot": 0,
+   "material": "GN_Face"
+  },
+  {
+   "slot": 1,
+   "material": "GN_Metal"
+  },
+  {
+   "slot": 2,
+   "material": "GN_Cloth"
+  }
+ ],
+ "phase": "shoot",
+ "editor_world": "L_ParkNight",
+ "camera_api": "LevelEditorSubsystem(3-arg)"
+}

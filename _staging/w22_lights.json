@@ -1,0 +1,522 @@
+{
+ "bp_threat": {
+  "start_sha256": "109dedac27fd9c49f3cc60790374b45eba965b931ef8c31c92856acfc43c4d3d",
+  "start_bytes": 77735,
+  "expected_sha256": "109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D",
+  "expected_bytes": 77735,
+  "end_sha256": "109dedac27fd9c49f3cc60790374b45eba965b931ef8c31c92856acfc43c4d3d",
+  "end_bytes": 77735,
+  "unchanged": true
+ },
+ "load_level_return": {
+  "returnValue": null
+ },
+ "map_assert": {
+  "mcp_get_current_level": {
+   "returnValue": "/Game/GrandpaNight/Maps/L_HomeDawn"
+  }
+ },
+ "instrument_controls": {
+  "positive_name_PlayerStart": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PlayerStart_0"
+  ],
+  "negative_name_BIRCH": [],
+  "all_name_empty_count": 57,
+  "all_first3": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.WorldSettings",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.Brush_0",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_1"
+  ]
+ },
+ "all_actor_labels": {
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.WorldSettings": "WorldSettings",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.Brush_0": "Brush0",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_1": "Home_Roof",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_2": "Home_Ceiling",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_3": "Home_Floor",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_4": "Home_Courtyard",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_5": "Home_WindowFrames",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_6": "Home_Glass",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_7": "Home_Door_Entry",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_8": "Home_Door_Inner",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_9": "Home_Stove",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_10": "Home_Samovar",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_11": "Home_Bed",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_12": "Home_Table",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_13": "Home_Radiator",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_14": "Home_Chest",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_15": "Home_Well",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_16": "Home_FloorWet",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_17": "Home_Curtain_H6",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0": "DawnSun_East",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0": "SkyAtmosphere_Dawn",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0": "Skylight_Dawn",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0": "Lamp_Vestibule",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1": "Lamp_Kitchen",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2": "Lamp_Corridor",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3": "Lamp_Bathroom",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4": "Lamp_MainRoom",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5": "Lamp_MainRoom2",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6": "Lamp_Window_H6",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7": "Lamp_Stairwell",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0": "Fog_Dawn",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PostProcessVolume_0": "PPV_HomeDawn",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.NavMeshBoundsVolume_0": "NavMeshBoundsVolume_Home",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.NavModifierVolume_0": "NavModifier_Well_Null",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PlayerStart_0": "PlayerStart_Home",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.TargetPoint_0": "TP_Courtyard",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.TargetPoint_1": "TP_Well",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.TargetPoint_2": "TP_Entrance",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.TargetPoint_3": "TP_MainRoom",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.TargetPoint_4": "TP_Bed",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.TargetPoint_5": "TP_Samovar",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.TargetPoint_6": "TP_Window_H6",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.RecastNavMesh-Default": "RecastNavMesh-Default",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_0": "Home_Walls",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.StaticMeshActor_19": "SM_Home_Ground",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.AudioVolume_0": "HZ_H4_MainRoom",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.AudioVolume_1": "HZ_H5_Bedroom",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.AudioVolume_2": "HZ_H2_Corridor",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.AudioVolume_3": "HZ_H7_Bathroom",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.AudioVolume_4": "HZ_H0_Courtyard",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.TargetPoint_7": "TP_Stairwell",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.BP_Threat_C_0": "BP_Threat_C_0",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.BuoyancyManager_0": "BuoyancyManager0",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DefaultPhysicsVolume_0": "DefaultPhysicsVolume0",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.GameplayDebuggerPlayerManager_0": "GameplayDebuggerPlayerManager0",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ChaosDebugDrawActor": "Actor",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.AbstractNavData-Default": "AbstractNavData-Default"
+ },
+ "lights": [
+  {
+   "class": "/Script/Engine.PointLight",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0",
+   "label": "Lamp_Vestibule",
+   "transform": {
+    "location": {
+     "x": 195,
+     "y": -40,
+     "z": 200
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0.LightComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0.BillboardComponent_0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0.LightComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0.LightComponent0' (PointLightComponent): the following properties could not be read: light_color, atmo",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0.BillboardComponent_0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0.BillboardComponent_0' (BillboardComponent): the following properties could not be read: intensity, li"
+   }
+  },
+  {
+   "class": "/Script/Engine.PointLight",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1",
+   "label": "Lamp_Kitchen",
+   "transform": {
+    "location": {
+     "x": 480,
+     "y": -330,
+     "z": 236
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1.LightComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1.BillboardComponent_0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1.LightComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1.LightComponent0' (PointLightComponent): the following properties could not be read: light_color, atmo",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1.BillboardComponent_0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1.BillboardComponent_0' (BillboardComponent): the following properties could not be read: intensity, li"
+   }
+  },
+  {
+   "class": "/Script/Engine.PointLight",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2",
+   "label": "Lamp_Corridor",
+   "transform": {
+    "location": {
+     "x": 700,
+     "y": -90,
+     "z": 236
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2.LightComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2.BillboardComponent_0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2.LightComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2.LightComponent0' (PointLightComponent): the following properties could not be read: light_color, atmo",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2.BillboardComponent_0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2.BillboardComponent_0' (BillboardComponent): the following properties could not be read: intensity, li"
+   }
+  },
+  {
+   "class": "/Script/Engine.PointLight",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3",
+   "label": "Lamp_Bathroom",
+   "transform": {
+    "location": {
+     "x": 410,
+     "y": -560,
+     "z": 236
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3.LightComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3.BillboardComponent_0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3.LightComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3.LightComponent0' (PointLightComponent): the following properties could not be read: light_color, atmo",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3.BillboardComponent_0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3.BillboardComponent_0' (BillboardComponent): the following properties could not be read: intensity, li"
+   }
+  },
+  {
+   "class": "/Script/Engine.PointLight",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4",
+   "label": "Lamp_MainRoom",
+   "transform": {
+    "location": {
+     "x": 1260,
+     "y": -400,
+     "z": 236
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4.LightComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4.BillboardComponent_0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4.LightComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4.LightComponent0' (PointLightComponent): the following properties could not be read: light_color, atmo",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4.BillboardComponent_0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4.BillboardComponent_0' (BillboardComponent): the following properties could not be read: intensity, li"
+   }
+  },
+  {
+   "class": "/Script/Engine.PointLight",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5",
+   "label": "Lamp_MainRoom2",
+   "transform": {
+    "location": {
+     "x": 1300,
+     "y": -616,
+     "z": 79
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5.LightComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5.BillboardComponent_0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5.LightComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5.LightComponent0' (PointLightComponent): the following properties could not be read: light_color, atmo",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5.BillboardComponent_0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5.BillboardComponent_0' (BillboardComponent): the following properties could not be read: intensity, li"
+   }
+  },
+  {
+   "class": "/Script/Engine.PointLight",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6",
+   "label": "Lamp_Window_H6",
+   "transform": {
+    "location": {
+     "x": 1360,
+     "y": 150,
+     "z": 190
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6.LightComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6.BillboardComponent_0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6.LightComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6.LightComponent0' (PointLightComponent): the following properties could not be read: light_color, atmo",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6.BillboardComponent_0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6.BillboardComponent_0' (BillboardComponent): the following properties could not be read: intensity, li"
+   }
+  },
+  {
+   "class": "/Script/Engine.PointLight",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7",
+   "label": "Lamp_Stairwell",
+   "transform": {
+    "location": {
+     "x": 62,
+     "y": -184,
+     "z": 210
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7.LightComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7.BillboardComponent_0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7.LightComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7.LightComponent0' (PointLightComponent): the following properties could not be read: light_color, atmo",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7.BillboardComponent_0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7.BillboardComponent_0' (BillboardComponent): the following properties could not be read: intensity, li"
+   }
+  },
+  {
+   "class": "/Script/Engine.DirectionalLight",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0",
+   "label": "DawnSun_East",
+   "transform": {
+    "location": {
+     "x": 900,
+     "y": -240,
+     "z": 2000
+    },
+    "rotation": {
+     "pitch": -6.999999999999999,
+     "yaw": 180,
+     "roll": -8.894107927880454e-32
+    },
+    "scale": {
+     "x": 2.5,
+     "y": 2.5,
+     "z": 2.5
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.LightComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.ArrowComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.BillboardComponent_0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.LightComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.LightComponent0' (DirectionalLightComponent): the following properties could not be read: light",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.ArrowComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.ArrowComponent0' (ArrowComponent): the following properties could not be read: intensity, light",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.BillboardComponent_0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0.BillboardComponent_0' (BillboardComponent): the following properties could not be read: intensi"
+   }
+  },
+  {
+   "class": "/Script/Engine.SkyLight",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0",
+   "label": "Skylight_Dawn",
+   "transform": {
+    "location": {
+     "x": 760,
+     "y": -240,
+     "z": 240
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.Sprite",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.SkyLightComponent0",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.BillboardComponent_0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.Sprite": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.Sprite' (BillboardComponent): the following properties could not be read: intensity, light_color, atmos",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.SkyLightComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.SkyLightComponent0' (SkyLightComponent): the following properties could not be read: light_color, atmos",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.BillboardComponent_0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0.BillboardComponent_0' (BillboardComponent): the following properties could not be read: intensity, ligh"
+   }
+  },
+  {
+   "class": "/Script/Engine.PostProcessVolume",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PostProcessVolume_0",
+   "label": "PPV_HomeDawn",
+   "transform": {
+    "location": {
+     "x": 780,
+     "y": -240,
+     "z": 125
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PostProcessVolume_0.BrushComponent0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PostProcessVolume_0.BrushComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PostProcessVolume_0.BrushComponent0' (BrushComponent): the following properties could not be read: intensity, ligh"
+   }
+  },
+  {
+   "class": "/Script/Engine.ExponentialHeightFog",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0",
+   "label": "Fog_Dawn",
+   "transform": {
+    "location": {
+     "x": 700,
+     "y": 300,
+     "z": 0
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0.Sprite",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0.HeightFogComponent0"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0.Sprite": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0.Sprite' (BillboardComponent): the following properties could not be read: intensity, light_",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0.HeightFogComponent0": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0.HeightFogComponent0' (ExponentialHeightFogComponent): the following properties could not be"
+   }
+  },
+  {
+   "class": "/Script/Engine.SkyAtmosphere",
+   "refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0",
+   "label": "SkyAtmosphere_Dawn",
+   "transform": {
+    "location": {
+     "x": 760,
+     "y": 300,
+     "z": 400
+    },
+    "rotation": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "scale": {
+     "x": 1,
+     "y": 1,
+     "z": 1
+    }
+   },
+   "components": [
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.Sprite",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.SkyAtmosphereComponent",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.ArrowComponent"
+   ],
+   "component_properties": {
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.Sprite": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.Sprite' (BillboardComponent): the following properties could not be read: intensity, light_color, ",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.SkyAtmosphereComponent": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.SkyAtmosphereComponent' (SkyAtmosphereComponent): the following properties could not be read: inte",
+    "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.ArrowComponent": "GetObjectProperties on '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0.ArrowComponent' (ArrowComponent): the following properties could not be read: intensity, light_col"
+   }
+  }
+ ],
+ "census_by_class": {
+  "/Script/Engine.PointLight": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7"
+  ],
+  "/Script/Engine.SpotLight": [],
+  "/Script/Engine.DirectionalLight": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0"
+  ],
+  "/Script/Engine.RectLight": [],
+  "/Script/Engine.SkyLight": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0"
+  ],
+  "/Script/Engine.PostProcessVolume": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PostProcessVolume_0"
+  ],
+  "/Script/Engine.ExponentialHeightFog": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.ExponentialHeightFog_0"
+  ],
+  "/Script/Engine.AtmosphericFog": [],
+  "/Script/Engine.VolumetricCloudComponent": {
+   "error": "GameplayStatics: Failed to convert parameter 'actor_class' when calling function 'GameplayStatics.GetAllActorsOfClass' on 'Default__GameplayStatics'\n  TypeError: NativizeProperty: Cannot nativize 'Class' as 'ActorClass' (ClassProperty)\n    TypeError: NativizeClass: Cannot nativize 'Class' as 'Class'"
+  },
+  "/Script/Engine.SkyAtmosphere": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyAtmosphere_0"
+  ],
+  "/Script/Engine.DirectionalLightComponent": {
+   "error": "GameplayStatics: Failed to convert parameter 'actor_class' when calling function 'GameplayStatics.GetAllActorsOfClass' on 'Default__GameplayStatics'\n  TypeError: NativizeProperty: Cannot nativize 'Class' as 'ActorClass' (ClassProperty)\n    TypeError: NativizeClass: Cannot nativize 'Class' as 'Class'"
+  }
+ }
+}

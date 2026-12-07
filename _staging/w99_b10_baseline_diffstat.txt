@@ -1,0 +1,150 @@
+warning: in the working copy of 'Plugins/NIS/Config/FilterPlugin.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/NIS.uplugin', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Shaders/Private/NISUpscaler.usf', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Shaders/ThirdParty/NIS_Main.glsl', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Shaders/ThirdParty/NIS_Main.hlsl', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Shaders/ThirdParty/NIS_Scaler.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISBlueprint/NISBlueprint.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISBlueprint/Private/NISLibrary.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISBlueprint/Public/NISLibrary.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISCore/NISCore.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISCore/Private/NISCore.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISCore/Private/NISUpscaler.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISCore/Private/NISUpscaler.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISCore/Public/NISCore.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISShaders/NISShaders.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISShaders/Private/NISShaders.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISShaders/Private/NIS_Config.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/NIS/Source/NISShaders/Public/NISShaders.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/Streamline/Streamline.uplugin', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/Streamline/This_plugin_has_moved_to_StreamlineCore.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Config/DefaultStreamlineCore.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Config/FilterPlugin.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Docs/APIChangesAndImprovements.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Docs/Debugging - JSON Configs (Plugin Configs).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Docs/Debugging - SL ImGUI (Realtime Data Inspection).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Docs/ProgrammingGuide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Docs/ProgrammingGuideDLSS_G.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Docs/ProgrammingGuideDeepDVC.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Docs/ProgrammingGuideManualHooking.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Docs/ProgrammingGuidePCL.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Docs/ProgrammingGuideReflex.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Shaders/Private/UIHintExtraction.usf', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Shaders/Private/VelocityCombine.usf', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineBlueprint/Private/StreamlineLibrary.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineBlueprint/Private/StreamlineLibraryPrivate.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineBlueprint/Public/StreamlineLibrary.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineBlueprint/StreamlineBlueprint.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Private/StreamlineCore.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Private/StreamlineCorePrivate.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Private/StreamlineDLSSG.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Private/StreamlineDLSSGCustomPresent.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Private/StreamlineDLSSGCustomPresent.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Private/StreamlineDeepDVC.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Private/StreamlineReflex.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Private/StreamlineViewExtension.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Private/StreamlineViewExtension.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Private/StreamlineViewTracking.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Public/StreamlineCore.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Public/StreamlineDLSSG.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Public/StreamlineDeepDVC.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Public/StreamlineReflex.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/Public/StreamlineRenderPass.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/StreamlineCore.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineCore/ThirdParty/reflexstats.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineD3D11RHI/Private/StreamlineD3D11RHI.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineD3D11RHI/Public/StreamlineD3D11RHI.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineD3D11RHI/StreamlineD3D11RHI.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineD3D12RHI/Private/StreamlineD3D12RHI.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineD3D12RHI/Public/StreamlineD3D12RHI.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineD3D12RHI/StreamlineD3D12RHI.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineDXGIRHI/Private/StreamlineDXGIRHI.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineDXGIRHI/Private/StreamlineDXGISwapchainProxy.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineDXGIRHI/Public/StreamlineDXGIRHI.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineDXGIRHI/Public/StreamlineDXGISwapchainProxy.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineDXGIRHI/StreamlineDXGIRHI.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineExtension/Private/StreamlineExtension.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineExtension/Private/StreamlineFeatureSupport.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineExtension/Public/StreamlineExtension.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineExtension/Public/StreamlineFeature.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineExtension/Public/StreamlineFeatureSupport.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineExtension/StreamlineExtension.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineRHI/Private/StreamlineAPI.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineRHI/Private/StreamlineRHI.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineRHI/Private/StreamlineRHIPrivate.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineRHI/Private/StreamlineSecureLoad.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineRHI/Public/StreamlineAPI.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineRHI/Public/StreamlineConversions.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineRHI/Public/StreamlineRHI.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineRHI/Public/StreamlineSettings.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineRHI/StreamlineRHI.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineShaders/Private/StreamlineShaders.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineShaders/Private/UIHintExtractionPass.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineShaders/Private/VelocityCombinePass.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineShaders/Public/StreamlineShaders.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineShaders/Public/UIHintExtractionPass.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineShaders/Public/VelocityCombinePass.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/StreamlineShaders/StreamlineShaders.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/Streamline.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/Streamline.tps', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_appidentity.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_consts.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_core_api.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_core_types.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_deepdvc.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_device_wrappers.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_dlss.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_dlss_d.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_dlss_g.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_helpers.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_helpers_vk.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_hooks.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_matrix_helpers.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_nis.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_pcl.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_reflex.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_result.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_security.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_struct.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/Source/ThirdParty/Streamline/include/sl_version.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineCore/StreamlineCore.uplugin', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDLSSG/Config/DefaultStreamlineDLSSG.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDLSSG/Config/FilterPlugin.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDLSSG/Source/StreamlineDLSSGBlueprint/Private/StreamlineLibraryDLSSG.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDLSSG/Source/StreamlineDLSSGBlueprint/Public/StreamlineLibraryDLSSG.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDLSSG/Source/StreamlineDLSSGBlueprint/StreamlineDLSSGBlueprint.build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDLSSG/StreamlineDLSSG.uplugin', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDeepDVC/Config/DefaultStreamlineDeepDVC.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDeepDVC/Config/FilterPlugin.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDeepDVC/Source/StreamlineDeepDVCBlueprint/Private/StreamlineLibaryDeepDVC.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDeepDVC/Source/StreamlineDeepDVCBlueprint/Public/StreamlineLibraryDeepDVC.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDeepDVC/Source/StreamlineDeepDVCBlueprint/StreamlineDeepDVCBlueprint.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineDeepDVC/StreamlineDeepDVC.uplugin', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineNGXCommon/Source/StreamlineNGXCommon/Private/StreamlineNGXCommon.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineNGXCommon/Source/StreamlineNGXCommon/Public/StreamlineNGXCommon.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineNGXCommon/Source/StreamlineNGXCommon/Public/StreamlineNGXRHI.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineNGXCommon/Source/StreamlineNGXCommon/Public/StreamlineNGXRenderer.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineNGXCommon/Source/StreamlineNGXCommon/StreamlineNGXCommon.Build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineNGXCommon/StreamlineNGXCommon.uplugin', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineReflex/Config/DefaultStreamlineReflex.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineReflex/Config/FilterPlugin.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineReflex/Source/StreamlineReflexBlueprint/Private/StreamlineLibraryReflex.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineReflex/Source/StreamlineReflexBlueprint/Public/StreamlineLibraryReflex.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineReflex/Source/StreamlineReflexBlueprint/StreamlineReflexBlueprint.build.cs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Plugins/StreamlineReflex/StreamlineReflex.uplugin', LF will be replaced by CRLF the next time Git touches it
+ Plugins/NIS/NIS.uplugin                                             | 2 +-
+ Plugins/NIS/Source/NISBlueprint/Private/NISLibrary.cpp              | 2 +-
+ Plugins/Streamline/Streamline.uplugin                               | 2 +-
+ .../Source/StreamlineBlueprint/Public/StreamlineLibrary.h           | 4 ++--
+ .../Source/StreamlineCore/Private/StreamlineDLSSG.cpp               | 2 +-
+ .../Source/StreamlineD3D11RHI/Private/StreamlineD3D11RHI.cpp        | 2 +-
+ .../Source/StreamlineD3D12RHI/Private/StreamlineD3D12RHI.cpp        | 2 +-
+ .../StreamlineCore/Source/StreamlineRHI/Private/StreamlineAPI.cpp   | 6 +++---
+ .../StreamlineCore/Source/StreamlineRHI/Private/StreamlineRHI.cpp   | 6 +++---
+ Plugins/StreamlineCore/StreamlineCore.uplugin                       | 2 +-
+ Plugins/StreamlineDLSSG/StreamlineDLSSG.uplugin                     | 2 +-
+ Plugins/StreamlineDeepDVC/StreamlineDeepDVC.uplugin                 | 2 +-
+ Plugins/StreamlineNGXCommon/StreamlineNGXCommon.uplugin             | 2 +-
+ Plugins/StreamlineReflex/StreamlineReflex.uplugin                   | 2 +-
+ 14 files changed, 19 insertions(+), 19 deletions(-)

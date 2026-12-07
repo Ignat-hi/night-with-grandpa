@@ -53,7 +53,7 @@ namespace GNPlayMapPrivate
 	// quality is UNVERIFIED. No one has listened to these files." The same report
 	// records that five of the twelve cues ship at exactly 0.00 dBFS peak, 4 dB
 	// ABOVE the REAPER master bus's -4 dBFS true-peak ceiling
-	// (GNGameUserSettings.cpp:2464-2470, the "Audio loudness" section comment
+	// (GNGameUserSettings.cpp:3143-3153, the "Audio loudness" section comment
 	// above UGNGameUserSettings::GetMasterLoudnessGain), contradicting the SFX
 	// lane's published -1.50 dBTP standard (MANIFEST.md §4).
 	//
@@ -87,163 +87,164 @@ namespace GNPlayMapPrivate
 
 	const FGNBeatRow GBeatTable[] =
 	{
-		// ---- Phase 1, the park (GDD.md:33) ----
-		{ EGNBeatCue::ParkAmbience, TEXT("ParkAmbience"), TEXT("GDD.md:33"),
+		// ---- Phase 1, the park (GDD.md:77) ----
+		{ EGNBeatCue::ParkAmbience, TEXT("ParkAmbience"), TEXT("GDD.md:77"),
 			FName(TEXT("MUS_Ambient_Park")), GMusicBedTrimDb, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::None },
 
 		// "Grandpa?.. Is that you?" — the first line Ignat says, and the one that
-		// names the thing the whole night is about. GDD.md:25 puts the carousel
+		// names the thing the whole night is about. GDD.md:69 puts the carousel
 		// creak "in time with steps nobody can see", so this is the beat where the
 		// player first hears something and does not yet know what it is.
-		{ EGNBeatCue::ParkOpening, TEXT("ParkOpening"), TEXT("GDD.md:25"),
+		{ EGNBeatCue::ParkOpening, TEXT("ParkOpening"), TEXT("GDD.md:69"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat01 },
 
-		// The opening scare. NO CAROUSEL SFX EXISTS IN ANY LANE. GDD.md:25 and
-		// :167 both make the creaking wet carousel the first thing the player
-		// hears, and there is no file for it — not in Generated/, not in Music/,
-		// not in the FLAC set. The beat therefore plays the player's reaction and
-		// nothing else, and logs the absence every time. Row 10 of the matrix,
-		// CRITICAL, and it is an ASSET gap: it cannot be closed from C++.
-		{ EGNBeatCue::CarouselTurnsByItself, TEXT("CarouselTurnsByItself"), TEXT("GDD.md:25"),
+		// The opening scare. NO CAROUSEL SFX EXISTS IN ANY LANE. GDD.md:69 and
+		// :225 (CS_INTRO's spinning carousel) both make the creaking wet carousel
+		// the first thing the player hears, and there is no file for it — not in
+		// Generated/, not in Music/, not in the FLAC set. The beat therefore plays
+		// the player's reaction and nothing else, and logs the absence every time.
+		// Row 10 of the matrix, CRITICAL, and it is an ASSET gap: it cannot be
+		// closed from C++.
+		{ EGNBeatCue::CarouselTurnsByItself, TEXT("CarouselTurnsByItself"), TEXT("GDD.md:69"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat06 },
 
-		// GDD.md:37's own work-order text is "проверил карусели, всё чисто".
+		// GDD.md:81's own work-order text is "проверил карусели, всё чисто".
 		// grandpa_04 says exactly that out loud. It is the most on-design line in
 		// the whole grandfather pack and it had NO trigger at all.
-		{ EGNBeatCue::GrandpaChecksCarousel, TEXT("GrandpaChecksCarousel"), TEXT("GDD.md:37"),
+		{ EGNBeatCue::GrandpaChecksCarousel, TEXT("GrandpaChecksCarousel"), TEXT("GDD.md:81"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandpa04 },
 
 		// The line that NAMES the identity sound: "I can hear his boots.
-		// Splashing through the water" (GDD.md:66's "шлёп по воде").
-		{ EGNBeatCue::IgnatHearsBoots, TEXT("IgnatHearsBoots"), TEXT("GDD.md:66"),
+		// Splashing through the water" (GDD.md:110's "шлёп по воде").
+		{ EGNBeatCue::IgnatHearsBoots, TEXT("IgnatHearsBoots"), TEXT("GDD.md:110"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat05 },
 
-		{ EGNBeatCue::IgnatRainHidesSteps, TEXT("IgnatRainHidesSteps"), TEXT("GDD.md:46"),
+		{ EGNBeatCue::IgnatRainHidesSteps, TEXT("IgnatRainHidesSteps"), TEXT("GDD.md:90"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat07 },
 
-		// GDD.md:34: "меньше ходит, больше слушает стоя" — the factory's tactic
-		// shift, and there is a line written for exactly it.
-		{ EGNBeatCue::IgnatHeIsListening, TEXT("IgnatHeIsListening"), TEXT("GDD.md:34"),
+		// GDD.md:89: the ear-mode listen verb ("мир сужается… шаги Деда становятся
+		// громче/направленнее"), which is the mechanic this line reacts to.
+		{ EGNBeatCue::IgnatHeIsListening, TEXT("IgnatHeIsListening"), TEXT("GDD.md:89"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat08 },
 
-		// ---- The night clock (GDD.md:49) ----
+		// ---- The night clock (GDD.md:87) ----
 		// NO CLOCK TICK ASSET EXISTS. Row 1 of the matrix, and the cheapest win
 		// in it: seven boundaries, zero cues. ignat_03 is the one line in the pack
 		// that is literally about the clock, so hour 0 gets it; the later hours
 		// have nothing to play and say so rather than faking a tick out of an
 		// unrelated prop.
-		{ EGNBeatCue::HourZeroMark, TEXT("HourZeroMark"), TEXT("GDD.md:49"),
+		{ EGNBeatCue::HourZeroMark, TEXT("HourZeroMark"), TEXT("GDD.md:87"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat03 },
-		{ EGNBeatCue::HourMark, TEXT("HourMark"), TEXT("GDD.md:49"),
+		{ EGNBeatCue::HourMark, TEXT("HourMark"), TEXT("GDD.md:87"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::None },
 
-		// ---- Verbs (GDD.md:46-48) ----
-		// NO TORCH CLICK AND NO FLICKER BUZZ EXIST. GDD.md:47 specifies a VISUAL
+		// ---- Verbs (GDD.md:90-92) ----
+		// NO TORCH CLICK AND NO FLICKER BUZZ EXIST. GDD.md:91 specifies a VISUAL
 		// flicker, so this is not a GDD violation — but ForceFlashlightOff is
 		// documented as having to be audible, and there is nothing to be audible
 		// with.
-		{ EGNBeatCue::FlashlightFirstUse, TEXT("FlashlightFirstUse"), TEXT("GDD.md:47"),
+		{ EGNBeatCue::FlashlightFirstUse, TEXT("FlashlightFirstUse"), TEXT("GDD.md:91"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat04 },
-		{ EGNBeatCue::IgnatFlashlightWarning, TEXT("IgnatFlashlightWarning"), TEXT("GDD.md:47"),
+		{ EGNBeatCue::IgnatFlashlightWarning, TEXT("IgnatFlashlightWarning"), TEXT("GDD.md:91"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat04 },
 
 		// STINGER_WHISPER IS GRANDPA'S BREATH, NOT IGNAT'S. Row 40 of the matrix:
-		// MANIFEST.md §2 is one 1.9 s breathy bed, while GDD.md:48 wants a player
+		// MANIFEST.md §2 is one 1.9 s breathy bed, while GDD.md:92 wants a player
 		// air gauge that is silent on the side that matters. Deliberately routed
 		// to NAME_None rather than to Stinger_Whisper, because playing the
 		// antagonist's breath as the protagonist's held breath would be worse than
 		// silence.
-		{ EGNBeatCue::HoldBreath, TEXT("HoldBreath"), TEXT("GDD.md:48"),
+		{ EGNBeatCue::HoldBreath, TEXT("HoldBreath"), TEXT("GDD.md:92"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::None },
 
-		// ---- The antagonist (GDD.md:64-67) ----
-		// "тс-с-с" — GDD.md:66 calls it his ONLY line, and this is the beat the
+		// ---- The antagonist (GDD.md:108-111) ----
+		// "тс-с-с" — GDD.md:110 calls it his ONLY line, and this is the beat the
 		// design puts it on. The canonical line, the one the GDD names, was the
 		// one line the engine never fired. See the report for the owner question
 		// about grandpa_03 / grandpa_08.
-		{ EGNBeatCue::GrandpaHush, TEXT("GrandpaHush"), TEXT("GDD.md:66"),
+		{ EGNBeatCue::GrandpaHush, TEXT("GrandpaHush"), TEXT("GDD.md:110"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandpa01 },
-		{ EGNBeatCue::GrandpaBootsSoaked, TEXT("GrandpaBootsSoaked"), TEXT("GDD.md:66"),
+		{ EGNBeatCue::GrandpaBootsSoaked, TEXT("GrandpaBootsSoaked"), TEXT("GDD.md:110"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandpa06 },
-		{ EGNBeatCue::GrandpaRain, TEXT("GrandpaRain"), TEXT("GDD.md:30"),
+		{ EGNBeatCue::GrandpaRain, TEXT("GrandpaRain"), TEXT("GDD.md:67"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandpa05 },
 
-		// GDD.md:37: the cobbler's workshop is where he worked for fifty years,
+		// GDD.md:78: the cobbler's workshop is where he worked for fifty years,
 		// and the manifest records that the bench has NO foley at all. At least
 		// the line exists.
-		{ EGNBeatCue::GrandpaInWorkshop, TEXT("GrandpaInWorkshop"), TEXT("GDD.md:37"),
+		{ EGNBeatCue::GrandpaInWorkshop, TEXT("GrandpaInWorkshop"), TEXT("GDD.md:78"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandpa07 },
 
-		// ---- Grandma, by telephone (GDD.md:70, :167) ----
+		// ---- Grandma, by telephone (GDD.md:113-114, :225) ----
 		// All four grandmother lines are wired here and all four had NO trigger.
 		// NO TELEPHONE TREATMENT EXISTS: no ring, no handset band-pass, no
-		// line-quality cue. GDD.md:70's only characterisation of her is "тёплый
+		// line-quality cue. GDD.md:113's only characterisation of her is "тёплый
 		// голос в наушнике" and that sound is not in the project. The exact
 		// GNVoiceSubsystem change needed is in the report.
-		{ EGNBeatCue::GrandmaCallPickup, TEXT("GrandmaCallPickup"), TEXT("GDD.md:167"),
+		{ EGNBeatCue::GrandmaCallPickup, TEXT("GrandmaCallPickup"), TEXT("GDD.md:113"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandma01 },
-		{ EGNBeatCue::GrandmaNotByWindow, TEXT("GrandmaNotByWindow"), TEXT("GDD.md:70"),
+		{ EGNBeatCue::GrandmaNotByWindow, TEXT("GrandmaNotByWindow"), TEXT("GDD.md:114"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandma02 },
-		{ EGNBeatCue::GrandmaFlashlight, TEXT("GrandmaFlashlight"), TEXT("GDD.md:21"),
+		{ EGNBeatCue::GrandmaFlashlight, TEXT("GrandmaFlashlight"), TEXT("GDD.md:65"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandma03 },
-		{ EGNBeatCue::GrandmaGoodnight, TEXT("GrandmaGoodnight"), TEXT("GDD.md:21"),
+		{ EGNBeatCue::GrandmaGoodnight, TEXT("GrandmaGoodnight"), TEXT("GDD.md:114"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandma04 },
-		{ EGNBeatCue::IgnatAnswersPhone, TEXT("IgnatAnswersPhone"), TEXT("GDD.md:70"),
+		{ EGNBeatCue::IgnatAnswersPhone, TEXT("IgnatAnswersPhone"), TEXT("GDD.md:114"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat09 },
 
-		// ---- Phase 2, the factory (GDD.md:34) ----
-		{ EGNBeatCue::FactoryAmbience, TEXT("FactoryAmbience"), TEXT("GDD.md:34"),
+		// ---- Phase 2, the factory (GDD.md:78) ----
+		{ EGNBeatCue::FactoryAmbience, TEXT("FactoryAmbience"), TEXT("GDD.md:78"),
 			FName(TEXT("MUS_Ambient_Factory")), GMusicBedTrimDb, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::None },
 
-		// Machines, leather, dryers, barrels (GDD.md:34). Row 14 of the matrix
+		// Machines, leather, dryers, barrels (GDD.md:78). Row 14 of the matrix
 		// calls these 4 props for 6 named sets.
-		{ EGNBeatCue::FactoryFoley, TEXT("FactoryFoley"), TEXT("GDD.md:34"),
+		{ EGNBeatCue::FactoryFoley, TEXT("FactoryFoley"), TEXT("GDD.md:78"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, FName(TEXT("Ratchet_Clank")), -4.0f, EGNVoiceLineId::None },
 
 		// CS_MIDPOINT's own line: "Leather. He worked here. Half a century."
-		{ EGNBeatCue::IgnatSmellsLeather, TEXT("IgnatSmellsLeather"), TEXT("GDD.md:37"),
+		{ EGNBeatCue::IgnatSmellsLeather, TEXT("IgnatSmellsLeather"), TEXT("GDD.md:78"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, FName(TEXT("Paper_Rustle")), -2.0f, EGNVoiceLineId::Ignat10 },
 
-		// ignat_02 is the closest thing the pack has to GDD.md:23's thesis line
+		// ignat_02 is the closest thing the pack has to GDD.md:67's thesis line
 		// ("если дедушка проснётся — не шуми"). It is NOT the same line: the
-		// "он всегда ходит, когда дождь" half of GDD.md:23 is in no file at all.
-		{ EGNBeatCue::IgnatDontMakeNoise, TEXT("IgnatDontMakeNoise"), TEXT("GDD.md:23"),
+		// "он всегда ходит, когда дождь" half of GDD.md:67 is in no file at all.
+		{ EGNBeatCue::IgnatDontMakeNoise, TEXT("IgnatDontMakeNoise"), TEXT("GDD.md:67"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat02 },
 
-		// ---- Phase 3, the tower (GDD.md:159) ----
+		// ---- Phase 3, the tower (GDD.md:204) ----
 		// NO TOWER INTERIOR BED EXISTS. "дождь барабанит по крыше — вся башня
 		// гудит" is the phase's defining acoustic and there is no file for it. Row
 		// 17 of the matrix, HIGH. Reusing the park bed here would lie about the
 		// level, so the row is honest and silent.
-		{ EGNBeatCue::TowerAmbience, TEXT("TowerAmbience"), TEXT("GDD.md:159"),
+		{ EGNBeatCue::TowerAmbience, TEXT("TowerAmbience"), TEXT("GDD.md:204"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::None },
 
 		// The best-covered beat in the project (row 18): the metal-grate
 		// footsteps and Ladder_Rung are real and well matched.
-		{ EGNBeatCue::GrandpaClimbing, TEXT("GrandpaClimbing"), TEXT("GDD.md:159"),
+		{ EGNBeatCue::GrandpaClimbing, TEXT("GrandpaClimbing"), TEXT("GDD.md:204"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, FName(TEXT("Ladder_Rung")), -6.0f, EGNVoiceLineId::Grandpa07 },
 
-		// ---- Phase 4, the flat (GDD.md:163) ----
+		// ---- Phase 4, the flat (GDD.md:208) ----
 		// NO DOMESTIC AMBIENCE OF ANY KIND EXISTS. "дом защищает Игната знакомыми
 		// звуками" — an entire phase with no sonic identity. Row 20, HIGH.
-		{ EGNBeatCue::FlatAmbience, TEXT("FlatAmbience"), TEXT("GDD.md:163"),
+		{ EGNBeatCue::FlatAmbience, TEXT("FlatAmbience"), TEXT("GDD.md:208"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::None },
 
 		// "держи дверь: подслушивание (ухо к двери)". Door_Swing is the only door
 		// sound in the project and there is no hold loop (row 21).
-		{ EGNBeatCue::HoldTheDoor, TEXT("HoldTheDoor"), TEXT("GDD.md:163"),
+		{ EGNBeatCue::HoldTheDoor, TEXT("HoldTheDoor"), TEXT("GDD.md:208"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, FName(TEXT("Door_Swing")), -3.0f, EGNVoiceLineId::None },
-		{ EGNBeatCue::PeepholeWatch, TEXT("PeepholeWatch"), TEXT("GDD.md:163"),
+		{ EGNBeatCue::PeepholeWatch, TEXT("PeepholeWatch"), TEXT("GDD.md:208"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::None },
 
-		// ---- Chases (GDD.md:173-174) ----
-		// GDD.md:173 says 20 s. MUS_Chase_1.wav is 60 s, 3x over, so either the
+		// ---- Chases (GDD.md:231-232) ----
+		// GDD.md:231 says 20 s. MUS_Chase_1.wav is 60 s, 3x over, so either the
 		// GDD beat or the cue is wrong. Left as the file, because re-cutting a
 		// generated cue is the owner's call. The beat stops it at the chase's own
 		// resolution, so the overshoot is bounded by the chase beat, not the file.
 		// "heartbeat-музыка" is arguably met by a music cue, but no DISCRETE
 		// heartbeat SFX exists — the manifest says so outright.
-		{ EGNBeatCue::ChaseOneStart, TEXT("ChaseOneStart"), TEXT("GDD.md:173"),
+		{ EGNBeatCue::ChaseOneStart, TEXT("ChaseOneStart"), TEXT("GDD.md:231"),
 			FName(TEXT("MUS_Chase_1")), GMusicBedTrimDb, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandpa01 },
 
 		// Serves L_TowerNight, which DOES exist as a .umap. The note that used to
@@ -257,49 +258,61 @@ namespace GNPlayMapPrivate
 		// PIE session has been logged in the tower, and AGENTS.md §2.4 leaves the
 		// open navmesh item unresolved — Grandpa does not leave spawn — so
 		// whether this row ever fires there is UNVERIFIED either way.
-		{ EGNBeatCue::ChaseTwoStart, TEXT("ChaseTwoStart"), TEXT("GDD.md:174"),
+		{ EGNBeatCue::ChaseTwoStart, TEXT("ChaseTwoStart"), TEXT("GDD.md:232"),
 			FName(TEXT("MUS_Chase_2")), GMusicBedTrimDb, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandpa01 },
-		{ EGNBeatCue::ChaseSurvived, TEXT("ChaseSurvived"), TEXT("GDD.md:175"),
+		{ EGNBeatCue::ChaseSurvived, TEXT("ChaseSurvived"), TEXT("GDD.md:233"),
 			NAME_None, 0.0f, true, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::None },
 
-		// ---- Terminal beats (GDD.md:51, :53) ----
-		{ EGNBeatCue::DoorWin, TEXT("DoorWin"), TEXT("GDD.md:53"),
+		// ---- Terminal beats (GDD.md:95, :97) ----
+		{ EGNBeatCue::DoorWin, TEXT("DoorWin"), TEXT("GDD.md:97"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, FName(TEXT("Door_Swing")), 0.0f, EGNVoiceLineId::None },
 
 		// STG_Win_Dawn is a music-lane one-shot, not a bed: a 14 s cue that should
 		// play once and hand the night back to the rain. It is NOT one of the five
 		// 0.00 dBFS files, so it needs no peak trim.
-		{ EGNBeatCue::DawnWin, TEXT("DawnWin"), TEXT("GDD.md:53"),
+		{ EGNBeatCue::DawnWin, TEXT("DawnWin"), TEXT("GDD.md:97"),
 			NAME_None, 0.0f, false, FName(TEXT("STG_Win_Dawn")), GMusicStingerTrimDb, NAME_None, 0.0f, EGNVoiceLineId::None },
 
-		// GDD.md:51 in full: «Просто тишина и "дождь продолжается" на чёрном».
+		// GDD.md:95 in full: «Просто тишина и "дождь продолжается" на чёрном».
 		// This row has NO SFX, NO MUSIC AND NO VOICE, ON PURPOSE. Read the block
 		// in FireBeat before adding any of the three.
-		{ EGNBeatCue::DeathSilence, TEXT("DeathSilence"), TEXT("GDD.md:51"),
+		{ EGNBeatCue::DeathSilence, TEXT("DeathSilence"), TEXT("GDD.md:95"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::None },
 
-		// GDD.md:51's "белый шум" is the SFX lane's Stinger_Jumpscare (0.78 s,
+		// GDD.md:95's "белый шум" is the SFX lane's Stinger_Jumpscare (0.78 s,
 		// -1.50 dBTP), NOT the music lane's STG_Jumpscare (5.12 s, 0.00 dBFS).
 		// Row 27 of the matrix: covered twice, by two lanes, with incompatible peak
 		// policy. The short one is wired; the musical one deliberately is not, and
 		// that is an owner decision.
-		{ EGNBeatCue::Jumpscare, TEXT("Jumpscare"), TEXT("GDD.md:51"),
+		{ EGNBeatCue::Jumpscare, TEXT("Jumpscare"), TEXT("GDD.md:95"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, FName(TEXT("Stinger_Jumpscare")), 0.0f, EGNVoiceLineId::None },
 
-		// ---- Cutscenes (GDD.md:167-169) ----
+		// ---- Cutscenes (GDD.md:225-227) ----
 		// Lengths are 1:1 against the beats: 60 s cue for a ~60 s beat, 45 for 45.
-		{ EGNBeatCue::CutsceneIntro, TEXT("CutsceneIntro"), TEXT("GDD.md:167"),
+		//
+		// TWO CALLERS CAN REACH CS_INTRO_Arrival: this row, and the Sequencer
+		// cutscene's mirrored event payload (UGNCutsceneReceiver dispatches
+		// CS_INTRO_Arrival as a music event — measured 6 mirrored events in a
+		// 360 s PIE night). They are alternative paths, not layers: the play map
+		// row is the fallback for a night driven without a Sequencer player (the
+		// headless/no-cutscene path), and when the receiver is live it has already
+		// started the cue, so FireBeat must not be called with CutsceneIntro on
+		// the same beat. Firing both would restart the cue from the top under the
+		// cutscene. No behaviour change here — the caller already chooses one —
+		// this records which one owns the cue so the next reader does not "fix"
+		// the apparent duplicate.
+		{ EGNBeatCue::CutsceneIntro, TEXT("CutsceneIntro"), TEXT("GDD.md:225"),
 			NAME_None, 0.0f, false, FName(TEXT("CS_INTRO_Arrival")), GMusicStingerTrimDb, NAME_None, 0.0f, EGNVoiceLineId::None },
-		{ EGNBeatCue::CutsceneMidpoint, TEXT("CutsceneMidpoint"), TEXT("GDD.md:168"),
+		{ EGNBeatCue::CutsceneMidpoint, TEXT("CutsceneMidpoint"), TEXT("GDD.md:226"),
 			NAME_None, 0.0f, false, FName(TEXT("CS_MIDPOINT_Discovery")), GMusicStingerTrimDb, FName(TEXT("Paper_Rustle")), -2.0f, EGNVoiceLineId::Ignat10 },
-		// The suffix "Escape" names a different game — GDD.md:169's finale is Ignat
+		// The suffix "Escape" names a different game — GDD.md:227's finale is Ignat
 		// AT A WINDOW watching Grandpa take off his cap, and nothing violent
 		// happens. Rain-stops and carousel-stops have no cues (row 33).
-		{ EGNBeatCue::CutsceneFinale, TEXT("CutsceneFinale"), TEXT("GDD.md:169"),
+		{ EGNBeatCue::CutsceneFinale, TEXT("CutsceneFinale"), TEXT("GDD.md:227"),
 			NAME_None, 0.0f, false, FName(TEXT("CS_FINALE_Escape_Dawn")), GMusicStingerTrimDb, NAME_None, 0.0f, EGNVoiceLineId::None },
 
-		// ---- Menu (roadmap item 6, GDD.md:144) ----
-		{ EGNBeatCue::MenuTitle, TEXT("MenuTitle"), TEXT("GDD.md:144"),
+		// ---- Menu (roadmap item 6, GDD.md:189) ----
+		{ EGNBeatCue::MenuTitle, TEXT("MenuTitle"), TEXT("GDD.md:189"),
 			FName(TEXT("MUS_Menu_Title")), GMusicBedTrimDb, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::None },
 	};
 
@@ -355,22 +368,26 @@ namespace GNPlayMapPrivate
 	 * The world to play into, or null.
 	 *
 	 * NOT the first world context. GEngine->GetWorldContexts() is the engine's
-	 * own registry (Engine.h:3608) and CreateNewWorldContext APPENDS to it, so
+	 * own registry (Engine.h:3597) and CreateNewWorldContext APPENDS to it, so
 	 * index 0 is the FIRST context this process ever created — in the editor that
 	 * is the editor world, which has no game instance. GetSubsystem on it returns
 	 * null, which is why every beat logged `reason=no-UGNAudioDirector` while the
-	 * mixer was provably up (GrandpaNightGameMode.cpp:196 logs the director as
-	 * resolved, and says so by naming this pattern as the wrong one).
+	 * mixer was provably up (GrandpaNightGameMode.cpp:962 logs the director as
+	 * resolved, and names this pattern in the same line as the wrong one).
 	 *
-	 * The director is a UGameInstanceSubsystem (GNAudioDirector.h:433,
-	 * re-verified against `class GRANDPANIGHT_API UGNAudioDirector : public
-	 * UGameInstanceSubsystem` — the number is still current, and the symbol is
-	 * what to re-check after the next edit to that much-edited header), so the
-	 * only context worth returning is one that actually HAS a game instance —
-	 * which is exactly the resolution the working path uses, GetGameInstance()
-	 * then GetSubsystem<> (GrandpaNightGameMode.cpp:176-183). Same loop idiom as
-	 * GNSpatialDownmix.cpp:719. FWorldContext::World() is Engine.h:478,
-	 * UWorld::GetGameInstance() is World.h:4386.
+	 * The director is a UGameInstanceSubsystem
+	 * (`class GRANDPANIGHT_API UGNAudioDirector : public UGameInstanceSubsystem`,
+	 * GNAudioDirector.h:507), so the only context worth returning is one that
+	 * actually HAS a game instance — which is exactly the resolution the working
+	 * path uses, GetGameInstance() then GetSubsystem<>
+	 * (GrandpaNightGameMode.cpp:942 and :949). Same loop idiom as
+	 * GNSpatialDownmix.cpp:743. FWorldContext::World() is Engine.h:478,
+	 * UWorld::GetGameInstance() is World.h:4387. All six pointers re-read from
+	 * disk on 2026-12-06 — the previous set (`:3608`, `:196`, `:433`, `:176-183`,
+	 * `:719`, `:4386`) was inherited and every one of them was wrong, the class
+	 * line while the sentence beside it claimed the number was "still current".
+	 * The symbol is the durable half; the number is re-checked or it is not
+	 * written.
 	 *
 	 * First match wins. Correct for this project, which is single-player; under
 	 * multi-client PIE there is more than one valid answer and this stays
@@ -434,6 +451,14 @@ bool UGNAudioPlayMap::FireBeat(EGNBeatCue Beat)
 	// Four independent layers. "At least one played" is the return value, and
 	// each layer's own outcome is in the log, so a beat that half-lands is
 	// legible rather than silently partial.
+	//
+	// A LAYER REPORTS WHAT IT DID, NOT WHAT IT ASKED FOR. Every arm below used to
+	// print `clip@dB` unconditionally while discarding the call's bool, so a
+	// refused id — unknown name, no free voice, refused music lane — logged a
+	// clip exactly like a successful one. `:FAIL` is appended only on a false
+	// return, so `clip@-3.0dB` now means the call returned true and
+	// `clip@-3.0dB:FAIL` means it was asked for and refused. This is the same
+	// distinction RV14-12 drew for the voice line's `component=`.
 	bool bAnyPlayed = false;
 	FString MusicResult = TEXT("none");
 	FString StingerResult = TEXT("none");
@@ -450,8 +475,10 @@ bool UGNAudioPlayMap::FireBeat(EGNBeatCue Beat)
 	}
 	else if (!Row->MusicClip.IsNone())
 	{
-		bAnyPlayed |= Audio->SetMusicBed(Row->MusicClip, Row->MusicGainDb);
-		MusicResult = FString::Printf(TEXT("%s@%.1fdB"), *Row->MusicClip.ToString(), Row->MusicGainDb);
+		const bool bBed = Audio->SetMusicBed(Row->MusicClip, Row->MusicGainDb);
+		bAnyPlayed |= bBed;
+		MusicResult = FString::Printf(TEXT("%s@%.1fdB%s"), *Row->MusicClip.ToString(), Row->MusicGainDb,
+			bBed ? TEXT("") : TEXT(":FAIL"));
 	}
 
 	// --- music-lane stinger ---
@@ -459,8 +486,9 @@ bool UGNAudioPlayMap::FireBeat(EGNBeatCue Beat)
 	{
 		const bool bStinger = Audio->PlayMusicOneShot(Row->MusicStingerClip, Row->MusicStingerGainDb);
 		bAnyPlayed |= bStinger;
-		StingerResult = FString::Printf(TEXT("%s@%.1fdB"),
-			*Row->MusicStingerClip.ToString(), Row->MusicStingerGainDb);
+		StingerResult = FString::Printf(TEXT("%s@%.1fdB%s"),
+			*Row->MusicStingerClip.ToString(), Row->MusicStingerGainDb,
+			bStinger ? TEXT("") : TEXT(":FAIL"));
 	}
 
 	// --- generated-lane sfx ---
@@ -468,7 +496,8 @@ bool UGNAudioPlayMap::FireBeat(EGNBeatCue Beat)
 	{
 		const bool bSfx = Audio->PlayOneShot(Row->SfxClip, Row->SfxGainDb);
 		bAnyPlayed |= bSfx;
-		SfxResult = FString::Printf(TEXT("%s@%.1fdB"), *Row->SfxClip.ToString(), Row->SfxGainDb);
+		SfxResult = FString::Printf(TEXT("%s@%.1fdB%s"), *Row->SfxClip.ToString(), Row->SfxGainDb,
+			bSfx ? TEXT("") : TEXT(":FAIL"));
 	}
 	else
 	{
@@ -479,13 +508,13 @@ bool UGNAudioPlayMap::FireBeat(EGNBeatCue Beat)
 		switch (Beat)
 		{
 		case EGNBeatCue::DeathSilence:
-			SfxResult = TEXT("none-BY-DESIGN(GDD.md:51 the fail state is silence)");
+			SfxResult = TEXT("none-BY-DESIGN(GDD.md:95 the fail state is silence)");
 			break;
 		case EGNBeatCue::HourMark:
 			SfxResult = TEXT("none-no-clock-tick-asset");
 			break;
 		case EGNBeatCue::CarouselTurnsByItself:
-			SfxResult = TEXT("none-no-carousel-sfx-asset(GDD.md:25 CRITICAL)");
+			SfxResult = TEXT("none-no-carousel-sfx-asset(GDD.md:69 CRITICAL)");
 			break;
 		case EGNBeatCue::HoldBreath:
 			SfxResult = TEXT("none-no-player-breath-asset(Stinger_Whisper is Grandpa's)");
@@ -495,10 +524,10 @@ bool UGNAudioPlayMap::FireBeat(EGNBeatCue Beat)
 			SfxResult = TEXT("none-no-torch-click-asset");
 			break;
 		case EGNBeatCue::TowerAmbience:
-			SfxResult = TEXT("none-no-tower-bed-asset(GDD.md:159)");
+			SfxResult = TEXT("none-no-tower-bed-asset(GDD.md:204)");
 			break;
 		case EGNBeatCue::FlatAmbience:
-			SfxResult = TEXT("none-no-domestic-bed-asset(GDD.md:163)");
+			SfxResult = TEXT("none-no-domestic-bed-asset(GDD.md:208)");
 			break;
 		case EGNBeatCue::PeepholeWatch:
 		case EGNBeatCue::CutsceneFinale:

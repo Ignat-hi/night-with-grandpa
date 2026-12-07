@@ -2,11 +2,14 @@
 //
 // WHY THIS FILE EXISTS INSTEAD OF A SubmixEffect
 // The task brief specified USubmixEffect + FSubmixEffectKernel with an IsBypass
-// and a ProcessAudio override. NONE of those exist in UE 5.8.3 — I searched the
-// whole engine tree and `USubmixEffect` has no declaration anywhere, and there
-// is no SubmixEffect.h at either the AudioMixer or the Engine/Sound path. Epic
-// replaced the whole architecture. What 5.8 actually has, and what this file is
-// built against:
+// and a ProcessAudio override. NONE of those exist in UE 5.9 — re-read against
+// E:\fortnite\UE_5.9 on 2026-12-07: I searched the whole engine tree and a bare
+// `USubmixEffect` and `FSubmixEffectKernel` have no declaration anywhere, and
+// there is no file named SubmixEffect.h at either the AudioMixer or the
+// Engine/Sound path. (The real base is Sound/SoundEffectSubmix.h, in
+// Runtime/Engine/Classes/Sound — the names are easy to confuse, the files are
+// not the same.) Epic replaced the whole architecture. What 5.9 actually has,
+// and what this file is built against:
 //
 //   USoundEffectSubmixPreset   Sound/SoundEffectSubmix.h:25   (MinimalAPI, abstract)
 //   FSoundEffectSubmix         Sound/SoundEffectSubmix.h:85   (the kernel base)
@@ -15,15 +18,15 @@
 //                             Sound/SoundEffectSubmix.h:120  (the only virtual
 //                             the mixer calls per block; there is no IsBypass
 //                             virtual and ProcessAudio at :130 is NON-virtual)
-//   FSoundEffectBase::Update() Sound/SoundEffectBase.h:86 -> SoundEffectBase.cpp:44
+//   FSoundEffectBase::Update() Sound/SoundEffectBase.h:104 -> SoundEffectBase.cpp:44
 //                             pumps OnPresetChanged() on the AUDIO THREAD once
 //                             per block, so that is where settings land.
 //
-// The four properties the brief asked for map onto 5.8 as follows:
-//   IsBypass      -> FGNDownmixMatrix::IsBypass(), a plain predicate. 5.8 spells
+// The four properties the brief asked for map onto 5.9 as follows:
+//   IsBypass      -> FGNDownmixMatrix::IsBypass(), a plain predicate. 5.9 spells
 //                    "bypass" as copy-input-to-output, because the mixer
 //                    memcpy's the effect's output back over its input whenever
-//                    ProcessAudio returns true (AudioMixerSubmix.cpp:1954) — doing
+//                    ProcessAudio returns true (AudioMixerSubmix.cpp:1981) — doing
 //                    nothing would NOT pass audio through. FSubmixEffectStereoToQuad
 //                    does the same memcpy (SubmixEffectStereoToQuad.cpp:24).
 //   ProcessAudio  -> OnProcessAudio, same call, different name.
@@ -36,7 +39,7 @@
 // "Tables based on Ac-3 down-mixing" set (SignalProcessing/Private/ChannelMap.cpp:
 //10-11) via Create2DChannelMap (ChannelMap.cpp:400, cache-filled at
 //AudioMixerChannelMaps.cpp:116). FMixerSubmix::DownmixBuffer (AudioMixerSubmix.h:
-//367) is already built on it. So BuildMatrix calls Get2DChannelMap and copies its
+//371) is already built on it. So BuildMatrix calls Get2DChannelMap and copies its
 // numbers out rather than reimplementing a downmix — only the two corrections
 // below are local, and each is a documented deviation, not a rewrite.
 //
@@ -54,21 +57,21 @@
 //
 // WHAT THE EFFECT CANNOT DO, AND WHY THE FOLD IS IN-PLACE
 // A submix effect cannot change the buffer width. GenerateEffectChainAudio
-// (AudioMixerSubmix.cpp:1902) asserts InAudioBuffer.Num() == OutBuffer.Num()
-// (:1904) and memcpy's sizeof(float) * NumSamples (:1954), where
-// OutputData.NumChannels is the submix's own width (:1911). Any attempt to emit
+// (AudioMixerSubmix.cpp:1929) asserts InAudioBuffer.Num() == OutBuffer.Num()
+// (:1931) and memcpy's sizeof(float) * NumSamples (:1981), where
+// OutputData.NumChannels is the submix's own width (:1938). Any attempt to emit
 // fewer channels trips that checkf. Separately, FMixerSubmix::NumChannels is
-// slaved to MixerDevice->GetNumDeviceChannels() (AudioMixerSubmix.cpp:1338-1341,
-// :466), so the buffer a submix effect sees is ALREADY the device width. The
+// slaved to MixerDevice->GetNumDeviceChannels() (AudioMixerSubmix.cpp:1347-1350,
+// :473), so the buffer a submix effect sees is ALREADY the device width. The
 // genuine width changes live in FMixerSubmix::DownmixBuffer for AudioBus sends
-// (:1874) and audio endpoints (:2138).
+// (:1901) and audio endpoints (:2165).
 // Therefore: the fold here is expressed as a square gain matrix applied in place,
 // targeting min(mode width, device width), with the folded-away tail zeroed. The
 // channel-crossover rule is exact and real — FSoundEffectSubmixInputData carries
 // NumChannels and NumDeviceChannels side by side (SoundEffectSubmix.h:52,:55,
-// filled at AudioMixerSubmix.cpp:1563-1564) and they differ whenever the device is
+// filled at AudioMixerSubmix.cpp:1589-1590) and they differ whenever the device is
 // hot-swapped, when an effect declares GetDesiredInputChannelCountOverride
-// (:1925-1932), or in offline/multi-device rendering. A 7.1.4 device
+// (:1952-1957), or in offline/multi-device rendering. A 7.1.4 device
 // (NumDeviceChannels >= NumChannels) takes a bit-exact memcpy.
 //
 // AUTO CANNOT MEAN "HEADPHONES"
@@ -144,8 +147,12 @@ enum class EGNOutputMode : uint8
  * MATRIX LAYOUT is output-major: OutGains[outChannel][inChannel]. That is
  * EChannelMapOrder::OutputMajorOrder, which the mixer requires of its own
  * channel maps (AudioMixerChannelMaps.cpp:94) and which the static table in
- * ChannelMap.cpp is stored in, so the engine's numbers drop straight in with no
- * transpose.
+ * ChannelMap.cpp is stored in. Get2DChannelMap itself does NOT hand back that
+ * order on its generic path — it returns the compact input-major
+ * Block[in*Out+out] (ChannelMap.cpp:228-235), which is also exactly how the
+ * engine's own DownmixBuffer reads the gains
+ * (BufferVectorOperations.cpp:1101: Gains[In*OutChannels+Out]). So the copy in
+ * BuildMatrix transposes once; it is not a straight block copy.
  */
 struct FGNDownmixMatrix
 {
@@ -154,7 +161,7 @@ struct FGNDownmixMatrix
 
 	/**
 	 * Largest entry Get2DChannelMap can return: the generic path emits
-	 * NumOutputChannels * ChannelMapMaxNumChannels floats (ChannelMap.cpp:228-234)
+	 * NumInputChannels * NumOutputChannels floats input-major (ChannelMap.cpp:227-235)
 	 * with both counts capped at 8, so 64. Sized in Init() on the game thread so the
 	 * per-block TArray copy inside Get2DChannelMap reuses that allocation instead of
 	 * reallocating on the audio thread.
@@ -244,19 +251,26 @@ struct FGNDownmixMatrix
  */
 struct FGNSpatialDspState
 {
-	/** Power of two so the ring index is a mask, not a modulo. */
-	static constexpr int32 DelayRingSize = 64;
+	/** Power of two so the ring index is a mask, not a modulo. 256 covers a
+	 *  1.33 ms delay at 192 kHz, i.e. the 0.7 ms HardMaxItdSeconds with headroom. */
+	static constexpr int32 DelayRingSize = 256;
 	static constexpr int32 DelayRingMask = DelayRingSize - 1;
 
 	/** One ring + one low-pass per source-bearing pair (L/R, Ls/Rs, Lb/Rb). */
 	static constexpr int32 NumPairs = 3;
 
-	/** Far-ear ITD ring for each pair. Written after read, so a read at index 0 is the newest sample. */
-	float DelayRing[NumPairs][DelayRingSize] = {};
-	int32 DelayWrite[NumPairs] = {};
+	/**
+	 * Far-ear ITD ring, PER EAR. A pair contributes to BOTH outputs — the left
+	 * channel feeds the right ear through its far gain and vice versa — so one
+	 * ring shared by both legs would advance one write cursor per call and
+	 * interleave two independent delay lines into the same history. Ear 0 is the
+	 * left output, ear 1 the right.
+	 */
+	float DelayRing[NumPairs][2][DelayRingSize] = {};
+	int32 DelayWrite[NumPairs][2] = {};
 
-	/** Far-ear head-shadow low-pass state, per pair. */
-	float FarShelfState[NumPairs] = {};
+	/** Far-ear head-shadow low-pass state, per pair AND per ear. */
+	float FarShelfState[NumPairs][2] = {};
 
 	/** LFE path low-pass state. */
 	float LfeState = 0.0f;
@@ -265,48 +279,54 @@ struct FGNSpatialDspState
 	{
 		for (int32 Pair = 0; Pair < NumPairs; ++Pair)
 		{
-			for (int32 i = 0; i < DelayRingSize; ++i)
+			for (int32 Ear = 0; Ear < 2; ++Ear)
 			{
-				DelayRing[Pair][i] = 0.0f;
+				for (int32 i = 0; i < DelayRingSize; ++i)
+				{
+					DelayRing[Pair][Ear][i] = 0.0f;
+				}
+				DelayWrite[Pair][Ear] = 0;
+				FarShelfState[Pair][Ear] = 0.0f;
 			}
-			DelayWrite[Pair] = 0;
-			FarShelfState[Pair] = 0.0f;
 		}
 		LfeState = 0.0f;
 	}
 
 	/**
-	 * Fractional delay by linear interpolation on the ring, one-pole state kept
-	 * separately. DelaySamples must already be in [0, DelayRingSize - 2].
+	 * Fractional delay by linear interpolation on one ear's ring.
+	 * DelaySamples must already be in [0, DelayRingSize - 2].
 	 *
-	 * Read happens BEFORE write, so DelayWrite[Pair] still points at the oldest
-	 * sample and DelayWrite[Pair] - 1 is the newest: a delay of 0 returns the
-	 * current sample, and no partially-updated sample can ever be read back.
+	 * The write happens AFTER the read, so at the moment of the read the slot at
+	 * DelayWrite is the one not yet written this frame — the oldest sample, not
+	 * the newest. A delay of exactly 0 is therefore special-cased to the current
+	 * input; without it the model would return a sample DelayRingSize old (the
+	 * ring's whole history) at zero ITD, which is a 5.3 ms echo at 48 kHz.
 	 * Total delay is floor(d) + frac samples.
 	 */
-	inline float Delayed(int32 Pair, float In, float DelaySamples)
+	inline float Delayed(int32 Pair, int32 Ear, float In, float DelaySamples)
 	{
 		const int32 Whole = FMath::Clamp(FMath::FloorToInt(DelaySamples), 0, DelayRingSize - 2);
 		const float Frac = FMath::Clamp(DelaySamples - static_cast<float>(Whole), 0.0f, 1.0f);
 
-		const int32 Read = (DelayWrite[Pair] - Whole) & DelayRingMask;
-		const float Newer = DelayRing[Pair][Read];
-		const float Older = DelayRing[Pair][(Read - 1) & DelayRingMask];
+		const int32 Write = DelayWrite[Pair][Ear];
+		const int32 Read = (Write - Whole) & DelayRingMask;
+		const float Newer = (Whole == 0) ? In : DelayRing[Pair][Ear][Read];
+		const float Older = DelayRing[Pair][Ear][(Read - 1) & DelayRingMask];
 
-		DelayRing[Pair][DelayWrite[Pair]] = In;
-		DelayWrite[Pair] = (DelayWrite[Pair] + 1) & DelayRingMask;
+		DelayRing[Pair][Ear][Write] = In;
+		DelayWrite[Pair][Ear] = (Write + 1) & DelayRingMask;
 
 		return Newer + (Older - Newer) * Frac;
 	}
 
 	/**
 	 * One-pole low-pass, y[n] = y[n-1] + A*(x[n] - y[n-1]) with
-	 * A = exp(-2*pi*CutoffHz / SampleRate).
+	 * A = 1 - exp(-2*pi*CutoffHz / SampleRate).
 	 *
-	 * The -3 dB point of this filter is -ln(A)*SampleRate/(2*pi) to within 0.07 %
-	 * at 120 Hz / 48 kHz and 0.15 % at 1600 Hz / 48 kHz, so naming the cutoff as
-	 * the -3 dB frequency is honest at the frequencies this file uses and drifts
-	 * upward only well above them.
+	 * The coefficient is the standard one-pole alpha, and with it the -3 dB point
+	 * is CutoffHz to within 0.07 % at 120 Hz / 48 kHz and 0.15 % at 1600 Hz /
+	 * 48 kHz. The complementary form exp(-...) is a pole near zero, i.e. a
+	 * pass-through, and is what this file used to compute.
 	 */
 	inline float LowPass(float& State, float In, float Coefficient) const
 	{
@@ -380,7 +400,7 @@ private:
 	/** Rebuilds the matrix and the coefficients when the width or the settings moved. */
 	void EnsureConfiguration(int32 SubmixChannels, int32 DeviceChannels);
 
-	/** Copies InData.AudioBuffer to OutData.AudioBuffer untouched. The 5.8 spelling of "bypass". */
+	/** Copies InData.AudioBuffer to OutData.AudioBuffer untouched. The 5.9 spelling of "bypass". */
 	static void PassThrough(const float* RESTRICT In, float* RESTRICT Out, int32 NumSamples);
 
 	FGNSpatialDownmixSettings CurrentSettings;
@@ -420,7 +440,7 @@ private:
 /**
  * The UObject the mixer instantiates a kernel from.
  *
- * The boilerplate the engine's EFFECT_PRESET_METHODS macro (SoundEffectBase.h:34-70)
+ * The boilerplate the engine's EFFECT_PRESET_METHODS macro (SoundEffectBase.h:34-87)
  * would generate is written out by hand here, because that macro hardcodes the
  * class name to UGNSpatialDownmix<Effect>Preset (SoundEffectBase.h:26-28) and the
  * required type is UGNSpatialDownmixEffect. The four virtuals it satisfies are
@@ -484,15 +504,23 @@ public:
 	static EGNOutputMode GetGNSpatialOutputMode();
 
 	/**
-	 * The device's real channel count, via FAudioDevice::GetMaxChannels
-	 * (AudioDevice.h:652).
+	 * The mixer's real device channel count: FMixerDevice::GetNumDeviceChannels
+	 * (AudioMixerDevice.h:260), i.e. PlatformInfo.NumChannels.
 	 *
-	 * RETURNS 2 WHEN THE ENGINE CANNOT REPORT IT — with no world context, on a
-	 * dedicated server, or before the device exists. 2 is the safe direction: it
-	 * makes the module fold rather than pass through, and a wrong fold is
-	 * inaudible in shape while a wrongly-bypassed fold would not run at all. The
-	 * value is never assumed to be 2 on the happy path; DescribeGNSpatialOutputState
-	 * reports whether it is a real reading or this fallback.
+	 * ⛔ NOT FAudioDevice::GetMaxChannels. That function (AudioDevice.h:655) is the
+	 * concurrent-VOICE cap that AudioMaxChannels feeds — it reads 32 on this
+	 * project — and using it here made the diagnostic claim a 32-channel device on
+	 * a stereo endpoint and turned every bypass verdict into a false "no" (the
+	 * history is written out in QueryDeviceChannelCount in the .cpp). The two
+	 * numbers are different quantities and only one of them is a speaker count.
+	 *
+	 * RETURNS 2 WHEN THE ENGINE CANNOT REPORT IT — with no game/PIE world, no audio
+	 * device, or no mixer device (before the device exists, or where audio is not
+	 * initialised). 2 is the safe direction: it makes the module fold rather than
+	 * pass through, and a wrong fold is inaudible in shape while a wrongly-bypassed
+	 * fold would not run at all. The value is never assumed to be 2 on the happy
+	 * path; DescribeGNSpatialOutputState reports whether it is a real reading or
+	 * this fallback.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Audio|GNSpatialDownmix")
 	static int32 GetGNActiveDeviceChannelCount();
@@ -501,13 +529,14 @@ public:
 	 * Attaches this module's effect to a submix, or to the master submix when
 	 * Submix is null.
 	 *
-	 * The brief's parameter was USoundMix*. That cannot work in 5.8 and is not a
+	 * The brief's parameter was USoundMix*. That cannot work in 5.9 and is not a
 	 * near miss: USoundMix (Sound/SoundMix.h:170) holds sound-class adjusters, EQ
 	 * and mix level only — it has no submix and no effect chain, so a USoundMix*
-	 * here would be a parameter that does nothing. The real 5.8 API is a pair of
-	 * UAudioMixerBlueprintLibrary functions (AudioMixerBlueprintLibrary.h:228,:240),
-	 * which take a USoundSubmix, and that is what this takes. Returns false when
-	 * there is no audio device to attach to.
+	 * here would be a parameter that does nothing. The real 5.9 API is a pair of
+	 * UAudioMixerBlueprintLibrary functions, AddMasterSubmixEffect
+	 * (AudioMixerBlueprintLibrary.h:228) and AddSubmixEffect (:240), which take a
+	 * USoundSubmix, and that is what this takes. Returns false when there is no
+	 * audio device to attach to.
 	 *
 	 * Idempotent in the sense that matters: attaching twice puts two identical
 	 * kernels on the chain, so the intended call is once at startup.

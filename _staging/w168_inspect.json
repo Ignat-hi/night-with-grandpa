@@ -1,0 +1,222 @@
+{
+ "source": "E:/GNight/Art/GN_Grandpa_v43.fbx",
+ "errors": [],
+ "objects": [
+  {
+   "name": "GN_Grandpa",
+   "verts": 25965,
+   "polys": 40905,
+   "materials": [
+    "GN_Face",
+    "GN_Metal",
+    "GN_Cloth"
+   ],
+   "loc": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [
+    "ARMATURE"
+   ],
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vgroups": 23
+  }
+ ],
+ "materials": {
+  "GN_Face": [
+   {
+    "object": "GN_Grandpa",
+    "verts": 1774,
+    "polys": 863,
+    "min_m": [
+     -0.0839,
+     -0.0792,
+     1.5145
+    ],
+    "max_m": [
+     0.08287,
+     -0.0265,
+     1.7382
+    ],
+    "size_cm": [
+     16.677,
+     5.27,
+     22.37
+    ],
+    "plane_normal": [
+     0.00815,
+     0.99731,
+     -0.07288
+    ],
+    "plane_centroid_m": [
+     -0.00016,
+     -0.04355,
+     1.61323
+    ],
+    "plane_max_residual_cm": 3.49,
+    "islands": 1,
+    "island_verts": [
+     1774
+    ],
+    "boundary_edges": 94,
+    "boundary_verts": 94
+   }
+  ],
+  "GN_Metal": [
+   {
+    "object": "GN_Grandpa",
+    "verts": 7498,
+    "polys": 7452,
+    "min_m": [
+     -0.25779,
+     -0.26365,
+     -0.02489
+    ],
+    "max_m": [
+     0.25779,
+     0.16779,
+     1.74549
+    ],
+    "size_cm": [
+     51.557,
+     43.144,
+     177.039
+    ]
+   }
+  ],
+  "GN_Cloth": [
+   {
+    "object": "GN_Grandpa",
+    "verts": 16693,
+    "polys": 32590,
+    "min_m": [
+     -0.34351,
+     -0.21927,
+     0.12728
+    ],
+    "max_m": [
+     0.36899,
+     0.253,
+     1.89565
+    ],
+    "size_cm": [
+     71.25,
+     47.226,
+     176.837
+    ]
+   }
+  ]
+ },
+ "islands": {
+  "feet": [
+   {
+    "verts": 178,
+    "faces": 192,
+    "x_cm": [
+     -12.6,
+     -7.4
+    ],
+    "z_cm": [
+     7.4,
+     12.6
+    ],
+    "cx_cm": -10.0
+   },
+   {
+    "verts": 8,
+    "faces": 6,
+    "x_cm": [
+     -14.5,
+     -5.5
+    ],
+    "z_cm": [
+     -2.489,
+     5.307
+    ],
+    "cx_cm": -10.0
+   },
+   {
+    "verts": 178,
+    "faces": 192,
+    "x_cm": [
+     7.4,
+     12.6
+    ],
+    "z_cm": [
+     7.4,
+     12.6
+    ],
+    "cx_cm": 10.0
+   },
+   {
+    "verts": 8,
+    "faces": 6,
+    "x_cm": [
+     5.5,
+     14.5
+    ],
+    "z_cm": [
+     0.445,
+     7.429
+    ],
+    "cx_cm": 10.0
+   }
+  ],
+  "feet_gap_cm": -7.1,
+  "feet_asym_cm": 0.0,
+  "cloth": [
+   {
+    "verts": 10309,
+    "boundary_edges": 840,
+    "boundary_verts": 829,
+    "z_cm": [
+     12.73,
+     144.02
+    ],
+    "x_cm": [
+     -34.35,
+     36.9
+    ],
+    "y_cm": [
+     -21.93,
+     25.3
+    ]
+   },
+   {
+    "verts": 6384,
+    "boundary_edges": 0,
+    "boundary_verts": 0,
+    "z_cm": [
+     147.4,
+     189.56
+    ],
+    "x_cm": [
+     -17.56,
+     18.74
+    ],
+    "y_cm": [
+     -1.73,
+     16.45
+    ]
+   }
+  ],
+  "gap_cm": 3.38
+ },
+ "total_verts": 25965,
+ "total_polys": 40905,
+ "armature_bones": 24,
+ "actions": [
+  "GN_Endo|GN_Endo|GN_Charge",
+  "GN_Endo|GN_Endo|GN_Grab",
+  "GN_Endo|GN_Endo|GN_Idle",
+  "GN_Endo|GN_Endo|GN_Walk"
+ ]
+}

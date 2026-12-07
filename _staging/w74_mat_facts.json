@@ -1,0 +1,231 @@
+{
+ "notes": [],
+ "errors": [
+  "export antag_face_4k: module 'unreal' has no attribute 'TextureExporter'",
+  "export antag_eye_mask_4k: module 'unreal' has no attribute 'TextureExporter'",
+  "export T_GNMetal_BaseColor: module 'unreal' has no attribute 'TextureExporter'",
+  "export T_GNMetal_Normal: module 'unreal' has no attribute 'TextureExporter'",
+  "export T_GNMetal_ORM: module 'unreal' has no attribute 'TextureExporter'",
+  "export T_GNCloth_BaseColor_Dark: module 'unreal' has no attribute 'TextureExporter'",
+  "export T_GNCloth_Normal: module 'unreal' has no attribute 'TextureExporter'",
+  "export T_GNCloth_ORM: module 'unreal' has no attribute 'TextureExporter'"
+ ],
+ "materials": [
+  {
+   "name": "GN_Face",
+   "expressions": [
+    {
+     "class": "MaterialExpressionTextureSample",
+     "name": "MaterialExpressionTextureSample_0",
+     "texture": "antag_face_4k"
+    },
+    {
+     "class": "MaterialExpressionTime",
+     "name": "MaterialExpressionTime_0"
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "name": "MaterialExpressionMultiply_0",
+     "const_b": 1.382
+    },
+    {
+     "class": "MaterialExpressionSine",
+     "name": "MaterialExpressionSine_0"
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "name": "MaterialExpressionMultiply_1",
+     "const_b": 0.42
+    },
+    {
+     "class": "MaterialExpressionAdd",
+     "name": "MaterialExpressionAdd_0",
+     "const_b": 1.0
+    },
+    {
+     "class": "MaterialExpressionTime",
+     "name": "MaterialExpressionTime_1"
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "name": "MaterialExpressionMultiply_2",
+     "const_b": 45.87
+    },
+    {
+     "class": "MaterialExpressionSine",
+     "name": "MaterialExpressionSine_1"
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "name": "MaterialExpressionMultiply_3",
+     "const_b": 0.03
+    },
+    {
+     "class": "MaterialExpressionAdd",
+     "name": "MaterialExpressionAdd_1",
+     "const_b": 1.0
+    },
+    {
+     "class": "MaterialExpressionClamp",
+     "name": "MaterialExpressionClamp_0"
+    },
+    {
+     "class": "MaterialExpressionTextureSample",
+     "name": "MaterialExpressionTextureSample_1",
+     "texture": "antag_eye_mask_4k"
+    },
+    {
+     "class": "MaterialExpressionScalarParameter",
+     "name": "MaterialExpressionScalarParameter_0",
+     "parameter_name": "EyeEmissive"
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "name": "MaterialExpressionMultiply_4",
+     "const_b": 1.0
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "name": "MaterialExpressionMultiply_5",
+     "const_b": 1.0
+    },
+    {
+     "class": "MaterialExpressionConstant",
+     "name": "MaterialExpressionConstant_0",
+     "r": 0.5
+    },
+    {
+     "class": "MaterialExpressionConstant",
+     "name": "MaterialExpressionConstant_1",
+     "r": 0.05
+    },
+    {
+     "class": "MaterialExpressionLinearInterpolate",
+     "name": "MaterialExpressionLinearInterpolate_0",
+     "const_b": 1.0
+    },
+    {
+     "class": "MaterialExpressionScalarParameter",
+     "name": "MaterialExpressionScalarParameter_1",
+     "parameter_name": "FlickerMin"
+    },
+    {
+     "class": "MaterialExpressionScalarParameter",
+     "name": "MaterialExpressionScalarParameter_2",
+     "parameter_name": "FlickerMax"
+    }
+   ],
+   "num_expressions": 21,
+   "class": "Material",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "two_sided": "False",
+   "base_color_input": {
+    "class": "MaterialExpressionTextureSample",
+    "props": {
+     "texture": "antag_face_4k"
+    }
+   },
+   "texture_parameters": []
+  },
+  {
+   "name": "GN_Metal",
+   "expressions": [
+    {
+     "class": "MaterialExpressionTextureSample",
+     "name": "MaterialExpressionTextureSample_3",
+     "texture": "T_GNMetal_BaseColor"
+    },
+    {
+     "class": "MaterialExpressionTextureSample",
+     "name": "MaterialExpressionTextureSample_4",
+     "texture": "T_GNMetal_Normal"
+    },
+    {
+     "class": "MaterialExpressionTextureSample",
+     "name": "MaterialExpressionTextureSample_5",
+     "texture": "T_GNMetal_ORM"
+    },
+    {
+     "class": "MaterialExpressionComponentMask",
+     "name": "MaterialExpressionComponentMask_0",
+     "r": 0.0,
+     "g": 1.0,
+     "b": 0.0,
+     "a": 0.0
+    },
+    {
+     "class": "MaterialExpressionComponentMask",
+     "name": "MaterialExpressionComponentMask_1",
+     "r": 0.0,
+     "g": 0.0,
+     "b": 1.0,
+     "a": 0.0
+    }
+   ],
+   "num_expressions": 5,
+   "class": "Material",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "two_sided": "False",
+   "base_color_input": {
+    "class": "MaterialExpressionTextureSample",
+    "props": {
+     "texture": "T_GNMetal_BaseColor"
+    }
+   },
+   "texture_parameters": []
+  },
+  {
+   "name": "GN_Cloth",
+   "expressions": [
+    {
+     "class": "MaterialExpressionTextureSample",
+     "name": "MaterialExpressionTextureSample_0",
+     "texture": "T_GNCloth_BaseColor_Dark"
+    },
+    {
+     "class": "MaterialExpressionTextureSample",
+     "name": "MaterialExpressionTextureSample_1",
+     "texture": "T_GNCloth_Normal"
+    },
+    {
+     "class": "MaterialExpressionTextureSample",
+     "name": "MaterialExpressionTextureSample_2",
+     "texture": "T_GNCloth_ORM"
+    },
+    {
+     "class": "MaterialExpressionComponentMask",
+     "name": "MaterialExpressionComponentMask_0",
+     "r": 0.0,
+     "g": 1.0,
+     "b": 0.0,
+     "a": 0.0
+    },
+    {
+     "class": "MaterialExpressionComponentMask",
+     "name": "MaterialExpressionComponentMask_1",
+     "r": 0.0,
+     "g": 0.0,
+     "b": 1.0,
+     "a": 0.0
+    }
+   ],
+   "num_expressions": 5,
+   "class": "Material",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "shading_model": "<MaterialShadingModel.MSM_CLOTH: 8>",
+   "two_sided": "False",
+   "base_color_input": {
+    "class": "MaterialExpressionTextureSample",
+    "props": {
+     "texture": "T_GNCloth_BaseColor_Dark"
+    }
+   },
+   "texture_parameters": []
+  }
+ ],
+ "exports": [],
+ "phase": "done",
+ "editor_world": "L_ParkNight"
+}

@@ -1,0 +1,35 @@
+{
+ "errors": [],
+ "shots": [
+  "E:/GNight/Saved/shots/w139_orig_front.png",
+  "E:/GNight/Saved/shots/w139_orig_back.png",
+  "E:/GNight/Saved/shots/w139_patch_front.png",
+  "E:/GNight/Saved/shots/w139_patch_back.png"
+ ],
+ "counts": {
+  "orig": {
+   "verts": 25999,
+   "polys": 40977,
+   "open_front": [
+    867,
+    2279
+   ],
+   "open_back": [
+    867,
+    2279
+   ]
+  },
+  "patch": {
+   "verts": 25960,
+   "polys": 40849,
+   "open_front": [
+    0,
+    2279
+   ],
+   "open_back": [
+    0,
+    2279
+   ]
+  }
+ }
+}

@@ -9,14 +9,15 @@
 // unattended PIE run cannot make a sound:
 //
 //   * `AGNCharacter::Tick` only emits a footstep when
-//     `!bDead && GetVelocity().Size() > 40.0f` (GNCharacter.cpp:308) AND at
-//     least `FootstepIntervalDistance` = 120 cm apart (:310-311). An unattended
-//     pawn has velocity 0.0, so `EmitFootstepNoise()` - the ONLY caller of the
-//     footstep `ReportNoiseEvent` at :1646 - is never reached.
-//   * every promotion in `AGNThreat::OnPerceptionUpdated` (GNThreat.cpp:1393) is
+//     `!bDead && Move->IsMovingOnGround() && GetVelocity().Size() > 40.0f`
+//     (GNCharacter.cpp:515) AND at least `FootstepIntervalDistance` = 120 cm
+//     apart (:517-518). An unattended pawn has velocity 0.0, so
+//     `EmitFootstepNoise()` - the ONLY caller of the footstep `ReportNoiseEvent`
+//     at :2276 - is never reached.
+//   * every promotion in `AGNThreat::OnPerceptionUpdated` (GNThreat.cpp:1862) is
 //     gated on `Stimulus.Strength`: Stalk at `>= StalkHearingThreshold` 0.30
-//     (GNThreat.h:51, gate :1422), Charge at `>= ChargeHearingThreshold` 0.75
-//     (GNThreat.h:67, gate :1420-1421).
+//     (GNThreat.h:50, gate :1891), Charge at `>= ChargeHearingThreshold` 0.75
+//     (GNThreat.h:66, gate :1889-1890).
 //   * so a night with a motionless player emits ZERO noise and the antagonist
 //     has nothing to hear. "Never observed" and "does not work" look identical
 //     from the outside.
@@ -32,15 +33,15 @@
 // It FORGES NOTHING. Every beat calls a public `AGNCharacter` verb, and every
 // noise in this game is emitted by `AGNCharacter` itself:
 //
-//   footstep    GNCharacter.cpp:1646  `UAISense_Hearing::ReportNoiseEvent`
-//   landing     GNCharacter.cpp:1651  via MakeNoiseForAI, called from :756
-//   dying torch GNCharacter.cpp:1651  via MakeNoiseForAI, called from :1558
+//   footstep    GNCharacter.cpp:2276  `UAISense_Hearing::ReportNoiseEvent`
+//   landing     GNCharacter.cpp:2279  via MakeNoiseForAI, called from :973
+//   dying torch GNCharacter.cpp:2279  via MakeNoiseForAI, called from :2193
 //
 // There is no `ReportNoiseEvent` call anywhere in this file, and there must
 // never be one. A driver that injected its own noise would make the escalation
 // ladder testable and the game unwitnessable, which is the exact trade this
 // project has already been burned by (`expectedState=%s` at
-// GrandpaNightGameMode.cpp:1525 is a LOGGED FIELD, not a command).
+// GrandpaNightGameMode.cpp:2581 is a LOGGED FIELD, not a command).
 //
 // So what this class claims is bounded, and the bound is stated in the struct
 // field names: a `FGNVerbDriverBeatResult` is evidence that THIS verb was
@@ -49,8 +50,9 @@
 // crosses or does not cross the antagonist's own thresholds. Whether
 // `UAISense_Hearing` then delivered it is the perception pipeline's business
 // and only a PIE night with a live `BP_Threat` settles it. `bProductLogsNoise`
-// on every record says which of the five emitters is loud enough for the
-// product to have written a line about it; four of the five do not.
+// on every record says which of the emitters MAY write a line of its own: only
+// the footstep path has one at all, and it is additionally gated on a loudness
+// change and a cooldown, so the flag is a permission and not a promise.
 //
 // ===========================================================================
 // WHY AN AActor AND NOT A UObject
@@ -59,7 +61,7 @@
 // 1. `AActor::Tick` is the correct primitive here and a core ticker is not.
 //    `gn.night.autoplay` has to use the CORE ticker because a PAUSED world
 //    cannot tick its own tickers - that is the whole reason the command exists
-//    (GNMenuSystem.cpp:1960-1963). This driver needs the opposite behaviour: it
+//    (GNMenuSystem.cpp:2924-2928). This driver needs the opposite behaviour: it
 //    must do NOTHING until the front end is dismissed. An actor's tick is
 //    suppressed by the pause for free, so "did the driver act on a paused
 //    world" stops being a question that can be got wrong.
@@ -86,15 +88,34 @@
 // DURATION IS THE ONLY THING THAT DISTINGUISHES THE TWO KINDS OF VERB:
 //
 //   DurationSeconds <= 0   INSTANT. Fires once at StartTimeSeconds. `Jump`,
-//                          `ToggleFlashlight`, `Wait`.
+//                          `ToggleFlashlight`, `Wait` - and a hold-channel verb
+//                          left at the default 0 (`Walk`, `Crouch`, `Sprint`,
+//                          `Peek`, `Listen`, `HoldFlashlight`) is an instant
+//                          too: its "on" side is applied once and NO channel is
+//                          armed. A zero-duration hold row must never latch
+//                          (RV10-F5: it used to arm the channel and could then
+//                          never expire).
 //   DurationSeconds >  0   HOLD. The "on" side is applied at StartTimeSeconds,
-//                          RE-APPLIED EVERY TICK for the duration, and the
-//                          "off" side once at the end. `Walk`, `Crouch`,
-//                          `Sprint`, `Peek`, `Listen`, `HoldFlashlight`.
+//                          re-asserted for the duration, and the "off" side
+//                          once at the end.
 //
-// The re-application is not an optimisation, it is the whole contract.
+// ... and "re-asserted" covers TWO mechanisms, which this paragraph used to
+// conflate into "re-applied every tick" for all six verbs (RV10-F12):
+//
+//   RE-APPLIED EVERY TICK    `Walk`, `Sprint`. Their public setters are not
+//                            state: the pending input vector is consumed and
+//                            cleared each frame, and `SetSprintHeld` is
+//                            arbitrated per frame.
+//   LATCHED, NOT RE-ASSERTED `Crouch`, `Peek`, `Listen`, `HoldFlashlight`.
+//                            Plain state setters: one call persists until the
+//                            off side changes it, so a per-frame re-write would
+//                            be redundant - and for Peek/Listen, a second
+//                            `Set*` call is a second refusal path.
+//
+// The Walk re-application is not an optimisation, it is the whole contract.
 // `AddMovementInput` accumulates into a pending vector that
-// `ConsumeMovementInputVector` clears each frame (Pawn.h:499 / :530), so a
+// `ConsumeMovementInputVector` clears each frame (Pawn.h:499 AddMovementInput /
+// :530 ConsumeMovementInputVector), so a
 // ONE-SHOT call accelerates the pawn once and then coasts - and a coasting pawn
 // never crosses the 120 cm gate, never emits a footstep, and produces a night
 // that looks like a broken driver rather than a broken game.
@@ -107,14 +128,14 @@
 // itself. Both are measured, and the default script below is ordered around
 // them:
 //
-//  1. `SetListening(true)` FORCES THE FLASHLIGHT OFF - GNCharacter.cpp:908-911,
+//  1. `SetListening(true)` FORCES THE FLASHLIGHT OFF - GNCharacter.cpp:1503-1506,
 //     `if (bActive && bFlashlightOn) { SetFlashlight(false); }` - and also ends
-//     any peek (:920-923). So a script that lights the torch and then listens
+//     any peek (:1515-1518). So a script that lights the torch and then listens
 //     has its torch switched off by the listen, and from that moment
-//     `bSpending` (GNCharacter.cpp:1391) is false and the battery RECOVERS at
+//     `bSpending` (GNCharacter.cpp:2026) is false and the battery RECOVERS at
 //     2.0 units/s. Listen is therefore placed AFTER the drain evidence is banked.
 //  2. Peek is REFUSED while the light is off (`peek refused
-//     reason=light-off`, GNCharacter.cpp:970). So every peek beat must sit
+//     reason=light-off`, GNCharacter.cpp:1578). So every peek beat must sit
 //     inside a lit window or the receipt carries a refusal instead of a verb.
 //
 // ===========================================================================
@@ -128,15 +149,15 @@
 //     `BatteryLowFraction 0.20` x `FlashlightBatteryCapacity 480` = 96 and
 //     calls that "96 s of lit time". 96 is the CHARGE REMAINING at the band
 //     edge, not the time taken to reach it: `GetBatteryBand()`
-//     (GNCharacter.cpp:1333-1335) compares `FlashlightBatterySeconds / 480`
+//     (GNCharacter.cpp:1954-1956) compares `FlashlightBatterySeconds / 480`
 //     against 0.20, so the band opens when `FlashlightBatterySeconds < 96`, and
 //     from full at `FlashlightBatteryDrainRate` 1.0/s
-//     (GNCharacter.cpp:1213) that is `480 - 96` = **384 s**. A night is
+//     (GNCharacter.h:864) that is `480 - 96` = **384 s**. A night is
 //     `6 x RealSecondsPerGameHour` = `6 x 60` = 360 s
-//     (GrandpaNightGameMode.h:328), so with the torch lit from t=0 the night
+//     (GrandpaNightGameMode.h:416), so with the torch lit from t=0 the night
 //     ends at 120 units = 25 % - still band `full`, never flickering.
-//     CONSEQUENCE: `bFlickering` (GNCharacter.cpp:1508) never becomes true in a
-//     standard night, so the dying-torch noise at :1558 NEVER FIRES, and the
+//     CONSEQUENCE: `bFlickering` (GNCharacter.cpp:2143) never becomes true in a
+//     standard night, so the dying-torch noise at :2193 NEVER FIRES, and the
 //     plan's "backup unblock" - hold the torch for 96 s and get a 0.35 Stalk -
 //     DOES NOT EXIST. Asserting it would be asserting a phantom.
 // (b) `SetListening` killing the torch (item 1) means the plan's own script -
@@ -184,10 +205,10 @@
 //     `FallDeathHeight` never fired - see item 3 of the trap list below.
 //  3. X IS MONOTONIC DECREASING AND THE ARITHMETIC MATCHES `MaxWalkSpeed`. The
 //     two pre-chase walk holds are 8 s crouched and 3 s upright, against
-//     `MaxWalkSpeedCrouched` 110 (GNCharacter.cpp:69) and `WalkSpeed` 240
-//     (GNCharacter.h:715): 8*110 + 3*240 = **1600 cm**, and the log shows
+//     `MaxWalkSpeedCrouched` 110 (GNCharacter.cpp:73) and `WalkSpeed` 240
+//     (GNCharacter.h:941): 8*110 + 3*240 = **1600 cm**, and the log shows
 //     -2500 -> -4090 = **1590 cm**. Then the 16 s sprint hold against
-//     `SprintSpeed` 400 (GNCharacter.h:727) plus a walk, with stamina cutting in
+//     `SprintSpeed` 400 (GNCharacter.h:953) plus a walk, with stamina cutting in
 //     and out at :3446 and :3451, covers -4090 -> -8282 = **4192 cm** over
 //     12.58 s = 333 cm/s average. Both agree to under 1%.
 //     **The pawn was not teleported, not moved by a path, and not shoved off by
@@ -199,7 +220,7 @@
 //     three, and a reader hunting for them will find nothing.
 //
 // THE TRAP THAT MADE IT INVISIBLE FOR A WEEK: `FallDeathHeight` 150
-// (GNCharacter.h:1092) is checked in `Landed()` (GNCharacter.cpp:792-797), which
+// (GNCharacter.h:1325) is checked in `Landed()` (GNCharacter.cpp:955-965), which
 // runs on LANDING. A pawn that leaves the world never lands, so the product's own
 // fall-death safety net never fires, the pawn never dies, and the night resolves
 // `OnNightSurvived` - logged once in this very file at `night survived` - with a
@@ -275,7 +296,7 @@ class AGNCharacter;
  *
  * The values are hand-rolled names in the log rather than
  * `StaticEnum<>::GetValueAsString`, for the reason the project already gives at
- * GNCharacter.cpp:24-25 and GNThreat.cpp:26-37: a fixed string per value is
+ * GNCharacter.cpp:24-25 and GNThreat.cpp:30-33: a fixed string per value is
  * what keeps `grep "\[GNLog\] verbdriver beat="` working across a UHT rename.
  */
 UENUM(BlueprintType)
@@ -285,7 +306,7 @@ enum class EGNVerbDriverVerb : uint8
 	Wait,
 
 	/** `ACharacter::Jump()`. The Charge unblock: landing emits
-	 *  `LandingNoiseLoudness` 0.9 (GNCharacter.cpp:756), above the charge
+	 *  `LandingNoiseLoudness` 0.9 (GNCharacter.cpp:973, field GNCharacter.h:1337), above the charge
 	 *  threshold 0.75, with no movement input required. */
 	Jump,
 
@@ -310,8 +331,10 @@ enum class EGNVerbDriverVerb : uint8
  * One scripted verb.
  *
  * Two kinds, told apart by DurationSeconds alone - see the header's DURATION
- * paragraph. A row with a duration is a HOLD whose state is re-applied every
- * tick; a row without one fires exactly once.
+ * paragraph. A row with a duration is a HOLD: its state is re-asserted for the
+ * window (re-applied every tick on Walk and Sprint, latched on the other four)
+ * and released at the end. A row without one fires exactly once - including a
+ * hold-channel verb, whose zero-duration row is an instant that arms no channel.
  */
 USTRUCT(BlueprintType)
 struct FGNVerbDriverBeat
@@ -329,7 +352,9 @@ struct FGNVerbDriverBeat
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grandpa|VerbDriver", meta = (Units = "s", ClampMin = "0.0"))
 	float StartTimeSeconds = 0.0f;
 
-	/** 0 = instant, fires once. > 0 = hold, re-applied every tick for this long. */
+	/** 0 = instant, fires once and arms nothing (a hold-channel verb included).
+	 *  > 0 = hold: the on side is applied now, re-asserted for this long, and the
+	 *  off side applied at the end. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grandpa|VerbDriver", meta = (Units = "s", ClampMin = "0.0"))
 	float DurationSeconds = 0.0f;
 
@@ -346,21 +371,32 @@ struct FGNVerbDriverBeat
  * the call, never an assumption about what the call did. `bStateReadBack` is
  * the pawn's own state predicate for that verb - `IsCrouched()`,
  * `IsListening()`, `IsPeeking()`, `IsFlashlightOn()`, `IsChaseSprintActive()`,
- * or "the movement component says MOVE_Falling" for a jump. If a verb were
- * refused by the product, this field says so and the receipt is honest instead
- * of quiet.
+ * or the engine's jump-intent flag `bPressedJump` for a jump. (The jump reads
+ * INTENT because the MOVE_Falling transition happens on the next movement
+ * update, so a synchronous mode read could not observe it - RV10-F1.) If a verb
+ * were refused by the product, this field says so and the receipt is honest
+ * instead of quiet.
  *
  * `NoiseLoudness` is read off the PAWN's getter (`GetLandingNoiseLoudness`,
  * `GetGaitNoiseLoudness`), not written here, so retuning the ladder in
  * GNCharacter moves these numbers and any test asserting a threshold fails.
- * It is 0 for a verb that makes no noise, and `bProductLogsNoise` is false for
- * four of the five emitters - see the header's FORGES NOTHING section.
+ * It is 0 for a verb that makes no noise; for Jump and Crouch it is the
+ * loudness of the LATER event (the landing, the next crouched footstep), and
+ * for Sprint it is the arbitrated figure the pawn would emit on this frame.
+ * `bProductLogsNoise` is true only on the footstep path and means MAY - see
+ * the header's FORGES NOTHING section.
  */
 USTRUCT(BlueprintType)
 struct FGNVerbDriverBeatResult
 {
 	GENERATED_BODY()
 
+	/** Index into the VALIDATED, START-SORTED `Script`, not the input array.
+	 *  `FGNVerbDriverRejection::BeatIndex` is an INPUT index, so the two
+	 *  structures publish different numbering under one field name (RV10-F14):
+	 *  for a table authored out of order, `verbdriver REFUSED beat=3` and
+	 *  `verbdriver beat=3` can name different rows. Correlate by `Label` when
+	 *  both appear in one receipt. */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	int32 BeatIndex = INDEX_NONE;
 
@@ -376,14 +412,19 @@ struct FGNVerbDriverBeatResult
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	float DurationSeconds = 0.0f;
 
-	/** Driver-clock time the onset fired on. Differs from StartTimeSeconds by up
-	 *  to one frame, and that difference is worth having in the log: it is how a
-	 *  reader tells a beat that fired late from one that was mistimed. */
+	/** Driver-clock time the onset was APPLIED at: the advance's target time,
+	 *  i.e. the driver clock when BeginBeat ran. At the driver's own 60 Hz tick
+	 *  that differs from StartTimeSeconds by at most one frame; a coarse caller
+	 *  (a test stepping straight to 10.1 s) stamps every due onset with that
+	 *  endpoint, so the difference can be the whole advance. The beat log prints
+	 *  the authored start beside it as `authored=%.2f`, so a slip is visible
+	 *  rather than inferred. RV10-F6: this used to be stamped with the
+	 *  PRE-advance clock, which made a beat authored at t=10 log `t_script=0.00`. */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	float AppliedAtScriptSeconds = 0.0f;
 
 	/** `UWorld::GetTimeSeconds()` at the same moment, so a receipt can be lined
-	 *  up against `[GNLog] night clock hour=` (GrandpaNightGameMode.cpp:2075). */
+	 *  up against `[GNLog] night clock hour=` (GrandpaNightGameMode.cpp:3388). */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	float AppliedAtWorldSeconds = 0.0f;
 
@@ -395,9 +436,14 @@ struct FGNVerbDriverBeatResult
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	bool bStateReadBack = false;
 
-	/** Times the hold was re-applied. 1 for an instant verb, N for a hold that
-	 *  ran N ticks. A hold that reads 1 across a multi-second window is the
-	 *  exact defect the header's DURATION paragraph describes. */
+	/** Re-applications folded in when the hold closed. 0 for an instant verb -
+	 *  and also 0 for the four LATCHED holds (`Crouch`, `Peek`, `Listen`,
+	 *  `HoldFlashlight`), which are not re-asserted. Only the two re-applied
+	 *  channels (`Walk`, `Sprint`) accumulate here. A Walk hold that reads 1
+	 *  across a multi-second window is the defect the DURATION paragraph
+	 *  describes; for the latched verbs read `bStateReadBack` instead.
+	 *  (RV10-F11: this field previously claimed "N for a hold that ran N ticks"
+	 *  for all six verbs.) */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	int32 HoldTicks = 0;
 
@@ -407,15 +453,21 @@ struct FGNVerbDriverBeatResult
 	float NoiseLoudness = 0.0f;
 
 	/** `AGNThreat::HearingRange` x NoiseLoudness - the radius at which
-	 *  `UAISense_Hearing`'s range test admits it (GNThreat.h:98, :83). */
+	 *  `UAISense_Hearing`'s range test admits it (GNThreat.h:80-85). The range
+	 *  is the CDO's, not a live threat's, so a `BP_Threat` override of
+	 *  `HearingRange` makes this number stale while the emitted loudness is still
+	 *  right (RV10-F8; whether the shipped Blueprint overrides it is UNVERIFIED). */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	float AudibleRadiusCm = 0.0f;
 
-	/** Whether the PRODUCT writes a `[GNLog]` line for this noise. Only
-	 *  footsteps do (GNCharacter.cpp:1639). Landing and the dying torch go
-	 *  through `MakeNoiseForAI` (:1649-1652), which has no log statement at
-	 *  all - their only observable is `[GNLog] threat state -> ...`
-	 *  (GNThreat.cpp:1141). */
+	/** Whether the PRODUCT MAY write a `[GNLog]` line for this noise - "may", not
+	 *  "does". Only footsteps have a line at all, and even that one is gated on a
+	 *  loudness change plus a 100 cm cooldown, so a beat's line can legitimately
+	 *  never appear. Landing and the dying torch go through `MakeNoiseForAI`
+	 *  (GNCharacter.cpp:2279-2282), which has no log statement at all - their only
+	 *  observable is `[GNLog] threat state -> ...` (GNThreat.cpp:1610).
+	 *  RV10-F8: the name is kept (it is part of the struct's Blueprint surface and
+	 *  the `product_logs_noise=` log token), but read it as MAY. */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	bool bProductLogsNoise = false;
 
@@ -438,6 +490,10 @@ struct FGNVerbDriverRejection
 {
 	GENERATED_BODY()
 
+	/** Index into the INPUT array passed to `SetScript`, BEFORE validation and
+	 *  sorting (RV10-F14). `FGNVerbDriverBeatResult::BeatIndex` indexes the
+	 *  sorted `Script` instead, so the two `beat=` numbers are different spaces.
+	 *  The REFUSED line prints this one - the only index a rejected row has. */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	int32 BeatIndex = INDEX_NONE;
 
@@ -447,9 +503,11 @@ struct FGNVerbDriverRejection
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	float StartTimeSeconds = 0.0f;
 
-	/** `past-night-end`, `negative-start`, `negative-duration`, or
-	 *  `no-pawn`. A machine-readable token, per the project's refusal
-	 *  convention (GNMenuSystem.cpp:12-16). */
+	/** `past-night-end`, `negative-start`, or `negative-duration`. A
+	 *  machine-readable token, per the project's refusal convention
+	 *  (GNMenuSystem.cpp:12-16). `no-pawn` is NOT in this set (RV10-F11): a
+	 *  missing pawn freezes the clock and emits its own warning, but it is a
+	 *  runtime condition of an advance, not a verdict on a row. */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|VerbDriver")
 	FName Reason;
 
@@ -487,6 +545,12 @@ public:
 	 * installed. Everything else is sorted by start time, so a table may be
 	 * authored in any order.
 	 *
+	 * RELEASE FIRST: any live hold is closed with its off side before the old
+	 * table is replaced, so this is safe to call mid-run. Without that, the
+	 * channel arrays held indexes into the array being replaced, and the next
+	 * advance read `Script[Active]` with a stale index - a range-check trip or, in
+	 * range, the wrong row's off side (RV10-F3/F7).
+	 *
 	 * Validation here rather than at fire time is the point: a bad row is a
 	 * table-authoring error, it is knowable before the night begins, and
 	 * reporting it once is worth more than skipping it silently 200 rows later.
@@ -509,7 +573,7 @@ public:
 	const TArray<FGNVerbDriverBeat>& GetScript() const { return Script; }
 
 	/** Length of the night in seconds. Default 360, which is
-	 *  `6 x RealSecondsPerGameHour` at the shipped 60 s (GrandpaNightGameMode.h:328).
+	 *  `6 x RealSecondsPerGameHour` at the shipped 60 s (GrandpaNightGameMode.h:416).
 	 *  A beat starting at or after this is rejected as `past-night-end`. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|VerbDriver")
 	void SetNightDurationSeconds(float InSeconds) { NightDurationSeconds = InSeconds; }
@@ -523,12 +587,12 @@ public:
 	 *
 	 * Times are chosen against measured values, and two of them are load-bearing:
 	 *
-	 *   t=8   Jump. `LandingNoiseLoudness` 0.9 (GNCharacter.h:1104) >=
-	 *         `ChargeHearingThreshold` 0.75 (GNThreat.h:67), so ONE jump opens
+	 *   t=8   Jump. `LandingNoiseLoudness` 0.9 (GNCharacter.h:1337) >=
+	 *         `ChargeHearingThreshold` 0.75 (GNThreat.h:66), so ONE jump opens
 	 *         the Charge gate with no movement at all. Apex is
 	 *         `JumpZVelocity^2 / (2*980)` = 480^2/1960 = 117.6 cm
-	 *         (GNCharacter.cpp:113), far under `FallDeathHeight` 150
-	 *         (GNCharacter.h:1092), so the pawn survives it.
+	 *         (GNCharacter.cpp:156), far under `FallDeathHeight` 150
+	 *         (GNCharacter.h:1325), so the pawn survives it.
 	 *   t=10  Torch on, and it is released at t=115. Proves the drain by the
 	 *         charge VALUE falling: 105 s at 1.0/s, so `[GNLog] flashlight off
 	 *         battery=375.00/480.00` is the receipt. It does NOT reach the low
@@ -539,10 +603,11 @@ public:
 	 *         comparison and not decoration.
 	 *   t=21  Walk. 0.55 >= 0.30, so this is the STALK evidence.
 	 *   t=25  Peek, 25..27. Inside the lit window, so it is not refused at
-	 *         GNCharacter.cpp:970.
+	 *         GNCharacter.cpp:1578.
 	 *   t=62  Sprint + walk, 62..78. Must sit inside CHASE_1, which the GameMode
-	 *         opens at hour 1.0 = t 60 for `DurationSeconds` 20
-	 *         (GrandpaNightGameMode.cpp:136-137) and closes at :1567. Outside
+	 *         opens at hour 1.0 = t 60 for `DurationSeconds` 20 (rule row at
+	 *         GrandpaNightGameMode.cpp:154-160; the gate is opened in
+	 *         StartChaseBeat at :2573 and closed in EndChaseBeat at :2673). Outside
 	 *         that window `UpdateSprint` refuses and `SetSprintHeld` achieves
 	 *         nothing. 1.65 >= 0.75, so this is the second CHARGE evidence and the
 	 *         loudest verb in the game.
@@ -571,7 +636,7 @@ public:
 	 * Run the script forward to an absolute driver-clock time.
 	 *
 	 * PUBLIC, and this is the same reason `AGNCharacter::UpdateFlashlightBattery`
-	 * is public (GNCharacter.h:264-278, "public so the automation suite can
+	 * is public (GNCharacter.h:318-334, "public so the automation suite can
 	 * drive it"): an actor's Tick needs a world tick, and a headless fixture has
 	 * none, so without this seam every assertion about the script would be an
 	 * assertion about a test's own re-implementation of it.
@@ -583,8 +648,14 @@ public:
 
 	/** Clear the clock, the results and the "finished" latch, keeping the script.
 	 *  A second night in the same editor needs this; `gn.night.autoplay` is
-	 *  one-shot per launch (GNMenuSystem.cpp:1944) so a driver re-armed by hand
-	 *  is the only way to get a second night, and it should start clean. */
+	 *  one-shot per launch (GNMenuSystem.cpp:2922-2935) so a driver re-armed by hand
+	 *  is the only way to get a second night, and it should start clean.
+	 *
+	 *  It also RELEASES any live hold with its off side (RV10-F3 - the documented
+	 *  re-arm path used to abandon one latched), resets the per-run floor-guard
+	 *  counter, and clears the rescue point even when `SetFloorZ` configured the
+	 *  datum. The session defect counters are deliberately NOT cleared; see
+	 *  `GetFloorGuardTripCount()`. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|VerbDriver")
 	void ResetRun();
 
@@ -599,14 +670,18 @@ public:
 
 	const TArray<FGNVerbDriverRejection>& GetRejections() const { return Rejections; }
 
-	/** Onsets that actually fired. Equal to the number of rows that were neither
-	 *  rejected nor left un-run. */
+	/** Records written: one per row that fired, plus one per explicit `Stop*` row
+	 *  that had no active hold to close. A `Stop*` row that DOES close an active
+	 *  hold adds no record of its own - the hold it closed already has one - so
+	 *  this is not "rows minus rejected" for a script containing explicit stops
+	 *  (RV10-F11). */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
 	int32 GetAppliedBeatCount() const { return BeatResults.Num(); }
 
-	/** Total re-applications across every hold. The number that catches a
-	 *  one-shot `AddMovementInput`: a hold that ran many seconds and reports 1
-	 *  never actually held.
+	/** Total re-applications of the WALK channel (channel 0). The number that
+	 *  catches a one-shot `AddMovementInput`: a walk hold that ran many seconds
+	 *  and reports 1 never actually held. Sprint's re-applications are counted per
+	 *  channel and never reach this total (RV10-F11).
 	 *
 	 *  ⛔ A run that tripped the floor guard reports a count SHORTER than its hold
 	 *  windows, because a suppressed tick is not a re-application. That shortfall
@@ -650,6 +725,14 @@ public:
 	 * will not follow it down. It also survives `ResetRun`, because an explicit
 	 * configuration that a re-arm silently discarded would be a configuration
 	 * that could be lost by pressing the wrong button.
+	 *
+	 * WHAT IT DOES NOT DO (RV10-F10, a known residual): it sets a datum, not a
+	 * rescue point. `LastSafeLocation` is seeded by the first grounded, in-bounds
+	 * sample, so a driver armed with a configured floor whose pawn is ALREADY
+	 * below `FloorZ - FloorMarginCm` on the first advance trips before any sample
+	 * and restores to `FVector::ZeroVector`. That is the bad-spawn case, and it
+	 * is documented rather than fixed here: a setter with no pawn cannot know
+	 * where "safe" is.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|VerbDriver")
 	void SetFloorZ(float InFloorZ)
@@ -671,16 +754,16 @@ public:
 	 *  project's own rule forbids it - the one written on `GetBatteryChargeSeconds`
 	 *  below: a number with two owners, one of them a comment, cannot fail when the
 	 *  designer moves the real one. And the real one is UNREACHABLE from here:
-	 *  `FallDeathHeight` is `private` in `AGNCharacter` (GNCharacter.h:851 opens
-	 *  `private`, :1092 declares the field) and there is NO public getter for it -
+	 *  `FallDeathHeight` is `private` in `AGNCharacter` (GNCharacter.h:1077 opens
+	 *  `private`, :1325 declares the field) and there is NO public getter for it -
 	 *  measured this session, zero `Fall` members in the whole `public` section. So
 	 *  no test can read it and an equality assertion against it cannot be written at
 	 *  all. (The same is true of `WalkSpeed` and `SprintSpeed`, which are
-	 *  `protected` at :715 and :727 - citable, not callable.)
+	 *  `protected` at :941 and :953 - citable, not callable.)
 	 *
 	 *  What is true, and is the actual rationale: `Landed()` calls
 	 *  `TriggerDeath()` when a drop exceeds `FallDeathHeight` 150
-	 *  (GNCharacter.cpp:792-797), so 150 cm is the depth past which the product
+	 *  (GNCharacter.cpp:955-965), so 150 cm is the depth past which the product
 	 *  stops caring whether the night is still recoverable. The margin sits there
 	 *  so containment fires no LATER than that. If a designer moves
 	 *  `FallDeathHeight`, the guard keeps working and this rationale weakens - it
@@ -704,6 +787,14 @@ public:
 	 * it: "did this ever happen" is the question a reader of a saved log asks
 	 * across a whole editor session, and a counter that resets is a counter that
 	 * can be made to read zero.
+	 *
+	 * ⛔ SO THIS IS A SESSION TOTAL, NOT A NIGHT VERDICT (RV10-F9). The terminal
+	 * line prints the per-night number separately as
+	 * `floor_guard_trips_this_run=`, and even that one is only the DRIVER's count:
+	 * `AGNCharacter::UpdateFloorContainment` runs its own guard with its own
+	 * policy and can rescue the pawn first, so a night that reads zero here must
+	 * also be searched for `character PAWN_BELOW_FLOOR` before it is called
+	 * containment-clean.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
 	int32 GetFloorGuardTripCount() const { return FloorGuardTrips; }
@@ -744,17 +835,17 @@ public:
 	 *
 	 * ⛔ WHY THERE IS NO "SECONDS UNTIL THE LOW BAND" FUNCTION HERE, when the
 	 * header of this file spends a paragraph on that number: because the two
-	 * tunables it would need are `BatteryLowFraction` (GNCharacter.h:660) and
-	 * `FlashlightBatteryDrainRate` (:638), and NEITHER has a public getter -
+	 * tunables it would need are `BatteryLowFraction` (GNCharacter.h:886) and
+	 * `FlashlightBatteryDrainRate` (:864), and NEITHER has a public getter -
 	 * the battery section's public surface is capacity, seconds, normalized,
-	 * exhausted and band (`:193`, `:198`, `:203`, `:239`, `:243`).
+	 * exhausted and band (`:293`, `:297`, `:247`, `:252`, `:257`).
 	 *
 	 * A function returning 384 would therefore have to hardcode 0.20 and 1.0,
 	 * and that is exactly the failure this project documents at
-	 * GNCharacter.h:409-421: a number with two owners, one of them a comment,
-	 * which cannot fail when the designer moves the real one. So the driver
+	 * GNCharacter.cpp:2257-2263: one number, two owners, and the copy cannot fail
+	 * when the designer moves the real one. So the driver
 	 * REPORTS the charge it measures and leaves every band claim to the
-	 * product's own `[GNLog] battery band ...` line (GNCharacter.cpp:1488), which
+	 * product's own `[GNLog] battery band ...` line (GNCharacter.cpp:2123), which
 	 * reads the real tunable.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
@@ -790,14 +881,39 @@ private:
 	 *           :530), so a one-shot call accelerates once and then coasts, and a
 	 *           coasting pawn never crosses the 120 cm footstep gate.
 	 *    Sprint re-applies `SetSprintHeld(true)`. That setter only records that
-	 *           the key is down (:495) and is arbitrated per frame by
-	 *           `UpdateSprint` (:320), so re-asserting it is exactly what
+	 *           the key is down (GNCharacter.cpp:1744-1750) and is arbitrated per
+	 *           frame by `UpdateSprint` (:527), so re-asserting it is exactly what
 	 *           holding LeftShift does.
 	 *
 	 *  Crouch, Peek, Listen and Flashlight are NOT re-asserted. They are plain
 	 *  latched state setters whose effect persists until something changes it,
-	 *  so a second call per frame would be a redundant write at best. */
-	void ReapplyActiveHolds(float AtScriptSeconds);
+	 *  so a second call per frame would be a redundant write at best.
+	 *
+	 *  CALL COUNT, stated because it looks like a bug and is now a pinned
+	 *  contract (RV10-F6): an advance that fires an onset re-applies TWICE - once
+	 *  inside `BeginBeat`, so that onset's own `state_readback` sees its input,
+	 *  and once from `AdvanceScriptTo` - and a closing advance applies zero times,
+	 *  because closures run before this call. `HoldTicks` therefore counts
+	 *  advance calls by compensation, and
+	 *  `GNVerbDriverTests.cpp` pins `HoldTicks >= Steps`. Do not "clean up" the
+	 *  double apply without deciding the tick semantics and changing that test;
+	 *  the double apply itself is physics-safe (ScaleInputAcceleration clamps the
+	 *  accumulated vector, CharacterMovementComponent.cpp:8152). */
+	void ReapplyActiveHolds();
+
+	/** Apply a verb's "off" side. Shared by `EndBeat` (a hold's documented
+	 *  release) and `BeginBeat`'s explicit-Stop arm (a `Stop*`/`UnCrouch`/
+	 *  `ReleaseFlashlight` row with no hold running), so the two paths that can
+	 *  release a verb cannot apply different calls. Walk needs none: ceasing to
+	 *  add input IS the release. */
+	void ApplyOffSideVerb(AGNCharacter& Pawn, EGNVerbDriverVerb Verb);
+
+	/** Close every live hold through `EndBeat`, applying each off side and
+	 *  folding its tick count. Called by `SetScript` and `ResetRun` BEFORE they
+	 *  discard the state those holds refer to, so a mid-run re-arm cannot leave
+	 *  the pawn latched; `EndBeat` validates each index and no-ops on a stale
+	 *  one. */
+	void ReleaseActiveHolds(float AtScriptSeconds);
 
 	/** The loudness this verb is expected to emit, read off the pawn. Returns 0
 	 *  for a verb that makes none, and `bOutLogsNoise` says whether the product
@@ -942,10 +1058,10 @@ private:
 	float FloorMarginCm = 150.0f;
 
 	/** How far ahead of the pawn the probe looks. 200 cm against a capsule radius
-	 *  of 34 (`GNCharacter.cpp:43 InitCapsuleSize(34.0f, 82.0f)`), so the probe
+	 *  of 34 (`GNCharacter.cpp:47 InitCapsuleSize(34.0f, 82.0f)`), so the probe
 	 *  reaches 166 cm - nearly five capsule radii - past the leading edge, which is
 	 *  more than the pawn covers while braking from `SprintSpeed` 400
-	 *  (`GNCharacter.h:727`). A property, not a constant, because that ratio is
+	 *  (`GNCharacter.h:953`). A property, not a constant, because that ratio is
 	 *  the thing to retune if either number moves. */
 	UPROPERTY()
 	float FloorProbeAheadCm = 200.0f;
@@ -971,6 +1087,11 @@ private:
 	UPROPERTY()
 	int32 FloorGuardTrips = 0;
 
+	/** Trips THIS RUN. Cleared by `ResetRun`; `FloorGuardTrips` above is not.
+	 *  Printed on the FINISHED line as `floor_guard_trips_this_run=` (RV10-F9). */
+	UPROPERTY()
+	int32 RunFloorGuardTrips = 0;
+
 	UPROPERTY()
 	int32 FloorProbeBlocks = 0;
 
@@ -980,10 +1101,16 @@ private:
 	UPROPERTY()
 	FString LastFloorGuardTrip;
 
-	/** The grounded transform the guard restores the pawn to: where the driver first
-	 *  found it, X and Y included. A FULL transform and not a Z, because a rescue
-	 *  that only fixed the height would drop the pawn at a different X and Y and
-	 *  call that a containment fix. Frozen with the datum, for the same reason. */
+	/** The grounded transform the guard restores the pawn to, X and Y included. A
+	 *  FULL transform and not a Z, because a rescue that only fixed the height
+	 *  would drop the pawn at a different X and Y and call that a containment fix.
+	 *
+	 *  NOT frozen with the datum (RV10-F11): it is REFRESHED on every grounded,
+	 *  in-bounds sample, so a late-night trip returns the pawn to where it had
+	 *  legitimately walked rather than to the spawn. "In-bounds" means at or above
+	 *  `FloorZ - FloorMarginCm` AND, once the probe is armed, a floor actually
+	 *  under the pawn - height alone recorded positions over a hole (RV10-F4).
+	 *  Cleared by `ResetRun` even when `SetFloorZ` configured the datum. */
 	UPROPERTY()
 	FVector LastSafeLocation = FVector::ZeroVector;
 

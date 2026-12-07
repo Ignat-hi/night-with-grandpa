@@ -1,0 +1,168 @@
+{
+ "phase": "done",
+ "frame": 272,
+ "errors": [
+  "get_editor_property('bounds',): GNThreat: Failed to find property 'bounds' for attribute 'bounds' on 'BP_Threat_C'",
+  "get_editor_property('relative_scale3d',): GNThreat: Failed to find property 'relative_scale3d' for attribute 'relative_scale3d' on 'BP_Threat_C'",
+  "get_editor_property('relative_location',): GNThreat: Failed to find property 'relative_location' for attribute 'relative_location' on 'BP_Threat_C'",
+  "get_editor_property('relative_rotation',): GNThreat: Failed to find property 'relative_rotation' for attribute 'relative_rotation' on 'BP_Threat_C'",
+  "get_editor_property('visible',): GNThreat: Failed to find property 'visible' for attribute 'visible' on 'BP_Threat_C'",
+  "get_editor_property('hidden_in_game',): GNThreat: Failed to find property 'hidden_in_game' for attribute 'hidden_in_game' on 'BP_Threat_C'",
+  "get_editor_property('visible_in_game',): GNThreat: Failed to find property 'visible_in_game' for attribute 'visible_in_game' on 'BP_Threat_C'",
+  "get_editor_property('is_active',): GNThreat: Failed to find property 'is_active' for attribute 'is_active' on 'BP_Threat_C'",
+  "get_editor_property('hidden_in_game',): GNThreat: Failed to find property 'hidden_in_game' for attribute 'hidden_in_game' on 'BP_Threat_C'",
+  "get_editor_property('bounds',): SkeletalMeshComponent: Failed to find property 'bounds' for attribute 'bounds' on 'SkeletalMeshComponent'",
+  "get_editor_property('visible_in_game',): SkeletalMeshComponent: Failed to find property 'visible_in_game' for attribute 'visible_in_game' on 'SkeletalM",
+  "get_editor_property('is_active',): SkeletalMeshComponent: Failed to find property 'is_active' for attribute 'is_active' on 'SkeletalMeshComponent",
+  "get_editor_property('hidden',): SkeletalMeshComponent: Failed to find property 'hidden' for attribute 'hidden' on 'SkeletalMeshComponent'",
+  "get_editor_property('bounds',): GNCharacter: Failed to find property 'bounds' for attribute 'bounds' on 'GNCharacter'",
+  "get_editor_property('relative_scale3d',): GNCharacter: Failed to find property 'relative_scale3d' for attribute 'relative_scale3d' on 'GNCharacter'",
+  "get_editor_property('relative_location',): GNCharacter: Failed to find property 'relative_location' for attribute 'relative_location' on 'GNCharacter'",
+  "get_editor_property('relative_rotation',): GNCharacter: Failed to find property 'relative_rotation' for attribute 'relative_rotation' on 'GNCharacter'",
+  "get_editor_property('visible',): GNCharacter: Failed to find property 'visible' for attribute 'visible' on 'GNCharacter'",
+  "get_editor_property('hidden_in_game',): GNCharacter: Failed to find property 'hidden_in_game' for attribute 'hidden_in_game' on 'GNCharacter'",
+  "get_editor_property('visible_in_game',): GNCharacter: Failed to find property 'visible_in_game' for attribute 'visible_in_game' on 'GNCharacter'",
+  "get_editor_property('is_active',): GNCharacter: Failed to find property 'is_active' for attribute 'is_active' on 'GNCharacter'",
+  "get_editor_property('hidden_in_game',): GNCharacter: Failed to find property 'hidden_in_game' for attribute 'hidden_in_game' on 'GNCharacter'"
+ ],
+ "result": {
+  "threat_actor": {
+   "label": "threat actor",
+   "class": "BP_Threat_C",
+   "origin": [
+    0.0,
+    2600.0,
+    116.0
+   ],
+   "bounds": {
+    "origin": [
+     82.03,
+     2682.03,
+     116.0
+    ],
+    "extent": [
+     144.25,
+     144.25,
+     96.0
+    ],
+    "api": "get_actor_bounds",
+    "max_extent_cm": 144.24978336205595
+   },
+   "scale": null,
+   "vis": {
+    "actor.hidden": false
+   },
+   "raw": {
+    "get_actor_bounds": "(<Struct 'Vector' (0x00000002423D73A0) {x: 82.028910, y: 2682.028979, z: 116.000000}>, <Struct 'Vector' (0x00000002423D78F0) {x: 144.249783, y: 144.249783, z: 96.000000}>)"
+   }
+  },
+  "threat_comp": {
+   "label": "threat SkeletalMeshComponent",
+   "class": "SkeletalMeshComponent",
+   "origin": null,
+   "bounds": null,
+   "scale": null,
+   "vis": {
+    "visible": true,
+    "hidden_in_game": false,
+    "is_visible": true,
+    "actor.hidden_in_game": false
+   },
+   "raw": {
+    "scale": [
+     1.01,
+     1.01,
+     1.01
+    ],
+    "rel_loc": [
+     0.0,
+     0.0,
+     -96.0
+    ],
+    "rel_rot": [
+     -0.0,
+     -90.0,
+     -0.0
+    ]
+   }
+  },
+  "mesh_asset": "GN_Grandpa_v43",
+  "num_bones": 25,
+  "pawn": {
+   "label": "player pawn",
+   "class": "GNCharacter",
+   "origin": [
+    0.0,
+    -1000.0,
+    101.28
+   ],
+   "bounds": {
+    "origin": [
+     0.0,
+     -1000.0,
+     159.28
+    ],
+    "extent": [
+     1010.0,
+     1010.0,
+     1010.0
+    ],
+    "api": "get_actor_bounds",
+    "max_extent_cm": 1010.0
+   },
+   "scale": null,
+   "vis": {
+    "actor.hidden": false
+   },
+   "raw": {
+    "get_actor_bounds": "(<Struct 'Vector' (0x00000002423D7940) {x: 0.000000, y: -1000.000000, z: 159.279996}>, <Struct 'Vector' (0x00000002423D7990) {x: 1010.000000, y: 1010.000000, z: 1010.000000}>)"
+   }
+  },
+  "pc_view_target": "<Object '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.GNCharacter_0' (0x000000029B5A8400) Cl",
+  "camera": {
+   "loc": [
+    0.0,
+    -1000.0,
+    159.28
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    -0.0
+   ],
+   "fov": 90.0
+  },
+  "dist_cam_to_actor_cm": 3600.26,
+  "proj_origin": {
+   "ok": true,
+   "raw": [
+    762.999,
+    427.867
+   ]
+  },
+  "proj_chest": {
+   "ok": true,
+   "raw": [
+    762.999,
+    406.583
+   ]
+  },
+  "proj_head": {
+   "ok": true,
+   "raw": [
+    762.999,
+    390.62
+   ]
+  },
+  "pawn_fwd_from_rot": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pawn_loc": [
+   0.0,
+   -1000.0,
+   101.28
+  ]
+ }
+}

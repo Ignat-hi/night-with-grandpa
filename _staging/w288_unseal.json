@@ -1,0 +1,44 @@
+{
+ "errors": [],
+ "ops": {
+  "islands": {
+   "skirt_verts": 10259,
+   "hood_verts": 6372
+  },
+  "faces_in_skirt_cut": 4018,
+  "skirt_top_after_cm": 138.2,
+  "verts_removed": 1850,
+  "weights_lost_by_group": {
+   "clavicle.L": 827,
+   "clavicle.R": 782,
+   "spine_03": 205,
+   "spine_02": 36
+  },
+  "faces": [
+   32449,
+   28431
+  ],
+  "verts": [
+   16631,
+   14781
+  ]
+ },
+ "shots": [
+  {
+   "tag": "body_front",
+   "png": "E:/GNight/_staging\\w288_body_front.png"
+  },
+  {
+   "tag": "cloak_three_quarter",
+   "png": "E:/GNight/_staging\\w288_cloak_three_quarter.png"
+  },
+  {
+   "tag": "collar",
+   "png": "E:/GNight/_staging\\w288_collar.png"
+  },
+  {
+   "tag": "head_front",
+   "png": "E:/GNight/_staging\\w288_head_front.png"
+  }
+ ]
+}

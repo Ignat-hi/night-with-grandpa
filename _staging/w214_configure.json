@@ -1,0 +1,134 @@
+{
+ "errors": [],
+ "phase": "done",
+ "has_configure": true,
+ "configure": {
+  "failures": "",
+  "stages": [
+   {
+    "stage": "before",
+    "b_passed": null,
+    "notes": "dt=0.03300 substeps=1 (engine defaults: dt=0.03300 substeps=1)",
+    "numbers": {
+     "before_time_step": 0.032999999821186066,
+     "before_sub_steps": 1.0
+    }
+   },
+   {
+    "stage": "asset.lod0.solver",
+    "b_passed": null,
+    "notes": "read back gravity_z=-980.7 air=0.0350 dt=0.01667 substeps=4 (engine defaults are dt=0.03300 substeps=1)",
+    "numbers": {
+     "gravity_z": -980.6649780273438,
+     "air_damping": 0.03500000014901161,
+     "time_step": 0.01666666753590107,
+     "sub_steps": 4.0,
+     "solver_elements": 1.0,
+     "lods_elements": 1.0,
+     "expected_time_step": 0.01666666753590107,
+     "expected_sub_steps": 4.0,
+     "verified": 1.0
+    }
+   },
+   {
+    "stage": "asset.readback",
+    "b_passed": null,
+    "notes": "[dt=0.01667 sub=4 OK] ",
+    "numbers": {
+     "sim_models": 1.0,
+     "lods": 1.0,
+     "lods_ok": 1.0
+    }
+   },
+   {
+    "stage": "save",
+    "b_passed": null,
+    "notes": "E:/GNight/Content/GN_Character/CA_GN_Cloak.uasset",
+    "numbers": {
+     "saved": 1.0,
+     "file_bytes_before": 1395461.0,
+     "file_bytes_after": 1395461.0
+    }
+   }
+  ],
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak"
+ },
+ "census_after": {
+  "failures": "",
+  "stages": [
+   {
+    "stage": "load",
+    "b_passed": null,
+    "notes": "/Game/GN_Character/CA_GN_Cloak",
+    "numbers": {
+     "is_chaos_cloth_asset": 1.0
+    }
+   },
+   {
+    "stage": "cast",
+    "b_passed": null,
+    "notes": "class=ChaosClothAsset",
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "num_collections": 1.0
+    }
+   },
+   {
+    "stage": "collections",
+    "b_passed": null,
+    "notes": "PinWeights,MaxDistance,TearMask",
+    "numbers": {
+     "sim_verts": 5153.0,
+     "tethers": 5153.0,
+     "weight_maps": 3.0,
+     "sim_data_valid": 1.0,
+     "render_data_valid": 1.0
+    }
+   },
+   {
+    "stage": "measure",
+    "b_passed": null,
+    "notes": "sim[5153] x=-34.351 y=-21.927 z=12.728 .. x=36.899 y=25.300 z=144.015 | span=(71.250, 47.227, 131.287) max=131.287 | render[5153] span=(71.250, 47.227, 131.287) max=131.287 z=12.728..144.015 | tethers 3027/5153 ref=3.250..103.520 | skim empty=0 bones=16 maxidx=24 wsum=1.0000..1.0000 | kinematic=2126 dynamic=3027 | refbone=spine_02 | gravity_z=-980.7 air=0.0350 dt=0.01667 substeps=4 | density=0.350 damping=0.100 friction=0.800 stretch=100.0 bend=100.0 thickness=1.000 layer=-1",
+    "numbers": {
+     "sim_verts_read": 5153.0,
+     "render_verts_read": 5153.0,
+     "sim_span_x_cm": 71.25,
+     "sim_span_y_cm": 47.22650146484375,
+     "sim_span_z_cm": 131.2869110107422,
+     "sim_span_max_cm": 131.2869110107422,
+     "sim_min_z_cm": 12.72819995880127,
+     "sim_max_z_cm": 144.01510620117188,
+     "render_span_x_cm": 71.25,
+     "render_span_y_cm": 47.22650146484375,
+     "render_span_z_cm": 131.2869110107422,
+     "render_span_max_cm": 131.2869110107422,
+     "render_min_z_cm": 12.72819995880127,
+     "render_max_z_cm": 144.01510620117188,
+     "tethered_sim_verts": 3027.0,
+     "tether_ref_min_cm": 3.2504782676696777,
+     "tether_ref_max_cm": 103.51985168457031,
+     "sim_empty_weights": 0.0,
+     "sim_distinct_bones": 16.0,
+     "sim_bone_max_index": 24.0,
+     "sim_weight_sum_min": 0.9999999403953552,
+     "sim_weight_sum_max": 1.0,
+     "kinematic_verts": 2126.0,
+     "dynamic_verts": 3027.0,
+     "solver_gravity_z": -980.6649780273438,
+     "solver_air_damping": 0.03500000014901161,
+     "solver_time_step": 0.01666666753590107,
+     "solver_sub_steps": 4.0,
+     "fabric_density": 0.3499999940395355,
+     "fabric_damping": 0.10000000149011612,
+     "fabric_friction": 0.800000011920929,
+     "fabric_stretch_weft": 100.0,
+     "fabric_stretch_warp": 100.0,
+     "fabric_bending_weft": 100.0,
+     "fabric_collision_thickness": 1.0,
+     "fabric_layers": -1.0
+    }
+   }
+  ],
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak"
+ }
+}

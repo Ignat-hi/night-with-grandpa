@@ -1,0 +1,44 @@
+{
+  "shot_half_fov_h": 17.7,
+  "shot_fov_h_written": 35.4,
+  "frame_width_deg": 35.4,
+  "tolerance": 0.05,
+  "derived": {},
+  "sequences": {
+    "CS_01_Gate": {
+      "asset_path": "/Game/GrandpaNight/Cutscenes/CS_01_Gate",
+      "writes": [],
+      "camera_bindings_found": 0,
+      "error": "no CineCameraActor spawnable binding"
+    },
+    "CS_02_Factory": {
+      "asset_path": "/Game/GrandpaNight/Cutscenes/CS_02_Factory",
+      "writes": [],
+      "camera_bindings_found": 0,
+      "error": "no CineCameraActor spawnable binding"
+    },
+    "CS_03_Dawn": {
+      "asset_path": "/Game/GrandpaNight/Cutscenes/CS_03_Dawn",
+      "writes": [],
+      "camera_bindings_found": 0,
+      "error": "no CineCameraActor spawnable binding"
+    }
+  },
+  "errors": [
+    "derive: Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/w11b_author_lens.py\", line 146, in <module>\n    eff_w = sensor_w * squeeze\n            ~~~~~~~~~^~~~~~~~~\nTypeError: unsupported operand type(s) for *: 'NoneType' and 'float'\n"
+  ],
+  "cold_read": {
+    "CS_01_Gate": {
+      "bindings": 0,
+      "rows": []
+    },
+    "CS_02_Factory": {
+      "bindings": 0,
+      "rows": []
+    },
+    "CS_03_Dawn": {
+      "bindings": 0,
+      "rows": []
+    }
+  }
+}

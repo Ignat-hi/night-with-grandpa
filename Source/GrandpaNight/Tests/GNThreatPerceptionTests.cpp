@@ -12,7 +12,7 @@
 // "Three states are C++-only" was, from the outside, indistinguishable from
 // "the escalation is broken".
 //
-// It was not broken. The gate at GNThreat.cpp:1293-1314 is correct, and it
+// It was not broken. The gate at GNThreat.cpp:1889-1910 is correct, and it
 // matches GAMEPLAY_LOOP.md 3.5 exactly:
 //
 //     crouch 0.2475  <  StalkHearingThreshold 0.30   heard, NOT acted on
@@ -75,8 +75,8 @@ namespace GNThreatNavProbe
 
 namespace GNThreatPerceptionTestPrivate
 {
-	// Exactly one filter (ProductFilter, AutomationTest.h:133), at least one
-	// application context (:144). ProductFilter, not EngineFilter, because this
+	// Exactly one filter (ProductFilter, AutomationTest.h:140), at least one
+	// application context (:151). ProductFilter, not EngineFilter, because this
 	// asserts a PROJECT design decision - the loudness ladder - and not engine
 	// behaviour. No NonNullRHI, so it stays runnable under -nullrhi.
 	static constexpr EAutomationTestFlags GNThreatPerceptionTestFlags =
@@ -87,7 +87,7 @@ namespace GNThreatPerceptionTestPrivate
 	/** The real player loudness ladder, read from the CDO rather than restated.
 	 *
 	 *  These are the numbers GNCharacter.cpp composes into each footstep event
-	 *  (:1129-1143). Reading them means this test fails if a designer retunes
+	 *  (:2248-2249). Reading them means this test fails if a designer retunes
 	 *  the ladder and the thresholds no longer agree, instead of silently
 	 *  testing against a stale copy of the design. */
 	struct FLoudnessLadder
@@ -110,9 +110,9 @@ namespace GNThreatPerceptionTestPrivate
 	}
 
 	/** A transient world, because OnPerceptionUpdated stamps LastNoiseTime from
-	 *  GetWorld()->GetTimeSeconds() (GNThreat.cpp:1285) and would crash without
+	 *  GetWorld()->GetTimeSeconds() (GNThreat.cpp:1881) and would crash without
 	 *  one. A transcription of the project's own FScopedTestWorld
-	 *  (GNNThreatCollisionTests.cpp:233-307), not an invention - that one lives
+	 *  (GNNThreatCollisionTests.cpp:255-332), not an invention - that one lives
 	 *  in a namespace inside a .cpp and is not reachable from this unit.
 	 *
 	 *  Both InitializeActorsForPlay AND SetBegunPlay are load-bearing and both are
@@ -187,10 +187,10 @@ namespace GNThreatPerceptionTestPrivate
 
 	/** A state's name for the log.
 	 *
-	 *  GNThreat.cpp has a file-static GNThreatStateName (:30) and it is exactly
+	 *  GNThreat.cpp has a file-static GNThreatStateName (:34) and it is exactly
 	 *  the right thing - a hand-rolled table, deliberately, because
 	 *  UEnum::GetValueAsString resolves StaticEnum<EGNThreatState>() which does not
-	 *  link in this module (see the note at GNThreat.cpp:26-29). It is static, so
+	 *  link in this module (see the note at GNThreat.cpp:30-33). It is static, so
 	 *  it is not reachable from here and duplicating it would be a third copy of
 	 *  the same table. This is deliberately the weakest option available: a switch
 	 *  that prints the QUALIFIED name, so a value it does not recognise is
@@ -351,9 +351,14 @@ bool FGNThreatWalkStalksAndSprintChargesTest::RunTest(const FString& Parameters)
 			Ladder.Walk),
 		Grandpa->GetThreatState(), EGNThreatState::Stalk);
 
-	// --- and he must STAY stalked, not bounce back --------------------------
-	TestEqual(TEXT("he holds Stalk rather than reverting on the next tick, so the creep "
-				  "is a commitment and not a one-frame flicker"),
+	// --- and a QUIETER noise must not shake him out of Stalk ----------------
+	// The old form re-read GetThreatState() here with nothing between the reads,
+	// so it was the identical call on an unchanged object and could not fail on
+	// its own. A below-threshold stimulus is a real input the gate must ignore:
+	// silence (or a crouch) is not an all-clear.
+	FGNThreatTestAccessor::ReportNoise(*Grandpa, Player, Ladder.Crouch, Where);
+	TestEqual(TEXT("a below-threshold noise heard while stalking does not demote him - "
+				  "the creep is a commitment, not a one-frame flicker"),
 		Grandpa->GetThreatState(), EGNThreatState::Stalk);
 
 	// --- a SPRINT must promote him to Charge --------------------------------
@@ -368,9 +373,9 @@ bool FGNThreatWalkStalksAndSprintChargesTest::RunTest(const FString& Parameters)
 			Ladder.Sprint),
 		Grandpa->GetThreatState(), EGNThreatState::Charge);
 
-	// --- Charge must be a commitment too ------------------------------------
-	TestEqual(TEXT("he holds Charge rather than reverting"),
-		Grandpa->GetThreatState(), EGNThreatState::Charge);
+	// (The former duplicate "he holds Charge" read is deleted: it re-read the same
+	// field with nothing between the reads and could not fail. The commitment
+	// property is genuinely exercised by the crouch-after-Charge stimulus below.)
 
 	// --- a crouch must NOT demote a Charge ----------------------------------
 	// The gate only ever promotes on a loud enough noise and only ever
@@ -666,7 +671,7 @@ bool FGNThreatNavProbeVerticalBoundIsSaneTest::RunTest(const FString& Parameters
 		Step > 0.0f && Snap >= Step);
 
 	// --- ⛔ THE BINDING ONE. The snap budget is tied to the value the project
-	// already declared for exactly this question. GNThreat.h:137-141 states the
+	// already declared for exactly this question. GNThreat.h:136-140 states the
 	// intent - "Deliberately tight so a projection grabs the floor of the deck he
 	// is standing on and not the deck above" - and ships RetreatNavSnapRadius at
 	// 200 for Retreat to use. This asserts the probe budget has not become a
@@ -687,7 +692,7 @@ bool FGNThreatNavProbeVerticalBoundIsSaneTest::RunTest(const FString& Parameters
 				  "while both constants are 200 the two values are equal, so this "
 				  "cannot detect a future re-coupling on its own. It pins the SHAPE "
 				  "(three independently named axes), not the divergence"),
-		// Explicit double on both sides: FVector's components are double in 5.8
+		// Explicit double on both sides: FVector's components are double in 5.9
 		// (FVector is TVector<FReal>, FReal = double) while the budget is a float,
 		// and TestEqual has a float overload AND a double overload, so passing one
 		// of each is C2666 rather than a conversion. It compiles either way once

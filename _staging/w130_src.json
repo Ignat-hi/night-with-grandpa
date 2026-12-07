@@ -1,0 +1,23 @@
+{
+ "fbx": "E:/GNight/Art/GN_Grandpa_v43.fbx",
+ "errors": [],
+ "shots": [
+  {
+   "name": "w130_src_all_front",
+   "png": "E:/GNight/Saved/shots/w130_src_all_front.png"
+  },
+  {
+   "name": "w130_src_cloth_front",
+   "png": "E:/GNight/Saved/shots/w130_src_cloth_front.png"
+  }
+ ],
+ "deleted": {
+  "faces": 8315,
+  "remaining_faces": 32662
+ },
+ "materials": [
+  "GN_Face",
+  "GN_Metal",
+  "GN_Cloth"
+ ]
+}

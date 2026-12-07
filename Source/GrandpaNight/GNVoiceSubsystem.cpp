@@ -57,8 +57,8 @@ namespace
 	}
 
 	/** Minimal WAV parsing — the shipped voice pack's output is always
-	 *  48 kHz / 16-bit / mono "fmt " PCM (verified 2026-09-28 against the live
-	 *  VoxCPM2 pack: all 44 files, fmt=65537 ch=1 rate=48000 bits=16).
+	 *  48 kHz / 16-bit / mono PCM (re-measured 2026-12-06 against the live
+	 *  VoxCPM2 pack: all 44 files declare fmt tag=1, ch=1, rate=48000, bits=16).
 	 *
 	 *  OutError distinguishes the failure modes. The caller previously logged
 	 *  "WAV missing" for everything, which AUDIO_SOURCES.md calls out as
@@ -66,10 +66,12 @@ namespace
 	 *  from an absent one, so a re-render at 44.1 kHz or in stereo looked like
 	 *  a missing asset on disk.
 	 *
-	 *  Channel count is now VALIDATED rather than discarded. The playback path
-	 *  hardcodes USoundWaveProcedural::NumChannels = 1, so a stereo file used to
-	 *  be accepted and played as if it were mono: interleaved frames read at
-	 *  half speed, an octave down. */
+	 *  Channel count is now VALIDATED rather than discarded. THIS FILE sets
+	 *  USoundWaveProcedural::NumChannels = 1 on the wave it builds, so a stereo
+	 *  file used to be accepted and played as if it were mono: interleaved frames
+	 *  read at half speed, an octave down. (The engine's own default is 0, set in
+	 *  SoundWave.cpp:1888; the mono contract is this subsystem's, not the base
+	 *  class's.) */
 	bool ParseWav(const TArray<uint8>& Bytes, TArray<uint8>& OutPcm, int32& OutRate, FString* OutError)
 	{
 		OutPcm.Reset();
@@ -90,8 +92,8 @@ namespace
 		}
 
 		const uint8* P = Bytes.GetData();
+		const uint8* const End = P + Bytes.Num();
 		const auto ReadU32 = [&P]() { const uint32 V = *reinterpret_cast<const uint32*>(P); P += 4; return V; };
-		const auto ReadU16 = [&P]() { const uint16 V = *reinterpret_cast<const uint16*>(P); P += 2; return V; };
 
 		// The canonical RIFF header is: "RIFF" <u32 size> "WAVE" <chunks...>.
 		// Two bugs used to live here and both killed all 44 lines:
@@ -114,19 +116,36 @@ namespace
 
 		int32 FmtFound = 0;
 		int32 Channels = 0;
-		while (P + 8 <= Bytes.GetData() + Bytes.Num())
+		while (P + 8 <= End)
 		{
 			const uint32 ChunkId = ReadU32();
 			const uint32 ChunkSize = ReadU32();
-			const uint8* ChunkData = P;
-			P += ChunkSize;
-			if (P > Bytes.GetData() + Bytes.Num())
+			if (static_cast<int64>(ChunkSize) > static_cast<int64>(End - P))
 			{
+				// A lying size must not walk P past the buffer.
 				break;
+			}
+			const uint8* const ChunkData = P;
+			P += ChunkSize;
+			// RIFF chunks are WORD-ALIGNED: an odd-sized chunk is followed by one
+			// pad byte that its size field does not count. Without this skip, a
+			// legal file with an odd LIST/cue chunk desynchronises and every later
+			// id is read from the wrong offset — the line is then refused as
+			// "no fmt chunk", which names the wrong cause.
+			if ((ChunkSize & 1u) != 0u && P < End)
+			{
+				++P;
 			}
 
 			if (ChunkId == 0x20746D66 /*"fmt "*/)
 			{
+				// The 16 bytes below are read unconditionally, so the chunk must
+				// declare at least that many. Q is not covered by the walk's bounds
+				// check, and a short trailing fmt chunk would read past the buffer.
+				if (ChunkSize < 16)
+				{
+					return Fail(FString::Printf(TEXT("fmt chunk is %u bytes, 16 is the minimum"), ChunkSize));
+				}
 				FmtFound = 1;
 				const uint8* Q = ChunkData;
 				const auto QReadU16 = [&Q]() { const uint16 V = *reinterpret_cast<const uint16*>(Q); Q += 2; return V; };
@@ -136,12 +155,12 @@ namespace
 				Channels = (int32)QReadU16();
 				OutRate = (int32)QReadU32(); // sample rate
 				QReadU32(); // byte rate
-				QReadU16(); // block align
+				const uint16 BlockAlign = QReadU16();
 				const uint16 Bits = QReadU16();
 
 				if (Channels != 1)
 				{
-					return Fail(FString::Printf(TEXT("channels=%d, the streaming path is mono-only (USoundWaveProcedural::NumChannels is hardcoded 1)"), Channels));
+					return Fail(FString::Printf(TEXT("channels=%d, the streaming path is mono-only (this subsystem sets USoundWaveProcedural::NumChannels = 1)"), Channels));
 				}
 				if (Bits != 16)
 				{
@@ -150,6 +169,18 @@ namespace
 				if (OutRate <= 0)
 				{
 					return Fail(TEXT("sample rate is zero"));
+				}
+				// BlockAlign is the STRIDE the decoder walks, and this decoder walks
+				// one 2-byte sample per mono frame. A file with padding in the frame
+				// (BlockAlign > 2 for 16-bit mono) would decode every sample after
+				// the first from the wrong offset, silently. The shipped pack is
+				// packed, so refuse rather than guess.
+				const uint16 FrameBytes = static_cast<uint16>(Channels * (Bits / 8));
+				if (BlockAlign != FrameBytes)
+				{
+					return Fail(FString::Printf(
+						TEXT("block align=%u but %u-byte frames are required (padded frames are not decoded)"),
+						BlockAlign, FrameBytes));
 				}
 			}
 			else if (ChunkId == 0x61746164 /*"data"*/)
@@ -318,12 +349,12 @@ bool UGNVoiceSubsystem::LoadVoiceManifest()
 	// work in the editor, where the process CWD is three directories below the
 	// project root.
 	//
-	// It does NOT make this work in a packaged build, and the comment that used
-	// to say so was wrong: nothing stages this folder, so the path does not
-	// exist next to the .exe and the whole voice system is silent. The fix is
-	// `+DirectoriesToAlwaysStageAsNonUFS=(Path="Audio/Voice")` in the packaging
-	// settings, which also covers this manifest. That is a Config change, owned
-	// by another lane, and is not silently assumed here.
+	// PACKAGED BUILDS depend on the packaging setting, and it EXISTS: the measured
+	// line is `+DirectoriesToAlwaysStageAsNonUFS=(Path="../Audio/Voice")` at
+	// Config/DefaultGame.ini:70 (re-read 2026-12-06). The `../` is not a typo —
+	// UAT resolves these paths relative to Content/, so a bare "Audio/Voice" stages
+	// nothing and fails silently, which is why the earlier comment in this file
+	// described a setting that looked right and did nothing.
 	const FString BaseDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
 	const FString ManifestPath = BaseDir / TEXT("Audio/Voice/subtitles.json");
 	UE_LOG(LogGNLog, Log, TEXT("[GNLog] voice manifest reading path=%s"), *ManifestPath);
@@ -400,6 +431,18 @@ bool UGNVoiceSubsystem::LoadVoiceManifest()
 				*FileRu, *KeyRu, *FileEn, *KeyEn);
 			continue;
 		}
+		// THE SAME FILE IN BOTH SLOTS IS NOT A PAIR. Key equality alone is
+		// trivially satisfied when `file_en` is a copy of `file`, and the result
+		// would load cleanly and then play the Russian audio under the English
+		// subtitle — exactly the desync this check exists to prevent.
+		if (FileRu.Equals(FileEn, ESearchCase::IgnoreCase))
+		{
+			++Rejected;
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] voice manifest pair rejected: ru and en name the same file '%s'"),
+				*FileRu);
+			continue;
+		}
 		if (DurRu <= 0.0 || DurEn <= 0.0)
 		{
 			++Rejected;
@@ -416,7 +459,6 @@ bool UGNVoiceSubsystem::LoadVoiceManifest()
 			continue;
 		}
 
-		Line.Key = KeyRu;
 		Line.FileRu = FileRu;
 		Line.FileEn = FileEn;
 		Line.Speaker = FName(*Speaker);
@@ -425,7 +467,7 @@ bool UGNVoiceSubsystem::LoadVoiceManifest()
 		Line.DurationRu = (float)DurRu;
 		Line.DurationEn = (float)DurEn;
 
-		KeyToIndex.Add(FName(*Line.Key), Lines.Num());
+		KeyToIndex.Add(FName(*KeyRu), Lines.Num());
 		Lines.Add(MoveTemp(Line));
 	}
 
@@ -483,11 +525,11 @@ FString UGNVoiceSubsystem::ResolveVoiceFile(EGNVoiceLineId LineId, EGNAudioLangu
 	// packaging setting (below) all name Audio/Voice, so a second root
 	// (Audio/Voice_Upgrade/voxcpm2) would stage the manifest without the
 	// audio and go silent in a packaged build.
-	// Packaged builds resolve nothing here unless the packaging lane stages
-	// the folder — see LoadVoiceManifest().
-	//   UNVERIFIED: adding +DirectoriesToAlwaysStageAsNonUFS=(Path="Audio/Voice")
-	//   to ProjectPackagingSettings and re-running this from a packaged build.
-	//   A header-only check cannot confirm it; only a packaged run can.
+	// Packaged builds get this folder because DefaultGame.ini:70 stages it as
+	// NonUFS with the correct "../Audio/Voice" form — see LoadVoiceManifest().
+	// Whether a given packaged artifact actually carries the files is still a
+	// per-build question that only a packaged run answers; the setting is not in
+	// doubt.
 	return FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()) / TEXT("Audio/Voice") /
 		(InLang == EGNAudioLanguage::English ? Line.FileEn : Line.FileRu);
 }
@@ -603,6 +645,10 @@ bool UGNVoiceSubsystem::PlayVoiceLine(EGNVoiceLineId LineId)
 	// manifest had been retimed to VoxCPM2 while this folder still held XTTS.
 	ActiveDuration = ActiveWave->Duration;
 	LineTimer = ActiveDuration;
+	// The wall-clock origin for TickVoice. Set at play, not at construction, so
+	// the first tick measures the line's own elapsed time rather than the whole
+	// session's.
+	LastTickRealtimeSeconds = FPlatformTime::Seconds();
 	const FGNVoiceLine& ActiveLine = Lines[ActiveIndex];
 	const FString FileName = (ActiveLang == EGNAudioLanguage::English) ? ActiveLine.FileEn : ActiveLine.FileRu;
 	const FString ActiveText = (ActiveLang == EGNAudioLanguage::English ? ActiveLine.TextEn : ActiveLine.TextRu).ToString();
@@ -611,12 +657,17 @@ bool UGNVoiceSubsystem::PlayVoiceLine(EGNVoiceLineId LineId)
 
 	// One line per played line, and it carries the whole chain: which id, which
 	// language, which file was resolved, how long the audio really is, how long
-	// the subtitle will be up, and whether anything was actually audible. That
-	// is what a PIE session for outcome #6 needs to grep, and what the
-	// subtitles-over-voice screenshot needs to be corroborated by.
-	UE_LOG(LogGNLog, Log, TEXT("[GNLog] voice play id=%s line=%s ordinal=%d lang=%s file=%s audio_s=%.4f manifest_s=%.3f drift_ms=%+.2f subtitle_s=%.4f audible=%d chars=%d"),
+	// the subtitle will be up, whether a COMPONENT was created, whether that
+	// component believes it is playing, and how many bytes are still queued.
+	// `component=` is the old `audible=` — it means "a component exists", not
+	// "sound is audible"; `playing=` and `buffered_bytes=` are the honest signals
+	// a reader can use without a listen. This is what a PIE session for outcome
+	// #6 needs to grep.
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] voice play id=%s line=%s ordinal=%d lang=%s file=%s audio_s=%.4f manifest_s=%.3f drift_ms=%+.2f subtitle_s=%.4f component=%d playing=%d buffered_bytes=%d chars=%d"),
 		*Key, *UEnum::GetValueAsString(LineId), (int32)LineId, LangTag(ActiveLang), *FileName,
 		ActiveDuration, ManifestSeconds, DriftMs, ActiveDuration, ActiveAudio ? 1 : 0,
+		ActiveAudio && ActiveAudio->IsPlaying() ? 1 : 0,
+		ActiveWave ? ActiveWave->GetAvailableAudioByteCount() : 0,
 		ActiveText.Len());
 	return true;
 }
@@ -637,6 +688,7 @@ void UGNVoiceSubsystem::StopActive()
 	// a stale id there would have restarted a line that had already finished.
 	ActiveLineId = EGNVoiceLineId::None;
 	ActiveDuration = 0.f;
+	LastTickRealtimeSeconds = 0.0;
 	LineTimer = 0.f;
 }
 
@@ -688,7 +740,12 @@ void UGNVoiceSubsystem::EnsureSubtitleWidget()
 	UGNSubtitleWidget* Widget = CreateWidget<UGNSubtitleWidget>(PC, UGNSubtitleWidget::StaticClass());
 	if (!Widget)
 	{
-		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] voice subtitle widget creation FAILED"));
+		if (!bWarnedWidgetCreateFailed)
+		{
+			bWarnedWidgetCreateFailed = true;
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] voice subtitle widget creation FAILED (logged once; retrying silently)"));
+		}
 		return;
 	}
 
@@ -705,7 +762,21 @@ void UGNVoiceSubsystem::TickVoice(float DeltaTime)
 		return;
 	}
 
-	LineTimer -= DeltaTime;
+	// WALL CLOCK, not the frame delta. bIsUISound keeps the voice component
+	// playing through a paused world, but a UTickableWorldSubsystem does not tick
+	// while paused (Tickable.h:171-174; Tickable.cpp:202). On unpause the audio
+	// is therefore N seconds ahead of a LineTimer that never counted the pause.
+	// FPlatformTime::Seconds() advanced throughout, so the first post-pause tick
+	// subtracts the whole pause at once and the subtitle / OnLineFinished land
+	// where the audio actually is. DeltaTime is used only when no origin exists,
+	// which the play path guarantees cannot happen for a live line.
+	const double NowSeconds = FPlatformTime::Seconds();
+	const float ElapsedSeconds = LastTickRealtimeSeconds > 0.0
+		? static_cast<float>(FMath::Max(0.0, NowSeconds - LastTickRealtimeSeconds))
+		: DeltaTime;
+	LastTickRealtimeSeconds = NowSeconds;
+
+	LineTimer -= ElapsedSeconds;
 	if (LineTimer <= 0.f)
 	{
 		// The stored id, not `static_cast<EGNVoiceLineId>(ActiveIndex + 1)`.

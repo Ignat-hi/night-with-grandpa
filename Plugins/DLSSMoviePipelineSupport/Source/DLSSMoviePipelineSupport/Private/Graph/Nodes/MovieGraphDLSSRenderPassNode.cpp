@@ -11,7 +11,6 @@
 
 #include "Graph/Nodes/MovieGraphDLSSRenderPassNode.h"
 
-//#if !UE_VERSION_OLDER_THAN(5,7,0)
 #include "DLSS.h"
 #include "DLSSLibrary.h"
 #include "Graph/Renderers/MovieGraphDeferredPass.h"
@@ -106,8 +105,10 @@ namespace UE::MovieGraph::Rendering
 		{
 			FMovieGraphDeferredPass::Setup(InRenderer, InRenderPassNode, InLayer);
 
-			UMovieGraphDLSSRenderPassNode* ParentNode = Cast<UMovieGraphDLSSRenderPassNode>(InLayer.RenderPassNode);
-			DLSSQuality = ParentNode->GetDLSSQuality();
+			if (UMovieGraphDLSSRenderPassNode* ParentNode = Cast<UMovieGraphDLSSRenderPassNode>(InLayer.RenderPassNode))
+			{
+				DLSSQuality = ParentNode->GetDLSSQuality();
+			}
 		}
 
 	};
@@ -188,8 +189,11 @@ void UMovieGraphDLSSRenderPassNode::GetFormatResolveArgs(FMovieGraphResolveArgs&
 #else
 	TEXT("unreal/sampling");
 #endif
-	OutMergedFormatArgs.FilenameArguments.Add(TEXT("dlssQuality"), UEnum::GetValueAsString(DLSSQuality));
-	OutMergedFormatArgs.FileMetadata.Add(FString::Printf(TEXT("%s/dlssQuality"), *MetadataPrefix), UEnum::GetValueAsString(DLSSQuality));
+	// Same token and value as the classic UMoviePipelineDLSSSetting (MoviePipelineDLSSSetting.cpp),
+	// so both output paths name the chosen quality identically.
+	const FString DLSSQualityName = StaticEnum<EMoviePipelineDLSSQuality>()->GetDisplayNameTextByIndex((int64)DLSSQuality).ToString();
+	OutMergedFormatArgs.FilenameArguments.Add(TEXT("dlss_quality"), DLSSQualityName);
+	OutMergedFormatArgs.FileMetadata.Add(FString::Printf(TEXT("%s/dlssQuality"), *MetadataPrefix), DLSSQualityName);
 	
 }
 
@@ -200,4 +204,3 @@ UMovieGraphDLSSRenderPassNode::CreateInstance() const
 }
 
 #undef LOCTEXT_NAMESPACE
-//#endif

@@ -26,9 +26,9 @@ struct FGNVoiceLine
 {
 	GENERATED_BODY()
 
-	/** Key used to trigger the line, e.g. "ignat_01". */
-	UPROPERTY(BlueprintReadOnly, Category = "Voice")
-	FString Key;
+	// The trigger key ("ignat_01") is not stored: KeyToIndex already owns the
+	// id -> row mapping and every consumer reaches a row through it. Keeping a
+	// second copy on the row was a write-only field.
 
 	/** RU + EN WAV file names, resolved inside <project>/Audio/Voice/. */
 	UPROPERTY(BlueprintReadOnly, Category = "Voice")
@@ -46,6 +46,12 @@ struct FGNVoiceLine
 	UPROPERTY(BlueprintReadOnly, Category = "Voice")
 	float DurationEn = 0.f;
 
+	/**
+	 * The manifest's `speaker` field, kept as VALIDATION-ONLY data: the loader
+	 * requires the field to be present and readable for every row, and this is
+	 * the parsed value. Nothing in Source/ reads it yet; it is not a second
+	 * routing key.
+	 */
 	UPROPERTY(BlueprintReadOnly, Category = "Voice")
 	FName Speaker;
 };
@@ -128,15 +134,19 @@ public:
 	 * line is still timed and still subtitled, which is the cutscene path and is
 	 * why UGNSubtitleWidget keys off GetActiveSubtitle() rather than
 	 * IsPlaying(). The [GNLog] voice play line reports which of the two
-	 * happened via audible=0/1.
+	 * happened via component=0/1; `playing=` and `buffered_bytes=` on the same
+	 * line are what distinguish a live component from a starved one.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Voice")
 	bool PlayVoiceLine(EGNVoiceLineId LineId);
 
 	/**
-	 * True only while an audio component exists, i.e. a line is AUDIBLE.
-	 * False during a cutscene even though a line is playing and subtitled — see
-	 * the note on PlayVoiceLine and on GetActiveSubtitle.
+	 * True only while an audio component EXISTS. Not a synonym for "a line is
+	 * audible": the component can exist while starved (buffered_bytes=0), and a
+	 * cutscene line plays and is subtitled with NO component at all, so this is
+	 * false there. The [GNLog] voice play line reports component=0/1 plus
+	 * playing= and buffered_bytes= — read those, not this, when the question is
+	 * whether sound is actually coming out.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Voice")
 	bool IsPlaying() const { return ActiveAudio != nullptr; }
@@ -234,6 +244,17 @@ private:
 	float LineTimer = 0.f;
 
 	/**
+	 * FPlatformTime::Seconds() at the previous TickVoice, and 0 when no line is
+	 * active. TickVoice decrements LineTimer by WALL-CLOCK delta rather than by
+	 * the frame delta: a voice component is bIsUISound and keeps playing through
+	 * a pause while this world subsystem does not tick, so on unpause the line is
+	 * already N seconds further along than the frame clock knows. Reading the
+	 * wall clock makes the first post-pause tick absorb the whole pause and
+	 * re-syncs the subtitle and OnLineFinished with the audio that never stopped.
+	 */
+	double LastTickRealtimeSeconds = 0.0;
+
+	/**
 	 * Full length of the active line in seconds, taken from the DECODED PCM
 	 * (PcmSamples / (BytesPerSample * SampleRate)) rather than from the
 	 * manifest's dur_ru/dur_en.
@@ -259,5 +280,13 @@ private:
 
 	/** Loaded manifest flag. */
 	bool bManifestLoaded = false;
+
+	/**
+	 * True once the widget-creation failure has been logged. EnsureSubtitleWidget
+	 * runs every tick; a persistent failure (e.g. a broken widget class) would
+	 * otherwise warn at frame rate for the whole session, and a flood is not
+	 * evidence. The retry continues silently behind this latch.
+	 */
+	bool bWarnedWidgetCreateFailed = false;
 };
 

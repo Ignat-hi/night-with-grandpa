@@ -1,0 +1,139 @@
+{
+ "errors": [],
+ "notes": [],
+ "backup_bytes": 1395461,
+ "reskin": {
+  "b_passed": "ERR 'GNClothAuthorResult' object has no attribute 'b_passed'",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+  "stages": [
+   {
+    "stage": "skinning_before",
+    "b_passed": null,
+    "notes": "sim_verts=5153 sim_empty=0 sim_degenerate_root=0 sim_out_of_skeleton=0 sim_bad_weight_sum=0 sim_over_8_influences=0 sim_skinned_to_nonzero=5837 render_patterns=1 render_verts=5153 render_faces=9199 render_empty=0 render_degenerate_root=0 render_distinct_bones=16 render_data_valid=1 render_z=[12.73,144.02] bones=[clavicle_L,clavicle_R,foot_L,foot_R,forearm_L,forearm_R,pelvis,shin_L,shin_R,spine_01,spine_02,spine_03,thigh_L,thigh_R,upperarm_L,upperarm_R] sim_bone_hist=[pelvis:2294@1.00,clavicle_L:676@1.00,clavicle_R:670@1.00,spine_01:500@1.00,spine_02:485@1.00,spine_03:231@1.00,thigh_R:193@1.00,thigh_L:173@1.00,foot_L:130@1.00,foot_R:125@1.00,shin_R:101@1.00,shin_L:86@1.00,upperarm_R:64@1.00,forearm_L:20@1.00,upperarm_L:19@1.00,forearm_R:14@1.00]",
+    "numbers": {
+     "sim_distinct_bones": 16.0,
+     "sim_verts": 5153.0,
+     "clean": 1.0
+    }
+   },
+   {
+    "stage": "lod0.transfer",
+    "b_passed": null,
+    "notes": "[w226 garment source] kept 32590 garment triangles and dropped 19016 body triangles before the transfer (slot 2, 32590 remain in the source mesh). ",
+    "numbers": {}
+   },
+   {
+    "stage": "skinning_after",
+    "b_passed": null,
+    "notes": "sim_verts=5153 sim_empty=0 sim_degenerate_root=0 sim_out_of_skeleton=0 sim_bad_weight_sum=0 sim_over_8_influences=0 sim_skinned_to_nonzero=5689 render_patterns=1 render_verts=5153 render_faces=9199 render_empty=0 render_degenerate_root=0 render_distinct_bones=6 render_data_valid=1 render_z=[12.73,144.02] bones=[clavicle_L,clavicle_R,pelvis,spine_01,spine_02,spine_03] sim_bone_hist=[pelvis:2857@1.00,clavicle_R:710@1.00,clavicle_L:702@1.00,spine_01:683@1.00,spine_02:358@1.00,spine_03:324@1.00]",
+    "numbers": {
+     "sim_distinct_bones": 6.0,
+     "sim_verts": 5153.0,
+     "sim_skinned_to_nonzero": 5689.0,
+     "sim_models": 1.0,
+     "clean": 1.0
+    }
+   },
+   {
+    "stage": "garment_gate",
+    "b_passed": null,
+    "notes": "no sim vertex rides a limb",
+    "numbers": {
+     "limb_bound_vertices": 0.0,
+     "limb_bones": 0.0
+    }
+   },
+   {
+    "stage": "save",
+    "b_passed": null,
+    "notes": "E:/GNight/Content/GN_Character/CA_GN_Cloak.uasset",
+    "numbers": {
+     "saved": 1.0,
+     "file_bytes_before": 1395461.0,
+     "file_bytes_after": 1393093.0
+    }
+   }
+  ]
+ },
+ "census_after": {
+  "b_passed": "ERR 'GNClothAuthorResult' object has no attribute 'b_passed'",
+  "failures": "",
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+  "stages": [
+   {
+    "stage": "load",
+    "b_passed": null,
+    "notes": "/Game/GN_Character/CA_GN_Cloak",
+    "numbers": {
+     "is_chaos_cloth_asset": 1.0
+    }
+   },
+   {
+    "stage": "cast",
+    "b_passed": null,
+    "notes": "class=ChaosClothAsset",
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "num_collections": 1.0
+    }
+   },
+   {
+    "stage": "collections",
+    "b_passed": null,
+    "notes": "PinWeights,MaxDistance,TearMask",
+    "numbers": {
+     "sim_verts": 5153.0,
+     "tethers": 5153.0,
+     "weight_maps": 3.0,
+     "sim_data_valid": 1.0,
+     "render_data_valid": 1.0
+    }
+   },
+   {
+    "stage": "measure",
+    "b_passed": null,
+    "notes": "sim[5153] x=-34.351 y=-21.927 z=12.728 .. x=36.899 y=25.300 z=144.015 | span=(71.250, 47.227, 131.287) max=131.287 | render[5153] span=(71.250, 47.227, 131.287) max=131.287 z=12.728..144.015 | tethers 3027/5153 ref=3.250..103.520 | skim empty=0 bones=6 maxidx=14 wsum=1.0000..1.0000 | kinematic=2126 dynamic=3027 | refbone=spine_02 | gravity_z=-980.7 air=0.0350 dt=0.01667 substeps=4 | density=0.350 damping=0.100 friction=0.800 stretch=100.0 bend=100.0 thickness=1.000 layer=-1 | simbone_hist=[pelvis:2857@1.00,clavicle_R:710@1.00,clavicle_L:702@1.00,spine_01:683@1.00,spine_02:358@1.00,spine_03:324@1.00]",
+    "numbers": {
+     "sim_verts_read": 5153.0,
+     "render_verts_read": 5153.0,
+     "sim_span_x_cm": 71.25,
+     "sim_span_y_cm": 47.22650146484375,
+     "sim_span_z_cm": 131.2869110107422,
+     "sim_span_max_cm": 131.2869110107422,
+     "sim_min_z_cm": 12.72819995880127,
+     "sim_max_z_cm": 144.01510620117188,
+     "render_span_x_cm": 71.25,
+     "render_span_y_cm": 47.22650146484375,
+     "render_span_z_cm": 131.2869110107422,
+     "render_span_max_cm": 131.2869110107422,
+     "render_min_z_cm": 12.72819995880127,
+     "render_max_z_cm": 144.01510620117188,
+     "tethered_sim_verts": 3027.0,
+     "tether_ref_min_cm": 3.2504782676696777,
+     "tether_ref_max_cm": 103.51985168457031,
+     "sim_empty_weights": 0.0,
+     "sim_distinct_bones": 6.0,
+     "sim_bone_max_index": 14.0,
+     "sim_weight_sum_min": 0.9999999403953552,
+     "sim_weight_sum_max": 1.0,
+     "kinematic_verts": 2126.0,
+     "dynamic_verts": 3027.0,
+     "solver_gravity_z": -980.6649780273438,
+     "solver_air_damping": 0.03500000014901161,
+     "solver_time_step": 0.01666666753590107,
+     "solver_sub_steps": 4.0,
+     "fabric_density": 0.3499999940395355,
+     "fabric_damping": 0.10000000149011612,
+     "fabric_friction": 0.800000011920929,
+     "fabric_stretch_weft": 100.0,
+     "fabric_stretch_warp": 100.0,
+     "fabric_bending_weft": 100.0,
+     "fabric_collision_thickness": 1.0,
+     "fabric_layers": -1.0
+    }
+   }
+  ]
+ },
+ "phase": "done"
+}

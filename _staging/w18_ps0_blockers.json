@@ -1,0 +1,101 @@
+{
+ "assert_A": "/Game/GrandpaNight/Maps/L_ParkNight",
+ "capsule": {
+  "loc": [
+   2100.0,
+   -2100.0,
+   200.0
+  ],
+  "r": 34.0,
+  "half_height": 82.0,
+  "aabb": {
+   "min": {
+    "x": 2066.0,
+    "y": -2134.0,
+    "z": 118.0
+   },
+   "max": {
+    "x": 2134.0,
+    "y": -2066.0,
+    "z": 282.0
+   }
+  }
+ },
+ "raw_hits": [
+  "PersistentLevel.StaticMeshActor_137"
+ ],
+ "survivors": [
+  {
+   "internal_name": "PersistentLevel.StaticMeshActor_137",
+   "ref": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_137",
+   "label": "AAA_Treeline_05",
+   "loc": [
+    1250,
+    -2500,
+    0
+   ],
+   "rot_rpy": [
+    0,
+    -55.0,
+    0
+   ],
+   "scale": [
+    2.6416,
+    2.6416,
+    2.6416
+   ],
+   "aabb_min_d": {
+    "x": 935.4,
+    "y": -2794.3,
+    "z": -469.0
+   },
+   "aabb_max_d": {
+    "x": 2310.1,
+    "y": -1719.0,
+    "z": 957.7
+   },
+   "aabb_min": [
+    935.4,
+    -2794.3,
+    -469.0
+   ],
+   "aabb_max": [
+    2310.1,
+    -1719.0,
+    957.7
+   ],
+   "cap_aabb_dict": {
+    "min": {
+     "x": 2066.0,
+     "y": -2134.0,
+     "z": 118.0
+    },
+    "max": {
+     "x": 2134.0,
+     "y": -2066.0,
+     "z": 282.0
+    }
+   },
+   "mesh_components": [
+    "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_137.StaticMeshComponent0"
+   ],
+   "comp_props": {
+    "StaticMesh": {
+     "StaticMesh": {
+      "refPath": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid"
+     }
+    },
+    "CollisionEnabled": "READ FAILED: Expecting value: line 1 column 1 (char 0)",
+    "CollisionObjectType": "READ FAILED: Expecting value: line 1 column 1 (char 0)",
+    "CollisionTraceFlag": "READ FAILED: Expecting value: line 1 column 1 (char 0)",
+    "bGenerateOverlapEvents": {
+     "bGenerateOverlapEvents": false
+    }
+   },
+   "origin_dist_cm": 939.4,
+   "aabb_overlaps_capsule_aabb": true
+  }
+ ],
+ "eliminated": [],
+ "errors": []
+}

@@ -1,0 +1,279 @@
+{
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "level_name": "L_ParkNight",
+  "full_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight"
+ },
+ "actor_count": 314,
+ "class_histogram": {
+  "StaticMeshActor": 289,
+  "PointLight": 11,
+  "AudioVolume": 3,
+  "PlayerStart": 2,
+  "TargetPoint": 1,
+  "DirectionalLight": 1,
+  "SkyAtmosphere": 1,
+  "SkyLight": 1,
+  "ExponentialHeightFog": 1,
+  "NavMeshBoundsVolume": 1,
+  "PostProcessVolume": 1,
+  "RecastNavMesh": 1,
+  "BP_Threat_C": 1
+ },
+ "in_view_box": [
+  {
+   "label": "PS_Ignat",
+   "class": "PlayerStart",
+   "aabb": [
+    -128.0,
+    -1128.0,
+    -24.9,
+    128.0,
+    -760.0,
+    231.1
+   ],
+   "dist_xy_cm": 0.0,
+   "meshes": []
+  },
+  {
+   "label": "NavMeshBounds_Park",
+   "class": "NavMeshBoundsVolume",
+   "aabb": [
+    -6000.0,
+    -6000.0,
+    -900.0,
+    6000.0,
+    6000.0,
+    1100.0
+   ],
+   "dist_xy_cm": 0.0,
+   "meshes": []
+  },
+  {
+   "label": "SM_Ground_Park",
+   "class": "StaticMeshActor",
+   "aabb": [
+    -6000.0,
+    -6000.0,
+    -15.1,
+    6000.0,
+    6000.0,
+    7.1
+   ],
+   "dist_xy_cm": 0.0,
+   "meshes": [
+    "/Game/Art/Park/SM_Ground_Park_Geo.SM_Ground_Park_Geo"
+   ]
+  },
+  {
+   "label": "PZ_Open_Ground",
+   "class": "AudioVolume",
+   "aabb": [
+    -6000.0,
+    -6000.0,
+    0.0,
+    6000.0,
+    6000.0,
+    800.0
+   ],
+   "dist_xy_cm": 0.0,
+   "meshes": []
+  },
+  {
+   "label": "PZ_Gazebo",
+   "class": "AudioVolume",
+   "aabb": [
+    -1500.0,
+    -1500.0,
+    0.0,
+    1500.0,
+    1500.0,
+    340.0
+   ],
+   "dist_xy_cm": 0.0,
+   "meshes": []
+  },
+  {
+   "label": "PZ_Carousel",
+   "class": "AudioVolume",
+   "aabb": [
+    -1000.0,
+    -1000.0,
+    0.0,
+    1000.0,
+    1000.0,
+    420.0
+   ],
+   "dist_xy_cm": 0.0,
+   "meshes": []
+  },
+  {
+   "label": "ParkWall_S1",
+   "class": "StaticMeshActor",
+   "aabb": [
+    -976.0,
+    -1190.0,
+    0.0,
+    -164.0,
+    -1110.0,
+    220.0
+   ],
+   "dist_xy_cm": 197.5,
+   "meshes": [
+    "/Game/Art/Park/SM_ParkWall.SM_ParkWall"
+   ]
+  },
+  {
+   "label": "ParkWall_S2",
+   "class": "StaticMeshActor",
+   "aabb": [
+    164.0,
+    -1190.0,
+    0.0,
+    976.0,
+    -1110.0,
+    220.0
+   ],
+   "dist_xy_cm": 197.5,
+   "meshes": [
+    "/Game/Art/Park/SM_ParkWall.SM_ParkWall"
+   ]
+  },
+  {
+   "label": "ParkGate",
+   "class": "StaticMeshActor",
+   "aabb": [
+    -151.1,
+    -1445.0,
+    -0.8,
+    -141.3,
+    -1150.0,
+    292.1
+   ],
+   "dist_xy_cm": 206.1,
+   "meshes": [
+    "/Game/Art/PH_Props/SM_large_iron_gate.SM_large_iron_gate"
+   ]
+  },
+  {
+   "label": "AAA_Canopy_12",
+   "class": "StaticMeshActor",
+   "aabb": [
+    -1663.3,
+    -1104.3,
+    -1060.1,
+    -250.8,
+    -29.0,
+    275.0
+   ],
+   "dist_xy_cm": 250.8,
+   "meshes": [
+    "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid"
+   ]
+  },
+  {
+   "label": "AAA_Canopy_13",
+   "class": "StaticMeshActor",
+   "aabb": [
+    -787.9,
+    -992.3,
+    -55.7,
+    -294.6,
+    -620.6,
+    629.1
+   ],
+   "dist_xy_cm": 294.7,
+   "meshes": [
+    "/Game/Art/Park/SM_ParkTree_Broad2.SM_ParkTree_Broad2"
+   ]
+  }
+ ],
+ "ray_north": [
+  {
+   "t_cm": 0.0,
+   "label": "PS_Ignat",
+   "class": "PlayerStart",
+   "meshes": []
+  },
+  {
+   "t_cm": 250.0,
+   "label": "NavMeshBounds_Park",
+   "class": "NavMeshBoundsVolume",
+   "meshes": []
+  },
+  {
+   "t_cm": 625.0,
+   "label": "SM_Gazebo",
+   "class": "StaticMeshActor",
+   "meshes": [
+    "SM_Gazebo.SM_Gazebo"
+   ]
+  },
+  {
+   "t_cm": 1400.0,
+   "label": "NavMeshBounds_Park",
+   "class": "NavMeshBoundsVolume",
+   "meshes": []
+  }
+ ],
+ "gate_actors": [
+  {
+   "label": "ParkGate",
+   "class": "StaticMeshActor",
+   "loc": [
+    -147.5,
+    -1297.5,
+    0.0
+   ],
+   "yaw": -90.0,
+   "aabb": [
+    -151.1,
+    -1445.0,
+    -0.8,
+    -141.3,
+    -1150.0,
+    292.1
+   ]
+  },
+  {
+   "label": "PlayerStart_PIEGate",
+   "class": "PlayerStart",
+   "loc": [
+    -2500.0,
+    4400.0,
+    124.0
+   ],
+   "yaw": 180.0,
+   "aabb": [
+    -2740.0,
+    4272.0,
+    -4.0,
+    -2372.0,
+    4528.0,
+    252.0
+   ]
+  }
+ ],
+ "verdict": "read-only probe: 314 actors, 11 in the spawn view box, 4 ray bands, 2 gate actors",
+ "notes": [
+  "map assert: L_ParkNight | /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+  "actors intersecting the view box: 11",
+  "  PS_Ignat                       PlayerStart                  d=    0.0 cm  meshes=[]",
+  "  NavMeshBounds_Park             NavMeshBoundsVolume          d=    0.0 cm  meshes=[]",
+  "  SM_Ground_Park                 StaticMeshActor              d=    0.0 cm  meshes=['SM_Ground_Park_Geo.SM_Ground_Park_Geo']",
+  "  PZ_Open_Ground                 AudioVolume                  d=    0.0 cm  meshes=[]",
+  "  PZ_Gazebo                      AudioVolume                  d=    0.0 cm  meshes=[]",
+  "  PZ_Carousel                    AudioVolume                  d=    0.0 cm  meshes=[]",
+  "  ParkWall_S1                    StaticMeshActor              d=  197.5 cm  meshes=['SM_ParkWall.SM_ParkWall']",
+  "  ParkWall_S2                    StaticMeshActor              d=  197.5 cm  meshes=['SM_ParkWall.SM_ParkWall']",
+  "  ParkGate                       StaticMeshActor              d=  206.1 cm  meshes=['SM_large_iron_gate.SM_large_iron_gate']",
+  "  AAA_Canopy_12                  StaticMeshActor              d=  250.8 cm  meshes=['SM_ParkTree_Decid.SM_ParkTree_Decid']",
+  "  AAA_Canopy_13                  StaticMeshActor              d=  294.7 cm  meshes=['SM_ParkTree_Broad2.SM_ParkTree_Broad2']",
+  "ray from (0.0, -1000.0, 187.0) toward +Y:",
+  "  t=    0 cm  PS_Ignat                       PlayerStart                  []",
+  "  t=  250 cm  NavMeshBounds_Park             NavMeshBoundsVolume          []",
+  "  t=  625 cm  SM_Gazebo                      StaticMeshActor              ['SM_Gazebo.SM_Gazebo']",
+  "  t= 1400 cm  NavMeshBounds_Park             NavMeshBoundsVolume          []",
+  "read-only probe: 314 actors, 11 in the spawn view box, 4 ray bands, 2 gate actors"
+ ]
+}

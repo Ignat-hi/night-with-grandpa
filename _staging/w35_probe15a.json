@@ -1,0 +1,103 @@
+{
+ "steps": [],
+ "errors": [],
+ "step1": {
+  "folder": [
+   "A_live",
+   "A_liveGN_Endo_GN_Charge",
+   "A_liveGN_Endo_GN_Grab",
+   "A_liveGN_Endo_GN_Idle",
+   "A_liveGN_Endo_GN_Walk",
+   "A_live_Skeleton"
+  ],
+  "mesh_exists": true,
+  "skel_exists": true,
+  "mesh_skel": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton",
+  "anims": [
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "step2_mesh_skel_before_delete": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton",
+ "step3": {
+  "ret": "True",
+  "skel_exists": false,
+  "mesh_skel_now": null
+ },
+ "step4": {
+  "bs_exists": true,
+  "bs_refpose_bad": [],
+  "anims": {
+   "BnewGN_Endo_GN_Idle": {
+    "exists": true,
+    "skel": "/Game/TempW35q/Bnew_Skeleton.Bnew_Skeleton",
+    "frame0": 1.0
+   },
+   "BnewGN_Endo_GN_Walk": {
+    "exists": true,
+    "skel": "/Game/TempW35q/Bnew_Skeleton.Bnew_Skeleton",
+    "frame0": 1.0
+   },
+   "BnewGN_Endo_GN_Charge": {
+    "exists": true,
+    "skel": "/Game/TempW35q/Bnew_Skeleton.Bnew_Skeleton",
+    "frame0": 1.0
+   },
+   "BnewGN_Endo_GN_Grab": {
+    "exists": true,
+    "skel": "/Game/TempW35q/Bnew_Skeleton.Bnew_Skeleton",
+    "frame0": 1.0
+   }
+  }
+ },
+ "step5": {
+  "ret": "True",
+  "as_exists": true,
+  "as_refpose_bad": [],
+  "mesh_skel_now": null,
+  "anims_skel_now": {
+   "BnewGN_Endo_GN_Idle": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton",
+   "BnewGN_Endo_GN_Walk": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton",
+   "BnewGN_Endo_GN_Charge": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton",
+   "BnewGN_Endo_GN_Grab": "/Game/TempW35q/A_live_Skeleton.A_live_Skeleton"
+  }
+ },
+ "step6_saved": [
+  [
+   "A_live_Skeleton",
+   true
+  ],
+  [
+   "BnewGN_Endo_GN_Idle",
+   true
+  ],
+  [
+   "BnewGN_Endo_GN_Walk",
+   true
+  ],
+  [
+   "BnewGN_Endo_GN_Charge",
+   true
+  ],
+  [
+   "BnewGN_Endo_GN_Grab",
+   true
+  ]
+ ],
+ "step7_inprocess_mesh_skel": null,
+ "folder_after": [
+  "A_live",
+  "A_liveGN_Endo_GN_Charge",
+  "A_liveGN_Endo_GN_Grab",
+  "A_liveGN_Endo_GN_Idle",
+  "A_liveGN_Endo_GN_Walk",
+  "A_live_Skeleton",
+  "Bnew",
+  "BnewGN_Endo_GN_Charge",
+  "BnewGN_Endo_GN_Grab",
+  "BnewGN_Endo_GN_Idle",
+  "BnewGN_Endo_GN_Walk"
+ ]
+}

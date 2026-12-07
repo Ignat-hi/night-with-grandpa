@@ -1,0 +1,15 @@
+{
+ "notes": [],
+ "errors": [
+  "Traceback (most recent call last):\n  File \"E:/GNight/_staging/w74_cloth_mat_apply.py\", line 74, in <module>\n    main()\n  File \"E:/GNight/_staging/w74_cloth_mat_apply.py\", line 47, in main\n    S[\"passed\"] = bool(res.get_editor_property(\"b_passed\"))\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nException: GNClothAuthorResult: Failed to find property 'b_passed' for attribute 'b_passed' on 'GNClothAuthorResult'\n"
+ ],
+ "stages": [],
+ "before": [
+  {
+   "name": "CameraLitDoubleSided",
+   "path": "/Engine/EditorMaterials/Cloth/CameraLitDoubleSided.CameraLitDoubleSided"
+  }
+ ],
+ "after": [],
+ "from_disk": []
+}

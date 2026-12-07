@@ -31,7 +31,10 @@
 //                   GameViewportClient.cpp:2408-2409.
 //   Persistence     UGameUserSettings::SaveSettings (GameUserSettings.h:311,
 //                   GameUserSettings.cpp:672) and the project's own
-//                   ApplyHDRSettings (GNGameUserSettings.h:591).
+//                   ApplyHDRSettings (GNGameUserSettings.h:591) for the HDR
+//                   fields; the SDR pair is written into [SystemSettings] of
+//                   GEngineIni, the engine's own boot-time cvar channel
+//                   (SystemSettings.cpp:31, :223).
 //
 // NOT INVENTED, because it does not exist in 5.8.3: r.GammaMode, r.Tonemapper,
 // EGammaMode. See the header.
@@ -44,13 +47,19 @@
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GNGameUserSettings.h"
+#include "GNMenuSystem.h"
 #include "HAL/IConsoleManager.h"
 #include "HDRHelper.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Slate/SceneViewport.h"
 
 // r.DefaultFeature.AutoExposure.Bias — TAutoConsoleVariable<float>, default 1.0
 // (Runtime/Engine/Private/SceneView.cpp:196-199). This project's DefaultEngine.ini
-// :197 sets it to 1.0, matching the engine default.
+// :259 sets it to 1.0, matching the engine default — and because that entry sits
+// in [/Script/Engine.RendererSettings], the engine applies it at
+// ECVF_SetByProjectSetting (0x04, LaunchEngineLoop.cpp:2829). That is why the
+// writers below use ECVF_SetByGameOverride (0x09) and not ECVF_SetByGameSetting
+// (0x03): 0x03 is weaker than 0x04 and every write was refused on this project.
 //
 // r.HDR.Display.OutputDevice — TAutoConsoleVariable<int32>, RenderCore.cpp:342-356.
 // On an SDR display only the three LDR ordinals are offered; see
@@ -61,6 +70,40 @@ static const TCHAR* GNOutputDeviceCVar = TEXT("r.HDR.Display.OutputDevice");
 
 /** Highest LDR ordinal of EDisplayOutputFormat, i.e. SDR_ExplicitGammaMapping. */
 static constexpr int32 GNMaxLDROutputOrdinal = 2;
+
+/**
+ * Persist the SDR calibration pair into the engine's own [SystemSettings] section
+ * of GEngineIni. W99/RV11-H4: Apply used to leave the SDR branch unpersisted, so
+ * the only reachable branch's calibration was gone on relaunch.
+ *
+ * WHY THIS CHANNEL. The two values are console variables, not UPROPERTY(config)
+ * fields, so UGameUserSettings::SaveConfig cannot carry them. [SystemSettings] is
+ * the engine's own cvar persistence channel: FSystemSettings::Initialize reads it
+ * from GEngineIni at boot (SystemSettings.cpp:31, :223) and applies each entry at
+ * ECVF_SetBySystemSettingsIni (0x05, :80). The writers use 0x09, which still
+ * outranks the 0x05 boot value, so a later calibration move is not locked out by
+ * what this function saved.
+ *
+ * Returns false when the write could not be flushed to disk — the verdict is
+ * folded into bLastWriteVerified, because "applied" must not claim durability it
+ * does not have. GEngineIni is the WRITABLE user engine ini (Saved/Config/...),
+ * never the read-only project Config/DefaultEngine.ini.
+ */
+static bool PersistSDRCalibrationToConfig(float ExposureBiasEv, int32 OutputTransfer)
+{
+	if (GConfig == nullptr || GEngineIni.IsEmpty())
+	{
+		return false;
+	}
+
+	GConfig->SetFloat(TEXT("SystemSettings"), GNAutoExposureBiasCVar, ExposureBiasEv, GEngineIni);
+	GConfig->SetInt(TEXT("SystemSettings"), GNOutputDeviceCVar, OutputTransfer, GEngineIni);
+
+	// Flush(false) keeps the cache entry and writes this file through to disk.
+	// Its return value is SaveBranch's success (ConfigCacheIni.h:1395), which is
+	// the only signal available that the bytes reached the file.
+	return GConfig->Flush(false, GEngineIni);
+}
 
 // ---------------------------------------------------------------------------
 // GNNit — the pure maths. No UObject, no world, no RHI, no Slate.
@@ -304,11 +347,12 @@ namespace GNNit
 		// short: there is nothing here to get the decode order wrong.
 		//
 		// NON-FINITE SAMPLE, and this is the LIVE measurement path
-		// (GNNitCalibration.cpp:793): the result becomes LastMeasuredNits and is
+		// (:1213): the result becomes LastMeasuredNits and is
 		// handed straight to OnMeasuredValue with no clamp in between. It is REJECTED
 		// to 0 nits rather than rescaled, because 0 is this codebase's existing
 		// "nothing was measured" reading — every consumer tests `> 0.0f` before it
-		// trusts a measurement (GNNitCalibration.cpp:928-931) — and it can never
+		// trusts a measurement (GNNitCalibrationWidget.inl:604, this file :1391-1392)
+		// — and it can never
 		// reach user settings, because ClampPaperWhiteNits floors at 100. Rescaling
 		// instead would put a confident 100-or-300-nit number on screen for a
 		// measurement that never happened. A finite-but-absurd sample is NOT
@@ -391,8 +435,9 @@ namespace GNNit
 		// exists to prevent, and the accumulator is a double so the float would not
 		// have been lost on the way in. 0.0 is the reading the two early returns above
 		// already give for "we could not measure this region", and every consumer
-		// treats a 0-nit result as "not measured" (GNNitCalibration.cpp:928-931), so
-		// the rejection is one the rest of the code already understands.
+		// treats a 0-nit result as "not measured" (GNNitCalibrationWidget.inl:604,
+		// this file :1391-1392), so the rejection is one the rest of the code
+		// already understands.
 		const double Mean = Sum / Count;
 		return FMath::IsFinite(Mean) ? static_cast<float>(Mean) : 0.0f;
 	}
@@ -706,12 +751,18 @@ bool UGNNitCalibrationWidget::IsWidgetInLiveWindow() const
 		return false;
 	}
 
-	// The non-asserting lookup, on purpose. FSlateApplication::TakeHDRScreenshot
-	// calls GeneratePathToWidgetChecked internally, and that one does
-	// check(bWasFound) (SlateApplication.cpp:3310-3317) — a hard fatal. Proving
-	// the same predicate here with the unchecked variant (SlateApplication.h:824)
-	// makes the fatal unreachable, which is the only reason it is acceptable to
-	// call the screenshot API from a UI path at all.
+	// The non-asserting lookup, and the justification is now the 5.9 call graph
+	// rather than a fatal that does not exist here (W99/RV11-L4). The screenshot
+	// path is TakeHDRScreenshot (SlateApplication.cpp:4556) -> TakeScreenshotCommon
+	// (:4504), which opens with GeneratePathToWidgetUnchecked (:4509) and simply
+	// returns false when the widget has no visible path (:4510-4513).
+	// GeneratePathToWidgetChecked does exist (:3406), but nothing in this chain
+	// calls it — the check(bWasFound) this comment used to cite was a 5.8 call
+	// graph and a fatal that cannot happen on this engine.
+	//
+	// The pre-flight stays for the reason that IS true: it answers "is this widget
+	// in a live window" separately from "did the renderer produce a read-back",
+	// and it applies the same predicate the engine will apply one call later.
 	FWidgetPath UnusedPath;
 	return FSlateApplication::Get().GeneratePathToWidgetUnchecked(Cached.ToSharedRef(), UnusedPath);
 }
@@ -773,17 +824,24 @@ bool UGNNitCalibrationWidget::WriteCVarFloat(const TCHAR* Name, float Value)
 		return false;
 	}
 
-	// ECVF_SetByGameSetting (0x03) is the engine's own priority for a user
-	// preference and it is WEAKER than [SystemSettings] (0x05) and than a device
-	// profile (0x07). IConsoleManager refuses the weaker write in CanChange
-	// (ConsoleManager.cpp:275-312) and, when the incumbent is a hand-edited ini,
-	// logs the refusal at VERBOSE only (:293-297) — so nothing reaches a normal
-	// log. Reading the value back is the only way this class can tell.
+	// ECVF_SetByGameOverride (0x09) is the engine's own priority for a game
+	// setting that must override project- and device-specific values
+	// (IConsoleManager.h:173). This file wrote ECVF_SetByGameSetting (0x03) until
+	// W99/RV11, and on THIS project that write was refused every single time:
+	// r.DefaultFeature.AutoExposure.Bias is set in
+	// [/Script/Engine.RendererSettings] (Config/DefaultEngine.ini:259), and
+	// LaunchEngineLoop applies that section at ECVF_SetByProjectSetting 0x04
+	// (LaunchEngineLoop.cpp:2829) — stronger than 0x03. IConsoleManager refuses the
+	// weaker write in CanChange (ConsoleManager.cpp:275-312) and logs the refusal
+	// to LogConsoleManager — Verbose when the incumbent is a hand-edited ini
+	// (:296), Warning otherwise (:307) — so a normal session never surfaces it.
+	// Reading the value back is the only way this class can tell, and it is what
+	// bLastWriteVerified reports.
 	//
 	// This is a PURE write-and-verify: it does not touch bLastWriteVerified, so a
 	// caller writing two cvars can AND the two verdicts instead of letting the
 	// second one mask a failure in the first.
-	Var->Set(Value, ECVF_SetByGameSetting);
+	Var->Set(Value, ECVF_SetByGameOverride);
 	return FMath::IsNearlyEqual(Var->GetFloat(), Value, 1.0e-4f);
 }
 
@@ -795,7 +853,11 @@ bool UGNNitCalibrationWidget::WriteCVarInt(const TCHAR* Name, int32 Value)
 		return false;
 	}
 
-	Var->Set(Value, ECVF_SetByGameSetting);
+	// Same priority and read-back rationale as WriteCVarFloat above. The transfer
+	// cvar normally sits at constructor priority, but a [SystemSettings] or
+	// device-profile entry can hold it, and 0x09 is the only write class that
+	// cannot be silently refused by one of those.
+	Var->Set(Value, ECVF_SetByGameOverride);
 	return (Var->GetInt() == Value);
 }
 
@@ -878,32 +940,56 @@ void UGNNitCalibrationWidget::BeginCalibration()
 		WorkingPeakNits = UGNGameUserSettings::GetMinPeakNits();
 	}
 
+	// The screen's own update, and it happens EXACTLY ONCE, before either event.
+	// This class's four BlueprintImplementableEvents have no _Implementation on
+	// this build (UHT emits none for a BIE), so relying on one of them is exactly
+	// how this screen came to advance its state machine correctly while displaying
+	// nothing. Both events still fire, for a future WBP — and the display is
+	// already current when they do, which is what putting the one refresh ahead of
+	// them buys.
+	//
+	// ⛔ THIS USED TO BE TWO CALLS: one inside the SDR `else` and one
+	// unconditionally below it. On the SDR branch — the branch every machine
+	// without an HDR-capable panel takes, which is this project's only measured
+	// case — BeginCalibration rebuilt the whole label/button state twice per call.
+	// The duplicate was invisible because a refresh is idempotent; deleting the
+	// copy keeps both branches on one path and keeps the refresh ahead of the
+	// events, rather than moving either property.
+	RefreshDisplay();
+
 	if (bUsingHDRBranch)
 	{
 		PushWorkingHdrValues();
 	}
 	else
 	{
-	// The screen's own update, BEFORE the event. This class's four
-	// BlueprintImplementableEvents have no _Implementation available on this
-	// build (UHT emits none for a BIEP), so relying on one of them is
-	// exactly how this screen came to advance its state machine correctly
-	// while displaying nothing. The event still fires, for a future WBP.
-
-		RefreshDisplay();
 		OnSDRFallbackNotice();
 	}
 
-	RefreshDisplay();
 	OnStepChanged(CurrentStep, FText::GetEmpty());
 }
 
-void UGNNitCalibrationWidget::EnsureSessionStarted()
+bool UGNNitCalibrationWidget::EnsureSessionStarted()
 {
-	if (!bCalibrationActive)
+	if (bCalibrationActive)
 	{
-		BeginCalibration();
+		return true;
 	}
+
+	// W99/RV11-M6: a FINISHED session stays finished. Calling BeginCalibration
+	// here after Apply or Cancel re-entered the wizard from the Done screen: on SDR
+	// it reset CurrentStep to page 1 and discarded the reported result, and on HDR
+	// it called BeginHDROutputCalibration again, taking a new pre-session snapshot
+	// of the post-apply state so Cancel could no longer restore the original.
+	// Restarting is the menu's job when it opens a fresh widget, not a side effect
+	// of a slider tick.
+	if (CurrentStep == EGNCalibStep::Done)
+	{
+		return false;
+	}
+
+	BeginCalibration();
+	return bCalibrationActive;
 }
 
 void UGNNitCalibrationWidget::PushWorkingHdrValues()
@@ -955,7 +1041,10 @@ void UGNNitCalibrationWidget::PushWorkingHdrValues()
 
 void UGNNitCalibrationWidget::SetWorkingExposureBiasEv(float InEV)
 {
-	EnsureSessionStarted();
+	if (!EnsureSessionStarted())
+	{
+		return;
+	}
 
 	WorkingExposureBiasEv = GNNit::ClampExposureBiasEv(InEV);
 	bLastWriteVerified = WriteCVarFloat(GNAutoExposureBiasCVar, WorkingExposureBiasEv);
@@ -963,7 +1052,10 @@ void UGNNitCalibrationWidget::SetWorkingExposureBiasEv(float InEV)
 
 void UGNNitCalibrationWidget::SetWorkingOutputTransfer(int32 InLDROrdinal)
 {
-	EnsureSessionStarted();
+	if (!EnsureSessionStarted())
+	{
+		return;
+	}
 
 	// Only the LDR ordinals. r.HDR.Display.OutputDevice's HDR values are refused
 	// here on purpose: on a display with no HDR they select an output encoding the
@@ -975,12 +1067,17 @@ void UGNNitCalibrationWidget::SetWorkingOutputTransfer(int32 InLDROrdinal)
 
 void UGNNitCalibrationWidget::SetWorkingPaperWhiteNits(float InNits)
 {
-	EnsureSessionStarted();
+	if (!EnsureSessionStarted())
+	{
+		return;
+	}
 
-	WorkingPaperWhiteNits = InNits;
-
+	// W99/RV11-L5: the nits assignment lives INSIDE the HDR branch. On SDR the
+	// argument is an EV offset, and writing it here polluted a nits-named field
+	// that GetWorkingPaperWhiteNits() exposes and that Cancel does not restore.
 	if (bUsingHDRBranch)
 	{
+		WorkingPaperWhiteNits = InNits;
 		PushWorkingHdrValues();
 		return;
 	}
@@ -996,7 +1093,10 @@ void UGNNitCalibrationWidget::SetWorkingPaperWhiteNits(float InNits)
 
 void UGNNitCalibrationWidget::SetWorkingPeakNits(int32 InNits)
 {
-	EnsureSessionStarted();
+	if (!EnsureSessionStarted())
+	{
+		return;
+	}
 
 	WorkingPeakNits = InNits;
 
@@ -1008,7 +1108,10 @@ void UGNNitCalibrationWidget::SetWorkingPeakNits(int32 InNits)
 
 bool UGNNitCalibrationWidget::MeasurePatchNits(FVector2D LocalCenterPx, FVector2D LocalHalfExtentPx)
 {
-	EnsureSessionStarted();
+	if (!EnsureSessionStarted())
+	{
+		return false;
+	}
 
 	if (!IsReadBackAvailable())
 	{
@@ -1023,7 +1126,7 @@ bool UGNNitCalibrationWidget::MeasurePatchNits(FVector2D LocalCenterPx, FVector2
 
 	// The sample rect, in this widget's pixels, which is what
 	// FSlateApplication::TakeScreenshotCommon offsets against the widget's own
-	// absolute position (SlateApplication.cpp:4419-4424).
+	// absolute position (SlateApplication.cpp:4521-4524, UE 5.9).
 	const FVector2D HalfExtent(
 		FMath::Max(1.0, FMath::Abs(LocalHalfExtentPx.X)),
 		FMath::Max(1.0, FMath::Abs(LocalHalfExtentPx.Y)));
@@ -1041,11 +1144,12 @@ bool UGNNitCalibrationWidget::MeasurePatchNits(FVector2D LocalCenterPx, FVector2
 	TArray<FLinearColor> Pixels;
 	FIntVector OutSize = FIntVector::ZeroValue;
 
-	// SlateApplication.h:1098. Returns false — never asserts — when the window
-	// cannot be found, the rect is empty, or the renderer did not produce a
-	// read-back this draw (the out-size / data-count test at
-	// SlateApplication.cpp:4472). All three are normal conditions, not errors,
-	// and all three mean "no measurement", which is what false means.
+	// SlateApplication.h:1098, implemented at SlateApplication.cpp:4556. Returns
+	// false — never asserts — when the widget has no visible window path, the rect
+	// is empty, or the renderer did not produce a read-back this draw (the
+	// out-size / data-count test at SlateApplication.cpp:4579). All three are
+	// normal conditions, not errors, and all three mean "no measurement", which is
+	// what false means.
 	if (!FSlateApplication::Get().TakeHDRScreenshot(Cached.ToSharedRef(), SampleRect, Pixels, OutSize))
 	{
 		return false;
@@ -1056,23 +1160,18 @@ bool UGNNitCalibrationWidget::MeasurePatchNits(FVector2D LocalCenterPx, FVector2
 		return false;
 	}
 
-	const FIntRect Region = [&SampleRect, &OutSize]()
-	{
-		// Trim to the rect the caller asked for, clamped to what actually came
-		// back. FIntRect::Clip collapses to zero area on no overlap
-		// (IntRect.h:294-304), and the IsEmpty() test below turns that into
-		// "no measurement" rather than a silent zero-nit reading.
-		FIntRect Clipped = SampleRect;
-		Clipped.Clip(FIntRect(0, 0, OutSize.X, OutSize.Y));
-		return Clipped;
-	}();
-
-	if (Region.IsEmpty())
-	{
-		return false;
-	}
-
-	const float MeanLinear = GNNit::AverageLinearLuminance(Pixels, Region, OutSize.X);
+	// W99/RV11-M2: the returned buffer is CROP-LOCAL. TakeScreenshotCommon
+	// offsets the rect to window pixels and reports the crop's own size as OutSize
+	// (SlateApplication.cpp:4521-4524, :4576-4578), so the data starts at column 0
+	// / row 0 of the crop and has no absolute coordinate left in it. The old code built a
+	// Region from SampleRect and clipped it against (0,0,OutSize) — leaving
+	// Region.Min equal to the REQUEST's nonzero origin — then indexed the crop with
+	// it, so the mean came from a window shifted down/right of the requested patch.
+	// With a uniform patch the bug is invisible (every pixel is the same); with a
+	// ramp or a vignette it averages the wrong pixels. The whole crop IS the
+	// requested region after clipping, so the correct mean is over all of it.
+	const float MeanLinear = GNNit::AverageLinearLuminance(
+		Pixels, FIntRect(0, 0, OutSize.X, OutSize.Y), OutSize.X);
 
 	// The format is read ONCE, before the conversion, and the same value drives
 	// both the engine's transform and the encoding decision — two independent reads
@@ -1121,7 +1220,10 @@ bool UGNNitCalibrationWidget::MeasurePatchNits(FVector2D LocalCenterPx, FVector2
 
 void UGNNitCalibrationWidget::SubmitManualNits(float Nits)
 {
-	EnsureSessionStarted();
+	if (!EnsureSessionStarted())
+	{
+		return;
+	}
 
 	// Clamped against the same policy the measured path uses, so a typed number
 	// and a measured number cannot land in different ranges.
@@ -1138,7 +1240,10 @@ void UGNNitCalibrationWidget::SubmitManualNits(float Nits)
 
 void UGNNitCalibrationWidget::AdvanceToNextStep()
 {
-	EnsureSessionStarted();
+	if (!EnsureSessionStarted())
+	{
+		return;
+	}
 
 	if (CurrentStep == EGNCalibStep::Done)
 	{
@@ -1166,6 +1271,16 @@ void UGNNitCalibrationWidget::AdvanceToNextStep()
 		break;
 	}
 
+	// W99/RV11-M1: the guarantee above was aspirational until this line existed.
+	// LastMeasuredNits survived the page turn, so the NEXT page (which has not
+	// measured anything yet) filed the PREVIOUS page's number under its own name:
+	// one black-point reading of 2 nits became the paper white, then the peak.
+	// Clearing it here — AFTER the switch has filed it — is what makes "a skipped
+	// page stores zero" true. The manual marker is cleared with it: the number it
+	// described is no longer on this page.
+	LastMeasuredNits = 0.0f;
+	bLastMeasurementManual = false;
+
 	// Deliberately no apply, Done or not. Reaching the end of the wizard is not
 	// consent to keep the values; that is the whole reason Apply is a separate
 	// press, and skipping it here is what lets a player walk the whole flow and
@@ -1188,7 +1303,12 @@ void UGNNitCalibrationWidget::CommitSDRValues()
 
 void UGNNitCalibrationWidget::ApplyCalibrationAndClose()
 {
-	if (!bCalibrationActive)
+	// W99/RV11-L3: the button is only enabled at Done, but this function is
+	// BlueprintCallable and used to check only that a session was active. A
+	// mid-wizard call applied working values while the Measured* fields were still
+	// empty and reported derived defaults as a calibration. The contract is now
+	// structural rather than a property of one button.
+	if (!bCalibrationActive || CurrentStep != EGNCalibStep::Done)
 	{
 		return;
 	}
@@ -1198,7 +1318,7 @@ void UGNNitCalibrationWidget::ApplyCalibrationAndClose()
 	// The value that is about to be applied, clamped one last time by the same
 	// policy that clamped it on the way in. The floor on paper white is the
 	// "can the player still see anything" bound, and it is the existing policy's
-	// number (UGNGameUserSettings::MinPaperWhiteNits = 100, header :743), not a new
+	// number (UGNGameUserSettings::MinPaperWhiteNits = 100, GNGameUserSettings.h:1974), not a new
 	// one invented here.
 	float PaperWhiteToApply = WorkingPaperWhiteNits;
 	int32 PeakToApply = WorkingPeakNits;
@@ -1219,7 +1339,8 @@ void UGNNitCalibrationWidget::ApplyCalibrationAndClose()
 		// function (GNGameUserSettings.h:591, .cpp:1577-1601) and it already
 		// clamps, already handles "display has no HDR" by persisting without
 		// flipping the switch, and already calls SaveConfig() at the end. This file
-		// writes no settings of its own.
+		// declares none of those fields itself; its only config write is the SDR
+		// pair, below.
 		Settings->SetHDROutput(true, PeakToApply);
 		Settings->ApplyHDRSettings();
 
@@ -1236,6 +1357,24 @@ void UGNNitCalibrationWidget::ApplyCalibrationAndClose()
 		// calibration, so committing them is writing them once more at their final
 		// values and reading them back.
 		CommitSDRValues();
+
+		// W99/RV11-H4: and then PERSIST them, which nothing did before. The two are
+		// console variables, so ApplyHDRSettings/SaveSettings below cannot carry
+		// them; [SystemSettings] is the engine's own boot-time cvar channel. The
+		// flush verdict is AND-ed in, so "applied" does not claim durability that
+		// did not happen.
+		//
+		// ⛔ Only with a world. An automation test constructs this widget with
+		// GetTransientPackage(), and writing the DEVELOPER's real Saved/Config
+		// Engine.ini from a test process would leave a calibration behind on the
+		// machine that ran the suite. No world means no persistence, and the live
+		// write's verdict stands alone.
+		if (GetWorld() != nullptr)
+		{
+			const bool bPersisted = PersistSDRCalibrationToConfig(
+				WorkingExposureBiasEv, WorkingOutputTransfer);
+			bLastWriteVerified = bLastWriteVerified && bPersisted;
+		}
 
 		// ⚠ What goes into OnApplied here is NOT WorkingPaperWhiteNits. On the SDR
 		// branch that field still holds whatever HDR paper white was loaded from
@@ -1274,9 +1413,16 @@ void UGNNitCalibrationWidget::ApplyCalibrationAndClose()
 	// state and no black-flash is possible from this pair. The alternative,
 	// leaving the session open, would mean a later Cancel reverted a calibration
 	// the player had already committed, which is worse than either.
+	//
+	// ⛔ W99/RV11-H3: the pair is TWO values and only one of them was pushed.
+	// Revert restores the pre-session PAPER WHITE as well as the peak, and
+	// SetHDROutput writes the peak and the enable flag only — so Apply persisted
+	// the old paper white while OnApplied reported the calibrated one. Both fields
+	// are now written before the persist.
 	if (Settings != nullptr && bUsingHDRBranch)
 	{
 		Settings->RevertHDROutputCalibration();
+		Settings->SetPaperWhiteNits(PaperWhiteToApply);
 		Settings->SetHDROutput(true, PeakToApply);
 		Settings->ApplyHDRSettings();
 	}
@@ -1287,6 +1433,38 @@ void UGNNitCalibrationWidget::ApplyCalibrationAndClose()
 	OnApplied(PaperWhiteToApply, static_cast<float>(PeakToApply));
 	RefreshDisplay();
 	OnStepChanged(CurrentStep, FText::GetEmpty());
+
+	// W99/RV11-H5: CLOSE. Both contracts say "close", and neither function did
+	// anything but refresh the display, so the Done page stayed up with every
+	// control inert — and the only exit, Esc, also closed the settings page behind
+	// it. NotifyClosed() removes us and, when a menu owns the screen, runs the
+	// menu's own CloseNitsCalibration so its CalibrationWidget pointer is cleared
+	// and the settings page's input mode is restored. That call is safe HERE and
+	// only here because bCalibrationActive is already false and CurrentStep is
+	// Done: the menu's nested CancelCalibration hits its !bCalibrationActive guard
+	// and returns before restoring anything, and the menu never calls Apply
+	// itself, so this frame cannot be re-entered from inside the menu's close.
+	NotifyClosed();
+}
+
+void UGNNitCalibrationWidget::NotifyClosed()
+{
+	// See the header: safe only from ApplyCalibrationAndClose and HandleCancel.
+	// The menu's own close path dereferences its CalibrationWidget pointer on the
+	// statement after CancelCalibration returns, so calling back into it FROM
+	// CancelCalibration would null that pointer and crash the outer frame.
+	if (UGNMenuSystem* const Menu = UGNMenuSystem::GetMenuSystem(this))
+	{
+		if (Menu->IsNitsCalibrationOpen())
+		{
+			Menu->CloseNitsCalibration();
+			return;
+		}
+	}
+
+	// No menu owns this widget (automation fixture, or a bare WBP host): closing
+	// the screen is still ours to do.
+	RemoveFromParent();
 }
 
 void UGNNitCalibrationWidget::CancelCalibration()
@@ -1328,6 +1506,15 @@ void UGNNitCalibrationWidget::CancelCalibration()
 
 	RefreshDisplay();
 	OnStepChanged(CurrentStep, FText::GetEmpty());
+
+	// W99/RV11-H5: see ApplyCalibrationAndClose. Cancel is the other half of the
+	// same contract — restore AND close. ⛔ The menu reaches this function from
+	// CloseNitsCalibration, which nulls its CalibrationWidget pointer on the next
+	// statement, so the menu close CANNOT be called from in here (NotifyClosed is
+	// deliberately not used here for that reason). The player's Cancel button goes
+	// through HandleCancel, which calls NotifyClosed after this returns; and a
+	// menu-initiated close already clears the pointer itself.
+	RemoveFromParent();
 }
 
 // The visual tree lives in its own file and is compiled in here, so the state

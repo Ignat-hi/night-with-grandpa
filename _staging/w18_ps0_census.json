@@ -1,0 +1,718 @@
+[
+ {
+  "internal": "PersistentLevel.WorldSettings",
+  "label": "WorldSettings",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   0,
+   0,
+   0
+  ],
+  "amax": [
+   0,
+   0,
+   0
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.Brush_0",
+  "label": "Brush0",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   -128,
+   -128,
+   -128
+  ],
+  "amax": [
+   128,
+   128,
+   128
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.StaticMeshActor_8",
+  "label": "SM_Gazebo",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   100,
+   100,
+   100
+  ],
+  "amin": [
+   -395.0,
+   -395.0,
+   0
+  ],
+  "amax": [
+   395.0,
+   395.0,
+   506.0
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [
+   "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_8.StaticMeshComponent0"
+  ],
+  "mesh": "/Game/Art/Park/SM_Gazebo.SM_Gazebo",
+  "mesh_local": {
+   "min": [
+    -3.950000047683716,
+    -3.950000047683716,
+    0
+   ],
+   "max": [
+    3.950000047683716,
+    3.950000047683716,
+    5.059999942779541
+   ]
+  },
+  "capsule_corners_inside_mesh": 0,
+  "capsule_centre_local": [
+   21.0,
+   -21.0,
+   2.0
+  ],
+  "outside_faces": [
+   [
+    "x",
+    17.05
+   ],
+   [
+    "y",
+    -17.05
+   ]
+  ],
+  "verdict": "CANNOT BLOCK (0/8 capsule corners inside its mesh)"
+ },
+ {
+  "internal": "PersistentLevel.StaticMeshActor_9",
+  "label": "SM_Carousel",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   100,
+   100,
+   100
+  ],
+  "amin": [
+   -387.0,
+   -387.0,
+   0
+  ],
+  "amax": [
+   387.0,
+   387.0,
+   540.0
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [
+   "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_9.StaticMeshComponent0"
+  ],
+  "mesh": "/Game/Art/Park/SM_Carousel.SM_Carousel",
+  "mesh_local": {
+   "min": [
+    -3.869999885559082,
+    -3.869999885559082,
+    0
+   ],
+   "max": [
+    3.869999885559082,
+    3.869999885559082,
+    5.400000095367432
+   ]
+  },
+  "capsule_corners_inside_mesh": 0,
+  "capsule_centre_local": [
+   21.0,
+   -21.0,
+   2.0
+  ],
+  "outside_faces": [
+   [
+    "x",
+    17.13
+   ],
+   [
+    "y",
+    -17.13
+   ]
+  ],
+  "verdict": "CANNOT BLOCK (0/8 capsule corners inside its mesh)"
+ },
+ {
+  "internal": "PersistentLevel.SkyAtmosphere_0",
+  "label": "SkyAtmo",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   -128,
+   -128,
+   -128
+  ],
+  "amax": [
+   240,
+   128,
+   128
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.SkyLight_0",
+  "label": "Skylight_Night",
+  "loc": [
+   0,
+   0,
+   540
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   -256,
+   -256,
+   -1
+  ],
+  "amax": [
+   256,
+   256,
+   796
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.ExponentialHeightFog_0",
+  "label": "NightFog",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   -128,
+   -128,
+   -128
+  ],
+  "amax": [
+   128,
+   128,
+   128
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.NavMeshBoundsVolume_0",
+  "label": "NavMeshBounds_Park",
+  "loc": [
+   0,
+   0,
+   100
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   60,
+   60,
+   10
+  ],
+  "amin": [
+   -6000,
+   -6000,
+   -900
+  ],
+  "amax": [
+   6000,
+   6000,
+   1100
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": true,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.StaticMeshActor_0",
+  "label": "SM_Ground_Park",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   100,
+   100,
+   100
+  ],
+  "amin": [
+   -6000,
+   -6000,
+   -15.1
+  ],
+  "amax": [
+   6000,
+   6000,
+   7.1
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [
+   "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.StaticMeshActor_0.StaticMeshComponent0"
+  ],
+  "mesh": "/Game/Art/Park/SM_Ground_Park_Geo.SM_Ground_Park_Geo",
+  "mesh_local": {
+   "min": [
+    -60,
+    -60,
+    -0.15109999477863312
+   ],
+   "max": [
+    60,
+    60,
+    0.07129999995231628
+   ]
+  },
+  "capsule_corners_inside_mesh": 0,
+  "capsule_centre_local": [
+   21.0,
+   -21.0,
+   2.0
+  ],
+  "outside_faces": [
+   [
+    "z",
+    1.93
+   ]
+  ],
+  "verdict": "CANNOT BLOCK (0/8 capsule corners inside its mesh)"
+ },
+ {
+  "internal": "PersistentLevel.PostProcessVolume_0",
+  "label": "PPV_NightGrade",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   -100,
+   -100,
+   -100
+  ],
+  "amax": [
+   100,
+   100,
+   100
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.RecastNavMesh-Default",
+  "label": "RecastNavMesh-Default",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   -5928,
+   -5928,
+   -300
+  ],
+  "amax": [
+   5928,
+   5928,
+   940
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": true,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.AudioVolume_0",
+  "label": "PZ_Open_Ground",
+  "loc": [
+   0,
+   0,
+   400
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   60,
+   60,
+   4
+  ],
+  "amin": [
+   -6000,
+   -6000,
+   0
+  ],
+  "amax": [
+   6000,
+   6000,
+   800
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": true,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.AudioVolume_1",
+  "label": "PZ_Gazebo",
+  "loc": [
+   0,
+   0,
+   170
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   15,
+   15,
+   1.7
+  ],
+  "amin": [
+   -1500,
+   -1500,
+   0
+  ],
+  "amax": [
+   1500,
+   1500,
+   340
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.AudioVolume_2",
+  "label": "PZ_Carousel",
+  "loc": [
+   0,
+   0,
+   210
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   10,
+   10,
+   2.1
+  ],
+  "amin": [
+   -1000,
+   -1000,
+   0
+  ],
+  "amax": [
+   1000,
+   1000,
+   420
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.BuoyancyManager_0",
+  "label": "BuoyancyManager0",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   0,
+   0,
+   0
+  ],
+  "amax": [
+   0,
+   0,
+   0
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.DefaultPhysicsVolume_0",
+  "label": "DefaultPhysicsVolume0",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   0,
+   0,
+   0
+  ],
+  "amax": [
+   0,
+   0,
+   0
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.GameplayDebuggerPlayerManager_0",
+  "label": "GameplayDebuggerPlayerManager0",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   0,
+   0,
+   0
+  ],
+  "amax": [
+   0,
+   0,
+   0
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.ChaosDebugDrawActor",
+  "label": "Actor",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   0,
+   0,
+   0
+  ],
+  "amax": [
+   0,
+   0,
+   0
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ },
+ {
+  "internal": "PersistentLevel.AbstractNavData-Default",
+  "label": "AbstractNavData-Default",
+  "loc": [
+   0,
+   0,
+   0
+  ],
+  "rot_rpy": [
+   0,
+   0,
+   0
+  ],
+  "scale": [
+   1,
+   1,
+   1
+  ],
+  "amin": [
+   0,
+   0,
+   0
+  ],
+  "amax": [
+   0,
+   0,
+   0
+  ],
+  "origin_dist": 2969.8,
+  "aabb_touches_capsule": false,
+  "sm_components": [],
+  "verdict": "NO STATIC MESH COMPONENT -- not eliminable this way"
+ }
+]
