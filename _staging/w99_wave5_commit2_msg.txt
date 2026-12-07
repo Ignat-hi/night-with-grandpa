@@ -1,0 +1,17 @@
+w99 wave5 follow-up: loading-lockup seam, pointer fixes, access repair
+
+Post-snapshot polish that arrived after ce1fa9e, now build-verified
+(Result: Succeeded, _staging/w99_wave5_build3.log):
+
+- b19 RV21-3: GNLoadingLockupRows() publishes the composed lockup row table
+  the loading screen itself builds from, and the loading test now asserts the
+  Top chain against the DESIGN's running sum instead of comparing the product
+  to its own accumulation. BuildTree reads the same table.
+- b19 RV25-9: GNMenuButtonAnim.h pointer corrections, comment-only
+  (GNMenuWidgetTests.cpp:1385 and the LabelContrastOnScreen/ValueContrastOnScreen
+  pair at :1287-1290).
+- s1: settings doc pointers, and the boot-replay regression test's two
+  SetToDefaults calls now go through the engine base type, whose declaration is
+  public (GameUserSettings.h:333, public section :42); the project override is
+  protected, so the direct calls did not compile. Virtual dispatch still
+  reaches the override.

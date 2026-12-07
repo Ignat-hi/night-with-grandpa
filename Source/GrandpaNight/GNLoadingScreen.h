@@ -928,8 +928,9 @@ GRANDPANIGHT_API float GNLoadingMinimumViewportWidth();
  * can assert the COMPOSED block without constructing one. It is not a second
  * description of the build: BuildTree reads the same GNLoadingPrivate::LockupRow
  * table for every row height and gap it sets, and this function composes those
- * rows in order with their Top offsets. So a row resized, added, removed or
- * reordered in the product moves this table, which is what lets
+ * rows in order with their Top offsets. So a row resized, added or removed in
+ * that table moves both the screen and this table, and a reorder on either side
+ * is caught by the layout test's kind-by-kind comparison - which is what lets
  * NightWithGrandpa.Loading.Widget.LayoutSurvivesEveryViewport compare the
  * product against the design instead of comparing a test-side restatement to
  * itself (RV21-3).

@@ -1241,7 +1241,7 @@ void UGNLoadingScreen::BuildTree()
 	const FGNLoadingLockupRow PercentRowDef = GNLoadingPrivate::LockupRow(EGNLoadingLockupRowKind::Percent);
 
 	// ROW 1 - the overline. The game's name and the year, quiet, in the corner.
-	if (AddTypeRow(TEXT("GNLoadingOverline"), OverlineRowDef.Height,
+	if (AddTypeRow(TEXT("GNLoadingOverline"), static_cast<int32>(OverlineRowDef.Height),
 			GNLoadingPrivate::Overline, ETextJustify::Left,
 			OverlineRowDef.GapBelow, OverlineText))
 	{
@@ -1252,7 +1252,7 @@ void UGNLoadingScreen::BuildTree()
 	// places the player is about to be in. It was 26px under a 40px game title;
 	// it is now 46px under a 13px overline, which is the hierarchy the screen
 	// should have had from the start.
-	if (AddTypeRow(TEXT("GNLoadingArea"), AreaRowDef.Height,
+	if (AddTypeRow(TEXT("GNLoadingArea"), static_cast<int32>(AreaRowDef.Height),
 			GNLoadingPrivate::Area, ETextJustify::Left,
 			AreaRowDef.GapBelow, AreaText))
 	{
@@ -1264,7 +1264,7 @@ void UGNLoadingScreen::BuildTree()
 	// the number out: the old comment justified this line left so that "the type
 	// stays still while the number moves", and that mitigation never worked
 	// because the number was in the line and the line changed width anyway.
-	if (AddTypeRow(TEXT("GNLoadingStatus"), StatusRowDef.Height,
+	if (AddTypeRow(TEXT("GNLoadingStatus"), static_cast<int32>(StatusRowDef.Height),
 			GNLoadingPrivate::Status, ETextJustify::Left,
 			StatusRowDef.GapBelow, StatusText))
 	{

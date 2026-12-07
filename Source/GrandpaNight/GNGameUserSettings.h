@@ -1385,7 +1385,12 @@ protected:
 	 *  GEngine->Init, before the DLSS module registers r.NGX.DLSS.* at the
 	 *  PostEngineInit phase, so a persisted AA/RR choice cannot be honoured
 	 *  there. OnFEngineLoopInitComplete fires after every module phase and
-	 *  after GIsRunning is set, which is the first moment it can be. */
+	 *  after GIsRunning is set, which is the first moment it can be.
+	 *
+	 *  NOT CALLED FOR COMMANDLETS — they never run FEngineLoop::Init, so the
+	 *  broadcast (LaunchEngineLoop.cpp:5093) never fires and the binding is
+	 *  inert. A commandlet process therefore keeps whatever the boot apply
+	 *  resolved; that is the documented behaviour, not a missing re-apply. */
 	virtual void PostInitProperties() override;
 
 	/** The post-module-loop re-apply itself. See the definition. */

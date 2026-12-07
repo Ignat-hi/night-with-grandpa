@@ -1257,7 +1257,7 @@ namespace
 	//     an inherited one.
 	//  2. DO NOT RE-USE THE 0x0E PRIORITY FOR ANYTHING ELSE. Priority is handed
 	//     over only when the player takes ownership of the DLSS surface
-	//     (bGNDLSSSurfaceOwned, GNGameUserSettings.h:2002). At 0x03 this write
+	//     (bGNDLSSSurfaceOwned, GNGameUserSettings.h:2079). At 0x03 this write
 	//     correctly LOSES to DefaultEngine.ini's 0x05, which is what leaves a
 	//     player who never opens the menu on the ini's 12.
 	//  3. DO NOT CONSTANT-FOLD THE OFF PATH. The r.NGX.DLSS.Enable=0 write for a
@@ -1874,9 +1874,12 @@ void UGNGameUserSettings::ApplyGraphicsSettings()
 		// before any of them runs (GI coerced to LumenHW when the GI row was
 		// touched last, this row coerced to Lumen when it was), so a RayTraced
 		// arm here implies GIMode is LumenHW or PathTracing and the GI arm has
-		// already written 1. A second writer here is how the two arms could
-		// disagree again — the exact defect the bGILumenBackendChosen
-		// reconciliation exists to end.
+		// already written 1. The one exception is an out-of-range persisted
+		// GIMode: the GI switch refuses that (the N1 default writes nothing),
+		// and this arm then writes no backend either — a corrupted profile must
+		// not be "repaired" by a side effect of the reflections row. A second
+		// writer here is how the two arms could disagree again — the exact
+		// defect the bGILumenBackendChosen reconciliation exists to end.
 		SetGNCVarInt(TEXT("r.ReflectionMethod"), 1);
 		SetGNCVarInt(TEXT("r.Lumen.Reflections.Allow"), 1);
 		break;
@@ -3153,7 +3156,7 @@ void UGNGameUserSettings::SetToDefaults()
 	bHDROutputCalibrationOpen = false;
 	HDROutputCalibrationStep = EGN_HDRCalibStep::Idle;
 	// ⛔ BUG-1 — THE LATCH IS MID-SESSION ONLY, AND THIS IS THE WHOLE FIX. This
-	// function has two callers whose needs are opposite:
+	// function has two KINDS of caller whose needs are opposite:
 	//
 	//   * The engine's boot construction (UnrealEngine.cpp:17353-17355) calls it
 	//     on a brand-new object BEFORE LoadSettings(), on EVERY profile —
@@ -3179,6 +3182,15 @@ void UGNGameUserSettings::SetToDefaults()
 	// shipped default does not become a lie there. The values written ARE the
 	// shipped defaults, so this is no longer the RV02-01 defect, which was that
 	// the OLD default (TSR, DLSS off) was what got owned.
+	//
+	// The engine's own version-mismatch wipe rides the same rule instead of
+	// needing a third one: ValidateSettings calls SetToDefaults
+	// (GameUserSettings.cpp:461), and its boot pass runs inside
+	// ApplyNonResolutionSettings at GameEngine.cpp:1253, still with GIsRunning
+	// false. By the time the post-init re-apply runs, that same pass has already
+	// called UpdateVersion (GameUserSettings.cpp:509), so a later wipe is a real
+	// profile reset — and taking the surface there is what makes the defaults it
+	// just installed the ones that reach the cvars.
 	bGNDLSSSurfaceOwned = GIsRunning;
 	GNDLSSOwnershipSchema = GIsRunning ? GNDLSSOwnershipSchemaCurrent : 0;
 	// No row has been touched in this act, so the shared Lumen backend goes back
@@ -3646,7 +3658,7 @@ void UGNGameUserSettings::RevertHDROutputCalibration()
 	SetPaperWhiteNits(SavedHDRPaperWhiteNits);
 	// These two were missing their `b` prefix and referenced names that do not
 	// exist (the members are bSavedHDROutputEnabled / bSavedHDRUISeparate,
-	// GNGameUserSettings.h:1940-1941). That made this function — and therefore the
+	// GNGameUserSettings.h:1978-1979). That made this function — and therefore the
 	// whole translation unit — fail to compile. Caught by the compiler while
 	// adding the audio loudness settings; the HDR revert path had never been
 	// built since those members were renamed.

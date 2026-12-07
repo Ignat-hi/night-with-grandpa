@@ -256,8 +256,8 @@ namespace GNLoadingScreenTestsPrivate
 	 *   - a row HEIGHT or GAP changed in GNLoadingScreen.cpp fails the exact
 	 *     comparison for that row - the mutation the old restatement could not
 	 *     see;
-	 *   - the Top chain is checked against the product's own rows, so a
-	 *     composition that stacks wrongly cannot agree with itself.
+	 *   - the Top chain is checked against the DESIGN's running sum, so a
+	 *     composition that forgot to advance a row cannot agree with itself.
 	 *
 	 * (The old sum was a constexpr IIFE at namespace scope because free
 	 * statements are illegal there - MSVC parsed the `for` as a function header
@@ -292,17 +292,29 @@ namespace GNLoadingScreenTestsPrivate
 				Row.GapBelow, Expected.GapBelow);
 		}
 
-		float RunningTop = 0.0f;
-		float ComposedHeight = 0.0f;
-		for (int32 Index = 0; Index < Composed.Num(); ++Index)
+		// ⛔ THE TOP CHAIN IS CHECKED AGAINST THE DESIGN'S RUNNING SUM, not against
+		// the product's own. Comparing the product to itself (Top[i] versus the
+		// product's own accumulated heights) is self-consistent by construction
+		// and cannot catch a composition that forgot to advance a row; the
+		// expected table is the independent side.
+		float ExpectedTop = 0.0f;
+		for (int32 Index = 0; Index < FMath::Min(Composed.Num(), ExpectedCount); ++Index)
 		{
-			const FGNLoadingLockupRow& Row = Composed[Index];
 			Test.TestEqual(FString::Printf(
-					TEXT("row %d's Top is the running sum of the rows above it "
-						 "(%.1f px)"),
-					Index, RunningTop),
-				Row.Top, RunningTop);
-			RunningTop += Row.Height + Row.GapBelow;
+					TEXT("row %d's Top is the design's running sum of the rows "
+						 "above it (%.1f px)"),
+					Index, ExpectedTop),
+				Composed[Index].Top, ExpectedTop);
+			ExpectedTop += ExpectedLockupRows[Index].Height
+				+ ExpectedLockupRows[Index].GapBelow;
+		}
+
+		// The PRODUCT's own content height - what the clipping assertions measure.
+		// It is summed from the product's rows, not the expected table, because
+		// the question below is what the screen actually draws.
+		float ComposedHeight = 0.0f;
+		for (const FGNLoadingLockupRow& Row : Composed)
+		{
 			ComposedHeight += Row.Height + Row.GapBelow;
 		}
 		return ComposedHeight;

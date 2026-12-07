@@ -7,7 +7,7 @@
 // 1. THE ROW. EGNSettingKind::Reflex is ordinal 14 (GNMenuSystem.h:248) and the
 //    entire surface behind it existed and worked - IsReflexAvailable,
 //    GetSupportedReflexModes, GetReflexMode, SetReflexMode, GetAppliedReflexMode,
-//    ApplyReflexSettings (GNGameUserSettings.h:828-926). GNSettingKindName even
+//    ApplyReflexSettings (GNGameUserSettings.h:859-932). GNSettingKindName even
 //    had an arm for it (GNMenuSystem.cpp:462). What did not exist was ANY route
 //    from a player to those functions, and the prior lane recorded the missing
 //    line as one. It was three: the row list, DescribeSetting's switch, and
@@ -604,7 +604,7 @@ bool FGNReflexRowIsDescribed::RunTest(const FString& Parameters)
 			TEXT("Reflex row is GREY on this machine (available=0 modes=%d). ")
 			TEXT("That is the honest state, not a failure - see IsReflexAvailable, ")
 			TEXT("which is only meaningful after engine init per ")
-			TEXT("GNGameUserSettings.h:828-829."),
+			TEXT("GNGameUserSettings.h:833-835."),
 			Row.OptionValues.Num()));
 	}
 
@@ -664,7 +664,7 @@ bool FGNReflexLogPositiveControl::RunTest(const FString& Parameters)
 		AddInfo(FString::Printf(
 			TEXT("Reflex row on THIS population: selectable=%d blocker=%d options=%d selected=%d. ")
 			TEXT("Grey under -nullrhi, live with RHI up - see IsReflexAvailable and the ")
-			TEXT("load-order caveat at GNGameUserSettings.h:828-829."),
+			TEXT("load-order caveat at GNGameUserSettings.h:833-835."),
 			ReflexRow.bSelectable ? 1 : 0,
 			static_cast<int32>(ReflexRow.Blocker),
 			ReflexRow.OptionValues.Num(),
@@ -1384,8 +1384,13 @@ bool FGNDLSSOwnershipBootSequence::RunTest(const FString& Parameters)
 		}
 
 		// The engine's own order, and its own GIsRunning value.
+		// Access is checked on the STATIC type of the call: UGNGameUserSettings's
+		// override is protected (the engine hook and Restore Defaults are its two
+		// callers), but UGameUserSettings's own SetToDefaults is public
+		// (GameUserSettings.h:333, public section at :42), and virtual dispatch
+		// still reaches the override through the base pointer.
 		FScopedGIsRunning BootBoundary(false);
-		Settings->SetToDefaults();
+		static_cast<UGameUserSettings*>(Settings)->SetToDefaults();
 		Settings->LoadConfig(Settings->GetClass(), *Ini.Path);
 
 		return Settings;
@@ -1461,7 +1466,7 @@ bool FGNDLSSOwnershipBootSequence::RunTest(const FString& Parameters)
 		if (TestNotNull(TEXT("D: a settings object was constructed"), D))
 		{
 			FScopedGIsRunning MidSession(true);
-			D->SetToDefaults();
+			static_cast<UGameUserSettings*>(D)->SetToDefaults();
 
 			TestTrue(
 				TEXT("D: a mid-session Restore Defaults still takes the DLSS surface"),

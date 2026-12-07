@@ -644,8 +644,8 @@ namespace GNMenuButtonAnim
 	 *  Look.Slab and never mix the wash in, so its hovered 7.05:1 was a number
 	 *  about an unpainted field. It now asks the product for the on-screen pair
 	 *  through LabelContrastOnScreen / ValueContrastOnScreen
-	 *  (GNMenuWidgetTests.cpp:1287-1290), which are the callers ComposeOver
-	 *  below exists for. The measurement to quote is the composited one. */
+	 *  (GNMenuWidgetTests.cpp:1287-1290); ComposeOver below is the compositing
+	 *  step they use. The measurement to quote is the composited one. */
 	GRANDPANIGHT_API float ContrastRatio(const FLinearColor& A, const FLinearColor& B);
 
 	/** `Over` composited onto `Base` at `Alpha`, the way a UBorder's
