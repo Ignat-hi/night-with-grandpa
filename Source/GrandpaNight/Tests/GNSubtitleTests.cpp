@@ -44,11 +44,15 @@
 // device and the mixer, and the honest way to evidence it is a PIE session, not
 // a unit test. The grep target for that session is one line per playback:
 //
-//     [GNLog] voice play id=... lang=... file=... audio_s=... subtitle_s=... audible=1
+//     [GNLog] voice play id=... lang=... file=... audio_s=... manifest_s=... drift_ms=... subtitle_s=... component=1 playing=1 buffered_bytes=...
 //
-// `audible=1` is the part no test here can stand in for. A PIE run that shows
-// audible=0 everywhere means lines are timing and subtitling perfectly while the
-// night is silent — the exact failure the packaged-build staging gap produces.
+// `component=1 playing=1` is the part no test here can stand in for. `component=`
+// was renamed from `audible=` in ce1fa9e, and it means "a component exists", not
+// "sound reached a speaker" — the honest signals are `playing=` and
+// `buffered_bytes=` (GNVoiceSubsystem.cpp:662-669, emitted at :670). A PIE run
+// that shows component=0 everywhere means lines are timing and subtitling
+// perfectly while the night is silent — the exact failure the packaged-build
+// staging gap produces.
 //
 // TEST MACRO AND FLAGS, quoted from the installed 5.8.3 header
 // ----------------------------------------------------------
@@ -850,7 +854,9 @@ bool FGNVoiceLanguageSwitchTest::RunTest(const FString& Parameters)
 	Subsystem->SetLanguage(EGNAudioLanguage::Russian);
 	TestEqual(TEXT("starts in Russian"), LangName(Subsystem->GetLanguage()), LangName(EGNAudioLanguage::Russian));
 
-	// grandpa_04 is the widest RU/EN gap in the set: 5.93 s against 3.07 s.
+	// grandpa_04 is NOT the widest RU/EN gap in the set: the live manifest has
+	// 2.360 s RU vs 2.771 s EN (0.411 s apart); the widest is grandma_03 at
+	// 2.039 vs 3.706 s. The 5.93/3.07 pair was the superseded XTTS-era table.
 	const EGNVoiceLineId Probe = EGNVoiceLineId::Grandpa04;
 	const FString RuPath = Subsystem->ResolveVoiceFile(Probe, EGNAudioLanguage::Russian);
 	const FString EnPath = Subsystem->ResolveVoiceFile(Probe, EGNAudioLanguage::English);
@@ -996,8 +1002,8 @@ bool FGNVoiceMidPlaybackLanguageSwitchKeepsLineIdTest::RunTest(const FString& Pa
 	// uses — which is why the assertion below is that PlayVoiceLine SUCCEEDS
 	// there, and why "the line is audible" is not asserted here.
 	//
-	// The [GNLog] voice play line this test emits carries audible=0, and that is
-	// the honest record: this test proves the plumbing, not the sound.
+	// The [GNLog] voice play line this test emits carries component=0 playing=0,
+	// and that is the honest record: this test proves the plumbing, not the sound.
 
 	FScopedSavedLanguage RestoreIni;
 
@@ -1032,9 +1038,13 @@ bool FGNVoiceMidPlaybackLanguageSwitchKeepsLineIdTest::RunTest(const FString& Pa
 		return false;
 	}
 
-	// grandpa_04 is the widest RU/EN split in the set: 5.93 s against 3.07 s. A
-	// restart that drifted onto the wrong line is obvious here, because
-	// neighbouring ids have visibly different durations.
+	// grandpa_04 is NOT the widest RU/EN split in the set — the live manifest has
+	// 2.360 s RU against 2.771 s EN, 0.411 s apart. (The 5.93/3.07 quoted here was
+	// the XTTS-era _durations.json, superseded 2026-09-28.) The widest split is
+	// grandma_03 at 2.039 vs 3.706 s = 1.667 s, as GNSubtitleWidget.h:83-86 records.
+	// grandpa_04 still works as this test's fixture because every assertion below
+	// reads the manifest's own values; a restart that drifted onto the wrong line is
+	// obvious here because neighbouring ids have visibly different durations.
 	const EGNVoiceLineId Line = EGNVoiceLineId::Grandpa04;
 
 	// The cutscene contract, asserted on purpose. With no pawn the line is still
@@ -1073,9 +1083,10 @@ bool FGNVoiceMidPlaybackLanguageSwitchKeepsLineIdTest::RunTest(const FString& Pa
 		Subsystem->GetActiveSubtitle().ToString(), ManifestLine->TextRu);
 
 	// RU and EN are separate timelines and the window follows the one actually
-	// playing. 5.93 s against 3.07 s is nearly a two-second gap: one shared
-	// timeline would desync by that much, which is what the per-language window
-	// in the subsystem exists to prevent.
+	// playing. This row's live gap is 2.360 s vs 2.771 s (0.411 s); the widest
+	// row in the set is grandma_03 at 2.039 s vs 3.706 s, a 1.667 s gap. One
+	// shared timeline would desync by up to that much, which is what the
+	// per-language window in the subsystem exists to prevent.
 	TestTrue(TEXT("still resolves the RU file"),
 		Subsystem->ResolveVoiceFile(Line, EGNAudioLanguage::Russian).EndsWith(TEXT("grandpa_04_ru.wav")));
 	TestTrue(TEXT("still resolves the EN file"),

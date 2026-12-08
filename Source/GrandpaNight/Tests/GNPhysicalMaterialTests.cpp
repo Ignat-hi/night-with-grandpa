@@ -79,6 +79,7 @@
 // UMaterialInstance is abstract; UMaterialInstanceConstant is the concrete fixture this file uses.
 #include "Materials/MaterialInstanceConstant.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
+#include "UObject/Package.h" // complete UPackage for NewObject<T>(GetTransientPackage())
 #include "UObject/UObjectGlobals.h"
 
 namespace GNPhysMatTestPrivate

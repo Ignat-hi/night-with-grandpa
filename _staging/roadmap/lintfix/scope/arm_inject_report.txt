@@ -1,0 +1,34 @@
+Night with Grandpa - clang-tidy lint receipt
+==============================================
+GeneratedUtc:   2026-12-07T15:08:45.9054848Z
+Verdict:        FAIL
+ExitCode:       1
+Findings:       1
+OutOfScope:     0
+Scope:          E:\GNight\_staging\roadmap\lintfix\scope\src (only findings under this root gate)
+DbPath:         E:\GNight\_staging\roadmap\lintfix\scope\db\compile_commands.json
+DbTimestampUtc: 2026-12-07T14:07:42.3902871Z
+SourceRoot:     E:\GNight\_staging\roadmap\lintfix\scope\src
+ConfigFile:     E:\GNight\.clang-tidy
+ClangTidy:      C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\Llvm\x64\bin\clang-tidy.exe
+ClangVersion:   LLVM version 19.1.5
+Runner:         run-clang-tidy (python C:\Program Files\Python313\python.exe)
+Jobs:           8
+SourceFiles:    1
+FilesLinted:    1
+ResponseFiles:  0
+RunnerExitCode: 1
+TimedOut:       False
+BrokenDb:       False
+
+## Findings by check
+       1  clang-analyzer-core.NullDereference
+
+## Findings by file
+       1  .\local.h
+
+## Findings detail (max 200 of 1)
+  .\local.h:6:14: error [clang-analyzer-core.NullDereference] Dereference of null pointer (loaded from variable 'Pointer')
+
+## Out-of-scope diagnostics - recorded, NOT gating (0)
+  (none)

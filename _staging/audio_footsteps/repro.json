@@ -1,0 +1,218 @@
+[
+  {
+    "name": "Footstep_WetConcrete_01",
+    "recipe": "gen_audio.fs_wetconcrete(v=0, seed=409)",
+    "sha256_disk": "7d168f0037ab99f3ba6473a337321c06ee0a32998aac1f77d11fa31a639af2ca",
+    "sha256_repro": "7d168f0037ab99f3ba6473a337321c06ee0a32998aac1f77d11fa31a639af2ca",
+    "byte_identical": true,
+    "n_disk": 29736,
+    "n_repro": 29736
+  },
+  {
+    "name": "Footstep_WetConcrete_02",
+    "recipe": "gen_audio.fs_wetconcrete(v=1, seed=429)",
+    "sha256_disk": "60bcd144be7d06c9e3c1a9b620b301ef37cdfb51778cebf98a689f651aa46828",
+    "sha256_repro": "60bcd144be7d06c9e3c1a9b620b301ef37cdfb51778cebf98a689f651aa46828",
+    "byte_identical": true,
+    "n_disk": 30432,
+    "n_repro": 30432
+  },
+  {
+    "name": "Footstep_WetConcrete_03",
+    "recipe": "gen_audio.fs_wetconcrete(v=2, seed=449)",
+    "sha256_disk": "c3a3b2e02a31ca0a61e80a9648e7fd2a722b31b2d791b7fae1c8d39924ee26ae",
+    "sha256_repro": "c3a3b2e02a31ca0a61e80a9648e7fd2a722b31b2d791b7fae1c8d39924ee26ae",
+    "byte_identical": true,
+    "n_disk": 31404,
+    "n_repro": 31404
+  },
+  {
+    "name": "Footstep_WetConcrete_04",
+    "recipe": "gen_audio.fs_wetconcrete(v=3, seed=468)",
+    "sha256_disk": "bc25a08ae0bf3138eb98bdd336e0cd674822f489ac66b511e9d8f37b3f2beda4",
+    "sha256_repro": "bc25a08ae0bf3138eb98bdd336e0cd674822f489ac66b511e9d8f37b3f2beda4",
+    "byte_identical": true,
+    "n_disk": 31132,
+    "n_repro": 31132
+  },
+  {
+    "name": "Footstep_WetConcrete_05",
+    "recipe": "gen_audio.fs_wetconcrete(v=4, seed=488)",
+    "sha256_disk": "48746bec3bc1ed9006c58f0915836ffacb612813260d4221ca04da8c1e21a3e4",
+    "sha256_repro": "48746bec3bc1ed9006c58f0915836ffacb612813260d4221ca04da8c1e21a3e4",
+    "byte_identical": true,
+    "n_disk": 28882,
+    "n_repro": 28882
+  },
+  {
+    "name": "Footstep_WetConcrete_06",
+    "recipe": "gen_audio.fs_wetconcrete(v=5, seed=508)",
+    "sha256_disk": "e9d3391170b62c42b695be3c7064ef617601a4092e15e95fb71b023987028e02",
+    "sha256_repro": "e9d3391170b62c42b695be3c7064ef617601a4092e15e95fb71b023987028e02",
+    "byte_identical": true,
+    "n_disk": 31280,
+    "n_repro": 31280
+  },
+  {
+    "name": "Footstep_Gravel_01",
+    "recipe": "gen_audio.fs_gravel(v=0, seed=817)",
+    "sha256_disk": "ff2f55874042ef3c662c08fca6c08c9a0fe58b25cb32b24bd2a315bfbb57f11d",
+    "sha256_repro": "ff2f55874042ef3c662c08fca6c08c9a0fe58b25cb32b24bd2a315bfbb57f11d",
+    "byte_identical": true,
+    "n_disk": 29046,
+    "n_repro": 29046
+  },
+  {
+    "name": "Footstep_Gravel_02",
+    "recipe": "gen_audio.fs_gravel(v=1, seed=836)",
+    "sha256_disk": "d20a07b22bec563fddc791abf66c2552ad591ef2d3af8a722bb6cbbc8ee45da2",
+    "sha256_repro": "d20a07b22bec563fddc791abf66c2552ad591ef2d3af8a722bb6cbbc8ee45da2",
+    "byte_identical": true,
+    "n_disk": 29180,
+    "n_repro": 29180
+  },
+  {
+    "name": "Footstep_Gravel_03",
+    "recipe": "gen_audio.fs_gravel(v=2, seed=856)",
+    "sha256_disk": "e0472bd1021141afbd947a1d02c2f4bafc719233eb4097a502c3c4eb274fb6d3",
+    "sha256_repro": "e0472bd1021141afbd947a1d02c2f4bafc719233eb4097a502c3c4eb274fb6d3",
+    "byte_identical": true,
+    "n_disk": 29784,
+    "n_repro": 29784
+  },
+  {
+    "name": "Footstep_Gravel_04",
+    "recipe": "gen_audio.fs_gravel(v=3, seed=876)",
+    "sha256_disk": "c45765cf1656038d1e88be0e3298eda37c4b90da7d18dc33f5b079409c47792f",
+    "sha256_repro": "c45765cf1656038d1e88be0e3298eda37c4b90da7d18dc33f5b079409c47792f",
+    "byte_identical": true,
+    "n_disk": 30560,
+    "n_repro": 30560
+  },
+  {
+    "name": "Footstep_Gravel_05",
+    "recipe": "gen_audio.fs_gravel(v=4, seed=896)",
+    "sha256_disk": "23ddb05c8c6efbbb0c576de546770350e90c1f86d046f93465c20bcd6f622122",
+    "sha256_repro": "23ddb05c8c6efbbb0c576de546770350e90c1f86d046f93465c20bcd6f622122",
+    "byte_identical": true,
+    "n_disk": 32212,
+    "n_repro": 32212
+  },
+  {
+    "name": "Footstep_Gravel_06",
+    "recipe": "gen_audio.fs_gravel(v=5, seed=915)",
+    "sha256_disk": "9bf55038ca2de7cf93dc4d53e9c8ea38720b90dedb2dc2574e28a6a95e615aa4",
+    "sha256_repro": "9bf55038ca2de7cf93dc4d53e9c8ea38720b90dedb2dc2574e28a6a95e615aa4",
+    "byte_identical": true,
+    "n_disk": 29518,
+    "n_repro": 29518
+  },
+  {
+    "name": "Footstep_MetalGrate_01",
+    "recipe": "gen_audio.fs_metalgrate(v=0, seed=1224)",
+    "sha256_disk": "2fcba94dc9fece8c96c69f6a7eb693122e6aa890f2efc82e47e7cc9268e6583a",
+    "sha256_repro": "2fcba94dc9fece8c96c69f6a7eb693122e6aa890f2efc82e47e7cc9268e6583a",
+    "byte_identical": true,
+    "n_disk": 30450,
+    "n_repro": 30450
+  },
+  {
+    "name": "Footstep_MetalGrate_02",
+    "recipe": "gen_audio.fs_metalgrate(v=1, seed=1244)",
+    "sha256_disk": "b88f56fea1363740df141703b850b977dd6944c66dcc8c68e50c2916a339c2b0",
+    "sha256_repro": "b88f56fea1363740df141703b850b977dd6944c66dcc8c68e50c2916a339c2b0",
+    "byte_identical": true,
+    "n_disk": 32956,
+    "n_repro": 32956
+  },
+  {
+    "name": "Footstep_MetalGrate_03",
+    "recipe": "gen_audio.fs_metalgrate(v=2, seed=1264)",
+    "sha256_disk": "ec6880ff76554e7ffae9336235324ac0907f8c3f7124e2ed42eb4db3d91315f5",
+    "sha256_repro": "ec6880ff76554e7ffae9336235324ac0907f8c3f7124e2ed42eb4db3d91315f5",
+    "byte_identical": true,
+    "n_disk": 33348,
+    "n_repro": 33348
+  },
+  {
+    "name": "Footstep_MetalGrate_04",
+    "recipe": "gen_audio.fs_metalgrate(v=3, seed=1283)",
+    "sha256_disk": "700a431ad78af11fddb89249e81e6c7363d3515b1088256de9fa633cb2619391",
+    "sha256_repro": "700a431ad78af11fddb89249e81e6c7363d3515b1088256de9fa633cb2619391",
+    "byte_identical": true,
+    "n_disk": 31556,
+    "n_repro": 31556
+  },
+  {
+    "name": "Footstep_MetalGrate_05",
+    "recipe": "gen_audio.fs_metalgrate(v=4, seed=1303)",
+    "sha256_disk": "bd9aec1bd8916dc824e65e6182f10a4ca093a3dd35249cf5c38be7c4f67b4a52",
+    "sha256_repro": "bd9aec1bd8916dc824e65e6182f10a4ca093a3dd35249cf5c38be7c4f67b4a52",
+    "byte_identical": true,
+    "n_disk": 32012,
+    "n_repro": 32012
+  },
+  {
+    "name": "Footstep_MetalGrate_06",
+    "recipe": "gen_audio.fs_metalgrate(v=5, seed=1323)",
+    "sha256_disk": "02011d6d2b7b80eb55d746b59b1443417b347857d7d8dd3761ea60e7b1418d7b",
+    "sha256_repro": "02011d6d2b7b80eb55d746b59b1443417b347857d7d8dd3761ea60e7b1418d7b",
+    "byte_identical": true,
+    "n_disk": 32150,
+    "n_repro": 32150
+  },
+  {
+    "name": "Footstep_StandingWater_01",
+    "recipe": "sfx2_gen.footstep_standing_water(1), seed=crc32('Footstep_StandingWater_01#0')",
+    "sha256_disk": "290ebbcc8dddd0fcf83aebdd7651dabd14997f15ae482b7240cb0bdd2282646e",
+    "sha256_repro": "f6281a9093be56d33ac8587b2f2d731361f4316106dfdd9f6061bc94890eb5ee",
+    "byte_identical": false,
+    "n_disk": 61474,
+    "n_repro": 61474
+  },
+  {
+    "name": "Footstep_StandingWater_02",
+    "recipe": "sfx2_gen.footstep_standing_water(2), seed=crc32('Footstep_StandingWater_02#0')",
+    "sha256_disk": "f7073aa515b5f4bf00a6d1f6b87920128821e3439e79252ec6d8c0fedb236535",
+    "sha256_repro": "cd57cfee39307c443c5f0c345a155b4866f45882f86c6ac615e9df09a125b67d",
+    "byte_identical": false,
+    "n_disk": 64226,
+    "n_repro": 64226
+  },
+  {
+    "name": "Footstep_StandingWater_03",
+    "recipe": "sfx2_gen.footstep_standing_water(3), seed=crc32('Footstep_StandingWater_03#0')",
+    "sha256_disk": "e6078ac83874f0255864e303b2fc0f3abd8741b4a6785cd9e955dfc8d015dcad",
+    "sha256_repro": "db63a19002481594772124eaa38220c7b931ba9bc0a5b530c7be921ca4a157b1",
+    "byte_identical": false,
+    "n_disk": 73396,
+    "n_repro": 73396
+  },
+  {
+    "name": "Footstep_StandingWater_04",
+    "recipe": "sfx2_gen.footstep_standing_water(4), seed=crc32('Footstep_StandingWater_04#0')",
+    "sha256_disk": "7d9db4e00f4c00d74d842405b0c47205af29c1545bd34426620dc9d823ac8e97",
+    "sha256_repro": "d096405c20a752212c6b6b90e3672035ba3c477d3cccab8da92d2a4f63b191a2",
+    "byte_identical": false,
+    "n_disk": 71464,
+    "n_repro": 71464
+  },
+  {
+    "name": "Footstep_StandingWater_05",
+    "recipe": "sfx2_gen.footstep_standing_water(5), seed=crc32('Footstep_StandingWater_05#0')",
+    "sha256_disk": "47f6862d3d88181d6beb6858e16db9d808f85a7ed6555960b5cb99d6f4414ccb",
+    "sha256_repro": "c4867b3dd97fb5e9194619fa1483736f903b652b8e1546c583cea9cb005bd934",
+    "byte_identical": false,
+    "n_disk": 63988,
+    "n_repro": 63988
+  },
+  {
+    "name": "Footstep_StandingWater_06",
+    "recipe": "sfx2_gen.footstep_standing_water(6), seed=crc32('Footstep_StandingWater_06#0')",
+    "sha256_disk": "4523611bf98dc231ab45b99ea31212168565af7b1a523e573a7cf9639cbba24d",
+    "sha256_repro": "6cfd0deba034d7c32219f9dcb02e850a0d1f5206e1623ad29cd6a8b4a0c2b107",
+    "byte_identical": false,
+    "n_disk": 67716,
+    "n_repro": 67716
+  }
+]

@@ -20,6 +20,12 @@
 #include "GNSubtitleWidget.h"
 #include "GNVoiceSubsystem.generated.h"
 
+// UPROPERTY(Transient) UAudioComponent* below is a pointer member; a forward
+// declaration is sufficient. Without it the header only compiled because a
+// unity blob happened to include AudioComponent.h first (found by the
+// non-unity clang-tidy compile database).
+class UAudioComponent;
+
 /** One line of dialogue with both language variants. */
 USTRUCT(BlueprintType)
 struct FGNVoiceLine

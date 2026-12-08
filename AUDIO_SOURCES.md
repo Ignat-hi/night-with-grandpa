@@ -75,10 +75,16 @@ and durations are re-measured from the files on disk.
   are never trusted.
 - **gdd claim ok** = does the real format agree with the documented claim
   (`GDD.md:83` "все source-треки FLAC 48/24", `GDD.md:84` "Музыка: Tidal lossless")?
-- **Shippable?** YES / NO / REPLACE.
-  - **NO** — must not ship at all (the four commercial-album tracks).
+- **Shippable?** YES / NO / REPLACE / REPLACEMENT SELECTED.
+  - **NO** — must not ship at all (the four commercial-album tracks, and the three
+    rain beds whose provenance is destroyed).
   - **REPLACE** — licence is undocumented/unverifiable, so it cannot ship until
-    provenance is re-established, even though the file itself may be fine.
+    provenance is re-established, even though the file itself may be fine. No row
+    is in this state any more: all three have a replacement selected.
+  - **REPLACEMENT SELECTED** — a licence-clear candidate has been downloaded to
+    `_staging\audio_replacements\`, but the swap into `Audio\Raw` and the REAPER
+    re-render await owner approval. The file in the project is still the old,
+    non-shippable one; nothing has been replaced yet.
   - **YES** — licence basis recorded and compatible with the intended use.
   - **YES\*** — YES on the **model and its outputs**, carrying one named residual
     that the model licence does not settle. Read the ⚠ before relying on it. The
@@ -110,24 +116,37 @@ and durations are re-measured from the files on disk.
 
 | Count | Meaning |
 |---|---|
-| 51 | audio source files inventoried |
+| 51 | audio source files inventoried — still the **old** `Audio\Raw\` rain files; the replacement candidates live in `_staging\audio_replacements\` and are **not** part of the project |
 | **44** | **YES\* — the 44 voice lines: VoxCPM2, Apache-2.0** (was 0 YES, then 44 NO) |
-| 4 | **NO** — must not ship (the 4 commercial-album tracks) |
-| 3 | **REPLACE** — provenance destroyed, must not ship until re-recorded |
+| 7 | **NO** — must not ship: the 4 commercial-album tracks **and** the 3 untagged rain beds below (their provenance is destroyed, so they stay non-shippable until a replacement is swapped in and the bed re-rendered) |
+| 0 | **open REPLACE** — every `REPLACE` row now has a replacement selected (2026-12-07) |
+| 3 | **REPLACEMENT SELECTED, pending swap** — licence-clear candidates downloaded to `_staging\audio_replacements\`; swap into `Audio\Raw` + REAPER re-render await owner approval; **not yet in the project, none ships today** |
 | 0 | unclassified (should be 0) |
 | 6 | files whose real format contradicts a documented claim |
 
+> ⚠ **The 3 replacement candidates are NOT shipped assets.** They are downloads in
+> `_staging\`, and nothing under `Audio\` has moved, been deleted or been re-rendered.
+> The count of files in the project is unchanged at 51. Research receipt:
+> `_staging\roadmap\audio_replacements_receipt.md`; integration record:
+> `_staging\roadmap\audio_sources_rain_update.md`.
+
 The headline changed on 2026-09-30 and it changed in the project's favour: the
 project **does** have licence-clear voice. What it still has no licence-clear path
-for is the **music** — 4 commercial-album tracks and 3 untagged ambience beds.
-Those are the remaining blockers, and they are unrelated to the voice pack.
+for **in the project** is the **music** — 4 commercial-album tracks — and the
+3 untagged ambience beds, for which licence-clear replacements were selected on
+2026-12-07 but which remain candidates in `_staging\audio_replacements\` pending
+owner approval; no file under `Audio\` was moved or re-rendered. Those are the
+remaining blockers, and they are unrelated to the voice pack.
 
 ### 🔴 HEADLINE — the voice is now licence-clear; the music is not
 
 **Corrected 2026-09-30.** The 44 voice lines are **VoxCPM2 / Apache-2.0**, verified
 by SHA256 on the delivered files, with the licence read off the model's own card.
 They move from `NO — must not ship` to `YES*`. **There is still no licence-clear
-music or ambience**, and that is now the whole of the remaining audio blocker.
+music or ambience in the project**; on 2026-12-07 licence-clear replacements
+(CC0 1.0 / Public Domain Mark 1.0) were selected for the three ambience beds, but
+they are unshipped candidates in `_staging\audio_replacements\` awaiting owner
+approval, so nothing under `Audio\` changed. The music remains the open blocker.
 
 ### Superseded history — the CPML pass, and why every line of it was void
 
@@ -198,13 +217,24 @@ original tag blocks are gone and are not recoverable from the files.
 there is nothing left to attribute.** Any future rain/puddle/storm bed must be a fresh
 acquisition with its source URL and licence recorded *at download time*.
 
+> 🔎 **2026-12-07 — replacements researched and selected, none swapped in.** A
+> licence-clean candidate for each of the three beds is downloaded under
+> `_staging\audio_replacements\` with its source page URL, licence string and
+> SHA-256 recorded in the Full inventory table below: `Storm_in_Quebec_2023-08-10.flac`
+> (CC0 1.0) for `RainOnBlinds_16min`, `Rain_droplets_on_surface.flac` (Public Domain
+> Mark 1.0) for `PuddleSplash_60s`, and `Tempete_Quebec_ville_2023-08-12.flac`
+> (CC0 1.0) for `RainStorm_Night_Poland`. They are **not** project assets: the swap
+> into `Audio\Raw`, the REAPER re-render and the re-import still await owner approval.
+> Receipts: `_staging\roadmap\audio_replacements_receipt.md`,
+> `_staging\roadmap\audio_sources_rain_update.md`.
+
 ## Full inventory
 
 | File | Path | Bytes | Real format (rate/bit/ch/codec/dur) | Content | Provenance / licence | Shippable? | Replacement source |
 |---|---|---|---|---|---|---|---|
-| `PuddleSplash_60s.flac` | `Raw\PuddleSplash_60s.flac` | 11,341,284 | 48000 Hz / 24-bit / 2 ch / FLAC / 1:00 | Rain-puddle / dripping-water one-shot bed, 60 s | UNKNOWN AND UNRECOVERABLE. FLAC VORBIS_COMMENT carries only the encoder vendor string ('reference libFLAC 1.3.1 20141125') and ZERO user comments. No title, no author, no licence, no source URL. That bare string is the signature of a BATCH RE-ENCODE: the original tagged file was decoded and re-written, discarding all metadata. The tag blocks are gone; provenance cannot be recovered from this file, only replaced. Filename suggests freesound but that is an inference, not evidence. | **REPLACE** | Self-record (see SFX_SOURCING_PLAN.md 'Puddles') or re-acquire the same freesound CC0 file and record its sound-page URL + licence in this table. Format is already correct (48k/24) so it can be re-licensed in place without a re-record. |
-| `RainOnBlinds_16min.flac` | `Raw\RainOnBlinds_16min.flac` | 279,259,091 | 96000 Hz / 24-bit / 2 ch / FLAC / 16:23 | Heavy rain on window blinds, 16 min 23 s, 96 kHz/24-bit stereo | UNKNOWN. Same situation: encoder vendor string only, no user comments. Untagged. Oversampled to 96 kHz, not the 48 kHz the GDD claims. | **REPLACE** | Best candidate for a free re-acquisition: a freesound CC0 rain recording resampled to 48 kHz. Self-recording rain on a real window with a real microphone is the zero-licence-risk answer and is trivially better than any 96 kHz upsample of an unknown source. |
-| `RainStorm_Night_Poland.flac` | `Raw\RainStorm_Night_Poland.flac` | 30,530,216 | 44100 Hz / 16-bit / 2 ch / FLAC / 4:40 | Night rain/storm ambience, 4 min 40 s, 44.1 kHz/16-bit stereo | UNKNOWN. Encoder vendor string only, no user comments, no licence. Contradicts GDD.md:83 ('all source tracks FLAC 48/24') on both rate and depth. | **REPLACE** | Re-acquire as freesound CC0, or self-record. 44.1k/16 is the weakest asset of the three ambience beds (16-bit + 44.1 kHz + no provenance). |
+| `PuddleSplash_60s.flac` | `Raw\PuddleSplash_60s.flac` | 11,341,284 | 48000 Hz / 24-bit / 2 ch / FLAC / 1:00 | Rain-puddle / dripping-water one-shot bed, 60 s | UNKNOWN AND UNRECOVERABLE. FLAC VORBIS_COMMENT carries only the encoder vendor string ('reference libFLAC 1.3.1 20141125') and ZERO user comments. No title, no author, no licence, no source URL. That bare string is the signature of a BATCH RE-ENCODE: the original tagged file was decoded and re-written, discarding all metadata. The tag blocks are gone; provenance cannot be recovered from this file, only replaced. Filename suggests freesound but that is an inference, not evidence. | **REPLACEMENT SELECTED** (candidate downloaded to _staging/audio_replacements; swap into Audio/Raw + REAPER re-render await owner approval; not yet in the project) | `Rain_droplets_on_surface.flac` — `_staging\audio_replacements\item2_splash_detail\droplets\Rain_droplets_on_surface.flac` — Varun Venugopal, via Internet Archive (https://archive.org/details/rain-droplets-on-surface). Licence, archive metadata verbatim: `licenseurl: http://creativecommons.org/publicdomain/mark/1.0/` (CC Public Domain Mark 1.0). FLAC 96 000 Hz / 24-bit / 2 ch, 91.308 s (1:31), 38 000 620 B, SHA-256 `ad446b9c20708b6265958ec214a33e1262dcbfa560b72d120f1440756104f6ab` (recomputed 2026-12-07). Resample 96 → 48 kHz before the mix. |
+| `RainOnBlinds_16min.flac` | `Raw\RainOnBlinds_16min.flac` | 279,259,091 | 96000 Hz / 24-bit / 2 ch / FLAC / 16:23 | Heavy rain on window blinds, 16 min 23 s, 96 kHz/24-bit stereo | UNKNOWN. Same situation: encoder vendor string only, no user comments. Untagged. Oversampled to 96 kHz, not the 48 kHz the GDD claims. | **REPLACEMENT SELECTED** (candidate downloaded to _staging/audio_replacements; swap into Audio/Raw + REAPER re-render await owner approval; not yet in the project) | `Storm_in_Quebec_2023-08-10.flac` — `_staging\audio_replacements\item1_rain_on_window\quebec_storm\Storm_in_Quebec_2023-08-10.flac` — Wilfredo Rodríguez (Wilfredor), via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Storm_in_Quebec_on_August_10,_2023.flac). Licence, Commons file page verbatim: "This file is made available under the Creative Commons **CC0 1.0 Universal Public Domain Dedication**." — `extmetadata` `LicenseShortName=CC0`. FLAC 48 000 Hz / 16-bit / 2 ch, 1563.842 s (26:04), 155 729 858 B, SHA-256 `56999c9903161ba44429d4b6cb4f5ef54b6e94197e2513b37e83daf4ca01742a` (recomputed 2026-12-07). Only shortfall: 16-bit. |
+| `RainStorm_Night_Poland.flac` | `Raw\RainStorm_Night_Poland.flac` | 30,530,216 | 44100 Hz / 16-bit / 2 ch / FLAC / 4:40 | Night rain/storm ambience, 4 min 40 s, 44.1 kHz/16-bit stereo | UNKNOWN. Encoder vendor string only, no user comments, no licence. Contradicts GDD.md:83 ('all source tracks FLAC 48/24') on both rate and depth. | **REPLACEMENT SELECTED** (candidate downloaded to _staging/audio_replacements; swap into Audio/Raw + REAPER re-render await owner approval; not yet in the project) | `Tempete_Quebec_ville_2023-08-12.flac` — `_staging\audio_replacements\item3_storm_bed\tempete_quebec\Tempete_Quebec_ville_2023-08-12.flac` — Wilfredo Rodríguez (Wilfredor), via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Tempete_Quebec_ville_12_Aug_2023.flac). Licence, Commons file page verbatim: "This file is made available under the Creative Commons **CC0 1.0 Universal Public Domain Dedication**." — `extmetadata` `LicenseShortName=CC0`. FLAC 44 100 Hz / 24-bit / 2 ch, 4190.417 s (1:09:50), 520 295 050 B, SHA-256 `599a0e18028a50b6d222de36faeeeb9ba23023e40bf87aa600cf7a8ceac2cd8d` (recomputed 2026-12-07). Resample 44.1 → 48 kHz before the mix; 70 min gives ample trim/loop room. |
 | `Sangam - Swallowed Into The Abyss - 01 Inclement (Intro).flac` | `QUARANTINE_NONSHIPPABLE\Sangam - Swallowed Into The Abyss - 01 Inclement (Intro).flac` | 8,928,044 | 44100 Hz / 16-bit / 2 ch / FLAC / 1:48 | Music cue 'Inclement (Intro)' from the commercial album (track 1 of 6) | *** NOT LICENCE-CLEARED -- DO NOT SHIP. (Was: 'PROVEN COMMERCIAL ALBUM'. Corrected 2026-09-25 per ledger row 15: no Bandcamp terms were ever retrieved, so this is NOT a sourced legal determination. The practical verdict is unchanged.) *** FLAC VORBIS_COMMENT reads verbatim: TITLE=Inclement (Intro), ARTIST=Sangam, DATE=2018, COMMENT=Visit https://geometriclullaby.bandcamp.com, ALBUM=Swallowed Into The Abyss, TRACKNUMBER=1, ALBUMARTIST=Sangam. Plus a FLAC PICTURE block type=3 (Cover (front)), image/jpeg 700x700, 167014 bytes -- i.e. retail cover art. The tags name only 'Sangam' as artist and album artist and carry a Bandcamp storefront URL, which is the signature of a paid commercial release; the performing band's identity is NOT stated in the file and is deliberately left unclaimed here. [BAND IDENTITY UNVERIFIED - not asserted]. Whatever the band's name, no licence grants us any right, the GDD's 'Tidal lossless' provenance is false, and the zero-purchase rule is violated outright. | **NO** | DO NOT SHIP. Replace with an original cue. Cheapest honest route: commission-free procedural/drone score (see SFX_SOURCING_PLAN.md 'Music'), or use a public-domain recording (IMSLP / Musopen / Openair) if a literal recording is wanted. Any of these is unambiguously free; the current file is not. |
 | `Sangam - Swallowed Into The Abyss - 02 Broken Town.flac` | `QUARANTINE_NONSHIPPABLE\Sangam - Swallowed Into The Abyss - 02 Broken Town.flac` | 24,472,109 | 44100 Hz / 16-bit / 2 ch / FLAC / 4:53 | Music cue 'Broken Town' from the commercial album (track 2 of 6) | *** NOT LICENCE-CLEARED -- DO NOT SHIP. (Was: 'PROVEN COMMERCIAL ALBUM'. Corrected 2026-09-25 per ledger row 15: no Bandcamp terms were ever retrieved, so this is NOT a sourced legal determination. The practical verdict is unchanged.) *** FLAC VORBIS_COMMENT reads verbatim: TITLE=Broken Town, ARTIST=Sangam, DATE=2018, COMMENT=Visit https://geometriclullaby.bandcamp.com, ALBUM=Swallowed Into The Abyss, TRACKNUMBER=2, ALBUMARTIST=Sangam. Plus a FLAC PICTURE block type=3 (Cover (front)), image/jpeg 700x700, 167014 bytes -- i.e. retail cover art. The tags name only 'Sangam' as artist and album artist and carry a Bandcamp storefront URL, which is the signature of a paid commercial release; the performing band's identity is NOT stated in the file and is deliberately left unclaimed here. [BAND IDENTITY UNVERIFIED - not asserted]. Whatever the band's name, no licence grants us any right, the GDD's 'Tidal lossless' provenance is false, and the zero-purchase rule is violated outright. | **NO** | DO NOT SHIP. Replace with an original cue. Cheapest honest route: commission-free procedural/drone score (see SFX_SOURCING_PLAN.md 'Music'), or use a public-domain recording (IMSLP / Musopen / Openair) if a literal recording is wanted. Any of these is unambiguously free; the current file is not. |
 | `Sangam - Swallowed Into The Abyss - 05 Motorway Mist.flac` | `QUARANTINE_NONSHIPPABLE\Sangam - Swallowed Into The Abyss - 05 Motorway Mist.flac` | 20,143,169 | 44100 Hz / 16-bit / 2 ch / FLAC / 3:52 | Music cue 'Motorway Mist' from the commercial album (track 5 of 6) | *** NOT LICENCE-CLEARED -- DO NOT SHIP. (Was: 'PROVEN COMMERCIAL ALBUM'. Corrected 2026-09-25 per ledger row 15: no Bandcamp terms were ever retrieved, so this is NOT a sourced legal determination. The practical verdict is unchanged.) *** FLAC VORBIS_COMMENT reads verbatim: TITLE=Motorway Mist, ARTIST=Sangam, DATE=2018, COMMENT=Visit https://geometriclullaby.bandcamp.com, ALBUM=Swallowed Into The Abyss, TRACKNUMBER=5, ALBUMARTIST=Sangam. Plus a FLAC PICTURE block type=3 (Cover (front)), image/jpeg 700x700, 167014 bytes -- i.e. retail cover art. The tags name only 'Sangam' as artist and album artist and carry a Bandcamp storefront URL, which is the signature of a paid commercial release; the performing band's identity is NOT stated in the file and is deliberately left unclaimed here. [BAND IDENTITY UNVERIFIED - not asserted]. Whatever the band's name, no licence grants us any right, the GDD's 'Tidal lossless' provenance is false, and the zero-purchase rule is violated outright. | **NO** | DO NOT SHIP. Replace with an original cue. Cheapest honest route: commission-free procedural/drone score (see SFX_SOURCING_PLAN.md 'Music'), or use a public-domain recording (IMSLP / Musopen / Openair) if a literal recording is wanted. Any of these is unambiguously free; the current file is not. |
@@ -280,18 +310,46 @@ listened to any of them.** A pack can be correctly licensed, correctly generated
 correctly imported, and still be unverified as audio. Treat the voice pack as
 *provenance-clear and audibility-unproven* until a human plays it.
 
-## Categories with NO source asset on disk
+## Categories with no complete source asset on disk
 
 The audio plan lists 25 footstep groups, a whisper layer, stingers and a wind bed.
-None of these exist anywhere under `E:\GNight\Audio\`. Full sourcing plan with
-self-record specs: `E:\GNight\.tools\audio\SFX_SOURCING_PLAN.md`.
+The whisper layer, the stingers and the wind bed still do not exist anywhere under
+`E:\GNight\Audio\`; footsteps now **partly** do — see the 2026-12-07 correction
+below. Full sourcing plan with self-record specs:
+`E:\GNight\.tools\audio\SFX_SOURCING_PLAN.md`.
+
+> 🔴 **CORRECTION 2026-12-07 — "footsteps ABSENT: no file anywhere" was stale.**
+> `_staging\roadmap\footsteps_generate_receipt.md` measured the tree, and this lane
+> re-verified the counts, formats and the play map on 2026-12-07: **24 footstep WAVs
+> exist on disk**, not zero.
+> - **18 imported and present in the director's clip table**:
+>   `Footstep_{WetConcrete,Gravel,MetalGrate}_01..06` — 18 `Footstep_*.uasset` under
+>   `Content\Audio\SFX\` and 18 rows in `UGNAudioDirector::GClipTable`
+>   (`GNAudioDirector.cpp:302-311`).
+> - **6 exist as WAVs only**: `Footstep_StandingWater_01..06` in
+>   `Audio\Generated\SFX_Batch2\` — **NOT imported** (0 `StandingWater` `.uasset` under
+>   `Content\`) and **absent from the play map** (no `StandingWater` row in
+>   `GNAudioDirector.cpp:302-311`; the runtime routes puddles to WetConcrete and logs
+>   `reason=no-StandingWater-set`, `:1160`).
+> - **Format, measured on all 24 this pass**: 48 000 Hz / mono / 16-bit, **0 clipped
+>   samples** in every file, durations 0.300–0.347 s (the 18) and 0.640–0.764 s (the 6).
+>   True peaks **−6.64…−11.00 dBTP** (receipt §7, 16× oversampled) — every file under
+>   the −4 dBTP ceiling with ≥2.64 dB margin.
+> - **The "25 groups" is not 25 recording sets.** The plan's own contract defines five
+>   surfaces × five **states**, with the states applied as MetaSound playback
+>   parameters (level/pitch), not as separate recordings (`SFX_SOURCING_PLAN.md:59`,
+>   `audio_execution_plan.md:65`); **0 of 25 state-specific file sets exist**, and the
+>   plan's minimum under that contract is **15 files** (5 surface sets × ≥3 variants).
+>   4 of the 5 surface sets exist at 6 variants each; `WoodPlank` has no recipe, no
+>   physical material and no code slot anywhere.
+> - ⚠ **No listening test has been performed** on any of the 24 (receipt §10).
 
 | Category | On disk? | Note |
 |---|---|---|
-| Rain ambience | PARTIAL | 3 files, all licence-undocumented → REPLACE |
-| Puddle / water | PARTIAL | 1 file, licence-undocumented → REPLACE |
+| Rain ambience | PARTIAL | 2 files (`RainOnBlinds_16min`, `RainStorm_Night_Poland`), both licence-undocumented → non-shippable. **2 licence-clear replacements selected 2026-12-07** (CC0 1.0) — candidates in `_staging\audio_replacements\`; swap + REAPER re-render await owner approval, not in the project. ⚠ The previous "3 files" here counted the puddle file too; the inventory separates it below. |
+| Puddle / water | PARTIAL | 1 file (`PuddleSplash_60s`), licence-undocumented → non-shippable. **1 replacement selected 2026-12-07** (`Rain_droplets_on_surface.flac`, Public Domain Mark 1.0) — candidate in `_staging\audio_replacements\`; swap + REAPER re-render await owner approval, not in the project. |
 | Wind bed | **ABSENT** | no file anywhere |
-| Footsteps (25 groups) | **ABSENT** | no file anywhere |
+| Footsteps (25 groups) | **PARTIAL — 24 WAVs, 18 imported** | 18 `Footstep_{WetConcrete,Gravel,MetalGrate}_01..06` imported and in the clip table (`GNAudioDirector.cpp:302-311`); 6 `Footstep_StandingWater_01..06` exist only as WAVs in `Audio\Generated\SFX_Batch2\` — **not imported**, 0 `.uasset`, no play-map row. All 24: 48 kHz / mono / 16-bit, 0 clipped, true peaks −6.64…−11.00 dBTP; **no listening test**. 0 of 25 state-specific file sets (states are MetaSound parameters, not recordings; plan minimum 15 files). `WoodPlank` absent. Receipt: `_staging\roadmap\footsteps_generate_receipt.md`. |
 | Whispers (ambience layer) | **ABSENT** | distinct from the 44 spoken lines |
 | Stingers | **ABSENT** | no file anywhere |
 | Voice (44 lines) | PRESENT | `USoundWaveProcedural` streamed from disk; **VoxCPM2 / Apache-2.0**, ⚠ `silero_backup\` reference residual open |

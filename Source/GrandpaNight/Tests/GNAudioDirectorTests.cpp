@@ -103,6 +103,11 @@
 // own generated header) while this one binds to the deleted fallback and fails
 // with C2280 - which reads like "the enum is not reflected" and is not.
 #include "GNGameTypes.h"
+// The D1 behavioural test drives the REAL settings object the director polls
+// (RefreshPlayerMusicTrim -> GEngine->GetGameUserSettings()), so it needs the
+// concrete class and its clamped setter. Without this include the cast below
+// has no complete type to cast to.
+#include "GNGameUserSettings.h"
 #include "GNUIStatics.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformProcess.h"
@@ -117,6 +122,15 @@
 // which is the same C2280-shaped mistake the GNGameTypes.h include above records.
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWave.h"
+// ⛔ COMPLETE UPackage, for `NewObject<UAudioComponent>(GetTransientPackage())`
+// at :3752. GetTransientPackage() returns UPackage*, and the NewObject overload
+// takes UObject* - which needs the derived-to-base conversion, which needs the
+// complete type. MSVC's unity build got Package.h from a neighbouring TU in the
+// same blob and never noticed; clang-tidy compiles this TU ALONE and rejected
+// the call with "cannot convert argument of incomplete type 'UPackage *'".
+// Adding the include is the fix, and it is the same latent-unity-dependency
+// species this file already records for GNGameTypes.h.
+#include "UObject/Package.h"
 #include "UObject/UObjectIterator.h"
 
 namespace GNAudioTestPrivate
@@ -3375,8 +3389,12 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 		}
 	}
 
+	// Dry != nullptr is not a second opinion about the count: Dry is only assigned
+	// on the branch that increments DryCandidates, so the two are true together.
+	// It is stated for the analyzer, which cannot see through the macro and
+	// otherwise reports a null deref at :3381.
 	if (TestEqual(TEXT("exactly one component in the test world is a dry play, so the neutral block has one owner"),
-		DryCandidates, 1))
+		DryCandidates, 1) && Dry != nullptr)
 	{
 		const FSoundAttenuationSettings* const DrySettings = Dry->GetAttenuationSettingsToApply();
 		AddInfo(FString::Printf(TEXT("dry struct:   %s"), *DescribeRamp(*DrySettings)));
@@ -3696,6 +3714,189 @@ bool FGNAudioReverbGateScopeTest::RunTest(const FString& Parameters)
 				  "are dry structurally, at GNAudioDirector.cpp:2296's own !bDry2D"),
 		Dry->bIsMusic);
 
+	return true;
+}
+
+// =========================================================================
+// D1 — a live re-level must never cancel an in-flight fade-out
+// =========================================================================
+//
+// THE DEFECT. The player's Music slider (RefreshPlayerMusicTrim) and the Ctrl
+// listen toggle (ReapplyEarModeToLiveVoices) both re-level the voices that are
+// already playing. Both used to walk the music channel's Incoming AND Outgoing
+// voice. The Outgoing one is a component UAudioComponent::FadeOut has already
+// been asked to take to zero, and AdjustVolume is NOT fade-aware:
+//   AudioComponent.cpp:998-1001   AdjustVolume passes bIsFadeOut = false
+//   AudioComponent.cpp:1026-1027  bIsFadingOut = bInIsFadeOut || IsNearlyZero(level)
+//   AudioComponent.cpp:1076       Fader.StartFade(new non-zero level, ...)
+// so a trim change during a crossfade cleared the fade-out flag and retargeted
+// the fader. The old bed never reached zero, RetireFinishedBedFades (which
+// frees only on !IsPlaying()) never freed it, and two beds played together.
+//
+// THE FIX. One pure predicate, UGNAudioDirector::ShouldRelevelLiveVoice, which
+// refuses the retiring slot, and both call sites route through it. The tests
+// below pin the predicate itself and then the two call sites end to end.
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioRelevelSeamTest,
+	"GrandpaNight.Audio.RelevelSkipsRetiringVoice",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioRelevelSeamTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+
+	// WORLD-LESS ON PURPOSE. The decision is a pure function of the voice's
+	// state and the slot it occupies, so it can be pinned with no mixer, no
+	// audio device and no clock - which is exactly the part the fader read-back
+	// cannot give (bIsFadingOut is a private UAudioComponent bit with no
+	// getter, so the director records the slot's meaning instead).
+
+	FGNDirectorVoice Empty;
+	TestFalse(TEXT("an empty slot is never re-levelled (Incoming)"),
+		UGNAudioDirector::ShouldRelevelLiveVoice(Empty, /*bIsRetiringSlot*/ false));
+	TestFalse(TEXT("an empty slot is never re-levelled (Outgoing)"),
+		UGNAudioDirector::ShouldRelevelLiveVoice(Empty, /*bIsRetiringSlot*/ true));
+
+	FGNDirectorVoice Live;
+	Live.Component = NewObject<UAudioComponent>(GetTransientPackage());
+	Live.ClipId = FName(TEXT("MUS_Menu_Title"));
+
+	TestTrue(TEXT("the Incoming voice of a live crossfade IS re-levelled - otherwise a slider move during a "
+				  "fade would never reach the bed the player is fading toward"),
+		UGNAudioDirector::ShouldRelevelLiveVoice(Live, /*bIsRetiringSlot*/ false));
+	TestFalse(TEXT("the SAME voice in the Outgoing slot is NOT re-levelled: it is already fading out, and "
+				   "AdjustVolume would clear bIsFadingOut and cancel the retirement (AudioComponent.cpp:1026-1027)"),
+		UGNAudioDirector::ShouldRelevelLiveVoice(Live, /*bIsRetiringSlot*/ true));
+
+	Live.ClipId = NAME_None;
+	TestFalse(TEXT("a component with no clip is not a live voice"),
+		UGNAudioDirector::ShouldRelevelLiveVoice(Live, /*bIsRetiringSlot*/ false));
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioMusicTrimRetiringTest,
+	"GrandpaNight.Audio.MusicTrimSkipsTheRetiringBed",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioMusicTrimRetiringTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+
+	FGNScopedLogCapture ScopedCapture;
+
+	FGNTestWorld TestWorld;
+	if (!TestWorld.Create(*this))
+	{
+		return false;
+	}
+	UGNAudioDirector* Director = TestWorld.GetDirector();
+	if (!TestNotNull(TEXT("UGNAudioDirector"), Director))
+	{
+		return false;
+	}
+
+	// The REAL settings object the product polls. The cast is the director's own
+	// (RefreshPlayerMusicTrim casts to UGNGameUserSettings); if the engine is
+	// configured with another class the trim never moves and this test must say
+	// so here rather than fail later on a mystery number.
+	UGNGameUserSettings* const Settings =
+		GEngine ? Cast<UGNGameUserSettings>(GEngine->GetGameUserSettings()) : nullptr;
+	if (!TestNotNull(TEXT("the engine's game user settings are UGNGameUserSettings "
+			"(DefaultEngine.ini:826 GameUserSettingsClassName)"), Settings))
+	{
+		return false;
+	}
+
+	// Settle the trim at 0 BEFORE any music voice exists, so the delta measured
+	// below is exactly the -6 this test asks for and not a config default it did
+	// not choose. This Tick also brings the ambience beds up (SetThreatState on
+	// the first tick); they are separate channels from the music bus.
+	Settings->SetMusicLoudnessDb(0.0f);
+	Director->Tick(0.016f);
+
+	// Build the crossfade window: the first cue moves into MusicChannel.Outgoing
+	// (FadeOut has been called on it) and the second starts as Incoming. Both
+	// voices exist from here until a tick's retirement check frees the outgoing.
+	const float BedFadeSeconds = 1.0f;
+	if (!TestTrue(TEXT("the first music bed starts (MUS_Menu_Title)"),
+			Director->SetMusicBed(FName(TEXT("MUS_Menu_Title")), 0.0f, BedFadeSeconds)))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("the second music bed starts and retires the first (MUS_Ambient_Park)"),
+			Director->SetMusicBed(FName(TEXT("MUS_Ambient_Park")), 0.0f, BedFadeSeconds)))
+	{
+		return false;
+	}
+
+	// ---- (1) The ear-mode arm, measured BEFORE any tick ------------------
+	// SetEarMode re-levels synchronously. It must run before the tick below
+	// because that tick's RetireFinishedBedFades can free the outgoing voice on a
+	// machine with no audio device (PlayInternal returns before activating the
+	// component, AudioComponent.cpp:733-737), and then this assertion would have
+	// nothing to skip and would pass for the wrong reason.
+	//
+	// Expected count: the beds Wander starts plus the music Incoming are
+	// re-levelled, and the only retiring voice alive is the music bus's
+	// Outgoing. Wander starts TWO beds - rain and wind; its room channel is
+	// deliberately silent (GExpectedMix above) - so the live count is 3 today,
+	// asserted as "at least 3" so a future Wander mix change does not silently
+	// break this test for an unrelated reason. EarModeWorldDuckDb is -4.0 by
+	// default, so the gain half actually runs (a zero delta would make the
+	// retiring-skip assertion vacuous, which is why the default is named here).
+	ScopedCapture.Capture.Reset();
+	Director->SetEarMode(true);
+	const FString EarLine = ScopedCapture.WaitForLineContaining(TEXT("EAR live re-level"));
+	if (!TestFalse(FString::Printf(TEXT("SetEarMode emits its re-level record (captured %d line(s))"),
+			ScopedCapture.Capture.Num()), EarLine.IsEmpty()))
+	{
+		for (int32 CapturedIndex = 0; CapturedIndex < ScopedCapture.Capture.Num(); ++CapturedIndex)
+		{
+			AddInfo(FString::Printf(TEXT("captured[%d]: %s"), CapturedIndex,
+				*ScopedCapture.Capture.LineAt(CapturedIndex)));
+		}
+		return false;
+	}
+	AddInfo(FString::Printf(TEXT("EAR line: %s"), *EarLine));
+
+	const int32 EarVoices = ReadIntAfter(EarLine, TEXT("voices="), -1);
+	const int32 EarRetiringSkipped = ReadIntAfter(EarLine, TEXT("retiring_skipped="), -1);
+	TestTrue(FString::Printf(TEXT("the ear-mode pass re-levelled the live voices (voices=%d, expected at least "
+			"Wander's 2 beds and the music Incoming)"), EarVoices), EarVoices >= 3);
+	TestEqual(TEXT("the ear-mode pass does NOT re-level the retiring music bed - a gain write there would "
+			"cancel its fade-out and leave two beds playing"), EarRetiringSkipped, 1);
+
+	// ---- (2) The player-trim arm, through a real Tick ---------------------
+	// RefreshPlayerMusicTrim runs BEFORE RetireFinishedBedFades inside Tick
+	// (GNAudioDirector.cpp:565 vs :574), so the retiring voice is still in the
+	// slot when the decision is made - on every machine, with or without an
+	// audio device.
+	Settings->SetMusicLoudnessDb(-6.0f);
+	ScopedCapture.Capture.Reset();
+	Director->Tick(0.016f);
+	const FString TrimLine = ScopedCapture.WaitForLineContaining(TEXT("music trim applied"));
+	if (!TestFalse(FString::Printf(TEXT("the trim change emits its apply record (captured %d line(s))"),
+			ScopedCapture.Capture.Num()), TrimLine.IsEmpty()))
+	{
+		for (int32 CapturedIndex = 0; CapturedIndex < ScopedCapture.Capture.Num(); ++CapturedIndex)
+		{
+			AddInfo(FString::Printf(TEXT("captured[%d]: %s"), CapturedIndex,
+				*ScopedCapture.Capture.LineAt(CapturedIndex)));
+		}
+		Settings->SetMusicLoudnessDb(0.0f);
+		return false;
+	}
+	AddInfo(FString::Printf(TEXT("trim line: %s"), *TrimLine));
+
+	const int32 TrimRelevelled = ReadIntAfter(TrimLine, TEXT("releveled="), -1);
+	const int32 TrimRetiringSkipped = ReadIntAfter(TrimLine, TEXT("retiring_skipped="), -1);
+	TestEqual(TEXT("the trim re-levels exactly the voice the player is fading toward"), TrimRelevelled, 1);
+	TestEqual(TEXT("the trim does NOT retarget the retiring bed, whose own fade must still reach zero"),
+		TrimRetiringSkipped, 1);
+
+	// Leave the shared settings object where the rest of the suite expects it.
+	Settings->SetMusicLoudnessDb(0.0f);
 	return true;
 }
 

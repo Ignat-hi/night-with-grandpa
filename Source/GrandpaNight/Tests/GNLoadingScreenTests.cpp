@@ -59,6 +59,7 @@
 // declaration cannot provide. That asymmetry with the production header is
 // deliberate and correct: the header must not drag the menu in, the test may.
 
+#include "Blueprint/WidgetTree.h"         // UWidgetTree::FindWidget, the rain negative control's streak lookup
 #include "Engine/AssetManager.h"          // UAssetManager::GetStreamableManager, the dwell test's completed load
 #include "Engine/TextureRenderTarget2D.h"
 #include "HAL/FileManager.h"
@@ -67,6 +68,9 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "RHI.h"
+#include "RHITypes.h"        // complete FReadSurfaceDataFlags for ReadPixels at :498
+#include "TextureResource.h" // complete FTextureRenderTargetResource (Engine/Public/TextureResource.h:375)
+#include "UObject/Package.h" // complete UPackage for NewObject<T>(GetTransientPackage())
 #include "Slate/WidgetRenderer.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -398,6 +402,11 @@ namespace GNLoadingScreenTestsPrivate
 		float PeakLuminance = 0.0f;
 		int32 PeakCount = 0;
 		int32 TotalCount = 0;
+		/** How many of TotalCount pixels fall OUTSIDE the exempt rect. The pool
+		 *  verdict uses this to tell "the pool" from "anything else that
+		 *  happens to be faint": a second faint element is a cluster whose
+		 *  pixels are all outside, whatever its size. */
+		int32 OutsideExemptCount = 0;
 		float Contrast = 0.0f;
 	};
 
@@ -413,20 +422,33 @@ namespace GNLoadingScreenTestsPrivate
 	 * A cluster is significant at >= 0.05% of the frame, which is 460 px at
 	 * 1280x720: far above antialiasing scatter, far below the smallest element on
 	 * this screen (the 640x8 bar is 5120 px).
+	 *
+	 * ExemptRect is the ONE region a faint element is allowed to occupy (the
+	 * light pool, passed in as GNLoadingPoolRect). It does not remove pixels
+	 * from the histogram - every cluster is still scored - it only records, per
+	 * cluster, how much of it lies outside, so the caller can make a spatial
+	 * claim instead of a size one.
 	 */
-	void MeasureContrast(const TArray<FColor>& Pixels, TArray<FCluster>& OutClusters, float& OutBackdropLum)
+	void MeasureContrast(const TArray<FColor>& Pixels, TArray<FCluster>& OutClusters,
+		float& OutBackdropLum, const FGNLoadingRect& ExemptRect)
 	{
 		const int32 Total = Pixels.Num();
 		constexpr int32 Buckets = 64;
 
 		TArray<int32> Counts;
+		TArray<int32> OutsideCounts;
 		TArray<float> PeakLum;
 		Counts.Init(0, Buckets);
+		OutsideCounts.Init(0, Buckets);
 		PeakLum.Init(0.0f, Buckets);
 
-		// Pass 1: histogram by luminance, and remember each bucket's peak.
-		for (const FColor& C : Pixels)
+		// Pass 1: histogram by luminance, and remember each bucket's peak and how
+		// many of its pixels sit outside the exempt rect. The index carries the
+		// position: RenderToPng guarantees DrawW*DrawH pixels in row-major order,
+		// which is also the order the PNG is written in.
+		for (int32 Index = 0; Index < Total; ++Index)
 		{
+			const FColor& C = Pixels[Index];
 			if (C.A <= 8)
 			{
 				continue;
@@ -435,6 +457,16 @@ namespace GNLoadingScreenTestsPrivate
 			const int32 Bucket = FMath::Clamp(static_cast<int32>(L * Buckets), 0, Buckets - 1);
 			++Counts[Bucket];
 			PeakLum[Bucket] = FMath::Max(PeakLum[Bucket], L);
+
+			const int32 X = Index % DrawW;
+			const int32 Y = Index / DrawW;
+			if (static_cast<float>(X) < ExemptRect.X
+				|| static_cast<float>(X) >= ExemptRect.X + ExemptRect.SizeX
+				|| static_cast<float>(Y) < ExemptRect.Y
+				|| static_cast<float>(Y) >= ExemptRect.Y + ExemptRect.SizeY)
+			{
+				++OutsideCounts[Bucket];
+			}
 		}
 
 		// Pass 2: the modal bucket IS the backdrop.
@@ -461,6 +493,7 @@ namespace GNLoadingScreenTestsPrivate
 			Cluster.PeakLuminance = PeakLum[B];
 			Cluster.PeakCount = Counts[B];
 			Cluster.TotalCount = Counts[B];
+			Cluster.OutsideExemptCount = OutsideCounts[B];
 			Cluster.Contrast = ContrastRatio(PeakLum[B], OutBackdropLum);
 			OutClusters.Add(Cluster);
 		}
@@ -2182,9 +2215,22 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 		Opaque > (DrawW * DrawH) / 2);
 
 	// --- The measured contrast, from the pixels that were rendered.
+	//
+	// The light pool's rect comes from the PRODUCT (GNLoadingPoolRect - the same
+	// function the screen lays its rings out with), never from a coordinate typed
+	// here. Inflated by 2 px so the pool's own edge antialias belongs to the pool
+	// and does not read as an outlying faint element.
+	const FGNLoadingRect PoolRect = GNLoadingPoolRect(
+		static_cast<float>(DrawW), static_cast<float>(DrawH));
+	FGNLoadingRect PoolExemptRect = PoolRect;
+	PoolExemptRect.X -= 2.0f;
+	PoolExemptRect.Y -= 2.0f;
+	PoolExemptRect.SizeX += 4.0f;
+	PoolExemptRect.SizeY += 4.0f;
+
 	TArray<FCluster> Clusters;
 	float BackdropLum = 0.0f;
-	MeasureContrast(Pixels, Clusters, BackdropLum);
+	MeasureContrast(Pixels, Clusters, BackdropLum, PoolExemptRect);
 
 	AddInfo(FString::Printf(
 		TEXT("MEASURED backdrop relative luminance = %.5f (sRGB 8-bit of what reached "
@@ -2199,7 +2245,8 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 	float WorstContrast = MAX_flt;
 	int32 Significant = 0;
 
-	// ⛔ THE POOL IS LOCATED BY SIZE AND FLOOR, NOT BY A COLOUR BAND (RV21-1).
+	// ⛔ THE POOL IS LOCATED BY ITS OWN RECT, NOT BY A COLOUR BAND (RV21-1) AND
+	// NOT BY SIZE ALONE (2026-12-07).
 	//
 	// GNLoadingPrivate::Pool is authored deliberately BELOW the 3:1 non-text floor
 	// - a wash of light has no edge to read, and brightening it to clear the
@@ -2216,19 +2263,31 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 	// exact element the 3:1 floor exists to catch - while the comment two
 	// paragraphs down claimed it could not hide.
 	//
-	// What actually identifies the pool is its SIZE. The 340x460 px seven-ring
-	// gradient measured 156,432 px in the last RHI run (testrun_w91e_rhi.log:6876),
-	// an order of magnitude above every other element on the screen (the 640x8 bar
-	// track is 5,120 px). So the rule is structural:
-	//   - every significant cluster at or above 3:1 feeds WorstContrast;
-	//   - exactly ONE significant cluster may sit below the floor, and it must be
-	//     pool-sized (>= 50,000 px). A faint rule, divider or icon added tomorrow
-	//     is a SECOND sub-floor cluster and fails, naming both counts;
-	//   - brightening the pool past 3:1 leaves zero sub-floor clusters and fails
-	//     too, so the carve-out cannot widen silently in either direction.
+	// The rule that replaced the band ("exactly ONE significant sub-floor cluster,
+	// >= 50,000 px") was written against a FLAT pool: with alpha 1.0 the whole
+	// wash was one RGB value and therefore one cluster. The pool is no longer
+	// flat - since 2026-12-06 it is seven coverage steps, which necessarily land
+	// in several luminance buckets, so a CORRECT render produces three sub-floor
+	// clusters and the one-cluster rule was red on a correct frame
+	// (testrun_rhi_w9_rhi.log:7993-8008: 28,842 px at 1.72:1, 39,560 at 1.48,
+	// 55,068 at 1.23). "One cluster" was a property of the flat render, not of
+	// the design.
+	//
+	// What replaces it is spatial and total, measured against the product's own
+	// rect (GNLoadingPoolRect - no coordinate is restated here):
+	//   (a) the pool's PEAK, sampled inside that rect, stays under the 3:1
+	//       non-text floor - brightening it into a slab fails;
+	//   (b) it is drawn and it is pool-sized: at least 50,000 px inside the rect
+	//       are above the backdrop and below the floor (the rect is 340x460 =
+	//       156,400 authored px, so a stray smear cannot meet this);
+	//   (c) NO significant sub-floor cluster lies ENTIRELY OUTSIDE the rect - a
+	//       faint rule, divider or icon added tomorrow is one, and fails.
+	// The significance floor stays 0.05% of the frame, so antialiasing strays
+	// cannot become clusters, and every significant cluster at or above 3:1 still
+	// feeds WorstContrast below.
 	constexpr int32 PoolMinimumPixels = 50000;
-	int32 SubFloorClusters = 0;
-	int32 SubFloorPixels = 0;
+	int32 SubFloorOutsideClusters = 0;
+	int32 SubFloorOutsidePixels = 0;
 	float SubFloorPeakContrast = 0.0f;
 	int32 TextClusterPixels = 0;
 
@@ -2241,8 +2300,10 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 		++Significant;
 		BestContrast = FMath::Max(BestContrast, Cluster.Contrast);
 		AddInfo(FString::Printf(
-				TEXT("  cluster %d px, peak luminance %.5f, CONTRAST %.2f:1"),
-				Cluster.TotalCount, Cluster.PeakLuminance, Cluster.Contrast));
+				TEXT("  cluster %d px (%d outside GNLoadingPoolRect), peak luminance %.5f, "
+					 "CONTRAST %.2f:1"),
+				Cluster.TotalCount, Cluster.OutsideExemptCount,
+				Cluster.PeakLuminance, Cluster.Contrast));
 
 		// A text cluster is one that clears WCAG AA. Counted here rather than
 		// inferred from the raw bright-pixel count, because "type is on screen" is
@@ -2259,28 +2320,114 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 		// stay under it.
 		if (Cluster.Contrast < 3.0f)
 		{
-			++SubFloorClusters;
-			SubFloorPixels = FMath::Max(SubFloorPixels, Cluster.TotalCount);
 			SubFloorPeakContrast = FMath::Max(SubFloorPeakContrast, Cluster.Contrast);
+			if (Cluster.OutsideExemptCount == Cluster.TotalCount)
+			{
+				++SubFloorOutsideClusters;
+				SubFloorOutsidePixels = FMath::Max(SubFloorOutsidePixels, Cluster.TotalCount);
+			}
 			continue;
 		}
 		WorstContrast = FMath::Min(WorstContrast, Cluster.Contrast);
 	}
 
-	// THE POOL VERDICT, ON THE POOL'S OWN TERMS. ⛔ CORRECTED 2026-10-01 (the
-	// unsatisfiable PoolClusters == 0) and re-cut 2026-12-06 (the band).
-	//
-	// The pool's own property survives: it sits UNDER the 3:1 floor, and that is
-	// now asserted as "it is the only element that does, and it is too big to be
-	// anything else". The failure message prints the counts in both directions, so
-	// a second faint element and a brightened pool are distinguishable without a
-	// re-run: one extra sub-floor cluster versus zero.
+	// The pool's own pixels, walked inside its rect: the peak contrast (where the
+	// pool is BRIGHTEST) and how much of the rect is actually drawn below the
+	// floor. The walk keeps only WARM pixels (R >= G >= B). The pool is authored
+	// sodium-warm and the rain is authored cool, so a streak crossing the pool's
+	// rect cannot be mistaken for the pool's own brightness - this is the same
+	// kind of guard as the cool-grey guard the rain assertion below uses, in the
+	// opposite direction.
+	int32 PoolDrawnSubFloorPixels = 0;
+	float PoolPeakContrast = 0.0f;
+	float PoolOuterBandContrast = 0.0f;
+	for (int32 Y = 0; Y < DrawH; ++Y)
+	{
+		for (int32 X = 0; X < DrawW; ++X)
+		{
+			if (static_cast<float>(X) < PoolExemptRect.X
+				|| static_cast<float>(X) >= PoolExemptRect.X + PoolExemptRect.SizeX
+				|| static_cast<float>(Y) < PoolExemptRect.Y
+				|| static_cast<float>(Y) >= PoolExemptRect.Y + PoolExemptRect.SizeY)
+			{
+				continue;
+			}
+			const FColor& C = Pixels[Y * DrawW + X];
+			if (C.A <= 8 || C.R < C.G || C.G < C.B)
+			{
+				continue;
+			}
+			const float L = RelativeLuminance(C);
+			if (L <= BackdropLum)
+			{
+				continue;   // not drawn: the backdrop itself
+			}
+			const float Ratio = ContrastRatio(L, BackdropLum);
+			PoolPeakContrast = FMath::Max(PoolPeakContrast, Ratio);
+			if (Ratio < 3.0f)
+			{
+				++PoolDrawnSubFloorPixels;
+			}
+			// The outermost ring alone lives in the first 22 px of the rect (the
+			// rings are right-anchored and shrink inward), so this band is the
+			// falloff's other end.
+			if (static_cast<float>(X) < PoolRect.X + 22.0f)
+			{
+				PoolOuterBandContrast = FMath::Max(PoolOuterBandContrast, Ratio);
+			}
+		}
+	}
+
+	// The pool's declared brightness, measured. ⛔ If the centre contrast is not
+	// asserted, the declaration comment in GNLoadingScreen.cpp is free to drift
+	// from the frame again - which is exactly how it came to claim 2.44:1 while
+	// the render measured 1.72:1. The floor is 2.40 rather than the comment's
+	// 2.44 so the assertion holds the DESIGN BAND (a wash that is visible but
+	// under the 3:1 slab threshold) instead of pinning a number to two decimals
+	// that a legitimate art tweak would have to chase.
+	AddInfo(FString::Printf(
+			TEXT("loading: pool peak %.2f:1 inside GNLoadingPoolRect (asked for >= 2.40:1 "
+				 "and < 3.00:1), outermost ring %.2f:1, %d px drawn below 3:1 inside the "
+				 "rect of %d"),
+			PoolPeakContrast, PoolOuterBandContrast, PoolDrawnSubFloorPixels,
+			PoolMinimumPixels));
+
+	// (a) under the floor, sampled on the pool itself.
 	TestTrue(FString::Printf(
-			TEXT("the only significant element below the 3:1 non-text floor is the "
-				 "light pool: %d sub-floor cluster(s), largest %d px (pool floor "
-				 "%d px), peak %.2f:1, floor 3.00:1"),
-			SubFloorClusters, SubFloorPixels, PoolMinimumPixels, SubFloorPeakContrast),
-		SubFloorClusters == 1 && SubFloorPixels >= PoolMinimumPixels);
+			TEXT("the light pool stays under the 3:1 non-text floor even at its brightest "
+				 "point - measured %.2f:1 inside GNLoadingPoolRect, floor 3.00:1 (it is a "
+				 "wash, not a slab)"),
+			PoolPeakContrast),
+		PoolPeakContrast < 3.0f);
+
+	// (b) drawn, and pool-sized.
+	TestTrue(FString::Printf(
+			TEXT("the light pool is drawn and pool-sized - %d px above the backdrop and "
+				 "below the 3:1 floor inside GNLoadingPoolRect, need %d of the rect's "
+				 "156400 authored px. Zero means it silently failed to render, which the "
+				 "cluster assertions above cannot see on their own"),
+			PoolDrawnSubFloorPixels, PoolMinimumPixels),
+		PoolDrawnSubFloorPixels >= PoolMinimumPixels);
+
+	// (c) nothing else is faint.
+	TestTrue(FString::Printf(
+			TEXT("nothing else on the screen is faint - %d significant sub-floor "
+				 "cluster(s) lie entirely OUTSIDE GNLoadingPoolRect (largest %d px, "
+				 "sub-floor peak %.2f:1), need 0. A faint rule, divider or icon added "
+				 "tomorrow is one; the pool's own sub-floor clusters are inside the rect "
+				 "by construction"),
+			SubFloorOutsideClusters, SubFloorOutsidePixels, SubFloorPeakContrast),
+		SubFloorOutsideClusters == 0);
+
+	// And the pool's own declared brightness, so the comment cannot lie again.
+	TestTrue(FString::Printf(
+			TEXT("the light pool is bright enough to be seen as a wash - %.2f:1 at its "
+				 "brightest point inside its rect, need 2.40:1 (and under the 3.00:1 slab "
+				 "threshold). This is the number GNLoadingScreen.cpp's pool comment "
+				 "quotes; the old colour measured 1.72:1 there while the comment claimed "
+				 "2.44:1"),
+			PoolPeakContrast),
+		PoolPeakContrast >= 2.40f);
 
 	// ⛔ AND TYPE, MEASURED AS TYPE (RV21-10). The old assertion was `Light > 0`,
 	// where Light counted any pixel with R, G and B all above 90 - pixels the
@@ -2352,102 +2499,161 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 	// 0.9%. If a canvas slot silently refused its position, or the reduced-motion
 	// path collapsed every streak, or the deterministic generator produced
 	// degenerate values, the frame would lose 0.9% of its pixels and the contrast
-	// assertions above would not notice AT ALL. The screen would be flat black with
-	// some type on it and the suite would be green.
+	// assertions above would not notice AT ALL.
 	//
-	// So the rain is measured DIRECTLY, by counting pixels in the band the rain's
-	// three depths occupy - and by looking for them in the RIGHT PLACE. The
-	// position check is the important half: rain drawn on top of the lockup would
-	// be a composition bug the counts would happily pass, so the upper third of
-	// the frame is checked separately from the lockup's own rows.
+	// ⛔ AND THE OLD BAND (sRGB 75..140) NEVER CONTAINED THE RAIN. This camera
+	// applies the renderer's gamma lift ON TOP of the sRGB encode - the menu
+	// render test measured and corrected the same transfer in its own file - so
+	// the rain's three authored depths render as (160,164,170) / (174,179,185) /
+	// (190,194,200) through THIS camera, not as the 89/109/127 a single sRGB
+	// encode predicts. The old band was filled by the light pool and by text
+	// antialias instead: the w9 RHI run counted 1,462 px in it and ZERO above row
+	// 396 (testrun_rhi_w9_rhi.log:8005-8010), i.e. the assertion passed on
+	// pixels that were not rain and would have stayed green with every streak
+	// deleted.
 	//
-	// The bands below are the rain's authored luminances as sRGB 8-bit, computed
-	// from the palette: 0.100 -> ~89, 0.150 -> ~109, 0.230 -> ~127. The window is
-	// deliberately generous (75..140) because the point is "is there anything in
-	// the rain's range up there at all", and a tight window would make this test a
-	// calibration exercise instead of a presence check.
-	constexpr uint8 RainBandLow = 75;
-	constexpr uint8 RainBandHigh = 140;
-	constexpr int32 MinimumRainPixels = 500;
-
-	int32 RainPixelsUpper = 0;
-	int32 RainPixelsAnywhere = 0;
-	// The upper 55% of the frame, in rows. The lockup is bottom-left and its
-	// declared height is now 220px on a 720px frame, so the block's TOP edge is at
-	// row 720 - 48 - 220 = 452 and everything above that is clear of the type by
-	// arithmetic - see LayoutSurvivesEveryViewport. It was 174px and row 397
-	// before the height was given real headroom; the number here is derived from
-	// GNLoadingLockupRect below rather than restated, so it cannot go stale the
-	// way a typed-in row number would.
-	const int32 UpperThirdEndRow = DrawH * 55 / 100;
-	for (int32 Y = 0; Y < DrawH; ++Y)
+	// So the rain is counted in its three MEASURED depth windows, in the rows
+	// ABOVE THE POOL's own rect (GNLoadingPoolRect - a product boundary, not a
+	// typed row): the lockup starts at row 452 and the pool at row 130, so rows
+	// 0..129 hold the rain and nothing else. A cool-grey guard (G >= R, B >= G)
+	// keeps the warm pool out even if one ever appears up there.
+	struct FRainDepthPixels
 	{
-		for (int32 X = 0; X < DrawW; ++X)
+		int32 Far = 0;
+		int32 Mid = 0;
+		int32 Near = 0;
+		int32 Total() const { return Far + Mid + Near; }
+	};
+
+	const int32 PoolTopRow = FMath::Clamp(FMath::RoundToInt32(PoolRect.Y), 0, DrawH);
+	auto CountRainDepths = [PoolTopRow](const TArray<FColor>& InPixels, FRainDepthPixels& Out)
+	{
+		for (int32 Y = 0; Y < PoolTopRow; ++Y)
 		{
-			const FColor& C = Pixels[Y * DrawW + X];
-			if (C.A > 8 && C.R >= RainBandLow && C.R <= RainBandHigh
-				&& C.G >= RainBandLow && C.G <= RainBandHigh
-				&& C.B >= RainBandLow && C.B <= RainBandHigh)
+			for (int32 X = 0; X < DrawW; ++X)
 			{
-				++RainPixelsAnywhere;
-				if (Y < UpperThirdEndRow)
+				const FColor& C = InPixels[Y * DrawW + X];
+				if (C.A <= 8 || C.G < C.R || C.B < C.G)
 				{
-					++RainPixelsUpper;
+					continue;
+				}
+				// The three authored depths as this camera renders them, measured on
+				// the frame this test just drew (2026-12-07). The windows do not
+				// overlap: a pixel belongs to exactly one depth.
+				if (C.R >= 152 && C.R <= 167)
+				{
+					++Out.Far;
+				}
+				else if (C.R >= 168 && C.R <= 182)
+				{
+					++Out.Mid;
+				}
+				else if (C.R >= 183 && C.R <= 210)
+				{
+					++Out.Near;
 				}
 			}
 		}
-	}
+	};
+
+	FRainDepthPixels RainAbovePool;
+	CountRainDepths(Pixels, RainAbovePool);
+
+	// 100 px per depth: the shortest authored streak is 26 px and there are five
+	// streaks per depth, so a correct field yields >= 130 px even if every streak
+	// were at its shortest; the measured frame yields 197-259 per depth. This is a
+	// presence floor, not a calibration.
+	constexpr int32 MinimumRainPixelsPerDepth = 100;
 
 	AddInfo(FString::Printf(
-			TEXT("loading: %d px in the rain's luminance band (sRGB %d..%d) anywhere, "
-				 "%d of them in the upper 55%% of the frame (rows 0..%d of %d)"),
-			RainPixelsAnywhere, RainBandLow, RainBandHigh,
-			RainPixelsUpper, UpperThirdEndRow, DrawH));
+			TEXT("loading: rain above the light pool (rows 0..%d, the pool rect's own "
+				 "top edge) - far %d px in sRGB R 152..167, mid %d in 168..182, near "
+				 "%d in 183..210; %d total, need %d per depth"),
+			PoolTopRow, RainAbovePool.Far, RainAbovePool.Mid, RainAbovePool.Near,
+			RainAbovePool.Total(), MinimumRainPixelsPerDepth));
 
 	TestTrue(FString::Printf(
-			TEXT("the rain is actually drawn - %d px found, need at least %d. Zero "
-				 "means the atmosphere silently failed to render and every "
-				 "contrast assertion above would still have passed"),
-			RainPixelsAnywhere, MinimumRainPixels),
-		RainPixelsAnywhere >= MinimumRainPixels);
+			TEXT("all three rain depths are drawn above the light pool - far %d px, mid "
+				 "%d, near %d (need %d each). Zero means the atmosphere silently failed "
+				 "to render and every contrast assertion above would still have passed"),
+			RainAbovePool.Far, RainAbovePool.Mid, RainAbovePool.Near,
+			MinimumRainPixelsPerDepth),
+		RainAbovePool.Far >= MinimumRainPixelsPerDepth
+			&& RainAbovePool.Mid >= MinimumRainPixelsPerDepth
+			&& RainAbovePool.Near >= MinimumRainPixelsPerDepth);
 
-	// The composition half: the rain belongs in the empty part of the frame, not
-	// on the type. A threshold lower than the "anywhere" count is deliberate -
-	// the streaks near the bottom of their travel legitimately enter the lockup's
-	// rows - so this asserts the field is NOT CONFINED to the type area, which is
-	// the failure (rain only drawn where the type is) rather than the cosmetic one.
-	TestTrue(FString::Printf(
-			TEXT("the rain is drawn across the empty upper frame, not only over the "
-				 "lockup (%d px above, %d total)"),
-			RainPixelsUpper, RainPixelsAnywhere),
-		RainPixelsUpper > RainPixelsAnywhere / 4);
-
-	// The light pool, on the same direct-measurement principle: its centre is
-	// authored at 0.279 accumulated linear, which is sRGB ~0.56 (~143). Counted so
-	// that "the pool is drawn" is a fact rather than an inference from the pool
-	// cluster being absent. ABSENT is the failure this catches, and it is a
-	// different failure from the one above - a pool that failed to render would
-	// leave the contrast test GREEN, since the pool is supposed to be invisible to
-	// it.
-	int32 PoolPixels = 0;
-	for (const FColor& C : Pixels)
+	// ⛔ THE NEGATIVE CONTROL, and it is the half that makes the check above a
+	// check. A presence assertion that cannot fail is how the old rain band stayed
+	// green on a frame with no measurable rain. So the rain's own widgets are
+	// COLLAPSED through the visibility UWidget already exposes (no product seam,
+	// no gameplay change), the frame is drawn again, and the SAME rule must now
+	// fail. If hiding the streaks leaves the counts untouched, the instrument is
+	// measuring something that is not rain - again.
+	int32 HiddenStreakBoxes = 0;
+	for (int32 Streak = 0; Streak < 64; ++Streak)
 	{
-		if (C.A > 8 && C.R > RainBandHigh && C.R < 200)
+		UWidget* const StreakBox = Screen->WidgetTree != nullptr
+			? Screen->WidgetTree->FindWidget(FName(*FString::Printf(TEXT("GNLoadingRainBox%d"), Streak)))
+			: nullptr;
+		if (StreakBox == nullptr)
 		{
-			++PoolPixels;
+			break;
+		}
+		StreakBox->SetVisibility(ESlateVisibility::Collapsed);
+		++HiddenStreakBoxes;
+	}
+
+	if (!TestTrue(FString::Printf(
+			TEXT("the rain negative control can find the streak widgets it must hide "
+				 "(found %d, the product builds 15 - a rename breaks the control, not "
+				 "the product)"),
+			HiddenStreakBoxes),
+		HiddenStreakBoxes > 0))
+	{
+		return false;
+	}
+
+	TArray<FColor> HiddenPixels;
+	const bool bHiddenRendered = RenderToPng(
+		Screen, TEXT("gn_loading_screen_rain_hidden.png"), HiddenPixels);
+	FRainDepthPixels RainHidden;
+	if (bHiddenRendered)
+	{
+		CountRainDepths(HiddenPixels, RainHidden);
+	}
+	AddInfo(FString::Printf(
+			TEXT("loading: rain negative control - hid %d streak boxes, re-rendered: far "
+				 "%d px, mid %d, near %d above the pool (the rule needs %d each)"),
+			HiddenStreakBoxes, RainHidden.Far, RainHidden.Mid, RainHidden.Near,
+			MinimumRainPixelsPerDepth));
+
+	TestTrue(TEXT("the rain negative control re-rendered the frame"), bHiddenRendered);
+	TestTrue(FString::Printf(
+			TEXT("hiding the rain makes the rule above FAIL - with %d streak boxes "
+				 "collapsed the frame still measured far %d px, mid %d, near %d, so the "
+				 "instrument is counting something other than the rain"),
+			HiddenStreakBoxes, RainHidden.Far, RainHidden.Mid, RainHidden.Near),
+		!(RainHidden.Far >= MinimumRainPixelsPerDepth
+			&& RainHidden.Mid >= MinimumRainPixelsPerDepth
+			&& RainHidden.Near >= MinimumRainPixelsPerDepth));
+
+	// Restore the streaks so nothing after this point sees a half-hidden screen.
+	for (int32 Streak = 0; Streak < HiddenStreakBoxes; ++Streak)
+	{
+		if (UWidget* const StreakBox = Screen->WidgetTree->FindWidget(
+				FName(*FString::Printf(TEXT("GNLoadingRainBox%d"), Streak))))
+		{
+			StreakBox->SetVisibility(ESlateVisibility::Visible);
 		}
 	}
-	AddInfo(FString::Printf(
-			TEXT("loading: %d px in the pool's luminance band (sRGB %d..199) - the "
-				 "pool is designed NOT to register as an element, so this count is "
-				 "how it is known to be drawn at all"),
-			PoolPixels, RainBandHigh));
-	TestTrue(FString::Printf(
-			TEXT("the light pool is drawn - %d px found. Zero means it silently "
-				 "failed to render, which the contrast test cannot see because the "
-				 "pool is SUPPOSED to be below its significance threshold"),
-			PoolPixels),
-		PoolPixels > 0);
+
+	// ⛔ THE OLD "POOL IS DRAWN" BAND IS GONE, NOT WEAKENED. It counted pixels in
+	// sRGB R 141..199 ANYWHERE in the frame: 1,820 px in the w9 run, to which the
+	// pool contributed almost nothing (the pool's own pixels measure 39..74
+	// through this camera) - the count was the 24px divider, the bar overline and
+	// their antialias. It is replaced by the direct, rect-scoped (b) assertion
+	// above, which cannot pass without >= 50,000 pool pixels inside the product's
+	// own rect.
 
 	return true;
 }

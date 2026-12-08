@@ -8,15 +8,18 @@
 `Source/GrandpaNight/GNThreat.cpp`. States:
 `Wander → Stalk → Charge → Attack / Retreat`. Hearing runs on **AI Perception**.
 
-**Capsule:** `GNThreat.cpp:582` `InitCapsuleSize(44.0f, 96.0f)` → **radius 44, height 192**.
-Player capsule: `GNCharacter.cpp:42` `InitCapsuleSize(34.0f, 82.0f)` → **34 / 164**.
+**Capsule:** `GNThreat.cpp:891` `InitCapsuleSize(44.0f, 98.0f)` → **radius 44, height 196**
+(measured at HEAD 2026-12-07; commit `fabf85f` raised Grandpa from 192 to 196 cm, and the
+constructor comment at `:873` records why: `98, not 96`).
+Player capsule: `Character/GNCharacter.cpp:54` `InitCapsuleSize(34.0f, 82.0f)` → **34 / 164** (worktree; HEAD `:47`).
 
-> ⚠ **This line number has been cited two different wrong ways**: as `GNThreat.cpp:44` (here
-> until 30.09) and as `GNThreat.cpp:563` (`AGENTS.md` §2.4). Measured 30.09, it is **`:582`**.
-> The **value** 44/192 was never in doubt — only the pointer. Re-derive it.
+> ⚠ **This line number has been cited three different wrong ways**: as `GNThreat.cpp:44` (here
+> until 30.09), as `GNThreat.cpp:563` (`AGENTS.md` §2.4), and as **`:582`** (measured 30.09).
+> **At HEAD it is `:891`.** The **height is no longer 192 either** — it is **196** from
+> `fabf85f`, and `Config/DefaultEngine.ini:936` already carries 196. Re-derive both halves.
 
 Two closed defects in this class, both the same shape as a wider project pattern:
-- `IsAlreadyBound` guard, `GNThreat.cpp:51-57` — closes the 15.09 `Ensure` crash
+- `IsAlreadyBound` guard, `GNThreat.cpp:1495-1497` (worktree; the `:51-57` this line carried was the nav-projection comment) — closes the 15.09 `Ensure` crash
   (`ScriptDelegates.h:1551`). **Compiled 25.09; PIE has since run twice, but this guard has not
   been the subject of a dedicated check** — do not upgrade it to "verified".
 - `bHasEnteredState` — `State` already defaults to `Wander`, so `BeginPlay`'s
@@ -37,7 +40,7 @@ Engine/Source/Runtime/Engine/Private/AI/Navigation/NavigationTypes.cpp:26-27
   const float FallbackAgentHeight = 144.f;
 ```
 That is the `FNavDataConfig` default-argument pair
-(`NavigationTypes.h:539` — `FNavDataConfig(float Radius = FallbackAgentRadius, float Height = FallbackAgentHeight)`).
+(`NavigationTypes.h:540` in UE 5.9 — `FNavDataConfig(float Radius = FallbackAgentRadius, float Height = FallbackAgentHeight)`).
 
 **So no agent value was ever serialised on either `RecastNavMesh`.** Both levels ran on the
 constructor default. Corroborating: the 514-byte export block for `RecastNavMesh-Default` in
@@ -57,19 +60,26 @@ Three consequences fall out of `144 < 164`:
 2. **Navmesh straight through the 178 cm service-slot band** — the Tower's central mechanic
    (`Research/level_tower_spec_2026-09-27.md:1600` — *"The level's one real mechanic is a 178 cm
    gap"*). A 144 cm agent generates through it and the mechanic silently stops existing.
-3. **Grandpa's 192 cm capsule is never represented**, so the gap between what the AI may traverse
-   and what his body may traverse is unmanaged by anyone.
+3. **Grandpa's capsule was never represented** — 192 cm when this was written, **196 at HEAD**
+   (`fabf85f`) — so the gap between what the AI may traverse and what his body may traverse was
+   unmanaged by anyone.
 
 ### 2.3 ⛔ Where a fix must and must not go
 
-**Correct authored value: `AgentRadius 44` / `AgentHeight 192`** — matched to `BP_Threat`'s
-collision capsule. The navmesh must represent the **largest** agent that must traverse it; the
-player's 34/164 is the smaller one, and `FNavigationSystem` picks nav data by the biggest agent
-(`NavigationSystem.cpp:6332`).
+**Correct authored value at HEAD: `AgentRadius 44` / `AgentHeight 196`** — matched to the
+threat's collision capsule (`GNThreat.cpp:891` `InitCapsuleSize(44.0f, 98.0f)` = 44 r / 196 h;
+commit `fabf85f`). This section was written when the capsule was 192; the derivation is
+unchanged and only the height moved. The navmesh must represent the **largest** agent that must
+traverse it; the player's 34/164 is the smaller one, and `FNavigationSystem` picks nav data by
+the nearest-fitting supported agent — `UNavigationSystemV1::GetNavDataForProps`
+(`NavigationSystem.cpp:2344-2432`): the `BestFitNavAgent` search prefers exact radius, then the
+least positive excess, and falls back to `MainNavData`. (The old `:6332` pointer named a
+different function entirely — re-located 2026-12-07 in the 6 659-line UE 5.9 file.)
 
 **Correct config location: `[/Script/NavigationSystem.NavigationSystemV1] SupportedAgents`.**
 That is `UNavigationSystemV1::SupportedAgents`, a `TArray<FNavDataConfig>`
-(`NavigationSystem.h:418`), the array Project Settings › Navigation System › Supported Agents edits.
+(`NavigationSystem.h:423` in UE 5.9), the array Project Settings › Navigation System › Supported
+Agents edits.
 
 > ⛔ **`ARecastNavMesh` has no `SupportedAgents` property at all.** Writing one there produces
 > **two lines of silent no-op that read exactly like a fix** — the ini parses, the file is
@@ -80,12 +90,12 @@ That is `UNavigationSystemV1::SupportedAgents`, a `TArray<FNavDataConfig>`
 > it says *which* supported agent this volume applies to, not what its radius is. A different
 > thing entirely, and an easy one to mistake for the right one.
 
-> ⛔ **And the engine says so in plain text.** `RecastNavMesh.cpp:4246`, verbatim:
+> ⛔ **And the engine says so in plain text.** `RecastNavMesh.cpp:4782` (UE 5.9), verbatim:
 > ```
 > Changing AgentRadius directly on RecastNavMesh instance is unsupported. Please use
 > Project Settings > NavigationSystem > SupportedAgents to change AgentRadius
 > ```
-> The comment above it (`:4240-4245`) explains why: a navmesh built on a hand-edited
+> The comment above it (`:4776-4781`) explains why: a navmesh built on a hand-edited
 > `AgentRadius` **gets discarded during registration with the navigation system.** The value
 > set on the actor is not merely cosmetic — it is discarded, which is why the older "35/190
 > serialised on the actor" rule could not have worked even if it had been executed.
@@ -101,44 +111,64 @@ That is `UNavigationSystemV1::SupportedAgents`, a `TArray<FNavDataConfig>`
 ### 2.4 ✅ CLOSED 2026-09-29 — and the values are now authored
 
 ⛔ **"Nothing is authored in `NavigationSystemV1 > SupportedAgents` yet" is RETRACTED.**
-The values are authored and baked. Re-measured against `Config\DefaultEngine.ini` 2026-09-30:
+The values are authored and baked. Re-measured against `Config\DefaultEngine.ini` **2026-12-07
+(938 lines)**:
 
-- `[/Script/NavigationSystem.NavigationSystemV1]` header at **`:816`**
-- `!SupportedAgents=ClearArray` at **`:861`**
-- `+SupportedAgents=(… AgentRadius=44.000000,AgentHeight=192.000000 …)` at **`:862`**
-- `bForceRebuildOnLoad=True` at **`:814`**, so the bake follows geometry instead of going stale
+- `[/Script/NavigationSystem.NavigationSystemV1]` header at **`:890`**
+- `!SupportedAgents=ClearArray` at **`:935`**
+- `+SupportedAgents=(… AgentRadius=44.000000,AgentHeight=196.000000 …)` at **`:936`**
+- `bForceRebuildOnLoad=True` at **`:888`**, so the bake follows geometry instead of going stale
+
+> ⛔ **The four pointers above were `:816` / `:861` / `:862` / `:814` and are not any more.**
+> The file grew to 938 lines during the 5.9 migration; the values did not move, except the
+> height, 192 → 196 (`fabf85f`). `docs/ROADMAP.md` §4 P0-3 carries the same re-point.
 
 > ⚠ **The line numbers this section used to cite were stale, and the failure is instructive.**
 > `AGENTS.md` carried `:817-818` and a `:772` header. Both are **wrong** — a block of explanatory
 > comments was added to the file and pushed everything down by ~44 lines. The *values* never
 > moved. **This is exactly the "wrong pointer, not a missing value" failure the project's own
-> citation rule warns about, caught in the project's own rule.** Also note the trap still
-> standing at `:766-768`: that is the `RecastNavMesh` section, and its `AgentRadius=44` /
-> `AgentHeight=192` are the **wrong lines**, as the file's own comment at `:762` says.
+> citation rule warns about, caught in the project's own rule.**
 >
-> **Cite the value and the section name. Re-derive the line.**
+> **The same thing happened twice more, so the block above is now the third pointer set.**
+> At HEAD the `RecastNavMesh` section is `:841` and its `AgentRadius=44` / `AgentHeight=196`
+> pair is `:842-843` — still the **wrong lines** to author, as the section's own comment at
+> `:833` says. The old `:766-768` / `:762` pointer is dead with the 898-line file it belonged
+> to. **Cite the value and the section name. Re-derive the line.**
 
-**Bake receipt:** `Saved\Logs\NightWithGrandpa.log:3024` `LogNavigationDataBuild: Display:
-RebuildAll building NavData: … agent radius 44.0.` (the live log rotates on every launch — never
-cite it by line number). **The park navmesh is healthy:** `441/441` samples on-mesh, `840/840`
+**Bake receipt:** `RebuildAll building NavData … agent radius 44.0.`, quoted from the then-live
+`Saved\Logs\NightWithGrandpa.log` on 2026-09-29 (`:3024`; **that instance is gone** — the live log
+rotates on every launch, so cite the text, never the line). **The park navmesh is healthy:** `441/441` samples on-mesh, `840/840`
 adjacency, `ISLANDS=1`, and he demonstrably walks.
 
-### 2.5 ⛔ The open items are Tower and Home, and they bake nothing
+### 2.5 ⛔ The open items were Tower and Home — the "bake nothing" half is now refuted
 
-`NAV_VALIDATION.md` §11 lists four unfixed volume defects. **Two of them have since been
-confirmed to be total, not partial:**
+> ⛔ **SUPERSEDED AT HEAD 2026-12-07 — neither "bakes nothing" claim survives.**
+> **Tower bakes:** `_staging/pie_L_TowerNight.log:3218` logs
+> `RebuildAll building NavData: … agent radius 44.0` for world `L_TowerNight`
+> (`:3220` `ANavigationData::RebuildAll load time: 0.10s`; corrected 2026-12-07 — `:3219` is
+> the `Invalid material [M_Tower_Glass_Grime]` warning) — ⚠ **`:2907` is the PARK's bake**,
+> logged for world `L_ParkNight`, not the tower's. **Home bakes too:** 418/441 on-mesh at
+> z=0.0 with a 441/441 park control; the old "no floor" was
+> `project_point_to_navigation`'s default `query_extent=(0,0,0)` — `known-false-claims.md`
+> §40. **Coverage fraction and island count remain `UNVERIFIED` for both levels**, so this
+> closes "it does not bake", not "it is healthy".
 
-1. **`L_TowerNight` and `L_HomeDawn` bake no navmesh at all** (measured across 15 logs, 30.09).
-   This is a *coverage* failure, not a tuning one, and it is worse than anything left in the park.
-2. The **tower's** `NavMeshBoundsVolume` is short the yard by **400 cm in X** — which is very
-   likely the whole reason for (1).
+`NAV_VALIDATION.md` §11 lists four unfixed volume defects. **Two of them were reported as
+total, not partial:**
+
+1. ~~**`L_TowerNight` and `L_HomeDawn` bake no navmesh at all**~~ (measured across 15 logs,
+   30.09). **SUPERSEDED — see the block above: both bake.** The volume defects in (2)-(5)
+   are still the recorded authoring gaps.
+2. The **tower's** `NavMeshBoundsVolume` is short the yard by **400 cm in X** — then read as
+   *very likely the whole reason for (1)*; that causal half falls with (1).
 3. The **house's** volume tops out at **z 700** against a **900 cm** stairwell — so the
    **corridor spine, the level's backbone, is outside the navmesh entirely**, and every internal
-   `TargetPoint` hangs in empty space. **This is the worst of the four**, and again explains (1).
+   `TargetPoint` hangs in empty space. **This is the worst of the four**, and it too was read as
+   explaining (1); the bake is now measured (`known-false-claims.md` §40).
 4. Six `NavLinkProxy` are **60 cm wide against a 70 cm agent**, so `bEnabled` is a no-op for
    everyone.
 5. Those same links are registered at r35/h190 when they exist **only for Grandpa**, who is
-   r44/h192.
+   r44/h196 at HEAD (`fabf85f`).
 
 **Fix the two volumes, then confirm a bake appears.** Tuning the agent again will not help —
 the agent is already correct.
@@ -151,10 +181,12 @@ the agent is already correct.
 ### 2.6 Why no test ever caught a level with no navmesh
 
 **There is no test that asserts a navmesh exists.** That is the reason (2) above survived
-several passes, and it is the same reason the 16 dead tests matter: **16 of 85 declared tests
-never execute** because they are rooted `GrandpaNight.*` instead of `NightWithGrandpa.*`, so
-`Automation RunTests NightWithGrandpa` silently skips them. Half of those 16 are the audio and
-voice suites. `build-and-toolchain.md` §1.2.
+several passes, and it is the same reason the 16 dead tests mattered: **16 of 85 declared tests
+never executed** because they were rooted `GrandpaNight.*` instead of `NightWithGrandpa.*`, so
+`Automation RunTests NightWithGrandpa` silently skipped them. Half of those 16 were the audio
+and voice suites. ⛔ **That defect is CLOSED (2026-09-30): the filter is now
+`Automation RunTests GrandpaNight+NightWithGrandpa`, which selects both roots — 270 tests found
+at HEAD.** `build-and-toolchain.md` §1.2.
 
 `NAV_VALIDATION.md` §12 holds a copy-paste block of the intended per-level values and bounds
 volumes. Note that it too proposes **35/190** — see the correction above.
@@ -233,13 +265,14 @@ still **v44**.
   A `GN_Grandpa_v43.uasset` also appeared alongside it — **26.09**, not 27.09
   (6 410 524 B, `Content\GN_Character\`, mtime `26.09.26 01:27`).
 
-> ⛔ **`GN_Grandpa_v43` is UNUSED, and that is the fact that matters.** The date above was cited
-> wrong, but the omission was the real defect: nothing ever claimed the newer mesh *ships*.
-> **MEASURED by byte scan of `BP_Threat.uasset`: it contains `/Game/GN_Character/GN_Grandpa` and
-> zero occurrences of `GN_Grandpa_v43`.** So `BP_Threat` still points at the **14.09** mesh
-> (`GN_Grandpa.uasset`, 77 400 936 B), and the two worst visual defects v43 was built to fix — the
-> jaw rod bisecting the face, and the mask reading as a flat photo card — **are still on screen.**
-> **Both defects shipping is the finding; the file's existence was never the fix.**
+> ⛔ **SUPERSEDED AT HEAD 2026-12-07 — `GN_Grandpa_v43` is the mesh that runs.** The byte scan
+> of `BP_Threat.uasset` above is still true and it is **irrelevant to what is on screen**: the
+> swap is in C++, not in the Blueprint. `GNThreat.cpp:1171-1172` hard-codes
+> `DesiredMeshPath = "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43"`, `:1187` loads it, and
+> `:1191` `SetSkeletalMesh(V43)` applies it in `BeginPlay` — with **no branch choosing between
+> two meshes and no fallback**. Measured size at HEAD: `GN_Grandpa_v43.uasset` **8 135 357 B**,
+> mtime Dec 6 19:56. So the mesh on screen is v43; whether the jaw-rod and flat-mask defects
+> *look* fixed is a render-gate question, not a C++ one.
 - 271k verts, 24 bones, 21 skin groups, 3 slots, 189 cm, import scale 1:1
   (`Research/aaa_detail_execution_plan.md`).
 
@@ -288,12 +321,28 @@ textures it obviously owns — `T_GNCloth_BaseColor` (1 576 057 B), `T_GNCloth_N
 file set is a **material and its maps.** A `ChaosClothAsset` / `ClothingAsset` would not ship
 with its own four 1–3 MB textures under the same stem.
 
-**There is no cloth simulation asset in this project at all.** So every line above that reads
+~~**There is no cloth simulation asset in this project at all.**~~ (true on 30.09; see the HEAD
+block below) So every line above that reads
 "the cloak must drape", "the cape is a cloth sim", or "`chaos_cloth_setup_spec` assumes a
 hanging sheet" is a plan against a **non-existent asset**, not a defect in an existing one.
 **The cloth lane starts from nothing.**
 
-### 5.1a ⛔ Chaos Cloth is NOT STARTED — any wording implying partial progress is RETRACTED
+> ⛔ **SUPERSEDED AT HEAD 2026-12-07 — the cloth asset now exists and is bound; its
+> CONSTRAINTS are the open defect.** `Content/GN_Character/CA_GN_Cloak.uasset` is a
+> `ChaosClothAsset` (1 401 344 B at HEAD; the E1 repair lane's working-tree save measures
+> **1 406 888 B**, mtime 2026-12-07 11:52). `GN_Cloth.uasset` remains the material (11 921 B).
+> The v4 re-import (`b7f214f`) wiped the w98 tethers: the HEAD suite reads
+> `tethers=3023 untethered=693 bad_anchor=3023` and `SimConstraintsAreAuthored` is red
+> (`_staging/testrun_w99w5_nullrhi.log:3876-3879`); the E1 re-run on the uncommitted asset is
+> green at 270/269/1 (`_staging/testrun_w99e1_nullrhi.log.copy:3864`). **Existence and binding
+> are not constraints authored.** `known-false-claims.md` §37.
+
+### 5.1a ⛔ Chaos Cloth is NOT STARTED — RETRACTED, and kept as the 2026-10-03 record
+
+> ⛔ **SUPERSEDED AT HEAD 2026-12-07 — the lane has since started, and the asset is authored,
+> bound and simulating.** Every row below is a **2026-10-03** measurement and is kept as the
+> record of the starting point. The current state, and the open constraint defect, are in the
+> block at §5.1 and `known-false-claims.md` §37.
 
 The single most repeated overstatement in this file's history was "the cloth is partly wired".
 **It is not.** Four measurements, all 2026-10-03:
@@ -355,13 +404,14 @@ What the 28.09 pass settled, and what it refuted:
 | One root cause identified | **NO — and it cannot be, from a read-only pass** |
 | `BlueprintAssignable` is the cause | **REFUTED**, and the declaration is now quoted |
 | `IsAlreadyBound` (`:304-307`) a live suspect | **REFUTED on mechanism** — it gates a *perception* delegate, not anim |
-| `bLooping=false` still freezing Charge | **STALE — already `true`** at `GNThreat.cpp:538` |
+| `bLooping=false` still freezing Charge | **STALE — already `true`** at `GNThreat.cpp:1706` (worktree; the `:538` this row carried was a `bWalkableFloor` comment) |
 | The Grab hide racing the sequence | C++ ordering already fixed; residual hide is a BP task |
 | Is the C++ anim path correct? | **Yes, and the log proves it** |
 
 **And the field everyone reaches for is a dead measurement:**
 `AnimationData.AnimToPlay` **returns `None` both when the animation is broken and when it is
-working** in UE 5.8 — the value lives on the `SingleNodeInstance`, and
+working** in UE 5.8 (measured then; **not re-verified on 5.9** — treat the 5.9 behaviour as
+`UNVERIFIED`) — the value lives on the `SingleNodeInstance`, and
 `USkeletalMeshComponent::SetAnimation()` writes it there. **Never cite `animToPlay` as
 evidence of anything.** Any future diagnosis that trusts that field is reading noise.
 

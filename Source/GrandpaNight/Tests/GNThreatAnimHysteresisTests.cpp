@@ -155,6 +155,7 @@
 
 #include "GNThreat.h"
 
+#include "Animation/AnimSequence.h" // complete UAnimSequence (GetPlayLength / GetName at :943-961)
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"

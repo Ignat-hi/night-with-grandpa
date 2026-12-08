@@ -1,0 +1,19 @@
+{
+  "generated_utc": "2026-12-07T08:24:44.9750871Z",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "findings": 0,
+  "db_path": "E:\\GNight\\_staging\\lint\\selftest\\clean\\compile_commands.json",
+  "db_timestamp_utc": "2026-12-07T07:07:00.1535499Z",
+  "source_root": "E:\\GNight\\_staging\\lint\\selftest\\clean",
+  "config_file": "E:\\GNight\\.clang-tidy",
+  "clang_tidy": "E:\\!projects\\clang\\bin\\clang-tidy.exe",
+  "clang_version": "LLVM version 23.1.1",
+  "runner": "run-clang-tidy (python C:\\Program Files\\Python313\\python.exe)",
+  "jobs": 8,
+  "source_files": 1,
+  "files_linted": 1,
+  "runner_exit_code": 0,
+  "timed_out": false,
+  "diagnostics": []
+}

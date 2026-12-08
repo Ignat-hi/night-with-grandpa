@@ -1,0 +1,38 @@
+{
+  "file": "MUS_Ambient_Park.wav",
+  "frames": 4128000,
+  "apply": true,
+  "first_frame": [
+    -115599,
+    -36363
+  ],
+  "last_frame_before": [
+    -115802,
+    -36554
+  ],
+  "delta_per_channel": [
+    203,
+    191
+  ],
+  "seam_before": 203,
+  "bytes_changed": 3,
+  "byte_offsets": [
+    24768684,
+    24768685,
+    24768686,
+    24768687,
+    24768688,
+    24768689
+  ],
+  "changed_offsets": [
+    24768684,
+    24768685,
+    24768687
+  ],
+  "last_frame_after": [
+    -115599,
+    -36363
+  ],
+  "seam_after": 0,
+  "sha256_after": "37179d34c9ceb9068deb100423b399b71f179f4bcea86d18d4de3c96c8bc6bd3"
+}

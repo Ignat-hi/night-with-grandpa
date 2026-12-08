@@ -1,0 +1,27 @@
+Night with Grandpa - clang-tidy lint receipt
+==============================================
+GeneratedUtc:   2026-12-07T08:24:44.9750871Z
+Verdict:        PASS
+ExitCode:       0
+Findings:       0
+DbPath:         E:\GNight\_staging\lint\selftest\clean\compile_commands.json
+DbTimestampUtc: 2026-12-07T07:07:00.1535499Z
+SourceRoot:     E:\GNight\_staging\lint\selftest\clean
+ConfigFile:     E:\GNight\.clang-tidy
+ClangTidy:      E:\!projects\clang\bin\clang-tidy.exe
+ClangVersion:   LLVM version 23.1.1
+Runner:         run-clang-tidy (python C:\Program Files\Python313\python.exe)
+Jobs:           8
+SourceFiles:    1
+FilesLinted:    1
+RunnerExitCode: 0
+TimedOut:       False
+
+## Findings by check
+  (none)
+
+## Findings by file
+  (none)
+
+## Findings detail (max 200 of 0)
+  (none)

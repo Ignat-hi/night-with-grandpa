@@ -1,0 +1,13 @@
+CS_FINALE_Escape_Dawn.wav    cutscene  LUFS   -23.00  eff   -26.00  tp   -7.503  clip 0  PASS
+CS_INTRO_Arrival.wav         cutscene  LUFS   -22.96  eff   -25.96  tp   -8.853  clip 0  PASS
+CS_MIDPOINT_Discovery.wav    cutscene  LUFS   -22.99  eff   -25.99  tp   -6.019  clip 0  PASS
+MUS_Ambient_Factory.wav      bed       LUFS   -20.44  eff   -28.44  tp   -4.004  clip 0  PASS
+MUS_Ambient_Park.wav         bed       LUFS   -25.05  eff   -33.05  tp   -4.000  clip 0  PASS
+MUS_Chase_1.wav              bed       LUFS   -18.01  eff   -26.01  tp   -4.030  clip 0  PASS
+MUS_Chase_2.wav              bed       LUFS   -20.41  eff   -28.41  tp   -4.466  clip 0  PASS
+MUS_Menu_Title.wav           bed       LUFS   -20.29  eff   -28.29  tp   -4.108  clip 0  PASS
+STG_Death.wav                stinger   LUFS   -26.19  eff   -29.19  tp  -13.279  clip 0  PASS
+STG_Jumpscare.wav            jumpscare LUFS   -23.36  eff   -23.36  tp   -4.291  clip 0  PASS
+STG_Lose.wav                 stinger   LUFS   -25.55  eff   -28.55  tp   -7.064  clip 0  PASS
+STG_Win_Dawn.wav             stinger   LUFS   -22.51  eff   -25.51  tp   -4.004  clip 0  PASS
+pass 12 of 12   worst true peak -4.000 dBTP   dialogue median -20.425

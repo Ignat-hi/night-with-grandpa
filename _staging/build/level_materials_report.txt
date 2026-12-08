@@ -152,13 +152,25 @@ STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
 ------------------------------------------------------------------------------
 [0b-bis] COMPLETENESS  --  tables vs the .obj files on disk, both directions
 ------------------------------------------------------------------------------
-  34 SM_*.obj on disk, 34 in the tables above
-  both directions reconcile over 34 .obj files: 0 on disk uncovered by a row, 0 rows without a file.  Nothing omitted, nothing invented.
+  47 SM_*.obj on disk, 34 in the tables above
+  FAIL  MISSING FROM THE TABLES: SM_Tower_AntennaMast exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_CableDrum exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_CableTray exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_ConduitRun exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_Gauge exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_Insulator exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_Plinth exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_ServicesBracket exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_SignPlate exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_ValveWheel exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_VentCap exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_VentLouvre exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  FAIL  MISSING FROM THE TABLES: SM_Tower_Winch exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
 
 ------------------------------------------------------------------------------
 [0b-ter] BORROWED MATERIALS  --  already in the project, read-only, NOT rebuilt here
 ------------------------------------------------------------------------------
-  SM_Tower_Ground          /Game/Art/AC_Concrete002/M_Concrete002_Ground  yes, 19403 B
+  SM_Tower_Ground          /Game/Art/AC_Concrete002/M_Concrete002_Ground  yes, 12811 B
   NOTE  SM_Tower_Ground uses the project's existing /Game/Art/AC_Concrete002/M_Concrete002_Ground by reference. This run does not rebuild it and does not write to /Game/Art/AC_Concrete002.
 
 ------------------------------------------------------------------------------
@@ -666,13 +678,13 @@ STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
   halved, per the already-audited rule in ingest_assets.py:733-736.
 
 ==============================================================================
-PREFLIGHT COMPLETE  --  0 warnings, 0 failures
+PREFLIGHT COMPLETE  --  0 warnings, 13 failures
 ==============================================================================
   NOTE  M_SM_Home_Curtain is served by M_Home_Curtain_PLACEHOLDER and is FLAGGED as a placeholder, not fabric. Re-run with --allow-fabric for the real Fabric031 2K.
   NOTE  M_GN_Glow_Door is built and left UNASSIGNED. The home has no authored emissive slot.
 
 ==============================================================================
-DRY RUN COMPLETE  --  0.2 s
+DRY RUN COMPLETE  --  0.4 s
 ==============================================================================
 
   FILES THIS DRY RUN WROTE  (2, both pure output, both in _staging/build):
@@ -682,11 +694,9 @@ DRY RUN COMPLETE  --  0.2 s
   It makes NO claim about any material slot: stages 5, 5b and 7 need the editor, so a
   dry-run PASS means the sources and the recipe tables agree -- nothing more.
 
-Next: give the editor lane this command and nothing else will touch the project
-  UnrealEditor.exe E:\GNight\NightWithGrandpa.uproject `
-    -ExecutePythonScript=E:/GNight/_staging/build/ingest_level_materials.py --real
+*** 13 FAILURES -- do NOT run --real until they are fixed ***
 
-INGEST_LEVEL_MATERIALS VERDICT: PASS  mode=DRY exit=0 failures=0 unfilled=0 engine_slots=0 -- dry run: 0 warning(s), 0 failures; no slot verdict (stages 5/5b need the editor)
+INGEST_LEVEL_MATERIALS VERDICT: FAIL  mode=DRY exit=1 failures=13 unfilled=0 engine_slots=0 -- dry run: 13 preflight failure(s)
 
   This line is the verdict.  A caller MUST NOT use the exit code of an editor-driven run:
   under -ExecutePythonScript= the exit status is Unreal's, and a host teardown fault after

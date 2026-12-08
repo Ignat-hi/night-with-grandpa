@@ -8,7 +8,17 @@ public class GrandpaNightTarget : TargetRules
     public GrandpaNightTarget(TargetInfo Target) : base(Target)
     {
         Type = TargetType.Game;
-        DefaultBuildSettings = BuildSettingsVersion.V7;
+        // UE 5.9's latest build settings are V8 (TargetRules.cs:179-189:
+        // "New defaults for 5.9 ... Latest = V8"). The engine printed the
+        // upgrade directive verbatim on 2026-12-07 (_staging/w9_build_1.log
+        // [Upgrade] block): "Suppress this message by setting
+        // 'DefaultBuildSettings = BuildSettingsVersion.V8;'".
+        // V8's only default change is IncludeTestsFolder = false for non-Editor
+        // targets (TargetRules.cs:689), so the Game/Shipping binary stops
+        // compiling Source/GrandpaNight/Tests/. The automation suite is
+        // unaffected: run_suite.ps1:482 drives UnrealEditor-Cmd.exe, and the
+        // Editor target includes the Tests folder unconditionally.
+        DefaultBuildSettings = BuildSettingsVersion.V8;
         IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
         bAllowLTCG = true;
         // UBT refuses to build a Game target that shares build products with

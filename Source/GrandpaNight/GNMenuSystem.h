@@ -114,6 +114,11 @@
 #include "CoreMinimal.h"
 #include "Containers/Ticker.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+// TSubclassOf<UGNNitCalibrationWidget> at :1150. Without this include the class
+// body is ill-formed, clang marks UGNMenuSystem itself invalid, and every use of
+// it (Super::, TIsDerivedFrom, delegates) fails far from the real line. Unity
+// builds had SubclassOf.h from another blob; the non-unity compile database does not.
+#include "Templates/SubclassOf.h"
 #include "GNGameUserSettings.h"
 #include "GNMenuSystem.generated.h"
 

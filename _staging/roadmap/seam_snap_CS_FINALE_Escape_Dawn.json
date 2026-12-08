@@ -1,0 +1,38 @@
+{
+  "file": "CS_FINALE_Escape_Dawn.wav",
+  "frames": 4128000,
+  "apply": true,
+  "first_frame": [
+    244688,
+    -787442
+  ],
+  "last_frame_before": [
+    245652,
+    -787217
+  ],
+  "delta_per_channel": [
+    -964,
+    -225
+  ],
+  "seam_before": 964,
+  "bytes_changed": 3,
+  "byte_offsets": [
+    24768684,
+    24768685,
+    24768686,
+    24768687,
+    24768688,
+    24768689
+  ],
+  "changed_offsets": [
+    24768684,
+    24768685,
+    24768687
+  ],
+  "last_frame_after": [
+    244688,
+    -787442
+  ],
+  "seam_after": 0,
+  "sha256_after": "bbcf73d3c6cf4550b450d1129d64a76bbf85b01b23a4628effa93f2cc020d93f"
+}

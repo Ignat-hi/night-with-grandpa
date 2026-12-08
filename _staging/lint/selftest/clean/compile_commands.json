@@ -1,0 +1,8 @@
+[
+  {
+    "directory": "E:/GNight/_staging/lint/selftest/clean",
+    "file": "E:/GNight/_staging/lint/selftest/clean/clean.cpp",
+    "output": "E:/GNight/_staging/lint/selftest/clean/clean.obj",
+    "command": "E:/!projects/clang/bin/clang-cl.exe /std:c++20 /EHsc /W4 /c E:/GNight/_staging/lint/selftest/clean/clean.cpp /FoE:/GNight/_staging/lint/selftest/clean/clean.obj"
+  }
+]

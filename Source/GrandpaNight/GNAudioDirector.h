@@ -774,6 +774,38 @@ public:
 	FName GetPlayingMusicId() const { return MusicChannel.Incoming.ClipId; }
 
 	/**
+	 * May a live re-level retarget THIS voice? (Defect D1's decision seam.)
+	 *
+	 * The two live re-level paths — RefreshPlayerMusicTrim (the player's Music
+	 * slider) and ReapplyEarModeToLiveVoices (the Ctrl listen toggle) — walk a
+	 * channel's Incoming and Outgoing voices. The Outgoing one is a component
+	 * UAudioComponent::FadeOut has already been asked to take to zero, and
+	 * AdjustVolume is NOT fade-aware:
+	 *
+	 *   AudioComponent.cpp:998-1001  AdjustVolume() passes bIsFadeOut = false
+	 *   AudioComponent.cpp:1026-1027 bIsFadingOut = bInIsFadeOut || IsNearlyZero(level)
+	 *   AudioComponent.cpp:1076      Fader.StartFade(new non-zero level, ...)
+	 *
+	 * so a re-level with a non-zero target clears the fade-out flag and retargets
+	 * the fader. The old bed never reaches zero, RetireFinishedBedFades
+	 * (.cpp:863 for the beds, :874 for the music bus) frees it only on
+	 * `!IsPlaying()`, and two beds play together until the next bed change.
+	 * Skipping the write leaves the fade's own target at 0, where it belongs.
+	 *
+	 * bIsRetiringSlot is the CHANNEL's knowledge (Incoming vs Outgoing), not a
+	 * guess from the component: the engine exposes no "is fading out" read-back
+	 * (bIsFadingOut is a private bit with no getter), and an Incoming voice may
+	 * legitimately still be fading IN — that one MUST be re-levelled, or a
+	 * slider move during a crossfade would never reach the bed the player is
+	 * fading toward. A voice already in the retiring slot is the only case where
+	 * the write is wrong.
+	 *
+	 * Pure and static so the decision is unit-testable without a mixer, a world
+	 * or an audio device: GrandpaNight.Audio.RelevelSkipsRetiringVoice.
+	 */
+	static bool ShouldRelevelLiveVoice(const FGNDirectorVoice& Voice, bool bIsRetiringSlot);
+
+	/**
 	 * The authored trim for a music ONE-SHOT: the cutscene cues and the stingers.
 	 *
 	 * It lives here rather than in GNAudioPlayMap.cpp because two callers need the

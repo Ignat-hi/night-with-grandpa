@@ -45,6 +45,7 @@
 #include "GNThreat.h"
 #include "Perception/AIPerceptionTypes.h"
 #include "Perception/AISense_Hearing.h"
+#include "UObject/Package.h" // complete UPackage for NewObject<T>(GetTransientPackage()) below
 
 struct FGNCharacterTestAccessor
 {

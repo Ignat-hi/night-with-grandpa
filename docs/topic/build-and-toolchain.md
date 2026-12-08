@@ -5,12 +5,17 @@
 
 ## 1. Engine and project
 
-- **UE 5.8.3**, `++UE5+Release-5.8`, CL **58210709** (`Engine/Build/Build.version`).
-  Corroborated from inside the project: `Binaries/Win64/GrandpaNightEditor.target:13-24`
-  embeds `"PatchVersion": 3`, `"Changelist": 58210709`, `"BranchName": "++UE5+Release-5.8"`.
-- **Install:** `C:\Users\Ignat\UE5.8\UE_5.8`. Upgraded by the Epic Launcher on **2026-09-20**,
-  after which several docs were not updated — see the `5.8.2` retraction in
-  [`known-false-claims.md`](known-false-claims.md). **Do not write "5.8.2".**
+- **UE 5.9 at HEAD** (measured 2026-12-07), `++UE5+Release-5.9`, CL **60738873** —
+  `E:\fortnite\UE_5.9\Engine\Build\Build.version`. The project declares it:
+  `NightWithGrandpa.uproject:3` `"EngineAssociation": "5.9"`; `Binaries/Win64/GrandpaNightEditor.target`
+  now embeds `"MajorVersion": 5, "MinorVersion": 9, "Changelist": 60738873`.
+- **Install:** `E:\fortnite\UE_5.9` (CL 60738873). ⛔ **`C:\Users\Ignat\UE5.8` exists but is an
+  EMPTY directory** (measured 2026-12-07: `ls` shows only `.`/`..`; its
+  `Engine/Build/Build.version` is absent) — **there is no 5.8 engine tree on this machine**, so
+  no 5.8 source is readable at HEAD. The 5.8-era string — **UE 5.8.3**, `++UE5+Release-5.8`,
+  CL **58210709** — is **historical (pre-`ce1fa9e`)**. The old note stands as history: the Epic
+  Launcher upgraded it on **2026-09-20**, several docs lagged, and **"5.8.2" must not be written**
+  ([`known-false-claims.md`](known-false-claims.md) §20).
 - **Editor process:** `UnrealEditor.exe`. Editor MCP server: HTTP **`http://127.0.0.1:8000/mcp`**,
   started with flags `-ModelContextProtocolStartServer -ModelContextProtocolPort=8000`.
   The `AllToolsets` plugin must be enabled in the `.uproject`.
@@ -18,12 +23,33 @@
   `GrandpaNightGameMode`, `GNGameTypes.h`, plus `GNShotDirector`, `GNAudioDirector`,
   `GNNitCalibration`, `GNUIStatics`, `GNSubtitleWidget`, `GNMenuWidget` / `GNMenuSystem` /
   `GNMenuPlayerController`, `GNNitCalibrationWidget` (`GNNitCalibrationWidget.inl`), and
-  **11** test `.cpp` files under `Source/GrandpaNight/Tests/`.
+  **30** test `.cpp` files under `Source/GrandpaNight/Tests/` (measured 2026-12-07; this bullet
+  said 11 for most of the project's life).
 
-### 1.2 The test denominator — 85 declared, 68 run
+### 1.2 The test denominator — 85 declared, 68 run (5.8-era record; closed 2026-09-30)
 
-**Both targets build green.** Editor `Result: Succeeded`; Shipping `Result: Succeeded`, producing
-`Binaries\Win64\GrandpaNight-Win64-Shipping.exe` — **180 350 976 B, 30.09 2:09:47**.
+> ⛔ **SUPERSEDED AT HEAD — the 68/68 below is a 2026-09-era record, not the current suite.**
+> Measured on UE 5.9, 2026-12-07, `-nullrhi`: **287 found / 286 Success / 1 Fail, MISSING 0**
+> (`_staging/testrun_w9_final2_nullrhi.log.copy`, banner `:2844`, red `:5287` — the by-design
+> chase test). The RHI population at the same wave measures **294 found / 291 Success / 3 Fail**
+> (`_staging/testrun_rhi_w9_rhi.log.copy:3769`, reds `:6230`/`:7991`/`:8237`) and is **NOT green
+> at this HEAD**: `Loading.Widget.RendersWithMeasuredContrast` (`GNLoadingScreenTests.cpp:2422`)
+> and `Menu.Widget.RendersPixels` (`GNMenuWidgetRenderTests.cpp:727`) are real render regressions.
+> **Never pair the two populations.** ⚠ **History, superseded by the final2 receipt:** the pre-HUD
+> wave measured **270 / 268 / 2** with the cloth red (`_staging/testrun_w99w5_nullrhi.log:2862`,
+> `:3876`), and the E1 re-run on the **uncommitted** cloth-repair asset measured **270 / 269 / 1**
+> (`_staging/testrun_w99e1_nullrhi.log.copy:3864`).
+>
+> The 16 mis-rooted `GrandpaNight.*` tests were never renamed; the defect was closed on
+> 2026-09-30 by the filter **`Automation RunTests GrandpaNight+NightWithGrandpa`**, which
+> selects both roots. Use `_staging\run_suite.ps1` — it carries the quoting.
+
+**Both targets build green.** The 5.8-era Shipping receipt was
+`Binaries\Win64\GrandpaNight-Win64-Shipping.exe` — **180 350 976 B, 30.09 2:09:47** (historical).
+At HEAD the Editor build is `_staging/w99_wave5_build3.log:60` `Result: Succeeded` (5.9), the
+Shipping build is `_staging/w99_build_shipping_1.log:141` `Result: Succeeded`, and the exe on
+disk is **190 835 712 B, mtime Dec 6 19:26** — ⚠ **that build predates `a4edfc3`, so a fresh
+Shipping of HEAD is owed.**
 
 **The automation suite has a denominator problem, and it is a prefix filter.**
 
@@ -65,7 +91,8 @@ Full analysis with six refuted hypotheses: `Research/MCP_EDITOR_8000_DIAGNOSIS.m
 
 ### 2.1 Toolchain — MSVC is the only working path
 
-MSVC 14.44.35207 (`cl` 19.44.35228), Windows SDK 10.0.22621.0, `/Ox /Ot /GL` compile +
+MSVC 14.44.35207 (`cl` 19.44.35228), Windows SDK **10.0.26100.0** at HEAD (the 5.8-era receipt
+said 10.0.22621.0), `/Ox /Ot /GL` compile +
 `/LTCG` link, with `bAllowLTCG = true` in **both** `Target.cs` (`GrandpaNight.Target.cs:13`,
 `GrandpaNightEditor.Target.cs:13`).
 
@@ -76,9 +103,22 @@ MSVC 14.44.35207 (`cl` 19.44.35228), Windows SDK 10.0.22621.0, `/Ox /Ot /GL` com
 > 1. **The project module IS whole-program optimised.** `/GL` appears in **26 of the 98**
 >   `.rsp` response files under `Intermediate\Build\Win64\x64\`, `/LTCG` in **3**, `/Ox` and `/Ot`
 >   in **25** each.
-> 2. **But LTO does not cross the engine boundary.** Of the **1161** objects entering the Shipping
->   link, **1126 are non-LTCG and only 35 are LTCG.** Engine code arrives as those `.obj`, not as
->   libraries, so it is outside the whole-program unit.
+> 2. ✅ **SETTLED 2026-12-07 — the link response file existed; the count is 1 254.** The
+>   persisted Shipping link rsp is
+>   `Intermediate\Build\Win64\x64\GrandpaNight\Shipping\GrandpaNight-Win64-Shipping.exe.rsp`
+>   (150 427 B, sha256 `659f7709…`, 1 475 lines, Dec 6 19:20; tied to
+>   `_staging\w99_build_shipping_1.log:133` `[82/83] Link` / `:141` `Result: Succeeded`).
+>   It carries **1 254 unique `.obj`** — all present on disk (the orchestrator resolved all
+>   1 254: 1 180 engine-relative + 74 project-absolute) — plus 129 `.lib` tokens (105 unique,
+>   **zero engine import libraries**). **`/LTCG` appears once at `:15`**, no per-object marker.
+>   Of the 1 254, **74 objects have a surviving compile rsp and all 74 carry `/GL`** (57
+>   project-plugin + 14 project-module + 3 SharedPCH); the **1 180 engine-tree objects are
+>   UNKNOWN, not proven non-LTCG**. ⛔ The 1 161 / 1 162 / 1 165 values are three
+>   **2026-10-04 snapshots of this same file** (`BUILD_REPORT.md:1699-1714`, `:2681`), and the
+>   **1 126 non-LTCG / 35 LTCG** split sums to the retired 1 161 — do not repair it by
+>   arithmetic. What is established: **LTO does not cross the engine boundary** — engine code
+>   arrives as those `.obj`, not as libraries, so it is outside the whole-program unit.
+>   Receipt: `_staging/roadmap/lto_count_receipt.md`.
 > 3. ⚠ **`/O2` appears in ZERO of the 98 response files.** The optimisation flags are `/Ox /Ot`.
 >   **"Whole-program optimised" therefore does not mean `/O2` and must never be quoted as if it
 >   did.**
@@ -98,10 +138,37 @@ MSVC 14.44.35207 (`cl` 19.44.35228), Windows SDK 10.0.22621.0, `/Ox /Ot /GL` com
 the symbol `Windows::GetCurrentThreadId` does not exist in the C++ mangling. Analysis:
 `BUILD_REPORT.md` §3.1.
 
+### 2.1a Build settings — `BuildSettingsVersion.V8` (5.9's latest), landed 2026-12-07
+
+Both targets carried `BuildSettingsVersion.V7` after the 5.9 migration. UBT's enum makes V8 the
+5.9 default (`E:\fortnite\UE_5.9\Engine\Source\Programs\UnrealBuildTool\Configuration\Rules\TargetRules.cs:179-190`:
+*"New defaults for 5.9: TargetRules.IncludeTestsFolder = false, ModuleRules.bForceIncludeTestsFolder = false"*,
+`Latest = V8`), and the engine said so at build time:
+
+```
+[Upgrade] Using backward-compatible build settings. ... IncludeTestsFolder = false =>
+Folders named "Tests" at the root of a module or target are no longer included for compilation ...
+[Upgrade] Suppress this message by setting 'DefaultBuildSettings = BuildSettingsVersion.V8;'
+in GrandpaNightEditor.Target.cs ...                       <- _staging/w9_build_1.log, 2026-12-07 16:18
+```
+
+Both `Source/*.Target.cs` files now set V8. Verified the way the engine measures it: the next
+build re-parsed the modified target (`Invalidating makefile for GrandpaNightEditor
+(GrandpaNightEditor.Target.cs modified)`) and printed **no `[Upgrade]` block at all**
+(`_staging/w9_build_sab.log`), with its lint preflight reading **60** project translation units.
+
+What V8 changes here, and nothing else: `IncludeTestsFolder` defaults false for non-Editor
+targets (`TargetRules.cs:689`: `DefaultBuildSettings < V8 || bForceIncludeTestsFolder ||
+Type == TargetType.Editor`), so the Game/Shipping binary stops compiling
+`Source/GrandpaNight/Tests/`. The Editor target keeps them unconditionally and the automation
+runner is `UnrealEditor-Cmd.exe` (`_staging/run_suite.ps1:482`), so the suite population is
+unchanged. No `bForceIncludeTestsFolder` override exists or is wanted. The C++ standard is
+untouched: V4 (5.3) already made Cpp20 the default, and no V6–V8 default line changes it.
+
 ### 2.2 The command
 
 ```powershell
-& "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\Build.bat" `
+& "E:\fortnite\UE_5.9\Engine\Build\BatchFiles\Build.bat" `
     GrandpaNightEditor Win64 Development `
     -Project="E:\GNight\NightWithGrandpa.uproject" -WaitMutex -2022
 ```
@@ -158,6 +225,11 @@ editor refuses the whole UBT run rather than doing the part it could.
 
 ### 2.4 Latest green build
 
+> ⛔ **The receipt below is 5.8-era (late September) and is kept as history.** The current
+> green build is UE 5.9: `_staging/w99_wave5_build3.log:60` `Result: Succeeded` on the wave-5
+> tree (`a4edfc3`), and `_staging/w99_build_shipping_1.log:141` `Result: Succeeded` for
+> Shipping (exe 190 835 712 B, Dec 6 19:26).
+
 `_staging/build/ubt_direct.log:53` `Result: Succeeded`; `:54` `Total execution time: 11.17
 seconds`. A **link-only** pass: `[1/2] Link [x64] UnrealEditor-GrandpaNight.dll`,
 `[2/2] WriteMetadata GrandpaNightEditor.target` — the makefile was invalidated because
@@ -178,7 +250,7 @@ From `BUILD_REPORT.md` §0.12.3. The two *opposite* rules are the whole lesson:
 
 - **`TObjectPtr` is a STRONG handle — test it as a pointer.** It has no `IsValid()`; `if (Comp)`
   is the test. (row c)
-- **`TWeakObjectPtr::operator bool` is DELETED in 5.8** — `WeakObjectPtr.h:276`,
+- **`TWeakObjectPtr::operator bool` is DELETED in 5.9 (unchanged from 5.8)** — `WeakObjectPtr.h:276`,
   `explicit operator bool() const = delete;` — so it needs **`.IsValid()`**. (row d)
 - **A missing `Build.cs` entry is a LINK error, not a compile error.** (row g) Every `.cpp`
   compiles clean, IntelliSense is silent, header review is silent, and the only instrument that
@@ -187,12 +259,15 @@ From `BUILD_REPORT.md` §0.12.3. The two *opposite* rules are the whole lesson:
 
 ### 2.6 DLL size — retired figures
 
-⛔ **1 007 616 B, mtime 2026-09-27 14:33:13** is the current figure. **Retired, do not cite:**
-`700 416` (26.09 13:41:18) and `701 440` (no source at all). Also retired: `459 264`
+⛔ **1 007 616 B, mtime 2026-09-27 14:33:13** was the 5.8-era figure and is now **retired**. The
+current DLL at HEAD is **5 411 328 B, mtime 2026-12-07 09:57** — measured this session
+(`Binaries/Win64/UnrealEditor-GrandpaNight.dll`), and it is a 5.9 build. Also retired, do not
+cite the old sizes: `700 416` (26.09 13:41:18), `701 440` (no source at all), `459 264`
 (25.09 21:25:39). Provenance: `BUILD_REPORT.md` §0.12.2.
 
-⚠ **The bytes themselves were not re-measured** in that pass — no filesystem-metadata tool was
-available (third pass running). mtime is confirmed by two logs; size is not. Close it with
+⚠ **A note kept from the original pass:** its bytes were not re-measured then — no
+filesystem-metadata tool was available. The figure above is a fresh measurement and supersedes
+it. Close future sizes with
 `Get-Item E:\GNight\Binaries\Win64\UnrealEditor-GrandpaNight.dll | Select Length, LastWriteTime`
 — or just read it from the next `rebuild_and_launch.ps1` run, which prints `DLL <n> bytes <date>`
 itself (`:18-22`).
@@ -227,7 +302,7 @@ inherit either number — recount. `AGENTS.md` §4 currently says 15 and carries
 > Both dumps read as **`DEVICE_HUNG`** (`-2005270522` = `0x887A0006` as unsigned 32-bit), not
 > as a page fault.
 >
-> The 15.09 `Ensure` is closed by the `IsAlreadyBound` guard at `GNThreat.cpp:51-57`, which
+> The 15.09 `Ensure` is closed by the `IsAlreadyBound` guard at `GNThreat.cpp:1495-1497` (worktree; the `:51-57` this line carried was the nav-projection comment), which
 > **compiled 25.09 but has never been verified in PIE** (`BUILD_REPORT.md` §1.3).
 > The 17-hour session in `rt_evidence.md` §45/§73 is real, and it began **after** the GPU
 > crashes.
@@ -260,7 +335,7 @@ Notable exclusions and their stated reasons:
 - `Saved/` — editor runtime state, with `!Saved/shots/` kept deliberately as visual evidence.
 - `.tools/`, `.tts/` — ~26 GB of re-fetchable llama.cpp / Qwen / Ollama weights.
 - `Plugins/**/Binaries/`, `*.dll`, `*.zip` — re-installable from the NVIDIA package recorded
-  at `DefaultEngine.ini:308-311`.
+  at `DefaultEngine.ini:372` (the zip + SHA256 record; the `:308-311` this line carried was `r.GPUCrashDebugging`/`vr.*`).
 - `Audio/Rendered/*.wav`, `Audio/Raw/`, `Audio/QUARANTINE_NONSHIPPABLE/` — the `.md` reports
   that *measure* the masters stay tracked, so the evidence survives without ~740 MB of bulk.
   **The four `NO`-status commercial tracks must not be in the repo either — the repo is shared.**
@@ -320,7 +395,7 @@ Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa.log -Pattern 'Set CVar
 # AUDIT: the real NVIDIA plugin picture (evidence for rendering-and-dlss.md)
 Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa.log -Pattern 'PluginBaseDir|DLSS supported|lowLatencyAvailable|NGX DLSS Feature'
 
-# AUDIT: how many assets actually exist (306 .uasset + 4 .umap)
+# AUDIT: how many assets actually exist (669 .uasset + 4 .umap, measured 2026-12-07)
 Get-ChildItem E:\GNight\Content -Recurse -Include *.uasset,*.umap -File | Measure-Object
 
 # AUDIT: how many crash bundles (7 on 28.09, 15 on 30.09 - RECOUNT, do not inherit)

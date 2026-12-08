@@ -10,6 +10,11 @@
 class APlayerStart;
 class AController;
 #include "GNGameTypes.h"
+// EGNBeatCue and FGNLevelCueRow, for the voice-trigger layer below. Included
+// rather than forward-declared because GetVoiceTriggerFireCount is a UFUNCTION
+// whose parameter type UHT must be able to resolve; the play-map header is
+// declaration-only and pulls in no state.
+#include "GNAudioPlayMap.h"
 // FTimerHandle, for the nav-projection retry loop. CoreMinimal does not carry
 // it on every configuration, and naming the header is cheaper than discovering
 // that in a build.
@@ -211,6 +216,36 @@ public:
 	AGNCharacter* GetPlayerCharacter() const { return PlayerCharacter; }
 
 	// ======================================================================
+	// DEFEND - rain masking and the hidden-breath loudness.
+	//
+	// RAIN MASKING HAS ONE OWNER AND IT IS THIS CLASS. A future difficulty
+	// preset writes RainMaskingFactor; the character is a neutral receiver
+	// (its own default is 1.0) and the value is pushed at night start. The
+	// alternatives were rejected in design_defend.md §4.3: reading the audio
+	// bed's clip name couples a gameplay number to an asset id, a CVar would
+	// be a second owner, and an occlusion model in the character would be a
+	// second hearing model.
+	// ======================================================================
+
+	/** Multiplier applied to every footstep and landing the player emits.
+	 *  0.75 = the Normal column of DIFFICULTY_MODEL.md:221; the other presets
+	 *  there are 0.60 / 0.85 / 0.95. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Defend")
+	float RainMaskingFactor = 0.75f;
+
+	/** The emitted loudness at which GDD.md:92's «слышно Деду, если тот в 3 м»
+	 *  is true: HideBreathAudibleCm / the LIVE threat's HearingRange
+	 *  (0.075 at 300 / 4000).
+	 *
+	 *  Reads the threat LIVE rather than the CDO, for the same reason the chase
+	 *  lure does (StartChaseBeat): BP_Threat may override HearingRange, and a
+	 *  CDO-derived constant would then describe a different antagonist than the
+	 *  one in the level. Falls back to the CDO only when there is no threat to
+	 *  ask, which is a headless fixture and not a shipped state. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Defend")
+	float GetHideBreathLoudness() const;
+
+	// ======================================================================
 	// GDD §12 — ПОГОНИ. See the EGNChaseBeat / FGNChaseBeatRule docs above.
 	//
 	// OWNERSHIP, ARGUED. The GameMode owns the gate; the character owns the
@@ -403,6 +438,69 @@ public:
 	 *  the update only does work while a beat is open. */
 	void CheckChaseTriggers();
 	void UpdateChase(float DeltaSeconds);
+
+	// ======================================================================
+	// VOICE TRIGGERS (w14) — the P1-10 caller layer.
+	//
+	// WHY THIS LIVES IN THE GAME MODE. The play map already authors a row for
+	// almost every unwired voice line; what was missing was a caller. The
+	// night clock and the player state this layer reads are both owned here
+	// (CurrentGameHour / NightElapsedSeconds / PlayerCharacter), so the caller
+	// belongs here too — no second audio system, and every dispatch still goes
+	// through UGNAudioPlayMap::FireBeat.
+	//
+	// The three triggers, and where each condition comes from:
+	//   * LEVEL CUES — the table in GNAudioPlayMap.cpp, gated on the night
+	//     clock and vetoed by a running cutscene (ShouldFireLevelCue).
+	//   * FLASHLIGHT — the first bOn of the night, from NotifyFlashlightToggled.
+	//   * SPRINT / CAROUSEL — polled state, latched once per night.
+	//
+	// Every latch is a bool plus a monotonic per-beat dispatch counter. The
+	// counter is the observation seam: a test can prove "the flashlight beat
+	// was dispatched exactly once" without parsing the process log, which the
+	// automation controller owns (the same reason TerminalAuditLog exists).
+	// ======================================================================
+
+	/**
+	 * Fires this level's unbilled level cues whose second has arrived.
+	 *
+	 * `CurrentLevelName` is PASSED IN rather than read here, for the reason
+	 * ShouldPresentMainMenu passes its level list in: a headless test world has
+	 * no meaningful map name, and a gate whose input cannot be varied from a
+	 * test is a gate only ever observed along one path.
+	 */
+	void CheckLevelVoiceCues(const FString& CurrentLevelName);
+
+	/**
+	 * The two state-polled latches: the sprint rising edge and the carousel
+	 * proximity. Same passed-in level name as above; the carousel cue is
+	 * park-only.
+	 */
+	void CheckStateVoiceTriggers(const FString& CurrentLevelName);
+
+	/** Pure rising-edge predicate for the sprint cue: first false -> true of
+	 *  the night, once. Static and world-free so the contract is assertable. */
+	static bool ShouldFireSprintCue(bool bAlreadyFired, bool bWasSprinting, bool bIsSprinting);
+
+	/** Pure carousel predicate: park only, and within RadiusCm of the park
+	 *  origin in 2D. `<=` is deliberate — the boundary is inside. */
+	static bool ShouldFireCarouselCue(const FString& CurrentLevelName, const FVector& PlayerLocation, float RadiusCm);
+
+	/** The play-map cue a chase beat fires. One mapping, read by both
+	 *  PlayChaseMusicBeat and the double-ownership test, so the test observes
+	 *  the shipped mapping instead of a copy of it. None = no cue. */
+	static EGNBeatCue ChaseMusicCue(EGNChaseBeat Beat);
+
+	/** The beat each latch fires. Named constants so the double-ownership test
+	 *  reads the same value the runtime dispatches, not a transcription. */
+	static constexpr EGNBeatCue FlashlightCueBeat = EGNBeatCue::FlashlightFirstUse;
+	static constexpr EGNBeatCue RainCueBeat = EGNBeatCue::IgnatRainHidesSteps;
+	static constexpr EGNBeatCue CarouselCueBeat = EGNBeatCue::CarouselTurnsByItself;
+
+	/** How many times this night's voice-trigger layer dispatched Beat.
+	 *  Observation seam, never branched on by gameplay. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Debug")
+	int32 GetVoiceTriggerFireCount(EGNBeatCue Beat) const;
 
 	/** Stable, greppable beat name, mirroring GNThreat.cpp's GNThreatStateName.
 	 *  Same reason: UEnum::GetValueAsString resolves StaticEnum<T>(), which
@@ -894,6 +992,39 @@ private:
 	 *  member. A level retires a beat by setting its TriggerGameHour negative. */
 	TArray<bool> ChaseBeatsFired;
 
+	// --- Voice triggers (w14) ---
+	//
+	// Sized lazily against UGNAudioPlayMap::NumLevelCues(), re-synced on a size
+	// mismatch like ChaseBeatsFired above, so a table that grows needs no new
+	// member. Rows for OTHER levels are left false forever by design: a night
+	// belongs to one map, and marking them fired would be a write with no fact
+	// behind it.
+	TArray<bool> LevelCuesFired;
+
+	/** Monotonic per-beat dispatch counts. Indexed by the EGNBeatCue ordinal;
+	 *  sized to EGNBeatCue::Count on first use. */
+	TArray<int32> VoiceTriggerFireCounts;
+
+	/** Ignat04 latch: the first torch-on of the night has fired its line. */
+	bool bFlashlightIntroFired = false;
+
+	/** Ignat07 latch: the sprint rising edge has fired its line. */
+	bool bRainCueFired = false;
+
+	/** Ignat06 latch: the carousel proximity line has fired. */
+	bool bCarouselCueFired = false;
+
+	/** Last frame's sprint state, for the rising edge above. */
+	bool bWasSprinting = false;
+
+	/**
+	 * The only dispatcher the voice-trigger layer uses: records the dispatch in
+	 * the counter, fires the beat through UGNAudioPlayMap, and writes one
+	 * [GNLog] line that is greppable even when the mixer is absent (FireBeat's
+	 * own line is skipped when there is no world or no director).
+	 */
+	void FireVoiceTrigger(EGNBeatCue Beat);
+
 	/** Re-reads GetProximityTier() and fires OnProximityTierChanged on a change.
 	 *  Gives the two distance properties a real C++ reader; call sites are
 	 *  NotifyThreatStateChanged and Tick. */
@@ -1186,6 +1317,17 @@ public:
 
 	/** Real seconds of night, accumulated alongside CurrentGameHour. */
 	float NightElapsedSeconds = 0.0f;
+
+	/**
+	 * The CLEAN map name this night belongs to, resolved ONCE in BeginPlay.
+	 *
+	 * Public for the same reason CurrentGameHour is: the level-cue driver is a
+	 * shipped function whose behaviour depends on it, and a headless test world
+	 * has no meaningful map name to resolve — so the test sets the fact the
+	 * driver reads instead of building a level. Nothing in gameplay writes this
+	 * outside BeginPlay.
+	 */
+	FString NightLevelName;
 
 	/** The night's RESULT latch. True for a win and for a loss alike; see the
 	 *  enum comment for why GetTerminalState() exists alongside it. */

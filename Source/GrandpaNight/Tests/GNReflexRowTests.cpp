@@ -52,6 +52,7 @@
 
 #include "GNGameUserSettings.h"
 #include "GNMenuSystem.h"
+#include "UObject/Package.h" // complete UPackage for NewObject<T>(GetTransientPackage())
 
 #if WITH_DEV_AUTOMATION_TESTS
 

@@ -113,6 +113,26 @@ public:
 	static float GetStaminaNormalized(const UObject* WorldContextObject);
 
 	/**
+	 * True while the pawn is in cover. The HUD draws its one stamina bar while a
+	 * chase OR a hide is active and hides it otherwise (the bar must not
+	 * advertise sprint in the base loop), and the hide half of that rule reads
+	 * here rather than through a second widget.
+	 *
+	 * @return false when there is no pawn - no pawn means nobody is hiding.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|UI|HUD", meta = (WorldContext = "WorldContextObject"))
+	static bool IsHiding(const UObject* WorldContextObject);
+
+	/**
+	 * Standing-water depth under the pawn, 0..1. Same getter the danger noise
+	 * and the splash read on the character side.
+	 *
+	 * @return 0.0f when there is no pawn - dry is the honest default.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|UI|HUD", meta = (WorldContext = "WorldContextObject"))
+	static float GetPuddleStrength(const UObject* WorldContextObject);
+
+	/**
 	 * Night progress, 0..1 — 0 at midnight, 1 at 6 AM. Drives the dawn clock.
 	 *
 	 * Reads:

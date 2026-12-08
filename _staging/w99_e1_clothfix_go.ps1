@@ -24,14 +24,24 @@ $exe = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 if (-not (Test-Path $exe)) { Write-Output "FATAL: no editor at $exe"; exit 2 }
 
 Write-Output '=== launch ==='
+# -unattended IS LOAD-BEARING. Without it the editor stops at a modal "Target Upgrade
+# Required" dialog (Binaries/Win64/GrandpaNightEditor.target is V7/Shared, the 5.9 engine
+# wants V8), and answering No calls EngineExit() before any ExecCmds run. The whole block
+# is gated by `!FApp::IsUnattended()` at LaunchEngineLoop.cpp:6743, and run_suite.ps1:517
+# already launches its suite with exactly this flag set for the same reason.
+# -nullrhi matches the suite's -nullrhi population: the repair is a data-side operation
+# (collection Build + SavePackage), and WITHOUT this flag the first attempt spent ~9 minutes
+# compiling editor shaders before ExecCmds ran, then was killed mid-Build by the old 600 s
+# deadline (asset on disk unchanged, mtime 06.12 19:56:47).
 Start-Process -FilePath $exe `
     -ArgumentList '"E:\GNight\NightWithGrandpa.uproject"', '-nosplash', `
+                  '-unattended', '-nopause', '-NoLiveCoding', '-nullrhi', `
                   '-ExecCmds="py E:/GNight/_staging/w99_e1_clothfix.py"', `
                   "-abslog=$log" `
     -WindowStyle Normal
 
 $start = Get-Date
-$deadline = $start.AddSeconds(600)
+$deadline = $start.AddSeconds(900)
 $done = $false
 while ((Get-Date) -lt $deadline) {
     if (Test-Path $log) {

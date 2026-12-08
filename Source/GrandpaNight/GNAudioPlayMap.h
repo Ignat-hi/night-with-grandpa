@@ -139,6 +139,32 @@ enum class EGNBeatCue : uint8
 };
 
 /**
+ * One row of the LEVEL-CUE table: a beat that fires once a level's night clock
+ * has reached a given second, provided no cutscene is playing.
+ *
+ * A plain struct, not a USTRUCT, for the same reason GNPlayMapPrivate::FGNBeatRow
+ * is one: it is build-time data with no Blueprint surface, and the table is
+ * read by C++ (the game mode's Tick, and the tests) rather than by a level.
+ *
+ * `Level` is the CLEAN map name — "L_ParkNight", never "UEDPIE_0_L_ParkNight" —
+ * because the game mode resolves it through
+ * UGameplayStatics::GetCurrentLevelName(this, true) with bRemovePrefixString at its default,
+ * the same call AGrandpaNightGameMode::SpawnCutsceneEndpoint and
+ * ShouldPresentMainMenu already use.
+ */
+struct FGNLevelCueRow
+{
+	/** Clean map name this row belongs to. */
+	FName Level;
+
+	/** Night-clock second (NightElapsedSeconds) at which the row becomes eligible. */
+	float AtSeconds = 0.0f;
+
+	/** The beat to fire. Its voice is read through GetBeatVoiceId. */
+	EGNBeatCue Beat = EGNBeatCue::None;
+};
+
+/**
  * A static Blueprint library: the beat table, the dispatch, and the voice bridge.
  */
 UCLASS()
@@ -187,6 +213,54 @@ public:
 	/** The GDD line this beat serves, e.g. "GDD.md:231". Empty = no GDD beat. */
 	UFUNCTION(BlueprintPure, Category = "Audio|Beats")
 	static FString GetBeatGddRef(EGNBeatCue Beat);
+
+	// ---------------------------------------------------------------------
+	// LEVEL CUES — added by the w14 voice-trigger lane.
+	//
+	// A level cue is a voice beat that fires from the NIGHT CLOCK rather than
+	// from a player action: ParkOpening at 10 s on the park, the two factory
+	// lines at 10 s and 13 s, and HourZeroMark on the tower (the only level
+	// with no cutscene, so the only level where the clock can own Ignat03 —
+	// see AGrandpaNightGameMode::PlayNightClockBeat).
+	//
+	// The table lives here, beside the beat table, for the same reason the
+	// beat table does: "when does this line play" must be one readable list,
+	// not a set of call sites scattered through Tick.
+	//
+	// NOT a UFUNCTION set. UHT cannot carry a plain struct through a
+	// Blueprint signature, and Blueprint has no consumer for this table —
+	// the game mode's Tick is the only shipping reader.
+	// ---------------------------------------------------------------------
+
+	/** Number of rows in the level-cue table. */
+	static int32 NumLevelCues();
+
+	/** Reads row Index. Returns false (Out untouched) for an out-of-range index,
+	 *  the same null-instead-of-shifted-row contract FindRow uses. */
+	static bool GetLevelCue(int32 Index, FGNLevelCueRow& Out);
+
+	/**
+	 * The level-cue gate: past the row's second, and no cutscene.
+	 *
+	 * Copied deliberately from UGNHudWidget::ShouldRevealObjective, which
+	 * already solves exactly this shape (a time floor that must yield to a
+	 * cutscene) and is covered by a four-case headless test. The cutscene half
+	 * is load-bearing here for the same measured reason it is there: a new
+	 * voice line REPLACES the active one (UGNVoiceSubsystem::PlayVoiceLine
+	 * stops the current line), so a cue that fired on top of CS_01's
+	 * `grandpa_02` at t=7.0 would cut a delivered line mid-word.
+	 */
+	static bool ShouldFireLevelCue(float ElapsedSeconds, float AtSeconds, bool bCutscenePlaying);
+
+	/**
+	 * The voice line a beat's row carries, or None.
+	 *
+	 * This is the read seam the tests were missing: without it a row silently
+	 * repointed to Voice=None keeps every FireBeat-returns-true assertion
+	 * green, because FireBeat can return true off a music or SFX layer while
+	 * the voice arm does nothing. Read-only; no behaviour change.
+	 */
+	static EGNVoiceLineId GetBeatVoiceId(EGNBeatCue Beat);
 
 	/**
 	 * Fires a voice line through UGNVoiceSubsystem, which owns that lane.

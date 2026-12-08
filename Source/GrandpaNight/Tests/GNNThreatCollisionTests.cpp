@@ -1862,8 +1862,11 @@ bool FGNNThreatAnimBoneScaleTest::RunTest(const FString& Parameters)
 		// loop is the cross-clip half of the same control.
 		TestTrue(FString::Printf(TEXT("%s: the clip has a length (%.3f s)"), *Sequence->GetName(), Length),
 			Length > 0.01);
+		// UE_ARRAY_COUNT is a size_t. Cast it so both operands of the comparison are
+		// int32: the count is the length of a small local TArray, never negative, and
+		// the mixed-sign comparison is a real clang-diagnostic-sign-compare finding.
 		TestTrue(FString::Printf(TEXT("%s: a real pose was sampled (%d transforms)"),
-			*Sequence->GetName(), Samples), Samples >= NumBones * UE_ARRAY_COUNT(Times));
+			*Sequence->GetName(), Samples), Samples >= NumBones * static_cast<int32>(UE_ARRAY_COUNT(Times)));
 
 		// THE GATE. 5% is loose enough for float storage and far tighter than the
 		// 100x that shipped once.

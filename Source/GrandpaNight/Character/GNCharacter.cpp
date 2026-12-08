@@ -15,11 +15,18 @@
 #include "GameFramework/PlayerController.h"
 #include "GNAudioDirector.h"
 #include "GNMenuSystem.h"
+#include "GNThreat.h"
 #include "GrandpaNightGameMode.h"
+#include "Hide/GNHideVolume.h"
+#include "Hide/GNPuddleVolume.h"
 #include "Perception/AISense_Hearing.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "Engine/OverlapResult.h"
+// Complete types the non-unity build needs: ULocalPlayer::GetSubsystem at :413,
+// UGameInstance::GetSubsystem at :927. Unity blobs included both for this file.
+#include "Engine/GameInstance.h"
+#include "Engine/LocalPlayer.h"
 
 // Stable, greppable band name, and the same construction — with the same
 // reason — as GNThreatStateName in GNThreat.cpp: UEnum::GetValueAsString
@@ -228,6 +235,7 @@ void AGNCharacter::InitializeInputBootstrap()
 	FlashlightAction = MakeAction(TEXT("GNIA_Flashlight"), EInputActionValueType::Boolean);
 	ListenAction = MakeAction(TEXT("GNIA_Listen"), EInputActionValueType::Boolean);
 	PeekAction = MakeAction(TEXT("GNIA_Peek"), EInputActionValueType::Boolean);
+	HideAction = MakeAction(TEXT("GNIA_Hide"), EInputActionValueType::Boolean);
 	CrouchAction = MakeAction(TEXT("GNIA_Crouch"), EInputActionValueType::Boolean);
 	SprintAction = MakeAction(TEXT("GNIA_Sprint"), EInputActionValueType::Boolean);
 	JumpAction = MakeAction(TEXT("GNIA_Jump"), EInputActionValueType::Boolean);
@@ -302,6 +310,11 @@ void AGNCharacter::InitializeInputBootstrap()
 	// because it is abandoned, so taking E would spend a key a future verb is
 	// already holding. Q is bound to nothing and appears nowhere in the project.
 	IMC->MapKey(PeekAction, EKeys::Q);
+	// E, the reserved key, finally spent. GDD.md:92 «Укрытия (E)»; the volume
+	// that makes it mean something is AGNHideVolume (Hide/GNHideVolume.h) and
+	// Space inside it is breath instead of jump (HandleJumpStart). This is the
+	// 17th MapKey entry.
+	IMC->MapKey(HideAction, EKeys::E);
 	IMC->MapKey(CrouchAction, EKeys::C);
 	// GDD §2.2 / §12: Shift. Bound here so the chase sprint is testable
 	// before todo #0 lands real IMC assets.
@@ -382,6 +395,10 @@ const TArray<FGNControlLegendRow>& AGNCharacter::ControlLegend()
 		Add(TEXT("GNIA_Crouch"), TEXT("C"), nullptr, TEXT("присесть"), TEXT("crouch"), { EKeys::C });
 		Add(TEXT("GNIA_Sprint"), TEXT("Shift"), nullptr, TEXT("бежать"), TEXT("sprint"), { EKeys::LeftShift });
 		Add(TEXT("GNIA_Peek"), TEXT("Q"), nullptr, TEXT("выглянуть"), TEXT("peek"), { EKeys::Q });
+		// E, the key README §3 held open for this verb. «укрыться» and not the
+		// noun: the legend lists what the key DOES, and the same key is what you
+		// press to leave.
+		Add(TEXT("GNIA_Hide"), TEXT("E"), nullptr, TEXT("укрыться"), TEXT("hide"), { EKeys::E });
 		Add(TEXT("GNIA_Jump"), TEXT("Space"), nullptr, TEXT("прыгнуть"), TEXT("jump"), { EKeys::SpaceBar });
 		Add(TEXT("GNIA_Menu"), TEXT("Esc"), nullptr, TEXT("меню"), TEXT("menu"), { EKeys::Escape });
 
@@ -523,7 +540,7 @@ void AGNCharacter::Tick(float DeltaSeconds)
 	// already has its own owner (Landed), so the regular cadence must stop at the
 	// rim of the ground, not at the top of the arc.
 	const UCharacterMovementComponent* const Move = GetCharacterMovement();
-	if (!bDead && Move != nullptr && Move->IsMovingOnGround() && GetVelocity().Size() > 40.0f)
+	if (!bDead && !bHiding && Move != nullptr && Move->IsMovingOnGround() && GetVelocity().Size() > 40.0f)
 	{
 		const float DistSinceLastStep = FVector::Dist(GetActorLocation(), LastFootstepLocation);
 		if (DistSinceLastStep >= FootstepIntervalDistance)
@@ -611,6 +628,37 @@ void AGNCharacter::UpdateSprint(float DeltaSeconds)
 			ApplySprintGait();
 		}
 	}
+	else if (bHoldingBreath)
+	{
+		// BREATH IS THE FOURTH CLAIMANT, and it is here rather than in a second
+		// pool because ui_spec §4.4 is explicit: no second bar, no second
+		// widget. 1.2/s against the 6 s pool is exactly the 5.0 s hold
+		// GAMEPLAY_LOOP.md §5.3 specifies.
+		//
+		// IT DOES NOT SET THE EXHAUSTION LATCH, for the same reason the listen
+		// branch below does not: latching here would mean one long hold could
+		// silently disable sprint for a whole chase. The breath's own failure
+		// mode is the forced exhale, priced by BreathRecoveryLock.
+		BreathHoldElapsed += DeltaSeconds;
+		Stamina = FMath::Max(0.0f, Stamina - DeltaSeconds * BreathStaminaDrainRate);
+
+		if (Stamina <= 0.0f)
+		{
+			// FORCED EXHALE. The pool emptying is the failure, and it is audible
+			// on purpose: the loudness is exactly AGNThreat::StalkHearingThreshold
+			// (derived, not typed), so the failure stalks and never charges.
+			const float ExhaleLoudness = ResolveForcedExhaleLoudness();
+			bHoldingBreath = false;
+			LatchedHideBreathLoudness = 0.0f;
+			BreathHoldElapsed = 0.0f;
+			BreathRecoveryLock = BreathRecoveryLockSeconds;
+			EmitBreathNoise(ExhaleLoudness);
+			UE_LOG(LogGNLog, Log,
+				TEXT("[GNLog] breath forced exhale loudness=%.3f lock=%.1fs stamina=%.2f"),
+				ExhaleLoudness, BreathRecoveryLock, Stamina);
+			OnBreathHoldChanged(false);
+		}
+	}
 	else if (bListening)
 	{
 		// LISTENING SPENDS THE SPRINT POOL. That is the whole point of pricing
@@ -631,11 +679,20 @@ void AGNCharacter::UpdateSprint(float DeltaSeconds)
 	}
 	else
 	{
-		// Recovery runs whenever neither sprint nor listening is. Gated on a
-		// zero-safe divisor so a designer setting the recovery time to 0 cannot
-		// divide by zero.
-		const float RecoveryRate = SprintStaminaPool / FMath::Max(SprintStaminaRecovery, KINDA_SMALL_NUMBER);
-		Stamina = FMath::Min(SprintStaminaPool, Stamina + DeltaSeconds * RecoveryRate);
+		// Recovery runs whenever neither sprint, breath nor listening is. Gated
+		// on a zero-safe divisor so a designer setting the recovery time to 0
+		// cannot divide by zero.
+		//
+		// AND GATED ON THE BREATH LOCK. A forced exhale denies recovery for
+		// BreathRecoveryLockSeconds, which is the failure's real cost: the
+		// exhale itself is only Stalk-loud, so without the lock one failed hold
+		// would be free the instant it ended.
+		BreathRecoveryLock = FMath::Max(0.0f, BreathRecoveryLock - DeltaSeconds);
+		if (BreathRecoveryLock <= 0.0f)
+		{
+			const float RecoveryRate = SprintStaminaPool / FMath::Max(SprintStaminaRecovery, KINDA_SMALL_NUMBER);
+			Stamina = FMath::Min(SprintStaminaPool, Stamina + DeltaSeconds * RecoveryRate);
+		}
 	}
 
 	// The sprint edges are NOT logged here: they belong to the decision that
@@ -702,6 +759,11 @@ void AGNCharacter::ApplySprintGait()
 		&& !bStaminaExhausted
 		&& !bListening
 		&& !bPeeking
+		// Belt and braces. D4 forces the hide open when a chase starts, so this
+		// pair cannot be true through the public API - and that is exactly why
+		// the term stays: a future caller that opens the gate by another route
+		// must not hand a hidden body a sprint.
+		&& !bHiding
 		&& !IsCrouched();
 
 	const bool bWasSprintActive = bSprintActive;
@@ -742,6 +804,7 @@ void AGNCharacter::ApplySprintGait()
 								 : bStaminaExhausted	? TEXT("exhausted")
 								 : bListening		? TEXT("listening")
 								 : bPeeking			? TEXT("peeking")
+								 : bHiding			? TEXT("hiding")
 								 : IsCrouched()		? TEXT("crouched")
 								 : !bSprintHeld		? TEXT("shift-released")
 													  : TEXT("pool-empty");
@@ -771,6 +834,8 @@ void AGNCharacter::UpdateAbilities(float DeltaSeconds)
 			1.0f / FMath::Max(ListenReleaseSeconds, KINDA_SMALL_NUMBER));
 		PeekBlend = FMath::FInterpConstantTo(PeekBlend, 0.0f, DeltaSeconds,
 			1.0f / FMath::Max(PeekReleaseSeconds, KINDA_SMALL_NUMBER));
+		HideBlend = FMath::FInterpConstantTo(HideBlend, 0.0f, DeltaSeconds,
+			1.0f / FMath::Max(HideReleaseSeconds, KINDA_SMALL_NUMBER));
 		UpdateCameraForAbilities();
 		return;
 	}
@@ -806,6 +871,46 @@ void AGNCharacter::UpdateAbilities(float DeltaSeconds)
 		bPeeking ? 1.0f : 0.0f, DeltaSeconds,
 		bPeeking ? 1.0f / SafeEngagePeek : 1.0f / SafeReleasePeek);
 
+	// The hide's eye drop, same mechanism and the same reciprocal-duration rate
+	// as the two above. It composes onto the camera's Z while peek writes Y and
+	// listen writes the FOV, so the three never arbitrate.
+	const float SafeEngageHide = FMath::Max(HideEngageSeconds, KINDA_SMALL_NUMBER);
+	const float SafeReleaseHide = FMath::Max(HideReleaseSeconds, KINDA_SMALL_NUMBER);
+	HideBlend = FMath::FInterpConstantTo(HideBlend,
+		bHiding ? 1.0f : 0.0f, DeltaSeconds,
+		bHiding ? 1.0f / SafeEngageHide : 1.0f / SafeReleaseHide);
+
+	if (bHiding)
+	{
+		// A volume can be destroyed or streamed out under the player (level
+		// transition, a Blueprint that deletes cover). The weak pointer going
+		// invalid is the `volume-lost` exit, and it has to be checked here or
+		// the pawn stays "hidden" in a place that no longer exists.
+		if (!CurrentHideVolume.IsValid())
+		{
+			ExitHide(TEXT("volume-lost"));
+		}
+		else
+		{
+			HideElapsed += DeltaSeconds;
+
+			// QUIET BREATHING IS THE ONLY EMITTER WHILE HIDDEN, and it is what
+			// makes cover a stance rather than an invisibility cloak: he keeps
+			// the fix fresh at the derived 3 m loudness, below the stalk gate,
+			// so a wanderer tracks you without promoting and a stalker creeps
+			// to the last breath.
+			if (!bHoldingBreath)
+			{
+				BreathNoiseTimer += DeltaSeconds;
+				if (BreathNoiseTimer >= FMath::Max(BreathNoiseIntervalSeconds, KINDA_SMALL_NUMBER))
+				{
+					BreathNoiseTimer = 0.0f;
+					EmitBreathNoise(LatchedHideBreathLoudness);
+				}
+			}
+		}
+	}
+
 	UpdateCameraForAbilities();
 }
 
@@ -826,8 +931,14 @@ void AGNCharacter::UpdateCameraForAbilities()
 	// forward, Y right, Z up). It is deliberately one-sided: a two-sided lean
 	// would need a key to choose the side, and peek has one key (Q) that is
 	// already spoken for by the verb itself.
+	// Three independent effects on three independent components, so they
+	// compose rather than compete: listening narrows the FIELD OF VIEW, peeking
+	// slides SIDEWAYS, hiding drops the eye. The drop is cached at hide entry
+	// (CurrentHideCameraDropCm) rather than read live off the volume, so a
+	// volume destroyed mid-hide cannot make the camera jump.
 	const FVector ComposedLocation = BaseCameraRelativeLocation
-		+ FVector(0.0f, PeekLeanDistance * PeekBlend, 0.0f);
+		+ FVector(0.0f, PeekLeanDistance * PeekBlend, 0.0f)
+		+ FVector(0.0f, 0.0f, -CurrentHideCameraDropCm * HideBlend);
 
 	// ListenFOV is an absolute target, blended from the camera's own rest FOV, so
 	// a level with a base FOV other than 90 narrows toward 74 rather than toward
@@ -870,6 +981,11 @@ void AGNCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
   		// different verb with the same key.
   		EIC->BindAction(PeekAction, ETriggerEvent::Started, this, &AGNCharacter::HandlePeekStart);
   		EIC->BindAction(PeekAction, ETriggerEvent::Completed, this, &AGNCharacter::HandlePeekEnd);
+		// E. Started only, like the menu and unlike listen/peek: hiding is a
+		// TOGGLE, so a Completed binding would leave cover on key release and
+		// the verb would last exactly as long as the keypress. This is the
+		// fourteenth BindAction.
+		EIC->BindAction(HideAction, ETriggerEvent::Started, this, &AGNCharacter::HandleHideToggle);
 		EIC->BindAction(CrouchAction, ETriggerEvent::Started, this, &AGNCharacter::HandleCrouch);
 		EIC->BindAction(SprintAction, ETriggerEvent::Started, this, &AGNCharacter::HandleSprintStart);
 		EIC->BindAction(SprintAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleSprintEnd);
@@ -885,7 +1001,7 @@ void AGNCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 	// is null there and the add is skipped - with no error and no second attempt.
 	// SetupPlayerInputComponent is called on PawnClientRestart, after possession,
 	// so it is the one place the controller exists by construction. Before this
-	// call, such a pawn bound thirteen actions that no mapping context mapped:
+	// call, such a pawn bound fourteen actions that no mapping context mapped:
 	// every keypress silently dropped, and nothing in the log said so.
 	AddRuntimeMappingContext();
 }
@@ -896,6 +1012,17 @@ void AGNCharacter::HandleJumpStart()
 	{
 		return;
 	}
+
+	// SPACE DEFERS TO BREATH INSIDE COVER. GAMEPLAY_LOOP.md §6.5 option iii and
+	// the promise the JumpAction doc made when the hide volume did not exist.
+	// The action count is unaffected: this is the same key, re-read by the state
+	// the body is in, and outside a hide it is still a 480 jump.
+	if (bHiding)
+	{
+		SetHoldingBreath(true);
+		return;
+	}
+
 	Jump();
 }
 
@@ -904,7 +1031,19 @@ void AGNCharacter::HandleJumpEnd()
 	// Releasing early cuts the rise short (variable-height jump). Left off, every
 	// jump would be a full 480 arc, which is what makes a mistimed gap feel
 	// unrecoverable rather than merely hard.
-	StopJumping();
+	//
+	// NOT while holding breath: the key-up that ends a hold is not a jump
+	// release, and StopJumping on a body that never jumped is a no-op that
+	// still clears the jump buffer for the NEXT real jump.
+	if (!bHoldingBreath)
+	{
+		StopJumping();
+	}
+}
+
+void AGNCharacter::HandleHideToggle()
+{
+	SetHiding(!bHiding);
 }
 
 void AGNCharacter::HandleMenuToggle()
@@ -982,9 +1121,16 @@ void AGNCharacter::Landed(const FHitResult& Hit)
 
 	// A hard landing is a noise at a place, which is precisely the signature
 	// MakeNoiseForAI takes and precisely why it was written. This is its caller.
-	if (!bDead)
+	//
+	// NOT WHILE HIDDEN: a hidden body cannot jump (Space is breath), but a fall
+	// INTO a volume would otherwise emit 0.9 from cover. Rain masks an impact
+	// like any other step (0.9 x 0.75 = 0.675, still Stalk and not Charge), and
+	// the puddle multiplier applies because a landing in standing water is the
+	// loudest thing a body can do quietly.
+	if (!bDead && !bHiding)
 	{
-		MakeNoiseForAI(LandingNoiseLoudness, GetActorLocation());
+		MakeNoiseForAI(ComposeFootstepLoudness(LandingNoiseLoudness, RainMaskingFactor,
+			IsInPuddle(), PuddleNoiseMultiplier), GetActorLocation());
 	}
 }
 
@@ -1322,6 +1468,18 @@ void AGNCharacter::UpdateFloorContainment(float DeltaSeconds)
 
 void AGNCharacter::HandleMove(const FInputActionValue& Value)
 {
+	// THE HIDDEN BODY IS ANCHORED. No pending input at all: cover is a place you
+	// stay, and a hide you can walk out of is a stance, not cover. The look axis
+	// is a separate action, so the head is still free.
+	if (bHiding)
+	{
+		if (UPawnMovementComponent* const MoveComp = GetMovementComponent())
+		{
+			MoveComp->ConsumeInputVector();
+		}
+		return;
+	}
+
 	// Listening is standing still. Any move breaks the trance.
 	if (bListening)
 	{
@@ -1394,6 +1552,18 @@ void AGNCharacter::SetFlashlight(bool bOn)
 {
 	if (bFlashlightOn == bOn || bDead)
 	{
+		return;
+	}
+
+	// THE HIDE REFUSAL, and it comes FIRST because it is the cause: a light in
+	// cover defeats the verb. On entry the torch was forced off (SetHiding), so
+	// without this line F would put it straight back on and the hide would be a
+	// crouch with extra steps. Checked before the battery refusal so a hidden
+	// player with a flat battery is told the real reason.
+	if (bOn && bHiding)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] flashlight refused reason=hiding stamina=%.2f"),
+			Stamina);
 		return;
 	}
 
@@ -1570,6 +1740,16 @@ void AGNCharacter::SetPeeking(bool bActive)
 	// no cost being paid — is a bug the player cannot report.
 	if (bActive)
 	{
+		// Hiding claims the eyes: the torch is forced off on entry, so a peek
+		// while hidden reports the cause rather than the symptom the light test
+		// below would report. Same cause-first ordering as the listen refusal.
+		if (bHiding)
+		{
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] peek refused reason=hiding stamina=%.2f"),
+				Stamina);
+			return;
+		}
+
 		// Listening claims the eyes as well as the ears - SetListening forces the
 		// torch off - so a peek while listening is refused before the light test
 		// below, which would otherwise report the symptom (light-off) instead of
@@ -1685,6 +1865,17 @@ void AGNCharacter::SetChaseGateOpen(bool bOpen)
 	{
 		return;
 	}
+
+	// D4: A CHASE FORCES THE HIDE OPEN. Entering cover during a beat would make
+	// the beat toothless - the antagonist is hearing-only, so a hidden player
+	// would simply be invisible to a Charge - and the design resolves the
+	// interaction at the opening edge rather than teaching the threat about
+	// cover. Called BEFORE the gate write so no frame has bHiding && open.
+	if (bOpen)
+	{
+		ForceExitHide(TEXT("chase"));
+	}
+
 	bChaseGateOpen = bOpen;
 
 	// Drop a held key when the chase ends so a chase that finishes mid-sprint
@@ -1763,6 +1954,339 @@ void AGNCharacter::SetSprintHeld(bool bHeld)
 	bSprintHeld = bHeld;
 }
 
+// ===========================================================================
+// HIDE / BREATH / PUDDLE - the DEFEND verbs.
+//
+// The state machine, the pool arbitration and the loudness derivations live on
+// this side of the fence; AGNHideVolume and AGNPuddleVolume are dumb overlap
+// reporters and hold no state, so "am I hidden" has exactly one answer and it
+// is on the pawn. Design: _staging/roadmap/design_defend.md §2-§4.
+// ===========================================================================
+
+void AGNCharacter::RegisterHideVolume(AGNHideVolume* Volume)
+{
+	if (IsValid(Volume))
+	{
+		HideVolumesInRange.AddUnique(TWeakObjectPtr<AGNHideVolume>(Volume));
+	}
+}
+
+void AGNCharacter::UnregisterHideVolume(AGNHideVolume* Volume)
+{
+	// Drop the volume AND every stale entry. Pruning here rather than in a
+	// per-frame sweep keeps the list honest at the only moment it changes.
+	HideVolumesInRange.RemoveAll([Volume](const TWeakObjectPtr<AGNHideVolume>& Weak)
+	{
+		return !Weak.IsValid() || Weak.Get() == Volume;
+	});
+
+	// Leaving the volume you are hiding in ends the hide. That is the
+	// `left-volume` exit reason, and it is the difference between cover and a
+	// buff you carry around the level.
+	if (bHiding && CurrentHideVolume.Get() == Volume)
+	{
+		ExitHide(TEXT("left-volume"));
+	}
+}
+
+void AGNCharacter::RegisterPuddleVolume(AGNPuddleVolume* Volume)
+{
+	if (IsValid(Volume))
+	{
+		PuddleVolumesInRange.AddUnique(TWeakObjectPtr<AGNPuddleVolume>(Volume));
+	}
+}
+
+void AGNCharacter::UnregisterPuddleVolume(AGNPuddleVolume* Volume)
+{
+	PuddleVolumesInRange.RemoveAll([Volume](const TWeakObjectPtr<AGNPuddleVolume>& Weak)
+	{
+		return !Weak.IsValid() || Weak.Get() == Volume;
+	});
+}
+
+bool AGNCharacter::HasHideVolumeInRange() const
+{
+	for (const TWeakObjectPtr<AGNHideVolume>& Weak : HideVolumesInRange)
+	{
+		if (Weak.IsValid())
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+float AGNCharacter::GetPuddleStrength() const
+{
+	// MAX, not sum: a shallow patch inside a deep one cannot lower the step,
+	// and two overlapping puddles cannot add up past the authored 0..1 range.
+	float Strength = 0.0f;
+	for (const TWeakObjectPtr<AGNPuddleVolume>& Weak : PuddleVolumesInRange)
+	{
+		const AGNPuddleVolume* const Volume = Weak.Get();
+		if (IsValid(Volume))
+		{
+			Strength = FMath::Max(Strength, FMath::Clamp(Volume->PuddleStrength, 0.0f, 1.0f));
+		}
+	}
+	return Strength;
+}
+
+void AGNCharacter::SetRainMaskingFactor(float InFactor)
+{
+	// 0..1. Zero is a legal authored value ("total masking") and a negative
+	// factor is not, because a negative loudness is clamped to zero by the
+	// engine and would read as an invisibility bug rather than a typo.
+	RainMaskingFactor = FMath::Clamp(InFactor, 0.0f, 1.0f);
+}
+
+void AGNCharacter::SetHiding(bool bActive)
+{
+	if (bHiding == bActive)
+	{
+		return;
+	}
+
+	if (!bActive)
+	{
+		ExitHide(TEXT("toggle"));
+		return;
+	}
+
+	// THE REFUSALS, each a no-op with its own line (the SetPeeking pattern).
+	if (bDead)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] hide refused reason=dead"));
+		return;
+	}
+	if (bChaseGateOpen)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] hide refused reason=chase stamina=%.2f"),
+			Stamina);
+		return;
+	}
+	if (HideVolumesInRange.Num() == 0)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] hide refused reason=no-volume"));
+		return;
+	}
+
+	// The nearest live volume, so a player standing between two covers enters
+	// the one he is actually at.
+	AGNHideVolume* Best = nullptr;
+	float BestDistSq = TNumericLimits<float>::Max();
+	for (const TWeakObjectPtr<AGNHideVolume>& Weak : HideVolumesInRange)
+	{
+		AGNHideVolume* const Volume = Weak.Get();
+		if (!IsValid(Volume))
+		{
+			continue;
+		}
+		const float DistSq = FVector::DistSquared(GetActorLocation(), Volume->GetActorLocation());
+		if (DistSq < BestDistSq)
+		{
+			BestDistSq = DistSq;
+			Best = Volume;
+		}
+	}
+	if (Best == nullptr)
+	{
+		// The registry is non-empty but every entry is a destroyed actor.
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] hide refused reason=volume-lost"));
+		return;
+	}
+
+	bHiding = true;
+	HideElapsed = 0.0f;
+	BreathNoiseTimer = 0.0f;
+	CurrentHideVolume = Best;
+	CurrentHideCameraDropCm = FMath::Max(Best->CameraDropCm, 0.0f);
+	// The quiet-breath loudness is latched for the whole stay, from the LIVE
+	// threat's hearing range. Re-latched at every hold start, so a range change
+	// between stays is picked up by the next one.
+	LatchedHideBreathLoudness = ResolveHideBreathLoudness();
+
+	// The body anchors. Same call listen and peek use.
+	if (UPawnMovementComponent* const MoveComp = GetMovementComponent())
+	{
+		MoveComp->StopMovementImmediately();
+	}
+
+	// A held peek cannot outlive the torch, and the torch is about to go off;
+	// ending it here reports the real cause instead of the light test's symptom.
+	if (bPeeking)
+	{
+		SetPeeking(false);
+	}
+
+	// A held sprint is dropped and the gait re-resolved, so the frame the hide
+	// begins already moves at walk speed instead of waiting for the next Tick.
+	bSprintHeld = false;
+	ApplySprintGait();
+
+	// A light in cover defeats the verb: it is the one thing that tells the
+	// whole level where you are. This notifies the GameMode through the normal
+	// path, so the click is not a silent state change.
+	if (bFlashlightOn)
+	{
+		SetFlashlight(false);
+	}
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] hide enter volume=%s loc=%s drop=%.0fcm breath=%.4f stamina=%.2f"),
+		*Best->HideId.ToString(), *GetActorLocation().ToCompactString(),
+		CurrentHideCameraDropCm, LatchedHideBreathLoudness, Stamina);
+
+	OnHidingChanged(true);
+}
+
+void AGNCharacter::ForceExitHide(FName Reason)
+{
+	if (bHiding)
+	{
+		ExitHide(Reason);
+	}
+}
+
+void AGNCharacter::ExitHide(FName Reason)
+{
+	// Idempotent: TriggerDeath and a chase can both resolve on one frame, and
+	// the hooks must fire exactly once.
+	if (!bHiding && !bHoldingBreath)
+	{
+		return;
+	}
+
+	const bool bWasHolding = bHoldingBreath;
+	const float HeldSeconds = HideElapsed;
+
+	bHiding = false;
+	bHoldingBreath = false;
+	LatchedHideBreathLoudness = 0.0f;
+	BreathHoldElapsed = 0.0f;
+	BreathNoiseTimer = 0.0f;
+	CurrentHideVolume = nullptr;
+	CurrentHideCameraDropCm = 0.0f;
+
+	// A VOLUNTARY RELEASE IS SILENT. No noise is emitted here on purpose: the
+	// penalty noise is the forced exhale's, and only the forced exhale's.
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] hide exit reason=%s held=%.2fs stamina=%.2f"),
+		*Reason.ToString(), HeldSeconds, Stamina);
+
+	OnHidingChanged(false);
+	if (bWasHolding)
+	{
+		OnBreathHoldChanged(false);
+	}
+}
+
+void AGNCharacter::SetHoldingBreath(bool bActive)
+{
+	if (bHoldingBreath == bActive)
+	{
+		return;
+	}
+
+	if (!bActive)
+	{
+		// VOLUNTARY RELEASE: silent, and the meter starts recovering on the
+		// next Tick. No MakeNoiseForAI call, no counter, no lock.
+		const float HeldSeconds = BreathHoldElapsed;
+		bHoldingBreath = false;
+		BreathHoldElapsed = 0.0f;
+		BreathNoiseTimer = 0.0f;
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] breath hold end held=%.2fs stamina=%.2f"),
+			HeldSeconds, Stamina);
+		OnBreathHoldChanged(false);
+		return;
+	}
+
+	if (bDead)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] breath refused reason=dead"));
+		return;
+	}
+	if (!bHiding)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] breath refused reason=not-hiding"));
+		return;
+	}
+	// The stutter-hold exploit: without a floor, hold 0.05 s, release, repeat
+	// would make the meter free. 0.6 = 10 % of the pool.
+	if (Stamina < MinBreathToHoldSeconds)
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] breath refused reason=low-stamina stamina=%.2f min=%.2f"),
+			Stamina, MinBreathToHoldSeconds);
+		return;
+	}
+
+	// Holding breath is the deeper freeze: two drains must not stack, so a
+	// listen ends here. Listening does NOT end the hide (see SetListening).
+	if (bListening)
+	{
+		SetListening(false);
+	}
+
+	bHoldingBreath = true;
+	BreathHoldElapsed = 0.0f;
+	LatchedHideBreathLoudness = ResolveHideBreathLoudness();
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] breath hold start stamina=%.2f/%.2f drain=%.2f/s buys=%.1fs loudness=%.4f"),
+		Stamina, SprintStaminaPool, BreathStaminaDrainRate,
+		BreathStaminaDrainRate > 0.0f ? Stamina / BreathStaminaDrainRate : 0.0f,
+		LatchedHideBreathLoudness);
+
+	OnBreathHoldChanged(true);
+}
+
+float AGNCharacter::ResolveHideBreathLoudness() const
+{
+	// THE LIVE THREAT, not the CDO, when there is one: BP_Threat may override
+	// HearingRange, and the chase lure already reads it live for that reason.
+	// The CDO fallback exists for a headless fixture, where the GameMode was
+	// spawned rather than installed as the world's AuthorityGameMode.
+	if (const UWorld* const World = GetWorld())
+	{
+		if (const AGrandpaNightGameMode* const GM = World->GetAuthGameMode<AGrandpaNightGameMode>())
+		{
+			return GM->GetHideBreathLoudness();
+		}
+	}
+	return ComputeHideBreathLoudness(HideBreathAudibleCm, GetDefault<AGNThreat>()->HearingRange);
+}
+
+float AGNCharacter::ResolveForcedExhaleLoudness() const
+{
+	// EXACTLY the stalk gate. The failure stalks and never charges, so it is
+	// recoverable in principle; 1.0 (GAMEPLAY_LOOP.md:579) would be a 40 m
+	// Charge trigger for one failed hold. Read off the live threat when there
+	// is one, the CDO otherwise - the value has ONE owner and it is AGNThreat.
+	if (const UWorld* const World = GetWorld())
+	{
+		if (const AGrandpaNightGameMode* const GM = World->GetAuthGameMode<AGrandpaNightGameMode>())
+		{
+			if (const AGNThreat* const Threat = GM->Threat)
+			{
+				return Threat->StalkHearingThreshold;
+			}
+		}
+	}
+	return GetDefault<AGNThreat>()->StalkHearingThreshold;
+}
+
+void AGNCharacter::EmitBreathNoise(float Loudness)
+{
+	// Record first (so a test reads what the pawn was ASKED to report, not a
+	// recomputation of the formula), then forward to the real sense. Same
+	// two-statement shape as ReportChaseLureNoise.
+	++BreathNoiseCount;
+	LastBreathNoiseLoudness = Loudness;
+	MakeNoiseForAI(Loudness, GetActorLocation());
+}
+
 float AGNCharacter::GetStaminaNormalized() const
 {
 	// A designer zeroing the pool would divide by zero and hand the HUD a NaN.
@@ -1797,8 +2321,43 @@ float AGNCharacter::GetGaitNoiseLoudness(bool bSprinting, bool bCrouched) const
 	// Forwards to the one implementation. EmitFootstepNoise calls the same
 	// function, so asserting through this getter is asserting the shipped path -
 	// not a mirror of it.
-	return ComputeGaitLoudness(FootstepNoiseLoudness, CrouchedNoiseMultiplier,
-		SprintNoiseLoudnessMultiplier, bSprinting, bCrouched);
+	//
+	// Two multipliers compose on top of the gait, and they are applied HERE so
+	// there is one ladder and not a second: rain masks every step, and standing
+	// water betrays it. At the defaults this getter returns the authored
+	// 0.2475 / 0.55 / 1.65 unchanged - RainMaskingFactor is 1.0 on the
+	// character and the authored 0.75 is the GameMode's, pushed at night start.
+	// IsInPuddle() is max-over-volumes, so a shallow patch inside a deep one
+	// cannot lower the step.
+	return ComposeFootstepLoudness(
+		ComputeGaitLoudness(FootstepNoiseLoudness, CrouchedNoiseMultiplier,
+			SprintNoiseLoudnessMultiplier, bSprinting, bCrouched),
+		RainMaskingFactor, IsInPuddle(), PuddleNoiseMultiplier);
+}
+
+float AGNCharacter::ComposeFootstepLoudness(float GaitLoudness, float InRainMaskingFactor,
+	bool bInPuddle, float InPuddleNoiseMultiplier)
+{
+	// Order is the contract, same as ComputeGaitLoudness: rain first, then the
+	// puddle. A negative or absurd factor is clamped rather than trusted,
+	// because a designer -1 would emit a negative loudness that the engine
+	// clamps to 0, i.e. a magic invisibility cloak that reads as a typo.
+	const float Rain = FMath::Clamp(InRainMaskingFactor, 0.0f, 1.0f);
+	const float Puddle = bInPuddle ? FMath::Max(InPuddleNoiseMultiplier, 0.0f) : 1.0f;
+	return GaitLoudness * Rain * Puddle;
+}
+
+float AGNCharacter::ComputeHideBreathLoudness(float AudibleCm, float HearingRangeCm)
+{
+	// GDD.md:92: «В укрытии дыхание Игната слышно Деду, если тот в 3 м». The
+	// engine's model is linear (audible = HearingRange * Loudness), so the
+	// emitted loudness that makes that sentence true is audibleCm / range.
+	// 300 / 4000 = 0.075 at the shipped defaults, which is BELOW
+	// StalkHearingThreshold 0.30 - breathing refreshes his fix, it does not
+	// start a hunt. The floor keeps a zeroed range from dividing by zero; a
+	// zero range already means a deaf threat, and the loudness it produces is
+	// deliberately clamped by the engine, not by a second rule here.
+	return AudibleCm / FMath::Max(HearingRangeCm, KINDA_SMALL_NUMBER);
 }
 
 // ===========================================================================
@@ -2190,7 +2749,11 @@ void AGNCharacter::UpdateFlashlightBattery(float DeltaSeconds)
 			: FlashlightIntensity);
 	}
 
-	if (bFlickering)
+	// Belt and braces: the torch is forced off on hide entry and refused back
+	// on, so bFlickering is already false while hidden. The cost of the guard
+	// is one bool and the failure it prevents - an electrical whine reporting
+	// the player's position from cover - would be silent.
+	if (bFlickering && !bHiding)
 	{
 		// The immediate report on entering the band, then the repeats. Gated on
 		// the interval rather than on the band edge alone because a single report
@@ -2260,8 +2823,10 @@ void AGNCharacter::EmitFootstepNoise()
 	//   walk   0.55   -> tracked, promotes to Stalk      (>= 0.3)
 	//   land   0.9    -> tracked, promotes to Charge     (>= 0.75)
 	//   sprint 1.65   -> tracked, promotes to Charge     (>= 0.75)
-	const float Loudness = ComputeGaitLoudness(FootstepNoiseLoudness,
-		CrouchedNoiseMultiplier, SprintNoiseLoudnessMultiplier, bSprintActive, IsCrouched());
+	// The getter, not a second copy of the ladder: it is the one place the
+	// rain and puddle multipliers compose, so the value a test reads off the
+	// CDO is the value this call site emits.
+	const float Loudness = GetGaitNoiseLoudness(bSprintActive, IsCrouched());
 
 	// [GNLog] the gait, the number it went out at, and the multiplier that
 	// produced it. Gated on BOTH a loudness change and a 100 cm cooldown from
@@ -2339,6 +2904,16 @@ void AGNCharacter::TriggerDeath()
 	{
 		bListening = false;
 		OnListeningChanged(false);
+	}
+
+	// Death leaves cover, audibly in the log and silently in the world: the
+	// hide's exit is not a noise the threat needs, because the death beat is
+	// already the loudest event in the night. ExitHide is used rather than
+	// calling SetHiding(false), because the setter early-returns on bDead -
+	// exactly the reason peek and listen are cleared by assignment above.
+	if (bHiding || bHoldingBreath)
+	{
+		ExitHide(TEXT("death"));
 	}
 
 	if (APlayerController* PC = Cast<APlayerController>(GetController()))

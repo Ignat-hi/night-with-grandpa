@@ -1,0 +1,693 @@
+==============================================================================
+STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
+==============================================================================
+
+  python      : E:\GNight\.tools\mp-venv\Scripts\python.exe
+  sources     : E:\GNight\_staging\downloads
+  obj dir     : E:\GNight\_staging\geo\out
+  destination : /Game/Art/LevelMats   (this script writes HERE and nowhere else)
+  reports     : %s , %s   (REWRITTEN ON EVERY RUN, DRY INCLUDED -- dump_reports() is on
+                the dry path; the old 'a dry run writes nothing' claim was false)
+  E:\GNight\_staging\build\level_materials_report.txt
+  E:\GNight\_staging\build\level_materials_report.json
+
+------------------------------------------------------------------------------
+[0-gate] CROSS-STAGE TEXTURE-NAME SELF-CHECK
+              stage 1 imports a name; stage 3 loads a name.  Same name, or nothing runs.
+------------------------------------------------------------------------------
+  This check runs BEFORE anything reads a zip, because the fault it exists to catch -- a
+  set id that is misspelled, or that already carries the prefix -- is exactly what makes
+  a later stage raise.  A gate that runs after the thing it guards is not a gate.
+  It exists because 13 of the 18 shipped materials carried a DOUBLED T_ prefix on a
+  TextureSampleParameter2D -- a name spelled <T_><T_><set>_<map>, the prefix twice -- and
+  nothing in stage 0 would have said so.  It is a FAIL, not a warning: an unchecked name
+  is the class of fault that renders as a plausible-looking material.
+
+  SET                  MAP                STAGE 1 IMPORTS == STAGE 3 LOADS     ON DISK
+  Plaster007           Color              /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Color yes
+  Plaster007           NormalDX           /Game/Art/LevelMats/T/Plaster007/T_Plaster007_NormalDX yes
+  Plaster007           Roughness          /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Roughness yes
+  Plaster007           AmbientOcclusion   /Game/Art/LevelMats/T/Plaster007/T_Plaster007_AmbientOcclusion yes
+  Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+  Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+  Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+  Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+  PaintedPlaster017    Color              /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color yes
+  PaintedPlaster017    NormalDX           /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX yes
+  PaintedPlaster017    Roughness          /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness yes
+  PaintedPlaster017    Color              /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color yes
+  PaintedPlaster017    NormalDX           /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX yes
+  PaintedPlaster017    Roughness          /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness yes
+  Asphalt033           Color              /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Color yes
+  Asphalt033           NormalDX           /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_NormalDX yes
+  Asphalt033           Roughness          /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Roughness yes
+  Asphalt033           AmbientOcclusion   /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_AmbientOcclusion yes
+  Bricks097            Color              /Game/Art/LevelMats/T/Bricks097/T_Bricks097_Color yes
+  Bricks097            NormalDX           /Game/Art/LevelMats/T/Bricks097/T_Bricks097_NormalDX yes
+  Bricks097            Roughness          /Game/Art/LevelMats/T/Bricks097/T_Bricks097_Roughness yes
+  Bricks097            AmbientOcclusion   /Game/Art/LevelMats/T/Bricks097/T_Bricks097_AmbientOcclusion yes
+  CorrugatedSteel009   Color              /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Color yes
+  CorrugatedSteel009   NormalDX           /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_NormalDX yes
+  CorrugatedSteel009   Roughness          /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Roughness yes
+  CorrugatedSteel009   AmbientOcclusion   /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_AmbientOcclusion yes
+  Planks021            Color              /Game/Art/LevelMats/T/Planks021/T_Planks021_Color yes
+  Planks021            NormalDX           /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX yes
+  Planks021            Roughness          /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness yes
+  Planks021            AmbientOcclusion   /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion yes
+  Planks021            Color              /Game/Art/LevelMats/T/Planks021/T_Planks021_Color yes
+  Planks021            NormalDX           /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX yes
+  Planks021            Roughness          /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness yes
+  Planks021            AmbientOcclusion   /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion yes
+  Planks021            Color              /Game/Art/LevelMats/T/Planks021/T_Planks021_Color yes
+  Planks021            NormalDX           /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX yes
+  Planks021            Roughness          /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness yes
+  Planks021            AmbientOcclusion   /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion yes
+  Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+  Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+  Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+  Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+  Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+  Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+  Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+  Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+  Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+  Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+  Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+  Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+  Plaster007           Color              /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Color yes
+  Plaster007           NormalDX           /Game/Art/LevelMats/T/Plaster007/T_Plaster007_NormalDX yes
+  Plaster007           Roughness          /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Roughness yes
+  Plaster007           AmbientOcclusion   /Game/Art/LevelMats/T/Plaster007/T_Plaster007_AmbientOcclusion yes
+
+  27 (set, map) pairs and 54 stage-3 load paths reconciled; 0 failures so far.
+
+------------------------------------------------------------------------------
+[0a] THE UV RULE -- verified off the generators, not assumed
+------------------------------------------------------------------------------
+     gen_tower.py:143-144   '# 1 texture tile = 1 m'   np.dot(p, u) / 100.0 + 1000.0
+     gen_home.py:241       'Planar projection at real scale (1 texture tile per 100 cm)'
+
+     => 1 UV unit = 1 METRE.  UTiling is repeats per METRE.
+     => tile size in cm = 100 / UTiling.
+     => a 200 cm wall is UTiling 0.500, NOT 5.0.   A 90 cm floor is 1.111, NOT 11.1.
+
+     measured off the written .obj files:
+     MESH                   vt U SPAN          WORLD cm   cm per UV unit
+     SM_TowerPumpHall       11.60              1160       100.0
+     SM_Home_Floor          15.60              1560       100.0
+     SM_Home_Roof           17.68              1584       89.6
+
+------------------------------------------------------------------------------
+[0b] THE 42 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)
+------------------------------------------------------------------------------
+
+  L_TowerNight  --  23 actor-slots over 15 meshes, 5 authored slot names
+  MESH                     AUTHORED usemtl          ACTORS  SURFACE
+  SM_Tower_Ground          GN_Ground_Concrete002        1  8000x8000 cm site slab, 22 cm thick, top face z -22
+  SM_TowerPumpHall         GN_Tower_Concrete            1  pump-hall shell, 1160x1030 cm, standing water
+  SM_TowerShaft            GN_Tower_Metal               1  X-braced steel lattice, 500 cm clear core
+  SM_Tower_ShaftShell      GN_Tower_Metal               1  1000 cm clear x 1442 cm tall, 20 cm walls, encloses the shaft -- NEW SURFACE, did not exist before this session
+  SM_TowerDecks            GN_Tower_Metal               1  7 deck rings, 400 cm pitch, iron decking
+  SM_Tower_Tank            GN_Tower_Metal               1  696x700 cm riveted tank
+  SM_TowerRoofDeck         GN_Tower_Metal               1  880x880 cm roof deck
+  SM_TowerFinial           GN_Tower_Metal               1  finial, 260 cm
+  SM_TowerBridge           GN_Tower_Metal               1  2207 cm span to the shop window
+  SM_TowerWindow           GN_Tower_Metal               1  shop window frame, 236 cm wide
+  SM_TowerLadder           GN_Tower_Metal               6  6 instances, origin at base
+  SM_TowerServiceSlot      GN_Tower_Metal               4  4 instances, origin at top
+  SM_TowerLampRoom_Glass   GN_Tower_Glass               1  240x240 cm lamp-room glazing, ENTERED
+  SM_TowerWindow_Glass     GN_Tower_Glass               1  130x186 cm pane, placed at (0,-146,0)
+  SM_WindowGlowPlane       GN_Tower_WindowGlow          1  2x130x180 cm emissive card, collision off
+                           SUBTOTAL                    23
+
+  L_HomeDawn  --  19 actor-slots over 19 meshes, 19 authored slot names
+  MESH                     AUTHORED usemtl          ACTORS  SURFACE
+  SM_Home_Ground           GN_Ground_Courtyard          1  8000x8000 cm site slab, 20 cm thick, top face z -4
+  SM_Home_Roof             M_SM_Home_Roof               1  hipped roof + Z420 stairwell guard rail
+  SM_Home_Walls            M_SM_Home_Walls              1  envelope + interior faces + 3 courtyard walls
+  SM_Home_Ceiling          M_SM_Home_Ceiling            1  1560x800 cm lime-washed ceiling
+  SM_Home_Floor            M_SM_Home_Floor              1  1560x800 cm interior boards
+  SM_Home_FloorWet         M_SM_Home_FloorWet           1  320x460 cm wet overlay at Z 0-0.01
+  SM_Home_Courtyard        M_SM_Home_Courtyard          1  1640x1140 cm yard
+  SM_Home_Well             M_SM_Home_Well               1  192x111 cm masonry well head
+  SM_Home_Door             M_SM_Home_Door               1  84x6x198 cm entry door
+  SM_Home_DoorInt          M_SM_Home_DoorInt            1  616x201 cm inner leaf
+  SM_Home_WindowFrame      M_SM_Home_WindowFrame        1  288 mullioned members, whole envelope
+  SM_Home_Bed              M_SM_Home_Bed                1  200x140 cm iron bed  [mattress is fabric - see plan 3.3]
+  SM_Home_Table            M_SM_Home_Table              1  120x80 cm table
+  SM_Home_Radiator         M_SM_Home_Radiator           1  468x76 cm cast iron, 732 faces, 4 cm fin pitch
+  SM_Home_Chest            M_SM_Home_Chest              1  95x51 cm chest of drawers
+  SM_Home_Stove            M_SM_Home_Stove              1  64x79 cm печь
+  SM_Home_Samovar          M_SM_Home_Samovar            1  38x45 cm brass
+  SM_Home_Glass            M_SM_Home_Glass              1  29 panes on 8 window walls, two-sash
+  SM_Home_Curtain          M_SM_Home_Curtain            1  288x723 cm drape on H6's south window  [FABRIC - see plan 3.4]
+                           SUBTOTAL                    19
+
+  TOTAL 42 actor-slots over 34 meshes.
+  The 42 actor-slots live on 34 MESH assets, so the fix is 34 set_material calls:
+  6 actors share SM_TowerLadder, 4 share SM_TowerServiceSlot.  Fixing the MESH slot
+  repairs the null FStaticMaterial::MaterialInterface at the source, so the levels need
+  no override_materials and no re-save.
+
+------------------------------------------------------------------------------
+[0b-bis] COMPLETENESS  --  tables vs the .obj files on disk, both directions
+------------------------------------------------------------------------------
+  34 SM_*.obj on disk, 34 in the tables above
+  both directions reconcile over 34 .obj files: 0 on disk uncovered by a row, 0 rows without a file.  Nothing omitted, nothing invented.
+
+------------------------------------------------------------------------------
+[0b-ter] BORROWED MATERIALS  --  already in the project, read-only, NOT rebuilt here
+------------------------------------------------------------------------------
+  SM_Tower_Ground          /Game/Art/AC_Concrete002/M_Concrete002_Ground  yes, 19403 B
+  NOTE  SM_Tower_Ground uses the project's existing /Game/Art/AC_Concrete002/M_Concrete002_Ground by reference. This run does not rebuild it and does not write to /Game/Art/AC_Concrete002.
+
+------------------------------------------------------------------------------
+[0b-qua] TABLE ROWS WITH NO .uasset YET  --  an editor-lane action, not a script fault
+------------------------------------------------------------------------------
+  every row in the tables has its mesh asset in /Game/Art/Tower or /Game/Art/Home.
+
+------------------------------------------------------------------------------
+[0c] THE CC0 SOURCES  --  CRC-verified, pixel sizes MEASURED
+------------------------------------------------------------------------------
+  Plaster007         E:\GNight\_staging\downloads\ambientcg\materials\Plaster007_1K-JPG.zip
+                        zip   8071422 B (audited 8071422)  CRC ok
+                        albedo (1024, 1024)  -> square
+                        present: AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness
+                        IMPORTED: AmbientOcclusion, Color, NormalDX, Roughness
+                        Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+                                       lane's scope
+                        NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+                                       normal VRAM (ingest_assets.py:637-652)
+  Rust004            E:\GNight\_staging\downloads\ambientcg\materials\Rust004_1K-JPG.zip
+                        zip   8155677 B (audited 8155677)  CRC ok
+                        albedo (1024, 1024)  -> square
+                        present: Color, Displacement, Metalness, NormalDX, NormalGL, Roughness
+                        IMPORTED: Color, Metalness, NormalDX, Roughness
+                        Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+                                       lane's scope
+                        NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+                                       normal VRAM (ingest_assets.py:637-652)
+  PaintedPlaster017  E:\GNight\_staging\downloads\ambientcg\materials\PaintedPlaster017_1K-JPG.zip
+                        zip   4721132 B (audited 4721132)  CRC ok
+                        albedo (1024, 512)  -> 2:1, V tiling halved
+                        present: Color, Displacement, NormalDX, NormalGL, Roughness
+                        IMPORTED: Color, NormalDX, Roughness
+                        Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+                                       lane's scope
+                        NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+                                       normal VRAM (ingest_assets.py:637-652)
+  Asphalt033         E:\GNight\_staging\downloads\ambientcg\materials\Asphalt033_1K-JPG.zip
+                        zip   9722569 B (audited 9722569)  CRC ok
+                        albedo (1024, 1024)  -> square
+                        present: AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness
+                        IMPORTED: AmbientOcclusion, Color, NormalDX, Roughness
+                        Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+                                       lane's scope
+                        NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+                                       normal VRAM (ingest_assets.py:637-652)
+  Bricks097          E:\GNight\_staging\downloads\ambientcg\materials\Bricks097_1K-JPG.zip
+                        zip   5172084 B (audited 5172084)  CRC ok
+                        albedo (1024, 512)  -> 2:1, V tiling halved
+                        present: AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness
+                        IMPORTED: AmbientOcclusion, Color, NormalDX, Roughness
+                        Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+                                       lane's scope
+                        NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+                                       normal VRAM (ingest_assets.py:637-652)
+  CorrugatedSteel009 E:\GNight\_staging\downloads\ambientcg\materials\CorrugatedSteel009_1K-JPG.zip
+                        zip   3912365 B (audited 3912365)  CRC ok
+                        albedo (1024, 512)  -> 2:1, V tiling halved
+                        present: AmbientOcclusion, Color, Displacement, Metalness, NormalDX, NormalGL, Roughness
+                        IMPORTED: AmbientOcclusion, Color, NormalDX, Roughness
+                        Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+                                       lane's scope
+                        Metalness      DELIBERATELY NOT WIRED. The scan is galvanised steel, but the surface it is
+                                       mapped onto is Soviet ribbed asbestos-cement sheet, which is a DIELECTRIC. A
+                                       metalness map here would make the roof a specular sheet that catches
+                                       DawnSun_East at 8.0 and blows out the dawn -- the level's whole payoff.
+                                       Metallic is a CONSTANT 0.10 instead; see the M_Home_Roof recipe.
+                        NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+                                       normal VRAM (ingest_assets.py:637-652)
+  Planks021          E:\GNight\_staging\downloads\ambientcg\materials\Planks021_1K-JPG.zip
+                        zip   7052612 B (audited 7052612)  CRC ok
+                        albedo (1024, 1024)  -> square
+                        present: AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness
+                        IMPORTED: AmbientOcclusion, Color, NormalDX, Roughness
+                        Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+                                       lane's scope
+                        NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+                                       normal VRAM (ingest_assets.py:637-652)
+
+  7 ambientCG sets of the 15 in the batch are used; 27 textures will be imported.
+  8 sets are deliberately NOT imported: no surface in either level uses them, and
+  importing them would cost VRAM and buy nothing.
+
+  LICENCE  ambientCG  CC0 1.0 Universal, docs.ambientcg.com/license:
+    "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal
+     License ... You can copy, modify, distribute and perform the assets, even for
+     commercial purposes, all without asking permission."   NO ATTRIBUTION REQUIRED.
+  LICENCE  Fabric031 (opt-in)  same site, same dedication.  ZERO PURCHASES, ZERO LOGINS.
+  NOTE  the 7 zips ship no licence file of their own; the CC0 dedication is site-level,
+        which ASSET_LICENSING_DECISION:7.2 U6 records as the correct level for it.
+  NOTE  every zip above is byte-size cross-checked against the value in SET_ZIP AND
+        CRC-tested with ZipFile.testzip().  A size mismatch is a WARN, not a silent pass.
+
+------------------------------------------------------------------------------
+[0d] THE RECIPES  --  every material, its source, its tiling, and why
+------------------------------------------------------------------------------
+
+     M_Tower_Concrete
+     kind        : pbr
+     source      : Plaster007
+     maps        : Color, NormalDX, Roughness, AmbientOcclusion
+     target tile : 200 cm  (derived: 100 / 200)
+     UTILING     : 0.5000  ( = 100 cm per UV unit / 200 cm )
+     VTILING     : 0.5000
+     Wetness     : 0.95
+     | SUBSTITUTE, flagged. No cast-concrete SKU exists in the 15 ambientCG sets. Plaster007 is the
+     | only joint-free fine-grain set, and at a 200 cm tile a fair-faced hall wall and a fine plaster
+     | are indistinguishable under a sodium lamp at 1-3 m. Bricks097 is the alternative if the art pass
+     | prefers exposed brick; PavingStones* is wrong (visible joints on a cast base). NOTE: the project
+     | already owns a real concrete material, /Game/Art/AC_Concrete002/M_Concrete002, verified present
+     | in L_FactoryNight - it is the literal match for a slot named Concrete but is NOT one of the 196.
+
+     M_Tower_Metal
+     kind        : pbr
+     source      : Rust004
+     maps        : Color, NormalDX, Roughness, Metalness
+     target tile : 250 cm  (derived: 100 / 250)
+     UTILING     : 0.4000  ( = 100 cm per UV unit / 250 cm )
+     VTILING     : 0.4000
+     Wetness     : 0.85
+     Metallic    : from the METALNESS MAP
+     | The level's primary: 19 of 23 tower slots, ~80% of the area. Chosen over CorrugatedSteel009 and
+     | MetalWalkway014 because (a) it IS the material the level is about - GDD.md:159 'старая
+     | водонапорная башня завода', a neglected 1979 steel tower, with GDD.md:21 'the streetlights had
+     | not been lit for three years'; (b) it is the only non-deck metal set with a real METALNESS map,
+     | so metallic is driven from texture and one material reads as rusted tank cladding AND as cleaner
+     | bar ladder; (c) 1024^2 keeps the tower inside its 600 MB ceiling. MetalWalkway014 is the better
+     | DECK material (it has an Opacity map for grating) but is wrong for a tank, a finial and a 22 m
+     | bridge, and there is only one slot. COST OF ONE SLOT FOR NINE MESHES: a 4 cm ladder rung samples
+     | 1.6% of a tile. Accepted - what reads at 2.5 m is the metallic/rust split, not the texel.
+
+     M_Home_Walls
+     kind        : pbr
+     source      : PaintedPlaster017
+     maps        : Color, NormalDX, Roughness
+     target tile : 200 cm  (derived: 100 / 200)
+     UTILING     : 0.5000  ( = 100 cm per UV unit / 200 cm )
+     VTILING     : 0.2500   <- halved, 2:1 albedo
+     Wetness     : 0.70
+     | 'painted plaster' IS штукатурка под покраску - the actual 1979 Soviet communal stairwell/flat
+     | finish (GDD.md:21 'старый жилой массив'). The walls are only 250 cm tall, so a 200 cm tile gives
+     | 1.25 courses and the oil-paint mottle reads at human scale; a 400 cm tile would give a 1.4 m
+     | mottle. 2:1 albedo, so V is halved.
+
+     M_Home_Ceiling
+     kind        : pbr
+     source      : PaintedPlaster017
+     maps        : Color, NormalDX, Roughness
+     target tile : 300 cm  (derived: 100 / 300)
+     UTILING     : 0.3333  ( = 100 cm per UV unit / 300 cm )
+     VTILING     : 0.1667   <- halved, 2:1 albedo
+     Wetness     : 0.00
+     | Separate material at a COARSER tile (300 cm vs 200 cm) so the ceiling does not share the walls'
+     | repeat - at 250 cm tall and 0.5 V they would otherwise be the same visible surface. Lime-washed
+     | ceiling against oil-painted wall is also the real contrast in a Soviet flat. Tint is a
+     | lightening multiply on the shared albedo.
+
+     M_Home_Courtyard
+     kind        : pbr
+     source      : Asphalt033
+     maps        : Color, NormalDX, Roughness, AmbientOcclusion
+     target tile : 400 cm  (derived: 100 / 400)
+     UTILING     : 0.2500  ( = 100 cm per UV unit / 400 cm )
+     VTILING     : 0.2500
+     Wetness     : 0.80
+     | Exterior asphalt; level_tower_spec:7.1 'the yard only, never inside'. Tile pulled from the
+     | family's audited 1000 cm default down to 400 cm: a 1000 cm tile over a 1K albedo is 1.02 px/cm,
+     | and the courtyard is read from 1-3 m during the CHASE_1 run (GDD.md:173). 400 cm gives 2.56
+     | px/cm.
+
+     M_Home_Well
+     kind        : pbr
+     source      : Bricks097
+     maps        : Color, NormalDX, Roughness, AmbientOcclusion
+     target tile : 150 cm  (derived: 100 / 150)
+     UTILING     : 0.6667  ( = 100 cm per UV unit / 150 cm )
+     VTILING     : 0.3333   <- halved, 2:1 albedo
+     Wetness     : 0.90
+     | The brick family's audited world size is 150 cm ~= 1.5 m ~= two 8-course repeats at 6.5 cm -
+     | correct coursing for a masonry well head (колодец), which GDD.md:163 names as a set piece. 2:1
+     | albedo, so V is halved. Plaster007 rejected: a courtyard well head is masonry.
+
+     M_Home_Roof
+     kind        : pbr
+     source      : CorrugatedSteel009
+     maps        : Color, NormalDX, Roughness, AmbientOcclusion
+     target tile : 55 cm  (derived: 100 / 55)
+     UTILING     : 1.8182  ( = 100 cm per UV unit / 55 cm )
+     VTILING     : 0.9091   <- halved, 2:1 albedo
+     Wetness     : 1.00
+     Metallic    : CONSTANT 0.10
+     | Soviet communal roof covering. CorrugatedSteel009 is the only RIBBED sheet in the batch and
+     | ribbed asbestos-cement sheet (рифлёный асбоцемент) is THE covering on a 1979 khrushchyovka
+     | hipped roof - at 55 cm per tile the ribs land near their real ~13 cm pitch. 2:1 albedo, so V is
+     | halved. SUBSTITUTE, flagged: the scan is GALVANISED STEEL, and a metalness map that reads metal
+     | would make the roof a specular sheet that catches DawnSun_East at 8.0 and blows out the dawn.
+     | Asbestos cement is a dielectric, so metallic is a CONSTANT 0.10 and the albedo is tinted
+     | grey-green for algae staining - the same reasoning as M_Home_Metal_Painted. The Metalness map is
+     | deliberately NOT imported, because it is a lie about this surface. Wetness 1.00: this is the one
+     | home surface in direct rain.
+
+     M_Home_Floor
+     kind        : pbr
+     source      : Planks021
+     maps        : Color, NormalDX, Roughness, AmbientOcclusion
+     target tile : 90 cm  (derived: 100 / 90)
+     UTILING     : 1.1111  ( = 100 cm per UV unit / 90 cm )
+     VTILING     : 1.1111
+     Wetness     : 0.30
+     | PROPOSED world size, NOT audited. ingest_assets.py:726-729 explicitly REFUSES to invent one for
+     | Planks021 and warns instead. Derived here: Planks021 reads as 6 boards across a square tile, and
+     | a 1979 communal floor is 130-150 mm boards, so 6 x 15 cm = 90 cm. THIS IS THE ONE NUMBER IN THE
+     | PLAN NOT BACKED BY A MEASURED AUDIT - check it by eye first. On a 1560 cm floor that is 17.3
+     | repeats, the largest tiling here, and the one place the 'large tiling numbers' intuition is
+     | right, because a plank floor genuinely wants a fine repeat.
+
+     M_Home_Floor_Wet
+     kind        : pbr
+     source      : Planks021
+     maps        : Color, NormalDX, Roughness, AmbientOcclusion
+     target tile : 90 cm  (derived: 100 / 90)
+     UTILING     : 1.1111  ( = 100 cm per UV unit / 90 cm )
+     VTILING     : 1.1111
+     Wetness     : 1.00
+     | THE TILING MUST BE IDENTICAL TO M_Home_Floor or the wet patch reads as a different floor. The
+     | 320x460 cm quad sits at Z 0-0.01 directly on the floor quad and both use world-locked UV, so any
+     | tiling difference is a visible seam. Separate MATERIAL because the graphs differ: roughness 0.12
+     | vs 0.72, albedo x0.55, normal x0.40 (level_tower_spec:7.3).
+
+     M_Home_Wood
+     kind        : pbr
+     source      : Planks021
+     maps        : Color, NormalDX, Roughness, AmbientOcclusion
+     target tile : 90 cm  (derived: 100 / 90)
+     UTILING     : 1.1111  ( = 100 cm per UV unit / 90 cm )
+     VTILING     : 1.1111
+     Wetness     : 0.25
+     | One master graph for all five painted/bare timber surfaces, which differ ONLY in tint - a
+     | VectorParameter 'PaintTint' plus per-surface INSTANCES, so the five share one shader permutation
+     | set. A plank door's boards run VERTICALLY, and a square tile gives vertical boards on both axes
+     | without stretching. Window sections are 8-12 cm, so a 90 cm tile puts the grain finer than the
+     | section it sits on, which is how a painted sash reads. Paint is modelled as a TINT over the
+     | grain, not as a swap: the grain survives as the faint relief of Soviet oil paint thinned over 40
+     | years (GDD.md:163, the door is the climax object).
+
+     M_Home_Metal
+     kind        : pbr
+     source      : Rust004
+     maps        : Color, NormalDX, Roughness, Metalness
+     target tile : 50 cm  (derived: 100 / 50)
+     UTILING     : 2.0000  ( = 100 cm per UV unit / 50 cm )
+     VTILING     : 2.0000
+     Wetness     : 0.20
+     Metallic    : from the METALNESS MAP
+     | Bed frame (200x140 cm, 3 cm members) and stove (64x79 cm). Target tile pulled to 50 cm from the
+     | family's 200 cm audited default so a 3 cm member still gets a legible frame rather than 1.5% of
+     | a texel. Stove is sooted sheet steel over a cast plate, so it is the same graph with a
+     | near-black Tint and a positive RoughBias. The bed's MATTRESS is fabric and there is no fabric in
+     | the 196 - noted, not split, because the frame is the larger area and the part that reads as an
+     | object.
+
+     M_Home_Metal_Painted
+     kind        : pbr
+     source      : Rust004
+     maps        : Color, NormalDX, Roughness, Metalness
+     target tile : 50 cm  (derived: 100 / 50)
+     UTILING     : 2.0000  ( = 100 cm per UV unit / 50 cm )
+     VTILING     : 2.0000
+     Wetness     : 0.20
+     Metallic    : CONSTANT 0.15
+     | Cast-iron radiator, 468x76 cm, 4 cm fin pitch. SUBSTITUTE, flagged: a Soviet communal radiator
+     | is PAINTED, not rusted, and ASSET_LICENSING_DECISION:6.5 lists it as a HERO surface with no
+     | source anywhere (q=radiator -> 0). So metallic is a CONSTANT 0.15, not the map - paint over iron
+     | is a dielectric, the same point MATERIAL_SPEC:3.2 makes for rust on GN_Metal ('rust is a
+     | dielectric, this is the whole point'). The ribbing that makes a Soviet radiator recognisable is
+     | geometry, and it is already in the mesh (732 faces).
+
+     M_Home_Metal_Brass
+     kind        : pbr
+     source      : Rust004
+     maps        : Color, NormalDX, Roughness, Metalness
+     target tile : 50 cm  (derived: 100 / 50)
+     UTILING     : 2.0000  ( = 100 cm per UV unit / 50 cm )
+     VTILING     : 2.0000
+     Wetness     : 0.20
+     Metallic    : CONSTANT 1.00
+     | Samovar, 38x45 cm brass. Recorded as a MATCH, not a substitute: Rust004's fine pitting at
+     | metallic 1.0 and roughness ~0.25, multiplied toward brass, IS what an unpolished 1979 samovar
+     | looks like. Metallic is a CONSTANT 1.0 because a metalness map that reads rust is a lie about
+     | brass; the map is still imported and the roughness still comes from it, which is what carries
+     | the pitting.
+
+     M_Tower_Glass_Grime
+     kind        : glass
+     source      : NONE - procedural (built in the graph)
+     Wetness     : 1.00
+     Opacity     : 0.18   GrimeAmount 0.35   roughness Lerp(0.05, 0.40, Fresnel(2.5))
+     | NO GLASS EXISTS in the 196. level_tower_spec:7.2 already rules it: 'grime multi-pane glass -
+     | author it, it is not a downloadable asset'; ASSET_LICENSING_DECISION:6.5 lists window glass as
+     | TEXTURE ONLY and condensation glass as a TOTAL GAP (q=condination -> 0). Built procedurally:
+     | Translucent, TwoSided (the lamp room is ENTERED), no normal map because a pane is flat. The
+     | Fresnel term is the honest stand-in for a grime mask - 0 head-on, 1 at grazing, and grime and
+     | condensation genuinely read hardest at the frame and at glancing angles. Two nodes, no texture,
+     | tunable where a grime scan would be.
+
+     M_Home_Glass_Dawn
+     kind        : glass
+     source      : NONE - procedural (built in the graph)
+     Wetness     : 0.55
+     Opacity     : 0.12   GrimeAmount 0.30   roughness Lerp(0.04, 0.30, Fresnel(2.5))
+     | Same construction, DIFFERENT opacity on purpose. The home is the only place the sun enters:
+     | build_home_umap.py:132-136 measures a 203 cm band of entry heights through H4's two east windows
+     | from DawnSun_East at 8.0. At the tower's 0.18 the panes would eat ~18% of the level's entire
+     | payoff, so this is 0.12. NOT emissive: the dawn read is a real directional through low-opacity
+     | glass, and an emissive on M_SM_Home_Glass would double-count the sun on the one surface the
+     | level is built around.
+
+     M_Tower_WindowGlow
+     kind        : glow
+     source      : NONE - procedural (built in the graph)
+     Emissive    : (3.84, 3.23, 2.31) linear
+     luminance   : 3.29   (Rec.709 luma)
+     bloom out   : tower 0.9*(3.29-1.2) = 1.88   |   home 1.1*(3.29-1.1) = 2.41
+     | Emissive card, 2x130x180 cm, seated in the shop window frame, collision off, visible from the
+     | bridge looking IN, hence TwoSided. Unlit, Opaque, no normal/roughness. Luminance 0.2126*3.84 +
+     | 0.7152*3.23 + 0.0722*2.31 = 3.29, which is 2.74x PPV_Tower's 1.2 bloom threshold - it blooms at
+     | 0.9*(3.29-1.2) = 1.88. The spec's proposed (12,10,7) at level_tower_spec:7.2 has luminance 10.21
+     | and blooms at 8.11, an additive lobe centred on a 130x180 cm card that lifts the Z7 bridge and
+     | the 22 m of shaft above it, on a level running at min_brightness -2.0 EV whose stated art
+     | direction is that the emissive eyes are the only bright thing. Hue is the card's own point light
+     | Window_Emissive (1.00,0.84,0.60) normalised to that luminance.
+
+    [UNASSIGNED] M_GN_Glow_Door
+     kind        : glow
+     source      : NONE - procedural (built in the graph)
+     Emissive    : (4.02, 2.09, 0.72) linear
+     luminance   : 2.40   (Rec.709 luma)
+     bloom out   : tower 0.9*(2.40-1.2) = 1.08   |   home 1.1*(2.40-1.1) = 1.43
+     | STAGED, DELIBERATELY UNASSIGNED. The home has NO authored emissive slot: all 18 slot names are
+     | real surfaces, there is no glow card in the 18 OBJs, and no lamp-fixture or peephole mesh exists
+     | - so GDD.md:163's lit-doorway beat has no geometry to be emissive on. Assigning this to
+     | M_SM_Home_Door would make the whole leaf glow, which is wrong. Left for the editor lane to place
+     | as a spill card behind the inner leaf. Sodium, because Lamp_Vestibule (1.00,0.52,0.18, 300) is
+     | the sodium key and per build_home_umap.py:808-810 it is 'the last lamp to go out'. Luminance
+     | 2.40 against the home's 1.1 threshold and 1.1 bloom intensity - deliberately lower than the
+     | tower's 3.29, because this is a spill, not a source, and the finale camera sits on the volume
+     | with the HIGHER bloom intensity. bloom_out = 1.1*(2.40-1.1) = 1.43.
+
+     M_Home_Curtain_PLACEHOLDER
+     kind        : fabric_ph
+     source      : Plaster007
+     maps        : Color, NormalDX, Roughness, AmbientOcclusion
+     target tile : 20 cm  (derived: 100 / 20)
+     UTILING     : 5.0000  ( = 100 cm per UV unit / 20 cm )
+     VTILING     : 5.0000
+     Wetness     : 0.00
+     | PLACEHOLDER, NOT FABRIC. M_SM_Home_Curtain is the one slot CC0 inside the 196 cannot fill: no
+     | textile exists among the 15 ambientCG sets, and ASSET_LICENSING_DECISION:6.5 has no fabric row
+     | at all. A 20 cm tile of Plaster007's fine grain reads as a coarse cloth weave at 2.5 m, which
+     | keeps the level out of a grey hole without pretending to be textile. Run with --allow-fabric to
+     | upgrade to the real Fabric031 2K.
+
+------------------------------------------------------------------------------
+[0e] SLOT ASSIGNMENT  --  34 meshes, 42 actor-slots
+------------------------------------------------------------------------------
+
+  MESH                     AUTHORED SLOT            MATERIAL                   ACTORS  NOTE
+  --- TOWER ---
+  SM_Tower_Ground          GN_Ground_Concrete002    M_Concrete002_Ground           1  Tower_Ground
+  SM_TowerPumpHall         GN_Tower_Concrete        M_Tower_Concrete               1  Tower_PumpHall
+  SM_TowerShaft            GN_Tower_Metal           M_Tower_Metal                  1  Tower_Shaft
+  SM_Tower_ShaftShell      GN_Tower_Metal           M_Tower_Metal                  1  Tower_ShaftShell
+  SM_TowerDecks            GN_Tower_Metal           M_Tower_Metal                  1  Tower_Decks
+  SM_Tower_Tank            GN_Tower_Metal           M_Tower_Metal                  1  Tower_Tank
+  SM_TowerRoofDeck         GN_Tower_Metal           M_Tower_Metal                  1  Tower_RoofDeck
+  SM_TowerFinial           GN_Tower_Metal           M_Tower_Metal                  1  Tower_Finial
+  SM_TowerBridge           GN_Tower_Metal           M_Tower_Metal                  1  Tower_Z7_Bridge
+  SM_TowerWindow           GN_Tower_Metal           M_Tower_Metal                  1  Tower_ShopWindow
+  SM_TowerLadder           GN_Tower_Metal           M_Tower_Metal                  6  Tower_Ladder_Z0_Z1, Tower_Ladder_Z1_Z2, Tower_Ladder_Z2_Z3 ...
+  SM_TowerServiceSlot      GN_Tower_Metal           M_Tower_Metal                  4  Tower_ServiceSlot_Yard, Tower_ServiceSlot_S1_Z2Z1, Tower_ServiceSlot_S2_Z3Z2 ...
+  SM_TowerLampRoom_Glass   GN_Tower_Glass           M_Tower_Glass_Grime            1  Tower_LampRoomGlass
+  SM_TowerWindow_Glass     GN_Tower_Glass           M_Tower_Glass_Grime            1  Tower_ShopWindow_Glass
+  SM_WindowGlowPlane       GN_Tower_WindowGlow      M_Tower_WindowGlow             1  Tower_WindowGlowCard
+  --- HOME ---
+  SM_Home_Ground           GN_Ground_Courtyard      M_Home_Courtyard               1  Home_Ground
+  SM_Home_Roof             M_SM_Home_Roof           M_Home_Roof                    1  Home_Roof
+  SM_Home_Walls            M_SM_Home_Walls          M_Home_Walls                   1  Home_Walls
+  SM_Home_Ceiling          M_SM_Home_Ceiling        M_Home_Ceiling                 1  Home_Ceiling
+  SM_Home_Floor            M_SM_Home_Floor          M_Home_Floor                   1  Home_Floor
+  SM_Home_FloorWet         M_SM_Home_FloorWet       M_Home_Floor_Wet               1  Home_FloorWet
+  SM_Home_Courtyard        M_SM_Home_Courtyard      M_Home_Courtyard               1  Home_Courtyard
+  SM_Home_Well             M_SM_Home_Well           M_Home_Well                    1  Home_Well
+  SM_Home_Door             M_SM_Home_Door           MI_Home_Door_Painted           1  Home_Door_Entry
+  SM_Home_DoorInt          M_SM_Home_DoorInt        MI_Home_DoorInt_Painted        1  Home_Door_Inner
+  SM_Home_WindowFrame      M_SM_Home_WindowFrame    MI_Home_Window_Painted         1  Home_WindowFrames
+  SM_Home_Bed              M_SM_Home_Bed            MI_Home_Bed_Metal              1  Home_Bed
+  SM_Home_Table            M_SM_Home_Table          MI_Home_Table_Wood             1  Home_Table
+  SM_Home_Radiator         M_SM_Home_Radiator       M_Home_Metal_Painted           1  Home_Radiator
+  SM_Home_Chest            M_SM_Home_Chest          MI_Home_Chest_Painted          1  Home_Chest
+  SM_Home_Stove            M_SM_Home_Stove          MI_Home_Stove_Sooted           1  Home_Stove
+  SM_Home_Samovar          M_SM_Home_Samovar        M_Home_Metal_Brass             1  Home_Samovar
+  SM_Home_Glass            M_SM_Home_Glass          M_Home_Glass_Dawn              1  Home_Glass
+  SM_Home_Curtain          M_SM_Home_Curtain        M_Home_Curtain_PLACEHOLDER     1  Home_Curtain_H6
+
+  actor-slots covered by the table: 42 of 42
+
+  UNASSIGNED (staged for manual placement, NOT counted in the 42):
+    M_GN_Glow_Door  -- see [0d]; assigning it to an authored slot would be wrong
+
+------------------------------------------------------------------------------
+[0f] EMISSIVE  vs  THE EXISTING LIGHT RIG
+------------------------------------------------------------------------------
+
+  Existing, read off build_tower_umap.py:577-635 and build_home_umap.py:682-805:
+    TOWER  Moonlight_Tower directional 7.0 (only shadow-casting directional)
+           Skylight_Night 2.2   six Lamp_Z* point 300 @ 900 cm, sodium 1.00/0.52/0.18
+           Lamp_LampRoom 120 @ 400 cm   Spot_Grate_Z3 1200   Spot_Grate_Z1 900
+           Window_Emissive point 400 @ 350 cm, 1.00/0.84/0.60
+           PPV_Tower   bloom_intensity 0.9   bloom_threshold 1.2   min_brightness -2.0 EV
+    HOME   DawnSun_East directional 8.0   Skylight_Dawn 1.6
+           8 point lamps 70-300 @ 340-900 cm, Lamp_Vestibule sodium 300
+           PPV_HomeDawn bloom_intensity 1.1  bloom_threshold 1.1  min_brightness -1.0 EV
+
+  bloom_out = intensity * max(0, L - threshold),  L = Rec.709 luma of linear emissive
+
+    level_tower_spec:7.2 proposes  Emissive (12, 10, 7)   L = 10.21
+      bloom_out = 0.9 * (10.21 - 1.2) =  8.11   <-- an additive lobe centred on a
+      130x180 cm card, on a level at min_brightness -2.0 EV, whose stated art
+      direction is that the emissive eyes are the ONLY bright thing.
+
+    THIS PLAN            Emissive (3.84, 3.23, 2.31)  L =  3.29
+      bloom_out = 0.9 * ( 3.29 - 1.2) =  1.88   <-- 4.3x less than the spec's value
+      and 3.29 is 2.74x the 1.2 threshold: it blooms, it does not flood.
+      hue = Window_Emissive (1.00, 0.84, 0.60) normalised to that luminance.
+
+  THE DOUBLE COUNT.  The card is UNLIT, so it does not receive Window_Emissive; the
+  two are not literally summing on one surface.  They COMPETE for the same highlight
+  budget, and at the authored values the window wins it by a wide margin: 400 cd over a
+  350 cm radius is already the second-brightest thing in the level after the moon, and
+  the card then adds a 8.11-unit bloom lobe on top of it.
+
+  PROPOSAL I CANNOT APPLY (the light is a LEVEL actor; levels are not this lane's):
+    build_tower_umap.py:606
+      ('Window_Emissive', 2560, 0, 2070, 400, 350, False)   intensity 400 -> 180
+    180 cd over 350 cm gives 180/d^2; at the far end of the bridge run (~3.5 m) that is
+    14.7 lux - a warm pool on the decking, which is the light's actual job, without
+    competing with the card that represents the source.  Radius and colour unchanged.
+
+    The CARD value is the part this script owns and it lands at L=3.29 either way.
+    3.29 against a 400 cd spill and 3.29 against a 180 cd spill are not the same picture,
+    which is why the light number needs a decision from whoever owns the level.
+
+  DO NOT TOUCH, and why:
+    six Lamp_Z* 300 @ 900 cm   the spec's whole metal-deck read; GDD.md:159's
+                             'его шаги отзываются в железных настилах' rides on it
+    Spot_Grate_Z3 1200 / _Z1 900  the only lights that make the grating read as STRIPES
+                             rather than a pool (GrateBacklightBoost exists for this)
+    Lamp_LampRoom 120 @ 400 cm  it sits behind the new 0.18-opacity glass; at 120 cd the
+                             lamp room correctly reads as a warm shape through the pane
+    Moonlight_Tower 7.0 / Skylight_Night 2.2   the night key; the directional is the ONLY
+                             shadow-casting one (a second trips LightGridInjection.cpp
+                             :1899-1908)
+
+  M_GN_Glow_Door  (4.02, 2.09, 0.72)  L = 2.40
+    bloom_out = 1.1 * (2.40 - 1.1) = 1.43  -- gentler than the tower's, because the
+    home volume has the HIGHER bloom intensity (1.1 vs 0.9) and this is a spill, not
+    a source.  Sodium hue, from Lamp_Vestibule (1.00, 0.52, 0.18).
+
+  CAVEAT  MegaLights.  MATERIAL_SPEC:1.3 quotes the engine tooltip for
+  r.MegaLights.EnableForProject (=1, DefaultEngine.ini:96): 'MegaLights ... does not
+  support Directional Lights.'  Both levels key off a directional, and
+  LEVELS_TOWER_HOMEDAWN_SPEC:8 lists MegaLights+DirectionalLight as a Home blocker.
+  Emissive is the one thing MegaLights serves well, which is an argument FOR keeping
+  these two materials emissive rather than faking them with a bright light.
+
+------------------------------------------------------------------------------
+[0g] VRAM
+------------------------------------------------------------------------------
+  27 textures at 1K  ~0.6 MB resident each (BC1 albedo / BC5 normal / BC4 gray, full mips)
+  ~= 16 MB.
+  Ceiling: tower 600 MB (level_tower_spec:7.5), home 650 MB (LEVELS_TOWER_HOMEDAWN_SPEC:3.6).
+  The spec's own estimate for the whole tiling-metal family was ~98 MB; this is a seventh
+  of that, because 7 sets are used instead of 15.
+
+------------------------------------------------------------------------------
+[0h] TILING SELF-TEST  --  the printed numbers are re-derived from the UV rule
+------------------------------------------------------------------------------
+  MATERIAL                   tile cm   U         V         check: repeats per metre
+  M_Tower_Concrete           200       0.5000    0.5000    1.0000 repeat/m (U)      OK
+  M_Tower_Metal              250       0.4000    0.4000    1.0000 repeat/m (U)      OK
+  M_Home_Walls               200       0.5000    0.2500    1.0000 repeat/m (U)      OK
+  M_Home_Ceiling             300       0.3333    0.1667    0.9999 repeat/m (U)      OK
+  M_Home_Courtyard           400       0.2500    0.2500    1.0000 repeat/m (U)      OK
+  M_Home_Well                150       0.6667    0.3333    1.0000 repeat/m (U)      OK
+  M_Home_Roof                55        1.8182    0.9091    1.0000 repeat/m (U)      OK
+  M_Home_Floor               90        1.1111    1.1111    1.0000 repeat/m (U)      OK
+  M_Home_Floor_Wet           90        1.1111    1.1111    1.0000 repeat/m (U)      OK
+  M_Home_Wood                90        1.1111    1.1111    1.0000 repeat/m (U)      OK
+  M_Home_Metal               50        2.0000    2.0000    1.0000 repeat/m (U)      OK
+  M_Home_Metal_Painted       50        2.0000    2.0000    1.0000 repeat/m (U)      OK
+  M_Home_Metal_Brass         50        2.0000    2.0000    1.0000 repeat/m (U)      OK
+  M_Home_Curtain_PLACEHOLDER 20        5.0000    5.0000    1.0000 repeat/m (U)      OK
+
+  where V != U, the albedo is 1024x512 and the repeat on the short TEXTURE axis is
+  halved, per the already-audited rule in ingest_assets.py:733-736.
+
+==============================================================================
+PREFLIGHT COMPLETE  --  0 warnings, 0 failures
+==============================================================================
+  NOTE  M_SM_Home_Curtain is served by M_Home_Curtain_PLACEHOLDER and is FLAGGED as a placeholder, not fabric. Re-run with --allow-fabric for the real Fabric031 2K.
+  NOTE  M_GN_Glow_Door is built and left UNASSIGNED. The home has no authored emissive slot.
+
+==============================================================================
+DRY RUN COMPLETE  --  0.2 s
+==============================================================================
+
+  FILES THIS DRY RUN WROTE  (2, both pure output, both in _staging/build):
+    E:\GNight\_staging\build\level_materials_report.txt
+    E:\GNight\_staging\build\level_materials_report.json
+  It wrote no .uasset, no .umap and no Config.
+  It makes NO claim about any material slot: stages 5, 5b and 7 need the editor, so a
+  dry-run PASS means the sources and the recipe tables agree -- nothing more.
+
+Next: give the editor lane this command and nothing else will touch the project
+  UnrealEditor.exe E:\GNight\NightWithGrandpa.uproject `
+    -ExecutePythonScript=E:/GNight/_staging/build/ingest_level_materials.py --real
+
+INGEST_LEVEL_MATERIALS VERDICT: PASS  mode=DRY exit=0 failures=0 unfilled=0 engine_slots=0 -- dry run: 0 warning(s), 0 failures; no slot verdict (stages 5/5b need the editor)
+
+  This line is the verdict.  A caller MUST NOT use the exit code of an editor-driven run:
+  under -ExecutePythonScript= the exit status is Unreal's, and a host teardown fault after
+  this script returns will hide any code this file chose.  Grep this line instead.

@@ -58,6 +58,10 @@ namespace GNVerbDriverPrivate
 		case EGNVerbDriverVerb::StopListen:        return TEXT("stop-listen");
 		case EGNVerbDriverVerb::HoldFlashlight:    return TEXT("hold-flashlight");
 		case EGNVerbDriverVerb::ReleaseFlashlight: return TEXT("release-flashlight");
+		case EGNVerbDriverVerb::Hide:              return TEXT("hide");
+		case EGNVerbDriverVerb::Unhide:            return TEXT("unhide");
+		case EGNVerbDriverVerb::HoldBreath:        return TEXT("hold-breath");
+		case EGNVerbDriverVerb::ReleaseBreath:     return TEXT("release-breath");
 		default:                                   return TEXT("<unrecognised>");
 		}
 	}
@@ -592,6 +596,10 @@ int32 AGNVerbDriver::ChannelOf(EGNVerbDriverVerb Verb)
 	case EGNVerbDriverVerb::StopListen:        return 4;
 	case EGNVerbDriverVerb::HoldFlashlight:
 	case EGNVerbDriverVerb::ReleaseFlashlight: return 5;
+	case EGNVerbDriverVerb::Hide:
+	case EGNVerbDriverVerb::Unhide:            return 6;
+	case EGNVerbDriverVerb::HoldBreath:
+	case EGNVerbDriverVerb::ReleaseBreath:     return 7;
 	default:                                    return INDEX_NONE;
 	}
 }
@@ -606,6 +614,8 @@ bool AGNVerbDriver::IsHoldVerb(EGNVerbDriverVerb Verb)
 	case EGNVerbDriverVerb::Peek:
 	case EGNVerbDriverVerb::Listen:
 	case EGNVerbDriverVerb::HoldFlashlight:
+	case EGNVerbDriverVerb::Hide:
+	case EGNVerbDriverVerb::HoldBreath:
 		return true;
 	default:
 		return false;
@@ -622,6 +632,8 @@ EGNVerbDriverVerb AGNVerbDriver::OppositeOf(EGNVerbDriverVerb Verb)
 	case EGNVerbDriverVerb::Peek:              return EGNVerbDriverVerb::StopPeek;
 	case EGNVerbDriverVerb::Listen:            return EGNVerbDriverVerb::StopListen;
 	case EGNVerbDriverVerb::HoldFlashlight:    return EGNVerbDriverVerb::ReleaseFlashlight;
+	case EGNVerbDriverVerb::Hide:              return EGNVerbDriverVerb::Unhide;
+	case EGNVerbDriverVerb::HoldBreath:        return EGNVerbDriverVerb::ReleaseBreath;
 	default:                                    return EGNVerbDriverVerb::None;
 	}
 }
@@ -689,11 +701,32 @@ float AGNVerbDriver::ResolveExpectedLoudness(AGNCharacter& Pawn, EGNVerbDriverVe
 		// can produce. See the header's correction (a).
 		return 0.0f;
 
+	case EGNVerbDriverVerb::Hide:
+		// THE QUIET BREATH, and it is the same "MAY" as Crouch: entering cover
+		// emits nothing on the entry frame, and while hidden the pawn breathes
+		// once per `BreathNoiseIntervalSeconds` at the latched loudness
+		// (GNCharacter.cpp:897-910). Read off the pawn's own latch, so a hide
+		// that was refused records 0 - the honest answer for a verb that did
+		// not happen. `bOutLogsNoise` stays false because the product writes no
+		// line for the quiet breath; only the FORCED EXHALE logs one, and that
+		// is not this verb.
+		return Pawn.GetHideBreathLoudness();
+
+	case EGNVerbDriverVerb::HoldBreath:
+		// 0 WHILE HELD, and that IS the verb: holding your breath is silence.
+		// The forced exhale at pool-empty is a FAILURE that fires only if the
+		// hold runs its full 5.0 s at the defaults, so quoting
+		// `StalkHearingThreshold` here would quote a noise the verb does not
+		// promise - unlike Jump, whose landing is inevitable and is therefore
+		// predicted above.
+		return 0.0f;
+
 	default:
-		// Peek, Listen, ToggleFlashlight, ReleaseFlashlight, Wait, None: none of
-		// them emits a noise event. Peek and Listen are silent by design - the peek
-		// spends battery, the listen spends stamina - and neither reaches the AI
-		// at all.
+		// Peek, Listen, ToggleFlashlight, ReleaseFlashlight, Unhide,
+		// ReleaseBreath, Wait, None: none of them emits a noise event. A
+		// voluntary release is silent by design (GNCharacter.cpp:2172-2175),
+		// and peek/listen spend battery and stamina respectively - neither
+		// reaches the AI at all.
 		return 0.0f;
 	}
 }
@@ -766,6 +799,22 @@ bool AGNVerbDriver::ReadBackState(AGNCharacter& Pawn, EGNVerbDriverVerb Verb) co
 	case EGNVerbDriverVerb::StopListen:
 		return !Pawn.IsListening();
 
+	// The DEFEND verbs read the pawn's own state, so a refused call - a hide
+	// with no volume in range, a breath hold outside cover or below the
+	// minimum pool - records 0 and the receipt names the refusal rather than
+	// echoing the request. Same rule as Jump's "the pawn accepted the request".
+	case EGNVerbDriverVerb::Hide:
+		return Pawn.IsHiding();
+
+	case EGNVerbDriverVerb::Unhide:
+		return !Pawn.IsHiding();
+
+	case EGNVerbDriverVerb::HoldBreath:
+		return Pawn.IsHoldingBreath();
+
+	case EGNVerbDriverVerb::ReleaseBreath:
+		return !Pawn.IsHoldingBreath();
+
 	default:
 		return false;
 	}
@@ -792,7 +841,8 @@ void AGNVerbDriver::BeginBeat(int32 BeatIndex, float AtScriptSeconds)
 
 	// A HOLD-CHANNEL ROW WITH NO DURATION IS AN INSTANT, NOT A LATCH (RV10-F5).
 	// The schema at the top of the header says `DurationSeconds <= 0` is INSTANT,
-	// and a `Crouch`/`Walk`/`HoldFlashlight` row left at the default 0 used to
+	// and a `Crouch`/`Walk`/`HoldFlashlight`/`Hide`/`HoldBreath` row left at the
+	// default 0 used to
 	// become the active hold regardless: expiry requires a positive duration and
 	// the terminal condition waits on `bAnyHoldActive`, so one such row kept its
 	// verb applied for the rest of the night and delayed `verbdriver FINISHED` to
@@ -815,7 +865,8 @@ void AGNVerbDriver::BeginBeat(int32 BeatIndex, float AtScriptSeconds)
 		else
 		{
 			// Nothing was running, and the row STILL APPLIES ITS OFF SIDE. A
-			// `StopSprint`/`UnCrouch`/`StopPeek`/`StopListen`/`ReleaseFlashlight` row
+			// `StopSprint`/`UnCrouch`/`StopPeek`/`StopListen`/`ReleaseFlashlight`/
+			// `Unhide`/`ReleaseBreath` row
 			// is an explicit request to put the pawn in the off state; recording it
 			// without the call left an externally latched state untouched while the
 			// log claimed the stop (RV10-F2). Recorded AFTER the call so
@@ -880,6 +931,18 @@ void AGNVerbDriver::BeginBeat(int32 BeatIndex, float AtScriptSeconds)
 		break;
 	case EGNVerbDriverVerb::ReleaseFlashlight:
 		Pawn->SetFlashlight(false);
+		break;
+	case EGNVerbDriverVerb::Hide:
+		Pawn->SetHiding(true);
+		break;
+	case EGNVerbDriverVerb::Unhide:
+		Pawn->SetHiding(false);
+		break;
+	case EGNVerbDriverVerb::HoldBreath:
+		Pawn->SetHoldingBreath(true);
+		break;
+	case EGNVerbDriverVerb::ReleaseBreath:
+		Pawn->SetHoldingBreath(false);
 		break;
 	case EGNVerbDriverVerb::Walk:
 		// No call here on purpose. Movement is applied by ReapplyActiveHolds on the
@@ -1006,6 +1069,12 @@ void AGNVerbDriver::ApplyOffSideVerb(AGNCharacter& Pawn, EGNVerbDriverVerb Verb)
 		break;
 	case EGNVerbDriverVerb::ReleaseFlashlight:
 		Pawn.SetFlashlight(false);
+		break;
+	case EGNVerbDriverVerb::Unhide:
+		Pawn.SetHiding(false);
+		break;
+	case EGNVerbDriverVerb::ReleaseBreath:
+		Pawn.SetHoldingBreath(false);
 		break;
 	case EGNVerbDriverVerb::UnCrouch:
 		Pawn.UnCrouch();
@@ -1200,11 +1269,14 @@ void AGNVerbDriver::ReapplyActiveHolds()
 		++ChannelHoldTicks[2];
 	}
 
-	// Crouch, Peek, Listen and Flashlight are deliberately NOT re-asserted. They
-	// are latched state setters whose effect persists until something changes it,
-	// so a second call per frame would be a redundant write at best - and for
-	// Peek and Listen, a repeated `SetPeeking(true)` would extend nothing while
-	// adding a second refusal path to reason about.
+	// Crouch, Peek, Listen, Flashlight, Hide and HoldBreath are deliberately NOT
+	// re-asserted. They are latched state setters whose effect persists until
+	// something changes it, so a second call per frame would be a redundant
+	// write at best - and for Peek and Listen, a repeated `SetPeeking(true)`
+	// would extend nothing while adding a second refusal path to reason about.
+	// The same holds twice over for the two DEFEND verbs: a repeated
+	// `SetHoldingBreath(true)` would be silently swallowed by its idempotency
+	// guard, and a repeated `SetHiding(true)` likewise.
 	//
 	// The function therefore takes no clock: nothing here reads one, and the old
 	// `(void)AtScriptSeconds` parameter was dressing around a parameter that had
@@ -1618,7 +1690,11 @@ namespace GNVerbDriverPrivate
 			return true; // no game world yet; the front end may still be starting
 		}
 
-		for (TActorIterator<AGNVerbDriver> It(World); It; ++It)
+		// Re-arm the first existing driver and return. Written as an `if`, not a
+		// for/break: the loop's increment could never execute, and clang's
+		// -Wloop-analysis says so correctly. Same search, no unreachable increment.
+		TActorIterator<AGNVerbDriver> It(World);
+		if (It)
 		{
 			AGNVerbDriver* const Existing = *It;
 			// Re-arm in place rather than spawning a rival. Two drivers would both

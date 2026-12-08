@@ -29,16 +29,16 @@ that loved a man and did not notice he died.
 
 | Parameter | Value | Where |
 |---|---|---|
-| `FlashlightIntensity` | **26 000** | `GNCharacter.h:165`; applied in `SetFlashlight` `:393`. ⚠ **It used to be read NOWHERE**, so the torch never lit while the AI worked from it the whole game (it reads the boolean `bIsFlashlightOn`) |
-| `FlashlightRange` | **2 400** (= 24 m) | `GNCharacter.h:169`, accessor `GetFlashlightRange()` `:75`. ⚠ The spot in the constructor sets `AttenuationRadius = 2800` (`:56`) — **two different numbers, do not conflate them** |
-| `WalkSpeed` / `SprintSpeed` | **240** / **400** | `GNCharacter.h:174`, `:185` |
-| `MaxWalkSpeedCrouched` | **110** | `GNCharacter.cpp:68` |
-| `JumpZVelocity` | **480** | `GNCharacter.cpp:112`; with `AirControl = 0.30` (`:120`) this gives 235 cm per walking jump, 392 cm sprinting |
-| `bCanWalkOffLedges` | **true** | `GNCharacter.cpp:124` — required so that "fall = death" (`FallDeathHeight = 150`) is reachable on foot. ⚠ **This refutes `LEVEL_BUILD_MASTER.md:460-464`**, which claims the player has no ledge guard; `level_tower_spec_2026-09-27.md:51` already corrected it |
-| `CrouchedNoiseMultiplier` | **0.45** (2.22× quieter) | `GNCharacter.h:267`, applied `:523` |
-| Sprint is not in the base loop | gate: `bChaseActive` + `bSprintHeld` + not listening + not crouching + stamina > 0 | `GNCharacter.cpp:240-247` |
-| Stamina | pool **6 s**, recovery **12 s** (`:189`, `:194`) | 12 s linear from zero (`GNCharacter.cpp:156-157`) |
-| **Player capsule** | **r 34 / h 164** | `GNCharacter.cpp:42` `InitCapsuleSize(34.0f, 82.0f)` — **the number the navmesh broke on**; see [`ai-and-npc.md`](ai-and-npc.md) §2 |
+| `FlashlightIntensity` | **26 000** | `GNCharacter.h:980` `float FlashlightIntensity = 26000.0f;`; applied in `SetFlashlight` `GNCharacter.cpp:1625` `Flashlight->SetIntensity(bOn ? FlashlightIntensity : 0.0f);` (worktree). ⚠ **It used to be read NOWHERE**, so the torch never lit while the AI worked from it the whole game (it reads the boolean `bIsFlashlightOn`) |
+| `FlashlightRange` | **2 400** (= 24 m) | `GNCharacter.h:984` `float FlashlightRange = 2400.0f;`, accessor `GetFlashlightRange()` `GNCharacter.h:333` (worktree). ⚠ The spot in the constructor sets `AttenuationRadius = 2800` (`GNCharacter.cpp:68` `Flashlight->SetAttenuationRadius(2800.0f);`) — **two different numbers, do not conflate them** |
+| `WalkSpeed` / `SprintSpeed` | **240** / **400** | `GNCharacter.h:1103` `float WalkSpeed = 240.0f;`, `GNCharacter.h:1115` `float SprintSpeed = 400.0f;` (worktree) |
+| `MaxWalkSpeedCrouched` | **110** | `GNCharacter.cpp:80` `GetCharacterMovement()->MaxWalkSpeedCrouched = 110.0f;` (worktree) |
+| `JumpZVelocity` | **480** | `GNCharacter.cpp:163` `GetCharacterMovement()->JumpZVelocity = 480.0f;`; with `AirControl = 0.30` (`GNCharacter.cpp:171`) this gives 235 cm per walking jump, 392 cm sprinting (worktree) |
+| `bCanWalkOffLedges` | **true** | `GNCharacter.cpp:175` `GetCharacterMovement()->bCanWalkOffLedges = true;` (worktree) — required so that "fall = death" (`FallDeathHeight = 150`) is reachable on foot. ⚠ **This refutes `LEVEL_BUILD_MASTER.md:460-464`**, which claims the player has no ledge guard; `level_tower_spec_2026-09-27.md:51` already corrected it |
+| `CrouchedNoiseMultiplier` | **0.45** (2.22× quieter) | `GNCharacter.h:1615` `float CrouchedNoiseMultiplier = 0.45f;`, applied `GNCharacter.cpp:2333` `ComputeGaitLoudness(FootstepNoiseLoudness, CrouchedNoiseMultiplier,` (worktree) |
+| Sprint is not in the base loop | gate: `bChaseGateOpen` + `bSprintHeld` + not stamina-exhausted + not listening + not peeking + not hiding + not crouching | `GNCharacter.cpp:757-767` `const bool bWantsSprint = bChaseGateOpen && bSprintHeld && !bStaminaExhausted && !bListening && !bPeeking … && !bHiding && !IsCrouched();` (worktree) |
+| Stamina | pool **6 s**, recovery **12 s** (`GNCharacter.h:1122` `float SprintStaminaPool = 6.0f;`, `GNCharacter.h:1128` `float SprintStaminaRecovery = 12.0f;`) | 12 s linear from zero (`GNCharacter.cpp:693-694`: `RecoveryRate = SprintStaminaPool / Max(SprintStaminaRecovery, …)`) (worktree). ⛔ The old `:189`/`:194` were **key-array lines, not stamina** |
+| **Player capsule** | **r 34 / h 164** | `GNCharacter.cpp:54` `GetCapsuleComponent()->InitCapsuleSize(34.0f, 82.0f);` (worktree) — **the number the navmesh broke on**; see [`ai-and-npc.md`](ai-and-npc.md) §2 |
 
 **Noise radii:** walking is heard at **40 m**, sprinting at **120 m** — near suicide
 (`GDD.md:46`). Puddles are the rain's own mechanic: downpour masks footsteps (the hearing
@@ -56,10 +56,10 @@ test-harness gap, not a binding gap — the bindings and handlers exist and comp
 ## 4. Controls — bound in C++, verified in source
 
 `AGNCharacter` creates its own mapping context and all **8** actions **in the constructor**, not
-in `BeginPlay` — `Source/GrandpaNight/Character/GNCharacter.cpp:130` calls
-`InitializeInputBootstrap()`. The engine's call order is
+in `BeginPlay` — `Source/GrandpaNight/Character/GNCharacter.cpp:181` calls
+`InitializeInputBootstrap()` (worktree; `:130` at the 2026-09-30 pass). The engine's call order is
 `Constructor → PawnClientRestart → SetupPlayerInputComponent → BeginPlay`, so **`BindAction` runs
-before `BeginPlay`** (`:137-155`). The old code created actions in `BeginPlay`, so all the binds
+before `BeginPlay`** (worktree binds at `:972-996`; `:137-155` at the 2026-09-30 pass). The old code created actions in `BeginPlay`, so all the binds
 registered against `nullptr` and the pawn was immobile in PIE with a perfectly correct
 Enhanced Input setup.
 
@@ -76,11 +76,17 @@ a hard fatal (`UObjectGlobals.cpp:4880`) and takes the editor down at startup.
 | **Shift** (hold) | sprint — **chase only** | `GNIA_Sprint` (Boolean) | `:204` | `HandleSprintStart` / `End` → `SetSprintHeld` | `Started` + `Completed` (`:639-640`) |
 | **Space** | jump (release early = below apex) | `GNIA_Jump` (Boolean) | `:208` | `HandleJumpStart` / `End` → `Jump()` / `StopJumping()` | `Started` + `Completed` (`:641-642`) |
 | **Esc** | **pause / menu** (NEW 30.09) | `GNIA_Menu` (Boolean) | `:215` | `HandleMenuToggle` | `Started` (`:645`) |
-| **E** | ~~hide / hold breath~~ | — | — | ❌ **no code, no binding** | — |
+| **E** | ~~hide / hold breath~~ → **hide** (worktree, 2026-12-07) | `GNIA_Hide` (Boolean) | `GNCharacter.cpp:317` | `HandleHideToggle` → `SetHiding` | `Started` (`:988`) |
 
-> ⚠ **`E` is not bound — and that is a decision, not an oversight.** `EKeys::E` does not occur in
-> `GNCharacter.cpp` at all. Hiding from `GDD.md:48` has no state, no volume and no `SetHidden` in
-> the code. **8 actions, 11 `BindAction`, one context.**
+> ⚠ **`E` was not bound at the 2026-09-30 pass — and that was a decision, not an oversight.**
+> `EKeys::E` did not occur in `GNCharacter.cpp` at all then. Hiding from `GDD.md:48` had no state,
+> no volume and no `SetHidden` in the code. **8 actions, 11 `BindAction`, one context.**
+> ⛔ **SUPERSEDED IN THE CURRENT WORKTREE (2026-12-07, DEFEND lane):** `EKeys::E` now maps
+> `GNIA_Hide` (`GNCharacter.cpp:317`), the action is created at `:238`, bound at `:988`, and
+> `bHiding`/`SetHiding` are live throughout the file. The worktree creates **10** actions
+> (`MakeAction` `:233-241` ×9 + `MenuAction` `:331`) and makes **14** `BindAction` calls
+> (`:972-996`) — the extra verb and binds are the hide verb and peek. The counts in the blockquote
+> and in the table's `MapKey`/`Event` columns are the 2026-09-30 state.
 > **`Space` is jump**, deliberately: the comment at `:205-208` records that the previous key
 > layout had **no jump key at all**, and that this was survivable only because `JumpZVelocity`
 > was 0.
@@ -97,6 +103,14 @@ it was missed) and **11 binds at `:633-645`**. `AGENTS.md` §4 carried the older
 ⚠ This is the third time these two numbers have been cited from memory. **They are countable in
 five seconds; do not inherit them.**
 
+> ⛔ **RE-MEASURED 2026-12-07 IN THE CURRENT WORKTREE — the block above is the 2026-09-30 state,
+> not today's.** Worktree `GNCharacter.cpp` is 2 943 lines: **10** actions at `:233-241`
+> (9 `MakeAction`) + `:331` (`GNIA_Menu`), `MapKey` block `:302-332`, and **14** `BindAction`
+> calls at `:972-996`. The two added actions versus 09-30 are `GNIA_Peek` (`:237`) and
+> `GNIA_Hide` (`:238`). At **HEAD `b0cb55e`** the same file is 2 368 lines with the 09-30-era
+> 9 actions (`:226-233` + `:318`) and 13 binds (`:861-880`). Cite the worktree for anything
+> written into the shipped tree, and say which tree the number came from.
+
 ## 5. Difficulty
 
 `Research/DIFFICULTY_MODEL.md` and `Research/CHASE_SPECS.md` are the design documents. Player-side:
@@ -105,7 +119,7 @@ fatal. **A panicked sprint costs twice a clean one.**
 
 > ⚠ **One open conflict, flagged not silently dropped:** the Tower/Home spec
 > (`LEVELS_TOWER_HOMEDAWN_SPEC.md:396`) asks for breath-hold recovery of **8.0 s**, but
-> `GNCharacter.h:167` and `CHASE_SPECS.md:100` both say **12.0 s**. The 12.0 figure is
+> `GNCharacter.h:1128` `float SprintStaminaRecovery = 12.0f;` (worktree) and `CHASE_SPECS.md:100` both say **12.0 s**. The 12.0 figure is
 > preferred, for one reason: **there is one stamina bar, so there can be one recovery rate.**
 > Two rates on one bar means the bar's meaning changes depending on which drain last emptied it,
 > and the player cannot learn it. 12.0 is also what the C++ header states, and the spec predates

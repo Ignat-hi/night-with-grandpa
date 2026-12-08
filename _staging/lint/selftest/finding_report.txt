@@ -1,0 +1,29 @@
+Night with Grandpa - clang-tidy lint receipt
+==============================================
+GeneratedUtc:   2026-12-07T07:23:20.2983601Z
+Verdict:        FAIL
+ExitCode:       1
+Findings:       2
+DbPath:         E:\GNight\_staging\lint\selftest\finding\compile_commands.json
+DbTimestampUtc: 2026-12-07T07:07:08.4441843Z
+SourceRoot:     E:\GNight\_staging\lint\selftest\finding
+ConfigFile:     E:\GNight\.clang-tidy
+ClangTidy:      E:\!projects\clang\bin\clang-tidy.exe
+ClangVersion:   LLVM version 23.1.1
+Runner:         run-clang-tidy (python C:\Program Files\Python313\python.exe)
+Jobs:           8
+SourceFiles:    1
+FilesLinted:    1
+RunnerExitCode: 1
+TimedOut:       False
+
+## Findings by check
+       1  bugprone-use-after-move
+       1  clang-analyzer-core.NullDereference
+
+## Findings by file
+       2  E:/GNight/_staging/lint/selftest/finding/finding.cpp
+
+## Findings detail (max 200 of 2)
+  E:/GNight/_staging/lint/selftest/finding/finding.cpp:10:12: error [clang-analyzer-core.NullDereference] Dereference of null pointer (loaded from variable 'p')
+  E:/GNight/_staging/lint/selftest/finding/finding.cpp:17:29: error [bugprone-use-after-move] 'a' used after it was moved

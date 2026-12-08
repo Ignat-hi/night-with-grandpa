@@ -34,8 +34,8 @@ have produced a silent no-op that reads exactly like a fix.**
 | The claim | Why it is false |
 |---|---|
 | the live value was 190 | **It was 144.** Height 144, radius 35 |
-| the values were "explicit … serialised on the actor" | **144 is the engine constructor default, so no agent value was ever serialised at all.** `Engine/Source/Runtime/Engine/Private/AI/Navigation/NavigationTypes.cpp:26-27` — `FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f`, the default-argument pair of `FNavDataConfig` (`NavigationTypes.h:539`) |
-| 35/190 were the right numbers | **The correct authored value is 44/192**, matched to `BP_Threat`'s collision capsule (`GNThreat.cpp:44` `InitCapsuleSize(44.0f, 96.0f)` → 44 r / 192 h) |
+| the values were "explicit … serialised on the actor" | **144 is the engine constructor default, so no agent value was ever serialised at all.** `Engine/Source/Runtime/Engine/Private/AI/Navigation/NavigationTypes.cpp:26-27` — `FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f`, the default-argument pair of `FNavDataConfig` (`NavigationTypes.h:540` in UE 5.9) |
+| 35/190 were the right numbers | **The correct authored value is 44/196 at HEAD** (44/192 when this row was written), matched to the threat's collision capsule — `GNThreat.cpp:891` `InitCapsuleSize(44.0f, 98.0f)` → 44 r / 196 h; commit `fabf85f`. ⛔ `GNThreat.cpp:44` and the 192 were both stale |
 
 **And the location the fix was aimed at is a config property that does not exist.**
 
@@ -46,20 +46,24 @@ have produced a silent no-op that reads exactly like a fix.**
 > radius is. A different thing, and an easy one to mistake for the right one.
 >
 > The **correct** location is `[/Script/NavigationSystem.NavigationSystemV1] SupportedAgents` —
-> `UNavigationSystemV1::SupportedAgents`, a `TArray<FNavDataConfig>` (`NavigationSystem.h:418`),
-> which is what Project Settings › Navigation System › Supported Agents edits.
+> `UNavigationSystemV1::SupportedAgents`, a `TArray<FNavDataConfig>` (`NavigationSystem.h:423`
+> in UE 5.9), which is what Project Settings › Navigation System › Supported Agents edits.
 >
-> **And the engine says it outright.** `RecastNavMesh.cpp:4246`, verbatim:
+> **And the engine says it outright.** `RecastNavMesh.cpp:4782` in UE 5.9 (cited as `:4246` when
+> this entry was written), verbatim:
 > *"Changing AgentRadius directly on RecastNavMesh instance is unsupported. Please use Project
 > Settings > NavigationSystem > SupportedAgents to change AgentRadius."*
-> The comment above it (`:4240-4245`) gives the reason: a navmesh built on a hand-edited
+> The comment above it (`:4776-4781`) gives the reason: a navmesh built on a hand-edited
 > `AgentRadius` **is discarded during registration with the navigation system.** So the old rule
 > could not have worked even if it had been executed — the value set on the actor does not
 > survive.
 
 **Replacement rule:** `AGENTS.md` §2.4 · derivation: [`ai-and-npc.md`](ai-and-npc.md) §2.
-⚠ **Still `UNVERIFIED` that any agent value is correct in the running build** — nothing is
-authored in `NavigationSystemV1 > SupportedAgents` yet. `BUILD_REPORT.md` §0.13.9 item 4.
+✅ **The follow-up landed 2026-09-29 and is still in force at HEAD**: the values are authored in
+`NavigationSystemV1 > SupportedAgents` — `Config/DefaultEngine.ini:935` `!SupportedAgents=ClearArray`
+then `:936` `+SupportedAgents=(… AgentRadius=44.000000,AgentHeight=196.000000 …)`. A 5.8-era
+park bake receipt exists (`agent radius 44.0`); ⚠ **no 5.9 runtime bake has been measured**, so
+the live value on the new engine is `UNVERIFIED`. `BUILD_REPORT.md` §0.13.9 item 4.
 
 ## 3. 📷 The sky and factory brightness figures — measurement artifacts, not defects
 
@@ -90,9 +94,17 @@ Do not restate the false numbers in any document.
 ~~"`set_actor_transform` with only a scale is a scale-only change."~~
 **→ RETRACTED 2026-09-28.**
 
-**Omitted fields are treated as IDENTITY, not as "no change."** A scale-only call **silently
+~~**Omitted fields are treated as IDENTITY, not as "no change."**~~ A scale-only call **silently
 zeroed 27 factory actors** — location (0,0,0), rotation 0 — and returned success. Nothing in the
 log said otherwise.
+
+> ⛔ **MECHANISM CORRECTED AT HEAD 2026-12-07 — the rule survives, the explanation does not.**
+> On UE 5.9 an omitted field is seeded from the **declared C++ default**, not from identity:
+> `PyWrapperStruct.cpp:641` `PyGenUtil::ApplyParamDefaults(...)`, with the defaults imported at
+> `PyGenUtil.cpp:1514-1520`; `MakeTransform`'s `Scale` default is `FVector(1,1,1)`
+> (`KismetMathLibrary.h:3945`). **An omitted scale therefore cannot become `(0,0,0)`, and the
+> 27-actor zeroing is `UNEXPLAINED`** — do not cite this mechanism as its cause. **The
+> operational rule is unchanged and still sound: always send the complete transform.**
 
 **Rule: always send the complete transform.** Read the current transform, change the one field
 you mean, send all of it back. Detail: [`tooling-contracts.md`](tooling-contracts.md) §2.1.
@@ -116,7 +128,8 @@ dead."~~ **→ RETRACTED 2026-09-27.**
 
 **The plugin is installed** (`E:\GNight\Plugins\DLSS`, `log:2750` `PluginBaseDir
 E:/GNight/Plugins/DLSS`, `:2764` `nvngx_dlss.dll found`, package recorded in
-`DefaultEngine.ini:308-311` as `2026.09.15_UE5.8_DLSS4.5Plugin_v8.8.0.zip` with a SHA256). SR and
+`DefaultEngine.ini:372` as `2026.09.15_UE5.8_DLSS4.5Plugin_v8.8.0.zip` with a SHA256; worktree,
+the old `:308-311` are `r.GPUCrashDebugging` / `vr.*`). SR and
 RR are active (`log:543`, `:650-654`, `:2813`, `:3643`).
 
 **Why the original claim was wrong — a timestamp error smeared across nine lines in four docs:**
@@ -163,8 +176,12 @@ settings class"** — not "dead cvar". `rtx_kit_ue58_adoption_map.md:307-322`.
 Side effect of the removal: the VSM **page budget is already 4096** (`log:964`) — the project
 pays for what does not run. And `rt_evidence.md:80`, which recorded `r.RayTracing.Shadows=1` as
 live on 15.09, is stale — it predates the line removal.
-⚠ `DefaultDeviceProfiles.ini:278-280` claims VSM is in the `sg.*` groups — **false, grep gives
-0 matches.**
+✅ **CORRECTED 2026-12-07:** `DefaultDeviceProfiles.ini:278-280` does **not** claim VSM is in the
+`sg.*` groups — it says per-tier VSM cost is `r.Shadow.Virtual.Enable` in the `[ShadowQuality@N]`
+groups (0x02), which the menu outranks normally. The "claims … false, grep gives 0 matches"
+sentence described a version of the file that no longer exists. The `sg.*` grouping is not
+mentioned anywhere in `DefaultDeviceProfiles.ini`; the VSM cost lever it does name is
+`r.Shadow.Virtual.Enable`.
 
 ## 9. 🗺 "The whole level is a greybox" / "the levels are built, not greybox"
 
@@ -284,7 +301,8 @@ an incomplete file set is indistinguishable from a real null** — see standing 
 > all time.)* The `:3252` line above carries the same
 > conclusion from a line that is verifiably present. **Marked `UNVERIFIED`; do not quote the
 > resolve line as a log citation.** The quoted text is a **live format string** at
-> `GrandpaNightGameMode.cpp:196`, not a log observation — the binary *could* emit it, but never
+> `GrandpaNightGameMode.cpp:1004` (worktree; `:196` is a blank comment line, `:982` at HEAD),
+> not a log observation — the binary *could* emit it, but never
 > did in any retained session. `Saved\Logs\` is also actively rotating — a
 > `…-2026.09.28-23.14.04.log` quoted by
 > `Research/bpthreat_anim_2026-09-29.md` §6.3 no longer exists on disk.
@@ -325,17 +343,23 @@ eight members. See [`audio-and-music.md`](audio-and-music.md) §1.
 > ✅ **RE-CONFIRMED 10-01, and a near-miss next to it is now named.** The speaker ceiling stands
 > and is re-derived in this file's own config comment at `DefaultEngine.ini:612-613`.
 >
-> ⛔ **But `Config\DefaultEngine.ini:618-620` says something subtly wrong, and the wrongness is
-> load-bearing.** It reads: *"MaxChannels=96 was aspirational and unroutable. **8 is the real
-> ceiling and is also what `SPEAKER_Count` gives us, so the two now agree instead of lying.**"*
-> followed by `+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=8)`.
+> ⛔ **The config comment this note used to quote has since been REWRITTEN to retract itself —
+> dated correction 2026-12-07.** The old `Config\DefaultEngine.ini:618-620` read: *"MaxChannels=96
+> was aspirational and unroutable. **8 is the real ceiling and is also what `SPEAKER_Count` gives
+> us, so the two now agree instead of lying.**"* followed by
+> `+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=8)`. **That text is gone.** The worktree
+> config now says the opposite in its own comment: `:616` reads *"THE TWO 8s ARE UNRELATED, AND
+> SAYING THEY 'AGREE' WAS THE BUG"*, and `:620` reads *"comment that used to sit here ('8 is the
+> real ceiling…')"*. The live `QualityLevels` line is
+> `+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=32)` at **`:649`**, and the platform
+> value is `AudioMaxChannels=32` at **`:22`**.
 >
-> **They agree numerically and mean different things.** `AudioMaxChannels` /
-> `FAudioPlatformSettings::MaxChannels` is a **concurrent voice limit** — how many sounds may be
-> live at once — **not a speaker-layout count.** The layout ceiling is `SPEAKER_Count = 8`
-> (`AudioSpeakers.h:5-16`), and the two are unrelated quantities that happen to share a number.
-> The value at `:26` is `AudioMaxChannels=32`; the value at `:620` is `MaxChannels=8` **inside a
-> `QualityLevels` entry** (`FAudioQualitySettings`, `AudioSettings.h:89-90`).
+> **The principle that made the old comment dangerous still stands, and is now the config's own
+> wording:** `AudioMaxChannels` / `FAudioPlatformSettings::MaxChannels` is a **concurrent voice
+> limit** — how many sounds may be live at once — **not a speaker-layout count.** The layout
+> ceiling is `SPEAKER_Count = 8` (`AudioSpeakers.h:5-16`), and the two are unrelated quantities
+> that happen to share a number. The `MaxChannels` inside a `QualityLevels` entry is a voice cap
+> too (`FAudioQualitySettings`, `AudioSettings.h:89-90`).
 >
 > **So "fix `AudioMaxChannels=8`" is a misunderstanding and must not be applied.**
 > `Research\web_verify_wave_2026-09-30.md:38`, `:40`, `:156` (3 independent sources).
@@ -352,8 +376,10 @@ eight members. See [`audio-and-music.md`](audio-and-music.md) §1.
 **Nothing is imported, and the C++ makes zero sound-playback calls.** A grep for
 `PlaySoundAtLocation|PlaySound2D|USoundBase` over `Source\GrandpaNight\*.cpp` and
 `Source\GrandpaNight\Character\*.cpp` returns **0 matches**. The only audio the engine can emit
-today is the voice pack, via `GNVoiceSubsystem::PlayVoiceLine` (`GNVoiceSubsystem.cpp:487`), and
-only **4 of 22** voice lines have a hard-coded trigger (`GNThreat.cpp:371,376,382,387`).
+today is the voice pack, via `GNVoiceSubsystem::PlayVoiceLine` (`GNVoiceSubsystem.cpp:541` in the
+worktree; `:487` is a manifest-log comment), and
+only **4 of 22** voice lines have a hard-coded trigger (`GNThreat.cpp:1562,1567,1573,1578`,
+dispatched at `:1590`; the old `:371,376,382,387` are folded-log lines).
 
 **So the 61 non-voice files are unreachable from the engine, and 18 of the 22 voice lines are
 unreachable too.** Import is not the blocker; **wiring is.**
@@ -505,7 +531,8 @@ mixing a voice cap with a device channel count. `WindowsTargetSettings.h:96-99`,
 
 > ✅ **RE-CONFIRMED 10-01 with a sharper statement, because "no action" was right for the wrong
 > reason and that is how the next person gets it wrong.** `AudioMaxChannels=32` at
-> `DefaultEngine.ini:26` is a **concurrent voice limit**. The speaker-layout ceiling is
+> `DefaultEngine.ini:22` is a **concurrent voice limit** (worktree; the old `:26` is
+> `ReverbPlugin=Resonance Audio`). The speaker-layout ceiling is
 > `SPEAKER_Count = 8` (`AudioSpeakers.h:5-16`) and is **not adjustable by this setting at all** —
 > it is an enum size. `Research\web_verify_wave_2026-09-30.md:38`, `:40`, `:156`.
 >
@@ -556,20 +583,24 @@ the path. The animation plays.**
 
 | Belief | Reality |
 |---|---|
-| an anim delegate is missing `BlueprintAssignable` | **`GNThreat.h` has no anim delegate.** Zero `DECLARE_DYNAMIC_*` in the class; the module's only dynamic multicast delegate is voice, `GNVoiceSubsystem.h:79` |
-| a BP event node must be bound | the handover is **`BlueprintImplementableEvent`** — `GNThreat.h:246-253` — invoked **unguarded** at `GNThreat.cpp:501,463,492`, so an unimplemented one is a legal no-op |
+| an anim delegate is missing `BlueprintAssignable` | **`GNThreat.h` has no anim delegate.** Zero `DECLARE_DYNAMIC_*` in the class; the module's only dynamic multicast delegate is voice, `GNVoiceSubsystem.h:91` (declaration; `:191` is the `BlueprintAssignable` property — worktree, the old `:79` is a `UENUM` line) |
+| a BP event node must be bound | the handover is **`BlueprintImplementableEvent`** — `GNThreat.h:304-311` (the three at `:304`/`:307`/`:310`) — invoked **unguarded** at `GNThreat.cpp:1654` (`OnAttackLunge`), `:1684` (`OnScaredOff`), `:1693` (`OnStateChanged`), so an unimplemented one is a legal no-op. The old `:246-253` is a UHT/test-access comment and `:501,463,492` are nav-projection string fragments |
 | `animToPlay=None` means the animation is broken | **a FALSE NEGATIVE.** It reads `AnimationData.AnimToPlay`, which `PlayAnimation` never writes in 5.8 |
 
 > ✅ **CONFIRMED AND EXTENDED 2026-10-01 — this entry's conclusion is right and its evidence is
 > thin. `known-false-claims.md` §42 replaces the single log line with a 360-second PIE
 > measurement: 24 831 `threat anim play` lines, **24 831 `mode=1`, zero `mode=2`, zero
-> `live='None'`** (`_staging\H_runH_allgn.log`, L3302 → L28264). `PlayAnim` is C++-only
-> (`GNThreat.h:226`, call sites `GNThreat.cpp:1151`/`:1426`) and there is no anim
+> `live='None'`** (`_staging\H_runH_allgn.log`, L3302 → L28264). ⛔ **CORRECTED 2026-12-07:**
+> `PlayAnim` **IS now a `UFUNCTION`** — `GNThreat.h:226` is
+> `UFUNCTION(BlueprintCallable, Category = "Grandpa|Anim")` and `:227` is the declaration; it was
+> a plain C++ method when this entry was written, so "C++-only" is withdrawn. Its call sites are
+> `GNThreat.cpp:1749`/`:2170`, definition `:1752` (worktree; the old `:1151`/`:1426` are comments
+> and face-yaw code). There is still no anim
 > `BlueprintAssignable` to add — so the delegate hypothesis is **moot, not merely refuted**.
 >
 > 🔴 **And §42 names the defect that was hiding behind this one: the anim thrashes Idle↔Walk at
 > 68.97 switches/second** (24 829 switches over 360 s). The hysteresis at
-> `GNThreat.cpp:1401-1427` is not holding. **That is now the project's only known animation
+> `GNThreat.cpp:2144-2172` (`PlayAnim(..., true)` at `:2170`) is not holding. **That is now the project's only known animation
 > defect** — and nobody found it while looking for `animToPlay=None`.
 >
 > ⛔ **The citation at `:531` is a rotating-log citation and this file's own standing rule 14
@@ -580,8 +611,10 @@ the path. The animation plays.**
 
 > `[GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'`
 
-`mode=1` is `AnimationSingleNode` (`GNThreat.cpp:596`) and `live=` is read back off the
-`UAnimSingleNodeInstance` (`GNThreat.cpp:610-611`) — the only field that proves **playback**
+`mode=1` is `AnimationSingleNode` (`GNThreat.cpp:1788`
+`ThreatMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);`) and `live=` is read back off the
+`UAnimSingleNodeInstance` (`GNThreat.cpp:1802-1809`, `SingleNodeInstance` / `LiveAsset` and the
+`mode=%d live='%s'` log) — the only field that proves **playback**
 rather than intent. Read the log, not the property. See §12 for why the run itself was
 previously denied.
 
@@ -592,10 +625,13 @@ cited as the receipt for that does not exist.**
 > `threat nav projection FAILED threat='GNThreat_0' requested=(1500,0,0) snap_radius=200cm`
 > **appears in 0 of the 13 retained logs.** Swept this session:
 > `snap_radius` → 0, `nav projection` → 0, `rungs=` → 0 across all of `Saved\Logs\*.log`.
-> The quoted text is a **source comment** at `GrandpaNightGameMode.cpp:313-315`
+> The quoted text is a **source comment** at `GrandpaNightGameMode.cpp:1379-1380` in the worktree
+> (`:314-315` at HEAD; the old `:313-315` are the PlayerStart naming comment)
 > (`// PIE logged this line verbatim, twice…` — itself a false claim) and is repeated at
-> `GNThreat.cpp:46` and `:127-128`. The **live format string** at
-> `GrandpaNightGameMode.cpp:406` emits **`rungs=(%.0f,%.0f,%.0f)cm reason=%s`**, *not*
+> `GNThreat.cpp:51-57` (exact text `:55`; the old `:46` is `}` and `:127-128` are
+> `EGNNavRequestCause::Ok` cases). The **live format string** at
+> `GrandpaNightGameMode.cpp:1511` (HEAD `:1486`; the old `:406` is a `BP_Threat_C_0` comment)
+> emits **`rungs=(%.0f,%.0f,%.0f)cm reason=%s`**, *not*
 > `snap_radius=` — so the current binary **cannot** produce the quoted line. What was quoted
 > is a hand-edited mutation of a real format string, which is why it survived review.
 
@@ -713,8 +749,8 @@ line showing a successful projection on the first try.
 | **navmesh island disconnection** | The stated `cause`. Both endpoints land on *some* polygon; `travel=0` on the threat side and a valid `goal_nav_travel` say there is no **path** between them. |
 | **the goal `TargetPoint` sitting inside geometry** | Named by the log. A goal the walkability filter rejects projects to a nearby spot and then strands the path. |
 | **`ANavModifierVolume` / `NavArea_Null` coverage** | The likeliest concrete island-maker: a modifier volume in the park would carve a hole and split the mesh. |
-| **a stale bake** | Named by the log. The bake at `NightWithGrandpa.log:3836` is real and current, but a bake predating the last art pass is not refuted by the existence of a later one. |
-| ⛔ **the agent values** | **NOT the cause.** 44/192 is authored and baked, and the bake is in this very run: `NightWithGrandpa.log:3836` `RebuildAll building NavData: Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 44.0.` Do not reopen §2 of this file on the strength of a failure that is downstream of it. |
+| **a stale bake** | Named by the log. The then-current log showed the bake (`RebuildAll building NavData … agent radius 44.0.`), but a bake predating the last art pass is not refuted by the existence of a later one. ⚠ The specific line is gone — the live log reopens on every launch (AGENTS §2.4); cite the text, never the line. |
+| ⛔ **the agent values** | **NOT the cause.** 44/196 is authored at HEAD (44/192 at the time of that run), and the bake was in that very run: `RebuildAll building NavData: Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 44.0.` Do not reopen §2 of this file on the strength of a failure that is downstream of it. (The `:3836` this row used to carry is past EOF today — the log reopens on every launch.) |
 
 **Also retracted here:** "Grandpa never leaves spawn" (see §26). In this run he **does** leave
 it — `(0,0,96)` → `(53,-106,20)`, 141 cm — and *still* times out in `Wander`
@@ -740,7 +776,8 @@ stops"**, not "he never moves".
 format changed.**
 
 The earlier session was right to mark it `UNVERIFIED`, and for the right reason: the quoted text
-existed only in a **source comment** (`GrandpaNightGameMode.cpp:313-315`, itself a false claim
+existed only in a **source comment** (`GrandpaNightGameMode.cpp:1379-1380` in the worktree,
+`:314-315` at HEAD; the old `:313-315` is the PlayerStart naming comment, itself a false claim
 — see §26). There was no line to find. **That has changed.** The value is now real runtime output,
 and the binary emits it under two different names depending on which line is logging:
 
@@ -982,12 +1019,22 @@ seventh of its current contents. **Match on type and path, never on name alone.*
 
 > ⛔ **AND THE WHOLE QUESTION IS MOOT, 10-01 — see §44.** The three sequences exist; **the system
 > that would play them does not.** `PlayCutscene` has **zero callers**, `AGNShotDirectorActor` is
-> **never spawned** (only `TActorIterator`'d at `GrandpaNightGameMode.cpp:1819-1821`), and
-> `GNCutsceneReceiver.cpp:789` states the payload is INERT until a Director Blueprint binds an
+> **never spawned** (only `TActorIterator`'d at `GrandpaNightGameMode.cpp:3103-3105` in the
+> worktree; HEAD `:3078`; the old `:1819-1821` is post-sunrise code), and
+> `GNCutsceneReceiver.cpp:940` (worktree; `:789` is a `Cast`/`TObjectPtr` comment) states the
+> payload is INERT until a Director Blueprint binds an
 > Event Endpoint. **`bindings=1` and `binding_count 0` are both still on the record and neither is
 > withdrawn** — standing rule 16 is about not resolving contradictions, and this is not a
 > resolution. It is a demotion: **the contradiction stopped being load-bearing.** A camera cut is
 > not a cutscene, and settling the binding count would not make one play.
+
+> ⛔ **SUPERSEDED AT HEAD 2026-12-07 — the cuts now exist, are bound, and play.** All three
+> assets load with `cut_tracks=1 (root-list only=0) counted_cuts=1` and the totals read
+> `sections=3 bound=3` (`_staging/testrun_w99w5_nullrhi.log:4483-4486`); `CameraCutsAreBound`
+> is Success (`:4481`) and the assertions are non-vacuous (`GNCutsceneEndpointTests.cpp:389-407`).
+> The `binding_count 0` half was an instrument that walked the root track list — §50. And the
+> system is no longer inert: `SpawnCutsceneEndpoint()` has a caller since `8bd1597`
+> (`AGENTS.md` §4), with `mirrored_events=6` proven in PIE at `79c43d0`.
 
 ## 35. ⛔ "L_TowerNight and L_HomeDawn do not exist" — 30.09
 
@@ -1025,6 +1072,13 @@ playable" are two claims and this file used to conflate them in both directions.
 > `TP_Stairwell` and `Zone_Corridor` — *the names outlived the geometry*, which is a missing
 > mesh, not a wrong shell claim. `gameplay_home_2026-09-30.md` §1b.
 
+> ⛔ **BOTH NOW BAKE — SUPERSEDED AT HEAD 2026-12-07.** Tower:
+> `_staging/pie_L_TowerNight.log:3218` `RebuildAll building NavData … agent radius 44.0`
+> (⚠ `:2907` is the park's bake, logged for world `L_ParkNight`); §52 of this file. Home:
+> 418/441 on-mesh with a 441/441 park control — §40. What remains true is the sharper half:
+> **coverage fraction and island count are `UNVERIFIED`**, and the enclosing shells are still
+> missing.
+
 ## 36. ⛔ "Full LTO" — 30.09
 
 ~~"MSVC … `/Ox /Ot /GL` compile + `/LTCG` link, **full LTO** (`bAllowLTCG = true` in both
@@ -1057,7 +1111,7 @@ directly. Measured this session on
 | "`/GL` and `/LTCG` are in the response files" | ✅ **CONFIRMED** | link rsp **`:15`** is exactly `/LTCG`; the Shipping *compile* rsp `Shipping\Core\SharedPCH.Core.Cpp20.h.obj.rsp` carries `/Ox`, `/Ot`, `/GL`, `/GF`, `/Oi`, `/Ob2` |
 | "`/O2`" | ✅ **CONFIRMED ABSENT** | `/O2` occurs **0** times in the link rsp and **0** times in the compile rsp. The optimisation level is `/Ox /Ot`. **Do not read "whole-program optimised" as `/O2`** — it is not, and never was |
 | "the Shipping link consumes **22 prebuilt engine import libraries**" | ⛔ **RETIRED — WRONG LINK** | the Shipping link consumes **123** `.lib` entries, of which **ZERO** are engine modules. `_staging\b20.log`, the file this claim was read from, is **31 lines long** and is an **Editor**-target build; the 22 belongs to the **Editor** link's `UnrealEditor-*.lib` set. ⛔ **`b20.log` cannot measure the Shipping link at all** — it is the wrong log for the claim, which is exactly why it read clean and said nothing |
-| "**full** LTO" | ⛔ **REFUTED** | the link consumes **1 162** `.obj` (not 1 161), and `/GL`-status lives **inside** each object, never in the response file. **The "35 LTCG / 1 126 non-LTCG" split is `UNVERIFIED` in this lane.** What *is* established: engine code arrives as those 1 162 `.obj` and **0** engine-module import libraries, so **LTO does not cross the engine boundary at all** |
+| "**full** LTO" | ⛔ **REFUTED** | the link consumes **1 162** `.obj` in this lane's read — another pass counts **1 161**, so **the object count is `UNRESOLVED`** (`_staging/roadmap/v_conflicts.md` #17; a link response file or a fresh `/VERBOSE` link settles it) — and `/GL`-status lives **inside** each object, never in the response file. **The "35 LTCG / 1 126 non-LTCG" split is `UNVERIFIED`.** What *is* established: engine code arrives as those `.obj` and **0** engine-module import libraries, so **LTO does not cross the engine boundary at all** |
 
 **Zero engine modules, with the instrument proven on a positive control.** The engine-module sweep
 (basename matching `^(UnrealEditor|UnrealGame|Engine|Core|CoreUObject|EngineSettings)` over all
@@ -1082,21 +1136,40 @@ instrument answered a question nobody asked it.**
 **Gaps, stated rather than filled.** The **35 / 1 126 LTCG split is `UNVERIFIED` here** — no object
 carries a readable LTCG attribute without a linker-aware tool, and the **Editor** link's response
 file **does not exist on this machine** (`*.exe.rsp` under `Intermediate\Build\Win64` returns the
-Shipping file and nothing else), so the **22** cannot be re-derived here either. ⛔ **Quote 1 162,
-123, 0 and `/Ox /Ot`; leave the split open rather than replacing one unverified number with
-another.**
+Shipping file and nothing else), so the **22** cannot be re-derived here either. ⛔ **Quote 123, 0
+and `/Ox /Ot`. The object count (1 161 vs 1 162) and the LTCG split are `UNRESOLVED` — settle
+them from a link response file or a fresh `/VERBOSE` link, and do not quote either count as
+current.**
 
 ## 37. ⛔ "GN_Cloth is a cloth asset" / "the cloak is pinned 26.7%" — 30.09
+
+> ⛔ **SUPERSEDED AT HEAD 2026-12-07 — a cloth asset DOES exist and is bound; its CONSTRAINTS
+> are the open defect.** `Content/GN_Character/CA_GN_Cloak.uasset` is a `ChaosClothAsset`
+> (1 401 344 B at HEAD; the E1 repair lane's working-tree save measures **1 406 888 B**, mtime
+> 2026-12-07 11:52). `GN_Cloth.uasset` remains the material (11 921 B). The w98 repair that
+> authored 4 330 tethers on a 1 275 734 B asset was **wiped by the v4 cloak re-import
+> (`b7f214f`)**: the suite reads `tethers=3023 untethered=693 bad_anchor=3023`
+> (`_staging/testrun_w99w5_nullrhi.log:3878`) and `SimConstraintsAreAuthored` is **red**
+> (`:3876`). **The repair is not current until it is committed:** an E1 re-run against the
+> uncommitted working-tree asset measures **270 found / 269 Success / 1 Fail**, with
+> `SimConstraintsAreAuthored` **Success** and `tethers=3716`
+> (`_staging/testrun_w99e1_nullrhi.log.copy:3864`, `:3801`), and the asset at 1 406 888 B.
+> ⛔ **It measures the working tree, not HEAD.** Existence is green at HEAD:
+> `AssetIsAClothAssetNotAMaterial` `:3818`, `AssetHasSimulationData` `:3811`,
+> `SimStaysFiniteAndSeated` `:3928`.
 
 ~~"`GN_Cloth` … material … the cloak is a cloth sim; the sim mesh is 26.7% pinned (2 757 of
 10 330 verts)."~~ → **Partly retracted, and the pin figure needs re-measuring before use.**
 
-**`GN_Cloth.uasset` is 13 797 B and is a MATERIAL**, sitting beside four textures it owns
+**`GN_Cloth.uasset` is a MATERIAL** — 11 921 B at HEAD (13 797 B when this entry was written) —
+sitting beside four textures it owns
 (`T_GNCloth_BaseColor` 1 576 057 B, `T_GNCloth_Normal` 3 240 473 B, `T_GNCloth_ORM`
-3 004 673 B, `T_GNCloth_BaseColor_Dark` 1 066 182 B). **There is no cloth simulation asset in the
-project at all.** So every line reading "the cloak must drape" or "`chaos_cloth_setup_spec`
+3 004 673 B, `T_GNCloth_BaseColor_Dark` 1 066 182 B).
+~~**There is no cloth simulation asset in the project at all.**~~ **SUPERSEDED — `CA_GN_Cloak`
+exists (see the HEAD block above).** ~~So every line reading "the cloak must drape" or "`chaos_cloth_setup_spec`
 assumes a hanging sheet" is a plan against an asset that does not exist. The lane starts from
-nothing.
+nothing.~~ → **SUPERSEDED: see the HEAD block above — `CA_GN_Cloak` exists now; the cloth lane
+started after this entry was written.**
 
 **The 26.7 % pin figure is now suspect, and that is the more useful half.** **`obj_text` writes
 no vertex colours at all.** Chaos Cloth imports pin weights from **vertex colour R**. With no
@@ -1148,7 +1221,9 @@ LogGameMode: Warning: SpawnDefaultPawnAtTransform: Couldn't spawn Pawn of type G
 Same shape in `_staging\H_runK_allgn.log` at `elapsed=0.04s`. `player=(0,0,0)` is the world
 origin; `contact=0cm` with `outcome=Captured` is **a capture of nothing** — the lose-gate fired
 on zero distance because there was no distance. **The night still won**, because the win
-resolves on `CurrentGameHour >= 6.0f` (`GrandpaNightGameMode.cpp:950-961`) and a world with no
+resolves on `CurrentGameHour >= 6.0f` (`GrandpaNightGameMode.cpp:1812`
+`ResolveWin(FName(TEXT("dawn_timer")));` — worktree; HEAD `:1787`; the old `:950-961` is the
+audio-director two-step helper) and a world with no
 pawn satisfies that perfectly.
 
 **Fixed, with a receipt tight enough to be a coordinate match:**
@@ -1248,8 +1323,11 @@ world from /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight to
 | … **`live='None'`** | **0** |
 | window | **360 s** — the whole night |
 
-`mode=1` is `AnimationSingleNode`, set at `GNThreat.cpp:1190`; `live=` is read off the
-single-node instance at `GNThreat.cpp:1204` and printed at `:1206-1211`. L3302 verbatim:
+`mode=1` is `AnimationSingleNode`, set at `GNThreat.cpp:1788`
+(`SetAnimationMode(EAnimationMode::AnimationSingleNode)`); `live=` is read off the
+single-node instance at `GNThreat.cpp:1802-1809` (`SingleNodeInstance` / `LiveAsset` and the
+`mode=%d live='%s'` log). Worktree pointers: the old `:1190`/`:1204`/`:1206-1211` are
+mesh-name and log-severity comments. L3302 verbatim:
 `threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'`.
 Three further PIE runs agree (`H_runI` 12 932 / `H_runK` 3 748 / `H_runL` 492, all `mode=1`,
 all 0 `live='None'`).
@@ -1259,19 +1337,25 @@ all 0 `live='None'`).
 That is a headless test world with no mesh resolved. **A receipt is only as good as the world it
 came from** — the same lesson as §39 in a different hat.
 
-**The delegate hypothesis is moot, and here is why, re-derived this session:** `PlayAnim` is a
-plain C++ method, `GNThreat.h:226`, **not** a `UFUNCTION`; its only two call sites are C++
-(`GNThreat.cpp:1151`, `:1426`); `GNThreat.h:205-207` says in its own words *"There is also no
+**The delegate hypothesis is moot, and here is why.** ⛔ **CORRECTED 2026-12-07: `PlayAnim` IS a
+`UFUNCTION` now** — `GNThreat.h:226` is `UFUNCTION(BlueprintCallable, Category = "Grandpa|Anim")`
+and `:227` the declaration; it was a plain C++ method when this paragraph was written, so
+"not a `UFUNCTION`" is withdrawn. Its two call sites are `GNThreat.cpp:1749`/`:2170`, definition
+`:1752` (worktree; the old `:1151`/`:1426` are comments and face-yaw code). What still holds:
+`GNThreat.h:205-207` says in its own words *"There is also no
 `BlueprintAssignable` delegate on … the handover is a `BlueprintImplementableEvent` call-out,
-not a binding"*; and the header lists the absence at `GNThreat.h:200` (*"absent: `PlayAnim`,
-`PlayAnimForState`, and the category `Grandpa|Anim`"*). The only
-`BlueprintImplementableEvent`s on the class are State/Attack/Retreat (`GNThreat.h:276`/`:279`/
-`:282`) — **none is anim.**
+not a binding"*; and the header lists the absence at `GNThreat.h:201` (*"absent: `PlayAnim`,
+`PlayAnimForState`, and the category `Grandpa|Anim`"* — the old `:200` is the asset-name line
+directly above). The only
+`BlueprintImplementableEvent`s on the class are State/Attack/Retreat
+(`GNThreat.h:304`/`:307`/`:310`; the old `:276`/`:279`/`:282` are `UPROPERTY` lines) — **none is
+anim.**
 
 ### 🔴 THE DEFECT THAT REPLACED IT: the animation thrashes Idle↔Walk at 68.97 switches/second
 
-**24 829 Idle↔Walk switches across 360 s.** The hysteresis at `GNThreat.cpp:1401-1427` (ending
-in `PlayAnim(bShouldPatrol ? AnimPatrol : AnimWander, true)` at `:1426`) **is not holding.** A
+**24 829 Idle↔Walk switches across 360 s.** The hysteresis at `GNThreat.cpp:2144-2172` (ending
+in `PlayAnim(bShouldPatrol ? AnimPatrol : AnimWander, /*bLooping*/ true)` at `:2170`) **is not
+holding** (worktree; the old `:1401-1427` is face-yaw code). A
 2.97 s idle clip and a 1.30 s walk clip, each restarted about every 14 ms, read as a
 **vibrating** antagonist rather than a walk, for the entire night. One 27-line block.
 
@@ -1282,29 +1366,40 @@ where the right answer would have been looked for.** For a session the search wa
 ## 43. ⛔ "Stalk/Charge are unproven at runtime" — they are unreachable by construction — 10-01
 
 **Not a sampling accident. A gate.** `AGNThreat::OnPerceptionUpdated` is at
-`GNThreat.cpp:1266`, and both promotions are loudness-gated:
+`GNThreat.cpp:1864` (worktree; HEAD `:1759`; the old `:1266` is a capsule-top comment), and both
+promotions are loudness-gated:
 
 ```
-GNThreat.cpp:1293   const bool bLoudEnoughToCharge = bChargeOnLoudNoise …
-GNThreat.cpp:1295   const bool bLoudEnoughToStalk  = LastNoiseLoudness >= StalkHearingThreshold;
-GNThreat.cpp:1303   SetState(EGNThreatState::Charge);
+GNThreat.cpp:1891   const bool bLoudEnoughToCharge = bChargeOnLoudNoise …
+GNThreat.cpp:1893   const bool bLoudEnoughToStalk  = LastNoiseLoudness >= StalkHearingThreshold;
+GNThreat.cpp:1901   SetState(EGNThreatState::Charge);
 ```
+
+(The old `:1293`/`:1295`/`:1303` are the mesh-scale log lines and a `SetCollisionProfileName`
+comment.)
 
 **Every emitter in the module is a player action** — the only two `ReportNoiseEvent` call sites
-are `GNCharacter.cpp:1620` and `:1625`, budgeted at `GNCharacter.h:1054` (footstep 0.55),
-`:1079` (landing 0.90), `:723` (sprint ×3.0 ⇒ 1.65), `:681` (dying torch 0.35).
+are `GNCharacter.cpp:2856` and `:2861` in the worktree (HEAD `:2291`/`:2296`; the old
+`:1620`/`:1625` are flashlight-modulation lines), budgeted at `GNCharacter.h:1611`
+(`FootstepNoiseLoudness = 0.55f`), `:1636` (`LandingNoiseLoudness = 0.9f`), `:1133`
+(`SprintNoiseLoudnessMultiplier = 3.0f` ⇒ 1.65), `:1091`
+(`DyingFlashlightNoiseLoudness = 0.35f`) — all worktree; the old `:1054`/`:1079`/`:723`/`:681`
+are blank or unrelated lines.
 
 > **A pawn that does not move emits nothing.** Six logged chase beats, zero occurrences of
 > `Stalk` or `Charge` — and §39's receipts are six chase beats with players at `(0,0,0)` and
 > `stamina=0.00/6.00`.
 
 **The same gate blocks two more features nobody had connected to it:** the **flashlight-beam
-kill** (resolves at `GNThreat.cpp:1608` `SetState(EGNThreatState::Attack);` — reaching an
+kill** (resolves at `GNThreat.cpp:2264` `SetState(EGNThreatState::Attack);` in the worktree —
+proximity kill at `:2320-2323`; the old `:1608` is the "single funnel" comment — reaching an
 Attack requires being Stalked, which requires being heard) and **battery drain** (the 0.35 dying
 flashlight is the cheapest wake in the table and needs a pawn too).
 
-**And `expectedState` is a logged field, not a command.** `GrandpaNightGameMode.cpp:1499-1500`
-is a `UE_LOG` inside `StartChaseBeat`; the beat's `ExpectedThreatState` is **never written to
+**And `expectedState` is a logged field, not a command.** `GrandpaNightGameMode.cpp:2626`
+(worktree; HEAD `:2601`; the old `:1499-1500` is the nav-projection retry comment) is the
+`chase start … expectedState=%s` `UE_LOG` inside `StartChaseBeat` (definition `:2561`); the
+beat's `ExpectedThreatState` is **never written to
 the threat actor by anything.** Reading `expectedState=Charge` as "the game wanted him in
 Charge" reads a column header as data.
 
@@ -1314,25 +1409,29 @@ the observation was always going to come out that way.*
 
 ## 44. ⛔ "The cutscenes exist with `bindings=1`" — the assets exist, the system is INERT — 10-01
 
-**`PlayCutscene` has ZERO callers.** Whole-module grep: `GNShotDirector.cpp:139` is the
-*definition*; `GNShotDirector.h:161` the declaration; every other hit is a comment or a
+**`PlayCutscene` has ZERO callers.** Whole-module grep: `GNShotDirector.cpp:142` is the
+*definition* (worktree; HEAD `:140`; the old `:139` is a `// Public API` banner);
+`GNShotDirector.h:185` the declaration (the old `:161` is a
+`UPROPERTY(EditAnywhere…)` line); every other hit is a comment or a
 `UPROPERTY` naming it. **Not one call site.**
 
 **The director actor is searched for, never spawned.** `AGNShotDirectorActor` appears 20 times:
 19 are its own out-of-line definitions, and the twentieth is
-`GrandpaNightGameMode.cpp:1819-1821` — a **`TActorIterator`**, i.e. a *search* for an actor
+`GrandpaNightGameMode.cpp:3103-3105` (worktree; HEAD `:3078`; the old `:1819-1821` is
+post-sunrise code) — a **`TActorIterator`**, i.e. a *search* for an actor
 expected to already exist, inside a "stop any live cutscene" path. There is no
 `SpawnActor<AGNShotDirectorActor>` in the module. **The class that plays the cutscenes has never
 been placed in any of the four levels.**
 
 **And the receiver says the payload is inert, in its own log line**
-(`GNCutsceneReceiver.cpp:789`):
+(`GNCutsceneReceiver.cpp:940` in the worktree; `:789` is a `Cast`/`TObjectPtr` comment):
 
 > `[GNLog] cutscene console: no UGNCutsceneReceiver in the world - a payload is INERT until a
 > Director Blueprint adds an Event Endpoint on the sequence's event track and points it at
 > OnCutsceneEvent`
 
-⛔ **Citation correction:** this line is in `GNCutsceneReceiver.**cpp**:789`, not `.h:789`. The
+⛔ **Citation correction:** this line is in `GNCutsceneReceiver.**cpp**:940` in the worktree
+(`:789` at the time of the original correction), not `.h:789`. The
 header carries the contract (`:26`, `:67`, `:114`, `:139`, `:144`); this string is in the
 implementation. **Filing a citation against the wrong file is how a citation dies quietly.**
 
@@ -1344,6 +1443,12 @@ contradiction is still on the record — but it is no longer the question anyone
 **Lesson:** *an asset existing is not a system existing.* Three `.uasset` files, a 500-line
 director class, and a receiver component, with **zero** of them connected. `AGENTS.md` §4 listed
 the cutscenes as "🚧 3 cutscenes now exist"; that is true and it is not a cutscene.
+
+> ⛔ **SUPERSEDED AT HEAD — the Sequencer path is connected.** `8bd1597` gave
+> `AGrandpaNightGameMode::SpawnCutsceneEndpoint()` a caller in `BeginPlay`, and a 360 s PIE night
+> logs `cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=6` (`79c43d0`).
+> ⚠ `PlayCutscene` on `AGNShotDirectorActor` still has zero callers, and that is deliberate: it
+> is a separate C++ shot-list system, not the Sequencer endpoint. `AGENTS.md` §4.
 
 ## 45. ⛔ "`EditorStartupMap`" — never documented anywhere, and it cost a week — 10-01
 
@@ -1655,14 +1760,26 @@ header `:766` … 864 lines."~~ → **→ ALL FIVE POINTERS ARE WRONG. Re-read t
 `!SupportedAgents=ClearArray` · `:896` `+SupportedAgents=(Name="Default", … AgentRadius=44.000000,
 AgentHeight=192.000000 …)`.
 
-**The values are correct and the bake is real — only the pointers moved.** `:896` still carries
-**44 / 192**, and `Config\DefaultEngine.ini:814`'s `bForceRebuildOnLoad=True` still forces the
-re-bake. ⛔ **A reader following `AGENTS.md` §2.4 to `:816` lands on a comment and would reasonably
+**The values are correct and the bake is real — only the pointers moved.** At 10-04, `:896`
+carried **44 / 192**, and `Config\DefaultEngine.ini:814`'s `bForceRebuildOnLoad=True` forced the
+re-bake. ⛔ **Re-pointed 2026-12-07: at HEAD the setting is `:888`** (`bForceRebuildOnLoad=True`;
+`:814` is now an `FNavDataConfig` comment), and the `SupportedAgents` pair the block above calls
+`:895-896` is `:935-936` under the `[/Script/NavigationSystem.NavigationSystemV1]` header at
+`:890`, with `AgentHeight=196.000000`. ⛔ **A reader following `AGENTS.md` §2.4 to `:816` lands on a comment and would reasonably
 conclude the navmesh config is missing.** That is the most expensive possible failure mode for a
 stale pointer: it does not look like an error, it looks like an absence.
 
 This is standing rule 20's fourth instance and its largest: *a value that never moved can still be
 cited at a line that moved.* **Re-read `DefaultEngine.ini` before citing any line in it.**
+
+> ⛔ **RE-POINTED AGAIN AT HEAD 2026-12-07 — the file is now 938 lines, and the 10-04 "real
+> pointers" are themselves dead.** `bForceRebuildOnLoad=True` **`:888`** ·
+> `[/Script/NavigationSystem.NavigationSystemV1]` **`:890`** · `!SupportedAgents=ClearArray`
+> **`:935`** · `+SupportedAgents=(… AgentRadius=44.000000,AgentHeight=196.000000 …)` **`:936`** ·
+> `[/Script/NavigationSystem.RecastNavMesh]` **`:841`**, with its do-not-author pair
+> **`:842-843`**. The height moved 192 → 196 (`fabf85f`); the rest is the same value at another
+> line. **The lesson is the one this section teaches: the pointers moved again, the values did
+> not.**
 
 ## 52. ⛔ "`L_TowerNight` is `UNVERIFIED` in both directions" — REFUTED, the tower bakes — 10-04
 
@@ -1699,10 +1816,15 @@ been re-read at the lines now in force.
 
 ## 53. ⛔ `bCanJump=False` is INERT — and what actually stops the antagonist jumping — 10-04
 
-~~"`Config\DefaultEngine.ini:896` sets `bCanJump=False`, so the antagonist cannot jump."~~ →
+~~"`Config\DefaultEngine.ini:896` sets `bCanJump=False`, so the antagonist cannot jump."~~
+(worktree 2026-12-07: `bCanJump=False` is inside the `+SupportedAgents=(…)` entry at **`:936`**;
+`:896` is `bShouldDiscardSubLevelNavData=True`) →
 **→ REFUTED as a mechanism. The config line is real and it does nothing.**
 
-**Measured sweep of the engine source** (`C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source`, `*.h` + `*.cpp`):
+**Measured sweep of the engine source** (`C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source`, `*.h` + `*.cpp`
+— ⛔ **`C:\Users\Ignat\UE5.8` exists but is an EMPTY directory** (measured 2026-12-07; no 5.8
+engine tree on this machine), so this is a 5.8-era sweep that cannot be reproduced at HEAD;
+the engine source now lives at `E:\fortnite\UE_5.9\Engine\Source`, CL 60738873):
 
 | what | count |
 |---|---|
@@ -1718,21 +1840,23 @@ is a finding and not a broken search. (Two of the 21 are the unrelated identifie
 `Runtime\Engine`, **not** `Runtime\NavigationSystem`.)
 
 **And the field is overwritten in the constructor the project already uses.**
-`Runtime\Engine\Private\Components\CharacterMovementComponent.cpp:801`, verbatim:
+`Runtime\Engine\Private\Components\CharacterMovementComponent.cpp:808` in UE 5.9 (`:801` in
+5.8), verbatim:
 
 ```cpp
 NavAgentProps.bCanJump = true;
 ```
 
 **What actually stops him, verified this session:**
-`Source\GrandpaNight\GNThreat.cpp:694`
+`Source\GrandpaNight\GNThreat.cpp:965` at HEAD (`:694` when this entry was written)
 
 ```cpp
 GetCharacterMovement()->JumpZVelocity = 0.0f;
 ```
 
-— beside `:692` `MaxWalkSpeed = WanderSpeed;` and `:693` `bCanWalkOffLedges = false;`. **Three
-lines in one constructor, and only one of the three is a navmesh-agent capability.**
+— beside `:963` `MaxWalkSpeed = WanderSpeed;` and `:964` `bCanWalkOffLedges = false;` at HEAD
+(`:692`/`:693` in the 5.8-era file). **Three lines in one constructor, and only one of the three
+is a navmesh-agent capability.**
 
 ⛔ **Correction to the figures I was handed, recorded because the register is the point:** the
 sweep is **21** hits over **41 752** files, not *17 over 18 681*. I could not reproduce either number
@@ -1807,7 +1931,8 @@ audio-**occlusion** test** (`Proxy.BodyInstance->GetSquaredDistanceToBody(…)`)
 dispatch. **`:4937` is the load-bearing line; `:3627` is not evidence of anything reverb.**
 
 **The real defect: an attenuation-ordering bug, and the arithmetic is the engine's own.**
-`Source\GrandpaNight\GNAudioDirector.cpp:1853-1904`. The engine constructor,
+`Source\GrandpaNight\GNAudioDirector.cpp:2416-2500` (worktree; HEAD `:2414-2498`;
+`:1853-1904` is music-trim / ear-mode code). The engine constructor,
 `Runtime\Engine\Private\SoundAttenuation.cpp:73-77`, verbatim:
 
 ```
@@ -1819,7 +1944,8 @@ dispatch. **`:4937` is the load-bearing line; `:3627` is not evidence of anythin
 ```
 
 ⛔ **`:75-76` read `AttenuationShapeExtents` and `FalloffDistance` at construction time — when both
-are still zero.** The project then assigns the shape at `:1849-1850`, *after* those two lines have
+are still zero.** The project then assigns the shape at `:2445`
+(`Settings.AttenuationShapeExtents = FVector(FalloffCm, 0.0f, 0.0f);`), *after* those two lines have
 run, and nothing refreshes them. `ReverbSendMethod` defaults to Linear (`SoundAttenuation.cpp:35`
 `, ReverbSendMethod(EReverbSendMethod::Linear)`), so the degenerate ramp is the branch taken.
 `Runtime\Engine\Private\SoundWave.cpp:3910-3915`:
@@ -1832,11 +1958,12 @@ run, and nothing refreshes them. `ReverbSendMethod` defaults to Linear (`SoundAt
 
 With `Min = Max = 0`: `Denom = 1`, `Alpha = 1` for any distance ≥ 1 cm, so `SendLevel = Lerp(0.3, 0.95, 1.0)
 = 0.95`. ⛔ **Every spatialised source sent at MAXIMUM wetness at EVERY distance, permanently.** The
-fix is `:1902-1904` (`ReverbInnerCm = AttenuationShapeExtents.X; ReverbDistanceMin = ReverbInnerCm;
+fix is `:2498-2500` (`ReverbInnerCm = AttenuationShapeExtents.X; ReverbDistanceMin = ReverbInnerCm;
 ReverbDistanceMax = ReverbInnerCm + FalloffDistance;`) — **derived from the two fields the branches
 above set, so each number has one owner.**
 
-`GNAudioDirector.cpp:1876-1879` states the reason nobody caught it, and it belongs in this file:
+`GNAudioDirector.cpp:2473` (worktree; HEAD `:2471`; the old `:1876-1879` is an `AudioComponent.h`
+low-pass comment) states the reason nobody caught it, and it belongs in this file:
 *"Too wet and completely flat — never absent — which is exactly why it presented as 'the reverb
 sounds wrong' rather than 'there is no reverb', and why nobody described 0.95-everywhere as
 silence."* **A defect pinned at maximum is not an absence, and an absence-shaped search never finds
@@ -1876,7 +2003,8 @@ false whenever `bAllowSpatialization` is false, because
 `bAllowSpatialization ? GetAttenuationSettingsToApply() : nullptr` and **`:826`** sets
 `NewActiveSound.bHasAttenuationSettings = (AttenuationSettingsToApply != nullptr);`.
 
-`GNAudioDirector.cpp:1926-1929` reaches the same conclusion and phrases it well: *"bEnableReverbSend
+`GNAudioDirector.cpp:2523` (worktree; HEAD `:2521`; the old `:1926-1929` is the `EAR mode=…` log)
+reaches the same conclusion and phrases it well: *"bEnableReverbSend
 is read at exactly one place, ActiveSound.cpp:2055, inside UpdateAttenuation — which this path never
 calls — so setting it false in the dry block would be **dead code wearing the costume of a fix**.
 Measured on this build, not assumed."* ⛔ **Keep the conclusion, correct the count, and carry the
@@ -1979,7 +2107,8 @@ construction**, not by luck.
 three cutscenes, and the criterion could not have noticed.**
 
 The retraction is already written into the source, which is the best receipt available.
-`Source\GrandpaNight\GNCutsceneEndpoint.h:163-169`, verbatim:
+`Source\GrandpaNight\GNCutsceneEndpoint.h:228-238` (worktree; the old `:163-169` is the
+`PlayCutsceneByName` doc comment), verbatim:
 
 > **"? WAS "A test asserts this is > 0, not == 0" - RETRACTED, because that criterion was green over a
 > real defect. Every PIE log in this project's history reads `mirrored_events=6` against
@@ -1988,7 +2117,8 @@ The retraction is already written into the source, which is the best receipt ava
 > DURING ANY CUTSCENE."**
 
 **The mechanism, and the arithmetic that makes it unavoidable.**
-`GNCutsceneEndpoint.h:236-243`: *"`MirroredUpToSeconds` was seeded `0.0`. So the first window was
+`GNCutsceneEndpoint.h:331-340` (worktree; the old `:236-243` is the EQUALITY criterion comment):
+*"`MirroredUpToSeconds` was seeded `0.0`. So the first window was
 `(0.0, Now]`: a key authored at exactly t = 0.0 evaluated `0.0 > 0.0` → false and was DROPPED, and
 because every later window's `From` is `> 0` (Tick sets `From := To`, `:395`) no later window could
 ever admit it. The dropped key was `event_index=0`, which on CS_01_Gate is `SetGameplayFlag
@@ -1997,27 +2127,33 @@ GN_InputLocked` — the author wrote "lock the player before frame 0 evaluates, 
 one the window ate."*
 
 **The half-open predicate, re-read this session.**
-`Source\GrandpaNight\GNCutsceneEndpoint.cpp:711`, verbatim:
+`Source\GrandpaNight\GNCutsceneEndpoint.cpp:958` (worktree; the old `:711` is
+`FMovieSceneSequencePlaybackSettings Settings;`), verbatim:
 
 ```cpp
 return KeySeconds > FromSeconds && KeySeconds <= ToSeconds;
 ```
 
-with `:703-707` explaining why neither `>= From` nor `> To` is admissible. **⛔ `711` is where the
+with `:950-957` explaining why neither `>= From` nor `> To` is admissible. **⛔ `958` is where the
 `0.0 > 0.0` false is evaluated — the comparison was never the bug.**
 
-**The fix is the SEED, not the comparison.** `GNCutsceneEndpoint.cpp:659`
-`MirroredUpToSeconds = FirstWindowOpenBoundSeconds;` with
-`GNCutsceneEndpoint.h:257` `static constexpr double FirstWindowOpenBoundSeconds = -1.0e9;` and
-`:317` `double MirroredUpToSeconds = FirstWindowOpenBoundSeconds;`. `GNCutsceneEndpoint.cpp:810-812`:
+**The fix is the SEED, not the comparison.** `GNCutsceneEndpoint.cpp:869`
+`MirroredUpToSeconds = FirstWindowOpenBoundSeconds;` (worktree; the old `:659` is a refusal-branch
+`UE_LOG`) with
+`GNCutsceneEndpoint.h:354` `static constexpr double FirstWindowOpenBoundSeconds = -1.0e9;` and
+`:424` `double MirroredUpToSeconds = FirstWindowOpenBoundSeconds;` (the old `:257`/`:317` are a
+doc comment and unrelated code). `GNCutsceneEndpoint.cpp:1123-1129` (quote at `:1125-1127`; the old
+`:810-812` is script-table loading):
 *"a key at t=0 evaluated `0.0 > 0.0` false, and no later window could admit it. **The fix is the
 SEED** (`FirstWindowOpenBoundSeconds`), not this test — `>= From` would double-fire every key landing
 on a shared boundary."*
 
 **And the criterion was replaced, not weakened.**
-`GNCutsceneEndpoint.h:171-173`: *"The criterion is now an **EQUALITY** against the asset's
+`GNCutsceneEndpoint.h:236-238` (worktree; the old `:171-173` is the `StopCutscene` doc):
+*"The criterion is now an **EQUALITY** against the asset's
 `CountEventKeys`, and the dispatched index SET must additionally be `{0 .. event_keys-1}`, each
-once. A tally alone cannot see a doubled dispatch."* `Tests\GNCutsceneEndpointTests.cpp:1544-1546`:
+once. A tally alone cannot see a doubled dispatch."* `Tests\GNCutsceneEndpointTests.cpp:1748-1749`
+(worktree; the old `:1544-1546` is a `UWorld::CreateWorld` null check):
 *"it held at **6 of 7** for every run in this project's history, and the dropped one was
 `event_index=0` = `SetGameplayFlag GN_InputLocked`."*
 
@@ -2189,9 +2325,10 @@ the caption.
     constructor (`UObjectGlobals.cpp:4243`) — §48. `AddLocalRotation` in a constructor compounds and
     is then discarded; on `BP_Threat_C` the constructor's `+90` never existed.
 33. **A config field that a constructor assigns unconditionally is documentation, not behaviour.**
-    `bCanJump` is set `true` at `CharacterMovementComponent.cpp:801` whatever the ini says — §53.
-    What actually stops the antagonist is `GNThreat.cpp:694` `JumpZVelocity = 0.0f`. **Read the
-    constructor before believing a config line that sounds like a switch.**
+    `bCanJump` is set `true` at `CharacterMovementComponent.cpp:808` in UE 5.9 (`:801` in 5.8)
+    whatever the ini says — §53. What actually stops the antagonist is `GNThreat.cpp:965`
+    `JumpZVelocity = 0.0f` at HEAD (`:694` in 5.8). **Read the constructor before believing a
+    config line that sounds like a switch.**
 34. **A config key has three independent ways to be inert, and all three look identical from the
     ini.** Wrong file (`config=Game` → `DefaultGame.ini`, §57), wrong root
     (`RelativeToGameContentDir`, §57), or a property name that never existed
@@ -2208,9 +2345,11 @@ the caption.
     link's flags, object count and library set are all in one `.exe.rsp`; the 31-line log it was
     read from measures a *different target*. **And an unanchored flag search over a response file
     counts filenames** — a bare `/GL` returned 5 hits, every one inside a path like `GLTFExporter`.
-38. **`DefaultEngine.ini` is 898 lines and none of §2.4's five pointers survive.** §51. `:816`, `:861`
-    and `:862` are all comments and `:766` is blank; the real lines are `:850`, `:895`, `:896`. The
-    **values never moved**, only the pointers — which is why this file keeps a rule about it.
+38. **`DefaultEngine.ini` is 938 lines at HEAD and none of §2.4's five pointers survive.** §51.
+    `:888` `bForceRebuildOnLoad`, `:890` the `NavigationSystemV1` header, `:935`/`:936`
+    ClearArray + `SupportedAgents` (44/**196**), `:841` the `RecastNavMesh` header with its
+    wrong pair `:842-843`. **The values never moved except the height (192 → 196, `fabf85f`);
+    the pointers moved twice** — which is why this file keeps a rule about it.
 39. **Cite the denominator, or the criterion is decoration.** `> 0` held at 6 of 7 for every run in
     the project's history while the player was never locked during any cutscene — §59. `Found N` is
     the same gap — §46. **A tally cannot see a doubled dispatch or a dropped first element; a set

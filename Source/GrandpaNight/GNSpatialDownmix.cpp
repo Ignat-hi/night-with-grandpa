@@ -16,6 +16,7 @@
 #include "HAL/Platform.h"
 #include "Math/UnrealMathUtility.h"
 #include "Sound/SoundSubmix.h"
+#include "UObject/Package.h" // complete UPackage for NewObject<T>(GetTransientPackage()) at :846
 #include "UObject/UObjectIterator.h"
 
 namespace GNPrivate

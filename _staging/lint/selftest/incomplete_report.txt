@@ -1,0 +1,10 @@
+Night with Grandpa - clang-tidy lint receipt
+==============================================
+GeneratedUtc:   2026-12-07T08:49:37.3973382Z
+Verdict:        INCOMPLETE-DATABASE
+ExitCode:       2
+Findings:       0
+Reason:         1 of 2 project source files absent from the compile database
+DbPath:         E:\GNight\_staging\lint\selftest\incomplete\compile_commands.json
+SourceRoot:     E:\GNight\_staging\lint\selftest\incomplete
+ConfigFile:     E:\GNight\.clang-tidy

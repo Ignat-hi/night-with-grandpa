@@ -166,6 +166,21 @@ float UGNUIStatics::GetStaminaNormalized(const UObject* WorldContextObject)
 	return Character->GetStaminaNormalized();
 }
 
+bool UGNUIStatics::IsHiding(const UObject* WorldContextObject)
+{
+	const AGNCharacter* Character = GNUIStaticsPrivate::ResolvePlayerCharacter(WorldContextObject);
+	// No pawn means nobody is hiding. False, not true: the bar's visibility is
+	// "a chase OR a hide", and an absent pawn must not raise it.
+	return Character != nullptr && Character->IsHiding();
+}
+
+float UGNUIStatics::GetPuddleStrength(const UObject* WorldContextObject)
+{
+	const AGNCharacter* Character = GNUIStaticsPrivate::ResolvePlayerCharacter(WorldContextObject);
+	// Dry is the honest default with no pawn.
+	return Character != nullptr ? Character->GetPuddleStrength() : 0.0f;
+}
+
 float UGNUIStatics::GetDawnProgress01(const UObject* WorldContextObject)
 {
 	UWorld* World = GNUIStaticsPrivate::ResolveWorld(WorldContextObject);

@@ -38,6 +38,8 @@ class UCameraComponent;
 class USpotLightComponent;
 class UInputMappingContext;
 class UInputAction;
+class AGNHideVolume;
+class AGNPuddleVolume;
 
 /**
  * Charge band. The four states the battery gauge in
@@ -179,12 +181,24 @@ public:
 	TObjectPtr<UInputAction> SprintAction;
 
 	/** GDD.md:232: «прыгает по настилам» — the decking jumps the Tower is built
-	 *  around. SpaceBar, which GAMEPLAY_LOOP.md §6.5 reserves for breath-hold
-	 *  *inside a HideVolume*; that volume does not exist yet, so Space is free
-	 *  and a later breath-hold binding must defer to bCanJump the way §6.5
-	 *  option iii describes. */
+	 *  around. SpaceBar, and GAMEPLAY_LOOP.md §6.5's deferral is now implemented:
+	 *  inside a AGNHideVolume, Space is breath-hold instead of jump
+	 *  (HandleJumpStart), and outside one it jumps exactly as before. Option iii
+	 *  of that section is what this pairing is. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
 	TObjectPtr<UInputAction> JumpAction;
+
+	/**
+	 * Hide / leave cover. E, the key README §3 has reserved for
+	 * "укрытие / задержать дыхание" since the verb was struck through as
+	 * unbuilt. AGNHideVolume is the cover (Hide/GNHideVolume.h), this action is
+	 * the toggle, and Space inside the volume is the breath.
+	 *
+	 * The key choice is finally spent rather than deferred: the PeekAction doc
+	 * below records that Q was picked precisely so E stayed free for this.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> HideAction;
 
 	/**
 	 * GDD §12 / UI_SPEC.md §5: Esc. The only way in and out of the pause menu,
@@ -221,8 +235,8 @@ public:
 	// the Settings page, which is the reachable honest form of the same content.
 	// See Research/w89_controls_legend_2026-11-04.md.
 
-	/** The legend, in reading order: nine verbs - move, look, flashlight, listen,
-	 *  crouch, sprint, peek, jump, menu. */
+	/** The legend, in reading order: ten verbs - move, look, flashlight, listen,
+	 *  crouch, sprint, peek, hide, jump, menu. */
 	static const TArray<FGNControlLegendRow>& ControlLegend();
 
 	/** --- State queries for UI / audio --- */
@@ -234,6 +248,83 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Peek")
 	bool IsPeeking() const { return bPeeking; }
+
+	/** --- Hide / breath / puddle, read side ---
+	 *
+	 *  These are the questions other systems ask about the DEFEND verbs: the
+	 *  threat asks IsHiding() before a proximity kill (D3), the HUD asks it to
+	 *  decide whether the stamina bar exists at all, and the audio director
+	 *  asks the puddle pair for the same state the danger noise uses - one
+	 *  getter, two consumers, so the splash and the stimulus cannot disagree. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Hide")
+	bool IsHiding() const { return bHiding; }
+
+	/** True while the pawn is inside at least one live hide volume. E is
+	 *  refused with reason=no-volume when this is false. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Hide")
+	bool HasHideVolumeInRange() const;
+
+	/** Seconds the current hide has lasted. Zero while not hiding. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Hide")
+	float GetHideElapsedSeconds() const { return HideElapsed; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Hide")
+	bool IsHoldingBreath() const { return bHoldingBreath; }
+
+	/** The loudness this hold is breathing at, latched once when the hold
+	 *  starts. Derived, not typed: HideBreathAudibleCm / the live threat's
+	 *  HearingRange (0.075 at the shipped 300 / 4000). */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Hide")
+	float GetHideBreathLoudness() const { return LatchedHideBreathLoudness; }
+
+	/** How many breath noises this pawn has actually been asked to report, and
+	 *  the last one. The read-what-the-pawn-was-told seam, the same shape as
+	 *  LastChaseNoiseLoudness above and for the same reason: a test that
+	 *  recomputes the formula from the same inputs cannot catch a hardcoded
+	 *  literal at the call site. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Hide")
+	int32 GetBreathNoiseCount() const { return BreathNoiseCount; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Hide")
+	float GetLastBreathNoiseLoudness() const { return LastBreathNoiseLoudness; }
+
+	/** GDD.md:92's 3 m rule, in centimetres. Public because the GameMode's
+	 *  derivation reads it and the test asserts the derivation. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Hide")
+	float GetHideBreathAudibleCm() const { return HideBreathAudibleCm; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Puddle")
+	bool IsInPuddle() const { return GetPuddleStrength() > 0.0f; }
+
+	/** Max authored depth over every overlapping puddle volume, 0..1. Max and
+	 *  not sum: a shallow patch inside a deep one cannot lower the step. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Puddle")
+	float GetPuddleStrength() const;
+
+	/** The rain-masking factor the GameMode owns and pushes at night start.
+	 *  The character's default is 1.0 (a neutral receiver) so the CDO noise
+	 *  ladder keeps its authored values; 0.75 is the GameMode's number. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Puddle")
+	float GetRainMaskingFactor() const { return RainMaskingFactor; }
+
+	void SetRainMaskingFactor(float InFactor);
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Puddle")
+	float GetPuddleNoiseMultiplier() const { return PuddleNoiseMultiplier; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Hide")
+	float GetBreathStaminaDrainRate() const { return BreathStaminaDrainRate; }
+
+	/** The emitted gait loudness including the rain and puddle multipliers.
+	 *  Static and pure so the ladder's arithmetic can be pinned without a
+	 *  world; GetGaitNoiseLoudness is the instance view of the same model. */
+	static float ComposeFootstepLoudness(float GaitLoudness, float InRainMaskingFactor,
+		bool bInPuddle, float InPuddleNoiseMultiplier);
+
+	/** The breath loudness the GDD's 3 m rule implies, at a given hearing range.
+	 *  ONE derivation: the character latches it, the GameMode exposes it, and a
+	 *  test at two ranges proves it is not a literal. */
+	static float ComputeHideBreathLoudness(float AudibleCm, float HearingRangeCm);
 
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Death")
 	bool IsDead() const { return bDead; }
@@ -300,6 +391,12 @@ public:
 	 *  reader to poll, so the FOV blend and the HUD agree on the same frame. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Listen")
 	void OnPeekingChanged(bool bIsPeeking);
+
+	/** Hide opened or closed, and the breath state inside it. Same
+	 *  carry-the-new-state shape as OnPeekingChanged, so the audio layer and
+	 *  the HUD agree with the pawn on the frame it changed. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Hide")
+	void OnHidingChanged(bool bIsHiding);
 
 	/** Seconds of continuous burn at FlashlightBatteryDrainRate, 0..capacity
 	 *  as spent. The HUD prints no number (ui_spec §4.4: "a шкала, not a
@@ -746,22 +843,66 @@ public:
 	 * offset and a camera move, and no way in. The key, the `PeekAction` member
 	 * (above) and the Q MapKey in InitializeInputBootstrap were added afterwards;
 	 * the prohibition is preserved here as history, not as a rule. The current
-	 * input table is nine UInputActions and sixteen MapKey entries.
+	 * input table is ten UInputActions and seventeen MapKey entries.
 	 *
-	 * E is still NOT bound, and that part of the old block remains the rule:
-	 * GDD.md:92 reserves E for cover/hide («Укрытия (E)»), and ui_spec §2.5 item
-	 * N-4 files that as a separate `GNIA_Interact` action plus a HideVolume actor.
-	 * Q was chosen because it collides with no future verb.
+	 * ⛔ THE "E is still NOT bound" PARAGRAPH THAT USED TO SIT HERE IS NOW
+	 * HISTORY, NOT A RULE. E was reserved for cover/hide (GDD.md:92 «Укрытия
+	 * (E)») and is now bound to HideAction; ui_spec §2.5 item N-4's HideVolume is
+	 * AGNHideVolume (Hide/GNHideVolume.h). Q was chosen precisely so this could
+	 * happen, and it did. Do not re-copy the old prohibition into a new comment.
 	 *
 	 * Refused (each with its own [GNLog] line, and each a no-op rather than a
-	 * partial entry): while dead, while listening (listening claims the eyes and
-	 * forces the torch off), while the battery is exhausted, and while the light
-	 * is off — peeking is looking, and looking here means the torch.
+	 * partial entry): while dead, while hiding (the torch is forced off on entry,
+	 * so the light test would report the symptom instead of the cause), while
+	 * listening (listening claims the eyes and forces the torch off), while the
+	 * battery is exhausted, and while the light is off — peeking is looking, and
+	 * looking here means the torch.
 	 * Ends by itself after PeekMaxDuration, on any movement input, when
 	 * listening starts, when the light goes out, and when the battery dies.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Peek")
 	void SetPeeking(bool bActive);
+
+	/** --- Hide / breath, write side ---
+	 *
+	 *  The overlap handlers on AGNHideVolume call the two registration
+	 *  functions; the character owns the list, the choice and the state. */
+	void RegisterHideVolume(AGNHideVolume* Volume);
+	void UnregisterHideVolume(AGNHideVolume* Volume);
+	void RegisterPuddleVolume(AGNPuddleVolume* Volume);
+	void UnregisterPuddleVolume(AGNPuddleVolume* Volume);
+
+	/** Enter or leave cover. E's handler, and the Blueprint-callable verb.
+	 *
+	 *  Refusals, each a no-op with its own [GNLog] line (the SetPeeking
+	 *  pattern): dead, no-volume, chase, volume-lost. On success the body
+	 *  anchors, a held peek ends, a held sprint is dropped and the torch is
+	 *  forced OFF (a light in cover defeats the verb). */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Hide")
+	void SetHiding(bool bActive);
+
+	/** Forced release with a machine-readable reason token. Death and the
+	 *  opening of a chase call this; a voluntary release is SetHiding(false),
+	 *  and its silence is the difference between the two. */
+	void ForceExitHide(FName Reason);
+
+	/** Hold / release breath. Space's handler while hidden.
+	 *
+	 *  Start requires bHiding, a live body and MinBreathToHoldSeconds of the
+	 *  shared stamina pool; it ends a listen (two drains must not stack) and
+	 *  latches GetHideBreathLoudness() for the whole hold. A voluntary release
+	 *  is silent. Emptying the pool forces an exhale at exactly
+	 *  AGNThreat::StalkHearingThreshold and locks recovery for
+	 *  BreathRecoveryLockSeconds. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Hide")
+	void SetHoldingBreath(bool bActive);
+
+	/** Space, while hidden, is breath-hold instead of jump (GAMEPLAY_LOOP §6.5
+	 *  option iii). PUBLIC because the deferral is a contract the suite drives
+	 *  directly: FGNCharacterTestAccessor has no jump handler and the accessor
+	 *  file is not this lane's to extend. */
+	void HandleJumpStart();
+	void HandleJumpEnd();
 
 	/** Called by the GameMode when Grandpa catches the player. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Death")
@@ -776,6 +917,11 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Footsteps")
 	void OnFootstepTaken(bool bCrouched);
+
+	/** Breath held or released. Fired on every transition including the forced
+	 *  exhale, because the exhale is the one the player must hear. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Hide")
+	void OnBreathHoldChanged(bool bIsHolding);
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Death")
 	void OnDeath();
@@ -799,7 +945,7 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
-	/** Builds the runtime IMC + nine UInputActions (eight verbs plus the menu).
+	/** Builds the runtime IMC + ten UInputActions (nine verbs plus the menu).
 	 *  Called from the constructor and nowhere else: SetupPlayerInputComponent
 	 *  binds these actions, and the engine calls that BEFORE BeginPlay, so assets
 	 *  created in BeginPlay are still null at bind time and every keypress is
@@ -1090,6 +1236,73 @@ protected:
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Peek")
 	float GetPeekMaxDuration() const { return PeekMaxDuration; }
 
+	// ---------------------------------------------------------------------
+	// HIDE / BREATH / PUDDLE - the DEFEND verbs, priced.
+	//
+	// ONE POOL, THREE CLAIMANTS. Sprint (1.0/s), breath (1.2/s) and listen
+	// (0.35/s) all spend the same stamina; UpdateSprint is the only arbiter and
+	// the order is sprint -> breath -> listen -> recovery. Sprint and breath
+	// cannot overlap because opening a chase forces the hide open (D4), and
+	// breath and listen cannot overlap because starting a hold calls
+	// SetListening(false). See _staging/roadmap/design_defend.md §3.1.
+	// ---------------------------------------------------------------------
+
+	/** Stamina units per second while holding breath. 1.2/s against the 6 s
+	 *  pool = exactly 5.0 s of hold, which is GAMEPLAY_LOOP.md §5.3 and
+	 *  reconciles LEVELS_TOWER_HOMEDAWN_SPEC.md §2.7.4's 5.0 s. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Hide")
+	float BreathStaminaDrainRate = 1.2f;
+
+	/** Minimum stamina a hold may START with. 0.6 = 10 % of the pool, and it
+	 *  exists to kill the stutter-hold exploit (hold 0.05 s, release, repeat)
+	 *  that would otherwise make the meter free. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Hide")
+	float MinBreathToHoldSeconds = 0.6f;
+
+	/** Seconds between quiet-breath noise emissions while hidden and NOT
+	 *  holding. 1.0 s keeps the refresh cheap in events while still being a
+	 *  rhythm the threat can track. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Hide")
+	float BreathNoiseIntervalSeconds = 1.0f;
+
+	/** Seconds of recovery lost after a FORCED exhale. The exhale itself is
+	 *  only Stalk-loud, so this lock is the failure's real cost
+	 *  (DIFFICULTY_MODEL.md:244). */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Hide")
+	float BreathRecoveryLockSeconds = 2.0f;
+
+	/** GDD.md:92's «слышно Деду, если тот в 3 м», in centimetres. The emitted
+	 *  loudness is DERIVED from this and the live threat's HearingRange
+	 *  (ComputeHideBreathLoudness), never typed as 0.075. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Hide")
+	float HideBreathAudibleCm = 300.0f;
+
+	/** Seconds for the eye to drop into cover and come back out. Release is
+	 *  slower than engage for the same reason listen's is: coming out is the
+	 *  vulnerable moment and a snap reads as a camera cut. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Hide")
+	float HideEngageSeconds = 0.25f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Hide")
+	float HideReleaseSeconds = 0.35f;
+
+	/** Emitted-loudness multiplier for a step taken in standing water. 1.75 is
+	 *  the design's number: it lifts a crouch step from below the stalk gate to
+	 *  just above it (0.2475 * 1.75 * 0.75 = 0.3248) and keeps a walk step
+	 *  0.028 below the charge gate. Both margins are asserted as ordering in
+	 *  GNDefendTests, not as literals. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Puddle")
+	float PuddleNoiseMultiplier = 1.75f;
+
+	/** The rain's masking of a footstep. THE CHARACTER'S DEFAULT IS 1.0 AND
+	 *  THAT IS LOAD-BEARING: the authored 0.75 belongs to
+	 *  AGrandpaNightGameMode::RainMaskingFactor, which pushes it at night
+	 *  start. A 0.75 default here would silently change what
+	 *  GetGaitNoiseLoudness reports on a CDO, where the existing chase and
+	 *  fear-tools tests pin the raw 0.2475 / 0.55 / 1.65 ladder. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Puddle")
+	float RainMaskingFactor = 1.0f;
+
 private:
 	void HandleMove(const struct FInputActionValue& Value);
 	void HandleLook(const struct FInputActionValue& Value);
@@ -1103,8 +1316,9 @@ private:
 	void HandleCrouch();
 	void HandleSprintStart();
 	void HandleSprintEnd();
-	void HandleJumpStart();
-	void HandleJumpEnd();
+	/** E. One toggle, not two handlers: hiding is a single state and two
+	 *  entry points would each need to know the other's condition. */
+	void HandleHideToggle();
 
 	/**
 	 * Esc. Opens the pause menu when the game is running and closes it when the
@@ -1123,6 +1337,26 @@ private:
 	 *  expression instead of a hand-copied mirror of it. */
 	static float ComputeGaitLoudness(float BaseLoudness, float CrouchedMultiplier,
 		float SprintMultiplier, bool bSprinting, bool bCrouched);
+
+	/** One exit path for every way out of cover. `Reason` is the
+	 *  machine-readable token (`toggle`, `left-volume`, `death`, `chase`,
+	 *  `volume-lost`); a voluntary release is silent, the others log. */
+	void ExitHide(FName Reason);
+
+	/** The loudness this hold breathes at, from the LIVE threat's HearingRange
+	 *  through the GameMode, or the CDO when there is no mode (a headless
+	 *  fixture). One call site on the design side, one on the GameMode side,
+	 *  both through ComputeHideBreathLoudness. */
+	float ResolveHideBreathLoudness() const;
+
+	/** The forced exhale's loudness: EXACTLY AGNThreat::StalkHearingThreshold,
+	 *  read live when possible and off the CDO otherwise. Deriving it rather
+	 *  than storing 0.30 keeps one owner of the gate. */
+	float ResolveForcedExhaleLoudness() const;
+
+	/** Report one breath noise through the real hearing sense and record what
+	 *  the pawn was asked to report (the LastChaseNoiseLoudness seam). */
+	void EmitBreathNoise(float Loudness);
 
 	/** Drains or recovers the pool for this frame, and owns the [GNLog] line
 	 *  about the exhaustion latch. Split out of Tick so the two halves of a
@@ -1252,6 +1486,55 @@ private:
 
 	/** Seconds the current peek has been running, against PeekMaxDuration. */
 	float PeekElapsed = 0.0f;
+
+	// ---------------------------------------------------------------------
+	// Hide / breath / puddle state. The volumes are non-owning weak pointers:
+	// a level transition or a destroyed volume must not keep the pawn "in
+	// cover", and IsValid() on every read is what makes volume-lost a real
+	// exit reason rather than a crash.
+	// ---------------------------------------------------------------------
+
+	TArray<TWeakObjectPtr<class AGNHideVolume>> HideVolumesInRange;
+	TWeakObjectPtr<class AGNHideVolume> CurrentHideVolume;
+
+	UPROPERTY()
+	bool bHiding = false;
+
+	/** Seconds the current hide has lasted, against nothing - it is the figure
+	 *  the exit log quotes and the HUD may show as a held breath. */
+	float HideElapsed = 0.0f;
+
+	/** 0..1 eased blend for the eye drop. Same FInterpConstantTo mechanism as
+	 *  ListenBlend and PeekBlend, same reciprocal-of-duration rate. */
+	float HideBlend = 0.0f;
+
+	/** The drop of the volume the current hide is in, cached at entry so a
+	 *  volume that is destroyed mid-hide cannot make the camera jump. */
+	float CurrentHideCameraDropCm = 0.0f;
+
+	TArray<TWeakObjectPtr<class AGNPuddleVolume>> PuddleVolumesInRange;
+
+	UPROPERTY()
+	bool bHoldingBreath = false;
+
+	/** Seconds the current hold has lasted, for the release log line. */
+	float BreathHoldElapsed = 0.0f;
+
+	/** Seconds accumulated toward the next quiet-breath emission. */
+	float BreathNoiseTimer = 0.0f;
+
+	/** Seconds of recovery still denied after a forced exhale. */
+	float BreathRecoveryLock = 0.0f;
+
+	/** The loudness latched for the current hold. Reset on exit; a hold that
+	 *  started at 0.075 must not keep breathing at 0.075 after the threat's
+	 *  range changed, because the next hold re-derives it. */
+	float LatchedHideBreathLoudness = 0.0f;
+
+	/** How many breath noises this pawn has been asked to report, and the last
+	 *  one. Diagnostics/tests only; nothing in gameplay reads them. */
+	int32 BreathNoiseCount = 0;
+	float LastBreathNoiseLoudness = 0.0f;
 
 	/** The camera's own transform before either ability touches it, captured in
 	 *  BeginPlay. Composed, never overwritten: a level that poses the camera in

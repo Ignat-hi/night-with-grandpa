@@ -1,0 +1,7 @@
+1169 warnings generated.
+E:/GNight/Source/GrandpaNight/Tests/GNNThreatCollisionTests.cpp:1866:44: error: comparison of integers of different signs: 'int32' (aka 'int') and 'unsigned long long' [clang-diagnostic-sign-compare,-warnings-as-errors]
+ 1866 |                         *Sequence->GetName(), Samples), Samples >= NumBones * UE_ARRAY_COUNT(Times));
+      |                                                         ~~~~~~~ ^  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Suppressed 1168 warnings (1168 in non-user code).
+Use -header-filter=.* to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.
+1 warning treated as error

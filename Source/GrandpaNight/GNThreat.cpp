@@ -2301,10 +2301,21 @@ void AGNThreat::TransitionCheck(float DeltaSeconds)
 	// the flashlight that drove him off — the one thing that saved you — walked
 	// you into him. The three hunting states are the only ones where closing to
 	// AttackDistance means "he has you".
+	//
+	// D3: AND A HIDDEN PLAYER IS NOT FOUND BY PROXIMITY. The antagonist is
+	// hearing-only (this file's own perception design), so "hidden" must mean
+	// "not heard" - and the one thing that would otherwise find a silent body
+	// standing 150 cm away is this sphere. He still tracks a breath or an
+	// exhale inside the cover (OnPerceptionUpdated refreshes the fix at any
+	// loudness) and a Stalker still creeps to that point; he just does not kill
+	// what he cannot perceive. The flashlight lethal path is moot while hidden
+	// (the torch is forced off on entry) and keeps its own IsFlashlightOn guard
+	// as the single entry condition.
 	const bool bCanKillByProximity =
-		State == EGNThreatState::Wander
-		|| State == EGNThreatState::Stalk
-		|| State == EGNThreatState::Charge;
+		(State == EGNThreatState::Wander
+			|| State == EGNThreatState::Stalk
+			|| State == EGNThreatState::Charge)
+		&& !Player->IsHiding();
 
 	if (bCanKillByProximity && DistToPlayer <= AttackDistance)
 	{

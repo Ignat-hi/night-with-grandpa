@@ -146,19 +146,35 @@ namespace GNLoadingPrivate
 	 *  across the whole pool (90,86,83, RV09) - no falloff, while the build
 	 *  comment described seven steps. The ring alpha is 0.045 so the layers
 	 *  really do accumulate: coverage 0.045 -> 0.088 -> 0.129 -> 0.168 ->
-	 *  0.206 -> 0.241 -> 0.276 by the centre. The RGB is divided by that 0.276
-	 *  centre coverage, so the centre keeps the brightness the 2026-10-01 dim
-	 *  approved (0.0104 linear) and the steps outside it fade DOWN instead of
-	 *  the whole wash getting brighter.
+	 *  0.206 -> 0.241 -> 0.276 by the centre. The steps outside the centre
+	 *  fade DOWN instead of the whole wash getting brighter.
 	 *
-	 *  Measured on the shipped render: the pool is a 156 432-px cluster at
-	 *  2.44:1 (testrun_w251_rhi_rhi.log:7015) - under the floor, and NOT below
-	 *  the render test's significance threshold. The text here used to claim it
-	 *  was, and that the test asserted its absence; both were false. It is the
-	 *  largest cluster in the frame; what the design needs is its CONTRAST under
-	 *  3:1, which is the property the test holds. If it ever needs to be
+	 *  ⛔ AND THE OLD RGB WAS DERIVED AGAINST A TRANSFER THIS PIPELINE DOES
+	 *  NOT APPLY. It was 0.0104/0.276 on the theory that coverage x RGB
+	 *  preserves the pre-2026-12-06 centre brightness. Measured through the
+	 *  render test's own camera (FWidgetRenderer bUseGammaCorrection=true, the
+	 *  SAME camera that measured the old flat pool at 90,86,83), the seven
+	 *  layers rendered a peak of only 1.72:1 - not the 2.44:1 this declaration
+	 *  claimed (testrun_rhi_w9_rhi.log:7993-8008).
+	 *
+	 *  The colour is therefore re-derived EMPIRICALLY from that camera, and the
+	 *  measurement says the read-back is SUB-LINEAR: scaling the old RGB by 2.2
+	 *  moved the peak from 1.72:1 to only 2.07:1 (testrun_renderfix_rhi.log:
+	 *  7943), i.e. the decoded luminance grows as roughly lambda^0.4, not
+	 *  lambda. Fitting the two measured points and solving for 2.44:1 gives
+	 *  x4.13 of the old colour - which is what is authored here, and which
+	 *  MEASURED 2.50:1 at the pool's peak (testrun_renderfix2_rhi.log:7960):
+	 *  inside the 2.40..3.00 band the render test asserts, 0.06 above the
+	 *  comment's 2.44 target, with the outermost ring now measurable at 1.07:1.
+	 *  The render test prints that peak in its own log line ("loading: pool
+	 *  peak ...") and asserts 2.40:1 <= peak < 3.00:1, so this number and the
+	 *  frame cannot drift apart again without a red test.
+	 *
+	 *  The pool is the largest element in the frame (156 432 px in w251) and
+	 *  what the design needs is its CONTRAST under 3:1, which the render test
+	 *  holds directly against GNLoadingPoolRect. If it ever needs to be
 	 *  brighter for art reasons, raise the BACKDROP under it, not the pool. */
-	const FLinearColor Pool(0.0378f, 0.0335f, 0.0287f, 0.045f);
+	const FLinearColor Pool(0.1561f, 0.1384f, 0.1185f, 0.045f);
 
 	// ---------------------------------------------------------------------
 	// THE AAA PASS - what moved, and the measurement behind each move
@@ -2130,7 +2146,6 @@ void UGNLoadingScreen::NativeTick(const FGeometry& MyGeometry, float InDeltaTime
 			}
 		}
 		const float ViewportHeight = static_cast<float>(ViewportSize.Y);
-		const float ViewportWidth = static_cast<float>(ViewportSize.X);
 		// The fall distance is the whole viewport, so the wrap is invisible: a
 		// streak that leaves the bottom reappears at the top of the SAME column.
 		const float Span = FMath::Max(1.0f, ViewportHeight);

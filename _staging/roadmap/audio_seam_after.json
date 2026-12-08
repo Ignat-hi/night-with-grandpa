@@ -1,0 +1,463 @@
+{
+  "root": "E:\\GNight\\Audio\\Music",
+  "count": 12,
+  "seam_metric": "max over channels |first_frame - last_frame| LSB24",
+  "rows": [
+    {
+      "file": "CS_FINALE_Escape_Dawn.wav",
+      "bytes": 24768690,
+      "sha256": "bbcf73d3c6cf4550b450d1129d64a76bbf85b01b23a4628effa93f2cc020d93f",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 4128000,
+      "duration_s": 86.0,
+      "first_frame": [
+        244688,
+        -787442
+      ],
+      "last_frame": [
+        244688,
+        -787442
+      ],
+      "seam_lsb24": 0,
+      "seam_dbfs": null,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          24768000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 24768000
+    },
+    {
+      "file": "CS_INTRO_Arrival.wav",
+      "bytes": 17280690,
+      "sha256": "97153f3e0fba15d7ed40e536a15ccddb074ea578bf82f7ca1c2215197b25ffab",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 2880000,
+      "duration_s": 60.0,
+      "first_frame": [
+        2328,
+        2039
+      ],
+      "last_frame": [
+        -1253,
+        -2533
+      ],
+      "seam_lsb24": 4572,
+      "seam_dbfs": -65.272,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          17280000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 17280000
+    },
+    {
+      "file": "CS_MIDPOINT_Discovery.wav",
+      "bytes": 12960690,
+      "sha256": "f797fb0a122fda47c8296dee0d1858a30f57c8973383a26bdf5bc4c794430fe5",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 2160000,
+      "duration_s": 45.0,
+      "first_frame": [
+        11403,
+        11873
+      ],
+      "last_frame": [
+        -2799,
+        -4371
+      ],
+      "seam_lsb24": 16244,
+      "seam_dbfs": -54.26,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          12960000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 12960000
+    },
+    {
+      "file": "MUS_Ambient_Factory.wav",
+      "bytes": 24768690,
+      "sha256": "d81d790864d198010a1bbf79e0342892a28ce716eb65139ef0261f44f3218092",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 4128000,
+      "duration_s": 86.0,
+      "first_frame": [
+        714672,
+        704433
+      ],
+      "last_frame": [
+        714672,
+        704433
+      ],
+      "seam_lsb24": 0,
+      "seam_dbfs": null,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          24768000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 24768000
+    },
+    {
+      "file": "MUS_Ambient_Park.wav",
+      "bytes": 24768690,
+      "sha256": "37179d34c9ceb9068deb100423b399b71f179f4bcea86d18d4de3c96c8bc6bd3",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 4128000,
+      "duration_s": 86.0,
+      "first_frame": [
+        -115599,
+        -36363
+      ],
+      "last_frame": [
+        -115599,
+        -36363
+      ],
+      "seam_lsb24": 0,
+      "seam_dbfs": null,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          24768000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 24768000
+    },
+    {
+      "file": "MUS_Chase_1.wav",
+      "bytes": 17280690,
+      "sha256": "193e8f1a89451b2033e6091bff1419592f963ce1baed28919ca190d4fae3742e",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 2880000,
+      "duration_s": 60.0,
+      "first_frame": [
+        3202,
+        2759
+      ],
+      "last_frame": [
+        3202,
+        2759
+      ],
+      "seam_lsb24": 0,
+      "seam_dbfs": null,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          17280000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 17280000
+    },
+    {
+      "file": "MUS_Chase_2.wav",
+      "bytes": 17280690,
+      "sha256": "0767cb35e4fe2ac79cba2029c50fae87d9d4d3a64d82d92215d09f3f7fc0bb6b",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 2880000,
+      "duration_s": 60.0,
+      "first_frame": [
+        11583,
+        3534
+      ],
+      "last_frame": [
+        11583,
+        3534
+      ],
+      "seam_lsb24": 0,
+      "seam_dbfs": null,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          17280000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 17280000
+    },
+    {
+      "file": "MUS_Menu_Title.wav",
+      "bytes": 21888690,
+      "sha256": "95abf9ea57298ca2b0343e7375c6ab5d679319cb839f14ecfcc346d84df7210e",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 3648000,
+      "duration_s": 76.0,
+      "first_frame": [
+        15462,
+        12844
+      ],
+      "last_frame": [
+        15462,
+        12844
+      ],
+      "seam_lsb24": 0,
+      "seam_dbfs": null,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          21888000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 21888000
+    },
+    {
+      "file": "STG_Death.wav",
+      "bytes": 2304690,
+      "sha256": "b2f5f8747b8123386e8ce420f4fba6871a99a98d2bd9d27f471d75232f2695bd",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 384000,
+      "duration_s": 8.0,
+      "first_frame": [
+        8765,
+        6312
+      ],
+      "last_frame": [
+        -89371,
+        -97014
+      ],
+      "seam_lsb24": 103326,
+      "seam_dbfs": -38.19,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          2304000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 2304000
+    },
+    {
+      "file": "STG_Jumpscare.wav",
+      "bytes": 1475250,
+      "sha256": "5473e256fedb683a4fc787d82c1897754a1b62c11e7a3afa12912393ed9ab6da",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 245760,
+      "duration_s": 5.12,
+      "first_frame": [
+        1508,
+        1759
+      ],
+      "last_frame": [
+        -3206,
+        -4735
+      ],
+      "seam_lsb24": 6494,
+      "seam_dbfs": -62.224,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          1474560
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 1474560
+    },
+    {
+      "file": "STG_Lose.wav",
+      "bytes": 2880690,
+      "sha256": "068c2517dc8900a5fa79c6aa6cd899516e626322014d105753311bd331d2acf7",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 480000,
+      "duration_s": 10.0,
+      "first_frame": [
+        8634,
+        6513
+      ],
+      "last_frame": [
+        -4302,
+        -8433
+      ],
+      "seam_lsb24": 14946,
+      "seam_dbfs": -54.983,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          2880000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 2880000
+    },
+    {
+      "file": "STG_Win_Dawn.wav",
+      "bytes": 4032690,
+      "sha256": "31139b4a143027bbef1f68ef9b58c2091c1130bc716db9e5b24292280d3c82a0",
+      "format": "48000 Hz / 24-bit / 2ch",
+      "frames": 672000,
+      "duration_s": 14.0,
+      "first_frame": [
+        7416,
+        5141
+      ],
+      "last_frame": [
+        -7489,
+        -10422
+      ],
+      "seam_lsb24": 15563,
+      "seam_dbfs": -54.632,
+      "chunks": [
+        [
+          "fmt ",
+          16
+        ],
+        [
+          "bext",
+          602
+        ],
+        [
+          "junk",
+          28
+        ],
+        [
+          "data",
+          4032000
+        ]
+      ],
+      "data_at": 690,
+      "data_len": 4032000
+    }
+  ]
+}

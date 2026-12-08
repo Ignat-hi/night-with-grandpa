@@ -1,0 +1,37 @@
+{
+  "file": "MUS_Menu_Title.wav",
+  "frames": 3648000,
+  "apply": true,
+  "first_frame": [
+    15462,
+    12844
+  ],
+  "last_frame_before": [
+    15544,
+    12921
+  ],
+  "delta_per_channel": [
+    -82,
+    -77
+  ],
+  "seam_before": 82,
+  "bytes_changed": 2,
+  "byte_offsets": [
+    21888684,
+    21888685,
+    21888686,
+    21888687,
+    21888688,
+    21888689
+  ],
+  "changed_offsets": [
+    21888684,
+    21888687
+  ],
+  "last_frame_after": [
+    15462,
+    12844
+  ],
+  "seam_after": 0,
+  "sha256_after": "95abf9ea57298ca2b0343e7375c6ab5d679319cb839f14ecfcc346d84df7210e"
+}

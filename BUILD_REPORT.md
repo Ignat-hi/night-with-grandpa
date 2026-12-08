@@ -1,6 +1,80 @@
-# BUILD REPORT — NightWithGrandpa (UE **5.8.3**)
+# BUILD REPORT — NightWithGrandpa (UE **5.8.3** historical · **5.9** at HEAD since `ce1fa9e`)
 
-> ## RECEIPT OF 2026-10-04 (21:34, EVENING — post-`ee3cd5c`) — **THIS BLOCK IS NEWEST AND WINS ON EVERY FACT BELOW**
+> ## SESSION RECEIPT OF 2026-12-08 (editor wave · gate lane · docs integration) — **THIS BLOCK IS NEWEST AND WINS ON EVERY FACT BELOW**
+>
+> **Nature of this pass.** Docs-integration lane: this file, `AGENTS.md`, `README.md` and
+> `docs/ROADMAP.md` are the only files written. No compiler, no editor, no UBT invocation and no
+> test run were performed by this lane; every number below is quoted from a log or receipt the
+> editor wave / gate lane produced, with its pointer, and was re-read while writing this block.
+>
+> **P0-2 — UE 5.9 runtime acceptance: DELIVERED 2026-12-08 (night run 2).** A **360.010 s** PIE
+> night on `L_ParkNight` reached `OnNightSurvived` with the **authored pawn** and a genuinely
+> evasive driver: `move_ticks=28465 walk_ticks=19939 sprint_ticks=8526 idle_ticks=0
+> min_dist_cm=336.3`; both chase beats resolve against a **moving** threat (threat travel
+> **4 628.8 cm** / **3 124.4 cm**); `Charge` and `Stalk` are observed live at **58.1 s** and
+> **82.4 s**; cutscene mirror `mirrored_events=7`. Pointers: outcome
+> `_staging/roadmap/w10a/w10a_night2_20261208-053516.log.copy:4607` `night survived state=Win
+> trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.010 event=OnNightSurvived`;
+> pawn `:3678` `playerstart SELECTED label=PS_Ignat name=PlayerStart_0 loc=(0.0,-1000.0,103.1) …
+> engine_would_have_picked=PlayerStart_1`; pre-PIE nav race caught at `:3563`
+> `ok=False (point is off the navmesh)`, cleared at `:3612` `ok=True`, PIE-world `:3728` `ok=True`.
+> JSON `_staging/roadmap/w10a/w10a_night2.json` (93 769 B, finished 2026-12-08 05:35:02); wrapper
+> `_staging/roadmap/w10a/w10a_night2_wrapper_run2.log:150` `driver_finished=True night_ok=True`;
+> receipt `_staging/roadmap/editor_wave_receipt.md`. ⛔ **Run 1 is kept as history and is not a
+> win**: it produced an outcome line while the threat never moved (60/60 nav projections failed,
+> `idle_ticks=34724`) — a degenerate win, superseded by run 2.
+>
+> **Stage A (same wave).** Four map identities asserted three ways — park **314**, factory
+> **227**, tower **108**, home **51** actors. Navmesh at the authored 44/196: park **441/441**
+> islands 1, tower **441/441** islands 1, home **418/441** islands 1; the tower bake-band question
+> is answered (ground planes z=0/100/200/280 each project 441/441 onto the navmesh at z=-20; the
+> recorded z 280..2210 band is the upper islands only). Renders **PARTIAL**: menu and
+> settings-top **PASS** by native `Read`; settings-bottom **NOT PROVEN**
+> (`scroller_found=false`); the loading screen **not instantiated**
+> (`could not instantiate GNLoadingScreen by either route`).
+>
+> **Suite — populations counted separately, from each log's own lines.** `-nullrhi`:
+> **302 found / 301 Success / 1 Fail, MISSING 0** (`_staging/testrun_gate_baseline_nullrhi.log.copy`,
+> banner `:2833`, only red `:5359`). RHI: **309 / 308 / 1, MISSING 0**
+> (`_staging/testrun_gate_final_rhi.log.copy`, banner `:3587`, only red `:6131`). The one red in
+> both is the by-design `NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`.
+> Gate lane: **43** sabotage arms, **41** red as designed, 2 original recipes corrected by
+> follow-ups W9-04b/W9-11b → **0 named tests unproven**; final gated build lint PASS
+> (`_staging/gate_final_build.log:7`) and `Result: Succeeded` (`:210`)
+> (`_staging/roadmap/gate_receipt.md`, `gate_ledger.md`). ⛔ **Never pair a nullrhi count with an
+> RHI count** — the 7-test render roster is absent from `-nullrhi`, not skipped.
+>
+> **Blocked, each with a measured cause — nothing was written.**
+> (a) **PhysicsAsset** editor phase: **rc=4**, `ABORT post-create read failed:
+> skeletal_body_setups unreadable`; `PhysicsAsset.h:212` is `UPROPERTY(instanced)` with no editor
+> specifier and `:213` holds the array, so the 5.9 Python channel cannot write body setups. Target
+> `GN_Grandpa_v43_PhysicsAsset` does not exist. Plan B-C++ pending research.
+> (b) **Level materials `--real`**: dry preflight `INGEST_LEVEL_MATERIALS VERDICT: FAIL  mode=DRY
+> exit=1 failures=13 unfilled=0 engine_slots=0 -- dry run: 13 preflight failure(s)` — **47
+> `SM_*.obj` on disk vs 34 in the tables**, 13
+> `SM_Tower_*` meshes missing from the ASSIGN tables
+> (`_staging/roadmap/materials/logs/dry_preflight_20261208-055534Z.log:155`, `:156-168`, `:681`,
+> `:693`, `:697`, `:699`). All 13 `.uasset` exist on disk; `run_real.ps1` was **not run**.
+> (c) **Unitsfix reimport NOT owed**: the live v43 chain already measures clean — `bone_count=25`,
+> every bone `local_scale [1.0,1.0,1.0]`, mesh **181.8651 cm** (`_staging/unitsfix_probe_before.json`),
+> `refbone scale gate: … bones_not_one=0 of 25` and `threat mesh scale 1.0777` in the RHI run
+> (`:4755`, `:4832`). What removed the 100× between 2026-10-16 and 2026-11-07 stays `UNVERIFIED`.
+>
+> **Release stays a WAYPOINT.** A build lane is recooking in this wave; no partial build log is a
+> release fact. `_ship\Roadmap` (w8b) remains the last complete archive and predates the w12 render
+> fix and every later write lane.
+>
+> **Still owed:** a human listen (the `voice_play=15 music_bed=2 subtitle=18` fields are log
+> claims, not ears); settings-bottom and loading-screen renders; packaged settings/calibration
+> coverage.
+
+> ## TRUTH PASS OF 2026-12-07 (HEAD `b0cb55e`) — ⛔ **SUPERSEDED BY THE 2026-12-08 SESSION RECEIPT ABOVE; kept in full as history.** Its suite of record **270/269/1** is superseded by **302/301/1 `-nullrhi`** and **309/308/1 RHI**
+>
+> **Horizon.** The project is on **UE 5.9** (`ce1fa9e`; `NightWithGrandpa.uproject:3` `"EngineAssociation": "5.9"`). The `5.8.3` title and every receipt below it are **history** — correct for their dates, hypotheses on 5.9 until re-run.
+> **Suite of record:** **270 found / 269 Success / 1 Fail, `-nullrhi`, MISSING 0** (`_staging\testrun_w99e1_nullrhi.log.copy:2850`). The only red is the documented by-design chase-geometry test (`:4942`, `Tests\GNChaseTests.cpp:2164`); the cloth repair `SimConstraintsAreAuthored` is **Success** (`:3864`, `:3866` `untethered=0 bad_anchor=0`). The w99w5 run (270/268/2, cloth red) is the **pre-E1** receipt, retained as history. No post-migration RHI count exists — the last is **263/262/1** on the pre-5.9 tree (`_staging\testrun_w91e_rhi.log`), and the two populations are never paired.
+> **Status and plan of record: `docs\ROADMAP.md`.** `§0.13.9` — cited nine times across four docs and **absent from this file** at HEAD — is **restored below**.
+>
+> ## RECEIPT OF 2026-10-04 (21:34, EVENING — post-`ee3cd5c`) — **SUPERSEDED 2026-12-07 — history; the block above wins. Kept in full per §0.4 trap 16**
 >
 > **Nature of this pass.** Documentation lane `W4-L2`, **strictly read-only**: no compiler ran, no
 > editor was launched, no UBT invocation was made, no test was run, `Config\` was not modified, and
@@ -1815,7 +1889,7 @@ deadline. Recorded, not patched.
 > listed above rather than omitted. A receipt that hides them is the failure mode this project
 > has been bitten by repeatedly.
 
-### 0.1.6 Tests — ⛔ **161 found / 156 Success / 5 Fail** — **FOUR TIMES SUPERSEDED**: by the 2026-10-02 receipt, then the 2026-10-04 receipt, then the **late-2026-10-04 receipt**, and now by the **21:34 receipt at the very top of this file**
+### 0.1.6 Tests — ⛔ **161 found / 156 Success / 5 Fail** — **FIVE TIMES SUPERSEDED**: by the 2026-10-02 receipt, then the 2026-10-04 receipt, then the **late-2026-10-04 receipt**, the **21:34 receipt of 2026-10-04**, and now by the **2026-12-07 truth pass — 270 found / 269 Success / 1 Fail, `-nullrhi`** (E1 re-run)
 
 > ⛔ **SUPERSEDED A THIRD TIME.** The current suite is **206 found / 206 completed / 197 Success /
 > 9 Fail** under `-nullrhi` and **212 / 212 / 203 / 9** with RHI up. Both receipts are
@@ -2334,11 +2408,49 @@ marked rather than restated.
 | B | **"The eye gate was aimed at the vertebral stack at the back of the hood."** No such phrasing in the artefact. The sweep at `eyes_flicker_gate_e4_2026-10-03.md:44-47` shows the wrong aims were **`+0`** and **`+180`**, and the rod at `+90` is across the **brow** | Locate the lane note that used the phrase, or drop it. **The band and the statistic are unaffected** — `min ≥ 0.55·max` and criterion 1 = 0.285 were re-verified |
 | C | **"The engine's own comment at `MovieSceneSequenceExtensions.cpp:87`."** **No such file on this machine** — zero hits across `Engine\Source`. The *substance* is carried on `MovieScene.cpp:1379` | Cite `MovieScene.cpp:1379`. ⛔ **Never cite `:87` of a file that is not on disk** |
 | D | **The `git checkout` at 13:32:58.** `git reflog --date=iso -20` returns 20 `commit:` entries and **no `checkout:` or `reset:`** — the repository's history cannot corroborate it. Only `Research\subtitle_audible_capture_2026-10-04.md:12-13` records it | Accept it as a lane's account of its own lane. **Do not cite it as a git fact** |
-| E | **Whether `CA_GN_Cloak` regenerates correctly.** `54f1187` closes with *"Runtime: NOT VERIFIED… The fix is not claimed to work"*, and nothing since has run the author to a fresh-process census. The asset on disk is a **5 279 B** stub | One author run + one census from a fresh process |
+| E | **Whether `CA_GN_Cloak` regenerates correctly.** `54f1187` closes with *"Runtime: NOT VERIFIED… The fix is not claimed to work"*, and nothing since has run the author to a fresh-process census. The asset on disk is a **5 279 B** stub. ⛔ **SUPERSEDED 2026-12-07: the asset is 1 401 344 B at HEAD** (1 406 888 B in the working tree, E1 uncommitted) — §0.13.9 row 6 | One author run + one census from a fresh process |
 | F | **Whether ray tracing actually runs now.** `GNGameUserSettings.cpp:1503` began writing `r.RayTracing.Scene.BuildMode` at **14:28 on 04.10**; **no RT run has been measured since** | One PIE at the RT tier with a log line proving an RT pass |
 | G | **The 652 changed paths in the working tree**, and which of them are another lane's in-flight work | An orchestrator decision, not a documentation one. **Live hazard: this file is uncommitted** |
 | H | **`GNMenuButtonAnimTests.cpp` has no `WITH_DEV_AUTOMATION_TESTS` guard** — 1 585 lines, zero `#if`. 22 of 23 test files are guarded | One guard, or a gate in `GNModuleBoundaryTests.cpp` that asserts *every* file in `Tests\` is guarded. **Not this lane's file** |
 | I | **The three new non-cloth reds** (`EscapeAndLoseGatesResolveAgainstRealLevels`, `EveryStringHasARussianTranslation`, `RowValueColumnCannotOverdrawItsLabel`) | Read the comment above each assertion **before** changing code to satisfy it — `AGENTS.md` §3 trap 8 records four tests in this project that asserted the opposite of their own stated design |
+
+### 0.13.9 — The UNVERIFIED register (restored 2026-12-07)
+
+> **Why this number, and why it is here.** At HEAD `b0cb55e` this file contained **zero** matches for
+> `0.13.9` — a rewrite had removed the section — while **nine citations across four documents** still
+> pointed at it: `AGENTS.md:809`; `README.md:445`, `:739`, `:891`, `:2122`, `:2125`;
+> `docs\topic\known-false-claims.md:62`, `:2098`; `docs\topic\levels-and-art.md:111`. The file has
+> **no §0.13 family at all** (`§0.1.10`–`§0.1.10d` carry the register function), so the section cannot
+> sit "after §0.13.8". It is restored under **exactly the cited number**, and **no other section was
+> renumbered**.
+>
+> **This is not a reconstruction of the lost text.** The old register was the nine-item list from the
+> 2026-09-27 pass, recorded at `:1356-1369` by `Research\buildreport_gap_2026-09-29.md:49`; its text
+> is not restored here and is not guessed at. Every row below was measured on **2026-12-07** and
+> names its own receipt. `AGENTS.md:809` calls the historical section the "nine-item" register; the
+> restored register carries **twelve**, because the horizon moved.
+
+| # | Item | State at HEAD, 2026-12-07 | Receipt / closing action |
+|---:|---|---|---|
+| 1 | **UE 5.9 runtime** | ❌ **NONE.** No PIE, no level load, no navmesh bake, no cook, no pak, no render PNG on 5.9. Every runtime claim in this file is a 5.8-era receipt | `Research\handover_2026-11-26.md:531` ("No 5.9 level load, navmesh bake or night receipt exists"), `:533` (cook/package NOT RUN); `docs\ROADMAP.md` §2. ⚠ `:529` "Suite on 5.9: NOT RUN" is **superseded** — the `-nullrhi` suite has since run on the 5.9 build (`_staging\testrun_w99e1_nullrhi.log.copy:2850`, 270/269/1). Closing action: the W10 runtime pack |
+| 2 | **RHI suite population** | ⛔ **Not re-run at HEAD.** Last measurement is **263 found / 262 Success / 1 Fail** on the **pre-5.9** tree — re-counted from that log's own lines this pass | `_staging\testrun_w91e_rhi.log` (`Found 263`; 262 Success, 1 Fail, 263 `Test Completed.`). **Never pair with the `-nullrhi` count (270/269/1)** — render tests are absent under `-nullrhi`, so the rosters differ. Closing action: one RHI run of the HEAD tree |
+| 3 | **LTO object count** | ⛔ **Unresolved: 1 161 vs 1 162.** The two figures come from different measurement passes; no committed link log or response file states the count | `_staging\roadmap\v_conflicts.md` #17; `docs\ROADMAP.md` P2. Closing action: a fresh verbose Shipping link with the object list saved. **Do not repair by arithmetic** |
+| 4 | **Tower navmesh coverage / islands** | 🚧 **Coverage and island count NEEDS-EDITOR.** "The tower bakes" is settled, but the recorded bake band (z 280..2210) vs the ground floor (z 0) is still a live disagreement, and the live 5.9 bake has not been measured | `_staging\roadmap\v_todos.md` R1; `_staging\pie_L_TowerNight.log:3218` (the tower's bake — ⛔ not `:2907`, which is the park's); `docs\ROADMAP.md` P2. Closing action: dump `RecastNavMesh` bounds + a grid/adjacency probe in the 5.9 editor |
+| 5 | **Home pawn z vs marker z** | ⚠ **The fallback claim is REFUTED; the offset is not explained.** The pawn spawns at the authored XY `(700, 400)` — not the engine's `(−94, −10, 80)` — but its **z 334.2** against the marker's **z 81.0** is unexplained | `_staging\roadmap\v_todos.md` R2; `_staging\w21_sweep_L_HomeDawn_143020.log:3208`, `:3262`; `docs\ROADMAP.md` P2. Closing action: one PIE night reading the spawn transform |
+| 6 | **Cloth repair: byte-idempotence + post-w98 write-backs** | ✅ **The E1 re-author LANDED and is suite-proven:** `SimConstraintsAreAuthored` **Success** (`:3864`; `:3866` `verts=5198 kinematic=1482 dynamic=3716 tethers=3716 untethered=0 bad_anchor=0 max_tether=124.7cm`), asset **1 406 888 B**, sha256 `d4dfdbc7b6294e87a092af3f57b7d44ddde09dd7d8fa5233bf86ee0442332a54`. Residuals: ⚠ **byte-idempotence NOT achieved** — `IDEMPOTENT_BYTES=False` (two repairs, equal sizes, differing bytes; logical idempotence held); ⚠ **runtime write-back persistence after w98 is still UNVERIFIED** — no instrumented night since the re-author (`r0 = 6` remains the pre-fix baseline). The HEAD blob is the **pre-E1 red state** (**1 401 344 B**) until the asset is committed | `_staging\roadmap\e1_cloth_receipt.md:48` (`IDEMPOTENT_BYTES=False`); `_staging\testrun_w99e1_nullrhi.log.copy:2850`, `:3864`, `:3866`; `_staging\roadmap\v_todos.md` #10; `_staging\w32_CLOTH_REFLEX_VERDICT.md:5-6`. Closing actions: commit the asset; accept or chase byte-idempotence; then re-instrument one night |
+| 7 | **Which music file the engine loops** | ⚠ **UNVERIFIED.** The 24-bit delivery masters are **not bit-exactly seamless** (first-vs-last diff 82 / 203 / 319 / 964 LSB24); their `PCM16` twins are exactly 0. Whether the engine loops the 24-bit master or an imported 16-bit wave is unmeasured | `_staging\roadmap\v_todos.md` conflicts; `AGENTS.md` §6 item 9; `docs\ROADMAP.md` P2. **Do not quote "4/4 seamless" for the 24-bit lane.** Closing action: read the loop source in a packaged run |
+| 8 | **Beta1 vs Beta1Dev archive equivalence** | ⚠ **UNVERIFIED.** Both rebuilt 2026-11-22/23; same 155-WAV count, 1.68 GB vs 2.28 GB; Dev may hold pre-conform renders | `_staging\roadmap\oc_2_recent.md:116`, `:139`; `docs\ROADMAP.md` P1-11. Closing action: compare the two archives, or re-cook Development after the conform |
+| 9 | **`antag.png` provenance** | ⛔ **Unresolved.** An unattributed photograph of an identifiable person is the sole source of the antagonist's face. This is an owner decision, not a documentation one | `docs\ROADMAP.md` P1-6 (`README.md:878`, `:1810-1839`). Closing action: the owner names origin and basis |
+| 10 | **Park art verdict** | ⚠ **UNVERIFIED in both directions.** The 2026-10-01 census proves **existence/count** (153 vegetation actors, 67 trees, no birch) — never placement, lighting or visual quality; a census is not a render | `docs\ROADMAP.md` §6.4; `_staging\roadmap\v_conflicts.md` notes 1 and 4. Closing action: a fresh roster + a `Read` pass on a committed frame |
+| 11 | **HDR panel EDID** | ⚠ **Neither display is confirmed HDR-capable at the EDID level**, and `r.AllowHDR` is `ECVF_ReadOnly` default 0, so the calibration screen's HDR branch has **zero runtime coverage** on this machine | `docs\topic\rendering-and-dlss.md` §4; `docs\ROADMAP.md` §6.4. Closing action: query the panel EDID; then one HDR run |
+| 12 | **RU/EN switch in PIE** | ⚠ **UNVERIFIED.** The menu is bilingual in a packaged run; the in-PIE language switch has no receipt | `docs\ROADMAP.md` §6.4. Closing action: one PIE night with a language toggle |
+
+> ✅ **The E1 re-run is the CURRENT receipt, orchestrator-verified 2026-12-07:**
+> `_staging\testrun_w99e1_nullrhi.log.copy` (2026-12-07 11:55, untracked in git) counts **270 found /
+> 269 Success / 1 Fail**, MISSING 0 — `GrandpaNight.Cloth.SimConstraintsAreAuthored` is **Success**
+> (`:3864`), and the only red is the chase-geometry contract (`:4942`, by design). It measures the
+> **working-tree** asset (1 406 888 B, uncommitted); the HEAD blob is still the pre-E1 red state.
+> Row 6 keeps only the two residuals: byte-idempotence and post-w98 write-back persistence.
 
 ---
 
@@ -2438,7 +2550,8 @@ numbers given.
 | 2026-10-02 | top block | Art + texture pass; the six downscaled textures; the wall `Wetness`; texture resolution closed by measurement | ✅ |
 | **2026-10-03 → 10-04** | **top block (10-04)** | **Ten commits.** HDR calibration made reachable; `EyeEmissive` restored and the breath authored; the Chaos Cloth author made to compile; six unfailable assertions made real; the face yaw measured and corrected; and **the paused clock found after 20+ fruitless runs.** Suite is now **179/184 with 5 known-red cloth tests** | ⛔ **the 178/178 green pair is RETIRED — not a regression, `a3f2e7b` added 6 tests** |
 | **2026-10-04 (late, 14:23→15:23)** | top block | **Sixty-four commits.** ⛔ **Two Shipping breaks found, both invisible to every Editor build, both fixed** — `UnrealEd` deleted (it never needed to be there) and the one unguarded test file guarded, with a **discriminating** module-boundary gate. ⛔ **The eye gate's three instrument faults separated**: a paused clock (20+ runs), a band only a **spatially flat** patch can satisfy (0.378 on a 60×60 two-eye patch whose nested eye core read **0.003**), and a wrong aim. **v43 shipped** and both face defects are gone by eye. **Camera cuts on all three cutscenes**, and the counter that could not see them. **Cloth authored into nothing** — `Build()` succeeded on an empty collection. Suite is **206/197-9** `-nullrhi` and **212/203-9** RHI | ⛔ **the 179/184 pair is RETIRED**; ⛔ **four LTO census figures moved** (1 161→**1 162** `.obj`, 11→**12** project objects, 101→**113** `.rsp`, 6→**11** Editor-link objects); ⛔ **the Editor DLL rotated twice inside this pass**; ⛔ **and four of its figures moved AGAIN within six hours** — see the block above |
-| **2026-10-04 (21:34, evening)** | **top block (this pass)** | **Seventy-three commits.** ⛔ **Suite re-derived in both populations and the reds are now NAMED: 207/203/4 `-nullrhi`, 213/209/4 RHI**, four identical failures, and the 6 render tests proven **absent** (not skipped) by a set difference whose reverse is empty. 🚨 **A failed run that looks like a receipt** — `testrun_clothrender_rhi.log` announces `Found 213`, completes 117, and carries **zero** `TEST COMPLETE` markers. ⛔ **LTO REFUTED and re-measured: four more census figures moved** (1 162→**1 165** `.obj`, 12→**15** project objects, 113→**114** `.rsp`, and the Editor link's `UnrealEditor-*.lib` count is **31** — which is where "22" lived). ⛔ **The newest `.exe` post-dates every Shipping build log**, so binary and receipt cannot be paired. 🔒 `BP_Threat` re-hashed, unchanged. 🔊 **The audio caps are both 32** and the config now says *why* at `:629-646`. 🧭 **Tower "UNVERIFIED" retracted a second time — the brief repeated a retired retraction.** 👁 **THE RENDER GATE RUN FIRST-HAND: four screens, and `Back` is below the fold on a page whose two `Back` tests are green** | ✅ current · ⚠ **this block will itself be superseded; read the standing rules, not its figures** |
+| **2026-10-04 (21:34, evening)** | **top block (this pass)** | **Seventy-three commits.** ⛔ **Suite re-derived in both populations and the reds are now NAMED: 207/203/4 `-nullrhi`, 213/209/4 RHI**, four identical failures, and the 6 render tests proven **absent** (not skipped) by a set difference whose reverse is empty. 🚨 **A failed run that looks like a receipt** — `testrun_clothrender_rhi.log` announces `Found 213`, completes 117, and carries **zero** `TEST COMPLETE` markers. ⛔ **LTO REFUTED and re-measured: four more census figures moved** (1 162→**1 165** `.obj`, 12→**15** project objects, 113→**114** `.rsp`, and the Editor link's `UnrealEditor-*.lib` count is **31** — which is where "22" lived). ⛔ **The newest `.exe` post-dates every Shipping build log**, so binary and receipt cannot be paired. 🔒 `BP_Threat` re-hashed, unchanged. 🔊 **The audio caps are both 32** and the config now says *why* at `:629-646`. 🧭 **Tower "UNVERIFIED" retracted a second time — the brief repeated a retired retraction.** 👁 **THE RENDER GATE RUN FIRST-HAND: four screens, and `Back` is below the fold on a page whose two `Back` tests are green** | ✅ the retractions survive · ⚠ **the figures are superseded by the blocks above** |
+| **2026-12-08** | **top block (newest)** | **Editor wave + gate lane + docs integration.** ✅ **P0-2 DELIVERED on 5.9**: a **360.010 s** PIE night on `L_ParkNight` with the authored pawn and an evasive driver (`move_ticks=28465 sprint_ticks=8526 idle_ticks=0 min_dist_cm=336.3`), both beats vs a **moving** threat (4 628.8 / 3 124.4 cm), `Stalk`/`Charge` observed live at 82.4 / 58.1 s, `mirrored_events=7`; run 1 (threat frozen, 60/60 projections failed) kept as a degenerate-win history. Stage A: four levels load (314/227/108/51 actors); navmesh park 441/441 · tower 441/441 · home 418/441, islands 1 at 44/196; tower bake-band answered; menu + settings-top renders PASS by `Read`, settings-bottom + loading screen NOT PROVEN. ⛔ **Blocked, nothing written:** PhysicsAsset editor phase **rc=4** (5.9 `SkeletalBodySetups` not Python-reachable → Plan B-C++ needs research); level-materials `--real` (dry preflight **13 failures**, 47 objs vs 34 tabled). Unitsfix reimport **not owed** — the live chain already measures scale 1.0 / 181.8651 cm. Gate lane closed **302/301/1** `-nullrhi` and **309/308/1** RHI, 43 arms / 41 red / **0 unproven**, final build lint PASS. Release stays a **WAYPOINT** — recook in progress | ✅ current · ⚠ release row moves only on the recook receipt |
 
 ---
 
@@ -2586,15 +2699,19 @@ numbers given.
 
 | Fact class | File |
 |---|---|
-| ⛔ **CURRENT suite receipt — `-nullrhi`** | **`_staging\testrun_affilcrouch_nullrhi.log`** — `Found 207` `:2672`, **203 Success / 4 Fail**, `**** TEST COMPLETE ****` `:5935` `EXIT CODE: -1` |
-| ⛔ **CURRENT suite receipt — RHI up** | **`_staging\testrun_clothrender2_rhi.log`** — `Found 213` `:3186`, **209 Success / 4 Fail**, `**** TEST COMPLETE ****` `:6552` `EXIT CODE: -1` |
-| ⛔ **The four failures, both populations** | Same four names — `-nullrhi` `:3441`/`:3479`/`:3498`/`:4144`; RHI `:3959`/`:3997`/`:4016`/`:4672`. Table in the top block |
+| ⛔ **CURRENT suite receipt — `-nullrhi` (E1 re-run)** | **`_staging\testrun_w99e1_nullrhi.log.copy`** — `Found 270` `:2850`, **269 Success / 1 Fail**, **270 `Test Completed.`, MISSING 0**. The only red is the by-design chase geometry (`:4942`); `SimConstraintsAreAuthored` **Success** (`:3864`, `:3866`). ⚠ the log is untracked in git and measures the uncommitted working-tree asset — §0.13.9 row 6 |
+| ⛔ **PRE-E1 receipt — history** | **`_staging\testrun_w99w5_nullrhi.log`** — `Found 270` `:2862`, **268 Success / 2 Fail**, **270 `Test Completed.`, MISSING 0**; the extra red was `SimConstraintsAreAuthored` (`:3876`), since repaired |
+| ⛔ **LAST RHI receipt — PRE-5.9, no HEAD run** | **`_staging\testrun_w91e_rhi.log`** — `Found 263`, **262 Success / 1 Fail**, 263 `Test Completed.` (re-counted 2026-12-07). **Never pair with the `-nullrhi` roster** |
+| ⛔ **SUPERSEDED 2026-12-07 — the 2026-10-04 `-nullrhi` receipt, history** | **`_staging\testrun_affilcrouch_nullrhi.log`** — `Found 207` `:2672`, **203 Success / 4 Fail**, `**** TEST COMPLETE ****` `:5935` `EXIT CODE: -1` |
+| ⛔ **SUPERSEDED 2026-12-07 — the 2026-10-04 RHI receipt, history** | **`_staging\testrun_clothrender2_rhi.log`** — `Found 213` `:3186`, **209 Success / 4 Fail**, `**** TEST COMPLETE ****` `:6552` `EXIT CODE: -1` |
+| ⛔ **The four failures, both populations — 2026-10-04 (history)** | Same four names — `-nullrhi` `:3441`/`:3479`/`:3498`/`:4144`; RHI `:3959`/`:3997`/`:4016`/`:4672`. Table in the 2026-10-04 block below. **The HEAD suite has two reds, not four** |
 | ⛔ **NOT a receipt** | **`_staging\testrun_clothrender_rhi.log`** — `Found 213`, **117** completed, **zero** `TEST COMPLETE` markers, last line `:5003` `Received RunTests EV100Reference`. Killed mid-run, one minute before the real RHI receipt |
 | ⛔ **The 6 render tests absent under `-nullrhi`** | `RendersThePatch` `:4344` · `RendersWithMeasuredContrast` `:6141` · `MainHoverRendersTheAnimatedState` `:6221` · `PausePageRenders` `:6273` · `RendersPixels` `:6293` · `SettingsRenders` `:6434` — **all in the RHI log, in neither `-nullrhi` path set; the reverse difference is empty** |
 | 🚨 **The `-ExecCmds` quoting rule** | `_staging\run_suite.ps1` (**151 lines**) — carries the quotes, prints the filter **as the engine receives it**, fails loudly on found=0. Broken form: `GrandpaNight+N`. Receipt of the working form: `testrun_affilcrouch_nullrhi.log:569` |
 | 🚨 **Kill → build → relaunch** | `_staging\rebuild_and_launch.ps1` (**51 lines**) — kill, sleep 6, build, re-arm `PackageRestoreData.json`, launch, poll `http://127.0.0.1:8000/mcp` for HTTP 200 |
-| ✅ **CURRENT Shipping build receipt** | **`_staging\build_shipping_engfix.log:36`** `Result: Succeeded`, 41.77 s `:37`, link `:28`. ⛔ **the `.exe` on disk is 21:10:17 and post-dates it — pair them only as two separate facts** |
-| ✅ **Binaries NOW** | `.exe` **180 784 640 B** @ 04.10.2026 **21:10:17** · `UnrealEditor-GrandpaNight.dll` **3 982 336 B** @ **20:35:28**. Both supersede the 15:23 figures |
+| ✅ **CURRENT Shipping build receipt — UE 5.9** | **`_staging\w99_build_shipping_1.log:141`** `Result: Succeeded`, 83 actions (`:136` `[83/83]`), 320.36 s (`:138`), output binary (`:139`) — measured 2026-12-07. On disk: `Binaries\Win64\GrandpaNight-Win64-Shipping.exe` **190 835 712 B**, mtime **2026-12-06 19:26** |
+| ⛔ **SUPERSEDED 2026-12-07 — the 2026-10-04 Shipping receipt, history** | **`_staging\build_shipping_engfix.log:36`** `Result: Succeeded`, 41.77 s `:37`, link `:28`. ⛔ **the `.exe` on disk is 21:10:17 and post-dates it — pair them only as two separate facts** |
+| ✅ **Binaries NOW (2026-12-07)** | `.exe` **190 835 712 B** @ **2026-12-06 19:26** (the 5.9 link) · `UnrealEditor-GrandpaNight.dll` **5 411 328 B** @ **2026-12-07 09:57** — both measured on disk this pass. The 04.10 pair (**180 784 640 B** / **3 982 336 B**) is history |
 | ⛔ **No numeric build exit code exists** | Every build log read in full; none records one. **§0.1.10 item 2 stands** |
 | 🚩 **RENDER-GATE receipts, all 04.10.2026 20:39** | `Saved\shots\gn_menu_main.png` · `gn_settings.png` (**`Back` below the fold**) · `gn_calib_screen.png` (**left-edge clipping GONE, no tick labels**) · `gn_loading_screen.png`. ⚠ **`Saved\` is gitignored — commit the image with the claim** |
 | 🔒 **`BP_Threat` protected state** | SHA256 **`109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D`**, **77 735 B**, mtime **30.09.2026 11:39:56**, clean vs HEAD |
@@ -2612,7 +2729,7 @@ numbers given.
 | **Path Tracing is a view mode** | `GNMenuSystem.h:261-267` · `GNMenuSystem.cpp:1786` (`VMI_PathTracing`, editor-bound) · `:1594-1602` (probe only) — `UNVERIFIED (inherited)` |
 | **Tower cannot be climbed** | `Research\tower_audit_2026-10-04.md:689` (40 cm over 105 links) · `:313`/`:686` (45 cm step) · `:310`/`:762` (**274.4 cm** worst shortfall, 6 of 15 gaps) — `UNVERIFIED (inherited)`. ⚠ **orthogonal to the retraction above: the tower *bakes* and the tower still *cannot be climbed*** |
 | **Factory has no second floor** | `Research\factory_audit_2026-10-04.md:493` · `factory_second_floor_2026-10-04.md:209` (deck top `-520.0`) — `UNVERIFIED (inherited)` |
-| **Cloth stub** | `Content\GN_Character\CA_GN_Cloak.uasset` **5 279 B** mtime **04.10.2026 12:59:00** — `UNVERIFIED (inherited)`; `54f1187`; `Tests\GNClothAssetTests.cpp:72`. ⚠ **the asset was NOT re-measured this pass** |
+| **Cloth asset** | `Content\GN_Character\CA_GN_Cloak.uasset` — working tree **1 406 888 B**, mtime **2026-12-07 11:52**, sha256 `d4dfdbc7…` is the **E1 repair, verified and suite-green** (`SimConstraintsAreAuthored` Success, `testrun_w99e1_nullrhi.log.copy:3864`). The **HEAD blob 1 401 344 B** (`git cat-file -s`) is the **pre-E1 red state** (`testrun_w99w5_nullrhi.log:3876`) until the asset is committed — **no commit is authorized here**. The **5 279 B** stub this row carried is history (04.10); `54f1187`; `Tests\GNClothAssetTests.cpp:72` |
 | **The `git checkout` incident** | `Research\subtitle_audible_capture_2026-10-04.md:12-13` — ⛔ **`git reflog` cannot corroborate it** (20 `commit:` entries, zero `checkout:`/`reset:`); it is a lane's account |
 | ⛔ **the eye-gate flat-patch band** | `Research\emissive_headroom_result_2026-10-04.md:169-171`, `:422-425` · `emissive_headroom_plan_2026-10-04.md:549`/`:556`/`:637` |
 | ⛔ **the azimuth sweep** | `Research\eyes_flicker_gate_e4_2026-10-03.md:44-47` — the face is at **`az=270`** |

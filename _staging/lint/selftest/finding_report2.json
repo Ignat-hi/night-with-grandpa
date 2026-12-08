@@ -1,0 +1,36 @@
+{
+  "generated_utc": "2026-12-07T08:24:44.1353932Z",
+  "verdict": "FAIL",
+  "exit_code": 1,
+  "findings": 2,
+  "db_path": "E:\\GNight\\_staging\\lint\\selftest\\finding\\compile_commands.json",
+  "db_timestamp_utc": "2026-12-07T07:07:08.4441843Z",
+  "source_root": "E:\\GNight\\_staging\\lint\\selftest\\finding",
+  "config_file": "E:\\GNight\\.clang-tidy",
+  "clang_tidy": "E:\\!projects\\clang\\bin\\clang-tidy.exe",
+  "clang_version": "LLVM version 23.1.1",
+  "runner": "run-clang-tidy (python C:\\Program Files\\Python313\\python.exe)",
+  "jobs": 8,
+  "source_files": 1,
+  "files_linted": 1,
+  "runner_exit_code": 1,
+  "timed_out": false,
+  "diagnostics": [
+    {
+      "file": "E:/GNight/_staging/lint/selftest/finding/finding.cpp",
+      "line": 10,
+      "column": 12,
+      "severity": "error",
+      "check": "clang-analyzer-core.NullDereference",
+      "message": "Dereference of null pointer (loaded from variable 'p')"
+    },
+    {
+      "file": "E:/GNight/_staging/lint/selftest/finding/finding.cpp",
+      "line": 17,
+      "column": 29,
+      "severity": "error",
+      "check": "bugprone-use-after-move",
+      "message": "'a' used after it was moved"
+    }
+  ]
+}

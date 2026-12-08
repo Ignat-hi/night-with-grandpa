@@ -67,6 +67,7 @@
 #include "Components/VerticalBox.h"
 
 #include "GNNitCalibration.h"
+#include "UObject/Package.h" // complete UPackage for NewObject<T>(GetTransientPackage()) at :717
 
 #if WITH_DEV_AUTOMATION_TESTS
 

@@ -6,11 +6,14 @@
 
 #include "GNHudWidget.h"
 
+#include "Character/GNCharacter.h"
+#include "GNUIStatics.h"
 #include "GNVoiceSubsystem.h"
 #include "GrandpaNightGameMode.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
+#include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -43,6 +46,22 @@ namespace GNHudPrivate
 	 *  4.998 h: a rounded threshold would turn the clock amber two seconds
 	 *  early, and UI_SPEC.md §3.2's parenthetical is "(hour 5)". */
 	static const float FinalHourProgress = 5.0f / 6.0f;
+
+	/** The stamina bar's three bands (GAMEPLAY_LOOP.md:590). Bone-white is the
+	 *  clock's own dirty bone, amber is its final-hour sodium amber, and the
+	 *  red is deliberately dirty: pure #FF0000 on a night scene reads as a
+	 *  debug overlay, which is the class of thing UI_SPEC.md §1.4 bans. */
+	static const FLinearColor StaminaColourHigh =
+		FLinearColor::FromSRGBColor(FColor(0xC8, 0xC2, 0xB4, 0xFF));
+	static const FLinearColor StaminaColourMid =
+		FLinearColor::FromSRGBColor(FColor(0xD8, 0xC8, 0x9A, 0xFF));
+	static const FLinearColor StaminaColourLow =
+		FLinearColor::FromSRGBColor(FColor(0xC8, 0x44, 0x2F, 0xFF));
+
+	/** Band edges. 0.2 is where the pulse warning starts; 0.5 is the amber ->
+	 *  bone-white edge. */
+	static const float StaminaLowEdge = 0.2f;
+	static const float StaminaHighEdge = 0.5f;
 }
 
 UGNHudWidget::UGNHudWidget(const FObjectInitializer& ObjectInitializer)
@@ -134,6 +153,41 @@ void UGNHudWidget::BuildWidgetTree()
 		}
 	}
 
+	// --- Stamina / breath: the ONE bar, 320 x 8 px, above the subtitles ---
+	// No numerals and no label: UI_SPEC.md §1.2 permits digits only in the
+	// clock, and GAMEPLAY_LOOP.md:590 asks for a shkala, not a readout. It is
+	// collapsed at build time and only raised by UpdateStaminaBar while a chase
+	// or a hide is active.
+	//
+	// PLACEMENT: UI_SPEC.md:138 asks for bottom offset 120 px, "clears the
+	// subtitle's 90 px" - but that arithmetic assumes a BOTTOM-anchored
+	// subtitle. The shipped subtitle is fraction-anchored (GNSubtitleWidget.h:146,
+	// 0.86 x viewport height, 90 px tall), so at 1080p its band spans 61..151 px
+	// from the bottom and BOTH the spec's 120 and the 64 this widget first
+	// shipped sit inside it. No fixed pixel offset clears a band whose bottom
+	// edge moves with the viewport, so the bar is anchored 6 px ABOVE that
+	// band's top edge in the same fraction space - clearance by construction at
+	// every resolution.
+	StaminaBar = WidgetTree->ConstructWidget<UProgressBar>(
+		UProgressBar::StaticClass(), TEXT("GNStaminaBar"));
+	if (StaminaBar)
+	{
+		StaminaBar->SetPercent(1.0f);
+		StaminaBar->SetFillColorAndOpacity(GNHudPrivate::StaminaColourHigh);
+		StaminaBar->SetVisibility(ESlateVisibility::Collapsed);
+
+		if (UCanvasPanelSlot* BarSlot = Cast<UCanvasPanelSlot>(Root->AddChild(StaminaBar)))
+		{
+			BarSlot->SetAnchors(FAnchors(0.5f, SubtitleBandTopFraction,
+										0.5f, SubtitleBandTopFraction));
+			BarSlot->SetAlignment(FVector2D(0.5f, 1.0f));
+			BarSlot->SetAutoSize(false);
+			BarSlot->SetPosition(FVector2D(0.0f, -StaminaBarGapAboveSubtitles));
+			BarSlot->SetSize(FVector2D(StaminaBarWidth, StaminaBarHeight));
+			BarSlot->SetZOrder(30);
+		}
+	}
+
 	// Default UUserWidget visibility (SelfHitTestInvisible) is already correct:
 	// a HUD must never eat a click meant for the game.
 }
@@ -162,6 +216,7 @@ void UGNHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 
 	UpdateClock();
 	UpdateObjective(InDeltaTime);
+	UpdateStaminaBar();
 }
 
 void UGNHudWidget::UpdateClock()
@@ -353,4 +408,74 @@ bool UGNHudWidget::ShouldRevealObjective(float ElapsedSeconds, float DelaySecond
 FText UGNHudWidget::GetClockText() const
 {
 	return FText::FromString(CachedClockString);
+}
+
+// ---------------------------------------------------------------------------
+// The stamina / breath bar
+// ---------------------------------------------------------------------------
+
+void UGNHudWidget::UpdateStaminaBar()
+{
+	if (!StaminaBar)
+	{
+		return;
+	}
+
+	const AGNCharacter* const Character = Cast<AGNCharacter>(GetOwningPlayerPawn());
+	const bool bChaseActive = Character != nullptr && Character->IsChaseActive();
+	const bool bHiding = Character != nullptr && Character->IsHiding();
+
+	if (!ShouldShowStaminaBar(bChaseActive, bHiding))
+	{
+		StaminaBar->SetVisibility(ESlateVisibility::Collapsed);
+		return;
+	}
+
+	const float Normalized = UGNUIStatics::GetStaminaNormalized(this);
+	const float Seconds = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+
+	// HitTestInvisible, not Visible: a HUD bar must never eat a click. The
+	// value is the pawn's own zero-safe getter through GNUIStatics, so the bar
+	// and the OnStaminaChanged push cannot disagree about what "full" means.
+	StaminaBar->SetVisibility(ESlateVisibility::HitTestInvisible);
+	StaminaBar->SetPercent(Normalized);
+	StaminaBar->SetFillColorAndOpacity(StaminaBarColour(Normalized));
+	StaminaBar->SetRenderOpacity(StaminaBarOpacity(Normalized,
+		Character != nullptr && Character->IsHoldingBreath(), Seconds));
+}
+
+bool UGNHudWidget::ShouldShowStaminaBar(bool bChaseActive, bool bHiding)
+{
+	// Two verbs, one bar. Outside both the bar does not exist: GDD.md:166 keeps
+	// sprint out of the base loop, and a visible sprint meter in a game with no
+	// sprint would advertise a verb the player does not have.
+	return bChaseActive || bHiding;
+}
+
+FLinearColor UGNHudWidget::StaminaBarColour(float Normalized)
+{
+	if (Normalized < GNHudPrivate::StaminaLowEdge)
+	{
+		return GNHudPrivate::StaminaColourLow;
+	}
+	if (Normalized <= GNHudPrivate::StaminaHighEdge)
+	{
+		return GNHudPrivate::StaminaColourMid;
+	}
+	return GNHudPrivate::StaminaColourHigh;
+}
+
+float UGNHudWidget::StaminaBarOpacity(float Normalized, bool bHoldingBreath, float Seconds)
+{
+	// The pulse is a warning, not decoration: it fires only when the bar is
+	// BOTH low and being spent by a hold, i.e. the forced exhale is imminent.
+	// 2 Hz from GAMEPLAY_LOOP.md:590. 0.45 is the trough - low enough to read
+	// as a pulse on a dark scene, high enough that the bar never disappears.
+	if (!bHoldingBreath || Normalized >= GNHudPrivate::StaminaLowEdge)
+	{
+		return 1.0f;
+	}
+
+	const float Phase01 = 0.5f + 0.5f * FMath::Sin(Seconds * 2.0f * PI * 2.0f);
+	return FMath::Lerp(0.45f, 1.0f, Phase01);
 }

@@ -1,0 +1,203 @@
+{
+ "orig": "E:\\GNight\\Art\\GN_Grandpa_v43.fbx",
+ "cand": "E:\\GNight\\Art\\GN_Grandpa_v43_unitsfix.fbx",
+ "checks": {
+  "bone_count_equal": {
+   "pass": true,
+   "detail": "24 vs 24"
+  },
+  "bone_names_equal": {
+   "pass": true,
+   "detail": "sym diff=[]"
+  },
+  "vertex_count_equal": {
+   "pass": true,
+   "detail": "26273 vs 26273"
+  },
+  "polygon_count_equal": {
+   "pass": true,
+   "detail": "41166 vs 41166"
+  },
+  "uv_layers_equal": {
+   "pass": true,
+   "detail": "['UVMap'] vs ['UVMap']"
+  },
+  "vertex_groups_equal": {
+   "pass": true,
+   "detail": "23 vs 23"
+  },
+  "armature_modifier_present": {
+   "pass": true,
+   "detail": "modifiers=['ARMATURE']"
+  },
+  "candidate_bone_rest_scale_is_1": {
+   "pass": true,
+   "detail": "worst |scale-1| = 1.19e-06 (Blender normalises BOTH files; see raw-file report)"
+  },
+  "landmark_heads_match_0.01cm": {
+   "pass": true,
+   "detail": "max delta 0.000036 cm"
+  },
+  "all_bone_heads_match_0.01cm": {
+   "pass": true,
+   "detail": "max delta 0.000036 cm (head)"
+  },
+  "mesh_raw_bbox_dims_match_0.01cm": {
+   "pass": true,
+   "detail": "max dim delta 0.000012 cm"
+  },
+  "mesh_evaluated_bbox_dims_match_0.01cm": {
+   "pass": true,
+   "detail": "max dim delta 0.000053 cm"
+  },
+  "action_names_equal": {
+   "pass": true,
+   "detail": "['GN_Endo|GN_Endo|GN_Charge', 'GN_Endo|GN_Endo|GN_Grab', 'GN_Endo|GN_Endo|GN_Idle', 'GN_Endo|GN_Endo|GN_Walk'] vs ['GN_Endo|GN_Endo|GN_Charge', 'GN_Endo|GN_Endo|GN_Grab', 'GN_Endo|GN_Endo|GN_Idle', 'GN_Endo|GN_Endo|GN_Walk']"
+  },
+  "anim_GN_Endo|GN_Endo|GN_Charge_frames_equal": {
+   "pass": true,
+   "detail": "[1, 23, 45] vs [1, 23, 45]"
+  },
+  "anim_GN_Endo|GN_Endo|GN_Grab_frames_equal": {
+   "pass": true,
+   "detail": "[1, 12, 24] vs [1, 12, 24]"
+  },
+  "anim_GN_Endo|GN_Endo|GN_Idle_frames_equal": {
+   "pass": true,
+   "detail": "[1, 46, 90] vs [1, 46, 90]"
+  },
+  "anim_GN_Endo|GN_Endo|GN_Walk_frames_equal": {
+   "pass": true,
+   "detail": "[1, 20, 40] vs [1, 20, 40]"
+  },
+  "animated_shapes_match_0.01cm": {
+   "pass": true,
+   "detail": "worst frame delta 0.000133 cm"
+  },
+  "every_action_moves_the_mesh": {
+   "pass": true,
+   "detail": "static actions=[]"
+  }
+ },
+ "summary": {
+  "bones": 24,
+  "verts": 26273,
+  "polys": 41166,
+  "landmark_max_delta_cm": 3.5762786865234375e-05,
+  "all_bone_head_max_delta_cm": 3.5762786865234375e-05,
+  "raw_bbox_dim_delta_cm": 1.1964201974024036e-05,
+  "eval_bbox_dim_delta_cm": 5.252659320831299e-05,
+  "anim_worst_delta_cm": 0.0001325566179013923,
+  "orig_raw_bbox": {
+   "min_cm": [
+    -54.713135957717896,
+    -28.385430574417114,
+    -8.842385490481774e-07
+   ],
+   "max_cm": [
+    53.799015283584595,
+    36.585015058517456,
+    181.865131855011
+   ],
+   "dims_cm": [
+    108.51215124130249,
+    64.97044563293457,
+    181.86513273924953
+   ]
+  },
+  "cand_raw_bbox": {
+   "min_cm": [
+    -54.713135957717896,
+    -28.385433554649353,
+    -8.409655194441257e-07
+   ],
+   "max_cm": [
+    53.799015283584595,
+    36.585015058517456,
+    181.86511993408203
+   ],
+   "dims_cm": [
+    108.51215124130249,
+    64.97044861316681,
+    181.86512077504756
+   ]
+  },
+  "orig_eval_bbox": {
+   "min_cm": [
+    -54.713135957717896,
+    -40.19440412521362,
+    1.9214484840631485
+   ],
+   "max_cm": [
+    53.799015283584595,
+    57.52633810043335,
+    182.38972425460815
+   ],
+   "dims_cm": [
+    108.51215124130249,
+    97.72074222564697,
+    180.468275770545
+   ]
+  },
+  "cand_eval_bbox": {
+   "min_cm": [
+    -54.713135957717896,
+    -40.19441306591034,
+    1.9214414060115814
+   ],
+   "max_cm": [
+    53.799015283584595,
+    57.52633810043335,
+    182.38966464996338
+   ],
+   "dims_cm": [
+    108.51215124130249,
+    97.72075116634369,
+    180.4682232439518
+   ]
+  },
+  "orig_object_scales": {
+   "armature": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mesh": [
+    1.0,
+    0.9999998211860657,
+    1.0
+   ]
+  },
+  "cand_object_scales": {
+   "armature": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "mesh": [
+    0.009999999776482582,
+    0.009999998845160007,
+    0.009999999776482582
+   ]
+  },
+  "action_motion_cm": {
+   "GN_Endo|GN_Endo|GN_Charge": {
+    "orig": 51.286118074584394,
+    "cand": 51.286131721726804
+   },
+   "GN_Endo|GN_Endo|GN_Grab": {
+    "orig": 101.84599043913084,
+    "cand": 101.84603001965264
+   },
+   "GN_Endo|GN_Endo|GN_Idle": {
+    "orig": 13.554372016817917,
+    "cand": 13.55439533971195
+   },
+   "GN_Endo|GN_Endo|GN_Walk": {
+    "orig": 77.97086197368316,
+    "cand": 77.97085657269868
+   }
+  }
+ },
+ "fails": []
+}

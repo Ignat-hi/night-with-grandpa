@@ -1,0 +1,7 @@
+[
+ {
+  "directory": "E:/GNight/Source/GrandpaNight",
+  "command": "\"clang-cl.exe\" @\"E:/GNight/_staging/roadmap/lintfix/staleprobe/entry.obj.rsp\" ",
+  "file": "E:/GNight/Source/GrandpaNight/Probe.cpp"
+ }
+]

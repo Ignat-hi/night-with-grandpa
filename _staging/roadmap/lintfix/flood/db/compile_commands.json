@@ -1,0 +1,7 @@
+[
+ {
+  "directory": "E:/GNight/_staging/roadmap/lintfix/flood/src",
+  "command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang++.exe\" -std=c++17 -c tu.cpp -I. -I../ext",
+  "file": "E:/GNight/_staging/roadmap/lintfix/flood/src/tu.cpp"
+ }
+]

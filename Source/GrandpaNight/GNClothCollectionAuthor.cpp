@@ -18,6 +18,7 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "GeometryCollection/ManagedArrayCollection.h"
+#include "UObject/Linker.h" // ResetLoaders at :4373 (COREUOBJECT_API, UObject/Linker.h:677)
 // Chaos/CollectionPropertyFacade.h: the SOLVER CONFIG the runtime actually reads. The typed
 // FCollectionClothFacade setters (SetSolverGravity etc.) write the "Solver" attribute group,
 // and NOTHING in the simulation reads that group -- the dataflow nodes convert it into a
@@ -3569,9 +3570,14 @@ FGNClothAuthorResult UGNClothAuthorLibrary::ApplyClothMaxDistance(
 
 	// ---- BEFORE -- a later reader must be able to tell a fix from a no-op --------------------
 	const FName KeyName(TEXT("MaxDistance"));
-	for (const TSharedRef<const FManagedArrayCollection>& Lod : ConstColls(Asset))
+	// One row is enough to state the before-state; the write loop covers every
+	// LOD. Written as an index rather than a for/break because clang's loop
+	// analysis correctly flags a loop whose increment can never execute
+	// (-Wloop-analysis) - the diagnostic was right about the shape of the code.
+	const TArray<TSharedRef<const FManagedArrayCollection>>& BeforeColls = ConstColls(Asset);
+	if (BeforeColls.Num() > 0)
 	{
-		const FCollectionPropertyConstFacade P(Lod);
+		const FCollectionPropertyConstFacade P(BeforeColls[0]);
 		const int32 Key = P.GetKeyNameIndex(KeyName);
 		TMap<FString, float> N;
 		N.Add(TEXT("low_cm"), Key != INDEX_NONE ? P.GetLowValue<float>(Key) : -1.0f);
@@ -3581,7 +3587,6 @@ FGNClothAuthorResult UGNClothAuthorLibrary::ApplyClothMaxDistance(
 			Key != INDEX_NONE ? P.GetLowValue<float>(Key) : -1.0f,
 			Key != INDEX_NONE ? P.GetHighValue<float>(Key) : -1.0f,
 			Key != INDEX_NONE ? *P.GetStringValue(Key) : TEXT("<missing>")));
-		break;  // one row is enough to state the before-state; the write loop covers every LOD
 	}
 
 	if (!ApplyMaxDistanceToAsset(Asset, R, TEXT("asset"), LowCm, HighCm,

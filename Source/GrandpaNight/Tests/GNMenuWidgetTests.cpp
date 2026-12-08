@@ -122,6 +122,7 @@
 #include "GNMenuButtonAnim.h"
 #include "GNMenuSystem.h"
 #include "GNMenuWidget.h"
+#include "UObject/Package.h" // complete UPackage for NewObject<T>(GetTransientPackage())
 #include "EnhancedActionKeyMapping.h"	// FEnhancedActionKeyMapping - the legend-vs-bindings test
 #include "InputMappingContext.h"		// UInputMappingContext::GetMappings
 #include "Styling/SlateTypes.h"	// ETextOverflowPolicy, explicitly rather than transitively
@@ -4678,17 +4679,18 @@ bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Paramet
 
 	bool bOk = true;
 
-	// ? ONE ASSERTION PER ACTION, NOT A ROW COUNT. A count says "nine lines
+	// ? ONE ASSERTION PER ACTION, NOT A ROW COUNT. A count says "ten lines
 	// exist"; this says "every key of every action the pawn binds is on the
 	// screen". A new action, a rebound key, or a legend line deleted on its own
 	// each break it, and each is a real way for the help screen to lie.
 	//
 	// ? AND THAT IS NOT ENOUGH ON ITS OWN - found in review, and it is the hole
 	// on the path a developer actually walks. Claimed is built from the legend
-	// and Bound from the mapping context, so "every key of THESE NINE actions is
-	// claimed" passes for a TENTH action nobody wrote a line for: its key is in
-	// Bound, never in Claimed, and the loop never looks at it. Adding a verb is
-	// exactly how this project grows - peek was added as one MapKey call.
+	// and Bound from the mapping context, so "every key of THESE TEN actions is
+	// claimed" passes for an ELEVENTH action nobody wrote a line for: its key is
+	// in Bound, never in Claimed, and the loop never looks at it. Adding a verb is
+	// exactly how this project grows - peek was added as one MapKey call, and
+	// Hide (E) arrived the same way with the DEFEND lane.
 	//
 	// The FIRST cardinality below closes that hole exactly: Claimed is asserted
 	// subset-of Bound above, so equal sizes mean equal sets, and a new action's
@@ -4706,8 +4708,8 @@ bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Paramet
 	// roster check it always was.
 	const TArray<UInputAction*> Actions = {
 		CDO->MoveAction, CDO->LookAction, CDO->FlashlightAction, CDO->ListenAction,
-		CDO->PeekAction, CDO->CrouchAction, CDO->SprintAction, CDO->JumpAction,
-		CDO->MenuAction
+		CDO->PeekAction, CDO->CrouchAction, CDO->SprintAction, CDO->HideAction,
+		CDO->JumpAction, CDO->MenuAction
 	};
 	for (const UInputAction* Action : Actions)
 	{
@@ -4964,14 +4966,16 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 		bOk &= TestTrue(FString::Printf(TEXT("one rendered line reads '<keys> - %s'"), *Row.VerbEn),
 			bLinePresent);
 	}
-	bOk &= TestEqual(TEXT("the rendered block is one line per verb, and has no empty tenth line"),
+	bOk &= TestEqual(TEXT("the rendered block is one line per verb, and has no empty eleventh line"),
 		Lines.Num(), AGNCharacter::ControlLegend().Num());
 	bOk &= TestEqual(TEXT("the legend is a heading plus one line per verb"),
 		Widget->GetControlsLegendLineCount(), AGNCharacter::ControlLegend().Num() + 1);
 
 	// ? AND IT ADDED NO ROWS. This is the assertion that keeps the legend from
-	// quietly becoming nine focus stops on the keyboard path: the settings page
-	// is still every model row plus the calibration row and Back.
+	// quietly becoming ten focus stops on the keyboard path: the settings page
+	// is still every model row plus the calibration row and Back. (Ten verbs
+	// since the DEFEND lane added Hide; the block is TEXT, not rows, so the row
+	// count is unchanged and this line is what proves it.)
 	const int32 ExpectedRows = 2
 		+ Menu->GetDiscreteSettingRows().Num()
 		+ Menu->GetScalarSettingRows().Num();
@@ -4989,13 +4993,16 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 		FMath::IsNearlyEqual(Widget->GetContentHeight(), RowsOnly + LegendHeight, 1.0f));
 
 	// ? AND THE METRIC IS THE SHIPPED ONE, not merely self-consistent: 32 above
-	// the heading, ten lines of 24, 8 under the heading and 8 under the block =
-	// 288. That number is measured against the real page - "settings page content:
-	// 1436 px for 24 rows" with rows alone at 1148 - so a restyle that moves the
-	// section break has to move this line too, deliberately.
+	// the heading, eleven lines of 24 (the heading plus ten verbs), 8 under the
+	// heading and 8 under the block = 312. That number is measured against the
+	// real page - "settings page content: 1436 px for 24 rows" was the ten-line
+	// value with rows alone at 1148 - so a restyle that moves the section break
+	// has to move this line too, deliberately. The DEFEND lane's Hide row moved
+	// it by one LegendLineHeight (24 px), which is the whole reason the metric is
+	// a function and not three copies of a literal.
 	bOk &= TestTrue(FString::Printf(
-		TEXT("the legend contributes 288 px for ten lines, not %.1f"), LegendHeight),
-		FMath::IsNearlyEqual(LegendHeight, 288.0f, 1.0f));
+		TEXT("the legend contributes 312 px for eleven lines, not %.1f"), LegendHeight),
+		FMath::IsNearlyEqual(LegendHeight, 312.0f, 1.0f));
 
 	// And it belongs to the page that built it. A legend left behind on the main
 	// menu would be a paragraph under Play.

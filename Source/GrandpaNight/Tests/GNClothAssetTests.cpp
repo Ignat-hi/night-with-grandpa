@@ -112,6 +112,7 @@
 #include "EngineUtils.h"
 #include "GNClothCollectionAuthor.h"
 #include "HAL/IConsoleManager.h"
+#include "Components/SkeletalMeshComponent.h" // complete USkeletalMeshComponent (GetClothingSimulation etc.)
 #include "Materials/MaterialInterface.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"

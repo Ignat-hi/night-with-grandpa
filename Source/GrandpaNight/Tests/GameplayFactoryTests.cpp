@@ -107,6 +107,7 @@
 #include "Character/GNCharacter.h"
 #include "GNGameTypes.h"
 #include "GNThreat.h"
+#include "UObject/Package.h" // complete UPackage for GetName() at :513-514
 #include "GrandpaNightGameMode.h"
 #include "Sound/ReverbEffect.h"
 #include "Sound/SoundAttenuation.h"

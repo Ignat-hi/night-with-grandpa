@@ -40,18 +40,59 @@
 #include "GNHudWidget.generated.h"
 
 class UTextBlock;
+class UProgressBar;
+class AGNCharacter;
 
 /**
- * The night HUD: a clock and a one-shot objective line, and nothing else.
+ * The night HUD: a clock, a one-shot objective line, and ONE bottom-centre
+ * stamina/breath bar.
  *
- * Deliberately absent, per UI_SPEC.md §1.2-§1.4: no health bar, no stamina bar,
- * no minimap, no compass, no proximity readout. EGNProximity is not included
- * here and must never be (GNSubtitleWidget.h:34-44 argues the same point from
- * the other side: a "how close is he" number converts a listening problem into
- * a reading problem, and the listening problem is the game).
+ * ⛔ THE "no stamina bar" LINE THAT USED TO SIT HERE IS SUPERSEDED, and the
+ * reason is the DEFEND design rather than a change of taste: breath-hold spends
+ * the sprint pool (design_defend.md §3.4), and a resource the player cannot see
+ * is a resource that reads as a broken key. UI_SPEC.md §3.3:131-133's rule is
+ * "one pool ... no second bar, no second widget" - so this is the SAME one bar,
+ * skinned for whichever of the two verbs is running, and it is on screen only
+ * while a chase OR a hide is active. In the base loop it does not exist; that
+ * is what keeps sprint from being advertised outside a chase.
  *
- * The three static helpers are static so the formatting rules can be tested
- * without a world, a controller or a viewport — the suite has no PIE.
+ * TWO DELIBERATE DEVIATIONS FROM UI_SPEC.md §3.3, both required by the design
+ * that supersedes it (design_defend.md §3.4:390-393):
+ *   - `UI_SPEC.md:138` says "No ProgressBar" - its default style draws a
+ *     rounded, gradient-filled bar that cannot read as a Soviet gauge. The
+ *     DEFEND design specifies a UProgressBar instead, because Percent and ONE
+ *     flat fill tint (SetFillColorAndOpacity) are the values the headless suite
+ *     can assert. The palette rule survives - the fill is a single tint per
+ *     band, never a gradient of our own - and the default style's corner
+ *     rounding at 8 px is a residual RENDER-GATE item, not a claim.
+ *   - `UI_SPEC.md:149` requires the 2 Hz pulse to be a UWidgetAnimation rather
+ *     than a tick. This class builds its tree in C++ and this project has no
+ *     Widget Blueprint to author an animation in, so the pulse is the pure
+ *     function `StaminaBarOpacity` - testable headless - and it costs one
+ *     sin() per tick ONLY while the bar is visible, breath is held and the
+ *     value is under 0.2, the one window in which the pulse can run. The
+ *     spec's 1.06 scale is not implemented; opacity 0.45..1.0 is the pulse.
+ *
+ * GEOMETRY, measured rather than inherited: the spec's fixed "bottom offset
+ * 120 px (clears the subtitle's 90 px)" assumes a bottom-anchored subtitle.
+ * The shipped subtitle is fraction-anchored (`GNSubtitleWidget.h:146`,
+ * 0.86 x screen height, 90 px tall), so at 1080p its band spans 61..151 px
+ * from the bottom edge and BOTH 64 and the spec's own 120 sit inside it. A
+ * fixed pixel offset cannot clear that band at every height, so the bar is
+ * anchored 6 px ABOVE the subtitle band's top edge in the same fraction space
+ * (BuildWidgetTree) and clears it by construction.
+ *
+ * STILL deliberately absent, per UI_SPEC.md §1.2-§1.4: no health bar (there is
+ * no damage system), no minimap, no compass, no proximity readout. EGNProximity
+ * is not included here and must never be (GNSubtitleWidget.h:34-44 argues the
+ * same point from the other side: a "how close is he" number converts a
+ * listening problem into a reading problem, and the listening problem is the
+ * game). The bar carries no numerals: UI_SPEC.md §1.2 permits digits only in
+ * the night clock.
+ *
+ * The static helpers are static so the formatting, colour and visibility rules
+ * can be tested without a world, a controller or a viewport — the suite has no
+ * PIE.
  */
 UCLASS(Blueprintable)
 class GRANDPANIGHT_API UGNHudWidget : public UUserWidget
@@ -117,6 +158,27 @@ public:
 	 */
 	static bool ShouldRevealObjective(float ElapsedSeconds, float DelaySeconds, bool bCutscenePlaying);
 
+	// ---------------------------------------------------------------------
+	// The stamina/breath bar. Three pure helpers so the rules are asserted
+	// without a widget, and one runtime update in NativeTick.
+	// ---------------------------------------------------------------------
+
+	/** Visible only while a chase OR a hide is active. A pure predicate
+	 *  because "the bar must not advertise sprint in the base loop" is a
+	 *  design rule, not a rendering detail. */
+	static bool ShouldShowStaminaBar(bool bChaseActive, bool bHiding);
+
+	/** >0.5 bone-white, 0.2..0.5 sodium amber, <0.2 a dirty red. The three
+	 *  bands are GAMEPLAY_LOOP.md:590's, and the colours are the clock's own
+	 *  pair plus one, so the HUD speaks one palette. */
+	static FLinearColor StaminaBarColour(float Normalized);
+
+	/** 1.0 normally, and a 2 Hz pulse while holding breath below 0.2 - the
+	 *  "you are about to be forced to exhale" warning (GAMEPLAY_LOOP.md:590).
+	 *  Takes the clock in seconds so the pulse is frame-rate independent and
+	 *  reproducible in a test. */
+	static float StaminaBarOpacity(float Normalized, bool bHoldingBreath, float Seconds);
+
 	// --- Runtime state, Blueprint-readable ---
 
 	/** The clock string currently on screen. Empty before the first tick. */
@@ -137,8 +199,8 @@ public:
 	 *  not a countdown the player is being timed against (UI_SPEC.md §3.2).
 	 *
 	 * ⛔ The implemented route is ONE value for every map: the GameMode applies
-	 * its CDO property `HudClockOpacity = 0.5f` (GrandpaNightGameMode.h:637-638)
-	 * at widget creation (GrandpaNightGameMode.cpp:3140). UI_SPEC.md:126 asks
+	 * its CDO property `HudClockOpacity = 0.5f` (GrandpaNightGameMode.h:668)
+	 * at widget creation (GrandpaNightGameMode.cpp:3185). UI_SPEC.md:126 asks
 	 * for a per-level parameter "set by the level Blueprint"; that mechanism is
 	 * NOT implemented. A level wanting a different opacity must override the
 	 * GameMode class or call this setter from its own Blueprint. */
@@ -156,6 +218,10 @@ protected:
 	/** Drives the objective line's opacity, and clears the text when its life
 	 *  has run out so no stale string survives. */
 	void UpdateObjective(float DeltaSeconds);
+
+	/** Resolves the owning pawn, applies the visibility rule, and pushes the
+	 *  value, the band colour and the low-breath pulse. */
+	void UpdateStaminaBar();
 
 	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
 	float ClockTopOffset = 40.0f;
@@ -181,6 +247,30 @@ protected:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTextBlock> ObjectiveTextBlock;
+
+	/** The one bar, 320 x 8 px, bottom-centre. Built by BuildWidgetTree(). */
+	UPROPERTY(Transient)
+	TObjectPtr<UProgressBar> StaminaBar;
+
+	/** Fraction of viewport height at which the subtitle band's TOP edge sits.
+	 *  Mirrors the CDO default of UGNSubtitleWidget::SubtitleScreenPosition.Y
+	 *  (GNSubtitleWidget.h:146: 0.86). That property is protected, so it cannot
+	 *  be read from here; if it moves, this must move with it. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float SubtitleBandTopFraction = 0.86f;
+
+	/** Gap in px between the bar's bottom edge and the subtitle band's top edge.
+	 *  The bar sits ABOVE the band so a subtitle can never overlap it - see the
+	 *  geometry note in the class comment for the measurement that ruled out a
+	 *  fixed bottom offset (including the spec's own 120 px). */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float StaminaBarGapAboveSubtitles = 6.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float StaminaBarWidth = 320.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float StaminaBarHeight = 8.0f;
 
 	/** Last string pushed to the clock, so SetText runs only on a change. */
 	UPROPERTY(Transient)

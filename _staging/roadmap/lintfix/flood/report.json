@@ -1,0 +1,33 @@
+{
+  "generated_utc": "2026-12-07T15:09:34.4991158Z",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "findings": 0,
+  "out_of_scope_findings": 1,
+  "scope_root": "E:\\GNight\\_staging\\roadmap\\lintfix\\flood\\src",
+  "db_path": "E:\\GNight\\_staging\\roadmap\\lintfix\\flood\\db\\compile_commands.json",
+  "db_timestamp_utc": "2026-12-07T15:09:33.8350068Z",
+  "source_root": "E:\\GNight\\_staging\\roadmap\\lintfix\\flood\\src",
+  "config_file": "E:\\GNight\\.clang-tidy",
+  "clang_tidy": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\Llvm\\x64\\bin\\clang-tidy.exe",
+  "clang_version": "LLVM version 19.1.5",
+  "runner": "run-clang-tidy (python C:\\Program Files\\Python313\\python.exe)",
+  "jobs": 8,
+  "source_files": 1,
+  "files_linted": 1,
+  "response_files": 0,
+  "runner_exit_code": 1,
+  "timed_out": false,
+  "diagnostics": [],
+  "out_of_scope_diagnostics": [
+    {
+      "file": ".\\../ext/e1.h",
+      "line": 5,
+      "column": 8,
+      "severity": "error",
+      "check": "clang-analyzer-core.NullDereference",
+      "message": "Dereference of null pointer (loaded from variable 'P')",
+      "in_scope": false
+    }
+  ]
+}

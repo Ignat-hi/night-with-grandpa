@@ -1,0 +1,12 @@
+"E:/GNight/Source/GrandpaNight/GNLoadingScreen.cpp"
+@"E:/GNight/_staging/roadmap/lintfix/scratch/GrandpaNight.Shared.rsp"
+/FI"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/Definitions.h"
+/Fo"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNLoadingScreen.cpp.obj"
+/clang:-MD /clang:-MF"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNLoadingScreen.cpp.d"
+/nologo
+/TP
+-Xclang -x -Xclang "c++"
+/GR-
+/std:c++20
+/wd5054
+-Xclang -gcodeview-ghash

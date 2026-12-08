@@ -1,0 +1,143 @@
+{
+  "instrument": ".tools/audio/measure_wav.py (4x oversampled true peak)",
+  "dialogue_median_lufs": -20.424999999999997,
+  "ceiling_dbtp": -4.0,
+  "path_gain": {
+    "bed": -8.0,
+    "cutscene": -3.0,
+    "stinger": -3.0,
+    "jumpscare": 0.0
+  },
+  "target_effective": {
+    "bed": -26.0,
+    "cutscene": -26.0,
+    "stinger": -22.0,
+    "jumpscare": -22.0
+  },
+  "root": "E:\\GNight\\_staging\\audio_backup",
+  "count": 12,
+  "pass_": 12,
+  "fail": 0,
+  "rows": [
+    {
+      "file": "CS_FINALE_Escape_Dawn.wav",
+      "role": "cutscene",
+      "path_gain": -3.0,
+      "lufs": -23.0,
+      "effective": -26.0,
+      "tp": -7.503,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "CS_INTRO_Arrival.wav",
+      "role": "cutscene",
+      "path_gain": -3.0,
+      "lufs": -22.96,
+      "effective": -25.96,
+      "tp": -8.853,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "CS_MIDPOINT_Discovery.wav",
+      "role": "cutscene",
+      "path_gain": -3.0,
+      "lufs": -22.99,
+      "effective": -25.99,
+      "tp": -6.019,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "MUS_Ambient_Factory.wav",
+      "role": "bed",
+      "path_gain": -8.0,
+      "lufs": -20.44,
+      "effective": -28.44,
+      "tp": -4.004,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "MUS_Ambient_Park.wav",
+      "role": "bed",
+      "path_gain": -8.0,
+      "lufs": -25.05,
+      "effective": -33.05,
+      "tp": -4.0,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "MUS_Chase_1.wav",
+      "role": "bed",
+      "path_gain": -8.0,
+      "lufs": -18.01,
+      "effective": -26.01,
+      "tp": -4.03,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "MUS_Chase_2.wav",
+      "role": "bed",
+      "path_gain": -8.0,
+      "lufs": -20.41,
+      "effective": -28.41,
+      "tp": -4.466,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "MUS_Menu_Title.wav",
+      "role": "bed",
+      "path_gain": -8.0,
+      "lufs": -20.29,
+      "effective": -28.29,
+      "tp": -4.108,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "STG_Death.wav",
+      "role": "stinger",
+      "path_gain": -3.0,
+      "lufs": -26.19,
+      "effective": -29.19,
+      "tp": -13.279,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "STG_Jumpscare.wav",
+      "role": "jumpscare",
+      "path_gain": 0.0,
+      "lufs": -23.36,
+      "effective": -23.36,
+      "tp": -4.291,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "STG_Lose.wav",
+      "role": "stinger",
+      "path_gain": -3.0,
+      "lufs": -25.55,
+      "effective": -28.55,
+      "tp": -7.064,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    },
+    {
+      "file": "STG_Win_Dawn.wav",
+      "role": "stinger",
+      "path_gain": -3.0,
+      "lufs": -22.51,
+      "effective": -25.51,
+      "tp": -4.004,
+      "clipped_channels": 0,
+      "verdict": "PASS"
+    }
+  ]
+}

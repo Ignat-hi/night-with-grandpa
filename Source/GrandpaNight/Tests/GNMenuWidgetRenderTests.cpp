@@ -79,7 +79,10 @@
 #include "Misc/App.h"
 #include "Misc/ScopeExit.h"
 #include "RHI.h"
+#include "RHITypes.h"        // complete FReadSurfaceDataFlags for ReadPixels at :387
 #include "RenderUtils.h"
+#include "TextureResource.h" // complete FTextureRenderTargetResource (Engine/Public/TextureResource.h:375)
+#include "UObject/Package.h" // complete UPackage for NewObject<T>(GetTransientPackage())
 #include "Slate/WidgetRenderer.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -308,7 +311,8 @@ namespace GNRenderTestsPrivate
 						   int32& OutTextPixels, int32& OutOpaquePixels,
 						   TArray<FColor>* OutPixels = nullptr,
 						   int32* OutHotPixels = nullptr,
-						   int32 Width = DrawW, int32 Height = DrawH)
+						   int32 Width = DrawW, int32 Height = DrawH,
+						   TSharedPtr<SWidget>* OutDrawnRoot = nullptr)
 	{
 		OutTextPixels = 0;
 		OutOpaquePixels = 0;
@@ -367,8 +371,24 @@ namespace GNRenderTestsPrivate
 		// FLinearColor against FLinearColor, which is the space the game draws in.
 		FWidgetRenderer Renderer(/*bUseGammaCorrection*/ false,
 								 /*bInClearTarget*/ true);
+
+		// ⛔ THE DRAWN ROOT MUST OUTLIVE THE DRAW FOR ANY WIDGET-SIDE PROBE TO WORK.
+		// UWidget caches its Slate widget in a TWeakPtr (Widget.cpp:999 assigns
+		// MyWidget, :1023 MyGCWidget), and FWidgetRenderer keeps no reference once
+		// DrawWidget returns - so passing it a temporary TSharedRef lets the whole
+		// tree die at the end of this call, after which every GetCachedWidget() is
+		// null and every GetCachedGeometry() reports SNullWidget's (0,0 0x0).
+		// That is exactly what the accent probe measured: "walked 0 widgets ...
+		// cached SWidget NULL" on a frame whose bar is provably drawn
+		// (testrun_renderfix_rhi.log:8191 vs :8193). Handing the root back lets a
+		// caller keep it alive while it inspects the tree it just drew.
+		const TSharedRef<SWidget> DrawnRoot = Widget->TakeWidget();
+		if (OutDrawnRoot != nullptr)
+		{
+			*OutDrawnRoot = DrawnRoot;
+		}
 		UTextureRenderTarget2D* Target =
-			Renderer.DrawWidget(Widget->TakeWidget(), FVector2D(Width, Height));
+			Renderer.DrawWidget(DrawnRoot, FVector2D(Width, Height));
 		if (Target == nullptr)
 		{
 			return false;
@@ -427,10 +447,13 @@ namespace GNRenderTestsPrivate
 			*OutHotPixels = HotPixels;
 		}
 
-		// TArray<uint8>, not TArray64: FImageUtils::CompressImageArray takes the
-		// 32-bit allocator and a TArray64 argument is C2664, not a truncation.
-		TArray<uint8> Compressed;
-		FImageUtils::CompressImageArray(Width, Height, Pixels, Compressed);
+		// PNGCompressImageArray, not the deprecated CompressImageArray (UE_DEPRECATED
+		// 5.1: "Please use PNGCompressImageArray or ThumbnailCompressImageArray").
+		// The new API writes TArray64<uint8>, which is also what
+		// FFileHelper::SaveArrayToFile takes (FileHelper.h:185,190). Compressed is
+		// NOT truncated by this: both are 64-bit length containers end to end.
+		TArray64<uint8> Compressed;
+		FImageUtils::PNGCompressImageArray(Width, Height, Pixels, Compressed);
 		const FString Path = FPaths::ProjectSavedDir() / TEXT("shots") / FileName;
 		if (!FFileHelper::SaveArrayToFile(Compressed, *Path))
 		{
@@ -501,7 +524,12 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 	int32 White = 0;
 	int32 Opaque = 0;
 	TArray<FColor> Pixels;
-	const bool bWrote = RenderWidgetToPng(Widget, TEXT("gn_menu_main.png"), White, Opaque, &Pixels);
+	// The drawn root is kept alive for the whole test: the accent probe below
+	// inspects the Slate tree that produced this framebuffer, and the tree only
+	// survives while someone holds it (see RenderWidgetToPng).
+	TSharedPtr<SWidget> DrawnRoot;
+	const bool bWrote = RenderWidgetToPng(Widget, TEXT("gn_menu_main.png"), White, Opaque, &Pixels,
+		nullptr, DrawW, DrawH, &DrawnRoot);
 
 	if (!bWrote)
 	{
@@ -694,14 +722,39 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 	// with the bar deleted. That is the exact species this file exists to
 	// refuse, one level down from the one it was written for.
 	//
-	// So the bar is located the only way a pixel test can locate it without
-	// hardcoding a coordinate: through the BORDER'S OWN cached geometry, read
-	// after the draw that produced this framebuffer. FWidgetRenderer draws at the
-	// origin of an exactly DrawW x DrawH target, so absolute Slate geometry is
-	// buffer coordinates. The assertion is relational - the bar's centre pixel
-	// must be redder than the slab a few px to its right at the same height -
-	// which no text fringe can satisfy, because the sample point is derived from
-	// the widget the row built for the bar and a fringe is not there.
+	// ⛔ AND THE THIRD ATTEMPT - THE BORDER'S OWN CACHED GEOMETRY - WAS AN
+	// INSTRUMENT BUG, NOT A PRODUCT BUG. It read (0,0 0x0) on a frame where the
+	// bar is demonstrably drawn (x=72..74, #1F1112, R-B = +13, against #0C0D10,
+	// R-B = -4, on the slab) and the framebuffer was byte-identical to the last
+	// green run. The cause was LIFETIME, not the geometry cache: UWidget caches
+	// its Slate widget in a TWeakPtr, the renderer kept no reference to the root
+	// it drew, and the whole tree therefore died when DrawWidget returned - after
+	// which GetCachedWidget() is null and GetCachedGeometry() reports
+	// SNullWidget's (0,0 0x0). Holding the drawn root for the length of the test
+	// (see RenderWidgetToPng) makes the same call return the REAL geometry,
+	// (72.0,232.2 3.0x56.0) against a measured bar at x=72..74, y=232..287
+	// (testrun_renderfix2_rhi.log:8206). The check was asking "where did Slate
+	// put it" of an object that no longer existed.
+	//
+	// So the X now comes from THE LAYOUT ITSELF - the same GNMenuLayout::Spacing()
+	// the row builds its padding from, so there is no coordinate anyone can type
+	// wrong:
+	//   - the bar occupies [BackdropX, BackdropX + AccentWidth); the sample is its
+	//     centre column, BackdropX + (AccentWidth-1)/2 = 73;
+	//   - the slab sample is AccentWidth + 4 px to the right, clear of the bar's
+	//     antialiased edge and still inside the row's slab.
+	// Y is located by a constrained scan of that ONE column: the bar is a solid
+	// vertical run of the row's height whose colour is redder than it is blue,
+	// while a text fringe at this x would be at most a few px tall and the slab
+	// is bluer than it is red. The longest qualifying run is a row's bar; its
+	// midpoint is the sample row.
+	//
+	// The claim stays relational - the bar's pixel is redder than the slab beside
+	// it at the same height - which no text fringe can satisfy. The cached
+	// geometry survives only as a DIAGNOSTIC, and it fails ONLY if the resolved
+	// border's cached Slate widget is absent from the tree the menu actually
+	// painted: that would mean the probe cannot see the bar at all, which is a
+	// fact about the instrument worth a red test. A 0x0 geometry alone is not.
 	//
 	// The bar is a child of the row, not of this widget: the row's tree is
 	// GNMenuRowAccentBox (USizeBox, width = Spacing().AccentWidth) wrapping
@@ -715,30 +768,134 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+
+	// --- The geometry diagnostic: is the resolved border's Slate widget in the
+	// tree the menu painted? Walked from the root the renderer actually drew
+	// (DrawnRoot, still held alive by this test), so the check is about the tree
+	// behind this framebuffer and not a stale instance.
+	//
+	// ⛔ THE FIRST VERSION OF THIS WALK FOUND 0 WIDGETS, and the cause was the
+	// instrument: the renderer kept no reference to the root, so the whole Slate
+	// tree - and with it every UWidget weak cache - died when DrawWidget returned
+	// ("cached SWidget NULL" on a frame whose bar is pixel-provable,
+	// testrun_renderfix_rhi.log:8191 vs :8193). Holding DrawnRoot is the fix.
+	//
+	// Raw pointers: FChildren::GetChildAt returns TSharedRef<const SWidget> and
+	// SWidget::GetChildren is a non-const member, so the walk holds SWidget*
+	// (the tree owns every widget it hands out for the duration of the walk) and
+	// drops the const that GetChildAt adds. No smart-pointer conversion is
+	// involved, and identity is all this diagnostic needs.
+	const SWidget* const AccentSlate = AccentWidget->GetCachedWidget().Get();
+	bool bAccentInPaintedTree = false;
+	int32 PaintedWidgetCount = 0;
+	const TSharedPtr<SWidget> MenuRoot = DrawnRoot.IsValid() ? DrawnRoot : Widget->GetCachedWidget();
+	if (MenuRoot.IsValid())
+	{
+		TArray<SWidget*> Pending;
+		Pending.Add(MenuRoot.Get());
+		while (Pending.Num() > 0)
+		{
+			SWidget* const Current = Pending.Pop();
+			if (Current == nullptr)
+			{
+				continue;
+			}
+			++PaintedWidgetCount;
+			if (AccentSlate != nullptr && Current == AccentSlate)
+			{
+				bAccentInPaintedTree = true;
+			}
+			const FChildren* const Children = Current->GetChildren();
+			if (Children != nullptr)
+			{
+				for (int32 Child = 0; Child < Children->Num(); ++Child)
+				{
+					Pending.Add(const_cast<SWidget*>(&Children->GetChildAt(Child).Get()));
+				}
+			}
+		}
+	}
+
 	const FGeometry AccentGeometry = AccentWidget->GetCachedGeometry();
 	const FVector2D AccentPos = AccentGeometry.GetAbsolutePosition();
 	const FVector2D AccentSize = AccentGeometry.GetAbsoluteSize();
+	AddInfo(FString::Printf(
+		TEXT("accent probe: walked %d widgets under the menu's cached root; the resolved "
+			 "GNMenuRowAccent's cached SWidget is %s and is %s in that tree; its cached "
+			 "geometry is (%.1f,%.1f %.1fx%.1f) - DIAGNOSTIC ONLY, the pixel check below "
+			 "takes its x from GNMenuLayout::Spacing()"),
+		PaintedWidgetCount,
+		AccentSlate != nullptr ? TEXT("valid") : TEXT("NULL"),
+		bAccentInPaintedTree ? TEXT("present") : TEXT("ABSENT"),
+		AccentPos.X, AccentPos.Y, AccentSize.X, AccentSize.Y));
 	TestTrue(FString::Printf(
-			TEXT("the accent bar has real geometry (%.1f,%.1f %.1fx%.1f), one "
-				 "Spacing().AccentWidth = %.0f px wide"),
-			AccentPos.X, AccentPos.Y, AccentSize.X, AccentSize.Y, ProbeSpace.AccentWidth),
-		AccentSize.X >= 1.0f && AccentSize.X <= ProbeSpace.AccentWidth + 1.0f
-			&& AccentSize.Y >= 10.0f && AccentPos.X >= 0.0f && AccentPos.Y >= 0.0f);
+			TEXT("the accent probe resolved a border whose cached SWidget is present in the "
+				 "painted tree (%d widgets walked, cached SWidget %s, membership %s). This "
+				 "is a fact about the INSTRUMENT, not about the bar: a failure means "
+				 "GetCachedWidget resolved a null or torn-down instance, and the pixel "
+				 "assertion below is the claim about the bar"),
+			PaintedWidgetCount,
+			AccentSlate != nullptr ? TEXT("valid") : TEXT("NULL"),
+			bAccentInPaintedTree ? TEXT("present") : TEXT("ABSENT")),
+		bAccentInPaintedTree);
 
-	const int32 BarX = FMath::Clamp(
-		FMath::RoundToInt32(AccentPos.X + AccentSize.X * 0.5f), 0, DrawW - 1);
-	const int32 BarY = FMath::Clamp(
-		FMath::RoundToInt32(AccentPos.Y + AccentSize.Y * 0.5f), 0, DrawH - 1);
+	// --- The bar's x, from the layout's own arithmetic.
+	const int32 BarX = FMath::Clamp(FMath::RoundToInt32(
+		ProbeSpace.BackdropX + (ProbeSpace.AccentWidth - 1.0f) * 0.5f), 0, DrawW - 1);
 	const int32 SlabX = FMath::Clamp(
-		BarX + FMath::RoundToInt32(AccentSize.X) + 4, 0, DrawW - 1);
+		BarX + FMath::RoundToInt32(ProbeSpace.AccentWidth) + 4, 0, DrawW - 1);
+
+	// --- The bar's y, from a constrained scan of that one column: the longest run
+	// of pixels that are redder than they are blue. Threshold 6 leaves the slab
+	// (measured R-B = -4) and any text fringe out; a row's bar is a 40+ px run.
+	int32 BarY = -1;
+	int32 BarRunLength = 0;
+	for (int32 Y = 0; Y < DrawH; )
+	{
+		const FColor& C = Pixels[Y * DrawW + BarX];
+		if (static_cast<int32>(C.R) - static_cast<int32>(C.B) < 6)
+		{
+			++Y;
+			continue;
+		}
+		int32 End = Y;
+		while (End + 1 < DrawH)
+		{
+			const FColor& Next = Pixels[(End + 1) * DrawW + BarX];
+			if (static_cast<int32>(Next.R) - static_cast<int32>(Next.B) < 6)
+			{
+				break;
+			}
+			++End;
+		}
+		const int32 Length = End - Y + 1;
+		if (Length > BarRunLength)
+		{
+			BarRunLength = Length;
+			BarY = (Y + End) / 2;
+		}
+		Y = End + 1;
+	}
+
+	if (!TestTrue(FString::Printf(
+			TEXT("the accent bar is a solid vertical run at the layout's own x=%d "
+				 "(longest redder-than-blue run %d px, need >= 10; 0 means nothing at that "
+				 "column is red and the pixel check cannot be made)"),
+			BarX, BarRunLength),
+		BarRunLength >= 10 && BarY >= 0))
+	{
+		return false;
+	}
+
 	const FColor BarPixel = Pixels[BarY * DrawW + BarX];
 	const FColor SlabPixel = Pixels[BarY * DrawW + SlabX];
 	const int32 BarDelta = static_cast<int32>(BarPixel.R) - static_cast<int32>(BarPixel.B);
 	const int32 SlabDelta = static_cast<int32>(SlabPixel.R) - static_cast<int32>(SlabPixel.B);
 	AddInfo(FString::Printf(
-		TEXT("accent bar from its own geometry: x %d, y %d (%.1fx%.1f). Bar #%02X%02X%02X, "
-			 "R-B = %d; slab at x=%d #%02X%02X%02X, R-B = %d"),
-		BarX, BarY, AccentSize.X, AccentSize.Y,
+		TEXT("accent bar from the layout: x %d (Spacing().BackdropX + (AccentWidth-1)/2), "
+			 "y %d (midpoint of a %d px run). Bar #%02X%02X%02X, R-B = %d; slab at x=%d "
+			 "#%02X%02X%02X, R-B = %d"),
+		BarX, BarY, BarRunLength,
 		BarPixel.R, BarPixel.G, BarPixel.B, BarDelta,
 		SlabX, SlabPixel.R, SlabPixel.G, SlabPixel.B, SlabDelta));
 	TestTrue(FString::Printf(

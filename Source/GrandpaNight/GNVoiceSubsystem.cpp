@@ -16,6 +16,10 @@
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonSerializer.h"
 #include "UObject/Class.h" // UEnum::GetValueAsString / StaticEnum
+// Non-unity completeness: GetTransientPackage at :611 (UPackage), GEngine and
+// FWorldContext at :836-843 (Engine/Engine.h). Unity supplied both.
+#include "UObject/Package.h"
+#include "Engine/Engine.h"
 
 // =========================================================================
 // Helpers

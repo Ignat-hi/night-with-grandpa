@@ -40,7 +40,7 @@ is an interjection either way.
 |---|---|---|---|
 | `Audio/Voice_Upgrade/voxcpm2/` | Render source for the live pack | Apache-2.0 | The master copy. Kept, so a re-cut never has to re-render. |
 | `Audio/Voice_Upgrade/_archive_xttsv2_cpml_20260928/` | **The superseded baseline** — the 44 files that used to be in `Audio/Voice/` | CPML, non-commercial | Replaced 2026-09-28. Mean WER 8.89 %, 3.86× worse worst-case DC offset (`grandpa_01_en` sits at 1.17 % FS = −38.6 dBFS). Archived **outside** `Audio/Voice/` on purpose: packaging stages that whole folder, and 13 MB of dead audio would ship. |
-| `Audio/Voice/silero_backup/` | **A third pack, and the oldest.** The 6 render references every TTS was cut against. | CC BY-NC-SA 4.0 | **Not** a backup of the shipped pack. Verified: 0 of 44 files byte-identical to either the XTTS baseline or VoxCPM2. Untouched by the swap. |
+| `Audio/Archive/silero_backup/` (documented here until 2026-12-07 as `Audio/Voice/silero_backup/`) | **A third pack, and the oldest.** The 44 Silero baseline renders, of which the 6 fixed cloning references every TTS was cut against are `grandpa_04`, `ignat_05` and `grandma_01` in both languages (`.tts/gen_xtts.py:44-48`). | CC BY-NC-SA 4.0 | **Not** a backup of the shipped pack. Re-verified 2026-12-07: 0 of 44 files byte-identical to either the XTTS baseline or VoxCPM2. Archived **outside** `Audio/Voice/` for the same reason as the XTTS pack — packaging stages that whole folder. ⛔ **The old path is gone:** `Audio/Voice/silero_backup/` is absent from disk and `git ls-files` returns 0 paths under it; the 44 WAVs live at `Audio/Archive/silero_backup/` and all 44 are tracked. Receipt: `_staging/roadmap/subtitle_audit.md` SUB-2. |
 
 ## Chatterbox — rendered, measured, rejected
 
@@ -55,9 +55,16 @@ outweigh a different-sounding antagonist. The numbers are in
 
 `subtitles.json` `dur_ru`/`dur_en` are the **measured** PCM lengths of the
 files in this folder, to three decimals. They are not estimates and not typed
-by hand — worst deviation from the true sample count is **0.50 ms**, which is
-the rounding of the last printed digit. `GNVoiceSubsystem` times subtitles off
-the *measured* length anyway, so these fields are a cross-check, not the clock.
+by hand. ⛔ **CORRECTED 2026-12-07: the worst deviation from the true sample
+count is 0.000000 s, not 0.50 ms.** Every one of the 44 files is exactly
+`round(dur × 48000)` frames after the Beta 1 conform (`_staging/w49_voice_conform.py`,
+AGENTS.md §6 item 7); 0.50 ms is the manifest's own 3-decimal quantum, not a
+measured drift. Measured twice: the suite prints `worst_over= +0.000000 s
+worst_under= 0.000000 s tolerance=0.001000 s`
+(`_staging/testrun_w99e1_nullrhi.log.copy:4346`), and an independent header walk
+over all 44 WAVs gives the same (`_staging/roadmap/subtitle_audit.md` §2).
+`GNVoiceSubsystem` times subtitles off the *measured* length anyway, so these
+fields are a cross-check, not the clock.
 
 `grandpa_01_ru` is **0.870 s**, not 1.154 s: 1.154 was the VoxCPM2 render's
 length, retained by mistake until the procedural clip replaced it.

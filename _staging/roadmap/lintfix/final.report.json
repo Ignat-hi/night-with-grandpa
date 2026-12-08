@@ -1,0 +1,23 @@
+{
+  "generated_utc": "2026-12-07T14:39:00.9275808Z",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "findings": 0,
+  "out_of_scope_findings": 0,
+  "scope_root": "E:\\GNight\\Source\\GrandpaNight",
+  "db_path": "E:\\GNight\\_staging\\roadmap\\lintfix\\compile_commands.json",
+  "db_timestamp_utc": "2026-12-07T14:26:10.0805574Z",
+  "source_root": "E:\\GNight\\Source\\GrandpaNight",
+  "config_file": "E:\\GNight\\.clang-tidy",
+  "clang_tidy": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\Llvm\\x64\\bin\\clang-tidy.exe",
+  "clang_version": "LLVM version 19.1.5",
+  "runner": "run-clang-tidy (python C:\\Program Files\\Python313\\python.exe)",
+  "jobs": 8,
+  "source_files": 60,
+  "files_linted": 60,
+  "response_files": 0,
+  "runner_exit_code": 0,
+  "timed_out": false,
+  "diagnostics": [],
+  "out_of_scope_diagnostics": []
+}

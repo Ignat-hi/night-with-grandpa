@@ -1,0 +1,254 @@
+{
+ "src": "E:\\GNight\\Art\\GN_Grandpa_v43.fbx",
+ "dst": "E:\\GNight\\_staging\\art\\grandpa_unitsfix\\GN_Grandpa_v43_unitsfix.fbx",
+ "checks": {
+  "chain_convention_matches_bind_pose_where_unposed": {
+   "pass": true,
+   "detail": "max 0.000029 cm over 5 bones (root, pelvis, spine_01, both thighs)"
+  },
+  "bone_world_heads_match": {
+   "pass": true,
+   "detail": "max |delta| = 0.000000 cm (hand.L)"
+  },
+  "every_rest_scale_is_1": {
+   "pass": true,
+   "detail": "offenders=[]"
+  },
+  "pose_matrices_are_orig_with_basis_divided": {
+   "pass": true,
+   "detail": "0 bad; first=[]"
+  },
+  "cluster_matrices_match_planned_transform": {
+   "pass": true,
+   "detail": "bad=[]"
+  },
+  "mesh_world_bbox_matches": {
+   "pass": true,
+   "detail": "max corner delta 0.000000 cm"
+  },
+  "reparse_version": {
+   "pass": true,
+   "detail": "7400 vs 7400"
+  },
+  "model_count": {
+   "pass": true,
+   "detail": "26 vs 26"
+  },
+  "vertex_count": {
+   "pass": true,
+   "detail": "26273"
+  },
+  "no_node_scale_above_10": {
+   "pass": true,
+   "detail": "[]"
+  },
+  "bone_translations_are_cm": {
+   "pass": true,
+   "detail": "max |Lcl Translation| = 95.000"
+  },
+  "pose_basis_scale_1": {
+   "pass": true,
+   "detail": "worst |basis| = 1.000000"
+  },
+  "cluster_transformlink_scale_1": {
+   "pass": true,
+   "detail": "worst |basis| = 1.000000"
+  },
+  "cluster_transform_basis_still_unit": {
+   "pass": true,
+   "detail": "worst |basis| = 1.000000"
+  },
+  "animation_pelvis_Y_is_cm": {
+   "pass": true,
+   "detail": "pelvis first key d|Y = 95.0"
+  },
+  "endo_animated_scale_is_1": {
+   "pass": true,
+   "detail": "values=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]"
+  },
+  "element_id_sequence_identical": {
+   "pass": true,
+   "detail": ""
+  }
+ },
+ "notes": [],
+ "fails": [],
+ "version": 7400,
+ "convention": {
+  "order": "xyz",
+  "comp": "SRT",
+  "chain_pose_err": 8.191939440298789
+ },
+ "orig_mesh_world_bbox": {
+  "min": [
+   -54.713134433983754,
+   -1.7652591604338265e-06,
+   -36.58501473012627
+  ],
+  "max": [
+   53.799016807317734,
+   181.86512879533902,
+   28.38543224558655
+  ]
+ },
+ "cand_mesh_vertex_bbox": {
+  "min": [
+   -54.713135957717896,
+   -28.38544249534607,
+   0.0
+  ],
+  "max": [
+   53.799015283584595,
+   36.585015058517456,
+   181.865131855011
+  ]
+ },
+ "scale_fixed_models": {
+  "GN_Endo": {
+   "from": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "to": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "GN_Grandpa": {
+   "from": [
+    100.0,
+    99.99998474121094,
+    100.0
+   ],
+   "to": [
+    1.0,
+    0.9999998474121093,
+    1.0
+   ]
+  }
+ },
+ "bone_world_landmarks": {
+  "root": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pelvis": [
+   0.0,
+   94.9999988079071,
+   -3.218725159176663e-21
+  ],
+  "spine_01": [
+   0.0,
+   101.99999809265137,
+   1.1368683768705709e-11
+  ],
+  "spine_02": [
+   0.0,
+   117.70327571470038,
+   3.661500096215235
+  ],
+  "spine_03": [
+   0.0,
+   132.8433142898675,
+   9.209467682852324
+  ],
+  "neck": [
+   0.0,
+   145.84907666252337,
+   14.48677234612482
+  ],
+  "head": [
+   0.0,
+   155.0506394686679,
+   18.528017067781654
+  ],
+  "jaw": [
+   0.0,
+   169.54745220401213,
+   24.0172734793874
+  ],
+  "clavicle.L": [
+   1.999999821185959,
+   144.2559856504211,
+   12.91768097752518
+  ],
+  "upperarm.L": [
+   18.00000533933042,
+   146.7760906182751,
+   11.633589970125952
+  ],
+  "forearm.L": [
+   22.084578254327646,
+   118.70708413459076,
+   1.6112234885823096
+  ],
+  "hand.L": [
+   25.650124516520012,
+   91.31263082452351,
+   -3.5926439589329187
+  ],
+  "fingers.L": [
+   27.322257652886343,
+   79.5871747155039,
+   -5.874821417193603
+  ],
+  "clavicle.R": [
+   -1.999999821185959,
+   144.2559856504211,
+   12.91768097752518
+  ],
+  "upperarm.R": [
+   -18.00000533933042,
+   146.7760906182751,
+   11.633589970125952
+  ],
+  "forearm.R": [
+   -22.084578254327646,
+   118.70708413459076,
+   1.6112234885823096
+  ],
+  "hand.R": [
+   -25.650124516520012,
+   91.31263082452351,
+   -3.5926439589329187
+  ],
+  "fingers.R": [
+   -27.322257652886343,
+   79.5871747155039,
+   -5.874821417193603
+  ],
+  "thigh.L": [
+   9.000002592802048,
+   93.00000108778477,
+   1.0000002570450306
+  ],
+  "shin.L": [
+   9.678915424640662,
+   53.85701852361113,
+   13.262387083121356
+  ],
+  "foot.L": [
+   9.407629444932327,
+   12.029242760621251,
+   17.18161360877771
+  ],
+  "thigh.R": [
+   -9.000002592802048,
+   93.00000108778477,
+   1.0000002570450306
+  ],
+  "shin.R": [
+   -10.310916284590132,
+   54.62020637823358,
+   -13.431719555953725
+  ],
+  "foot.R": [
+   -10.307773569441174,
+   30.89881335272991,
+   -48.10581063211393
+  ]
+ }
+}

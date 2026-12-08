@@ -25,7 +25,7 @@ LO set Low = `i5-12100F + GTX 1080`. **That pair cannot run this project, and no
 that.**
 
 GTX 1080 is Pascal, compute capability 6.1, i.e. **SM 5.1**, and the project **cooks only SM6
-shaders**. `Config/DefaultEngine.ini:15` removes SM5 explicitly:
+shaders**. `Config/DefaultEngine.ini:11` `-D3D12TargetedShaderFormats=PCD3D_SM5` removes SM5 explicitly (worktree; the old `:15` is `+VulkanTargetedShaderFormats=SF_VULKAN_SM6`):
 
 ```ini
 -D3D12TargetedShaderFormats=PCD3D_SM5
@@ -52,7 +52,7 @@ Layout: `0` = Low floor for **SM6-capable hardware without RT cores** (TSR, CSM 
 > `[ScalabilitySettings]` states a level. **Consequence: no frame-time measured on this box can
 > be attributed to the Reference tier.** Close it with
 > `Get-Content "E:\GNight\Saved\Config\WindowsEditor\GameUserSettings.ini" | Select-String 'sg\.'`
-> plus `GetAppliedScalabilityLevel()` (`GNGameUserSettings.h:524`).
+> plus `GetAppliedScalabilityLevel()` (`GNGameUserSettings.h:947` in the worktree, definition `GNGameUserSettings.cpp:1149`; the old `:524` is a DLSS/Streamline comment).
 
 ### 1.3 The upscaler is TSR, not DLSS
 
@@ -60,7 +60,11 @@ Layout: `0` = Low floor for **SM6-capable hardware without RT cores** (TSR, CSM 
 `AAM_None 0, AAM_FXAA 1, AAM_TemporalAA 2, AAM_MSAA 3, AAM_TSR 4, AAM_SMAA 5`.
 
 **TSR is mandatory as the base** — DLSS is enabled *on top of it* via
-`r.TemporalAA.Upscaler=1` (`DefaultEngine.ini:345-347`), not as a separate enum member. The ini
+`r.TemporalAA.Upscaler=1`, not as a separate enum member. ⛔ **There is no
+`r.TemporalAA.Upscaler=1` setting in `DefaultEngine.ini` at all** — the string occurs once, in a
+comment at `:407` (*"r.TemporalAA.Upscaler=1 is what lets the DLSS plugin take the…"*); the
+`:345-347` this line used to cite are `r.GPUSkin.Limit2BoneInfluences` /
+`r.SupportDepthOnlyIndexBuffers` / `r.SupportReversedIndexBuffers`. The ini
 comment cites `DLSSUpscalerModularFeature.cpp:300-302` directly: *"The TSR is required for the
 DLSS."* TSR does not require RT cores, which is also why it remains the right choice for the
 no-RT floor.
@@ -78,20 +82,20 @@ Re-verified 2026-09-27 against the boot log
 
 | Feature | Status | Proof |
 |---|---|---|
-| **Reflex** | ✅ **working now** | `t.Streamline.Reflex.Enable=1` + `t.Streamline.Reflex.Mode=1` (`DefaultEngine.ini:441-442`); hooks registered (`NightWithGrandpa-backup-2026.09.30-23.50.59.log:2838` `RegisterStreamlineReflexHooks Enter` / `:2850` `Leave`), `lowLatencyAvailable=1` (`:2848`), and `SLisFeatureSupported(kFeatureReflex) -> (0, Result::eOk)` at **`:2545` and `:2839`**. ⚠ **The prefix is `t.`, not `r.`** — `r.Streamline.Reflex.*` is the old Epic plugin's namespace and does not exist in this install. ⚠ **There is no menu row at all**: `EGN_ReflexMode` does not exist, and nobody has attempted to measure its effect in this project. ⛔ **Two old anchors in this row were wrong and are retracted rather than reused:** the former `log:2832` / `:2844` **no longer exist** (live-log rotation), and the former `log:2536` `SLisFeatureSupported(kFeatureReflex)` **is not a Reflex line at all — `:2536` is the DLSS-G line** (see the FG row) |
+| **Reflex** | ✅ **working now** | `t.Streamline.Reflex.Enable=1` + `t.Streamline.Reflex.Mode=1` (`DefaultEngine.ini:572-573`, worktree; the old `:441-442` are log-line comments); hooks registered (`NightWithGrandpa-backup-2026.09.30-23.50.59.log:2838` `RegisterStreamlineReflexHooks Enter` / `:2850` `Leave`), `lowLatencyAvailable=1` (`:2848`), and `SLisFeatureSupported(kFeatureReflex) -> (0, Result::eOk)` at **`:2545` and `:2839`**. ⚠ **The prefix is `t.`, not `r.`** — `r.Streamline.Reflex.*` is the old Epic plugin's namespace and does not exist in this install. ⚠ **There is no menu row at all**: `EGN_ReflexMode` does not exist, and nobody has attempted to measure its effect in this project. ⛔ **Two old anchors in this row were wrong and are retracted rather than reused:** the former `log:2832` / `:2844` **no longer exist** (live-log rotation), and the former `log:2536` `SLisFeatureSupported(kFeatureReflex)` **is not a Reflex line at all — `:2536` is the DLSS-G line** (see the FG row) |
 | **DLSS SR** | ✅ **works — but at 100% screen percentage this is DLAA, not SR** | `E:\GNight\Plugins\DLSS` v8.8.0-NGX310.9.1 (`NightWithGrandpa-backup-2026.09.30-23.50.59.log:546`); `:2821` `NVIDIA NGX DLSS supported DLSS-SR=1 DLSS-RR=1`. **DLSS 4.5 has no cvar that selects a quality mode** — the plugin derives it from the render-resolution fraction. At `r.ScreenPercentage.Default=100` the log honestly reports `NGXPerfQuality=DLAA(5)`, `ScaleX=ScaleY=1.0` (`_staging\dlss_game_preset12.log:2534`). `r.NGX.DLSS.Preset=12` selects the **neural model**, not the mode |
-| **DLSS RR** | ✅ **working, and the strongest line in the log** | `r.NGX.DLSSRR.Preset=6` (`DefaultEngine.ini:375`); `r.NGX.DLSS.DenoiserMode=1`; `DlssRRAvailable = 1` (`NightWithGrandpa-backup-2026.09.30-23.50.59.log:2807`); and decisively **`:2822` `FDLSSDenoiserWrapper(Active) wrapping ScreenSpaceDenoiser`** — the denoiser is genuinely swapped, not merely switched on. Also `DenoiseMode=DLSSRR` in a really-created feature at `_staging\dlss_game_preset12.log:2534` |
+| **DLSS RR** | ✅ **working, and the strongest line in the log** | `r.NGX.DLSSRR.Preset=6` (`DefaultEngine.ini:495`, worktree; `:375` is a comment about how the cvar names were read); `r.NGX.DLSS.DenoiserMode=1`; `DlssRRAvailable = 1` (`NightWithGrandpa-backup-2026.09.30-23.50.59.log:2807`); and decisively **`:2822` `FDLSSDenoiserWrapper(Active) wrapping ScreenSpaceDenoiser`** — the denoiser is genuinely swapped, not merely switched on. Also `DenoiseMode=DLSSRR` in a really-created feature at `_staging\dlss_game_preset12.log:2534` |
 | **NVIDIA Image Scaling** | ✅ **plugin installed and loading** | `E:\GNight\Plugins\NIS` v8.8.0 / EngineVersion 5.8.0, listed in loaded plugins at `log:2388`. ⚠ What is missing is **not the technology but the control surface**: not one `r.NIS*` cvar in any ini, not one line in `GNGameUserSettings`. **One `UPNISLibrary` call is all it takes.** ⚠ **The exact entry point is `UNVERIFIED`** — `Get-ChildItem E:\GNight\Plugins\NIS\Source -Recurse -Filter *.h`. **This is the only honest upscaler for the Low tier** — it needs neither RT nor Tensor cores |
 | **DLSS Frame Generation** | ❌ **plugin present, hardware refuses** | Requested (`r.Streamline.DLSSG.Enable=1`; `Saved\Config\WindowsEditor\GameUserSettings.ini:79` `FrameGenMode=Dynamic`); `NightWithGrandpa-backup-2026.09.30-23.50.59.log:2536` `SLisFeatureSupported(kFeatureDLSS_G) -> (6, Result::eErrorNoSupportedAdapterFound)`; `:1596` `SupportedFeatures = kFeatureReflex (3), kFeatureDeepDVC (5)` and `:1598` `LoadedFeatures =` the same pair — `kFeatureDLSS_G` is **in neither list**, though `:1594` shows it was `RequestedFeatures`. ⚠ **The real cause is a min-spec default, not a requirement flag:** `:2537` `SLgetFeatureVersion(kFeatureDLSS_G) versionSL = 2.14.1, versionNGX = 0.0.0` — the NGX model set is **empty**, so `:1438` logs `Disabling DLSS-G since it is not supported on current hardware`. The `:2539` line `flags FeatureRequirementFlags::eHardwareSchedulingRequired\|eVulkanSupported\|eD3D12Supported` is a **declaration of what DLSS-G requires**, not the reason this adapter was rejected — reading it as the cause inverts the log. Ada/Blackwell only. Harmless on 5070/5080 — the request expresses intent |
 | **Multi Frame Generation** | ❌ Blackwell-exclusive (RTX 50) — and **not verifiable on this box either** | `bIsDynamicMFGSupported` is **never populated**, because DLSS-G never loads on an RTX 3070 (`eErrorNoSupportedAdapterFound`, above) and MFG support is resolved through that path. **This is not a pending check — the question was already answered negatively.** The project *does* request the setting: `Saved\Config\WindowsEditor\GameUserSettings.ini:79` `FrameGenMode=Dynamic`. ⚠ Writing "unverified" here would be a false open item; writing "verified unsupported" on 3070 hardware would be a claim about hardware this box is not |
 | **Streamline** | ✅ alive as a stock plugin | `StreamlineCore` v8.8.0-SL2.14.1; `log:2846` `NVIDIA Streamline supported 1` |
 | **SER / LSS** | ❌ not on Ampere | Boot log: `NVIDIA Shader Execution Reordering NOT supported!` (`log:1246`), `LSS not supported on this device.` (`log:1248`) |
 | **DeepDVC** | 🟡 loaded, not configured | `StreamlineDeepDVC` in the plugin list, `log:2545`; not one project cvar. **Leave it off** — there is no content it would move |
-| **FSR (FidelityFX)** | ❌ **absent from this engine build entirely** | No plugin, no `r.FidelityFX.*` anywhere. `IsFSRAvailable()` returns false; the three FSR lines in `GNGameUserSettings.h:130-132` are **dead by design** |
+| **FSR (FidelityFX)** | ❌ **absent from this engine build entirely** | No plugin, no `r.FidelityFX.*` anywhere. `IsFSRAvailable()` returns false; the three FSR enum rows in `GNGameUserSettings.h:153-155` are **dead by design** (worktree; `:130-132` is DLSS-mode help text) |
 | **Collaborative Texture Filtering / OMM / NTC / NVIGI / RTXCR** | ❌ not in UE 5.8 | No cvar, no integration, no plugin. OMM requires RT, and RT requires the kit, which is absent |
 | **NRD** | 🟡 interface exists, NRD itself not compiled | `r.PathTracing.Denoiser.Name` defaults to `NNEDenoiser`, and the help text says plainly: *"It is the corresponding name registered by a **denoiser plugin**"*. ⚠ **`r.Lumen.Intersight` and `r.RayTracing.Denoiser` do not exist in UE 5.8 — do not write them into any ini** |
-| **MegaLights** | 🚧 **off at boot** | C++ default `0`; the ini line was removed 26.09 as a `0x04` pin; `Set CVar [[r.MegaLights.EnableForProject…]]` is **not in the log at all**. ⚠ Its own note reads *"requires Hardware Ray Tracing, **and does not support Directional Lights**"* — **and the rainy sky IS a directional light**, so the feature's key scenario here is inapplicable. Enabled only from the settings class (`GNGameUserSettings.cpp:1200`) |
-| **VSM / RT shadows** | 🚧 **off at boot** | C++ default `0` on both; ini lines removed 26.09. The VSM **page budget is already set to 4096** (`log:964`) — paying for what does not run. ⚠ `rt_evidence.md:80` ("RT shadows alive") is stale; it predates the line removal. ⚠ `DefaultDeviceProfiles.ini:278-280` claims VSM is in the `sg.*` groups — **that is false, grep returns 0 matches** |
+| **MegaLights** | 🚧 **off at boot** | C++ default `0`; the ini line was removed 26.09 as a `0x04` pin; `Set CVar [[r.MegaLights.EnableForProject…]]` is **not in the log at all**. ⚠ Its own note reads *"requires Hardware Ray Tracing, **and does not support Directional Lights**"* — **and the rainy sky IS a directional light**, so the feature's key scenario here is inapplicable. Enabled only from the settings class (`GNGameUserSettings.cpp:2020-2021` — `r.MegaLights.EnableForProject` / `.HardwareRayTracing`, block `:2011-2021`; the old `:1200` is DLSS-preset help text) |
+| **VSM / RT shadows** | 🚧 **off at boot** | C++ default `0` on both; ini lines removed 26.09. The VSM **page budget is already set to 4096** (`log:964`) — paying for what does not run. ⚠ `rt_evidence.md:80` ("RT shadows alive") is stale; it predates the line removal. ✅ **CORRECTED 2026-12-07:** `DefaultDeviceProfiles.ini:278-280` does **not** claim VSM is in the `sg.*` groups — it says the per-tier VSM cost *is* `r.Shadow.Virtual.Enable` in the `[ShadowQuality@N]` groups (0x02), which the menu outranks normally, and that no replacement value is pinned on purpose because those groups already scale `MaxPhysicalPages` 256/512/2048/4096. The old "claims … that is false" sentence described a version of the file that no longer exists |
 | **RTX Kit 2026.3** | ❌ **NOT INSTALLED on this machine** | Searched `C:\` (depth ≤2), `C:\Program Files\NVIDIA Corporation`, `C:\ProgramData`, `E:\` — **no `RTX Kit` folder anywhere.** Installed NVIDIA presence: Nsight Compute 2025.1.0 / Nsight Graphics 2026.3.1 / Nsight Systems 2024.6.2 + 2026.4.1 / NVIDIA App / Texture Tools / FrameViewSDK. **These are tools, not an SDK. Do not assert RTX Kit is installed until you have found the folder and shown its contents.** If it exists it is a *research bundle* for neural rendering, **not** a DLSS plugin |
 
 ### 2.1 Verbatim boot-log proof
@@ -139,7 +143,7 @@ Two files, named. **Rows 543-654 and 2813-2814 are from the 26.09 session and ke
 are hardware limits on this box, not configuration.** The full map with log lines and a column
 per LO target: `Research/rtx_kit_ue58_adoption_map.md` §1, §3, §7 (846 lines, complete).
 
-**Scoreboard across every settings toggle: 14 WORKS · 1 SILENTLY IGNORED · 4 NOT IMPLEMENTED**
+**Scoreboard across every settings toggle: 14 WORKS · 5 SILENTLY IGNORED · 1 NOT IMPLEMENTED · 2 UNVERIFIED** of 22 player-visible rows (17 discrete + 5 scalar), re-derived from source 2026-12-07 — `_staging/roadmap/ui_recount_receipt.md` §2 carries the per-row apply path. The earlier 14/1/4 counted API-level switches (`Research/rtx_kit_ue58_adoption_map.md:463-487`), not rows on the Settings page; the two counts are different units.
 — three of the four NOT IMPLEMENTED deliberately, being read-only cvars.
 
 ### 2.2 ⛔ `deferred - dummy variable created` does NOT mean "dead cvar"
@@ -173,12 +177,13 @@ not hidden.
 
 | Who writes the cvar | Priority | What it means |
 |---|---|---|
-| `r.NGX.DLSS.Preset=12` in `Config/DefaultEngine.ini:370` | **`[SystemSettings]` → `ECVF_SetBySystemSettingsIni` = 0x05** | **stronger than anything the menu can do** |
+| `r.NGX.DLSS.Preset=12` in `Config/DefaultEngine.ini:490` (worktree; `:370` is a DLSS 4.5/Streamline comment) | **`[SystemSettings]` → `ECVF_SetBySystemSettingsIni` = 0x05** | **stronger than anything the menu can do** |
 | `UGNGameUserSettings` via `SetGNCVarInt` | `ECVF_SetByGameSetting` = **0x03** | loses, and yields **silently** |
 | `UGNUIStatics::SetSpatializationEnabled` | 0x03 — the same class of write | same reason |
 
 The mechanism is not a guess; the ini says it in its own comment
-(`DefaultEngine.ini:333-339`): a value in `[SystemSettings]` (0x05) is **stronger** than a
+(`DefaultEngine.ini:427-438`, under the `[SystemSettings]` header at `:386`; the old `:333-339`
+are `r.Material.*` / `r.OIT.*` / `r.VRS.*` settings): a value in `[SystemSettings]` (0x05) is **stronger** than a
 code write at `SetByGameSetting` (0x03), and the refusal is recorded at VERBOSE — i.e. **not at
 all** (`ConsoleManager.cpp:293-297`).
 
@@ -193,13 +198,17 @@ chosen:**
 **General lesson: any cvar that is meant to belong to the player must not live in
 `[SystemSettings]`.** The same conflict already cost one row: `r.Lumen.HardwareRayTracing` had
 to be moved out of `[SystemSettings]` into `DefaultScalability.ini` for exactly this reason
-(`DefaultEngine.ini:333-339`). And `r.RayTracing` / `r.Nanite.ProjectEnabled` the menu **cannot
+(`DefaultEngine.ini:427-438`). And `r.RayTracing` / `r.Nanite.ProjectEnabled` the menu **cannot
 touch at all** — they are `ECVF_ReadOnly`.
 
 ### 2.4 The one live defect of the same class
 
-**`r.Lumen.HardwareRayTracing.LightingMode`** is pinned to `0x04` in `DefaultEngine.ini:128`, the
-class writes `0x03`, and the write is **silently discarded** (`log:2526`). Structurally identical
+⛔ **CORRECTED 2026-12-07 — the setting is no longer in the file.** **`r.Lumen.HardwareRayTracing.LightingMode`**
+was pinned to `0x04`; the pin was **REMOVED**, and `DefaultEngine.ini:130` records it verbatim
+(*"AGENT 2026-09-27 - REMOVED `r.Lumen.HardwareRayTracing.LightingMode=0` …"*). The string now
+occurs only in comments — the removal note at `:130` and the two retry excerpts at `:146`/`:149`;
+the old `:128` is a `DefaultScalability.ini` comment. The historical shape stands: the class writes
+`0x03` and the write was **silently discarded** (`log:2526`). Structurally identical
 to the DLSS row that was fixed.
 
 ## 3. FPS targets

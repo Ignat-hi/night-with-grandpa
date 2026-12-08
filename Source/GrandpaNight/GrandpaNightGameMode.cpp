@@ -690,11 +690,28 @@ void AGrandpaNightGameMode::BeginPlay()
 	PlayerCharacter = Cast<AGNCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
 	SpawnThreat();
 
+	// The DEFEND lane's one pushed value: rain masking. Pushed rather than
+	// polled, so a difficulty preset that rewrites the property takes effect
+	// through the same one assignment instead of two owners of one number.
+	if (PlayerCharacter)
+	{
+		PlayerCharacter->SetRainMaskingFactor(RainMaskingFactor);
+	}
+
 	// The photo harness, immediately after the threat exists and before the menu
 	// pauses the world. It only ARMS a timer; the placement itself runs on the
 	// first unpaused second, so the control rotation it reads is the
 	// PlayerStart's authored yaw rather than an uninitialised one.
 	ArmPhotoCapture();
+
+	// The voice-trigger layer's ONE level read. Resolved here rather than per
+	// frame in Tick: a night belongs to exactly one map, and the clean name is
+	// what the level-cue table is keyed on ("L_ParkNight", never
+	// "UEDPIE_0_L_ParkNight"). The same call and the same argument the cutscene
+	// endpoint uses (SpawnCutsceneEndpoint below).
+	NightLevelName = UGameplayStatics::GetCurrentLevelName(this, /*bRemovePrefixString=*/true);
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] voice trigger layer up level=%s level_cues=%d"),
+		*NightLevelName, UGNAudioPlayMap::NumLevelCues());
 
 	// Third, and last: the director. Order matters only in that the audio bed
 	// should not come up before there is a world to play into, and BeginPlay is
@@ -720,6 +737,20 @@ void AGrandpaNightGameMode::BeginPlay()
 	// It resolves, spawns and logs; nothing below depends on whether it succeeded,
 	// and it refuses loudly on every failure path rather than starting nothing.
 	SpawnCutsceneEndpoint();
+}
+
+float AGrandpaNightGameMode::GetHideBreathLoudness() const
+{
+	// ONE derivation, shared with the character and the tests:
+	// AGNCharacter::ComputeHideBreathLoudness. The audible distance is the
+	// character's authored GDD number; the range is the LIVE threat's.
+	const float AudibleCm = PlayerCharacter
+		? PlayerCharacter->GetHideBreathAudibleCm()
+		: GetDefault<AGNCharacter>()->GetHideBreathAudibleCm();
+	const float Range = Threat
+		? Threat->HearingRange
+		: GetDefault<AGNThreat>()->HearingRange;
+	return AGNCharacter::ComputeHideBreathLoudness(AudibleCm, Range);
 }
 
 UGNMenuSystem* AGrandpaNightGameMode::ResolveMenuSystem()
@@ -1001,10 +1032,13 @@ void AGrandpaNightGameMode::SpawnThreat()
 	// and put two Grandpas in the park, so adoption is the only correct path.
 	if (!Threat)
 	{
-		for (TActorIterator<AGNThreat> It(GetWorld()); It; ++It)
+		// First (and only needed) placed threat. An `if`, not a for/break: the
+		// loop's increment could never execute, which is what -Wloop-analysis
+		// reported. Same single-object search.
+		TActorIterator<AGNThreat> It(GetWorld());
+		if (It)
 		{
 			Threat = *It;
-			break;
 		}
 		if (Threat)
 		{
@@ -1754,6 +1788,14 @@ void AGrandpaNightGameMode::Tick(float DeltaSeconds)
 	// frame advanced rather than last frame's, and above the dawn test so a beat
 	// whose trigger sits near 6:00 gets its chance before the night resolves.
 	CheckChaseTriggers();
+
+	// Voice triggers (w14), a sibling of the chase check and under the same
+	// ordering contract: they read NightElapsedSeconds after this frame's
+	// advance, and they fire before the dawn test can end the night. Level cues
+	// are cutscene-vetoed inside ShouldFireLevelCue; the two polled latches are
+	// first-use and therefore fire the first time their condition is true.
+	CheckLevelVoiceCues(NightLevelName);
+	CheckStateVoiceTriggers(NightLevelName);
 
 	// Proximity tier is a distance read, so it has to be sampled — a state
 	// change alone is not enough, because he closes distance while staying in
@@ -2849,6 +2891,26 @@ void AGrandpaNightGameMode::NotifyFlashlightToggled(bool bOn, FVector PlayerLoca
 	{
 		Threat->OnPlayerFlashlight(bOn, PlayerLocation, PlayerForward);
 	}
+
+	// The Ignat04 latch (w14): the FIRST time the torch comes ON in a night.
+	// Off is not a trigger — ForceFlashlightOff reaches this same entry point
+	// on every refused re-light — and the latch is set before the dispatch so
+	// a frame that fired cannot be re-entered by the character's own toggle
+	// handler in the same frame. The line is Ignat warning himself never to
+	// point the beam in Grandpa's face; first use is when that warning is
+	// still news.
+	//
+	// NOT cutscene-vetoed: §3.2 of the design defines no veto for the verb
+	// latches, and a torch toggle is a player action that only happens when
+	// the player has input. During the intro's first second input is locked;
+	// a toggle later in the ~9 s cutscene would replace its active line — a
+	// risk that is recorded in the w14 receipt rather than silently vetoed
+	// against the design.
+	if (bOn && !bFlashlightIntroFired)
+	{
+		bFlashlightIntroFired = true;
+		FireVoiceTrigger(FlashlightCueBeat);
+	}
 }
 
 void AGrandpaNightGameMode::NotifyPlayerDied()
@@ -3380,6 +3442,190 @@ void AGrandpaNightGameMode::PlayJumpscareStinger()
 // PlayJumpscareStinger above gives them.
 // =========================================================================
 
+// =========================================================================
+// Voice triggers (w14) — the CALLER layer P1-10 was missing.
+//
+// The play map has authored a row for almost every voice line since it was
+// written; what it did not have was a caller. Twenty-odd rows with a Voice id
+// had zero callers, so the line was unreachable while every test stayed
+// green. This section supplies callers for nine of them and invents nothing:
+// every dispatch below goes through UGNAudioPlayMap::FireBeat, which owns the
+// row, the mix and the one [GNLog] line.
+//
+// What is deliberately NOT here:
+//   * no fallback loudness, no fallback clip, no second queue — a beat that
+//     cannot play logs its reason in FireBeat and the night continues;
+//   * no line placement that belongs to a story decision. The phone cluster
+//     (Ignat09 / Grandma01 / Grandma02 / Grandma04) and Grandpa05 are
+//     owner-blocked and stay unwired;
+//   * no "fix" for the HourZeroMark double-owner. The park's Ignat03 belongs
+//     to the CS_01 payload; the tower gets the row because it has no
+//     cutscene. See GNAudioPlayMap.cpp's level-cue table.
+// =========================================================================
+
+bool AGrandpaNightGameMode::ShouldFireSprintCue(bool bAlreadyFired, bool bWasSprinting, bool bIsSprinting)
+{
+	// Rising edge, once. `!bWasSprinting` is the load-bearing term: without it
+	// a player who holds Shift would re-satisfy the condition every frame, and
+	// the latch is what actually stops the second fire — the edge is what makes
+	// the cue land when the sprint STARTS rather than whenever it is sampled.
+	return !bAlreadyFired && !bWasSprinting && bIsSprinting;
+}
+
+bool AGrandpaNightGameMode::ShouldFireCarouselCue(const FString& CurrentLevelName, const FVector& PlayerLocation, float RadiusCm)
+{
+	// Park only. GDD.md:69 and :225 put the carousel in the park; firing the
+	// line on another level would describe scenery that is not there.
+	if (!CurrentLevelName.Equals(TEXT("L_ParkNight"), ESearchCase::IgnoreCase))
+	{
+		return false;
+	}
+	if (RadiusCm <= 0.0f)
+	{
+		return false;
+	}
+	// 2D: the carousel is a ground prop, and the player's Z differs between a
+	// standing capsule and a crouched one — a 3D distance would make the
+	// crouch silently change the trigger radius.
+	return FVector::DistSquared2D(PlayerLocation, FVector::ZeroVector) <= FMath::Square(RadiusCm);
+}
+
+EGNBeatCue AGrandpaNightGameMode::ChaseMusicCue(EGNChaseBeat Beat)
+{
+	switch (Beat)
+	{
+	case EGNChaseBeat::YardSprint: return EGNBeatCue::ChaseOneStart;
+	case EGNChaseBeat::TowerClimb: return EGNBeatCue::ChaseTwoStart;
+	default: return EGNBeatCue::None;
+	}
+}
+
+void AGrandpaNightGameMode::CheckLevelVoiceCues(const FString& CurrentLevelName)
+{
+	const int32 NumCues = UGNAudioPlayMap::NumLevelCues();
+
+	// Re-synced on a size mismatch rather than sized in the constructor, for
+	// the reason ChaseBeatsFired is: the table is built-time data that a lane
+	// may extend, and a stale array must not index a row that no longer exists
+	// or miss one that now does.
+	if (LevelCuesFired.Num() != NumCues)
+	{
+		LevelCuesFired.SetNumZeroed(NumCues);
+	}
+
+	const FName CurrentLevel(*CurrentLevelName);
+
+	// Cheap early-out. Rows for OTHER levels are never marked fired — a night
+	// belongs to one map, and writing "fired" for a cue that could never apply
+	// would be a latch with no fact behind it. So the predicate is "is there
+	// anything pending FOR THIS LEVEL", and once the answer is no the cutscene
+	// iterator below is not paid again.
+	bool bAnyPendingForThisLevel = false;
+	FGNLevelCueRow Row;
+	for (int32 Index = 0; Index < NumCues; ++Index)
+	{
+		if (!LevelCuesFired[Index]
+			&& UGNAudioPlayMap::GetLevelCue(Index, Row)
+			&& Row.Level == CurrentLevel)
+		{
+			bAnyPendingForThisLevel = true;
+			break;
+		}
+	}
+	if (!bAnyPendingForThisLevel)
+	{
+		return;
+	}
+
+	// One read for the whole pass: the veto is a property of this frame, not of
+	// a row. IsCutscenePlaying() iterates the endpoints, and bounding it to the
+	// frames where a cue is still pending keeps it off the steady-state path.
+	const bool bCutscenePlaying = IsCutscenePlaying();
+
+	for (int32 Index = 0; Index < NumCues; ++Index)
+	{
+		if (LevelCuesFired[Index] || !UGNAudioPlayMap::GetLevelCue(Index, Row))
+		{
+			continue;
+		}
+		if (Row.Level != CurrentLevel)
+		{
+			continue;
+		}
+		if (!UGNAudioPlayMap::ShouldFireLevelCue(NightElapsedSeconds, Row.AtSeconds, bCutscenePlaying))
+		{
+			continue;
+		}
+
+		// Latched BEFORE the dispatch, and latched even if FireBeat returns
+		// false (no director, no device): the alternative is a skip line every
+		// frame for the rest of the night, and "the audio was missing" is not a
+		// reason to retry a one-shot cue forever.
+		LevelCuesFired[Index] = true;
+		FireVoiceTrigger(Row.Beat);
+	}
+}
+
+void AGrandpaNightGameMode::CheckStateVoiceTriggers(const FString& CurrentLevelName)
+{
+	// The sprint rising edge. POLLED rather than notified, and that is a file-
+	// ownership decision recorded in the design: AGNCharacter's HandleSprintStart
+	// has no game-mode hook, and adding one would edit the project's hottest
+	// shared file for one bool. The poll reads the same public predicate the HUD
+	// and the noise ladder read, so it cannot drift from what sprint means.
+	const bool bSprinting = (PlayerCharacter != nullptr) && PlayerCharacter->IsChaseSprintActive();
+	if (ShouldFireSprintCue(bRainCueFired, bWasSprinting, bSprinting))
+	{
+		bRainCueFired = true;
+		FireVoiceTrigger(RainCueBeat);
+	}
+	bWasSprinting = bSprinting;
+
+	// The carousel proximity cue. Radius = CloseProximityDistance (1200 cm,
+	// EditAnywhere) rather than a second hardcoded number: the design makes the
+	// radius owner-tunable, and the same distance already means "close" to the
+	// audio tier.
+	if (!bCarouselCueFired && PlayerCharacter != nullptr
+		&& ShouldFireCarouselCue(CurrentLevelName, PlayerCharacter->GetActorLocation(), CloseProximityDistance))
+	{
+		bCarouselCueFired = true;
+		FireVoiceTrigger(CarouselCueBeat);
+	}
+}
+
+void AGrandpaNightGameMode::FireVoiceTrigger(EGNBeatCue Beat)
+{
+	const int32 Ordinal = static_cast<int32>(Beat);
+	if (Beat == EGNBeatCue::None || Ordinal >= static_cast<int32>(EGNBeatCue::Count))
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] voice trigger REFUSED ordinal=%d reason=not-a-table-beat"), Ordinal);
+		return;
+	}
+
+	if (VoiceTriggerFireCounts.Num() != static_cast<int32>(EGNBeatCue::Count))
+	{
+		VoiceTriggerFireCounts.SetNumZeroed(static_cast<int32>(EGNBeatCue::Count));
+	}
+
+	// Increment BEFORE the dispatch so the counter reports the dispatch even
+	// when FireBeat is refused for want of a world or a mixer. The counter is a
+	// record of TRIGGERING, not of playback — playback evidence is FireBeat's
+	// own line and, ultimately, a human's ears.
+	const int32 Count = ++VoiceTriggerFireCounts[Ordinal];
+	const bool bPlayed = UGNAudioPlayMap::FireBeat(Beat);
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] voice trigger beat=%s elapsed_s=%.3f played=%d count=%d"),
+		*UGNAudioPlayMap::GetBeatName(Beat).ToString(), NightElapsedSeconds, bPlayed ? 1 : 0, Count);
+}
+
+int32 AGrandpaNightGameMode::GetVoiceTriggerFireCount(EGNBeatCue Beat) const
+{
+	const int32 Ordinal = static_cast<int32>(Beat);
+	return VoiceTriggerFireCounts.IsValidIndex(Ordinal) ? VoiceTriggerFireCounts[Ordinal] : 0;
+}
+
 void AGrandpaNightGameMode::PlayNightClockBeat(int32 Hour)
 {
 	// Hour 0 is the only boundary with a line to play, so it is the only one that
@@ -3414,17 +3660,11 @@ void AGrandpaNightGameMode::PlayChaseMusicBeat(EGNChaseBeat Beat)
 {
 	// The index is the enum's, guarded the same way CheckChaseTriggers guards it
 	// (:734): a bad ordinal gets no cue and says so, rather than indexing a
-	// shifted row and playing the wrong chase cue over the right chase.
-	EGNBeatCue Cue = EGNBeatCue::None;
-	if (Beat == EGNChaseBeat::YardSprint)
-	{
-		Cue = EGNBeatCue::ChaseOneStart;
-	}
-	else if (Beat == EGNChaseBeat::TowerClimb)
-	{
-		Cue = EGNBeatCue::ChaseTwoStart;
-	}
-	else
+	// shifted row and playing the wrong chase cue over the right chase. The
+	// mapping itself is ChaseMusicCue() so the double-ownership test can read
+	// the shipped mapping instead of transcribing it.
+	const EGNBeatCue Cue = ChaseMusicCue(Beat);
+	if (Cue == EGNBeatCue::None)
 	{
 		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] chase music skipped beat=%s reason=no-cue-for-this-beat"),
 			GNChaseBeatName(Beat));

@@ -90,7 +90,8 @@
 //   DurationSeconds <= 0   INSTANT. Fires once at StartTimeSeconds. `Jump`,
 //                          `ToggleFlashlight`, `Wait` - and a hold-channel verb
 //                          left at the default 0 (`Walk`, `Crouch`, `Sprint`,
-//                          `Peek`, `Listen`, `HoldFlashlight`) is an instant
+//                          `Peek`, `Listen`, `HoldFlashlight`, `Hide`,
+//                          `HoldBreath`) is an instant
 //                          too: its "on" side is applied once and NO channel is
 //                          armed. A zero-duration hold row must never latch
 //                          (RV10-F5: it used to arm the channel and could then
@@ -106,7 +107,8 @@
 //                            state: the pending input vector is consumed and
 //                            cleared each frame, and `SetSprintHeld` is
 //                            arbitrated per frame.
-//   LATCHED, NOT RE-ASSERTED `Crouch`, `Peek`, `Listen`, `HoldFlashlight`.
+//   LATCHED, NOT RE-ASSERTED `Crouch`, `Peek`, `Listen`, `HoldFlashlight`,
+//                            `Hide`, `HoldBreath`.
 //                            Plain state setters: one call persists until the
 //                            off side changes it, so a per-frame re-write would
 //                            be redundant - and for Peek/Listen, a second
@@ -287,9 +289,19 @@ class AGNCharacter;
  *
  * The pairs matter: `Walk`/`StopWalk`, `Crouch`/`UnCrouch`, `Sprint`/
  * `StopSprint`, `Peek`/`StopPeek`, `Listen`/`StopListen`,
- * `HoldFlashlight`/`ReleaseFlashlight` are the two sides of one channel, and a
+ * `HoldFlashlight`/`ReleaseFlashlight`, `Hide`/`Unhide` and
+ * `HoldBreath`/`ReleaseBreath` are the two sides of one channel, and a
  * channel has at most one hold running at a time. `OppositeOf` in the .cpp is
  * the only place that pairing is written down.
+ *
+ * `Hide` and `HoldBreath` are the two DEFEND verbs (`design_defend.md` §2-§3),
+ * added so an unattended PIE night exercises cover and breath at all. They are
+ * LATCHED setters like `Crouch` - with one ordering constraint a table must
+ * respect: `HoldBreath` is REFUSED unless the pawn is already hiding
+ * (`SetHoldingBreath`, `GNCharacter.cpp:2210-2214`), and a `Hide`-channel hold
+ * expiring releases the hide, which also drops any breath hold. So a breath
+ * beat must be strictly inside a hide hold's window, never touching either
+ * edge.
  *
  * `Jump` and `ToggleFlashlight` are instants. `Wait` and `None` are legal no-ops
  * so a table can carry a spacer without a special case.
@@ -324,7 +336,29 @@ enum class EGNVerbDriverVerb : uint8
 	Listen,
 	StopListen,
 	HoldFlashlight,
-	ReleaseFlashlight
+	ReleaseFlashlight,
+
+	/** `SetHiding(true)` - enter cover. Refused with no volume in range, during
+	 *  a chase gate, or while dead; the refusal is the pawn's own
+	 *  (`GNCharacter.cpp:2057-2098`), and `ReadBackState` reports the outcome
+	 *  rather than the request. */
+	Hide,
+
+	/** `SetHiding(false)`. A voluntary release is SILENT: the only breath noise
+	 *  is the forced exhale's (`GNCharacter.cpp:2172-2175`). */
+	Unhide,
+
+	/** `SetHoldingBreath(true)` - spend the sprint pool to stop breathing.
+	 *  REFUSED unless already hiding, and below `MinBreathToHoldSeconds` of pool
+	 *  (`GNCharacter.cpp:2210-2223`). While held the pawn emits nothing; if the
+	 *  pool empties inside the hold, the forced exhale fires at exactly
+	 *  `AGNThreat::StalkHearingThreshold` and the beat's `state_readback` will
+	 *  read 0 from that frame on. */
+	HoldBreath,
+
+	/** `SetHoldingBreath(false)`. Voluntary, silent, and the pool starts
+	 *  recovering on the next tick unless the forced-exhale lock is running. */
+	ReleaseBreath
 };
 
 /**
@@ -437,9 +471,9 @@ struct FGNVerbDriverBeatResult
 	bool bStateReadBack = false;
 
 	/** Re-applications folded in when the hold closed. 0 for an instant verb -
-	 *  and also 0 for the four LATCHED holds (`Crouch`, `Peek`, `Listen`,
-	 *  `HoldFlashlight`), which are not re-asserted. Only the two re-applied
-	 *  channels (`Walk`, `Sprint`) accumulate here. A Walk hold that reads 1
+	 *  and also 0 for the LATCHED holds (`Crouch`, `Peek`, `Listen`,
+	 *  `HoldFlashlight`, `Hide`, `HoldBreath`), which are not re-asserted. Only
+	 *  the two re-applied channels (`Walk`, `Sprint`) accumulate here. A Walk hold that reads 1
 	 *  across a multi-second window is the defect the DURATION paragraph
 	 *  describes; for the latched verbs read `bStateReadBack` instead.
 	 *  (RV10-F11: this field previously claimed "N for a hold that ran N ticks"
@@ -885,9 +919,10 @@ private:
 	 *           frame by `UpdateSprint` (:527), so re-asserting it is exactly what
 	 *           holding LeftShift does.
 	 *
-	 *  Crouch, Peek, Listen and Flashlight are NOT re-asserted. They are plain
-	 *  latched state setters whose effect persists until something changes it,
-	 *  so a second call per frame would be a redundant write at best.
+	 *  Crouch, Peek, Listen, Flashlight, Hide and HoldBreath are NOT re-asserted.
+	 *  They are plain latched state setters whose effect persists until
+	 *  something changes it, so a second call per frame would be a redundant
+	 *  write at best.
 	 *
 	 *  CALL COUNT, stated because it looks like a bug and is now a pinned
 	 *  contract (RV10-F6): an advance that fires an onset re-applies TWICE - once
@@ -903,9 +938,9 @@ private:
 
 	/** Apply a verb's "off" side. Shared by `EndBeat` (a hold's documented
 	 *  release) and `BeginBeat`'s explicit-Stop arm (a `Stop*`/`UnCrouch`/
-	 *  `ReleaseFlashlight` row with no hold running), so the two paths that can
-	 *  release a verb cannot apply different calls. Walk needs none: ceasing to
-	 *  add input IS the release. */
+	 *  `ReleaseFlashlight`/`Unhide`/`ReleaseBreath` row with no hold running),
+	 *  so the two paths that can release a verb cannot apply different calls.
+	 *  Walk needs none: ceasing to add input IS the release. */
 	void ApplyOffSideVerb(AGNCharacter& Pawn, EGNVerbDriverVerb Verb);
 
 	/** Close every live hold through `EndBeat`, applying each off side and
@@ -1003,9 +1038,11 @@ private:
 	UPROPERTY()
 	TObjectPtr<AGNCharacter> TargetPawn;
 
-	/** Channel count: Walk, Crouch, Sprint, Peek, Listen, Flashlight. Each holds
-	 *  at most one beat, which is why the enum is shaped as on/off pairs. */
-	static constexpr int32 ChannelCount = 6;
+	/** Channel count: Walk, Crouch, Sprint, Peek, Listen, Flashlight, Hide,
+	 *  Breath. Each holds at most one beat, which is why the enum is shaped as
+	 *  on/off pairs. Two channels were added with the DEFEND verbs
+	 *  (`design_defend.md` §5): Hide (6) and Breath (7). */
+	static constexpr int32 ChannelCount = 8;
 
 	/** Script index of the hold running on each channel, or INDEX_NONE. Plain
 	 *  arrays rather than six named members because the .cpp indexes them by the

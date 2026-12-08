@@ -10,7 +10,8 @@
 > The document is kept as the record of **how the baseline was produced** — the
 > Silero reference selection, the F0 sweep, the pitch-shifting — which is still
 > the provenance for the *references* every later model was cut against, and for
-> the `silero_backup\` fallback set it names. It is no longer a description of
+> the `silero_backup\` fallback set it names (now archived at
+> `Audio\Archive\silero_backup\`; see the correction at Layer 1). It is no longer a description of
 > what the engine plays. For that, read `PACK_PROVENANCE.md` in this folder.
 >
 > Its figures (138.4 s total, and the 8.89 % mean WER) are XTTS's. VoxCPM2's
@@ -30,7 +31,13 @@
      over 48 candidates (`_sweep.json`): Grandpa=`en_46` (101 Hz),
      Ignat=`en_21` (265 Hz), Grandma=`en_11` (259 Hz).
    All 44 Silero renders are preserved in `silero_backup\` as the full
-   fallback set.
+   fallback set. ⛔ **CORRECTED 2026-12-07:** the set now lives at
+   `Audio\Archive\silero_backup\` — 44/44 WAVs, all 44 tracked in git — because
+   packaging stages the whole `Audio\Voice\` folder. The `Audio\Voice\silero_backup\`
+   path this report names is absent from disk and from git (0 tracked paths).
+   Receipt: `_staging\roadmap\subtitle_audit.md` SUB-2. ⚠ Re-running the
+   historical `.tts/gen_xtts.py` would re-create `Audio\Voice\silero_backup\` as
+   an **empty** folder (`:15-17`), so copy the archive back there first.
 2. **Layer 2 - Coqui XTTS-v2 (final voice set).**
    `coqui-tts` 0.27.5 (idiap fork, pip, works on Python 3.13) + CUDA on the
    RTX 3070 (~7-8 GB VRAM in use alongside desktop; fp16 weights). Each
@@ -136,21 +143,30 @@ in `E:\GNight\Audio\Voice` and run both scripts in order.
 ## Subtitles
 - `subtitles.json` - per line: `file`, `file_en`, `speaker`, `text_ru`,
   `text_en`, `dur_ru`, `dur_en` (actual audio durations).
-- `subtitles.srt` (RU) / `subtitles_en.srt` (EN) - 22 sequential entries,
-  3 s each (00:00:00 -> 00:01:06), UTF-8 with BOM for editor compatibility.
+- `subtitles.srt` (RU) / `subtitles_en.srt` (EN) - 22 sequential entries, one
+  per line and millisecond-exact. ⛔ **CORRECTED 2026-12-07:** the old text here
+  read "3 s each (00:00:00 -> 00:01:06)"; the live files are per-line — block
+  lengths RU 0.870-3.882 s and EN 1.258-3.706 s, totals **RU 49.193 s** and
+  **EN 54.547 s**, with 22/22 blocks matching `dur_ru`/`dur_en` exactly and
+  every start equal to the previous end. Also measured: neither file carries a
+  UTF-8 BOM (both begin `31 0a`, the ASCII block number), so the "with BOM"
+  note is stale too. Receipt: `_staging\roadmap\subtitle_audit.md` §1,
+  re-measured 2026-12-07.
 
 ## QA artifacts (kept in the folder)
 - `_asr_audit.json` - whisper-small transcripts + similarity per file.
 - `_xtts_log.json` - per-file XTTS attempt/provenance.
 - `_durations.json` - final measured durations. `_sweep.json` - Silero EN
   voice F0 sweep used for voice selection.
-- `silero_backup\` - complete 44-file Silero fallback set.
+- `silero_backup\` - complete 44-file Silero fallback set. ⛔ **CORRECTED
+  2026-12-07:** now archived at `Audio\Archive\silero_backup\` (44/44 tracked);
+  `Audio\Voice\silero_backup\` does not exist on disk or in git.
 
 ## Notes / licensing
 - XTTS-v2 is Coqui Public Model License (CPML) - **non-commercial**. Fine for
   this non-commercial indie prototype; swap to the Silero set (copy
-  `silero_backup\*` over the folder) if the game ever goes commercial without
-  a Coqui license.
+  `Audio\Archive\silero_backup\*` over the `Audio\Voice\` folder) if the game
+  ever goes commercial without a Coqui license.
 - Windows/Python 3.13 specifics solved along the way: cu121 wheels don't exist
   for cp313 (used cu124 + torch 2.6.0); `snakers4/silero-tts` repo 404s (used
   `silero-models`); `v4_en` model was discontinued (used `v3_en`);

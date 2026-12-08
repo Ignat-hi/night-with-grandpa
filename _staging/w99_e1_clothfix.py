@@ -20,7 +20,11 @@ import time
 
 import unreal
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+# write_through is LOAD-BEARING for the wrapper's poll: without it these prints sit in an
+# 8 KB block buffer until process exit, and the first attempt's kill therefore never saw
+# even `[w99e1] START` in the -abslog. The logic below is unchanged.
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace",
+                             write_through=True)
 
 ASSET = "/Game/GN_Character/CA_GN_Cloak"
 HEM_CM = 7.2

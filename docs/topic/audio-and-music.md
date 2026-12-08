@@ -18,9 +18,11 @@ Select-String 'PlaySoundAtLocation|PlaySound2D|USoundBase' over
 ```
 
 **The C++ source contained zero calls to any sound-playback API.** The only audio the engine
-could emit was the voice pack, via `UGNVoiceSubsystem::PlayVoiceLine` (`GNVoiceSubsystem.cpp:487`,
-which builds a `USoundWaveProcedural` itself). Of the 22 voice lines, exactly **4** had a
-hard-coded trigger (`GNThreat.cpp:371,376,382,387`).
+could emit was the voice pack, via `UGNVoiceSubsystem::PlayVoiceLine` (`GNVoiceSubsystem.cpp:541` in
+the worktree; `:537` at HEAD `b0cb55e`), which builds a `USoundWaveProcedural` itself
+(`NewObject<USoundWaveProcedural>` at `:615`). Of the 22 voice lines, exactly **4** had a
+hard-coded trigger (`GNThreat.cpp:1562,1567,1573,1578`, dispatched through
+`Voice->PlayVoiceLine(Line)` at `:1590`; the old `:371,376,382,387` are folded-log lines now).
 
 **Therefore the 61 non-voice files (49 SFX + 12 music) were unreachable from the engine, and 18
 of the 22 voice lines were unreachable too.** A coverage matrix that scores "is a file present?"
@@ -114,15 +116,16 @@ that is also described as clipping. Receipt for the retraction is the same `W6_R
 
 ### 1.1 `AudioMaxChannels=32` — one half of a **minimum**, and the other half was 8
 
-`DefaultEngine.ini:26` = 32, and **32 is correct and stays**. It is a limit on simultaneous
+`DefaultEngine.ini:22` `AudioMaxChannels=32` (worktree; the old `:26` is `ReverbPlugin=Resonance Audio`), and **32 is correct and stays**. It is a limit on simultaneous
 **voices**, not a channel layout: `WindowsTargetSettings.h:96-99` — *"The max number of channels
 (**voices**) to limit for this platform"*; `AudioMixerTypes.h:73` — *"(simultaneous voices)"*.
 
 ⛔ **BUT IT IS NOT, BY ITSELF, THE CAP YOU GET. That line is one half of a minimum.**
 `WindowsTargetSettings.h:97`: *"The max channels used will be the minimum of this value and the
 global audio quality settings"* — and the global quality setting is
-`[/script/Engine.AudioSettings] +QualityLevels … MaxChannels` at **`DefaultEngine.ini:620`**.
-**The value at `:620` decides the effective cap.**
+`[/script/Engine.AudioSettings] +QualityLevels … MaxChannels` at **`DefaultEngine.ini:649`**
+(`+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=32)` in the worktree; `:620` is now a
+comment). **The value at `:649` decides the effective cap.**
 
 > ⛔ **RETRACTED 2026-10-03 — "Conclusion: 32 stays. No action." was WRONG, and the earlier
 > framing "re-raised to 32 on 25.09, settled" was wrong for the same reason.** `MaxChannels=8`
@@ -131,10 +134,12 @@ global audio quality settings"* — and the global quality setting is
 > `GNAudioDirector` plans **20 voices** against that effective 8, and `AudioDevice.cpp:4286-4287`
 > culls the oldest voice **with no log line at all** — so footsteps dropped silently.
 >
-> ✅ **FIXED in `2249ad2`:** `DefaultEngine.ini:654` now reads
-> `+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=32)`. `:26 AudioMaxChannels=32` was
+> ✅ **FIXED in `2249ad2`:** `DefaultEngine.ini:649` reads
+> `+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=32)` (worktree; the `:654` this note
+> used to cite is a comment line, and the file was 21 lines shorter pre-`fb47eef`). `:22
+> AudioMaxChannels=32` was
 > **deliberately left untouched** — it is the *minimum* of the two, so lowering it would only lower
-> the ceiling. The corrected statement now lives in `GNAudioDirector.h:62-72`, which no longer
+> the ceiling. The corrected statement now lives in `GNAudioDirector.h:84-93`, which no longer
 > claims the cap "can never be the thing that silently eats a footstep" on the strength of the 32
 > alone. **Lesson: `32` and `8` agreeing numerically is not the same as them meaning the same
 > thing, and reading one of them is not reading the system.**
@@ -146,8 +151,11 @@ global audio quality settings"* — and the global quality setting is
 
 ### 1.2 3D audio is already on, and the toggle is one cvar
 
-On disk: `DefaultEngine.ini:28` `SpatializationPlugin=Resonance Audio`, `:30`
-`ReverbPlugin=Resonance Audio`, `:471` `bSpatializeAllSources=True`.
+On disk: `DefaultEngine.ini:24` `SpatializationPlugin=Resonance Audio`, `:26`
+`ReverbPlugin=Resonance Audio` (worktree). ⛔ **`bSpatializeAllSources=True` is NOT a setting in
+this file** — the string occurs exactly once, inside a comment at `:598` that lists non-properties;
+the `:471` this section used to cite is an unrelated comment ("debug override a menu could outrank
+would be useless"). The old `:28`/`:30` pointers were `OcclusionPlugin` comments.
 
 **The "3D audio" toggle is the single cvar `au.AllowAudioSpatialization`**
 (`Engine/Source/Runtime/Engine/Private/Audio.cpp:76`), and it is **re-read on the audio thread
@@ -158,11 +166,12 @@ restart and no device re-initialisation.
 get a dead switch, exactly like the four this project already has.
 
 ⛔ **Occlusion is EXPLICITLY OFF, by code, on both play paths** — this is a decision recorded in
-the source, not a plugin that failed to load: `GNAudioDirector.cpp:1765`
-`Settings.bEnableOcclusion = false;` and `:1775` the same, with the in-file comment at `:1774`
-*"No occlusion path exists to enable."* `:1764` sets `bSpatialize = false` on the non-spatial
-path and `:1773` `true` on the spatial one, so spatialisation is per-source while **occlusion is
-uniformly absent**. Do not attribute silence-through-walls to Resonance Audio misconfiguration.
+the source, not a plugin that failed to load: `GNAudioDirector.cpp:2424`
+`Settings.bEnableOcclusion = false;` and `:2434` the same, with the in-file comment at `:2433`
+*"No occlusion path exists to enable."* `:2423` sets `bSpatialize = false` on the non-spatial
+path and `:2432` `true` on the spatial one, so spatialisation is per-source while **occlusion is
+uniformly absent**. (Worktree pointers; the old `:1765`/`:1775`/`:1774`/`:1764`/`:1773` were
+pre-5.9 and the `:1765` line is now unrelated `music one-shot REFUSED` text.) Do not attribute silence-through-walls to Resonance Audio misconfiguration.
 
 > ⚠ **Correction to a recurring misreading of `au.itd.SetHeadWidth`.** The claim "it is consumed
 > as a *radius*" is **wrong**: the cvar's own doc string says *"head width from ear to ear, in
@@ -402,16 +411,24 @@ STREAMINFO headers in `Audio/Raw/` were read directly:
 
 **"All FLAC lossless 48 kHz / 24 bit" is wrong on 5 files of 7**, with one unexpectedly at
 96 kHz. "Lossless" is true **only** for the 44 voice lines, which stream from disk as PCM
-and are never imported into UE (`GNVoiceSubsystem.cpp:25`) — ⛔ and they are **VoxCPM2, not
+and are never imported into UE (file header `GNVoiceSubsystem.cpp:2` — *"Streams WAVs from disk via
+USoundWaveProcedural, drives subtitles"*; `LoadPcmFromDisk` at `:494`; the old `:25` is `// Helpers`)
+— ⛔ and they are **VoxCPM2, not
 XTTS**, so the "XTTS voice lines" phrasing throughout the project is retracted (§6).
 
-`DefaultEngine.ini:500` is now `DefaultAudioCompressionType=PCM` (lossless), switched from
-`RADAudio` (lossy) on 26.09. `:35` `bResampleForDevice=False` — **the engine will not
+`DefaultEngine.ini:707` is now `DefaultAudioCompressionType=PCM` (lossless), switched from
+`RADAudio` (lossy) on 26.09 (worktree; `:500` is a DLSS "FG PRESET B" comment). `:36`
+`bResampleForDevice=False` — **the engine will not
 resample for you.**
 
-⚠ `DefaultEngine.ini:506` `AudioMixerMaxChannels` = 96 is **probably inert**: a recursive search
-of `Engine\Source` gives **0** matches for that literal. Strictly `UNVERIFIED` — but **do not
-"fix" it to 12**; that would be the same class of no-op as `r.NGX.DLSS.*`.
+⛔ **RETRACTED 2026-12-07: there is no `AudioMixerMaxChannels` in `DefaultEngine.ini` at all —
+0 hits in the whole file.** The entire `[/script/AudioMixer.AudioMixerSettings]` section was
+removed, and the removal note sits at `:710-716`: `UAudioMixerSettings` has 0 hits across the
+engine tree, so all four keys were discarded; the sample rate, buffer frame size and channel count
+are set for real in `[/Script/WindowsTargetPlatform.WindowsTargetSettings]` (`AudioSampleRate`,
+`AudioCallbackBufferFrameSize`, `AudioMaxChannels=32` at `:22`) and in the `QualityLevels` entry
+at `:649`. The old `:506` reading and the "do not fix it to 12" advice were about a line that no
+longer exists.
 
 ## 6. Voice
 
@@ -454,12 +471,10 @@ temperature/speed/reference sweeps until they passed. **Result: 44/44 final file
    > ⛔ **The "4 MetaSound" in that count are ORPHANS. "Not written yet" is the wrong reading —
    > they exist and nothing plays them.** MEASURED against the four files
    > (`Content\Audio\MetaSound\MS_GN_{Footstep,Whisper,Stinger,Ambience}.uasset`, all 29.09 20:31):
-   > **ZERO of the 11 contract parameters bound**, **1 of 6 footstep waves bound**, **ZERO C++
+   > **ZERO of the plan's 8 parameter slots bound** (7 distinct names; `Research/audio_execution_plan.md:63-68` — the "11" this line carried was never in the plan), **1 of 6 footstep waves bound**, **ZERO C++
    > references**, **ZERO level references**.
    >
-   > ⚠ **`GNAudioDirector.h:29` already calls them "the MetaSound families", which misleads the
-   > next reader** into believing they sit on the playback path. They do not. That header sentence
-   > is the reason this reads as shipped.
+   > ⚠ **The header's "MetaSound families" sentence was CUT (`GNAudioDirector.h:35-41`)** — it invented a consumer that does not exist. What remains true: the four assets are orphans and nothing plays them, which is why this reads as shipped.
 2. ✅ ~~**Wire playback.**~~ **DONE — see §0.1.** The wiring exists and the engine emits beds,
    stingers and voice lines. **Nobody has listened**, so musical quality remains §3.2's open
    question and not a wiring one.
@@ -486,7 +501,7 @@ temperature/speed/reference sweeps until they passed. **Result: 44/44 final file
    night** (`MANIFEST.md:207`, the SFX lane's own words). Synthesis removes the licence blocker,
    not the sound-design task. LUFS is unmeasured.
 8. **A real contradiction, unresolved:** the GDD says the night is 8 real minutes to 06:00
-   (`GDD.md:49`), but `RealSecondsPerGameHour = 60.0f` (`GrandpaNightGameMode.h:320`) ⇒
+   (`GDD.md:49`), but `RealSecondsPerGameHour = 60.0f` (`GrandpaNightGameMode.h:446` in the worktree; `:416` at HEAD; the old `:320` is a park-y-span comment) ⇒
    **6 real minutes**. Any bed or music length budgeted to 8 minutes is 25% long. **Reported,
    not guessed** — this needs an LO ruling.
    ⛔ The citation was `GDD.md:44`, which is a heading, not the sentence. Re-derived 30.09.

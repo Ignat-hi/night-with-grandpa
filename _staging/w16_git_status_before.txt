@@ -1,0 +1,206 @@
+ M .buildfix/build-msvc.ps1
+ M AGENTS.md
+ M AUDIO_SOURCES.md
+ M Audio/Music/CS_FINALE_Escape_Dawn.wav
+ M Audio/Music/MUS_Ambient_Factory.wav
+ M Audio/Music/MUS_Ambient_Park.wav
+ M Audio/Music/MUS_Chase_1.wav
+ M Audio/Music/MUS_Chase_2.wav
+ M Audio/Music/MUS_Menu_Title.wav
+ M Audio/Voice/PACK_PROVENANCE.md
+ M Audio/Voice/TTS_REPORT.md
+ M BUILD_REPORT.md
+ M Config/DefaultEngine.ini
+ M Config/DefaultGame.ini
+ M Config/DefaultScalability.ini
+ M Content/GN_Character/CA_GN_Cloak.uasset
+ M README.md
+ M Saved/shots/gn_settings.png
+ M Saved/shots/gn_settings_full.png
+ M Source/GrandpaNight.Target.cs
+ M Source/GrandpaNight/Character/GNCharacter.cpp
+ M Source/GrandpaNight/Character/GNCharacter.h
+ M Source/GrandpaNight/GNAudioDirector.cpp
+ M Source/GrandpaNight/GNAudioDirector.h
+ M Source/GrandpaNight/GNAudioPlayMap.cpp
+ M Source/GrandpaNight/GNAudioPlayMap.h
+ M Source/GrandpaNight/GNClothCollectionAuthor.cpp
+ M Source/GrandpaNight/GNHudWidget.cpp
+ M Source/GrandpaNight/GNHudWidget.h
+ M Source/GrandpaNight/GNLoadingScreen.cpp
+ M Source/GrandpaNight/GNMenuSystem.h
+ M Source/GrandpaNight/GNShotDirector.cpp
+ M Source/GrandpaNight/GNSpatialDownmix.cpp
+ M Source/GrandpaNight/GNThreat.cpp
+ M Source/GrandpaNight/GNUIStatics.cpp
+ M Source/GrandpaNight/GNUIStatics.h
+ M Source/GrandpaNight/GNVerbDriver.cpp
+ M Source/GrandpaNight/GNVerbDriver.h
+ M Source/GrandpaNight/GNVoiceSubsystem.cpp
+ M Source/GrandpaNight/GNVoiceSubsystem.h
+ M Source/GrandpaNight/GrandpaNightGameMode.cpp
+ M Source/GrandpaNight/GrandpaNightGameMode.h
+ M Source/GrandpaNight/Tests/GNAudioDirectorTests.cpp
+ M Source/GrandpaNight/Tests/GNClothAssetTests.cpp
+ M Source/GrandpaNight/Tests/GNFearToolsTests.cpp
+ M Source/GrandpaNight/Tests/GNHudWidgetTests.cpp
+ M Source/GrandpaNight/Tests/GNLoadingScreenTests.cpp
+ M Source/GrandpaNight/Tests/GNMenuWidgetRenderTests.cpp
+ M Source/GrandpaNight/Tests/GNMenuWidgetTests.cpp
+ M Source/GrandpaNight/Tests/GNModuleBoundaryTests.cpp
+ M Source/GrandpaNight/Tests/GNNThreatCollisionTests.cpp
+ M Source/GrandpaNight/Tests/GNNitCalibrationWidgetTests.cpp
+ M Source/GrandpaNight/Tests/GNPhysicalMaterialTests.cpp
+ M Source/GrandpaNight/Tests/GNReflexRowTests.cpp
+ M Source/GrandpaNight/Tests/GNSubtitleTests.cpp
+ M Source/GrandpaNight/Tests/GNTestAccessors.h
+ M Source/GrandpaNight/Tests/GNThreatAnimHysteresisTests.cpp
+ M Source/GrandpaNight/Tests/GameplayFactoryTests.cpp
+ M Source/GrandpaNightEditor.Target.cs
+ M _staging/build/level_materials_report.json
+ M _staging/build/level_materials_report.txt
+ M _staging/testrun_w9_nullrhi.log.copy
+ M _staging/w99_e1_clothfix.py
+ M _staging/w99_e1_clothfix_go.ps1
+ M docs/topic/ai-and-npc.md
+ M docs/topic/audio-and-music.md
+ M docs/topic/build-and-toolchain.md
+ M docs/topic/horror-mechanics.md
+ M docs/topic/known-false-claims.md
+ M docs/topic/levels-and-art.md
+ M docs/topic/rendering-and-dlss.md
+?? .buildfix/build-shipping.ps1
+?? .buildfix/lint.ps1
+?? .clang-tidy
+?? .clangd
+?? Art/GN_Grandpa_v43_unitsfix.fbx
+?? Source/GrandpaNight/Hide/
+?? Source/GrandpaNight/Tests/GNDefendTests.cpp
+?? Source/GrandpaNight/Tests/GNHideThreatTests.cpp
+?? Source/GrandpaNight/Tests/GNVoiceTriggerTests.cpp
+?? _staging/art/
+?? _staging/audio_backup/
+?? _staging/audio_footsteps/
+?? _staging/audio_replacements/
+?? _staging/backup/unitsfix_2026-12-07/
+?? _staging/beta1_compare/
+?? _staging/blender_grandpa_units/
+?? _staging/build/rebuild_physics_v2.py
+?? _staging/gate_W9-04_verdict.txt
+?? _staging/gate_W9-05_verdict.txt
+?? _staging/lint/
+?? _staging/roadmap/
+?? _staging/testrun_gate_W13-01_nullrhi.log.copy
+?? _staging/testrun_gate_W13-02_nullrhi.log.copy
+?? _staging/testrun_gate_W13-03_nullrhi.log.copy
+?? _staging/testrun_gate_W13-04_nullrhi.log.copy
+?? _staging/testrun_gate_W13-05_nullrhi.log.copy
+?? _staging/testrun_gate_W13-06_nullrhi.log.copy
+?? _staging/testrun_gate_W13-07_nullrhi.log.copy
+?? _staging/testrun_gate_W13-08_nullrhi.log.copy
+?? _staging/testrun_gate_W13-09_nullrhi.log.copy
+?? _staging/testrun_gate_W13-10_nullrhi.log.copy
+?? _staging/testrun_gate_W13-11_nullrhi.log.copy
+?? _staging/testrun_gate_W13-12_nullrhi.log.copy
+?? _staging/testrun_gate_W13-13_nullrhi.log.copy
+?? _staging/testrun_gate_W14-01_nullrhi.log.copy
+?? _staging/testrun_gate_W14-02_nullrhi.log.copy
+?? _staging/testrun_gate_W14-03_nullrhi.log.copy
+?? _staging/testrun_gate_W14-04_nullrhi.log.copy
+?? _staging/testrun_gate_W14-05_nullrhi.log.copy
+?? _staging/testrun_gate_W14-06_nullrhi.log.copy
+?? _staging/testrun_gate_W14-07_nullrhi.log.copy
+?? _staging/testrun_gate_W14-07b_nullrhi.log.copy
+?? _staging/testrun_gate_W14-08_nullrhi.log.copy
+?? _staging/testrun_gate_W14-09_nullrhi.log.copy
+?? _staging/testrun_gate_W15-A_nullrhi.log.copy
+?? _staging/testrun_gate_W15-B_nullrhi.log.copy
+?? _staging/testrun_gate_W15-C_nullrhi.log.copy
+?? _staging/testrun_gate_W15-D_nullrhi.log.copy
+?? _staging/testrun_gate_W9-04_nullrhi.log.copy
+?? _staging/testrun_gate_W9-04b_nullrhi.log.copy
+?? _staging/testrun_gate_W9-05_nullrhi.log.copy
+?? _staging/testrun_gate_W9-06_nullrhi.log.copy
+?? _staging/testrun_gate_W9-07_nullrhi.log.copy
+?? _staging/testrun_gate_W9-08_nullrhi.log.copy
+?? _staging/testrun_gate_W9-09_nullrhi.log.copy
+?? _staging/testrun_gate_W9-10_nullrhi.log.copy
+?? _staging/testrun_gate_W9-11_nullrhi.log.copy
+?? _staging/testrun_gate_W9-11b_nullrhi.log.copy
+?? _staging/testrun_gate_W9-12_nullrhi.log.copy
+?? _staging/testrun_gate_W9-13_nullrhi.log.copy
+?? _staging/testrun_gate_W9-14_nullrhi.log.copy
+?? _staging/testrun_gate_W9-15_nullrhi.log.copy
+?? _staging/testrun_gate_W9-16_nullrhi.log.copy
+?? _staging/testrun_gate_W9-17_nullrhi.log.copy
+?? _staging/testrun_gate_baseline_nullrhi.log.copy
+?? _staging/testrun_gate_final_rhi.log.copy
+?? _staging/testrun_gate_repair_nullrhi.log.copy
+?? _staging/testrun_renderfix2_rhi.log.copy
+?? _staging/testrun_renderfix3_rhi.log.copy
+?? _staging/testrun_renderfix_rhi.log.copy
+?? _staging/testrun_rhi_w9_rhi.log.copy
+?? _staging/testrun_sab1_rhi.log.copy
+?? _staging/testrun_sab2_rhi.log.copy
+?? _staging/testrun_sab3_rhi.log.copy
+?? _staging/testrun_sab4_rhi.log.copy
+?? _staging/testrun_w99e1_nullrhi.log.copy
+?? _staging/testrun_w9_final2_nullrhi.log.copy
+?? _staging/testrun_w9_final_nullrhi.log.copy
+?? _staging/testrun_w9_sab_nullrhi.log.copy
+?? _staging/unitsfix_import_anims.py
+?? _staging/unitsfix_import_mesh.py
+?? _staging/unitsfix_probe_after_anims.py
+?? _staging/unitsfix_probe_after_mesh.py
+?? _staging/unitsfix_probe_before.json
+?? _staging/unitsfix_probe_before.py
+?? _staging/w12_build.log.err
+?? _staging/w12_build2.log.err
+?? _staging/w12_build3.log.err
+?? _staging/w12_build4.log.err
+?? _staging/w12_final_build.log.err
+?? _staging/w12_final_suite.log.err
+?? _staging/w12_sab1_build.log.err
+?? _staging/w12_sab1_suite.log.err
+?? _staging/w12_sab2_build.log.err
+?? _staging/w12_sab2_suite.log.err
+?? _staging/w12_sab3_build.log.err
+?? _staging/w12_sab3_suite.log.err
+?? _staging/w12_sab4_build.log.err
+?? _staging/w12_sab4_suite.log.err
+?? _staging/w12_suite.log.err
+?? _staging/w12_suite2.log.err
+?? _staging/w12_ubt.log.err
+?? _staging/w16_git_status_before.txt
+?? _staging/w16_tree_before.txt
+?? _staging/w8b_build.pid
+?? _staging/w8b_build.ps1
+?? _staging/w8b_build2.pid
+?? _staging/w8b_build3.pid
+?? _staging/w8b_cook.pid
+?? _staging/w8b_cook.ps1
+?? _staging/w8b_cook2.pid
+?? _staging/w8b_lint.pid
+?? _staging/w8b_paklist.txt
+?? _staging/w8b_smoke.pid
+?? _staging/w8b_smoke2.pid
+?? _staging/w8b_smoke2_launcher.pid
+?? _staging/w8b_tree_after3.txt
+?? _staging/w8b_tree_after_build.txt
+?? _staging/w8b_tree_before.txt
+?? _staging/w8b_tree_before2.txt
+?? _staging/w8b_tree_before3.txt
+?? _staging/w8b_tree_final.txt
+?? _staging/w8b_tree_final3.txt
+?? _staging/w8b_utoclist.txt
+?? _staging/w8b_utoclist_final.txt
+?? _staging/w9_build_1.pid
+?? _staging/w9_build_final.pid
+?? _staging/w9_build_hud.pid
+?? _staging/w9_build_hud2.pid
+?? _staging/w9_build_sab.pid
+?? _staging/w9_suite_final.pid
+?? _staging/w9_suite_final2.pid
+?? _staging/w9_suite_run.pid
+?? _staging/w9_suite_sab.pid
+?? docs/ROADMAP.md

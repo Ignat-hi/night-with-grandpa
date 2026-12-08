@@ -319,6 +319,51 @@ namespace GNPlayMapPrivate
 	constexpr int32 GBeatTableCount = UE_ARRAY_COUNT(GBeatTable);
 
 	/**
+	 * The LEVEL-CUE table (w14): one row per level+beat, fired by the game
+	 * mode's night clock through CheckLevelVoiceCues.
+	 *
+	 * EVERY ROW REUSES A BEAT THAT WAS ALREADY AUTHORED in GBeatTable. This
+	 * table adds no text, no audio and no cutscene edit; it only supplies the
+	 * caller those rows never had. That is why the count is four and not four
+	 * plus whatever else looked tempting:
+	 *
+	 *   L_ParkNight    10.0  ParkOpening         Ignat01 — after CS_01's
+	 *                                              grandpa_02 at t=7.0, so the
+	 *                                              two read as an exchange
+	 *   L_FactoryNight 10.0  IgnatSmellsLeather  Ignat10 — the factory's
+	 *                                              opening line
+	 *   L_FactoryNight 13.0  GrandpaInWorkshop   Grandpa07 — 3 s after, so the
+	 *                                              factory opens on a two-line
+	 *                                              exchange
+	 *   L_TowerNight   10.0  HourZeroMark        Ignat03 — the tower has NO
+	 *                                              cutscene (CutsceneForLevel
+	 *                                              returns NAME_None), so
+	 *                                              without this row the clock
+	 *                                              line has no owner there at
+	 *                                              all. If a tower cutscene is
+	 *                                              ever authored, DELETE this
+	 *                                              row in the same change.
+	 *
+	 * ⛔ DO NOT ADD A ROW FOR A LINE ANOTHER OWNER ALREADY DELIVERS. In
+	 * particular the park must not get HourZeroMark (CS_01 owns Ignat03
+	 * there) and the carousel proximity cue must not fire
+	 * GrandpaChecksCarousel (CS_02 owns Grandpa04). The Ignat03 double-owner
+	 * bug is already documented in GrandpaNightGameMode.h at PlayNightClockBeat
+	 * ("DO NOT 'FIX' THAT BY INITIALIZING LastAnnouncedHour TO -1"), and
+	 * NightWithGrandpa.Voice.PlayMap.CutsceneOwnedLinesAreNotDoubleOwned is the
+	 * guard that keeps Phase 1 from re-creating it.
+	 */
+	const FGNLevelCueRow GLevelCueTable[] =
+	{
+		{ FName(TEXT("L_ParkNight")),    10.0f, EGNBeatCue::ParkOpening },
+		{ FName(TEXT("L_FactoryNight")), 10.0f, EGNBeatCue::IgnatSmellsLeather },
+		{ FName(TEXT("L_FactoryNight")), 13.0f, EGNBeatCue::GrandpaInWorkshop },
+		{ FName(TEXT("L_TowerNight")),   10.0f, EGNBeatCue::HourZeroMark },
+	};
+
+	constexpr int32 GLevelCueCount = UE_ARRAY_COUNT(GLevelCueTable);
+
+	/**
 	 * Row lookup BY VALUE, not by ordinal.
 	 *
 	 * An earlier version indexed GBeatTable[Ordinal - 1], which silently couples
@@ -578,6 +623,39 @@ FString UGNAudioPlayMap::GetBeatGddRef(EGNBeatCue Beat)
 {
 	const GNPlayMapPrivate::FGNBeatRow* Row = GNPlayMapPrivate::FindRow(Beat);
 	return Row ? FString(Row->GddRef) : FString();
+}
+
+int32 UGNAudioPlayMap::NumLevelCues()
+{
+	return GNPlayMapPrivate::GLevelCueCount;
+}
+
+bool UGNAudioPlayMap::GetLevelCue(int32 Index, FGNLevelCueRow& Out)
+{
+	if (Index < 0 || Index >= GNPlayMapPrivate::GLevelCueCount)
+	{
+		return false;
+	}
+	Out = GNPlayMapPrivate::GLevelCueTable[Index];
+	return true;
+}
+
+bool UGNAudioPlayMap::ShouldFireLevelCue(float ElapsedSeconds, float AtSeconds, bool bCutscenePlaying)
+{
+	// The floor first, exactly as UGNHudWidget::ShouldRevealObjective orders it:
+	// a cue inside the delay is not a cue that is waiting for the cutscene, and
+	// reporting it as one would make the log lie about why nothing played.
+	if (ElapsedSeconds < AtSeconds)
+	{
+		return false;
+	}
+	return !bCutscenePlaying;
+}
+
+EGNVoiceLineId UGNAudioPlayMap::GetBeatVoiceId(EGNBeatCue Beat)
+{
+	const GNPlayMapPrivate::FGNBeatRow* Row = GNPlayMapPrivate::FindRow(Beat);
+	return Row ? Row->Voice : EGNVoiceLineId::None;
 }
 
 bool UGNAudioPlayMap::PlayVoiceLine(EGNVoiceLineId LineId)

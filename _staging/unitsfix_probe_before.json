@@ -1,0 +1,315 @@
+{
+ "tag": "before",
+ "phase": "done",
+ "errors": [],
+ "data": {
+  "mesh_height_cm": 181.8651,
+  "mesh_origin_z_cm": 90.9326,
+  "mesh_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "materials": [
+   "/Game/GN_Character/GN_Face.GN_Face",
+   "/Game/GN_Character/GN_Metal.GN_Metal",
+   "/Game/GN_Character/GN_Cloth.GN_Cloth"
+  ],
+  "physics_asset": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+  "clothing": [
+   "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0",
+   "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_1",
+   "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_2"
+  ],
+  "bone_count": 25,
+  "bone_names": [
+   "GN_Endo",
+   "clavicle_L",
+   "clavicle_R",
+   "fingers_L",
+   "fingers_R",
+   "foot_L",
+   "foot_R",
+   "forearm_L",
+   "forearm_R",
+   "hand_L",
+   "hand_R",
+   "head",
+   "jaw",
+   "neck",
+   "pelvis",
+   "root",
+   "shin_L",
+   "shin_R",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "thigh_L",
+   "thigh_R",
+   "upperarm_L",
+   "upperarm_R"
+  ],
+  "parent_map_matches": false,
+  "local_scale": {
+   "GN_Endo": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "root": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pelvis": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "spine_01": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "spine_02": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "spine_03": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "neck": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "head": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "jaw": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "clavicle_L": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "upperarm_L": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "forearm_L": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hand_L": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "fingers_L": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "clavicle_R": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "upperarm_R": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "forearm_R": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hand_R": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "fingers_R": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "thigh_L": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "shin_L": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "foot_L": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "thigh_R": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "shin_R": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "foot_R": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "local_translation_cm": {
+   "GN_Endo": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "root": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pelvis": [
+    0.0,
+    -95.0,
+    0.0
+   ],
+   "spine_01": [
+    0.0,
+    -6.999999,
+    0.0
+   ],
+   "spine_02": [
+    0.0,
+    -16.124519,
+    -0.0
+   ],
+   "spine_03": [
+    0.0,
+    -16.124527,
+    -0.0
+   ],
+   "neck": [
+    0.0,
+    -14.035676,
+    1e-06
+   ],
+   "head": [
+    0.0,
+    -10.049858,
+    1e-06
+   ],
+   "jaw": [
+    0.0,
+    -15.454449,
+    -1.20412
+   ],
+   "clavicle_L": [
+    2.0,
+    -11.969507,
+    -0.854965
+   ],
+   "upperarm_L": [
+    -8e-06,
+    -16.248079,
+    5e-06
+   ],
+   "forearm_L": [
+    2e-06,
+    -30.083227,
+    0.0
+   ],
+   "hand_L": [
+    -0.0,
+    -28.111389,
+    0.0
+   ],
+   "fingers_L": [
+    3e-06,
+    -12.061918,
+    0.0
+   ],
+   "clavicle_R": [
+    -2.0,
+    -11.969507,
+    -0.854965
+   ],
+   "upperarm_R": [
+    8e-06,
+    -16.248079,
+    5e-06
+   ],
+   "forearm_R": [
+    -2e-06,
+    -30.083227,
+    0.0
+   ],
+   "hand_R": [
+    0.0,
+    -28.111389,
+    0.0
+   ],
+   "fingers_R": [
+    -3e-06,
+    -12.061918,
+    0.0
+   ],
+   "thigh_L": [
+    9.0,
+    1.999998,
+    1.0
+   ],
+   "shin_L": [
+    0.0,
+    -41.024384,
+    -2e-06
+   ],
+   "foot_L": [
+    0.0,
+    -42.011894,
+    3e-06
+   ],
+   "thigh_R": [
+    -9.0,
+    1.999998,
+    1.0
+   ],
+   "shin_R": [
+    0.0,
+    -41.024376,
+    2e-06
+   ],
+   "foot_R": [
+    -0.0,
+    -42.011898,
+    -8e-06
+   ]
+  },
+  "anim_lengths": {
+   "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge": 1.466667,
+   "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab": 0.766667,
+   "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle": 2.966667,
+   "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk": 1.3
+  },
+  "census": {
+   "s0": "<Struct 'GNClothAuthorResult' (0x0000000115C44400) {passed: True, asset_path: \"/Game/GN_Character/GN_Grandpa_v43\", stages: ((Stage=\"section_table\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 3.000000),(\"has_active_clothing\", 1.000000),(\"section_resolves\", 0.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 1.000000)),Notes=\"[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32449 verts=18186 BOUND] \"),(Stage=\"binding\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 3.000000),(\"has_active_clothing\", 1.000000),(\"section_resolves\", 0.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 1.000000)),Notes=\"LOD 0 section 0 -> UNBOUND\"),(Stage=\"mapping\",bPassed=True,Numbers=((\"verts\", 1982.000000),(\"mapping_lods\", 0.000000),(\"mapping_len\", 0.000000),(\"no_sim_entries\", 0.000000),(\"zero_tri_entries\", 0.000000),(\"zero_weight_entries\", 0.000000),(\"weight_above_one\", 0.000000),(\"non_finite\", 0.000000),(\"max_sim_index\", -1.000000)),Notes=\"len=0 of 1982 verts | no_sim=0 zero_tri=0 zero_w=0 w>1=0 nonfinite=0 max_index=-1 | \")), failures: \"\"}>",
+   "s1": "<Struct 'GNClothAuthorResult' (0x0000000115C447C0) {passed: True, asset_path: \"/Game/GN_Character/GN_Grandpa_v43\", stages: ((Stage=\"section_table\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 3.000000),(\"has_active_clothing\", 1.000000),(\"section_resolves\", 0.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 1.000000)),Notes=\"[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32449 verts=18186 BOUND] \"),(Stage=\"binding\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 3.000000),(\"has_active_clothing\", 1.000000),(\"section_resolves\", 0.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 1.000000)),Notes=\"LOD 0 section 1 -> UNBOUND\"),(Stage=\"mapping\",bPassed=True,Numbers=((\"verts\", 9439.000000),(\"mapping_lods\", 0.000000),(\"mapping_len\", 0.000000),(\"no_sim_entries\", 0.000000),(\"zero_tri_entries\", 0.000000),(\"zero_weight_entries\", 0.000000),(\"weight_above_one\", 0.000000),(\"non_finite\", 0.000000),(\"max_sim_index\", -1.000000)),Notes=\"len=0 of 9439 verts | no_sim=0 zero_tri=0 zero_w=0 w>1=0 nonfinite=0 max_index=-1 | \")), failures: \"\"}>",
+   "s2": "<Struct 'GNClothAuthorResult' (0x0000000115C444C0) {passed: True, asset_path: \"/Game/GN_Character/GN_Grandpa_v43\", stages: ((Stage=\"section_table\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 3.000000),(\"has_active_clothing\", 1.000000),(\"section_resolves\", 1.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 1.000000)),Notes=\"[0 mat=0 tris=3640 verts=1982] [1 mat=1 tris=15376 verts=9439] [2 mat=2 tris=32449 verts=18186 BOUND] \"),(Stage=\"binding\",bPassed=True,Numbers=((\"clothing_assets_in_array\", 3.000000),(\"has_active_clothing\", 1.000000),(\"section_resolves\", 1.000000),(\"lod_models\", 1.000000),(\"sections_in_lod\", 3.000000),(\"sections_with_zero_tris\", 0.000000),(\"sections_already_bound\", 1.000000),(\"resolved_is_wrapper\", 1.000000),(\"inner_asset_is_chaos\", 1.000000),(\"inner_sim_models\", 1.000000)),Notes=\"LOD 0 section 2 -> wrapper ChaosClothAssetSKMClothingAsset_2 -> CA_GN_Cloak (1 sim model(s))\"),(Stage=\"mapping\",bPassed=True,Numbers=((\"verts\", 18186.000000),(\"mapping_lods\", 1.000000),(\"mapping_len\", 18186.000000),(\"no_sim_entries\", 10223.000000),(\"zero_tri_entries\", 0.000000),(\"zero_weight_entries\", 0.000000),(\"weight_above_one\", 0.000000),(\"non_finite\", 0.000000),(\"max_sim_index\", 5197.000000),(\"weight_min\", 1.000000),(\"weight_max\", 1.000000)),Notes=\"len=18186 of 18186 verts | no_sim=10223 zero_tri=0 zero_w=0 w>1=0 nonfinite=0 max_index=5197 | [0 tri=2125,2369,5026 w=1.000 pos=(4.19,0.94,-4.13,0.09)] [1 tri=2125,2369,5026 w=1.000 pos=(3.10,0.02,-2.12,-0.02)] [2 tri=2125,2369,5026 w=1.000 pos=(2.03,0.01,-1.04,-0.01)] \")), failures: \"\"}>"
+  }
+ }
+}

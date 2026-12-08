@@ -1,0 +1,41 @@
+{
+  "file": "MUS_Chase_1.wav",
+  "frames": 2880000,
+  "apply": true,
+  "first_frame": [
+    3202,
+    2759
+  ],
+  "last_frame_before": [
+    -2195,
+    -3944
+  ],
+  "delta_per_channel": [
+    5397,
+    6703
+  ],
+  "seam_before": 6703,
+  "bytes_changed": 6,
+  "byte_offsets": [
+    17280684,
+    17280685,
+    17280686,
+    17280687,
+    17280688,
+    17280689
+  ],
+  "changed_offsets": [
+    17280684,
+    17280685,
+    17280686,
+    17280687,
+    17280688,
+    17280689
+  ],
+  "last_frame_after": [
+    3202,
+    2759
+  ],
+  "seam_after": 0,
+  "sha256_after": "193e8f1a89451b2033e6091bff1419592f963ce1baed28919ca190d4fae3742e"
+}

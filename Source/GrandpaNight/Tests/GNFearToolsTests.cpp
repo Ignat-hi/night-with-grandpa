@@ -1766,6 +1766,11 @@ bool FGNInputBindingsTest::RunTest(const FString& Parameters)
 	AddRow(CDO->PeekAction,       TEXT("GNIA_Peek"),       { TEXT("Q") });
 	AddRow(CDO->CrouchAction,     TEXT("GNIA_Crouch"),     { TEXT("C") });
 	AddRow(CDO->SprintAction,     TEXT("GNIA_Sprint"),     { TEXT("LeftShift") });
+	// The DEFEND verb (design_defend.md §2.1): E enters and leaves cover, and
+	// Space becomes breath inside it. E was RESERVED for this row in README 3
+	// long before the action existed; it is now bound, so the reservation is
+	// discharged rather than pending.
+	AddRow(CDO->HideAction,       TEXT("GNIA_Hide"),       { TEXT("E") });
 	AddRow(CDO->JumpAction,       TEXT("GNIA_Jump"),       { TEXT("SpaceBar") });
 	AddRow(CDO->MenuAction,       TEXT("GNIA_Menu"),       { TEXT("Escape") });
 
@@ -1806,8 +1811,10 @@ bool FGNInputBindingsTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	// DIRECTION 1 — every declared action has a table row. This is the assertion a
-	// tenth verb breaks: its new UPROPERTY lands in Declared and matches no row.
+	// DIRECTION 1 — every declared action has a table row. This is the assertion an
+	// eleventh verb breaks: its new UPROPERTY lands in Declared and matches no row.
+	// (It has already caught one: HideAction arrived with the DEFEND lane and this
+	// census is why the row above had to be added rather than remembered.)
 	for (const UInputAction* Action : Declared)
 	{
 		const FString ActionNameForLog =
@@ -1892,7 +1899,8 @@ bool FGNInputBindingsTest::RunTest(const FString& Parameters)
 			return M.Action == CDO->PeekAction && M.Key.GetFName() == EKeys::Q.GetFName();
 		});
 	TestTrue(TEXT("peek is bound to Q, the key that collides with no other verb "
-		"(E is reserved by README 3 for hold-breath)"), bPeekIsQ);
+		"(E is Hide's key, bound above - the README 3 reservation is discharged, not "
+		"pending)"), bPeekIsQ);
 
 	// ⛔ F15, FIXED 2026-12-06 (w99 RV23): the diagnostics used to say "%d MapKey
 	// entries" while counting at most ONE key per action (the old loop broke on the
@@ -1903,10 +1911,11 @@ bool FGNInputBindingsTest::RunTest(const FString& Parameters)
 		TEXT("UInputActions, %d missing required key(s)"),
 		Tabulated.Num(), TotalMapKeyEntries, Declared.Num(), UnmappedKeys));
 
-	// The count is asserted against the CENSUS, not against a table literal: a tenth
-	// action already fails DIRECTION 1 by name; this line keeps the number visible.
-	TestEqual(TEXT("the character declares exactly nine input actions"),
-		Declared.Num(), 9);
+	// The count is asserted against the CENSUS, not against a table literal: an
+	// eleventh action already fails DIRECTION 1 by name; this line keeps the number
+	// visible. Ten since the DEFEND lane added HideAction (E).
+	TestEqual(TEXT("the character declares exactly ten input actions"),
+		Declared.Num(), 10);
 
 	return true;
 }

@@ -4,10 +4,12 @@
 // ====================
 // The 2026-11-03 playtest complaint ("where is the gameplay?") was answered by
 // measuring that the game put NOTHING on screen: no clock, no objective, no copy
-// of any kind. GNHudWidget.h now builds the two widgets Research/UI_SPEC.md
-// already specified - WBP_NightClock (§3.2) and WBP_ObjectiveLine (§5.2) - and
-// this file pins the rules those sections state as numbers, because every one of
-// them is a rule a future edit can silently break while the widget still renders:
+// of any kind. GNHudWidget.h now builds the clock and the objective line that
+// Research/UI_SPEC.md already specified - WBP_NightClock (§3.2) and
+// WBP_ObjectiveLine (§5.2) - plus the one shared stamina/breath bar of §3.3,
+// and this file pins the rules those sections state as numbers, because every
+// one of them is a rule a future edit can silently break while the widget still
+// renders:
 //
 //   * the clock's format is hand-rolled `%02d:%02d`, NOT FText::AsNumber, so RU
 //     and EN show the same digits (§3.2 - a clock is not a sentence);
@@ -15,7 +17,11 @@
 //   * the objective line fades in 0.6 / holds 2.8 / fades out 0.6 and then is
 //     gone - never a persistent tracker (§5.2);
 //   * the objective line carries NO digits, because §1.2 permits numerals in the
-//     HUD only in the clock and the settings menu.
+//     HUD only in the clock and the settings menu;
+//   * the stamina bar exists only during a chase or a hide (never in the base
+//     loop, where sprint does not exist), flips its band colour at exactly 0.2
+//     and 0.5, and pulses at 2 Hz only while a held breath is below 0.2
+//     (§3.3:131-149; GAMEPLAY_LOOP.md:590; design_defend.md §3.4).
 //
 // The tests call the production static helpers rather than restating the
 // constants, so a change in the .cpp is what these tests see.
@@ -45,6 +51,14 @@ namespace GNHudTestsPrivate
 		FLinearColor::FromSRGBColor(FColor(0xC8, 0xC2, 0xB4, 0xFF));
 	static const FLinearColor SpecAmber =
 		FLinearColor::FromSRGBColor(FColor(0xD8, 0xC8, 0x9A, 0xFF));
+
+	/** The bar's third band, #C8442F - the "dirty red" GNHudWidget.cpp:54-59
+	 *  adds to the clock's pair. UI_SPEC.md §3.3:144 names other hexes, and G6
+	 *  records the divergence as an owner decision not yet written into the
+	 *  spec, so this fixture pins the SHIPPED palette: a decision to adopt the
+	 *  spec's hexes must change the .cpp and this file together. */
+	static const FLinearColor BarRed =
+		FLinearColor::FromSRGBColor(FColor(0xC8, 0x44, 0x2F, 0xFF));
 
 	static bool ColoursAgree(const FLinearColor& A, const FLinearColor& B)
 	{
@@ -388,6 +402,282 @@ bool FGNHudObjectiveIsBilingualAndHasNoNumerals::RunTest(const FString& Paramete
 		{
 			return false;
 		}
+	}
+
+	return true;
+}
+
+/**
+ * One bar, two verbs, and NO bar in the base loop.
+ *
+ * UI_SPEC.md:133 states the one-bar rule ("one pool ... no second bar, no
+ * second widget") and GDD.md:166 keeps sprint out of the base loop, so a
+ * sprint meter on screen outside a chase would advertise a verb the player
+ * does not have. UI_SPEC.md:523 calls this gating the single most important
+ * assertion about the bar.
+ *
+ * SABOTAGE: GNHudWidget.cpp:452 `return bChaseActive || bHiding;` -> `&&`
+ * makes the chase-only and hide-only cases red (both-true stays green);
+ * returning a constant false makes all three positive cases red. Note that
+ * DELETING UpdateStaminaBar()'s Collapsed branch (:428-432) does NOT turn
+ * this test red - the helper still answers correctly, and the base-loop
+ * absence that branch owns needs a widget-level (PIE) test this hermetic
+ * file cannot provide.
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHudStaminaBarVisibility,
+	"GrandpaNight.Hud.StaminaBar.VisibleOnlyDuringAChaseOrAHide",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNHudStaminaBarVisibility::RunTest(const FString& Parameters)
+{
+	if (!TestFalse(TEXT("the base loop shows no bar - sprint must not be advertised"),
+		UGNHudWidget::ShouldShowStaminaBar(false, false)))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("a chase shows the bar"),
+		UGNHudWidget::ShouldShowStaminaBar(true, false)))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("a hide shows the same one bar"),
+		UGNHudWidget::ShouldShowStaminaBar(false, true)))
+	{
+		return false;
+	}
+	// OR, not XOR: both verbs at once must still show it.
+	if (!TestTrue(TEXT("a chase and a hide together still show it once"),
+		UGNHudWidget::ShouldShowStaminaBar(true, true)))
+	{
+		return false;
+	}
+
+	return true;
+}
+
+/**
+ * The three bands flip at exact edges: <0.2 the low red, 0.2..0.5 the amber,
+ * >0.5 the bone.
+ *
+ * GAMEPLAY_LOOP.md:590 states the bands as ranges. The inputs that matter are
+ * the four numbers sitting on the seams, because a `<` / `<=` typo moves an
+ * edge by exactly one value and is invisible at every other input. The low
+ * edge is also where the breath pulse starts (GNHudWidget.cpp:474), so 0.199
+ * and 0.2 are the two most load-bearing floats in this widget.
+ *
+ * SABOTAGE: GNHudWidget.cpp:457 `<` -> `<=` sends 0.2 into the red band;
+ * :461 `<=` -> `<` sends 0.5 into the bone band. Either turns this test red
+ * and leaves 0.1 / 0.35 / 0.9 green - which is why the edges are pinned here
+ * and not only sampled inside the bands.
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHudStaminaBarColourEdges,
+	"GrandpaNight.Hud.StaminaBar.ColourBandsFlipExactlyAtTheirEdges",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNHudStaminaBarColourEdges::RunTest(const FString& Parameters)
+{
+	const FLinearColor Low = UGNHudWidget::StaminaBarColour(0.1f);
+	const FLinearColor Mid = UGNHudWidget::StaminaBarColour(0.35f);
+	const FLinearColor High = UGNHudWidget::StaminaBarColour(0.9f);
+
+	if (!TestTrue(TEXT("the three bands are three distinct colours"),
+		!GNHudTestsPrivate::ColoursAgree(Low, Mid)
+		&& !GNHudTestsPrivate::ColoursAgree(Mid, High)
+		&& !GNHudTestsPrivate::ColoursAgree(Low, High)))
+	{
+		return false;
+	}
+
+	if (!TestTrue(TEXT("0.199 is still the low band"),
+		GNHudTestsPrivate::ColoursAgree(UGNHudWidget::StaminaBarColour(0.199f), Low)))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("exactly 0.2 is the middle band, not the low one"),
+		GNHudTestsPrivate::ColoursAgree(UGNHudWidget::StaminaBarColour(0.2f), Mid)))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("exactly 0.5 is still the middle band"),
+		GNHudTestsPrivate::ColoursAgree(UGNHudWidget::StaminaBarColour(0.5f), Mid)))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("0.501 is the high band"),
+		GNHudTestsPrivate::ColoursAgree(UGNHudWidget::StaminaBarColour(0.501f), High)))
+	{
+		return false;
+	}
+
+	// The extremes, so a clamp or an inverted comparison cannot survive on the
+	// edges alone.
+	if (!TestTrue(TEXT("an empty bar is the low band"),
+		GNHudTestsPrivate::ColoursAgree(UGNHudWidget::StaminaBarColour(0.0f), Low)))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("a full bar is the high band"),
+		GNHudTestsPrivate::ColoursAgree(UGNHudWidget::StaminaBarColour(1.0f), High)))
+	{
+		return false;
+	}
+
+	return true;
+}
+
+/**
+ * The pulse is a warning, not decoration: exactly 2 Hz, and only while a held
+ * breath is below 0.2 (UI_SPEC.md §3.3:145,149; GAMEPLAY_LOOP.md:590).
+ *
+ * The production waveform is `Lerp(0.45, 1.0, 0.5 + 0.5*sin(4*pi*t))`
+ * (GNHudWidget.cpp:479-480), so a 2 Hz pulse peaks at t = 0.125 s, troughs at
+ * t = 0.375 s, and repeats every 0.5 s. Those three facts are what "2 Hz"
+ * means operationally: the coarser GrandpaNight.Defend.Hud.OneBarTwoSkins
+ * only checks that two phases differ, which any waveform at any rate passes.
+ *
+ * SABOTAGE: drop `!bHoldingBreath` from the gate (:474) -> the not-held
+ * assertion red; drop `Normalized >= StaminaLowEdge` -> the 0.5 and 0.2
+ * assertions red; change the rate constant `2.0f` (:479) to anything else ->
+ * the peak/trough positions and the 0.5 s period all move, and the exact
+ * phase assertions go red.
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHudStaminaBarPulse,
+	"GrandpaNight.Hud.StaminaBar.PulsesAtTwoHertzOnlyWhenLowAndHeld",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNHudStaminaBarPulse::RunTest(const FString& Parameters)
+{
+	// Not held: fully opaque even at the trough phase, where a running pulse
+	// would be dimmest. This is the `!bHoldingBreath` half of the gate.
+	if (!TestEqual(TEXT("a low bar that is not held is fully opaque at the trough phase"),
+		UGNHudWidget::StaminaBarOpacity(0.1f, false, 0.375f), 1.0f))
+	{
+		return false;
+	}
+
+	// Held, but not low: no pulse. 0.5 is a mid bar; 0.2 is the exact edge,
+	// and the spec's pulse window is `<0.2`, so the edge itself is opaque.
+	if (!TestEqual(TEXT("holding a mid bar does not pulse it"),
+		UGNHudWidget::StaminaBarOpacity(0.5f, true, 0.375f), 1.0f))
+	{
+		return false;
+	}
+	if (!TestEqual(TEXT("holding at exactly 0.2 is outside the pulse window (<0.2)"),
+		UGNHudWidget::StaminaBarOpacity(0.2f, true, 0.375f), 1.0f))
+	{
+		return false;
+	}
+
+	// Held and low: the exact extrema of the 2 Hz waveform.
+	const float Trough = UGNHudWidget::StaminaBarOpacity(0.199f, true, 0.375f);
+	const float Peak = UGNHudWidget::StaminaBarOpacity(0.199f, true, 0.125f);
+	if (!TestTrue(FString::Printf(TEXT("the trough at 0.375 s is 0.45 (got %.4f)"), Trough),
+		FMath::IsNearlyEqual(Trough, 0.45f, 0.001f)))
+	{
+		return false;
+	}
+	if (!TestTrue(FString::Printf(TEXT("the peak at 0.125 s is 1.0 (got %.4f)"), Peak),
+		FMath::IsNearlyEqual(Peak, 1.0f, 0.001f)))
+	{
+		return false;
+	}
+
+	// 2 Hz means a 0.5 s period: the value at t and at t + 0.5 s must agree.
+	const float PeriodProbes[] = { 0.05f, 0.17f, 0.31f };
+	for (const float T : PeriodProbes)
+	{
+		const float AtT = UGNHudWidget::StaminaBarOpacity(0.199f, true, T);
+		const float AtNext = UGNHudWidget::StaminaBarOpacity(0.199f, true, T + 0.5f);
+		if (!TestTrue(FString::Printf(
+				TEXT("the pulse repeats after 0.5 s at t=%.2f (%.4f vs %.4f)"),
+				T, AtT, AtNext),
+			FMath::IsNearlyEqual(AtT, AtNext, 0.001f)))
+		{
+			return false;
+		}
+	}
+
+	// And it never leaves the authored [0.45, 1.0] band, at either low value.
+	const float LowValues[] = { 0.0f, 0.199f };
+	for (const float Normalized : LowValues)
+	{
+		for (float T = 0.0f; T < 1.0f; T += 0.01f)
+		{
+			const float Value = UGNHudWidget::StaminaBarOpacity(Normalized, true, T);
+			if (!TestTrue(FString::Printf(
+					TEXT("the pulse stays inside [0.45, 1.0] at value %.3f, t=%.2f (got %.6f)"),
+					Normalized, T, Value),
+				Value >= 0.45f - 1.0e-3f && Value <= 1.0f + 1.0e-3f))
+			{
+				return false;
+			}
+		}
+	}
+
+	return true;
+}
+
+/**
+ * The bar speaks the clock's palette plus one: bone, amber, and a dirty red.
+ *
+ * GNHudWidget.cpp:50-59 states the choice and its reason (one flat tint per
+ * band, and pure #FF0000 on a night scene reads as a debug overlay, which
+ * UI_SPEC.md §1.4 bans). This is a CHARACTERISATION test: G6 records the
+ * palette as a deliberate divergence from UI_SPEC.md §3.3:144's hexes, and the
+ * owner decision to amend the spec or change the code is still open. Until
+ * that decision lands this test keeps the shipped palette from drifting; if
+ * the decision is to adopt the spec hexes, both files change together. The
+ * reuse of the clock's own pair is the "one HUD, one palette" rule, so it is
+ * cross-checked against NightClockColour, not only against the hex fixtures.
+ *
+ * SABOTAGE: change any channel byte in GNHudWidget.cpp:54-59 -> red; point
+ * StaminaColourHigh at the mid amber or vice versa -> red even though both
+ * are legal hexes, because the cross-check names which band owns which colour.
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHudStaminaBarPalette,
+	"GrandpaNight.Hud.StaminaBar.PaletteIsTheClockPairPlusOneDirtyRed",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNHudStaminaBarPalette::RunTest(const FString& Parameters)
+{
+	const FLinearColor Low = UGNHudWidget::StaminaBarColour(0.1f);
+	const FLinearColor Mid = UGNHudWidget::StaminaBarColour(0.35f);
+	const FLinearColor High = UGNHudWidget::StaminaBarColour(0.9f);
+
+	if (!TestTrue(TEXT("the high band is #C8C2B4, the clock's dirty bone"),
+		GNHudTestsPrivate::ColoursAgree(High, GNHudTestsPrivate::SpecBone)))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("and it is the colour NightClockColour itself uses before hour five"),
+		GNHudTestsPrivate::ColoursAgree(High, UGNHudWidget::NightClockColour(0.0f))))
+	{
+		return false;
+	}
+
+	if (!TestTrue(TEXT("the middle band is #D8C89A, the clock's sodium amber"),
+		GNHudTestsPrivate::ColoursAgree(Mid, GNHudTestsPrivate::SpecAmber)))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("and it is the colour the clock uses in its last hour"),
+		GNHudTestsPrivate::ColoursAgree(Mid, UGNHudWidget::NightClockColour(1.0f))))
+	{
+		return false;
+	}
+
+	if (!TestTrue(TEXT("the low band is #C8442F, the dirty red"),
+		GNHudTestsPrivate::ColoursAgree(Low, GNHudTestsPrivate::BarRed)))
+	{
+		return false;
+	}
+	// The reason #C8442F exists rather than #FF0000, asserted: a pure red is
+	// the debug-overlay look UI_SPEC.md §1.4 bans.
+	if (!TestTrue(TEXT("the red is deliberately dirty, not pure #FF0000"),
+		!GNHudTestsPrivate::ColoursAgree(Low,
+			FLinearColor::FromSRGBColor(FColor(0xFF, 0x00, 0x00, 0xFF)))))
+	{
+		return false;
 	}
 
 	return true;

@@ -54,15 +54,18 @@ call went through `ProgrammaticToolset.execute_tool_script`, whose arguments are
 (`log:3196`, `:3214`, `:3255`, `:3289` … `:4214`). Close it by enumerating `get_actor_scale3d()`
 over the actors in the editor — the command is `BUILD_REPORT.md` §0.13.2.
 
-## 2. `Content/` inventory — 643 `.uasset`
+## 2. `Content/` inventory — 669 `.uasset` at HEAD (643 on 10-05)
 
 **Recounted 2026-10-05: `Content/` holds 643 `.uasset`** (`Get-ChildItem -Recurse -Filter *.uasset`).
+⛔ **Re-measured 2026-12-07 at HEAD: 669 `.uasset` + 4 `.umap` = 673 packages** — the 5.9
+migration re-saved the whole content set, so the 643 total (and the per-folder counts below)
+are a 10-05 snapshot. The provenance facts in the table still hold; the counts do not.
 ⛔ **The previous figure of 306 is RETRACTED — it was inherited, not measured.** The figures below
 are the 27.09/30.09 breakdown and are kept only because the *provenance* facts in it (which
 folders exist, which meshes were imported) still hold — the **total and every per-folder count are
 both dead.**
 
-Current breakdown, measured (top-level / second-level):
+Breakdown as measured on 10-05 (top-level / second-level):
 
 | Folder | Count (10-05) |
 |---|---:|
@@ -121,8 +124,8 @@ A raw string scan of the `.umap` is only an upper bound: `INGEST.md:428-436` fou
 |---|---:|---:|---|
 | `L_ParkNight.umap` | **216 250 B** | 103 678 B ⛔ | working map, target of `GameDefaultMap` |
 | `L_FactoryNight.umap` | **263 119 B** | 75 180 B ⛔ | working map |
-| `L_TowerNight.umap` | **156 333 B** | did not exist ⛔ | **bakes no navmesh** |
-| `L_HomeDawn.umap` | **145 245 B** | did not exist ⛔ | **bakes no navmesh** |
+| `L_TowerNight.umap` | **156 333 B** | did not exist ⛔ | **bakes** (`_staging/pie_L_TowerNight.log:3218`; coverage `UNVERIFIED`) |
+| `L_HomeDawn.umap` | **145 245 B** | did not exist ⛔ | **bakes** (418/441 on-mesh, `homecol_final4.json:10`; 5.8-era) |
 
 > ⚠ **The 27.09 sizes were marked `UNVERIFIED` — "self-reported, no filesystem-metadata tool" —
 > and they were also simply wrong**, by 2× on the park. A figure you could not measure is not a
@@ -130,8 +133,11 @@ A raw string scan of the `.umap` is only an upper bound: `INGEST.md:428-436` fou
 
 **What "exists" does not mean.** `L_TowerNight` and `L_HomeDawn` were written from the
 `_staging/geo/out/` OBJ set — **13** `.obj` for the tower + **18** for the house = **31 files** —
-and both still **lack an enclosing shell** (see §6). And per `AGENTS.md` §2.4, **neither bakes a
-navmesh at all**, so nothing walks in them. Close future sizes with
+and both still **lack an enclosing shell** (see §6). ⛔ **"Neither bakes a navmesh" is
+RETRACTED at HEAD:** the tower's bake line is `_staging/pie_L_TowerNight.log:3218` (⚠ `:2907`
+is the park's, logged for world `L_ParkNight`), and Home measures 418/441 on-mesh with a 441/441
+park control (`known-false-claims.md` §40). Coverage fraction and island count remain
+`UNVERIFIED` for both. Close future sizes with
 `Get-Item E:\GNight\Content\GrandpaNight\Maps\*.umap | Select Name,Length,LastWriteTime`.
 
 **Geometry is measured, not self-reported** (`_staging/build/GEOMETRY_GAPS.md:33-51`): tower
@@ -174,8 +180,12 @@ total, take `GEOMETRY_GAPS.md:51`.
 >
 > **The art pass is needed regardless of this verdict.**
 
-**What is definitely not done and will not happen by itself:** **the park has no tree at all**
-(none of the assets is a foliage mesh), and the factory has **no closed floor gap**:
+**What is definitely not done and will not happen by itself:** ⛔ **"the park has no tree at
+all" is REFUTED (measured 2026-10-01):** the census records **153 vegetation actors, 67 trees**
+over 8 mesh names (+3 for `SM_ParkTree_Broad2` = 70) and **no birch** —
+`_staging/park_census.json`, `anything_named_birch: []`. Tree assets exist on disk, e.g.
+`Content/Art/Park/SM_ParkTree_Decid.uasset` **32 557 163 B**. Placement and art quality remain
+open; existence does not. The factory has **no closed floor gap**:
 walls sit at `x/y = ±6000` while the ground plane covers only `±3000`, a **~30 m uncovered
 perimeter** (`BUILD_REPORT.md` §0.8).
 
@@ -287,6 +297,13 @@ Three caveats that matter more than the table:
 
 ### 5.4 Trees — closed on existence, blocked on retrieval
 
+> ⛔ **SUPERSEDED 2026-10-01 — there is no birch in the game, and the park does not depend on
+> one.** The census records **153 vegetation actors, 67 trees, `anything_named_birch: []`**
+> (`_staging/park_census.json`), and the tree assets are Poly Haven + ambientCG. **No asset, no
+> actor, no missing dependency** — so the Sketchfab `HTTP 401` below never gated anything and
+> the login decision is moot. The search history is kept because the licences it refused are
+> still refused.
+
 > **Do not search Zenodo or Objaverse for birch again.** `betula` = 0, `береза` = 0 **with a
 > working Cyrillic control** (`дерево` = 5), and **0 birch in 30 000 sampled** Objaverse entries.
 > Previous rounds searched the wrong term in the wrong corpus: Objaverse is a **frozen 2021
@@ -338,7 +355,9 @@ the same conclusion independently via procedural baking.
   `CheckSmoothingInfo`, whose only two callers are FBX-SDK paths
   (`FbxStaticMeshImport.cpp:1737`, `FbxSkeletalMeshImport.cpp:1801`), and
   `Generic_Mesh_NoSmoothingGroup` occurs in exactly one place in the engine,
-  `FbxMainImport.cpp:3253`. **UE 5.8 has no `ObjFactory` at all** — OBJ goes through
+  `FbxMainImport.cpp:3253`. **UE 5.9 has no `ObjFactory` at all** (0 files in
+  `Engine\Source` mention it, with `InterchangeOBJTranslator` as the positive control; 5.8 was
+  the same) — OBJ goes through
    `UInterchangeOBJTranslator`, which contains zero smoothing handling. 🚨 **And the log lines
    cited earlier are unverifiable** — they were attributed to
    `NightWithGrandpa-backup-2026.09.27-08.16.32.log`, which **is not in `Saved\Logs\`**, and a
@@ -364,10 +383,12 @@ the same conclusion independently via procedural baking.
   and whether a missing-package reference survives (§2).
 - `L_TowerNight` — **`.umap` now exists (156 333 B)**, but it is a shell: the spec wants 82
   `StaticMeshActor` from 22 newly authored prop meshes; **13 structural OBJs exist on disk.**
-  It also **bakes no navmesh** (`AGENTS.md` §2.4).
+  ⛔ It **does bake a navmesh** — `_staging/pie_L_TowerNight.log:3218` `RebuildAll building
+  NavData … agent radius 44.0`; coverage and islands are `UNVERIFIED`.
   8 of the meshes the spec's actor table points at **do not exist on disk** — fix the actor
   table before building.
-- `L_HomeDawn` — **`.umap` now exists (145 245 B)**, and it **bakes no navmesh** either. The
+- `L_HomeDawn` — **`.umap` now exists (145 245 B)**, and it **bakes** too (418/441 on-mesh,
+  `known-false-claims.md` §40). The
   spec wants eight zones H0…H7; the geometry is **one room 1560 × 800 cm** plus a yard and a
   well, with no partitions, kitchen, bathroom, bedroom, or stairwell at all.
   `BUILD_TOWER_HOME.md:186` calls it *"**BLOCKER for spec fidelity.**"*

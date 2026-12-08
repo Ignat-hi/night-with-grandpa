@@ -1395,16 +1395,17 @@ void UGNAudioDirector::EmitPlayerFootsteps()
 	Context.Surface = ResolveFootstepSurface(FootLocation);
 	Context.bCrouched = Character->IsCrouched();
 	Context.bSprinting = Character->IsChaseSprintActive();
-	// bInPuddle and PuddleStrength are left at their FGNStepContext defaults
-	// (false / 1.0) ON PURPOSE. A sweep of every .cpp and .h in Source/ finds the
-	// word "Puddle" in no file except this one and a passing mention in
-	// GNVerbDriver.h - so there is NO code path anywhere in the module that can
-	// say whether the pawn is wading, and this emitter cannot invent one without
-	// also guessing. Guessing here would apply the wet transform to every step in
-	// a rain-soaked park, which is the whole park. The field stays settable from
-	// Blueprint (FGNStepContext is BlueprintType) for the level that authors a
-	// puddle volume, and Audio/Generated/MANIFEST.md §7 still lists StandingWater
-	// as having no files at all.
+	// THE PUDDLE STATE IS NOW READ, NOT GUESSED. The block that used to sit here
+	// said these fields were "left at defaults ON PURPOSE" because nothing in
+	// the module could say whether the pawn was wading. That is no longer true:
+	// AGNPuddleVolume reports overlap to the character, which owns the max
+	// strength - the SAME getter the danger noise reads (GetGaitNoiseLoudness),
+	// so the splash and the stimulus cannot disagree about whether a step was
+	// wet. Audio/Generated/MANIFEST.md §7 still lists StandingWater as having no
+	// files, and the wet transform's own mandatory reason=no-StandingWater-set
+	// log keeps that content gap visible rather than silent.
+	Context.bInPuddle = Character->IsInPuddle();
+	Context.PuddleStrength = Character->GetPuddleStrength();
 	if (!PlaySurfaceStep(Context))
 	{
 		return;
@@ -1414,10 +1415,11 @@ void UGNAudioDirector::EmitPlayerFootsteps()
 	++PlayerFootstepCount;
 	// The requested surface, which on this path IS the played surface:
 	// PlaySurfaceStep takes the context by const reference and does not write
-	// back, and bInPuddle is false for every call from here, so its WetConcrete
-	// substitution cannot apply. Reading Context.Surface rather than trying to
-	// reconstruct what PlaySurfaceStep did internally keeps this from becoming a
-	// second, drifting copy of that function's surface logic.
+	// back, and the bInPuddle substitution is applied INSIDE it (and logged
+	// there, with its reason), so it cannot change the value recorded here.
+	// Reading Context.Surface rather than trying to reconstruct what
+	// PlaySurfaceStep did internally keeps this from becoming a second,
+	// drifting copy of that function's surface logic.
 	LastFootstepSurface = Context.Surface;
 
 	UE_LOG(LogGNLog, Verbose,
@@ -1828,6 +1830,16 @@ float UGNAudioDirector::PlayerRoleTrimDb(EGNVoiceRole Role) const
 	return Role == EGNVoiceRole::Music ? PlayerMusicTrimDb : 0.0f;
 }
 
+bool UGNAudioDirector::ShouldRelevelLiveVoice(const FGNDirectorVoice& Voice, bool bIsRetiringSlot)
+{
+	// The full reason (drawing the engine's own fade-out behaviour) is on the
+	// declaration in the header. In one line: a voice on its way to zero must be
+	// left alone, because UAudioComponent::AdjustVolume would cancel that fade.
+	return !bIsRetiringSlot
+		&& Voice.Component != nullptr
+		&& !Voice.ClipId.IsNone();
+}
+
 void UGNAudioDirector::RefreshPlayerMusicTrim()
 {
 	// The cast is a per-frame cost this subsystem can afford, and it is cheaper
@@ -1852,20 +1864,41 @@ void UGNAudioDirector::RefreshPlayerMusicTrim()
 	// it after the ear-mode offset), so adding the delta lands on the same
 	// carrier and cannot square. A short fade, because a step would click.
 	const float Step = 0.15f;
+	int32 Relevelled = 0;
+	int32 RetiringSkipped = 0;
 	for (FGNDirectorVoice* Voice : { &MusicChannel.Incoming, &MusicChannel.Outgoing })
 	{
-		if (Voice->Component == nullptr || Voice->ClipId.IsNone())
+		// D1: the Outgoing voice is already on a FadeOut to zero, and AdjustVolume
+		// is not fade-aware (AudioComponent.cpp:1026-1027 clears bIsFadingOut and
+		// :1076 retargets the fader). Re-levelling it during a crossfade would
+		// leave the old bed playing forever. The decision is the seam, so it is
+		// covered without a mixer: GrandpaNight.Audio.RelevelSkipsRetiringVoice.
+		if (!ShouldRelevelLiveVoice(*Voice, /*bIsRetiringSlot*/ Voice == &MusicChannel.Outgoing))
 		{
+			// Counted only when a REAL voice was skipped for being retiring. An
+			// empty slot reaches this branch too (the predicate rejects it) and
+			// is not this defect; counting it would make the number meaningless.
+			if (Voice->Component != nullptr && !Voice->ClipId.IsNone())
+			{
+				++RetiringSkipped;
+			}
 			continue;
 		}
 		Voice->Component->SetVolumeMultiplier(1.0f);
 		Voice->Component->AdjustVolume(Step,
 			GNDirectorPrivate::DbToLinear(Voice->TargetGainDb + Delta), EAudioFaderCurve::SCurve);
 		Voice->TargetGainDb += Delta;
+		++Relevelled;
 	}
 
-	UE_LOG(LogGNLog, Log, TEXT("[GNLog] music trim applied trim_db=%.2f gain=%.4f delta_db=%+.2f"),
-		PlayerMusicTrimDb, GNDirectorPrivate::DbToLinear(Desired), Delta);
+	// releveled/retiring_skipped are the game-thread record of what this pass
+	// touched, and they are the only observable that distinguishes "the trim
+	// skipped the retiring bed" from "the trim happened to run when no bed was
+	// fading" — the fader itself is audio-thread only. Asserted by
+	// GrandpaNight.Audio.MusicTrimSkipsTheRetiringBed.
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] music trim applied trim_db=%.2f gain=%.4f delta_db=%+.2f releveled=%d retiring_skipped=%d"),
+		PlayerMusicTrimDb, GNDirectorPrivate::DbToLinear(Desired), Delta, Relevelled, RetiringSkipped);
 }
 
 void UGNAudioDirector::ApplyEarModeTo(UAudioComponent& Component, EGNVoiceRole Role)
@@ -1946,32 +1979,57 @@ void UGNAudioDirector::ReapplyEarModeToLiveVoices()
 	// same single carrier as everything else (FActiveSound::GetVolume multiplies
 	// the fader by the multiplier; the multiplier is pinned to 1 exactly as in
 	// RefreshPlayerMusicTrim).
-	auto Reaim = [this](FGNDirectorVoice& Voice)
+	int32 Relevelled = 0;
+	int32 RetiringSkipped = 0;
+	auto Reaim = [this, &Relevelled, &RetiringSkipped](FGNDirectorVoice& Voice, bool bIsRetiringSlot)
 	{
-		if (Voice.Component != nullptr && !Voice.ClipId.IsNone())
+		if (Voice.Component == nullptr || Voice.ClipId.IsNone())
 		{
-			ApplyEarModeTo(*Voice.Component, Voice.Role);
-
-			const float Delta = bEarMode
-				? EarModeRoleOffsetDb(Voice.Role)
-				: -EarModeRoleOffsetDb(Voice.Role);
-			if (Delta != 0.0f)
-			{
-				Voice.Component->SetVolumeMultiplier(1.0f);
-				Voice.Component->AdjustVolume(0.15f,
-					GNDirectorPrivate::DbToLinear(Voice.TargetGainDb + Delta), EAudioFaderCurve::SCurve);
-				Voice.TargetGainDb += Delta;
-			}
+			return;
 		}
+
+		// The FILTER is safe on a retiring voice: SetLowPassFilterEnabled /
+		// SetLowPassFilterFrequency send a command to the active sound
+		// (AudioComponent.cpp:1695-1733) and never touch its fader — that is why
+		// the outgoing half has always been re-filtered below and must stay so,
+		// or a toggle mid-crossfade would leave the fading bed at the old tone.
+		ApplyEarModeTo(*Voice.Component, Voice.Role);
+
+		const float Delta = bEarMode
+			? EarModeRoleOffsetDb(Voice.Role)
+			: -EarModeRoleOffsetDb(Voice.Role);
+		if (Delta == 0.0f)
+		{
+			return;
+		}
+		// The GAIN write is the half that is not safe on a retiring voice: same
+		// mechanism and same seam as the player-trim path. Skipping it leaves the
+		// fade's target at 0, so the retired bed still stops.
+		if (!ShouldRelevelLiveVoice(Voice, bIsRetiringSlot))
+		{
+			++RetiringSkipped;
+			return;
+		}
+		Voice.Component->SetVolumeMultiplier(1.0f);
+		Voice.Component->AdjustVolume(0.15f,
+			GNDirectorPrivate::DbToLinear(Voice.TargetGainDb + Delta), EAudioFaderCurve::SCurve);
+		Voice.TargetGainDb += Delta;
+		++Relevelled;
 	};
 
 	for (FGNAmbienceChannel& Channel : BedChannels)
 	{
-		Reaim(Channel.Incoming);
-		Reaim(Channel.Outgoing);
+		Reaim(Channel.Incoming, /*bIsRetiringSlot*/ false);
+		Reaim(Channel.Outgoing, /*bIsRetiringSlot*/ true);
 	}
-	Reaim(MusicChannel.Incoming);
-	Reaim(MusicChannel.Outgoing);
+	Reaim(MusicChannel.Incoming, /*bIsRetiringSlot*/ false);
+	Reaim(MusicChannel.Outgoing, /*bIsRetiringSlot*/ true);
+
+	// The same game-thread record as the trim line: the filter ran on every live
+	// voice, the gain ran only on the ones that are not already fading out. A
+	// flip during a crossfade is the ear-mode arm of D1.
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] EAR live re-level voices=%d retiring_skipped=%d"),
+		Relevelled, RetiringSkipped);
 }
 
 // =========================================================================

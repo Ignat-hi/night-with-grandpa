@@ -1,0 +1,39 @@
+{
+  "file": "MUS_Ambient_Factory.wav",
+  "frames": 4128000,
+  "apply": true,
+  "first_frame": [
+    714672,
+    704433
+  ],
+  "last_frame_before": [
+    714991,
+    704742
+  ],
+  "delta_per_channel": [
+    -319,
+    -309
+  ],
+  "seam_before": 319,
+  "bytes_changed": 4,
+  "byte_offsets": [
+    24768684,
+    24768685,
+    24768686,
+    24768687,
+    24768688,
+    24768689
+  ],
+  "changed_offsets": [
+    24768684,
+    24768685,
+    24768687,
+    24768688
+  ],
+  "last_frame_after": [
+    714672,
+    704433
+  ],
+  "seam_after": 0,
+  "sha256_after": "d81d790864d198010a1bbf79e0342892a28ce716eb65139ef0261f44f3218092"
+}

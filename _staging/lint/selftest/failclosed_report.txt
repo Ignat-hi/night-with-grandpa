@@ -1,0 +1,10 @@
+Night with Grandpa - clang-tidy lint receipt
+==============================================
+GeneratedUtc:   2026-12-07T08:43:57.0318696Z
+Verdict:        TOOLCHAIN-ERROR
+ExitCode:       4
+Findings:       0
+Reason:         clang-tidy.exe not found
+DbPath:         E:\GNight\_staging\lint\compile_commands.json
+SourceRoot:     E:\GNight\Source\GrandpaNight
+ConfigFile:     E:\GNight\.clang-tidy

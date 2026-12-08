@@ -1,0 +1,953 @@
+{
+ "started": "2026-12-08 05:28:49",
+ "pack": "w10a_night2",
+ "editor_map_short": "L_ParkNight",
+ "editor_map_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+ "nav_gate_editor": {
+  "ok": true,
+  "label": "editor-pre-PIE",
+  "seconds": 5.0,
+  "attempts": 2,
+  "point": [
+   -0.0,
+   -1000.0,
+   20.0
+  ],
+  "checked": "project_point_to_navigation(player_start, extent=300cm)"
+ },
+ "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+ "nav_gate_pie": {
+  "ok": true,
+  "label": "PIE-world",
+  "seconds": 0.0,
+  "attempts": 1,
+  "point": [
+   -0.0,
+   -1000.0,
+   20.0
+  ],
+  "checked": "project_point_to_navigation(player_start, extent=300cm)"
+ },
+ "pie_map_load_lines": [
+  "[2026.12.08-00.28.54:582][366]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+  "[2026.12.08-00.28.54:610][366]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight to /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight (0.027980s)",
+  "[2026.12.08-00.28.54:737][366]LogWorld: Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight up for play (max tick rate 0) at 2026.12.08-05.28.54",
+  "[2026.12.08-00.28.54:960][366]LogGNLog: [GNLog] mix world changed (level travel): voices forgotten, mix will restart in 'UEDPIE_0_L_ParkNight'"
+ ],
+ "night": {
+  "started": "2026-12-08 05:29:01",
+  "hud": [
+   {
+    "tag": "night_hud_t90",
+    "at_s": 90.0,
+    "path": null,
+    "hires": "E:\\GNight\\_staging\\shots\\w10a\\night_hud_t90_native.png"
+   },
+   {
+    "tag": "night_hud_t300",
+    "at_s": 300.0,
+    "path": null,
+    "hires": "E:\\GNight\\_staging\\shots\\w10a\\night_hud_t300_native.png"
+   }
+  ],
+  "identity": {
+   "driver": "w10a_night2"
+  },
+  "pawn": {
+   "exists": true,
+   "name": "GNCharacter_0",
+   "class": "GNCharacter",
+   "loc": [
+    0.0,
+    -1000.0,
+    101.3
+   ],
+   "dist_xy_from_playerstart": 0.0,
+   "dz_from_playerstart": -1.8,
+   "at_origin": false
+  },
+  "autoplay": {
+   "attempts": [
+    {
+     "world": "PIE game world",
+     "return": "None"
+    }
+   ]
+  },
+  "autoplay_line": "[2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] autoplay armed on the core ticker",
+  "evasion_enabled": true,
+  "outcome_line": "[2026.12.08-00.35.01:802][661]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.010 event=OnNightSurvived",
+  "evasion": {
+   "enabled": true,
+   "policy": "continuous: chase-or-near => away+sprint; else wander",
+   "ticks": 28465,
+   "move_ticks": 28465,
+   "sprint_ticks": 8526,
+   "walk_ticks": 19939,
+   "idle_ticks": 0,
+   "threat_ticks": 28465,
+   "errors": 0,
+   "first_dist_cm": 3378.2,
+   "min_dist_cm": 336.3,
+   "last_dist_cm": 5022.2,
+   "chase_edges": [
+    {
+     "at_s": 58.09,
+     "live": true,
+     "source": "state:charge",
+     "dist_cm": 3994.9,
+     "threat_xy": [
+      3020.9,
+      -1746.3
+     ],
+     "player_xy": [
+      -942.9,
+      -2244.4
+     ]
+    },
+    {
+     "at_s": 82.19,
+     "live": false,
+     "source": "none",
+     "dist_cm": 348.8,
+     "threat_xy": [
+      -2429.4,
+      -4720.2
+     ],
+     "player_xy": [
+      -2753.1,
+      -4590.2
+     ]
+    },
+    {
+     "at_s": 82.45,
+     "live": true,
+     "source": "state:stalk",
+     "dist_cm": 364.4,
+     "threat_xy": [
+      -2469.2,
+      -4705.6
+     ],
+     "player_xy": [
+      -2800.4,
+      -4553.7
+     ]
+    },
+    {
+     "at_s": 97.16,
+     "live": false,
+     "source": "none",
+     "dist_cm": 640.6,
+     "threat_xy": [
+      -3994.3,
+      -3067.4
+     ],
+     "player_xy": [
+      -4279.5,
+      -2493.8
+     ]
+    },
+    {
+     "at_s": 97.58,
+     "live": true,
+     "source": "state:stalk",
+     "dist_cm": 692.0,
+     "threat_xy": [
+      -3983.2,
+      -3007.2
+     ],
+     "player_xy": [
+      -4312.0,
+      -2398.2
+     ]
+    },
+    {
+     "at_s": 111.59,
+     "live": false,
+     "source": "none",
+     "dist_cm": 1414.5,
+     "threat_xy": [
+      -2971.3,
+      490.1
+     ],
+     "player_xy": [
+      -4366.4,
+      257.1
+     ]
+    },
+    {
+     "at_s": 111.67,
+     "live": true,
+     "source": "state:stalk",
+     "dist_cm": 1429.6,
+     "threat_xy": [
+      -2967.3,
+      503.8
+     ],
+     "player_xy": [
+      -4372.0,
+      237.8
+     ]
+    },
+    {
+     "at_s": 125.68,
+     "live": false,
+     "source": "none",
+     "dist_cm": 7118.4,
+     "threat_xy": [
+      -375.3,
+      3047.5
+     ],
+     "player_xy": [
+      -4075.4,
+      -3033.6
+     ]
+    },
+    {
+     "at_s": 178.8,
+     "live": true,
+     "source": "state:charge",
+     "dist_cm": 5221.9,
+     "threat_xy": [
+      1951.2,
+      1197.0
+     ],
+     "player_xy": [
+      136.2,
+      -3699.3
+     ]
+    },
+    {
+     "at_s": 205.63,
+     "live": false,
+     "source": "none",
+     "dist_cm": 7365.6,
+     "threat_xy": [
+      2738.5,
+      -1818.2
+     ],
+     "player_xy": [
+      -4575.5,
+      -947.9
+     ]
+    }
+   ],
+   "strafe_sign": -1.0,
+   "near_cm": 4000.0,
+   "leash_cm": 4500.0,
+   "turn_s": 6.0,
+   "turn_deg": 65.0,
+   "state_reads": 28465,
+   "states_seen": [
+    "charge",
+    "stalk",
+    "wander"
+   ],
+   "sprint_note": "SetSprintHeld stores the flag (GNCharacter.cpp:1949-1955); UpdateSprint enforces the chase gate, so sprint_ticks counts REQUESTS, not granted speed",
+   "calls": "APawn.AddMovementInput + AGNCharacter.SetSprintHeld (BlueprintCallable UFUNCTIONs)"
+  },
+  "night_seconds": 359.4,
+  "timed_out": false,
+  "night_elapsed_s": 360.01,
+  "finished": "2026-12-08 05:35:02"
+ },
+ "pie_stop": "MCP EditorAppToolset.StopPIE",
+ "checks": {
+  "pawn_exists": true,
+  "pawn_not_at_origin": true,
+  "pawn_at_playerstart_xy": true,
+  "night_survived": true,
+  "night_elapsed_s": 360.01,
+  "chase_starts": 2,
+  "chase_ends": 2,
+  "both_chases_resolved": true,
+  "cutscene_lines": 4,
+  "cutscene_mirrored_events": 7,
+  "cutscene_mirrored_gt0": true,
+  "playerstart_warnings": 0,
+  "playerstart_warnings_zero": true,
+  "threat_state_transitions": 13,
+  "threat_states_seen": [
+   "Charge",
+   "Stalk",
+   "Wander"
+  ],
+  "evasion": {
+   "enabled": true,
+   "policy": "continuous: chase-or-near => away+sprint; else wander",
+   "ticks": 28465,
+   "move_ticks": 28465,
+   "sprint_ticks": 8526,
+   "walk_ticks": 19939,
+   "idle_ticks": 0,
+   "threat_ticks": 28465,
+   "errors": 0,
+   "first_dist_cm": 3378.2,
+   "min_dist_cm": 336.3,
+   "last_dist_cm": 5022.2,
+   "chase_edges": [
+    {
+     "at_s": 58.09,
+     "live": true,
+     "source": "state:charge",
+     "dist_cm": 3994.9,
+     "threat_xy": [
+      3020.9,
+      -1746.3
+     ],
+     "player_xy": [
+      -942.9,
+      -2244.4
+     ]
+    },
+    {
+     "at_s": 82.19,
+     "live": false,
+     "source": "none",
+     "dist_cm": 348.8,
+     "threat_xy": [
+      -2429.4,
+      -4720.2
+     ],
+     "player_xy": [
+      -2753.1,
+      -4590.2
+     ]
+    },
+    {
+     "at_s": 82.45,
+     "live": true,
+     "source": "state:stalk",
+     "dist_cm": 364.4,
+     "threat_xy": [
+      -2469.2,
+      -4705.6
+     ],
+     "player_xy": [
+      -2800.4,
+      -4553.7
+     ]
+    },
+    {
+     "at_s": 97.16,
+     "live": false,
+     "source": "none",
+     "dist_cm": 640.6,
+     "threat_xy": [
+      -3994.3,
+      -3067.4
+     ],
+     "player_xy": [
+      -4279.5,
+      -2493.8
+     ]
+    },
+    {
+     "at_s": 97.58,
+     "live": true,
+     "source": "state:stalk",
+     "dist_cm": 692.0,
+     "threat_xy": [
+      -3983.2,
+      -3007.2
+     ],
+     "player_xy": [
+      -4312.0,
+      -2398.2
+     ]
+    },
+    {
+     "at_s": 111.59,
+     "live": false,
+     "source": "none",
+     "dist_cm": 1414.5,
+     "threat_xy": [
+      -2971.3,
+      490.1
+     ],
+     "player_xy": [
+      -4366.4,
+      257.1
+     ]
+    },
+    {
+     "at_s": 111.67,
+     "live": true,
+     "source": "state:stalk",
+     "dist_cm": 1429.6,
+     "threat_xy": [
+      -2967.3,
+      503.8
+     ],
+     "player_xy": [
+      -4372.0,
+      237.8
+     ]
+    },
+    {
+     "at_s": 125.68,
+     "live": false,
+     "source": "none",
+     "dist_cm": 7118.4,
+     "threat_xy": [
+      -375.3,
+      3047.5
+     ],
+     "player_xy": [
+      -4075.4,
+      -3033.6
+     ]
+    },
+    {
+     "at_s": 178.8,
+     "live": true,
+     "source": "state:charge",
+     "dist_cm": 5221.9,
+     "threat_xy": [
+      1951.2,
+      1197.0
+     ],
+     "player_xy": [
+      136.2,
+      -3699.3
+     ]
+    },
+    {
+     "at_s": 205.63,
+     "live": false,
+     "source": "none",
+     "dist_cm": 7365.6,
+     "threat_xy": [
+      2738.5,
+      -1818.2
+     ],
+     "player_xy": [
+      -4575.5,
+      -947.9
+     ]
+    }
+   ],
+   "strafe_sign": -1.0,
+   "near_cm": 4000.0,
+   "leash_cm": 4500.0,
+   "turn_s": 6.0,
+   "turn_deg": 65.0,
+   "state_reads": 28465,
+   "states_seen": [
+    "charge",
+    "stalk",
+    "wander"
+   ],
+   "sprint_note": "SetSprintHeld stores the flag (GNCharacter.cpp:1949-1955); UpdateSprint enforces the chase gate, so sprint_ticks counts REQUESTS, not granted speed",
+   "calls": "APawn.AddMovementInput + AGNCharacter.SetSprintHeld (BlueprintCallable UFUNCTIONs)"
+  },
+  "stalk_seen": true,
+  "charge_seen": true,
+  "chase_players_seen": [
+   [
+    -943.0,
+    -2244.0,
+    101.0
+   ],
+   [
+    134.0,
+    -3719.0,
+    101.0
+   ],
+   [
+    -1892.0,
+    -5101.0,
+    101.0
+   ],
+   [
+    -4572.0,
+    -1166.0,
+    101.0
+   ]
+  ],
+  "chase_threats_seen": [
+   [
+    3032.0,
+    -1739.0,
+    116.0
+   ],
+   [
+    1949.0,
+    1183.0,
+    116.0
+   ],
+   [
+    -1166.0,
+    -3689.0,
+    117.0
+   ],
+   [
+    2891.0,
+    -1796.0,
+    117.0
+   ]
+  ],
+  "chase_threat_pairs": [
+   {
+    "beat_start_threat": [
+     3032.0,
+     -1739.0,
+     116.0
+    ],
+    "beat_end_threat": [
+     -1166.0,
+     -3689.0,
+     117.0
+    ],
+    "threat_moved_cm": 4628.8
+   },
+   {
+    "beat_start_threat": [
+     1949.0,
+     1183.0,
+     116.0
+    ],
+    "beat_end_threat": [
+     2891.0,
+     -1796.0,
+     117.0
+    ],
+    "threat_moved_cm": 3124.4
+   }
+  ],
+  "threat_moved_in_a_chase": true,
+  "music_bed_lines": 2,
+  "voice_play_lines": 15,
+  "voice_manifest_lines": 2,
+  "subtitle_lines": 18,
+  "audio_verdict": "log fields only -- a HUMAN LISTEN is still owed (W12)"
+ },
+ "lines": {
+  "outcome": [
+   "[2026.12.08-00.35.01:802][661]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.010 event=OnNightSurvived"
+  ],
+  "chase_start": [
+   "[2026.12.08-00.30.01:032][530]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=60.0s player=(-943,-2244,101) threat=(3032,-1739,116) contact=4007cm threatState=Wander expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1",
+   "[2026.12.08-00.32.01:747][ 35]LogGNLog: [GNLog] chase start beat=CHASE_2_TowerClimb trigger=clock-3.00h elapsed=180.0s player=(134,-3719,101) threat=(1949,1183,116) contact=5227cm threatState=Wander expectedState=Stalk pool=8.0s recovery=10.0s escape=0cm/1960cm lose=3000cm/2.0s gate=1"
+  ],
+  "chase_end": [
+   "[2026.12.08-00.30.21:041][ 72]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=20.01s of 20.0s player=(-1892,-5101,101) threat=(-1166,-3689,117) contact=1588cm threatState=Charge outOfContact=0.00s stamina=0.64/6.00 gate=0",
+   "[2026.12.08-00.32.27:755][152]LogGNLog: [GNLog] chase end beat=CHASE_2_TowerClimb outcome=Timeout elapsed=26.01s of 26.0s player=(-4572,-1166,101) threat=(2891,-1796,117) contact=7490cm threatState=Wander outOfContact=0.00s stamina=1.03/8.00 gate=0"
+  ],
+  "threat_state": [
+   "[2026.12.08-00.28.54:960][366]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.30.01:110][531]LogGNLog: [GNLog] threat state -> Charge",
+   "[2026.12.08-00.30.13:113][455]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.30.13:218][463]LogGNLog: [GNLog] threat state -> Charge",
+   "[2026.12.08-00.30.25:227][407]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.30.25:476][427]LogGNLog: [GNLog] threat state -> Stalk",
+   "[2026.12.08-00.30.40:195][438]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.30.40:616][471]LogGNLog: [GNLog] threat state -> Stalk",
+   "[2026.12.08-00.30.54:624][644]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.30.54:708][651]LogGNLog: [GNLog] threat state -> Stalk",
+   "[2026.12.08-00.31.08:711][822]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.32.01:831][ 36]LogGNLog: [GNLog] threat state -> Charge",
+   "[2026.12.08-00.32.13:835][  0]LogGNLog: [GNLog] threat state -> Wander"
+  ],
+  "threat_move": [
+   "[2026.12.08-00.29.01:074][814]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(817,2204,20) dist=913cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(0,2600,116) nav_agent=(0,2600,18) nav_mesh=(0,2600,20) agent_vs_mesh=2.0cm walkable=1 floor_impact_z=15.8 floor_normal_z=1.00 capsule_bottom_z=18.0 bottom_vs_mesh=-2.0cm",
+   "[2026.12.08-00.29.06:788][285]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-498,3527,20) dist=1869cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(780,2166,116) nav_agent=(780,2166,18) nav_mesh=(780,2166,20) agent_vs_mesh=2.0cm walkable=1 floor_impact_z=15.7 floor_normal_z=1.00 capsule_bottom_z=18.0 bottom_vs_mesh=-2.0cm",
+   "[2026.12.08-00.29.18:331][210]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(874,969,20) dist=2853cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(-469,3484,116) nav_agent=(-469,3484,18) nav_mesh=(-469,3484,20) agent_vs_mesh=2.0cm walkable=1 floor_impact_z=15.6 floor_normal_z=1.00 capsule_bottom_z=18.0 bottom_vs_mesh=-2.0cm",
+   "[2026.12.08-00.30.11:192][308]LogGNLog: [GNLog] threat move request state=Charge result=RequestSuccessful dest=(-817,-2334,20) dist=3401cm accept=220.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(498,801,117) nav_agent=(498,801,19) nav_mesh=(498,801,20) agent_vs_mesh=1.1cm walkable=1 floor_impact_z=16.5 floor_normal_z=1.00 capsule_bottom_z=18.9 bottom_vs_mesh=-1.1cm",
+   "[2026.12.08-00.30.17:968][827]LogGNLog: [GNLog] threat move request state=Charge result=RequestSuccessful dest=(-1435,-4197,20) dist=2108cm accept=220.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-556,-2283,117) nav_agent=(-556,-2283,19) nav_mesh=(-556,-2283,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.21:652][121]LogGNLog: [GNLog] threat move request state=Charge result=RequestSuccessful dest=(-2026,-5042,20) dist=1297cm accept=220.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-1311,-3964,117) nav_agent=(-1311,-3964,19) nav_mesh=(-1311,-3964,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.24:327][335]LogGNLog: [GNLog] threat move request state=Charge result=RequestSuccessful dest=(-2578,-4717,20) dist=433cm accept=220.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=1 move=Moving partial=0 actor=(-2160,-4776,117) nav_agent=(-2160,-4776,19) nav_mesh=(-2160,-4776,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.25:514][430]LogGNLog: [GNLog] threat move request state=Stalk result=AlreadyAtGoal dest=(-2798,-4556,20) dist=369cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=already-there - acceptance radius already satisfied, so nothing was requested move=Idle partial=0 actor=(-2474,-4704,117) nav_agent=(-2474,-4704,19) nav_mesh=(-2474,-4704,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.27:550][593]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-3166,-4234,20) dist=615cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=82 move=Moving partial=0 actor=(-2668,-4583,117) nav_agent=(-2668,-4583,19) nav_mesh=(-2668,-4583,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.29:679][766]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-3495,-3878,20) dist=614cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=3 move=Moving partial=0 actor=(-3048,-4288,117) nav_agent=(-3048,-4288,19) nav_mesh=(-3048,-4288,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.31:808][939]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-3784,-3489,20) dist=614cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=3 move=Moving partial=0 actor=(-3388,-3947,117) nav_agent=(-3388,-3947,19) nav_mesh=(-3388,-3947,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.34:615][ 67]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-3972,-3178,20) dist=568cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=2 move=Moving partial=0 actor=(-3644,-3632,117) nav_agent=(-3644,-3632,19) nav_mesh=(-3644,-3632,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.37:022][187]LogGNLog: [GNLog] threat move request state=Stalk result=AlreadyAtGoal dest=(-3972,-3178,20) dist=494cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=already-there - acceptance radius already satisfied, so nothing was requested folded_since_last_line=111 move=Idle partial=0 actor=(-3688,-3571,117) nav_agent=(-3688,-3571,19) nav_mesh=(-3688,-3571,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.39:188][360]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-4184,-2742,20) dist=614cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=50 move=Moving partial=0 actor=(-3883,-3269,117) nav_agent=(-3883,-3269,19) nav_mesh=(-3883,-3269,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.40:259][443]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-129,3310,20) dist=7454cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-3998,-3060,117) nav_agent=(-3998,-3060,19) nav_mesh=(-3998,-3060,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.31.10:531][969]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-233,2235,20) dist=1044cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-165,3272,116) nav_agent=(-165,3272,18) nav_mesh=(-165,3272,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.6 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.31.16:386][447]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-773,3942,20) dist=1746cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-229,2286,116) nav_agent=(-229,2286,18) nav_mesh=(-229,2286,20) agent_vs_mesh=2.0cm walkable=1 floor_impact_z=16.1 floor_normal_z=1.00 capsule_bottom_z=18.0 bottom_vs_mesh=-2.0cm",
+   "[2026.12.08-00.31.26:385][244]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-1292,3729,20) dist=569cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-757,3893,116) nav_agent=(-757,3893,18) nav_mesh=(-757,3893,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.5 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.31.29:432][474]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-374,3052,20) dist=1115cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-1244,3743,116) nav_agent=(-1244,3743,18) nav_mesh=(-1244,3743,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.9 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.31.35:706][949]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(248,3508,20) dist=793cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-416,3084,116) nav_agent=(-416,3084,18) nav_mesh=(-416,3084,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.8 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.31.40:087][290]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(1432,1062,20) dist=2714cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(205,3481,116) nav_agent=(205,3481,18) nav_mesh=(205,3481,20) agent_vs_mesh=2.5cm walkable=1 floor_impact_z=15.3 floor_normal_z=1.00 capsule_bottom_z=17.5 bottom_vs_mesh=-2.5cm",
+   "[2026.12.08-00.32.00:850][964]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(342,2522,20) dist=2173cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(1927,1038,116) nav_agent=(1927,1038,18) nav_mesh=(1927,1038,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.7 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.32.06:461][403]LogGNLog: [GNLog] threat move request state=Charge result=RequestSuccessful dest=(-244,-5440,20) dist=7937cm accept=220.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=2 move=Moving partial=0 actor=(339,2475,116) nav_agent=(339,2475,18) nav_mesh=(339,2475,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.7 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.32.55:470][527]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(923,2450,150) dist=7736cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(-92,-5219,117) nav_agent=(-92,-5219,19) nav_mesh=(-92,-5219,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.33.53:822][350]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(1022,3482,20) dist=1276cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(1015,2210,116) nav_agent=(1015,2210,18) nav_mesh=(1015,2210,20) agent_vs_mesh=2.4cm walkable=1 floor_impact_z=15.5 floor_normal_z=1.00 capsule_bottom_z=17.6 bottom_vs_mesh=-2.4cm",
+   "[2026.12.08-00.34.06:519][276]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(1499,3474,20) dist=520cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=95cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(989,3444,115) nav_agent=(989,3444,17) nav_mesh=(989,3444,20) agent_vs_mesh=2.9cm walkable=1 floor_impact_z=14.9 floor_normal_z=1.00 capsule_bottom_z=17.1 bottom_vs_mesh=-2.9cm",
+   "[2026.12.08-00.34.09:286][490]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(323,873,20) dist=2833cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=95cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(1449,3471,115) nav_agent=(1449,3471,17) nav_mesh=(1449,3471,20) agent_vs_mesh=3.2cm walkable=1 floor_impact_z=14.6 floor_normal_z=1.00 capsule_bottom_z=16.8 bottom_vs_mesh=-3.2cm"
+  ],
+  "cutscene": [
+   "[2026.12.08-00.28.54:789][366]LogGNLog: [GNLog] cutscene endpoint BEGIN level=L_ParkNight cue=CS_01_Gate mirror=1 auto=1 receiver=GNCutsceneReceiver",
+   "[2026.12.08-00.28.54:789][366]LogGNLog: [GNLog] cutscene endpoint SPAWNED endpoint='GNCutsceneEndpoint_0' level=L_ParkNight",
+   "[2026.12.08-00.29.01:062][814]LogGNLog: [GNLog] cutscene endpoint PLAN cutscene='CS_01_Gate' path='/Game/GrandpaNight/Cutscenes/CS_01_Gate' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1",
+   "[2026.12.08-00.29.10:057][560]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0"
+  ],
+  "music_bed": [
+   "[2026.12.08-00.30.01:103][530]LogGNLog: [GNLog] music bed clip='MUS_Chase_1' gain_db=-8.00 fade=4.00 ear=0 started=1 trim_db=0.00",
+   "[2026.12.08-00.32.01:824][ 35]LogGNLog: [GNLog] music bed clip='MUS_Chase_2' gain_db=-8.00 fade=4.00 ear=0 started=1 trim_db=0.00"
+  ],
+  "music_oneshot": [
+   "[2026.12.08-00.29.02:723][943]LogGNLog: [GNLog] music one-shot clip='CS_INTRO_Arrival' gain_db=-3.00 pitch=1.00 played=1 trim_db=0.00",
+   "[2026.12.08-00.35.01:821][661]LogGNLog: [GNLog] music one-shot clip='STG_Win_Dawn' gain_db=-3.00 pitch=1.00 played=1 trim_db=0.00"
+  ],
+  "voice_play": [
+   "[2026.12.08-00.29.01:048][814]LogGNLog: [GNLog] voice play id=ignat_06 line=EGNVoiceLineId::Ignat06 ordinal=6 lang=ru file=ignat_06_ru.wav audio_s=2.2510 manifest_s=2.251 drift_ms=+0.00 subtitle_s=2.2510 component=1 playing=1 buffered_bytes=216096 chars=34",
+   "[2026.12.08-00.29.01:453][843]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+   "[2026.12.08-00.29.04:256][ 72]LogGNLog: [GNLog] voice play id=ignat_02 line=EGNVoiceLineId::Ignat02 ordinal=2 lang=ru file=ignat_02_ru.wav audio_s=2.2390 manifest_s=2.239 drift_ms=+0.00 subtitle_s=2.2390 component=1 playing=1 buffered_bytes=214944 chars=34",
+   "[2026.12.08-00.29.06:055][223]LogGNLog: [GNLog] voice play id=ignat_03 line=EGNVoiceLineId::Ignat03 ordinal=3 lang=ru file=ignat_03_ru.wav audio_s=2.7960 manifest_s=2.796 drift_ms=+0.00 subtitle_s=2.7960 component=1 playing=1 buffered_bytes=268416 chars=35",
+   "[2026.12.08-00.29.08:055][392]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.29.11:035][639]LogGNLog: [GNLog] voice play id=ignat_01 line=EGNVoiceLineId::Ignat01 ordinal=1 lang=ru file=ignat_01_ru.wav audio_s=1.8380 manifest_s=1.838 drift_ms=+0.00 subtitle_s=1.8380 component=1 playing=1 buffered_bytes=176448 chars=18",
+   "[2026.12.08-00.30.01:103][530]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+   "[2026.12.08-00.30.01:111][531]LogGNLog: [GNLog] voice play id=grandpa_03 line=EGNVoiceLineId::Grandpa03 ordinal=13 lang=ru file=grandpa_03_ru.wav audio_s=1.5260 manifest_s=1.526 drift_ms=+0.00 subtitle_s=1.5260 component=1 playing=1 buffered_bytes=146496 chars=26",
+   "[2026.12.08-00.30.01:145][533]LogGNLog: [GNLog] voice play id=ignat_07 line=EGNVoiceLineId::Ignat07 ordinal=7 lang=ru file=ignat_07_ru.wav audio_s=1.6880 manifest_s=1.688 drift_ms=+0.00 subtitle_s=1.6880 component=1 playing=1 buffered_bytes=162048 chars=25",
+   "[2026.12.08-00.30.13:218][463]LogGNLog: [GNLog] voice play id=grandpa_03 line=EGNVoiceLineId::Grandpa03 ordinal=13 lang=ru file=grandpa_03_ru.wav audio_s=1.5260 manifest_s=1.526 drift_ms=+0.00 subtitle_s=1.5260 component=1 playing=1 buffered_bytes=146496 chars=26",
+   "[2026.12.08-00.30.25:476][427]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.30.40:616][471]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.30.54:708][651]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.32.01:824][ 35]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+   "[2026.12.08-00.32.01:831][ 36]LogGNLog: [GNLog] voice play id=grandpa_03 line=EGNVoiceLineId::Grandpa03 ordinal=13 lang=ru file=grandpa_03_ru.wav audio_s=1.5260 manifest_s=1.526 drift_ms=+0.00 subtitle_s=1.5260 component=1 playing=1 buffered_bytes=146496 chars=26"
+  ],
+  "voice_manifest": [
+   "[2026.12.08-00.29.01:045][814]LogGNLog: [GNLog] voice manifest reading path=E:/GNight/Audio/Voice/subtitles.json",
+   "[2026.12.08-00.29.01:046][814]LogGNLog: [GNLog] voice manifest ok pairs=22 files=44 rejected=0 path=E:/GNight/Audio/Voice/subtitles.json"
+  ],
+  "subtitle": [
+   "[2026.12.08-00.29.01:045][814]LogGNLog: [GNLog] voice manifest reading path=E:/GNight/Audio/Voice/subtitles.json",
+   "[2026.12.08-00.29.01:046][814]LogGNLog: [GNLog] voice manifest ok pairs=22 files=44 rejected=0 path=E:/GNight/Audio/Voice/subtitles.json",
+   "[2026.12.08-00.29.01:048][814]LogGNLog: [GNLog] voice play id=ignat_06 line=EGNVoiceLineId::Ignat06 ordinal=6 lang=ru file=ignat_06_ru.wav audio_s=2.2510 manifest_s=2.251 drift_ms=+0.00 subtitle_s=2.2510 component=1 playing=1 buffered_bytes=216096 chars=34",
+   "[2026.12.08-00.29.01:080][814]LogGNLog: [GNLog] voice subtitle widget added to viewport",
+   "[2026.12.08-00.29.01:453][843]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+   "[2026.12.08-00.29.04:256][ 72]LogGNLog: [GNLog] voice play id=ignat_02 line=EGNVoiceLineId::Ignat02 ordinal=2 lang=ru file=ignat_02_ru.wav audio_s=2.2390 manifest_s=2.239 drift_ms=+0.00 subtitle_s=2.2390 component=1 playing=1 buffered_bytes=214944 chars=34",
+   "[2026.12.08-00.29.06:055][223]LogGNLog: [GNLog] voice play id=ignat_03 line=EGNVoiceLineId::Ignat03 ordinal=3 lang=ru file=ignat_03_ru.wav audio_s=2.7960 manifest_s=2.796 drift_ms=+0.00 subtitle_s=2.7960 component=1 playing=1 buffered_bytes=268416 chars=35",
+   "[2026.12.08-00.29.08:055][392]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.29.11:035][639]LogGNLog: [GNLog] voice play id=ignat_01 line=EGNVoiceLineId::Ignat01 ordinal=1 lang=ru file=ignat_01_ru.wav audio_s=1.8380 manifest_s=1.838 drift_ms=+0.00 subtitle_s=1.8380 component=1 playing=1 buffered_bytes=176448 chars=18",
+   "[2026.12.08-00.30.01:103][530]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+   "[2026.12.08-00.30.01:111][531]LogGNLog: [GNLog] voice play id=grandpa_03 line=EGNVoiceLineId::Grandpa03 ordinal=13 lang=ru file=grandpa_03_ru.wav audio_s=1.5260 manifest_s=1.526 drift_ms=+0.00 subtitle_s=1.5260 component=1 playing=1 buffered_bytes=146496 chars=26",
+   "[2026.12.08-00.30.01:145][533]LogGNLog: [GNLog] voice play id=ignat_07 line=EGNVoiceLineId::Ignat07 ordinal=7 lang=ru file=ignat_07_ru.wav audio_s=1.6880 manifest_s=1.688 drift_ms=+0.00 subtitle_s=1.6880 component=1 playing=1 buffered_bytes=162048 chars=25",
+   "[2026.12.08-00.30.13:218][463]LogGNLog: [GNLog] voice play id=grandpa_03 line=EGNVoiceLineId::Grandpa03 ordinal=13 lang=ru file=grandpa_03_ru.wav audio_s=1.5260 manifest_s=1.526 drift_ms=+0.00 subtitle_s=1.5260 component=1 playing=1 buffered_bytes=146496 chars=26",
+   "[2026.12.08-00.30.25:476][427]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.30.40:616][471]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.30.54:708][651]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.32.01:824][ 35]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+   "[2026.12.08-00.32.01:831][ 36]LogGNLog: [GNLog] voice play id=grandpa_03 line=EGNVoiceLineId::Grandpa03 ordinal=13 lang=ru file=grandpa_03_ru.wav audio_s=1.5260 manifest_s=1.526 drift_ms=+0.00 subtitle_s=1.5260 component=1 playing=1 buffered_bytes=146496 chars=26"
+  ],
+  "playerstart": [
+   "[2026.12.08-00.28.54:758][366]LogGNLog: [GNLog] playerstart candidate label=PS_Ignat name=PlayerStart_0 loc=(0.0,-1000.0,103.1) dist_to_centroid=955.7cm pawn_fits=1 authored_meshes=289 centroid=(-45.9,-45.4)",
+   "[2026.12.08-00.28.54:758][366]LogGNLog: [GNLog] playerstart candidate label=PlayerStart_PIEGate name=PlayerStart_1 loc=(-2500.0,4400.0,124.0) dist_to_centroid=5077.9cm pawn_fits=1 authored_meshes=289 centroid=(-45.9,-45.4)",
+   "[2026.12.08-00.28.54:758][366]LogGNLog: [GNLog] playerstart SELECTED label=PS_Ignat name=PlayerStart_0 loc=(0.0,-1000.0,103.1) dist_to_centroid=955.7cm candidates=2 authored_meshes=289 engine_would_have_picked=PlayerStart_1"
+  ],
+  "autoplay": [
+   "[2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] autoplay armed on the core ticker",
+   "[2026.12.08-00.29.01:038][814]LogPython: [w10a] PIE autoplay issued on the PIE game world (return=None)",
+   "[2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] autoplay world=L_ParkNight map=UEDPIE_0_L_ParkNight menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=1",
+   "[2026.12.08-00.29.01:038][814]LogGNLog: Display: [GNLog] autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.",
+   "[2026.12.08-00.29.03:039][969]LogPython: [w10a] PIE autoplay line: [2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] autoplay armed on the core ticker"
+  ],
+  "map_load": [
+   "[2026.12.08-00.28.54:582][366]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+   "[2026.12.08-00.28.54:610][366]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight to /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight (0.027980s)",
+   "[2026.12.08-00.28.54:737][366]LogWorld: Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight up for play (max tick rate 0) at 2026.12.08-05.28.54",
+   "[2026.12.08-00.28.54:960][366]LogGNLog: [GNLog] mix world changed (level travel): voices forgotten, mix will restart in 'UEDPIE_0_L_ParkNight'",
+   "[2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] autoplay world=L_ParkNight map=UEDPIE_0_L_ParkNight menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=1"
+  ],
+  "loggn": [
+   "[2026.12.08-00.28.54:677][366]LogGNLog: [GNLog] output stage attached device_channels=2 state=[[GNSPATIAL] mode=Auto resolved=StereoSpeakers device=2 (fallback) submix<=2 bypass=YES fold->2 ILD=9.00dB LFE=-10.00dB@120Hz]",
+   "[2026.12.08-00.28.54:677][366]LogGNLog: [GNLog] director up: registry=61 clips (generated=49 music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1, path=E:/GNight/",
+   "[2026.12.08-00.28.54:678][366]LogGNLog: [GNLog] menu subsystem up screen=Closed pending=0",
+   "[2026.12.08-00.28.54:758][366]LogGNLog: [GNLog] playerstart candidate label=PS_Ignat name=PlayerStart_0 loc=(0.0,-1000.0,103.1) dist_to_centroid=955.7cm pawn_fits=1 authored_meshes=289 centroid=(-45.9,-45.4)",
+   "[2026.12.08-00.28.54:758][366]LogGNLog: [GNLog] playerstart candidate label=PlayerStart_PIEGate name=PlayerStart_1 loc=(-2500.0,4400.0,124.0) dist_to_centroid=5077.9cm pawn_fits=1 authored_meshes=289 centroid=(-45.9,-45.4)",
+   "[2026.12.08-00.28.54:758][366]LogGNLog: [GNLog] playerstart SELECTED label=PS_Ignat name=PlayerStart_0 loc=(0.0,-1000.0,103.1) dist_to_centroid=955.7cm candidates=2 authored_meshes=289 engine_would_have_picked=PlayerStart_1",
+   "[2026.12.08-00.28.54:771][366]LogGNLog: [GNLog] threat nav projection threat='BP_Threat_C_0' requested=(0,2600,127) projected=(0,2600,20) standing=(0,2600,118) capsule_half_height=98cm moved=1 rung=0 searched_extent=200cm travelled=107cm",
+   "[2026.12.08-00.28.54:771][366]LogGNLog: [GNLog] voice trigger layer up level=L_ParkNight level_cues=4",
+   "[2026.12.08-00.28.54:771][366]LogGNLog: [GNLog] audio director up director='GNAudioDirector_0' resolve=GetGameInstance->GetSubsystem (NOT GEngine->GetWorldContexts()[0])",
+   "[2026.12.08-00.28.54:771][366]LogGNLog: [GNLog] menu destination set level='L_ParkNight'",
+   "[2026.12.08-00.28.54:771][366]LogGNLog: [GNLog] menu calibration class set valid=1",
+   "[2026.12.08-00.28.54:771][366]LogGNLog: [GNLog] menu world paused=1",
+   "[2026.12.08-00.28.54:771][366]LogGNLog: [GNLog] menu state=MainMenu paused=1 origin=MainMenu",
+   "[2026.12.08-00.28.54:776][366]LogGNLog: Display: [GNLog] menu page=EGNMenuPage::MainMenu lang=1 title='\u041d\u043e\u0447\u044c \u0441 \u0414\u0435\u0434\u043e\u043c' rows=3",
+   "[2026.12.08-00.28.54:781][366]LogGNLog: Display: [GNLog] menu page=EGNMenuPage::MainMenu lang=1 title='\u041d\u043e\u0447\u044c \u0441 \u0414\u0435\u0434\u043e\u043c' rows=3",
+   "[2026.12.08-00.28.54:781][366]LogGNLog: Display: [GNLog] main menu presented level=L_ParkNight screen=EGNMenuScreen::MainMenu rows=3 widgets=24 night_started=1",
+   "[2026.12.08-00.28.54:789][366]LogGNLog: [GNLog] cutscene endpoint BEGIN level=L_ParkNight cue=CS_01_Gate mirror=1 auto=1 receiver=GNCutsceneReceiver",
+   "[2026.12.08-00.28.54:789][366]LogGNLog: [GNLog] cutscene endpoint SPAWNED endpoint='GNCutsceneEndpoint_0' level=L_ParkNight",
+   "[2026.12.08-00.28.54:957][366]LogGNLog: Display: [GNLog] threat mesh swapped GN_Grandpa -> GN_Grandpa_v43; physics bodies now 2",
+   "[2026.12.08-00.28.54:957][366]LogGNLog: Display: [GNLog] threat mesh scale 1.0777: mesh 181.9 cm -> capsule 196.0 cm, origin_z 90.93 -> rel_z -98.00",
+   "[2026.12.08-00.28.54:957][366]LogGNLog: [GNLog] threat collision profile=Custom enabled=3 objectType=5 pawn=2 worldStatic=0 physicsBody=0",
+   "[2026.12.08-00.28.54:957][366]LogGNLog: [GNLog] threat face yaw applied=1 rel_yaw=-90.000",
+   "[2026.12.08-00.28.54:960][366]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.28.54:960][366]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1",
+   "[2026.12.08-00.28.54:960][366]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'",
+   "[2026.12.08-00.28.54:960][366]LogGNLog: [GNLog] mix world changed (level travel): voices forgotten, mix will restart in 'UEDPIE_0_L_ParkNight'",
+   "[2026.12.08-00.28.54:965][366]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Park_Ambience.wav: 1 ch, 48000 Hz, 12.00 s, 1125 KB, source 16-bit -> 16-bit (looped)",
+   "[2026.12.08-00.28.54:969][366]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Wind_Bed_Low.wav: 1 ch, 48000 Hz, 12.00 s, 1125 KB, source 16-bit -> 16-bit (looped)",
+   "[2026.12.08-00.28.54:969][366]LogGNLog: [GNLog] state -> EGNThreatAudioState::Wander",
+   "[2026.12.08-00.28.54:969][366]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Wander xfade=0 beds=[rain:Park_Ambience@-6.0dB][wind:Wind_Bed_Low@-9.0dB][room:silent] retiring=0 retiring_beds= [music:silent] pool=0/12 cached=2/2.20MB spatial=1 ear=0 listener=None step_gate=0.00s player_steps=0 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] autoplay armed on the core ticker",
+   "[2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] menu world paused=0",
+   "[2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] menu widget visible=0 screen=Closed",
+   "[2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] menu state=Closed paused=0 origin=MainMenu",
+   "[2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] autoplay world=L_ParkNight map=UEDPIE_0_L_ParkNight menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=1",
+   "[2026.12.08-00.29.01:038][814]LogGNLog: Display: [GNLog] autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.",
+   "[2026.12.08-00.29.01:045][814]LogGNLog: [GNLog] hud widget added zorder=10 clock_opacity=0.50 objective_delay_s=8.00",
+   "[2026.12.08-00.29.01:045][814]LogGNLog: [GNLog] voice manifest reading path=E:/GNight/Audio/Voice/subtitles.json",
+   "[2026.12.08-00.29.01:046][814]LogGNLog: [GNLog] voice manifest ok pairs=22 files=44 rejected=0 path=E:/GNight/Audio/Voice/subtitles.json",
+   "[2026.12.08-00.29.01:048][814]LogGNLog: [GNLog] voice play id=ignat_06 line=EGNVoiceLineId::Ignat06 ordinal=6 lang=ru file=ignat_06_ru.wav audio_s=2.2510 manifest_s=2.251 drift_ms=+0.00 subtitle_s=2.2510 component=1 playing=1 buffered_bytes=216096 chars=34",
+   "[2026.12.08-00.29.01:048][814]LogGNLog: [GNLog] VOICE line=EGNVoiceLineId::Ignat06 played=1",
+   "[2026.12.08-00.29.01:048][814]LogGNLog: [GNLog] BEAT name=CarouselTurnsByItself gdd=GDD.md:69 music=none stinger=none sfx=none-no-carousel-sfx-asset(GDD.md:69 CRITICAL) voice=EGNVoiceLineId::Ignat06 played=1",
+   "[2026.12.08-00.29.01:048][814]LogGNLog: [GNLog] voice trigger beat=CarouselTurnsByItself elapsed_s=0.012 played=1 count=1",
+   "[2026.12.08-00.29.01:062][814]LogGNLog: [GNLog] cutscene endpoint PLAN cutscene='CS_01_Gate' path='/Game/GrandpaNight/Cutscenes/CS_01_Gate' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1",
+   "[2026.12.08-00.29.01:073][814]LogGNLog: [GNLog] cutscene input LOCKED controller=GNMenuPlayerController_0",
+   "[2026.12.08-00.29.01:073][814]LogGNLog: [GNLog] cutscene flag at seq='CS_01_Gate' frame=0 flag=GN_InputLocked target=C++ (player input) locked=1",
+   "[2026.12.08-00.29.01:073][814]LogGNLog: [GNLog] cutscene mirrored cutscene='CS_01_Gate' event_index=0 t=0.000s action='SetGameplayFlag' line_id='' flag='GN_InputLocked' accepted=1",
+   "[2026.12.08-00.29.01:073][814]LogGNLog: [GNLog] character floor probe ARMED floor_z=17.1 pawn_origin_z=101.3 gap=84.1cm - movement input is now gated on a floor 200.0cm ahead",
+   "[2026.12.08-00.29.01:073][814]LogGNLog: [GNLog] character floor datum latched floor_z=101.3 margin=150.0 probe_ahead=200.0 floor_under_pawn=1 from pawn origin at loc=(0.0,-1000.0,101.3)",
+   "[2026.12.08-00.29.01:074][814]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(817,2204,20) dist=913cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(0,2600,116) nav_agent=(0,2600,18) nav_mesh=(0,2600,20) agent_vs_mesh=2.0cm walkable=1 floor_impact_z=15.8 floor_normal_z=1.00 capsule_bottom_z=18.0 bottom_vs_mesh=-2.0cm",
+   "[2026.12.08-00.29.01:080][814]LogGNLog: [GNLog] voice subtitle widget added to viewport",
+   "[2026.12.08-00.29.01:453][843]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+   "[2026.12.08-00.29.01:453][843]LogGNLog: [GNLog] cutscene voice at seq='CS_01_Gate' frame=12 line_id='grandpa_01' enum=EGNVoiceLineId::Grandpa01",
+   "[2026.12.08-00.29.01:453][843]LogGNLog: [GNLog] cutscene mirrored cutscene='CS_01_Gate' event_index=1 t=0.400s action='PlayVoiceLine' line_id='grandpa_01' flag='' accepted=1",
+   "[2026.12.08-00.29.02:055][893]LogGNLog: Warning: [GNLog] cutscene input released controller=GNMenuPlayerController_0",
+   "[2026.12.08-00.29.02:055][893]LogGNLog: [GNLog] cutscene flag at seq='CS_01_Gate' frame=30 flag=GN_InputFree target=C++ (player input) locked=0",
+   "[2026.12.08-00.29.02:055][893]LogGNLog: [GNLog] cutscene mirrored cutscene='CS_01_Gate' event_index=2 t=1.000s action='SetGameplayFlag' line_id='' flag='GN_InputFree' accepted=1",
+   "[2026.12.08-00.29.02:327][916]LogGNLog: [GNLog] voice end id=grandpa_01 line=EGNVoiceLineId::Grandpa01",
+   "[2026.12.08-00.29.02:718][943]LogGNLog: [GNLog] loaded E:/GNight/Audio/Music/CS_INTRO_Arrival.wav: 2 ch, 48000 Hz, 60.00 s, 11250 KB, source 24-bit -> 16-bit",
+   "[2026.12.08-00.29.02:723][943]LogGNLog: [GNLog] music one-shot clip='CS_INTRO_Arrival' gain_db=-3.00 pitch=1.00 played=1 trim_db=0.00",
+   "[2026.12.08-00.29.02:723][943]LogGNLog: [GNLog] cutscene sting at seq='CS_01_Gate' frame=48 cue_id='CS_INTRO_Arrival' lane=music",
+   "[2026.12.08-00.29.02:723][943]LogGNLog: [GNLog] cutscene mirrored cutscene='CS_01_Gate' event_index=3 t=1.600s action='PlaySting' line_id='' flag='' accepted=1",
+   "[2026.12.08-00.29.03:039][969]LogPython: [w10a] PIE autoplay line: [2026.12.08-00.29.01:038][814]LogGNLog: [GNLog] autoplay armed on the core ticker",
+   "[2026.12.08-00.29.03:590][ 16]LogGNLog: [GNLog] chase noise gait=walk loudness=0.4125 sprintMult=3.00",
+   "[2026.12.08-00.29.03:591][ 16]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Footstep_WetConcrete_02.wav: 1 ch, 48000 Hz, 0.32 s, 29 KB, source 16-bit -> 16-bit",
+   "[2026.12.08-00.29.04:092][ 58]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Footstep_WetConcrete_03.wav: 1 ch, 48000 Hz, 0.33 s, 30 KB, source 16-bit -> 16-bit",
+   "[2026.12.08-00.29.04:256][ 72]LogGNLog: [GNLog] voice play id=ignat_02 line=EGNVoiceLineId::Ignat02 ordinal=2 lang=ru file=ignat_02_ru.wav audio_s=2.2390 manifest_s=2.239 drift_ms=+0.00 subtitle_s=2.2390 component=1 playing=1 buffered_bytes=214944 chars=34",
+   "[2026.12.08-00.29.04:256][ 72]LogGNLog: [GNLog] cutscene voice at seq='CS_01_Gate' frame=96 line_id='ignat_02' enum=EGNVoiceLineId::Ignat02",
+   "[2026.12.08-00.29.04:257][ 72]LogGNLog: [GNLog] cutscene mirrored cutscene='CS_01_Gate' event_index=4 t=3.200s action='PlayVoiceLine' line_id='ignat_02' flag='' accepted=1",
+   "[2026.12.08-00.29.04:602][101]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Footstep_WetConcrete_04.wav: 1 ch, 48000 Hz, 0.32 s, 30 KB, source 16-bit -> 16-bit",
+   "[2026.12.08-00.29.05:111][144]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Footstep_WetConcrete_01.wav: 1 ch, 48000 Hz, 0.31 s, 28 KB, source 16-bit -> 16-bit",
+   "[2026.12.08-00.29.06:055][223]LogGNLog: [GNLog] voice play id=ignat_03 line=EGNVoiceLineId::Ignat03 ordinal=3 lang=ru file=ignat_03_ru.wav audio_s=2.7960 manifest_s=2.796 drift_ms=+0.00 subtitle_s=2.7960 component=1 playing=1 buffered_bytes=268416 chars=35",
+   "[2026.12.08-00.29.06:055][223]LogGNLog: [GNLog] cutscene voice at seq='CS_01_Gate' frame=150 line_id='ignat_03' enum=EGNVoiceLineId::Ignat03",
+   "[2026.12.08-00.29.06:055][223]LogGNLog: [GNLog] cutscene mirrored cutscene='CS_01_Gate' event_index=5 t=5.000s action='PlayVoiceLine' line_id='ignat_03' flag='' accepted=1",
+   "[2026.12.08-00.29.06:788][285]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-498,3527,20) dist=1869cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(780,2166,116) nav_agent=(780,2166,18) nav_mesh=(780,2166,20) agent_vs_mesh=2.0cm walkable=1 floor_impact_z=15.7 floor_normal_z=1.00 capsule_bottom_z=18.0 bottom_vs_mesh=-2.0cm",
+   "[2026.12.08-00.29.06:825][288]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Footstep_WetConcrete_05.wav: 1 ch, 48000 Hz, 0.30 s, 28 KB, source 16-bit -> 16-bit",
+   "[2026.12.08-00.29.08:055][392]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.29.08:055][392]LogGNLog: [GNLog] cutscene voice at seq='CS_01_Gate' frame=210 line_id='grandpa_02' enum=EGNVoiceLineId::Grandpa02",
+   "[2026.12.08-00.29.08:055][392]LogGNLog: [GNLog] cutscene mirrored cutscene='CS_01_Gate' event_index=6 t=7.000s action='PlayVoiceLine' line_id='grandpa_02' flag='' accepted=1",
+   "[2026.12.08-00.29.09:043][475]LogGNLog: [GNLog] hud objective deferred reason=cutscene-playing elapsed_s=8.011 delay_s=8.00",
+   "[2026.12.08-00.29.09:115][481]LogGNLog: [GNLog] voice end id=grandpa_02 line=EGNVoiceLineId::Grandpa02",
+   "[2026.12.08-00.29.10:057][560]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0",
+   "[2026.12.08-00.29.10:069][561]LogGNLog: [GNLog] hud objective revealed elapsed_s=9.032 delay_s=8.00 cutscene=0",
+   "[2026.12.08-00.29.11:035][639]LogGNLog: [GNLog] voice play id=ignat_01 line=EGNVoiceLineId::Ignat01 ordinal=1 lang=ru file=ignat_01_ru.wav audio_s=1.8380 manifest_s=1.838 drift_ms=+0.00 subtitle_s=1.8380 component=1 playing=1 buffered_bytes=176448 chars=18",
+   "[2026.12.08-00.29.11:035][639]LogGNLog: [GNLog] VOICE line=EGNVoiceLineId::Ignat01 played=1",
+   "[2026.12.08-00.29.11:035][639]LogGNLog: [GNLog] BEAT name=ParkOpening gdd=GDD.md:69 music=none stinger=none sfx=none voice=EGNVoiceLineId::Ignat01 played=1",
+   "[2026.12.08-00.29.11:035][639]LogGNLog: [GNLog] voice trigger beat=ParkOpening elapsed_s=10.003 played=1 count=1",
+   "[2026.12.08-00.29.11:184][651]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Footstep_WetConcrete_06.wav: 1 ch, 48000 Hz, 0.33 s, 30 KB, source 16-bit -> 16-bit",
+   "[2026.12.08-00.29.12:883][787]LogGNLog: [GNLog] voice end id=ignat_01 line=EGNVoiceLineId::Ignat01",
+   "[2026.12.08-00.29.18:331][210]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(874,969,20) dist=2853cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(-469,3484,116) nav_agent=(-469,3484,18) nav_mesh=(-469,3484,20) agent_vs_mesh=2.0cm walkable=1 floor_impact_z=15.6 floor_normal_z=1.00 capsule_bottom_z=18.0 bottom_vs_mesh=-2.0cm",
+   "[2026.12.08-00.30.01:032][530]LogGNLog: [GNLog] BEAT name=HourMark gdd=GDD.md:87 music=none stinger=none sfx=none-no-clock-tick-asset voice=none played=0",
+   "[2026.12.08-00.30.01:032][530]LogGNLog: [GNLog] night clock hour=1 cue_hour=1 beat=HourMark played=0 night_hours=1.000",
+   "[2026.12.08-00.30.01:032][530]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=60.0s player=(-943,-2244,101) threat=(3032,-1739,116) contact=4007cm threatState=Wander expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1",
+   "[2026.12.08-00.30.01:032][530]LogGNLog: [GNLog] chase lure beat=CHASE_1_YardSprint loudness=2.00 reach=8000cm hearing_range=4000cm at=(-943,-2244,101) count=1",
+   "[2026.12.08-00.30.01:098][530]LogGNLog: [GNLog] loaded E:/GNight/Audio/Music/MUS_Chase_1.wav: 2 ch, 48000 Hz, 60.00 s, 11250 KB, source 24-bit -> 16-bit (looped)",
+   "[2026.12.08-00.30.01:099][530]LogGNLog: [GNLog] music cache trimmed evicted=1 live_protected=9 before=65.9MB after=33.0MB cap=48.0MB (evictable was 33.0MB)",
+   "[2026.12.08-00.30.01:103][530]LogGNLog: [GNLog] music bed clip='MUS_Chase_1' gain_db=-8.00 fade=4.00 ear=0 started=1 trim_db=0.00",
+   "[2026.12.08-00.30.01:103][530]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+   "[2026.12.08-00.30.01:103][530]LogGNLog: [GNLog] VOICE line=EGNVoiceLineId::Grandpa01 played=1",
+   "[2026.12.08-00.30.01:103][530]LogGNLog: [GNLog] BEAT name=ChaseOneStart gdd=GDD.md:231 music=MUS_Chase_1@-8.0dB stinger=none sfx=none voice=EGNVoiceLineId::Grandpa01 played=1",
+   "[2026.12.08-00.30.01:110][531]LogGNLog: [GNLog] threat state -> Charge",
+   "[2026.12.08-00.30.01:111][531]LogGNLog: [GNLog] voice play id=grandpa_03 line=EGNVoiceLineId::Grandpa03 ordinal=13 lang=ru file=grandpa_03_ru.wav audio_s=1.5260 manifest_s=1.526 drift_ms=+0.00 subtitle_s=1.5260 component=1 playing=1 buffered_bytes=146496 chars=26",
+   "[2026.12.08-00.30.01:111][531]LogGNLog: [GNLog] threat anim resolve state=Charge seq=GN_Grandpa_Anim_GN_Endo_GN_Charge looping=1",
+   "[2026.12.08-00.30.01:111][531]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Charge' looping=1 len=1.47s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Charge'",
+   "[2026.12.08-00.30.01:115][531]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Rain_Bed_Heavy.wav: 1 ch, 48000 Hz, 11.00 s, 1031 KB, source 16-bit -> 16-bit (looped)",
+   "[2026.12.08-00.30.01:118][531]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Wind_Bed_Gusty.wav: 1 ch, 48000 Hz, 10.00 s, 937 KB, source 16-bit -> 16-bit (looped)",
+   "[2026.12.08-00.30.01:122][531]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Factory_RoomTone.wav: 1 ch, 48000 Hz, 9.00 s, 843 KB, source 16-bit -> 16-bit (looped)",
+   "[2026.12.08-00.30.01:123][531]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Stinger_Whisper.wav: 1 ch, 48000 Hz, 1.90 s, 178 KB, source 16-bit -> 16-bit",
+   "[2026.12.08-00.30.01:123][531]LogGNLog: [GNLog] state -> EGNThreatAudioState::Charge",
+   "[2026.12.08-00.30.01:123][531]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Charge xfade=1 beds=[rain:Rain_Bed_Heavy@-3.0dB][wind:Wind_Bed_Gusty@-5.0dB][room:Factory_RoomTone@-14.0dB] retiring=2 retiring_beds=[rain_out:Park_Ambience@-6.0dB][wind_out:Wind_Bed_Low@-9.0dB] [music:MUS_Chase_1@-8.0dB] pool=12/12 cached=13/38.25MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.00s player_steps=70 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.30.01:131][532]LogGNLog: [GNLog] chase sprint engaged stamina=6.00 pool=6.00 speed=400",
+   "[2026.12.08-00.30.01:145][533]LogGNLog: [GNLog] voice play id=ignat_07 line=EGNVoiceLineId::Ignat07 ordinal=7 lang=ru file=ignat_07_ru.wav audio_s=1.6880 manifest_s=1.688 drift_ms=+0.00 subtitle_s=1.6880 component=1 playing=1 buffered_bytes=162048 chars=25",
+   "[2026.12.08-00.30.01:145][533]LogGNLog: [GNLog] VOICE line=EGNVoiceLineId::Ignat07 played=1",
+   "[2026.12.08-00.30.01:145][533]LogGNLog: [GNLog] BEAT name=IgnatRainHidesSteps gdd=GDD.md:90 music=none stinger=none sfx=none voice=EGNVoiceLineId::Ignat07 played=1",
+   "[2026.12.08-00.30.01:145][533]LogGNLog: [GNLog] voice trigger beat=IgnatRainHidesSteps elapsed_s=60.112 played=1 count=1",
+   "[2026.12.08-00.30.02:843][664]LogGNLog: [GNLog] voice end id=ignat_07 line=EGNVoiceLineId::Ignat07",
+   "[2026.12.08-00.30.07:118][996]LogGNLog: [GNLog] chase sprint ended stamina=0.00 reason=exhausted",
+   "[2026.12.08-00.30.07:119][996]LogGNLog: [GNLog] chase stamina exhausted stamina=0.00 resumeAt=2.10",
+   "[2026.12.08-00.30.11:192][308]LogGNLog: [GNLog] threat move request state=Charge result=RequestSuccessful dest=(-817,-2334,20) dist=3401cm accept=220.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(498,801,117) nav_agent=(498,801,19) nav_mesh=(498,801,20) agent_vs_mesh=1.1cm walkable=1 floor_impact_z=16.5 floor_normal_z=1.00 capsule_bottom_z=18.9 bottom_vs_mesh=-1.1cm",
+   "[2026.12.08-00.30.11:335][319]LogGNLog: [GNLog] chase sprint recovered stamina=2.10 resumeAt=2.10",
+   "[2026.12.08-00.30.11:335][319]LogGNLog: [GNLog] chase sprint engaged stamina=2.10 pool=6.00 speed=400",
+   "[2026.12.08-00.30.11:348][320]LogGNLog: [GNLog] chase noise gait=sprint loudness=1.2375 sprintMult=3.00",
+   "[2026.12.08-00.30.13:113][455]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.30.13:113][455]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1",
+   "[2026.12.08-00.30.13:113][455]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'",
+   "[2026.12.08-00.30.13:113][455]LogGNLog: [GNLog] state -> EGNThreatAudioState::Wander",
+   "[2026.12.08-00.30.13:113][455]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Wander xfade=1 beds=[rain:Park_Ambience@-6.0dB][wind:Wind_Bed_Low@-9.0dB][room:silent] retiring=3 retiring_beds=[rain_out:Rain_Bed_Heavy@-3.0dB][wind_out:Wind_Bed_Gusty@-5.0dB][room_out:Factory_RoomTone@-14.0dB] [music:MUS_Chase_1@-8.0dB] pool=12/12 cached=13/38.25MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.00s player_steps=76 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.30.13:218][463]LogGNLog: [GNLog] threat state -> Charge",
+   "[2026.12.08-00.30.13:218][463]LogGNLog: [GNLog] voice play id=grandpa_03 line=EGNVoiceLineId::Grandpa03 ordinal=13 lang=ru file=grandpa_03_ru.wav audio_s=1.5260 manifest_s=1.526 drift_ms=+0.00 subtitle_s=1.5260 component=1 playing=1 buffered_bytes=146496 chars=26",
+   "[2026.12.08-00.30.13:218][463]LogGNLog: [GNLog] threat anim resolve state=Charge seq=GN_Grandpa_Anim_GN_Endo_GN_Charge looping=1",
+   "[2026.12.08-00.30.13:218][463]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Charge' looping=1 len=1.47s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Charge'",
+   "[2026.12.08-00.30.13:219][463]LogGNLog: [GNLog] state -> EGNThreatAudioState::Charge",
+   "[2026.12.08-00.30.13:219][463]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Charge xfade=1 beds=[rain:Rain_Bed_Heavy@-3.0dB][wind:Wind_Bed_Gusty@-5.0dB][room:Factory_RoomTone@-14.0dB] retiring=3 retiring_beds=[rain_out:Park_Ambience@-6.0dB][wind_out:Wind_Bed_Low@-9.0dB][room_out:Factory_RoomTone@-14.0dB] [music:MUS_Chase_1@-8.0dB] pool=12/12 cached=13/38.25MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.19s player_steps=77 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.30.13:428][479]LogGNLog: [GNLog] chase sprint ended stamina=0.00 reason=exhausted",
+   "[2026.12.08-00.30.13:429][479]LogGNLog: [GNLog] chase stamina exhausted stamina=0.00 resumeAt=2.10",
+   "[2026.12.08-00.30.13:560][489]LogGNLog: [GNLog] chase noise gait=walk loudness=0.4125 sprintMult=3.00",
+   "[2026.12.08-00.30.14:754][579]LogGNLog: [GNLog] voice end id=grandpa_03 line=EGNVoiceLineId::Grandpa03",
+   "[2026.12.08-00.30.17:652][802]LogGNLog: [GNLog] chase sprint recovered stamina=2.10 resumeAt=2.10",
+   "[2026.12.08-00.30.17:652][802]LogGNLog: [GNLog] chase sprint engaged stamina=2.10 pool=6.00 speed=400",
+   "[2026.12.08-00.30.17:943][825]LogGNLog: [GNLog] chase noise gait=sprint loudness=1.2375 sprintMult=3.00",
+   "[2026.12.08-00.30.17:968][827]LogGNLog: [GNLog] threat move request state=Charge result=RequestSuccessful dest=(-1435,-4197,20) dist=2108cm accept=220.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-556,-2283,117) nav_agent=(-556,-2283,19) nav_mesh=(-556,-2283,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.19:747][968]LogGNLog: [GNLog] chase sprint ended stamina=0.00 reason=exhausted",
+   "[2026.12.08-00.30.19:747][968]LogGNLog: [GNLog] chase stamina exhausted stamina=0.00 resumeAt=2.10",
+   "[2026.12.08-00.30.19:771][970]LogGNLog: [GNLog] chase noise gait=walk loudness=0.4125 sprintMult=3.00",
+   "[2026.12.08-00.30.21:041][ 72]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=20.01s of 20.0s player=(-1892,-5101,101) threat=(-1166,-3689,117) contact=1588cm threatState=Charge outOfContact=0.00s stamina=0.64/6.00 gate=0",
+   "[2026.12.08-00.30.21:652][121]LogGNLog: [GNLog] threat move request state=Charge result=RequestSuccessful dest=(-2026,-5042,20) dist=1297cm accept=220.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-1311,-3964,117) nav_agent=(-1311,-3964,19) nav_mesh=(-1311,-3964,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.23:962][306]LogGNLog: [GNLog] chase sprint recovered stamina=2.10 resumeAt=2.10",
+   "[2026.12.08-00.30.24:327][335]LogGNLog: [GNLog] threat move request state=Charge result=RequestSuccessful dest=(-2578,-4717,20) dist=433cm accept=220.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=1 move=Moving partial=0 actor=(-2160,-4776,117) nav_agent=(-2160,-4776,19) nav_mesh=(-2160,-4776,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.25:227][407]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.30.25:227][407]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1",
+   "[2026.12.08-00.30.25:227][407]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'",
+   "[2026.12.08-00.30.25:227][407]LogGNLog: [GNLog] state -> EGNThreatAudioState::Wander",
+   "[2026.12.08-00.30.25:227][407]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Wander xfade=1 beds=[rain:Park_Ambience@-6.0dB][wind:Wind_Bed_Low@-9.0dB][room:silent] retiring=3 retiring_beds=[rain_out:Rain_Bed_Heavy@-3.0dB][wind_out:Wind_Bed_Gusty@-5.0dB][room_out:Factory_RoomTone@-14.0dB] [music:MUS_Chase_1@-8.0dB] pool=12/12 cached=13/38.25MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.00s player_steps=103 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.30.25:476][427]LogGNLog: [GNLog] threat state -> Stalk",
+   "[2026.12.08-00.30.25:476][427]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.30.25:476][427]LogGNLog: [GNLog] threat anim resolve state=Stalk seq=GN_Grandpa_Anim_GN_Endo_GN_Walk looping=1",
+   "[2026.12.08-00.30.25:476][427]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Walk' looping=1 len=1.30s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Walk'",
+   "[2026.12.08-00.30.25:480][427]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Rain_Bed_Medium.wav: 1 ch, 48000 Hz, 10.00 s, 937 KB, source 16-bit -> 16-bit (looped)",
+   "[2026.12.08-00.30.25:481][427]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Stinger_Approach.wav: 1 ch, 48000 Hz, 3.40 s, 318 KB, source 16-bit -> 16-bit",
+   "[2026.12.08-00.30.25:482][427]LogGNLog: [GNLog] state -> EGNThreatAudioState::Stalk",
+   "[2026.12.08-00.30.25:482][427]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Stalk xfade=1 beds=[rain:Rain_Bed_Medium@-5.0dB][wind:Wind_Bed_Low@-6.0dB][room:Factory_RoomTone@-12.0dB] retiring=3 retiring_beds=[rain_out:Park_Ambience@-6.0dB][wind_out:Wind_Bed_Gusty@-5.0dB][room_out:Factory_RoomTone@-14.0dB] [music:MUS_Chase_1@-8.0dB] pool=12/12 cached=15/39.48MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.18s player_steps=104 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.30.25:514][430]LogGNLog: [GNLog] threat move request state=Stalk result=AlreadyAtGoal dest=(-2798,-4556,20) dist=369cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=already-there - acceptance radius already satisfied, so nothing was requested move=Idle partial=0 actor=(-2474,-4704,117) nav_agent=(-2474,-4704,19) nav_mesh=(-2474,-4704,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.26:530][511]LogGNLog: [GNLog] voice end id=grandpa_02 line=EGNVoiceLineId::Grandpa02",
+   "[2026.12.08-00.30.27:550][593]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-3166,-4234,20) dist=615cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=82 move=Moving partial=0 actor=(-2668,-4583,117) nav_agent=(-2668,-4583,19) nav_mesh=(-2668,-4583,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.29:679][766]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-3495,-3878,20) dist=614cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=3 move=Moving partial=0 actor=(-3048,-4288,117) nav_agent=(-3048,-4288,19) nav_mesh=(-3048,-4288,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.31:808][939]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-3784,-3489,20) dist=614cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=3 move=Moving partial=0 actor=(-3388,-3947,117) nav_agent=(-3388,-3947,19) nav_mesh=(-3388,-3947,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.34:615][ 67]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-3972,-3178,20) dist=568cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=2 move=Moving partial=0 actor=(-3644,-3632,117) nav_agent=(-3644,-3632,19) nav_mesh=(-3644,-3632,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.37:022][187]LogGNLog: [GNLog] threat move request state=Stalk result=AlreadyAtGoal dest=(-3972,-3178,20) dist=494cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=already-there - acceptance radius already satisfied, so nothing was requested folded_since_last_line=111 move=Idle partial=0 actor=(-3688,-3571,117) nav_agent=(-3688,-3571,19) nav_mesh=(-3688,-3571,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.39:188][360]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-4184,-2742,20) dist=614cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=50 move=Moving partial=0 actor=(-3883,-3269,117) nav_agent=(-3883,-3269,19) nav_mesh=(-3883,-3269,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.40:195][438]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.30.40:195][438]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1",
+   "[2026.12.08-00.30.40:195][438]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'",
+   "[2026.12.08-00.30.40:196][438]LogGNLog: [GNLog] state -> EGNThreatAudioState::Wander",
+   "[2026.12.08-00.30.40:196][438]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Wander xfade=1 beds=[rain:Park_Ambience@-6.0dB][wind:Wind_Bed_Low@-9.0dB][room:silent] retiring=2 retiring_beds=[rain_out:Rain_Bed_Medium@-5.0dB][room_out:Factory_RoomTone@-12.0dB] [music:MUS_Chase_1@-8.0dB] pool=12/12 cached=15/39.48MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.11s player_steps=125 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.30.40:259][443]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-129,3310,20) dist=7454cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-3998,-3060,117) nav_agent=(-3998,-3060,19) nav_mesh=(-3998,-3060,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.30.40:616][471]LogGNLog: [GNLog] threat state -> Stalk",
+   "[2026.12.08-00.30.40:616][471]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.30.40:616][471]LogGNLog: [GNLog] threat anim resolve state=Stalk seq=GN_Grandpa_Anim_GN_Endo_GN_Walk looping=1",
+   "[2026.12.08-00.30.40:616][471]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Walk' looping=1 len=1.30s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Walk'",
+   "[2026.12.08-00.30.40:617][471]LogGNLog: [GNLog] state -> EGNThreatAudioState::Stalk",
+   "[2026.12.08-00.30.40:617][471]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Stalk xfade=1 beds=[rain:Rain_Bed_Medium@-5.0dB][wind:Wind_Bed_Low@-6.0dB][room:Factory_RoomTone@-12.0dB] retiring=2 retiring_beds=[rain_out:Park_Ambience@-6.0dB][room_out:Factory_RoomTone@-12.0dB] [music:MUS_Chase_1@-8.0dB] pool=12/12 cached=15/39.48MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.19s player_steps=126 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.30.41:670][550]LogGNLog: [GNLog] voice end id=grandpa_02 line=EGNVoiceLineId::Grandpa02",
+   "[2026.12.08-00.30.54:624][644]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.30.54:624][644]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1",
+   "[2026.12.08-00.30.54:624][644]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'",
+   "[2026.12.08-00.30.54:625][644]LogGNLog: [GNLog] state -> EGNThreatAudioState::Wander",
+   "[2026.12.08-00.30.54:625][644]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Wander xfade=1 beds=[rain:Park_Ambience@-6.0dB][wind:Wind_Bed_Low@-9.0dB][room:silent] retiring=2 retiring_beds=[rain_out:Rain_Bed_Medium@-5.0dB][room_out:Factory_RoomTone@-12.0dB] [music:MUS_Chase_1@-8.0dB] pool=12/12 cached=15/39.48MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.00s player_steps=151 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.30.54:708][651]LogGNLog: [GNLog] threat state -> Stalk",
+   "[2026.12.08-00.30.54:708][651]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12",
+   "[2026.12.08-00.30.54:708][651]LogGNLog: [GNLog] threat anim resolve state=Stalk seq=GN_Grandpa_Anim_GN_Endo_GN_Walk looping=1",
+   "[2026.12.08-00.30.54:708][651]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Walk' looping=1 len=1.30s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Walk'",
+   "[2026.12.08-00.30.54:708][651]LogGNLog: [GNLog] state -> EGNThreatAudioState::Stalk",
+   "[2026.12.08-00.30.54:708][651]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Stalk xfade=1 beds=[rain:Rain_Bed_Medium@-5.0dB][wind:Wind_Bed_Low@-6.0dB][room:Factory_RoomTone@-12.0dB] retiring=2 retiring_beds=[rain_out:Park_Ambience@-6.0dB][room_out:Factory_RoomTone@-12.0dB] [music:MUS_Chase_1@-8.0dB] pool=12/12 cached=15/39.48MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.19s player_steps=152 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.30.55:767][741]LogGNLog: [GNLog] voice end id=grandpa_02 line=EGNVoiceLineId::Grandpa02",
+   "[2026.12.08-00.31.01:752][242]LogGNLog: [GNLog] BEAT name=HourMark gdd=GDD.md:87 music=none stinger=none sfx=none-no-clock-tick-asset voice=none played=0",
+   "[2026.12.08-00.31.01:752][242]LogGNLog: [GNLog] night clock hour=2 cue_hour=2 beat=HourMark played=0 night_hours=2.000",
+   "[2026.12.08-00.31.08:711][822]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.31.08:711][822]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1",
+   "[2026.12.08-00.31.08:711][822]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'",
+   "[2026.12.08-00.31.08:711][822]LogGNLog: [GNLog] state -> EGNThreatAudioState::Wander",
+   "[2026.12.08-00.31.08:711][822]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Wander xfade=1 beds=[rain:Park_Ambience@-6.0dB][wind:Wind_Bed_Low@-9.0dB][room:silent] retiring=2 retiring_beds=[rain_out:Rain_Bed_Medium@-5.0dB][room_out:Factory_RoomTone@-12.0dB] [music:MUS_Chase_1@-8.0dB] pool=12/12 cached=15/39.48MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.00s player_steps=179 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.31.10:531][969]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-233,2235,20) dist=1044cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-165,3272,116) nav_agent=(-165,3272,18) nav_mesh=(-165,3272,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.6 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.31.16:386][447]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-773,3942,20) dist=1746cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-229,2286,116) nav_agent=(-229,2286,18) nav_mesh=(-229,2286,20) agent_vs_mesh=2.0cm walkable=1 floor_impact_z=16.1 floor_normal_z=1.00 capsule_bottom_z=18.0 bottom_vs_mesh=-2.0cm",
+   "[2026.12.08-00.31.26:385][244]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-1292,3729,20) dist=569cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-757,3893,116) nav_agent=(-757,3893,18) nav_mesh=(-757,3893,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.5 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.31.29:432][474]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(-374,3052,20) dist=1115cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-1244,3743,116) nav_agent=(-1244,3743,18) nav_mesh=(-1244,3743,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.9 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.31.35:706][949]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(248,3508,20) dist=793cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-416,3084,116) nav_agent=(-416,3084,18) nav_mesh=(-416,3084,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.8 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.31.40:087][290]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(1432,1062,20) dist=2714cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(205,3481,116) nav_agent=(205,3481,18) nav_mesh=(205,3481,20) agent_vs_mesh=2.5cm walkable=1 floor_impact_z=15.3 floor_normal_z=1.00 capsule_bottom_z=17.5 bottom_vs_mesh=-2.5cm",
+   "[2026.12.08-00.32.00:850][964]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(342,2522,20) dist=2173cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(1927,1038,116) nav_agent=(1927,1038,18) nav_mesh=(1927,1038,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.7 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.32.01:747][ 35]LogGNLog: [GNLog] BEAT name=HourMark gdd=GDD.md:87 music=none stinger=none sfx=none-no-clock-tick-asset voice=none played=0",
+   "[2026.12.08-00.32.01:747][ 35]LogGNLog: [GNLog] night clock hour=3 cue_hour=3 beat=HourMark played=0 night_hours=3.000",
+   "[2026.12.08-00.32.01:747][ 35]LogGNLog: [GNLog] chase start beat=CHASE_2_TowerClimb trigger=clock-3.00h elapsed=180.0s player=(134,-3719,101) threat=(1949,1183,116) contact=5227cm threatState=Wander expectedState=Stalk pool=8.0s recovery=10.0s escape=0cm/1960cm lose=3000cm/2.0s gate=1",
+   "[2026.12.08-00.32.01:748][ 35]LogGNLog: [GNLog] chase lure beat=CHASE_2_TowerClimb loudness=2.00 reach=8000cm hearing_range=4000cm at=(134,-3719,101) count=2",
+   "[2026.12.08-00.32.01:819][ 35]LogGNLog: [GNLog] loaded E:/GNight/Audio/Music/MUS_Chase_2.wav: 2 ch, 48000 Hz, 60.00 s, 11250 KB, source 24-bit -> 16-bit (looped)",
+   "[2026.12.08-00.32.01:819][ 35]LogGNLog: Warning: [GNLog] music cache OVER CAP after trim: 65.9MB > 48.0MB, every remaining music clip is playing. The cap is a tuning value (MaxMusicCacheMb), not a hard limit.",
+   "[2026.12.08-00.32.01:819][ 35]LogGNLog: [GNLog] music cache trimmed evicted=0 live_protected=9 before=65.9MB after=65.9MB cap=48.0MB (evictable was 0.0MB)",
+   "[2026.12.08-00.32.01:824][ 35]LogGNLog: [GNLog] music bed clip='MUS_Chase_2' gain_db=-8.00 fade=4.00 ear=0 started=1 trim_db=0.00",
+   "[2026.12.08-00.32.01:824][ 35]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+   "[2026.12.08-00.32.01:824][ 35]LogGNLog: [GNLog] VOICE line=EGNVoiceLineId::Grandpa01 played=1",
+   "[2026.12.08-00.32.01:824][ 35]LogGNLog: [GNLog] BEAT name=ChaseTwoStart gdd=GDD.md:232 music=MUS_Chase_2@-8.0dB stinger=none sfx=none voice=EGNVoiceLineId::Grandpa01 played=1",
+   "[2026.12.08-00.32.01:831][ 36]LogGNLog: [GNLog] threat state -> Charge",
+   "[2026.12.08-00.32.01:831][ 36]LogGNLog: [GNLog] voice play id=grandpa_03 line=EGNVoiceLineId::Grandpa03 ordinal=13 lang=ru file=grandpa_03_ru.wav audio_s=1.5260 manifest_s=1.526 drift_ms=+0.00 subtitle_s=1.5260 component=1 playing=1 buffered_bytes=146496 chars=26",
+   "[2026.12.08-00.32.01:831][ 36]LogGNLog: [GNLog] threat anim resolve state=Charge seq=GN_Grandpa_Anim_GN_Endo_GN_Charge looping=1",
+   "[2026.12.08-00.32.01:831][ 36]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Charge' looping=1 len=1.47s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Charge'",
+   "[2026.12.08-00.32.01:832][ 36]LogGNLog: [GNLog] state -> EGNThreatAudioState::Charge",
+   "[2026.12.08-00.32.01:832][ 36]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Charge xfade=1 beds=[rain:Rain_Bed_Heavy@-3.0dB][wind:Wind_Bed_Gusty@-5.0dB][room:Factory_RoomTone@-14.0dB] retiring=3 retiring_beds=[rain_out:Park_Ambience@-6.0dB][wind_out:Wind_Bed_Low@-9.0dB][music_out:MUS_Chase_1@-8.0dB] [music:MUS_Chase_2@-8.0dB] pool=12/12 cached=16/72.44MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.00s player_steps=273 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.32.01:844][ 37]LogGNLog: [GNLog] chase sprint engaged stamina=8.00 pool=8.00 speed=400",
+   "[2026.12.08-00.32.02:484][ 87]LogGNLog: [GNLog] chase noise gait=sprint loudness=1.2375 sprintMult=3.00",
+   "[2026.12.08-00.32.03:366][157]LogGNLog: [GNLog] voice end id=grandpa_03 line=EGNVoiceLineId::Grandpa03",
+   "[2026.12.08-00.32.06:461][403]LogGNLog: [GNLog] threat move request state=Charge result=RequestSuccessful dest=(-244,-5440,20) dist=7937cm accept=220.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=2 move=Moving partial=0 actor=(339,2475,116) nav_agent=(339,2475,18) nav_mesh=(339,2475,20) agent_vs_mesh=2.2cm walkable=1 floor_impact_z=15.7 floor_normal_z=1.00 capsule_bottom_z=17.8 bottom_vs_mesh=-2.2cm",
+   "[2026.12.08-00.32.09:838][678]LogGNLog: [GNLog] chase sprint ended stamina=0.00 reason=exhausted",
+   "[2026.12.08-00.32.09:839][678]LogGNLog: [GNLog] chase stamina exhausted stamina=0.00 resumeAt=2.80",
+   "[2026.12.08-00.32.09:876][681]LogGNLog: [GNLog] chase noise gait=walk loudness=0.4125 sprintMult=3.00",
+   "[2026.12.08-00.32.13:361][962]LogGNLog: [GNLog] chase sprint recovered stamina=2.81 resumeAt=2.80",
+   "[2026.12.08-00.32.13:361][962]LogGNLog: [GNLog] chase sprint engaged stamina=2.81 pool=8.00 speed=400",
+   "[2026.12.08-00.32.13:424][967]LogGNLog: [GNLog] chase noise gait=sprint loudness=1.2375 sprintMult=3.00",
+   "[2026.12.08-00.32.13:835][  0]LogGNLog: [GNLog] threat state -> Wander",
+   "[2026.12.08-00.32.13:835][  0]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1",
+   "[2026.12.08-00.32.13:835][  0]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'",
+   "[2026.12.08-00.32.13:835][  0]LogGNLog: [GNLog] state -> EGNThreatAudioState::Wander",
+   "[2026.12.08-00.32.13:835][  0]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Wander xfade=1 beds=[rain:Park_Ambience@-6.0dB][wind:Wind_Bed_Low@-9.0dB][room:silent] retiring=3 retiring_beds=[rain_out:Rain_Bed_Heavy@-3.0dB][wind_out:Wind_Bed_Gusty@-5.0dB][room_out:Factory_RoomTone@-14.0dB] [music:MUS_Chase_2@-8.0dB] pool=12/12 cached=16/72.44MB spatial=1 ear=0 listener=GNCharacter_0 step_gate=0.10s player_steps=306 last_step_surface=EGNSurface::WetConcrete",
+   "[2026.12.08-00.32.16:167][188]LogGNLog: [GNLog] chase sprint ended stamina=0.00 reason=exhausted",
+   "[2026.12.08-00.32.16:167][188]LogGNLog: [GNLog] chase stamina exhausted stamina=0.00 resumeAt=2.80",
+   "[2026.12.08-00.32.16:205][191]LogGNLog: [GNLog] chase noise gait=walk loudness=0.4125 sprintMult=3.00",
+   "[2026.12.08-00.32.19:681][475]LogGNLog: [GNLog] chase sprint recovered stamina=2.80 resumeAt=2.80",
+   "[2026.12.08-00.32.19:681][475]LogGNLog: [GNLog] chase sprint engaged stamina=2.80 pool=8.00 speed=400",
+   "[2026.12.08-00.32.19:731][479]LogGNLog: [GNLog] chase noise gait=sprint loudness=1.2375 sprintMult=3.00",
+   "[2026.12.08-00.32.22:472][705]LogGNLog: [GNLog] chase sprint ended stamina=0.00 reason=exhausted",
+   "[2026.12.08-00.32.22:472][705]LogGNLog: [GNLog] chase stamina exhausted stamina=0.00 resumeAt=2.80",
+   "[2026.12.08-00.32.22:472][705]LogGNLog: [GNLog] chase noise gait=walk loudness=0.4125 sprintMult=3.00",
+   "[2026.12.08-00.32.25:986][  1]LogGNLog: [GNLog] chase sprint recovered stamina=2.80 resumeAt=2.80",
+   "[2026.12.08-00.32.25:986][  1]LogGNLog: [GNLog] chase sprint engaged stamina=2.80 pool=8.00 speed=400",
+   "[2026.12.08-00.32.26:011][  3]LogGNLog: [GNLog] chase noise gait=sprint loudness=1.2375 sprintMult=3.00",
+   "[2026.12.08-00.32.27:754][152]LogGNLog: [GNLog] chase sprint ended stamina=1.03 reason=chase-ended",
+   "[2026.12.08-00.32.27:755][152]LogGNLog: [GNLog] chase end beat=CHASE_2_TowerClimb outcome=Timeout elapsed=26.01s of 26.0s player=(-4572,-1166,101) threat=(2891,-1796,117) contact=7490cm threatState=Wander outOfContact=0.00s stamina=1.03/8.00 gate=0",
+   "[2026.12.08-00.32.27:883][163]LogGNLog: [GNLog] chase noise gait=walk loudness=0.4125 sprintMult=3.00",
+   "[2026.12.08-00.32.55:470][527]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(923,2450,150) dist=7736cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=97cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(-92,-5219,117) nav_agent=(-92,-5219,19) nav_mesh=(-92,-5219,20) agent_vs_mesh=0.8cm walkable=1 floor_impact_z=17.1 floor_normal_z=1.00 capsule_bottom_z=19.2 bottom_vs_mesh=-0.8cm",
+   "[2026.12.08-00.33.01:751][ 30]LogGNLog: [GNLog] BEAT name=HourMark gdd=GDD.md:87 music=none stinger=none sfx=none-no-clock-tick-asset voice=none played=0",
+   "[2026.12.08-00.33.01:752][ 30]LogGNLog: [GNLog] night clock hour=4 cue_hour=4 beat=HourMark played=0 night_hours=4.000",
+   "[2026.12.08-00.33.53:822][350]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(1022,3482,20) dist=1276cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(1015,2210,116) nav_agent=(1015,2210,18) nav_mesh=(1015,2210,20) agent_vs_mesh=2.4cm walkable=1 floor_impact_z=15.5 floor_normal_z=1.00 capsule_bottom_z=17.6 bottom_vs_mesh=-2.4cm",
+   "[2026.12.08-00.34.01:752][  4]LogGNLog: [GNLog] BEAT name=HourMark gdd=GDD.md:87 music=none stinger=none sfx=none-no-clock-tick-asset voice=none played=0",
+   "[2026.12.08-00.34.01:752][  4]LogGNLog: [GNLog] night clock hour=5 cue_hour=5 beat=HourMark played=0 night_hours=5.000",
+   "[2026.12.08-00.34.06:519][276]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(1499,3474,20) dist=520cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=95cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(989,3444,115) nav_agent=(989,3444,17) nav_mesh=(989,3444,20) agent_vs_mesh=2.9cm walkable=1 floor_impact_z=14.9 floor_normal_z=1.00 capsule_bottom_z=17.1 bottom_vs_mesh=-2.9cm",
+   "[2026.12.08-00.34.09:286][490]LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful dest=(323,873,20) dist=2833cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=95cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(1449,3471,115) nav_agent=(1449,3471,17) nav_mesh=(1449,3471,20) agent_vs_mesh=3.2cm walkable=1 floor_impact_z=14.6 floor_normal_z=1.00 capsule_bottom_z=16.8 bottom_vs_mesh=-3.2cm",
+   "[2026.12.08-00.35.01:802][661]LogGNLog: [GNLog] BEAT name=HourMark gdd=GDD.md:87 music=none stinger=none sfx=none-no-clock-tick-asset voice=none played=0",
+   "[2026.12.08-00.35.01:802][661]LogGNLog: [GNLog] night clock hour=6 cue_hour=5 beat=HourMark played=0 night_hours=6.000",
+   "[2026.12.08-00.35.01:802][661]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.010 event=OnNightSurvived",
+   "[2026.12.08-00.35.01:804][661]LogGNLog: Display: [GNLog] menu page=EGNMenuPage::NightResult lang=1 title='\u041d\u043e\u0447\u044c \u043f\u0435\u0440\u0435\u0436\u0438\u0442\u0430' rows=2",
+   "[2026.12.08-00.35.01:804][661]LogGNLog: [GNLog] menu widget visible=1 screen=NightResult",
+   "[2026.12.08-00.35.01:804][661]LogGNLog: [GNLog] menu state=NightResult paused=0 origin=Closed",
+   "[2026.12.08-00.35.01:818][661]LogGNLog: [GNLog] loaded E:/GNight/Audio/Music/STG_Win_Dawn.wav: 2 ch, 48000 Hz, 14.00 s, 2625 KB, source 24-bit -> 16-bit",
+   "[2026.12.08-00.35.01:819][661]LogGNLog: [GNLog] music cache trimmed evicted=1 live_protected=9 before=73.6MB after=40.6MB cap=48.0MB (evictable was 33.0MB)",
+   "[2026.12.08-00.35.01:821][661]LogGNLog: [GNLog] music one-shot clip='STG_Win_Dawn' gain_db=-3.00 pitch=1.00 played=1 trim_db=0.00",
+   "[2026.12.08-00.35.01:821][661]LogGNLog: [GNLog] BEAT name=DawnWin gdd=GDD.md:97 music=none stinger=STG_Win_Dawn@-3.0dB sfx=none voice=none played=1"
+  ]
+ },
+ "counts": {
+  "outcome": 1,
+  "chase_start": 2,
+  "chase_end": 2,
+  "threat_state": 13,
+  "threat_move": 27,
+  "cutscene": 4,
+  "music_bed": 2,
+  "music_oneshot": 2,
+  "voice_play": 15,
+  "voice_manifest": 2,
+  "subtitle": 18,
+  "playerstart": 3,
+  "autoplay": 5,
+  "map_load": 5,
+  "loggn": 273
+ },
+ "watcher": {
+  "polls": 356,
+  "skipped_bytes": 0
+ },
+ "finished": "2026-12-08 05:35:02"
+}

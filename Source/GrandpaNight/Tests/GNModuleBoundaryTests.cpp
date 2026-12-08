@@ -66,7 +66,7 @@ namespace GNModuleBoundaryPrivate
 	};
 
 	/**
-	 * Remove // to end-of-line and /* ... *\/ blocks, preserving newlines so that any later
+	 * Remove // to end-of-line and C-style block comments, preserving newlines so that any later
 	 * line-based reporting still points at the right line.
 	 *
 	 * THIS MUST RUN BEFORE ANY MODULE NAME IS EXTRACTED. See the file header: the Build.cs

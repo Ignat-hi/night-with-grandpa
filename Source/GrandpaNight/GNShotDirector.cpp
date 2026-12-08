@@ -6,6 +6,8 @@
 #include "Engine/EngineTypes.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/Actor.h" // complete AActor for the APawn* -> AActor* conversion at :636
+#include "GameFramework/Pawn.h"   // complete APawn: Casts.h:24 says it was only forward-declared
 #include "GameFramework/PlayerController.h"
 #include "GNVoiceSubsystem.h"
 
