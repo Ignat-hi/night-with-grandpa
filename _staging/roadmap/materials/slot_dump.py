@@ -5,17 +5,25 @@ slot_dump.py -- read-only per-slot material dump for the level-materials job (P1
 WHY THIS FILE EXISTS
 --------------------
 ingest_level_materials.py stage 5 writes the MESH asset's FStaticMaterial[0]
-MaterialInterface.  Stage 5b re-reads the 34 mesh assets.  Neither can see
+MaterialInterface.  Stage 5b re-reads every table mesh asset.  Neither can see
 per-actor OverrideMaterials, and a DRY report makes no slot claim at all.  This
 script is the instrument the design calls V5.3 + V5.4:
 
   * MESH ASSET TABLE -- every FStaticMaterial of every SM_* asset in
     /Game/Art/Tower and /Game/Art/Home, with the material actually in each slot.
-    This covers the 34 pipeline meshes and the 14 extra Tower props the ingest
-    does not own.
+    This covers every pipeline mesh in the ingest tables and the extra Tower
+    props the ingest does not own (SM_Tower_ShaftShell_V2 is the remaining one
+    after the 2026-12-08 table extension).
   * ACTOR TABLE -- every StaticMeshComponent slot of every actor in all four
     levels, with the component override resolved first.  That is the V5.4 blind
     spot: a correctly assigned mesh can still be overridden per actor.
+  * PHYSICAL MATERIAL TABLE (added 2026-12-08) -- the four floor meshes the
+    surface contract names, resolved through each slot's MATERIAL ASSET with the
+    engine's own getter.  The 2026-12-08 ingest repointed SM_Home_Ground from
+    M_Home_Courtyard_Gravel (which carries PM_GN_WetConcrete) to
+    M_Home_Courtyard (which carries none), silently turning ordinal 1 into 0
+    while every slot-PATH check in this file stayed green.  The expected roster
+    is parsed out of the C++ test, not duplicated here.
 
 EXPECTED MATERIAL
 -----------------
@@ -75,7 +83,9 @@ VERDICT LINES
   SLOT_DUMP VERDICT: PASS|FAIL ...      -- did the MEASUREMENT complete?
   SLOT_DUMP CONFORMANCE: PASS|NOT-YET   -- are engine / null / mismatch all
                                            zero on L_TowerNight + L_HomeDawn
-                                           and on the mesh assets?
+                                           and on the mesh assets, and does
+                                           every floor mesh still resolve to
+                                           its authored surface ordinal?
 A PRE-run baseline is expected to read CONFORMANCE: NOT-YET with the four
 documented deltas (design_materials.md 4.3).  POST-run acceptance requires
 CONFORMANCE: PASS plus the run's own INGEST_LEVEL_MATERIALS VERDICT: PASS.
@@ -85,6 +95,7 @@ import ast
 import io
 import json
 import os
+import re
 import sys
 import time
 import traceback
@@ -94,6 +105,7 @@ import unreal
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() \
     else r"E:\GNight\_staging\roadmap\materials"
 INGEST = r"E:\GNight\_staging\build\ingest_level_materials.py"
+PHYSMAT_TEST = r"E:\GNight\Source\GrandpaNight\Tests\GNPhysicalMaterialTests.cpp"
 
 MESH_FOLDERS = ("/Game/Art/Tower", "/Game/Art/Home")
 LEVELS = (
@@ -111,6 +123,7 @@ MISSING = object()
 PROBLEMS = []
 ROWS_MESH = []
 ROWS_ACTOR = []
+ROWS_PHYSMAT = []
 LEVEL_INFO = {}
 STATS = {
     "mesh_assets": 0, "mesh_slots": 0, "mesh_engine": 0, "mesh_null": 0,
@@ -120,6 +133,8 @@ STATS = {
     "actor_mismatch": 0, "actor_ok": 0, "actor_extra": 0,
     "override_actors": 0, "override_engine": 0, "unreadable": 0,
     "levels_ok": 0, "actor_path_fallback": 0, "location_unreadable": 0,
+    "physmat_roster": 0, "physmat_targets": 0, "physmat_ok": 0,
+    "physmat_fail": 0, "physmat_unreadable": 0,
 }
 
 # ------------------------------------------------------------------ stdout
@@ -232,7 +247,8 @@ def parse_ingest_tables(path):
             continue
         target = node.targets[0]
         if isinstance(target, ast.Name) and target.id in (
-                "ASSIGN", "BORROW", "FABRIC_ASSIGN", "CONTENT_ROOT"):
+                "ASSIGN", "BORROW", "FABRIC_ASSIGN", "CONTENT_ROOT",
+                "TOWER_MESHES", "HOME_MESHES"):
             value = literal(node.value, target.id)
             if value is not MISSING:
                 namespace[target.id] = value
@@ -264,8 +280,15 @@ def expected_table():
     borrow = namespace.get("BORROW") or {}
     fabric_assign = namespace.get("FABRIC_ASSIGN") or {}
     content_root = namespace.get("CONTENT_ROOT")
+    # The expected mesh count is the ingest's own inventory (TOWER_MESHES + HOME_MESHES),
+    # not a literal: the 2026-12-08 table extension moved it 34 -> 47 and a hardcoded
+    # number here would print a stale notice on every green run.
+    tower_meshes = namespace.get("TOWER_MESHES") or []
+    home_meshes = namespace.get("HOME_MESHES") or []
+    expected_mesh_count = len(tower_meshes) + len(home_meshes)
     if not assign:
-        problem("expected_table", "ASSIGN parsed empty -- expected 34 meshes")
+        problem("expected_table", "ASSIGN parsed empty -- expected %d meshes from the ingest "
+                "inventory" % expected_mesh_count)
         return None, None
     if not content_root:
         problem("expected_table", "CONTENT_ROOT parsed empty -- cannot resolve D_MAT")
@@ -296,9 +319,9 @@ def expected_table():
     P("EXPECTED_TABLE source=%s ASSIGN=%d BORROW=%d FABRIC_ASSIGN=%d D_MAT=%s fabric=%s"
       % (INGEST, len(assign), len(borrow), len(fabric_assign), d_mat,
          "1" if fabric else "0"))
-    if len(assign) != 34:
-        P("EXPECTED_TABLE_NOTE ASSIGN=%d (design_materials.md 3.1 says 34 meshes);"
-          " the table is the authority, this is a notice" % len(assign))
+    if expected_mesh_count and len(assign) != expected_mesh_count:
+        P("EXPECTED_TABLE_NOTE ASSIGN=%d (TOWER_MESHES+HOME_MESHES=%d);"
+          " the table is the authority, this is a notice" % (len(assign), expected_mesh_count))
     return expected, d_mat
 
 
@@ -349,6 +372,156 @@ def slot_fields(slot, where):
     name = read_prop(slot, "material_slot_name", where)
     material = read_prop(slot, "material_interface", where)
     return name, material
+
+
+# ------------------------------------------------------- physical materials
+
+
+def parse_physmat_roster(path):
+    """Parse the expected-surface table out of the C++ test.  No import, no copy.
+
+    The test's `Targets[]` is the single roster of (mesh, expected surface).  A
+    second hand-written copy here would be the "the help screen lies" defect
+    this project keeps re-finding, so the roster is read from its owner.
+    """
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            source = handle.read()
+    except OSError as exc:
+        return None, ["could not read %s: %s: %s" % (path, type(exc).__name__, exc)]
+    start = source.find("static const FTarget Targets[]")
+    if start < 0:
+        return None, ["%s has no `static const FTarget Targets[]` block" % path]
+    end = source.find("};", start)
+    if end < 0:
+        return None, ["the Targets[] block in %s has no closing `};`" % path]
+    pattern = re.compile(
+        r'\{\s*TEXT\("([^"]+)"\)\s*,\s*EGNSurfaceSlot::(\w+)\s*,\s*(-?\d+)\s*\}')
+    roster = []
+    for match in pattern.finditer(source[start:end]):
+        roster.append({"mesh_path": match.group(1),
+                       "slot": match.group(2),
+                       "expected_ordinal": int(match.group(3))})
+    if not roster:
+        return [], ["the Targets[] block in %s yielded no entries" % path]
+    return roster, []
+
+
+def enum_int(value):
+    """UE Python enums convert by .value; a plain int converts by int()."""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        pass
+    try:
+        return int(getattr(value, "value"))
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def read_physmat(material, where):
+    """Resolve a slot material's physical material through the ENGINE getter.
+
+    UMaterialInterface::GetPhysicalMaterial() is UFUNCTION(BlueprintCallable,
+    Engine/Public/Materials/MaterialInterface.h:757-758).  It is the same call
+    the C++ census makes, and it applies the two rules a raw field read would
+    miss: a UMaterialInstance with bOverridePhysMaterial=0 reports its parent's
+    surface (MaterialInstance.h:686-687, :751-753), and a null PhysMaterial
+    reports GEngine->DefaultPhysMaterial, i.e. ordinal 0.  The field read would
+    report "none" for both, which is a different claim.
+    """
+    if material is MISSING or material is None:
+        return None, None
+    getter = getattr(material, "get_physical_material", None)
+    if not callable(getter):
+        problem(where, "%s exposes no get_physical_material()"
+                % type(material).__name__)
+        return None, None
+    try:
+        phys = getter()
+    except Exception as exc:  # noqa: BLE001 -- the exception text is the receipt
+        problem(where, "get_physical_material raised %s: %s"
+                % (type(exc).__name__, exc))
+        return None, None
+    if phys is None:
+        return None, None
+    ordinal_raw = read_prop(phys, "surface_type", where)
+    if ordinal_raw is MISSING:
+        return phys, None
+    return phys, enum_int(ordinal_raw)
+
+
+def dump_physmat_targets():
+    P("")
+    P("=== PHYSICAL MATERIAL TABLE (V5.5, added 2026-12-08) ===")
+    roster, errors = parse_physmat_roster(PHYSMAT_TEST)
+    if roster is None:
+        for error in errors:
+            problem("physmat_roster", error)
+        return
+    STATS["physmat_roster"] = len(roster)
+    P("PHYSMAT_ROSTER source=%s targets=%d" % (PHYSMAT_TEST, len(roster)))
+    for entry in roster:
+        mesh_path = entry["mesh_path"]
+        where = short_name(mesh_path)
+        mesh = load_mesh(mesh_path)
+        if mesh is None:
+            bump(STATS, "physmat_unreadable")
+            continue
+        slots_raw = read_prop(mesh, "static_materials", where)
+        if slots_raw is MISSING or slots_raw is None:
+            if slots_raw is not MISSING:
+                problem(where, "static_materials read None")
+            bump(STATS, "physmat_unreadable")
+            continue
+        slots = list(slots_raw)
+        if not slots:
+            problem(where, "no render slot -- the floor-surface contract cannot resolve")
+            bump(STATS, "physmat_unreadable")
+            continue
+        slot_name, material = slot_fields(slots[0], "%s[0]" % where)
+        material_path = object_path(material) if material is not MISSING else None
+        phys, ordinal = read_physmat(material, "%s[0].physmat" % where)
+        phys_path = object_path(phys) if phys is not None else None
+        expected = entry["expected_ordinal"]
+        bump(STATS, "physmat_targets")
+        if ordinal is None:
+            verdict = "UNREADABLE"
+            bump(STATS, "physmat_unreadable")
+        elif ordinal == expected:
+            verdict = "OK"
+            bump(STATS, "physmat_ok")
+        else:
+            verdict = "MISMATCH"
+            bump(STATS, "physmat_fail")
+            P("PHYSMAT_FAIL %s slot 0 material=%s physmat=%s resolves ordinal %d,"
+              " expected %d (%s) -- the slot may have been repointed to a material"
+              " that does not carry the authored physical material"
+              % (mesh_path, material_path or "<null>",
+                 phys_path or "<engine default>", ordinal, expected, entry["slot"]))
+        ROWS_PHYSMAT.append({
+            "mesh": mesh_path,
+            "slot_index": 0,
+            "material_path": material_path,
+            "slot_name": None if slot_name is MISSING else str(slot_name),
+            "physmat_path": phys_path,
+            "resolved_ordinal": ordinal,
+            "expected_ordinal": expected,
+            "expected_surface": entry["slot"],
+            "verdict": verdict,
+        })
+        P("PHYSMAT %s | 0 | %s | %s | %s | ordinal=%s expected=%d | %s"
+          % (mesh_path, material_path or "<null>",
+             phys_path or "<engine default>",
+             "?" if slot_name is MISSING else slot_name,
+             "?" if ordinal is None else ordinal, expected, verdict))
+    measured = STATS["physmat_targets"]
+    if measured != len(roster):
+        problem("physmat_table", "measured %d of %d roster targets"
+                % (measured, len(roster)))
+    P("PHYSMAT_TOTAL targets=%d/%d ok=%d fail=%d unreadable=%d"
+      % (measured, len(roster), STATS["physmat_ok"], STATS["physmat_fail"],
+         STATS["physmat_unreadable"]))
 
 
 def dump_mesh_assets(expected):
@@ -680,6 +853,7 @@ def main():
         return
 
     dump_mesh_assets(expected)
+    dump_physmat_targets()
 
     # ONE load per level, sequential; no back-and-forth world swapping.
     for tag, map_path in LEVELS:
@@ -703,6 +877,7 @@ def main():
         and affected_null == 0
         and affected_mismatch == 0
         and STATS["override_engine"] == 0
+        and STATS["physmat_fail"] == 0
     )
 
     measurement_ok = (
@@ -711,6 +886,9 @@ def main():
         and STATS["pipeline_slot0_read"] == len(expected)
         and STATS["mesh_assets"] >= len(expected)
         and STATS["unreadable"] == 0
+        and STATS["physmat_roster"] > 0
+        and STATS["physmat_targets"] == STATS["physmat_roster"]
+        and STATS["physmat_unreadable"] == 0
         and len(PROBLEMS) == 0
     )
 
@@ -730,6 +908,7 @@ def main():
         "levels_info": LEVEL_INFO,
         "mesh_rows": ROWS_MESH,
         "actor_rows": ROWS_ACTOR,
+        "physmat_rows": ROWS_PHYSMAT,
         "measurement_ok": measurement_ok,
         "conformance_ok": conformance_ok,
     }
@@ -744,28 +923,35 @@ def main():
 
     P("TOTAL levels=%d/%d mesh_assets=%d pipeline=%d/%d mesh_slots=%d"
       " actor_slots=%d engine=%d null=%d mismatch=%d overrides=%d override_engine=%d"
-      " unreadable=%d problems=%d"
+      " unreadable=%d physmat=%d/%d physmat_fail=%d problems=%d"
       % (STATS["levels_ok"], len(LEVELS), STATS["mesh_assets"],
          STATS["pipeline_meshes_listed"], len(expected), STATS["mesh_slots"],
          STATS["actor_slots"], STATS["mesh_engine"] + STATS["actor_engine"],
          STATS["mesh_null"] + STATS["actor_null"],
          STATS["pipeline_mismatch"], STATS["override_actors"],
-         STATS["override_engine"], STATS["unreadable"], len(PROBLEMS)))
+         STATS["override_engine"], STATS["unreadable"],
+         STATS["physmat_targets"], STATS["physmat_roster"],
+         STATS["physmat_fail"], len(PROBLEMS)))
     P("SLOT_DUMP VERDICT: %s levels=%d/%d mesh_assets=%d pipeline=%d/%d"
-      " actor_slots=%d engine=%d null=%d mismatch=%d unreadable=%d problems=%d"
+      " actor_slots=%d engine=%d null=%d mismatch=%d unreadable=%d"
+      " physmat=%d/%d problems=%d"
       % ("PASS" if measurement_ok else "FAIL", STATS["levels_ok"], len(LEVELS),
          STATS["mesh_assets"], STATS["pipeline_meshes_listed"], len(expected),
          STATS["actor_slots"],
          STATS["mesh_engine"] + STATS["actor_engine"],
          STATS["mesh_null"] + STATS["actor_null"], STATS["pipeline_mismatch"],
-         STATS["unreadable"], len(PROBLEMS)))
+         STATS["unreadable"],
+         STATS["physmat_targets"], STATS["physmat_roster"], len(PROBLEMS)))
     P("SLOT_DUMP CONFORMANCE: %s scope=%s mesh_engine=%d mesh_null=%d"
       " pipeline_mismatch=%d pipeline_slot0_read=%d/%d affected_engine=%d"
       " affected_null=%d affected_mismatch=%d override_engine=%d"
+      " physmat_fail=%d physmat=%d/%d"
       % ("PASS" if conformance_ok else "NOT-YET", "+".join(AFFECTED_LEVELS),
          STATS["mesh_engine"], STATS["mesh_null"], STATS["pipeline_mismatch"],
          STATS["pipeline_slot0_read"], len(expected), affected_engine,
-         affected_null, affected_mismatch, STATS["override_engine"]))
+         affected_null, affected_mismatch, STATS["override_engine"],
+         STATS["physmat_fail"], STATS["physmat_targets"],
+         STATS["physmat_roster"]))
     P("DONE")
 
 

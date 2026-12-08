@@ -29,6 +29,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameUserSettings.h"
+// FKey is a value member of FGNInputRebind below, so this header needs the
+// real type rather than a forward declaration. InputCore is a PUBLIC
+// dependency of GrandpaNight (GrandpaNight.Build.cs), i.e. already on every
+// translation unit that includes this file.
+#include "InputCoreTypes.h"
 #include "GNGameUserSettings.generated.h"
 
 // Forward declarations for the audio tier surface. Deliberately NOT included:
@@ -449,6 +454,80 @@ enum class EGN_HDRCalibStep : uint8
 	Trim		UMETA(DisplayName = "3/3 - Trim"),
 	/** Every step recorded. Commit persists; there is nothing further to decide. */
 	Done		UMETA(DisplayName = "Done")
+};
+
+/**
+ * Subtitle size, the one accessibility setting this project can honestly offer.
+ *
+ * ⛔ WHY IT IS A DISCRETE ENUM AND NOT A SCALAR ROW (EGNScalarKind). A
+ * continuous scale was the obvious shape and it is blocked by a contract that
+ * already exists OUTSIDE this lane: NightWithGrandpa.Audio.VolumeRowsAreOnThe
+ * SettingsPage (Tests/GNAudioVolumeTests.cpp) pins GetScalarSettingRows() to
+ * exactly five rows with MusicVolume at index 3 and MasterVolume at index 4.
+ * Appending a sixth scalar would turn that test red for a reason that has
+ * nothing to do with audio, and editing that file is another lane's ownership.
+ * A discrete row costs nothing real: four steps cover the useful range, they
+ * are individually nameable in both languages, and the value is a stable
+ * ordinal that serialises as a plain uint8 in GameUserSettings.ini.
+ *
+ * ⛔ ORDINALS ARE DATA. Like every persisted enum in this file, members may be
+ * APPENDED and must never be renumbered: the ordinal is already written into
+ * GameUserSettings.ini on any machine that has run the build.
+ *
+ * The DEFAULT IS Normal, and a config that predates this setting (no key at
+ * all) resolves to it: the shipped 28 px subtitle, 1.0x. It is NOT ordinal 0 -
+ * Small is 0 - so the identity case is `Normal`, and every correction to this
+ * paragraph that claimed "Normal is 0" was wrong twice (the enum lists Small
+ * first and the multiplier table is keyed by the member, not by the number).
+ */
+UENUM(BlueprintType)
+enum class EGN_SubtitleScale : uint8
+{
+	/** 0.85x - for a viewer who wants the line out of the way. */
+	Small		UMETA(DisplayName = "Small (85%)"),
+	/** 1.0x - the shipped 28 px line, and the property's default value. Ordinal 1
+	 *  (Small is 0), which is what the menu row's selected index records. */
+	Normal		UMETA(DisplayName = "Normal (100%)"),
+	/** 1.2x. */
+	Large		UMETA(DisplayName = "Large (120%)"),
+	/** 1.45x - the largest step that still fits a 88 %-wide band on 720p. */
+	ExtraLarge	UMETA(DisplayName = "Extra Large (145%)")
+};
+
+/**
+ * One persisted verb-to-key remap, as GameUserSettings.ini stores it.
+ *
+ * ⛔ THIS IS THE PERSISTENCE, NOT THE BINDING. The live binding is a
+ * FEnhancedActionKeyMapping inside AGNCharacter's runtime mapping context, and
+ * nothing here touches it: UGNMenuSystem::ApplyRebindsToMappingContext is the
+ * single writer, and it runs at world initialisation and after every capture.
+ * The split matters because the character's mapping context is a runtime
+ * subobject - it does not exist when this file is read from disk - so the two
+ * cannot be the same record.
+ *
+ * ActionName is the UInputAction's own subobject name ("GNIA_Flashlight"),
+ * which is the identity AGNCharacter::ControlLegend() already uses and which
+ * the binding test pairs rows against. A pointer would serialise as a path
+ * into a transient object and would not survive a launch.
+ *
+ * Key is an FKey and serialises as (KeyName="G"); FKey is a reflected USTRUCT
+ * for exactly this reason. An empty ActionName is the invalid entry and is
+ * skipped by every reader.
+ */
+USTRUCT(BlueprintType)
+struct FGNInputRebind
+{
+	GENERATED_BODY()
+
+	/** The UInputAction subobject name, e.g. "GNIA_Flashlight". */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Input")
+	FName ActionName;
+
+	/** The key that replaces the authored default for that action. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Input")
+	FKey Key;
+
+	bool IsValid() const { return !ActionName.IsNone() && Key.IsValid(); }
 };
 
 /**
@@ -1597,6 +1676,50 @@ protected:
 	UPROPERTY(Config, EditAnywhere, Category = "Audio", meta = (ClampMin = "-24.0", ClampMax = "6.0", UIMin = "-24.0", UIMax = "6.0"))
 	float MusicLoudnessDb = 0.0f;
 
+	// --- subtitles ------------------------------------------------------------
+	//
+	// The reading-size knob for the one piece of on-screen text a player cannot
+	// turn off. See EGN_SubtitleScale above for why this is discrete and why
+	// Normal is the default while Small is ordinal 0. UGNSubtitleWidget reads it
+	// at draw time; the menu writes it through SetSubtitleScale, which is the
+	// only writer.
+	//
+	// ⚠ It does NOT go through ApplyGraphicsSettings. There is no cvar: the
+	// widget multiplies its own font size and band height, which is why a change
+	// takes effect on the next subtitle frame with no apply pass at all. The
+	// menu row still saves the config, so the value survives a relaunch.
+	UPROPERTY(Config, EditAnywhere, Category = "Interface")
+	EGN_SubtitleScale SubtitleScale = EGN_SubtitleScale::Normal;
+
+	// --- input remaps ---------------------------------------------------------
+	//
+	// The persisted half of the controls rebind screen. One entry per verb the
+	// player has changed; a verb with no entry uses the authored default from
+	// AGNCharacter::ControlLegend().
+	//
+	// ⛔ WHY A PERSISTED ARRAY AND NOT UEnhancedInputUserSettings. The engine's
+	// own runtime rebinding surface (UEnhancedInputUserSettings) only manages
+	// mappings that are PLAYER-MAPPABLE, and player-mappable metadata is
+	// editor-authored: FEnhancedActionKeyMapping::IsPlayerMappable() returns
+	// true only when GetPlayerMappableKeySettings() is non-null, and the
+	// settings object is a protected member of both the mapping and the action
+	// with no public setter (EnhancedActionKeyMapping.h:52-71,
+	// InputAction.h's protected PlayerMappableKeySettings). This project builds
+	// its actions and its mapping context in C++ at runtime
+	// (GNCharacter.cpp:233-331), so every mapping is non-mappable and the
+	// engine's registry skips it (EnhancedInputUserSettings.cpp:1631-1730:
+	// RegisterKeyMappingsToProfile tests IsPlayerMappable() and `continue`s).
+	// What the engine DOES support on a runtime-built context is mutation plus a
+	// rebuild - UInputMappingContext::GetMapping(Index) returns a mutable
+	// FEnhancedActionKeyMapping& (InputMappingContext.h:220), FKey is a public
+	// UPROPERTY on it (:105-107), and
+	// IEnhancedInputSubsystemInterface::RequestRebuildControlMappings
+	// (EnhancedInputSubsystemInterface.h:336) is the sanctioned "this changed,
+	// re-apply it" call. That is the mechanism this array feeds. Receipt:
+	// _staging/roadmap/w17_ui2_receipt.md.
+	UPROPERTY(Config, EditAnywhere, Category = "Input")
+	TArray<FGNInputRebind> InputRebinds;
+
 	/**
 	 * Which imported audio asset set the game plays from.
 	 *
@@ -1742,6 +1865,66 @@ protected:
 
 	static float GetMinMusicLoudnessDb() { return -24.0f; }
 	static float GetMaxMusicLoudnessDb() { return 6.0f; }
+
+	// --- subtitle size --------------------------------------------------------
+	//
+	// See EGN_SubtitleScale and the SubtitleScale property block. The multiplier
+	// is a STATIC pure function so the widget can turn an ordinal into a size
+	// without a settings object (an editor preview has none), and so a test can
+	// pin the table without constructing anything.
+
+	/** Write the persisted subtitle size. Clamped to the enum's range: a config
+	 *  from a newer build must not become an out-of-range ordinal that the
+	 *  multiplier table silently treats as Normal. */
+	UFUNCTION(BlueprintCallable, Category = "Interface")
+	void SetSubtitleScale(EGN_SubtitleScale Scale);
+
+	UFUNCTION(BlueprintPure, Category = "Interface")
+	EGN_SubtitleScale GetSubtitleScale() const { return SubtitleScale; }
+
+	/** Font/box multiplier for a scale step. Normal is exactly 1.0 - the
+	 *  shipped 28 px line - so a machine that has never seen this setting
+	 *  renders the subtitles it always rendered. */
+	UFUNCTION(BlueprintPure, Category = "Interface")
+	static float GetSubtitleScaleMultiplier(EGN_SubtitleScale Scale);
+
+	/** Convenience: the multiplier for the CURRENT value. Plain C++, NOT a
+	 *  UFUNCTION: UHT registers reflected functions by name, so a second
+	 *  GetSubtitleScaleMultiplier inside one UCLASS is a UHT error even with a
+	 *  different signature. The static overload above is the reflected one;
+	 *  every caller of this form is C++ (GNSubtitleWidget.cpp:113, tests). */
+	float GetSubtitleScaleMultiplier() const { return GetSubtitleScaleMultiplier(SubtitleScale); }
+
+	// --- persisted input remaps ----------------------------------------------
+	//
+	// The storage side of the controls rebind screen. NONE of these touches the
+	// live mapping context: UGNMenuSystem::ApplyRebindsToMappingContext is the
+	// single writer, and it must run after a change for the binding to move.
+	// Keeping the split here means a test can exercise persistence without a
+	// pawn, and a rebind screen can exercise the binding without a save.
+
+	/** All stored remaps, including entries for verbs this build no longer has
+	 *  (a stale entry is ignored by the applier rather than deleted, so a
+	 *  temporary removal of a verb does not erase a player's choice).
+	 *
+	 *  Plain C++ rather than a UFUNCTION: UHT does not support a reference
+	 *  return type, and a by-value copy of the whole array on every menu refresh
+	 *  is the thing this accessor exists to avoid. */
+	const TArray<FGNInputRebind>& GetInputRebinds() const { return InputRebinds; }
+
+	/** Store one remap, replacing any existing entry for the same verb.
+	 *  Does NOT save; the caller owns when the ini is written. */
+	UFUNCTION(BlueprintCallable, Category = "Input")
+	void SetInputRebind(FName ActionName, FKey Key);
+
+	/** The stored key for one verb, or false when the player has not changed
+	 *  it. An invalid stored key is NOT returned as a binding. */
+	UFUNCTION(BlueprintPure, Category = "Input")
+	bool FindInputRebind(FName ActionName, FKey& OutKey) const;
+
+	/** Drop every stored remap, returning every verb to its authored default. */
+	UFUNCTION(BlueprintCallable, Category = "Input")
+	void ClearInputRebinds();
 
 	// --- audio quality tier ---------------------------------------------------
 	//

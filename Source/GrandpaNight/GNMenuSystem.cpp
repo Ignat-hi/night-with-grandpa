@@ -119,6 +119,20 @@
 #include "GNNitCalibration.h"
 #include "GrandpaNightGameMode.h"
 #include "GameFramework/PlayerController.h"
+// The controls rebind screen reads AGNCharacter::ControlLegend() and mutates the
+// character's own runtime mapping context. READ-ONLY on the character: this file
+// never edits GNCharacter, it only walks the table the character's constructor
+// publishes and rewrites key fields on the context the character built.
+#include "Character/GNCharacter.h"
+// Enhanced Input: the local-player subsystem is what owns the applied mapping
+// contexts and what can rebuild them, and the mapping-context header is what
+// makes GetMapping()/FEnhancedActionKeyMapping concrete (see the rebind section
+// at the end of this file for the engine citations).
+#include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "EnhancedInputLibrary.h"   // RequestRebuildControlMappingsUsingContext
+#include "Engine/LocalPlayer.h"
 #include "GenericPlatform/GenericWindow.h"
 #include "HAL/PlatformMisc.h"
 #include "HAL/IConsoleManager.h"   // the before/after cvar receipt below
@@ -260,6 +274,7 @@ namespace GNMenuPrivate
 		case EGNMenuScreen::MainMenu:    return EGNMenuPage::MainMenu;
 		case EGNMenuScreen::PauseMenu:   return EGNMenuPage::PauseMenu;
 		case EGNMenuScreen::Settings:    return EGNMenuPage::Settings;
+		case EGNMenuScreen::Controls:    return EGNMenuPage::Controls;
 		case EGNMenuScreen::NightResult: return EGNMenuPage::NightResult;
 		case EGNMenuScreen::Closed:
 		default:
@@ -487,6 +502,8 @@ const TCHAR* UGNMenuSystem::GNMenuActionName(EGNMenuAction Action)
 	case EGNMenuAction::Back:				return TEXT("Back");
 	case EGNMenuAction::NitsCalibration:	return TEXT("NitsCalibration");
 	case EGNMenuAction::ReturnToMenu:		return TEXT("ReturnToMenu");
+	case EGNMenuAction::OpenControls:		return TEXT("OpenControls");
+	case EGNMenuAction::ResetRebinds:		return TEXT("ResetRebinds");
 	case EGNMenuAction::None:
 		// ⛔ None is a KNOWN value of THIS build, not a value from a newer one.
 		// It is what every refusal that is not about a menu action passes
@@ -508,6 +525,7 @@ const TCHAR* UGNMenuSystem::GNMenuScreenName(EGNMenuScreen Screen)
 	case EGNMenuScreen::MainMenu:	return TEXT("MainMenu");
 	case EGNMenuScreen::PauseMenu:	return TEXT("PauseMenu");
 	case EGNMenuScreen::Settings:	return TEXT("Settings");
+	case EGNMenuScreen::Controls:	return TEXT("Controls");
 	case EGNMenuScreen::NightResult:	return TEXT("NightResult");
 	}
 	return TEXT("Unknown");
@@ -534,6 +552,7 @@ const TCHAR* UGNMenuSystem::GNSettingKindName(EGNSettingKind Kind)
 	case EGNSettingKind::Reflex:				return TEXT("Reflex");
 	case EGNSettingKind::Nanite:				return TEXT("Nanite");
 	case EGNSettingKind::PathTracing:			return TEXT("PathTracing");
+	case EGNSettingKind::SubtitleScale:			return TEXT("SubtitleScale");
 	}
 	return TEXT("Unknown");
 }
@@ -727,6 +746,12 @@ void UGNMenuSystem::Initialize(FSubsystemCollectionBase& Collection)
 			{
 				TryApplyPendingState();
 			}
+			// A travel (or a fresh PIE start) builds a new pawn, and the pawn's
+			// constructor builds a fresh mapping context from the authored
+			// defaults. Re-apply the player's remaps here. The pawn may not be
+			// spawned yet at this instant, in which case this returns false and
+			// the menu-open calls cover it; the call is cheap and idempotent.
+			ApplyInputRebinds();
 		});
 
 	UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu subsystem up screen=Closed pending=0"));
@@ -823,6 +848,12 @@ void UGNMenuSystem::OpenMainMenu()
 {
 	SettingsOriginScreen = EGNMenuScreen::MainMenu;
 	SetScreen(EGNMenuScreen::MainMenu);
+	// The front end is the first thing up in a session, and it is presented
+	// after the pawn exists (GrandpaNightGameMode::BeginPlay spawns, then
+	// PresentMainMenu). Applying here means a player's saved remap is in force
+	// before the first frame of gameplay rather than at the first settings
+	// visit. No-op when there is nothing stored.
+	ApplyInputRebinds();
 }
 
 void UGNMenuSystem::OpenPauseMenu()
@@ -876,6 +907,37 @@ void UGNMenuSystem::OpenSettings()
 		: EGNMenuScreen::MainMenu;
 
 	SetScreen(EGNMenuScreen::Settings);
+
+	// Settings is where the model learns what the player has already changed, and
+	// it is the page whose Back row the rebind screen returns to. Re-applying the
+	// live remaps here costs one walk over ten bindings and closes the one gap
+	// the world-init hook cannot: a pawn that spawned after the world was
+	// initialised.
+	ApplyInputRebinds();
+}
+
+void UGNMenuSystem::OpenControls()
+{
+	// ONLY from Settings, and the refusal is not ceremony. The controls screen's
+	// Back goes to Settings and Settings' Back goes to SettingsOriginScreen; an
+	// entry from anywhere else would leave the origin pointing at a menu the
+	// player never opened the settings page from.
+	if (ActiveScreen != EGNMenuScreen::Settings)
+	{
+		LogRefusal(EGNMenuAction::OpenControls, TEXT("OpenControls"), TEXT("not-on-settings"));
+		return;
+	}
+
+	// Arming a capture is meaningless across a page change; SetScreen's guard
+	// would clear it, but clearing it here keeps the log line truthful about
+	// what the player did.
+	CancelRebind();
+
+	// The rows show the CURRENT keys, so the live context and the model are
+	// reconciled before the page is built.
+	ApplyInputRebinds();
+
+	SetScreen(EGNMenuScreen::Controls);
 }
 
 void UGNMenuSystem::OpenNightResult(EGNMenuResult Result)
@@ -1053,6 +1115,25 @@ void UGNMenuSystem::BackFromSettings()
 	OpenMainMenu();
 }
 
+void UGNMenuSystem::BackFromControls()
+{
+	if (ActiveScreen != EGNMenuScreen::Controls)
+	{
+		LogRefusal(EGNMenuAction::Back, TEXT("BackFromControls"), TEXT("not-on-controls"));
+		return;
+	}
+
+	// Disarm BEFORE the screen change. SetScreen also clears it, but a capture
+	// that survived into the settings page for even one frame could swallow the
+	// keypress that was meant to leave the page.
+	CancelRebind();
+
+	// SettingsOriginScreen is deliberately untouched: Controls is a child of
+	// Settings, so one Back returns to Settings and the NEXT Back still reaches
+	// whichever menu the settings page was opened from.
+	SetScreen(EGNMenuScreen::Settings);
+}
+
 void UGNMenuSystem::ToggleMenuFromEscape()
 {
 	// ⛔ THE POLICY LIVES HERE AND NOWHERE ELSE. GNCharacter::HandleMenuToggle
@@ -1078,6 +1159,16 @@ void UGNMenuSystem::ToggleMenuFromEscape()
 		UE_LOG(LogGNLog, Display,
 			TEXT("[GNLog] menu escape screen=Settings action=BackFromSettings"));
 		BackFromSettings();
+		break;
+
+	case EGNMenuScreen::Controls:
+		// Esc is "back" here for the same reason it is on Settings. While a row
+		// is capturing, Escape is consumed by the row's own key handler as a
+		// CANCEL (UGNMenuRowWidget::NativeOnKeyDown), so this arm only sees the
+		// key when nothing is armed.
+		UE_LOG(LogGNLog, Display,
+			TEXT("[GNLog] menu escape screen=Controls action=BackFromControls"));
+		BackFromControls();
 		break;
 
 	case EGNMenuScreen::PauseMenu:
@@ -1152,8 +1243,20 @@ void UGNMenuSystem::TriggerAction(EGNMenuAction Action)
 		OpenNitsCalibration();
 		break;
 
+	case EGNMenuAction::OpenControls:
+		OpenControls();
+		break;
+
+	case EGNMenuAction::ResetRebinds:
+		ResetRebinds();
+		break;
+
 	case EGNMenuAction::Back:
-		if (ActiveScreen == EGNMenuScreen::Settings)
+		if (ActiveScreen == EGNMenuScreen::Controls)
+		{
+			BackFromControls();
+		}
+		else if (ActiveScreen == EGNMenuScreen::Settings)
 		{
 			BackFromSettings();
 		}
@@ -1174,6 +1277,16 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 {
 	const bool bChanged = (ActiveScreen != NewScreen);
 	ActiveScreen = NewScreen;
+
+	// A capture only means anything on the controls screen. Leaving that screen
+	// by ANY route (Back, Escape, CloseMenu, a travel) disarms it here, because
+	// this function is the single writer of ActiveScreen: an armed capture that
+	// outlived its page would eat the next keypress on whatever page came next.
+	if (NewScreen != EGNMenuScreen::Controls && !RebindCaptureAction.IsNone())
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu rebind capture cancelled reason=left-controls-screen"));
+		RebindCaptureAction = NAME_None;
+	}
 
 	if (bChanged)
 	{
@@ -1287,6 +1400,10 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 
 	case EGNMenuScreen::Settings:
 		OnSettingsShown();
+		break;
+
+	case EGNMenuScreen::Controls:
+		OnControlsShown();
 		break;
 
 	case EGNMenuScreen::NightResult:
@@ -2025,7 +2142,14 @@ TArray<EGNSettingKind> UGNMenuSystem::GetDiscreteSettingRows() const
 		// row that can never be chosen.
 		EGNSettingKind::Reflex,
 		EGNSettingKind::Nanite,
-		EGNSettingKind::PathTracing
+		EGNSettingKind::PathTracing,
+		// ⛔ APPENDED LAST, ordinal 17, for the same reason the three above are:
+		// the ordinal is persisted in GameUserSettings.ini on player disks and
+		// must not move. It is an INTERFACE row rather than a graphics one and
+		// reads oddly after a greyed Path Tracing row - accepted deliberately,
+		// because appending to the LIST as well as the enum is what keeps a
+		// saved ordinal and a screen position from ever disagreeing.
+		EGNSettingKind::SubtitleScale
 	};
 }
 
@@ -2583,6 +2707,30 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 		Row.Blocker = EGNSettingBlocker::NotInThisBuild;
 		break;
 	}
+
+	case EGNSettingKind::SubtitleScale:
+	{
+		// Four named steps, straight from the enum that persists them. No
+		// hardware probe and no blocker: the only thing this row needs in order
+		// to work is a subtitle widget, and that is a class this build always
+		// has. It is therefore the one row on the page that cannot be greyed.
+		const int32 MaxOrdinal = static_cast<int32>(EGN_SubtitleScale::ExtraLarge);
+		for (int32 Ordinal = 0; Ordinal <= MaxOrdinal; ++Ordinal)
+		{
+			Row.OptionValues.Add(Ordinal);
+		}
+		Row.SelectedIndex = GNMenuPrivate::FindIndex(Row.OptionValues,
+			static_cast<int32>(Settings->GetSubtitleScale()));
+		if (Row.SelectedIndex == INDEX_NONE)
+		{
+			// A config from a newer build can carry an ordinal this one does not
+			// know. The settings class's own reader falls back to Normal, so the
+			// row shows what is actually in effect rather than "not set".
+			Row.SelectedIndex = GNMenuPrivate::FindIndex(Row.OptionValues,
+				static_cast<int32>(EGN_SubtitleScale::Normal));
+		}
+		break;
+	}
 	} // <- the switch terminator. It used to sit here, right after HDROutput's
 	// break, and stayed there when the Nanite and PathTracing cases were appended
 	// BELOW it - so both new cases were outside the switch and MSVC reported
@@ -2806,6 +2954,34 @@ Settings.SetHDROutput(Value != 0, Settings.GetPeakNits());
 		LogRefusal(EGNMenuAction::None, What,
 			TEXT("no-cvar-to-write-path-tracing-is-a-view-mode-in-5.8"));
 		return false;
+
+	case EGNSettingKind::SubtitleScale:
+	{
+		// ⛔ THIS ARM RETURNS EARLY, AND THE EARLY RETURN IS THE DESIGN.
+		// Every other row's value is a cvar, so the shared tail (ApplyAndSave →
+		// DidLastApplyTakeEffect) is what makes it live. This row writes no
+		// cvar: UGNSubtitleWidget polls UGNGameUserSettings::SubtitleScale on
+		// its next tick and rescales itself, so the SAVE is the whole effect.
+		// Letting it fall into the shared tail would also give it a false
+		// failure channel - DidLastApplyTakeEffect reports the last GRAPHICS
+		// apply, and a graphics cvar refused elsewhere on the machine would make
+		// a font-size click report "apply-did-not-take-effect".
+		const int32 MaxOrdinal = static_cast<int32>(EGN_SubtitleScale::ExtraLarge);
+		if (Value < 0 || Value > MaxOrdinal)
+		{
+			LogRefusal(EGNMenuAction::None, What, TEXT("subtitle-scale-ordinal-out-of-range"));
+			return false;
+		}
+
+		Settings.SetSubtitleScale(static_cast<EGN_SubtitleScale>(Value));
+		// SaveSettings rather than ApplyAndSaveSettings: nothing in
+		// ApplyNonResolutionSettings reads this field, so applying the graphics
+		// stack would be work with no consumer.
+		Settings.SaveSettings();
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu setting row=%s value=%d applied=1"),
+			What, Value);
+		return true;
+	}
 	} // <- the switch terminator, and the SECOND misplaced brace of the same two.
 	// See the note on the matching brace at the end of DescribeSetting: this one
 	// also stayed behind after HDROutput when the two cases were appended below
@@ -3279,3 +3455,478 @@ static FAutoConsoleCommand GNNightAutoplayCmd(
 			UE_LOG(LogGNLog, Log, TEXT("[GNLog] autoplay already armed, ignoring the repeat"));
 		}
 	}));
+// ===========================================================================
+// Controls rebind
+//
+// WHY THIS LAYER EXISTS, and it is an engine fact rather than a preference.
+// UE 5.9 ships a player-facing rebinding system, UEnhancedInputUserSettings, and
+// it cannot serve this project. That system only manages mappings whose
+// FEnhancedActionKeyMapping::IsPlayerMappable() is true, which requires the
+// mapping's PlayerMappableKeySettings (protected, editor-authored) and, for an
+// action-level default, UInputAction::PlayerMappableKeySettings; its registration
+// walk explicitly SKIPS everything else
+// (EnhancedInputUserSettings.cpp:1631-1730). Every action and mapping in this
+// game is built in C++ at pawn construction (GNCharacter.cpp:233-331), so no
+// mapping carries that metadata and the registry would see an empty action set.
+//
+// What the engine DOES expose is enough for a real runtime remap, and it is
+// what this file uses:
+//   UInputMappingContext::GetMapping(int32) returns a MUTABLE
+//     FEnhancedActionKeyMapping& (InputMappingContext.h:220), and
+//     FEnhancedActionKeyMapping::Key is a public UPROPERTY
+//     (EnhancedActionKeyMapping.h:105-107).
+//   UEnhancedInputLibrary::RequestRebuildControlMappingsUsingContext is the
+//     rebuild call the plugin actually ships (EnhancedInputLibrary.h:37); it
+//     filters to subsystems whose HasMappingContext() names the edited context
+//     and forwards to IEnhancedInputSubsystemInterface::
+//     RequestRebuildControlMappings (EnhancedInputSubsystemInterface.h:336).
+//     ⛔ InputMappingContext.h:217 tells you to call
+//     RequestRebuildControlMappingsForContext - a function that exists nowhere
+//     in the 5.9 source. The comment is stale; the compiler is the authority.
+//
+// Editing the mapping IN PLACE is deliberate: unmapping and re-mapping would
+// drop the mapping's Triggers and Modifiers, and AGNCharacter's movement
+// mappings carry swizzles and negations that turn one 2D axis into W/S/A/D.
+// A remap that silently removes strafing is worse than no remap at all.
+//
+// WHERE IT IS APPLIED. Not on the class default object: FObjectInitializer's
+// subobject instancing only copies CDO subobjects for Blueprint-generated
+// classes (UObjectGlobals.cpp:4435, call site :4329; bInitPropsWithArchetype
+// requires CLASS_CompiledFromBlueprint), and AGNCharacter is native, so its
+// instances re-run the constructor and build a fresh IMC. The target is
+// therefore the LIVE pawn's own DefaultMappingContext, resolved through the
+// local player controller, at world initialisation and at every menu open.
+// ===========================================================================
+
+namespace
+{
+	/** A verb is editable when the authored table gives it exactly one key, that
+	 *  key is a keyboard key, and no OTHER owner publishes that key.
+	 *
+	 *  Data-derived on purpose: the moment a verb gains or loses a binding in
+	 *  AGNCharacter::ControlLegend this predicate follows it, so the fixed set
+	 *  cannot drift from the table that binds. The two exclusions are named
+	 *  because each would be a real defect if it were editable:
+	 *
+	 *  GNIA_Menu (Escape) is the way OUT of every screen. A player who rebinds
+	 *  it to a key the game does not route, or to a key another verb owns, can
+	 *  lock themselves in a paused world.
+	 *
+	 *  GNIA_Interact (R) is published through AGNCharacter::GetInteractKey(),
+	 *  a static that returns the literal EKeys::R and is read by the note
+	 *  actor's prompt as well as by the MapKey call. Rebinding the action would
+	 *  leave the prompt naming R while the pawn listened for something else -
+	 *  exactly the "the help screen lies" defect the legend test exists to
+	 *  prevent. It becomes rebindable the day that key has a runtime owner.
+	 *
+	 *  Multi-key verbs (Move's eight mappings, Look's Mouse2D) are excluded by
+	 *  the arity test rather than by name: a single captured key cannot express
+	 *  them, and the screen shows them as fixed.
+	 */
+	bool IsVerbRebindable(const FGNControlLegendRow& Row)
+	{
+		if (Row.ActionName == FName(TEXT("GNIA_Menu")))
+		{
+			return false;
+		}
+
+		if (Row.ActionName == FName(TEXT("GNIA_Interact")))
+		{
+			return false;
+		}
+
+		if (Row.MappedKeys.Num() != 1)
+		{
+			return false;
+		}
+
+		return UGNMenuSystem::IsKeyboardRebindKey(Row.MappedKeys[0]);
+	}
+
+	const TCHAR* RebindResultName(EGN_RebindResult Result)
+	{
+		switch (Result)
+		{
+		case EGN_RebindResult::NoCapture:           return TEXT("no-capture");
+		case EGN_RebindResult::Applied:             return TEXT("applied");
+		case EGN_RebindResult::Swapped:             return TEXT("swapped");
+		case EGN_RebindResult::RefusedSameKey:      return TEXT("refused-same-key");
+		case EGN_RebindResult::RefusedReserved:     return TEXT("refused-reserved");
+		case EGN_RebindResult::RefusedInUse:        return TEXT("refused-in-use");
+		case EGN_RebindResult::RefusedNotRebindable:return TEXT("refused-not-rebindable");
+		case EGN_RebindResult::RefusedNotAKey:      return TEXT("refused-not-a-key");
+		}
+
+		return TEXT("unknown");
+	}
+}
+
+bool UGNMenuSystem::IsKeyboardRebindKey(FKey Key)
+{
+	if (!Key.IsValid())
+	{
+		return false;
+	}
+
+	// FKey::IsKeyboardKey() does not exist in 5.9 (checked against the installed
+	// tree: InputCoreTypes.h has IsGamepadKey/IsMouseButton/IsFloatAxis/
+	// IsDigitalAxis/IsGesture, not IsKeyboardKey). The registry's own category
+	// is the supported discriminator: EKeys::GetKeyDetails returns the
+	// FKeyDetails record (InputCoreTypes.h:773), GetMenuCategory() is its
+	// grouping (InputCoreTypes.h:762), and keyboard keys get the keyboard
+	// category by default (InputCoreTypes.cpp:491-507). A key the registry does
+	// not know has no details and is refused, which is the safe direction.
+	const TSharedPtr<FKeyDetails> Details = EKeys::GetKeyDetails(Key);
+	return Details.IsValid() && Details->GetMenuCategory() == EKeys::NAME_KeyboardCategory;
+}
+
+TArray<FGNVerbBinding> UGNMenuSystem::GetVerbBindings() const
+{
+	// The legend is the only source of verbs AND of the authored keys, so the
+	// controls screen cannot print a key the pawn does not listen for.
+	const TArray<FGNControlLegendRow>& Legend = AGNCharacter::ControlLegend();
+	const UGNGameUserSettings* const Settings = ResolveSettings();
+
+	TArray<FGNVerbBinding> Out;
+	Out.Reserve(Legend.Num());
+
+	for (const FGNControlLegendRow& Row : Legend)
+	{
+		FGNVerbBinding Binding;
+		Binding.ActionName = Row.ActionName;
+		Binding.VerbEn = Row.VerbEn;
+		Binding.VerbRu = Row.VerbRu;
+		Binding.DefaultCaps = Row.Keys;
+		Binding.DefaultCapsRu = Row.KeysRu;
+		Binding.DefaultKeys = Row.MappedKeys;
+		Binding.Keys = Row.MappedKeys;
+		Binding.bRebindable = IsVerbRebindable(Row);
+
+		if (Binding.bRebindable && Settings != nullptr)
+		{
+			FKey Stored;
+			if (Settings->FindInputRebind(Row.ActionName, Stored) && IsKeyboardRebindKey(Stored))
+			{
+				Binding.Keys[0] = Stored;
+			}
+		}
+
+		Out.Add(MoveTemp(Binding));
+	}
+
+	return Out;
+}
+
+bool UGNMenuSystem::BeginRebind(FName ActionName)
+{
+	if (ActiveScreen != EGNMenuScreen::Controls)
+	{
+		LogRefusal(EGNMenuAction::None, TEXT("BeginRebind"), TEXT("not-on-controls"));
+		return false;
+	}
+
+	TArray<FGNVerbBinding> Bindings = GetVerbBindings();
+	for (const FGNVerbBinding& Binding : Bindings)
+	{
+		if (Binding.ActionName != ActionName)
+		{
+			continue;
+		}
+
+		if (!Binding.bRebindable)
+		{
+			LogRefusal(EGNMenuAction::None, TEXT("BeginRebind"), TEXT("verb-not-rebindable"));
+			return false;
+		}
+
+		RebindCaptureAction = ActionName;
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu rebind capture verb=%s"),
+			*ActionName.ToString());
+		return true;
+	}
+
+	LogRefusal(EGNMenuAction::None, TEXT("BeginRebind"), TEXT("no-such-verb"));
+	return false;
+}
+
+void UGNMenuSystem::CancelRebind()
+{
+	if (RebindCaptureAction.IsNone())
+	{
+		return;
+	}
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu rebind capture cancelled verb=%s reason=explicit"),
+		*RebindCaptureAction.ToString());
+	RebindCaptureAction = NAME_None;
+}
+
+EGN_RebindResult UGNMenuSystem::EvaluateRebind(TArray<FGNVerbBinding>& InOutBindings,
+	FName ActionName, FKey Key)
+{
+	FGNVerbBinding* Source = nullptr;
+	for (FGNVerbBinding& Binding : InOutBindings)
+	{
+		if (Binding.ActionName == ActionName)
+		{
+			Source = &Binding;
+			break;
+		}
+	}
+
+	if (Source == nullptr || !Source->bRebindable || Source->Keys.Num() != 1
+		|| Source->DefaultKeys.Num() != 1)
+	{
+		return EGN_RebindResult::RefusedNotRebindable;
+	}
+
+	if (!UGNMenuSystem::IsKeyboardRebindKey(Key))
+	{
+		return EGN_RebindResult::RefusedNotAKey;
+	}
+
+	// Escape is refused by name even though IsVerbRebindable already keeps
+	// GNIA_Menu out of the editable set: a player can PRESS Escape while a row
+	// is armed, and the answer must be a clean refusal rather than "applied" on
+	// a verb that shares the key with the way out of the pause menu.
+	if (Key == EKeys::Escape)
+	{
+		return EGN_RebindResult::RefusedReserved;
+	}
+
+	const FKey OldKey = Source->Keys[0];
+	if (Key == OldKey)
+	{
+		return EGN_RebindResult::RefusedSameKey;
+	}
+
+	// A key owned by another REBINDABLE verb is exchanged, not refused: the two
+	// rows trade, which is what a player pressing "the key I want" means. This
+	// branch must run before the in-use test or every swap would be refused.
+	for (FGNVerbBinding& Other : InOutBindings)
+	{
+		if (&Other == Source || !Other.bRebindable || Other.Keys.Num() != 1)
+		{
+			continue;
+		}
+
+		if (Other.Keys[0] == Key)
+		{
+			Other.Keys[0] = OldKey;
+			Source->Keys[0] = Key;
+			return EGN_RebindResult::Swapped;
+		}
+	}
+
+	// A key owned by a FIXED verb, or one more of a multi-key verb, is refused.
+	// Move owns WASD and the arrows; taking W for the flashlight would leave
+	// walking forward working from three keys and silently missing one.
+	for (const FGNVerbBinding& Other : InOutBindings)
+	{
+		if (&Other == Source)
+		{
+			continue;
+		}
+
+		if (Other.Keys.Contains(Key))
+		{
+			return EGN_RebindResult::RefusedInUse;
+		}
+	}
+
+	Source->Keys[0] = Key;
+	return EGN_RebindResult::Applied;
+}
+
+int32 UGNMenuSystem::ApplyRebindsToMappingContext(UInputMappingContext& Context,
+	const TArray<FGNVerbBinding>& Bindings)
+{
+	int32 Changed = 0;
+
+	for (const FGNVerbBinding& Binding : Bindings)
+	{
+		if (!Binding.bRebindable || Binding.Keys.Num() != 1)
+		{
+			continue;
+		}
+
+		const FKey Wanted = Binding.Keys[0];
+
+		// GetMappings() for the count (a const view), GetMapping() for the
+		// mutable reference the engine sanctions. Both are indexed into the
+		// same array; no mapping is added or removed here, so no reallocation
+		// can invalidate the reference held across this loop body.
+		const int32 MappingCount = Context.GetMappings().Num();
+		for (int32 Index = 0; Index < MappingCount; ++Index)
+		{
+			FEnhancedActionKeyMapping& Mapping = Context.GetMapping(Index);
+			if (Mapping.Action == nullptr || Mapping.Action->GetFName() != Binding.ActionName)
+			{
+				continue;
+			}
+
+			// The key field only. Triggers and Modifiers are untouched, which
+			// is the whole reason this edits in place.
+			if (!(Mapping.Key == Wanted))
+			{
+				UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu rebind mapping verb=%s %s -> %s"),
+					*Binding.ActionName.ToString(),
+					*Mapping.Key.ToString(),
+					*Wanted.ToString());
+				Mapping.Key = Wanted;
+				++Changed;
+			}
+
+			// One mapping per rebindable verb by construction (the predicate
+			// requires exactly one authored key). Stop at the first match so a
+			// future multi-mapping verb cannot be half-rewritten.
+			break;
+		}
+	}
+
+	return Changed;
+}
+
+bool UGNMenuSystem::ApplyInputRebinds()
+{
+	APlayerController* const PC = ResolveLocalPlayerController();
+	if (PC == nullptr)
+	{
+		// Normal at boot and between a travel's worlds. The menu-open calls
+		// cover the pawn that spawns after this instant.
+		return false;
+	}
+
+	AGNCharacter* const Character = Cast<AGNCharacter>(PC->GetPawn());
+	if (Character == nullptr || Character->DefaultMappingContext == nullptr)
+	{
+		return false;
+	}
+
+	const TArray<FGNVerbBinding> Bindings = GetVerbBindings();
+	const int32 Changed = ApplyRebindsToMappingContext(*Character->DefaultMappingContext, Bindings);
+	if (Changed == 0)
+	{
+		// Either nothing is stored, or this context already carries the remaps.
+		return false;
+	}
+
+	// The context was added to the subsystem at BeginPlay; mutating the asset
+	// after that does not reach the already-registered mappings until the
+	// subsystem rebuilds. The route is UEnhancedInputLibrary::
+	// RequestRebuildControlMappingsUsingContext (EnhancedInputLibrary.h:37,
+	// implementation :55-67), which walks every registered Enhanced Input
+	// subsystem, keeps the ones whose HasMappingContext() names THIS context,
+	// and calls IEnhancedInputSubsystemInterface::RequestRebuildControlMappings
+	// with bForceImmediately - so the new key is live on the same frame rather
+	// than at the end of it.
+	//
+	// ⛔ Do not follow InputMappingContext.h:217's own note here. It names
+	// "UEnhancedInputLibrary::RequestRebuildControlMappingsForContext", and
+	// that function does not exist anywhere in the 5.9 plugin source (a
+	// repo-wide grep over Engine/Plugins/EnhancedInput/Source returns exactly
+	// that one comment line). RequestRebuildControlMappingsUsingContext is the
+	// real sibling, and calling the name the comment gives would not compile.
+	UEnhancedInputLibrary::RequestRebuildControlMappingsUsingContext(
+		Character->DefaultMappingContext, /*bForceImmediately=*/true);
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu rebind applied keys_changed=%d"), Changed);
+	return true;
+}
+
+EGN_RebindResult UGNMenuSystem::CaptureRebindKey(FKey Key)
+{
+	return CaptureRebindKeyInternal(Key, /*bPersist*/ true);
+}
+
+EGN_RebindResult UGNMenuSystem::CaptureRebindKeyInternal(FKey Key, bool bPersist)
+{
+	if (RebindCaptureAction.IsNone())
+	{
+		return EGN_RebindResult::NoCapture;
+	}
+
+	const FName Verb = RebindCaptureAction;
+	TArray<FGNVerbBinding> Bindings = GetVerbBindings();
+	const EGN_RebindResult Result = EvaluateRebind(Bindings, Verb, Key);
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu rebind verb=%s key=%s result=%s"),
+		*Verb.ToString(), *Key.ToString(), RebindResultName(Result));
+
+	if (Result == EGN_RebindResult::Applied || Result == EGN_RebindResult::Swapped)
+	{
+		if (UGNGameUserSettings* const Settings = ResolveSettings())
+		{
+			// Store only what differs from the authored key, and REMOVE an entry
+			// that has been returned to its default (SetInputRebind with an
+			// invalid key is a removal). A swap moves two entries at once, so
+			// persisting the whole post-rule table is the only correct write -
+			// writing just the captured verb would leave the other half of the
+			// exchange at its old stored key.
+			for (const FGNVerbBinding& Binding : Bindings)
+			{
+				if (!Binding.bRebindable)
+				{
+					continue;
+				}
+
+				Settings->SetInputRebind(Binding.ActionName,
+					Binding.IsCustomised() ? Binding.GetPrimaryKey() : FKey());
+			}
+
+			// The ONE line a test must not run - see CaptureRebindKeyInternal's
+			// declaration. Everything above it is the same code in a test and in a
+			// player's session.
+			if (bPersist)
+			{
+				Settings->SaveSettings();
+			}
+		}
+		else
+		{
+			LogRefusal(EGNMenuAction::None, TEXT("CaptureRebindKey"), TEXT("no-settings-object"));
+		}
+
+		RebindCaptureAction = NAME_None;
+		ApplyInputRebinds();
+	}
+
+	// A refusal leaves the capture ARMED: the player pressed a key the rule
+	// will not take, and the next thing they expect is to try another one, not
+	// to click the row again. Escape never reaches here from the widget - it
+	// cancels before capture - so "armed" cannot become a trap.
+	return Result;
+}
+
+bool UGNMenuSystem::ResetRebinds()
+{
+	return ResetRebindsInternal(/*bPersist*/ true);
+}
+
+bool UGNMenuSystem::ResetRebindsInternal(bool bPersist)
+{
+	UGNGameUserSettings* const Settings = ResolveSettings();
+	if (Settings == nullptr)
+	{
+		LogRefusal(EGNMenuAction::None, TEXT("ResetRebinds"), TEXT("no-settings-object"));
+		return false;
+	}
+
+	const int32 Removed = Settings->GetInputRebinds().Num();
+	Settings->ClearInputRebinds();
+	if (bPersist)
+	{
+		Settings->SaveSettings();
+	}
+	CancelRebind();
+
+	// Report the number that was actually stored, not the number of rebindable
+	// verbs: "reset 7" when nothing was customised would be a receipt for work
+	// that did not happen.
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu rebind reset entries_removed=%d"), Removed);
+
+	// Re-applying with an empty override set restores every authored key in the
+	// live context, which is the half a player feels.
+	ApplyInputRebinds();
+	return true;
+}

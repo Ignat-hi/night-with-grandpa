@@ -11,8 +11,9 @@ written.
   2026-09-29 failure was three mesh `.uasset` files that did not exist yet, not a
   broken importer. They exist now and postdate the failed run (`d02e9ee`,
   11:00:25, after the 07:53 run).
-- The current denominators are **34 mesh assets / 42 actor-slots**. "39/39" is
-  the pre-2026-09-29 actor-slot count and was never a receipt.
+- The current denominators are **47 mesh assets / 69 actor-slots** (extended
+  2026-12-08 by the 13 authored Tower props; they were 34 / 42 before). "39/39"
+  is the pre-2026-09-29 actor-slot count and was never a receipt.
 - `_staging/build/level_materials_report.txt` is a **DRY** report. It says in its
   own text that it makes no slot claim (`:682`, verdict `:689`). Do not quote it
   as one.
@@ -34,18 +35,40 @@ written.
 
 ### 0. Decide before writing (design 4.3)
 
-The pipeline's table disagrees with the current live candidates on four meshes:
+**Updated 2026-12-08 (physmat repair, `w17_materials_receipt.md` §8-§9).** The table
+disagreement is now **three meshes, all tower**:
 
-| Mesh | Pipeline `ASSIGN` | Current candidate on disk |
-|---|---|---|
-| `SM_Tower_Ground` | `M_Concrete002_Ground` (BORROW) | `M_Tower_Concrete` |
-| `SM_Tower_ShaftShell` | `M_Tower_Metal` | `M_Tower_Concrete` |
-| `SM_TowerWindow` | `M_Tower_Metal` | `M_Tower_WindowGlow` |
-| `SM_Home_Ground` | `M_Home_Courtyard` | `M_Home_Courtyard_Gravel` |
+| Mesh | Pipeline `ASSIGN` | Current candidate on disk | State |
+|---|---|---|---|
+| `SM_Tower_Ground` | `M_Concrete002_Ground` (BORROW) | `M_Tower_Concrete` | **open** -- art call, EYES GATE |
+| `SM_Tower_ShaftShell` | `M_Tower_Metal` (`:697`) | `M_Tower_Concrete` | **open** -- art call |
+| `SM_TowerWindow` | `M_Tower_Metal` (`:703`) | `M_Tower_WindowGlow` | **open** -- art call |
+| `SM_Home_Ground` | `M_Home_Courtyard_Gravel` (`:732`) | `M_Home_Courtyard_Gravel` | ✅ **resolved 2026-12-08** |
 
-Recommended: accept the pipeline table and keep fabric ON (`run_real.ps1` sets
-`GN_MATERIALS_FABRIC=1` by default; `-NoFabric` opts out). Record the decision in
-the receipt before the run. Do not "just re-run it" -- that is the silent change
+⛔ **Why `SM_Home_Ground` changed, and why it must not be changed back.** The
+2026-12-08 run pointed this slot at the `M_Home_Courtyard` recipe (Asphalt033),
+which carries **no physical material**; the mesh's footstep surface fell from
+ordinal 1 (WetConcrete, correct) to ordinal 0 (Default) and
+`GrandpaNight.PhysicalMaterial.MoreThanOneSurfaceIsResolvable` went red. The
+shipped `M_Home_Courtyard_Gravel` already carries `PM_GN_WetConcrete`, so the
+`ASSIGN` row now names it and the slot is restored to the shipped live asset.
+Do **not** "simplify" the row back to `M_Home_Courtyard`: the two materials are
+visually interchangeable asphalt but only one carries the surface.
+
+✅ **`BORROW` carries the row (applied 2026-12-08, `ingest_level_materials.py:811-816`).**
+`M_Home_Courtyard_Gravel` has no recipe, so stage 5 resolves a material name only if
+it is in `built`/`made` or the mesh is in `BORROW` (`:2940-2959`); otherwise the row
+is recorded UNFILLED and the closing verdict fails. The added
+`"SM_Home_Ground": "/Game/Art/LevelMats",` names the same folder as `D_MAT`, so it is
+a read-only opt-in ("this name is not a recipe, load it"), not a location change.
+Dry-verified without an editor: `logs/dry_preflight_20261208-165511Z.log:174`
+`SM_Home_Ground  /Game/Art/LevelMats/M_Home_Courtyard_Gravel  yes, 13222 B` and
+`:717` `INGEST_LEVEL_MATERIALS VERDICT: PASS mode=DRY ... unfilled=0`. The dry run
+echoes the tables and does not execute stage 5, so it is not a slot verdict.
+
+Recommended: accept the pipeline table as above and keep fabric ON (`run_real.ps1`
+sets `GN_MATERIALS_FABRIC=1` by default; `-NoFabric` opts out). Record the decision
+in the receipt before the run. Do not "just re-run it" -- that is the silent change
 the design forbids.
 
 ### 1. Preserve the previous receipt
@@ -76,7 +99,8 @@ the real pass. Expected checks, all printed by the script:
 
 - `PREFLIGHT COMPLETE`
 - `every row in the tables has its mesh asset in /Game/Art/Tower or /Game/Art/Home.`
-- `actor-slots covered by the table: 42 of 42`
+- `actor-slots covered by the table: 69 of 69` (the wrapper recomputes this from
+  the line; it does not match a literal)
 - `INGEST_LEVEL_MATERIALS VERDICT: PASS  mode=DRY ... failures=0`
 
 A DRY PASS proves the sources and recipe tables agree. **It proves nothing about
@@ -122,9 +146,9 @@ INGEST_LEVEL_MATERIALS VERDICT: PASS  mode=REAL exit=... failures=0 unfilled=0 e
 ```
 
 and `_staging/build/level_materials_report.json` must carry
-`verdict.stage5_meshes_ok == 34`,
-`verdict.stage5_meshes_expected == 34`,
-`verdict.sentinel_meshes_read == 34`,
+`verdict.stage5_meshes_ok == 47`,
+`verdict.stage5_meshes_expected == 47`,
+`verdict.sentinel_meshes_read == 47`,
 `verdict.engine_slots == 0`,
 `verdict.null_slots == 0`,
 `unfilled == []`.
@@ -148,19 +172,27 @@ references. V5.3 is the sign-off.
 
 `slot_dump.py` writes `slot_dump_<stamp>.json` in this directory. Its own
 `SLOT_DUMP VERDICT` line must be PASS (measurement completed: 4/4 levels,
-34/34 pipeline meshes listed and slot-0-read, 0 unreadable, 0 problems). Its
+47/47 pipeline meshes listed and slot-0-read, 0 unreadable, 0 problems). Its
 `SLOT_DUMP CONFORMANCE` line is the material gate:
 
 ```
 SLOT_DUMP CONFORMANCE: PASS scope=L_TowerNight+L_HomeDawn mesh_engine=0 mesh_null=0
-    pipeline_mismatch=0 pipeline_slot0_read=34/34 affected_engine=0
+    pipeline_mismatch=0 pipeline_slot0_read=47/47 affected_engine=0
     affected_null=0 affected_mismatch=0 override_engine=0
 ```
 
 Every pipeline mesh's slot 0 must resolve to `/Game/Art/LevelMats/<expected>`
 except the single allowed borrow
-`/Game/Art/AC_Concrete002/M_Concrete002_Ground`. The dump covers the 34 pipeline
-meshes **and** the 14 extra Tower props the ingest does not own.
+`/Game/Art/AC_Concrete002/M_Concrete002_Ground`. The dump covers the 47 pipeline
+meshes **and** the extra Tower props the ingest does not own (after the
+2026-12-08 table extension that is one: `SM_Tower_ShaftShell_V2`).
+
+**Measured residual, 2026-12-08 (first real run):** a green ingest and a green dump can still
+leave `CONFORMANCE: NOT-YET` with `affected_mismatch>0` and `affected_engine>0` on this level —
+three pre-existing actor-level overrides (Plinth, CableDrum x2) that disagree with the mesh
+tables, and six Tower kit-prop slots on Poly Haven meshes outside the ingest inventory that read
+`WorldGridMaterial`. Both are outside the ingest's write scope; resolving them is a render-gated
+look decision or a gate-scope decision. Receipt: `_staging/roadmap/w17_materials_receipt.md` §5.
 
 A **pre-run** baseline is expected to read `VERDICT: PASS` with
 `CONFORMANCE: NOT-YET` and `pipeline_mismatch=4` (plus the curtain if the fabric

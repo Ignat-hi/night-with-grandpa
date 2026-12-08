@@ -43,7 +43,7 @@ goal, so it is no longer the gate.
 
 | Asset | Source | Licence | Status |
 |---|---|---|---|
-| **Face texture `antag.png`** (1080×1080) | local file `E:\GNight\antag.png` (+ 11 derivatives in `Art/WIP/`) | **not established** | ⛔ **UNRESOLVED — see §4** |
+| **Face texture `antag.png`** (1080×1080) | local file `E:\GNight\antag.png` (+ 11 derivatives in `Art/WIP/`) | **AI-generated** (owner ruling #4, 2026-12-08) | ✅ **CLOSED 2026-12-08 — not a photo of a real person; ships as-is.** Historical record kept in §4: ⛔ ~~UNRESOLVED~~ |
 | 44 voice lines — ⛔ **VoxCPM2, not XTTS-v2** (SHA256) | generated locally, `Audio/Voice/` | **⛔ UNVERIFIED — the `coqui/XTTS-v2` CPML verdict does not apply** (wrong model); the real VoxCPM2 licence is unread. Silero fallback = **CC BY-NC-SA 4.0** | ⛔ **re-verify before distributing**; no longer a *stated* commercial blocker — now an *unmeasured* one, which is worse |
 | **49 synthesised SFX** | `_staging/audio/gen_audio.py`, `Audio/Generated/` | **own generation, licence-clean** — not one sample, not one download | ✅ clears the licence blocker (but a stopgap, not a master) |
 | **12 music cues** | ACE-Step 1.5 (MIT), `Audio/Music/` | **MIT** | ✅ **commercially clean, attribution = MIT notice** |
@@ -52,8 +52,8 @@ goal, so it is no longer the gate.
 | Hero props (carousel, kiosk, water tower, flat, door, peephole, well) | bespoke | own work | ✅ own |
 | Rain / downpour / puddles (3 FLAC) | `Audio/Raw/` | **not confirmed** — `VORBIS_COMMENT` holds only the libFLAC vendor line | ⚠ **REPLACE.** The old "CC BY-NC 3.0 / CC BY-SA 3.0 / PD" is confirmed by nothing on disk |
 | **`Sangam — Swallowed Into The Abyss`** (4 tracks) | commercial album | **commercial** | ⛔ **`NO` — DO NOT SHIP** |
-| Quixel Megascans / Megaplants (~150 items) | NVIDIA Fab, seller *Quixel Megascans* (`o-cbf5bbfdb340d6a839b5520cb31328`) | **Fab Standard License, not CC0** | ⛔ **licence UNVERIFIED + violates the no-login rule** |
-| Third-party Fab assets (17 sellers) | NVIDIA Fab | entirely unknown | ⚠ **licence UNVERIFIED** |
+| Quixel Megascans / Megaplants (~150 items) | NVIDIA Fab, seller *Quixel Megascans* (`o-cbf5bbfdb340d6a839b5520cb31328`) | **Fab Standard License, not CC0** — summary read 2026-12-08: commercial distribution of projects permitted, no attribution, standalone redistribution prohibited; legacy (Bridge) = **Epic Content License, plan-dependent**, no-plan = evaluation-only | ✅ **licence read and cleared for a future insertion; ⛔ still violates the project's no-login acquisition rule (policy, not licence), and 0 are shipped: the 672 `.uasset` contain no Megascans.** History: ~~licence UNVERIFIED + violates the no-login rule~~ |
+| Third-party Fab assets (17 sellers) | NVIDIA Fab | **per-listing, not per-seller** — 3 of 17 re-verified 2026-12-08 = **Standard License** (LineKotsi, JamyzGenius, matousekfoto); 1 adjacent listing (Stone Material) = **CC BY 4.0**, not shipped; 13 unread | ⚠ **13 UNVERIFIED; 0 shipped.** Read each listing's `License terms` before insertion; record URL + exact string + date |
 
 **What the 4 Sangam files actually say**, verbatim: `TITLE=Inclement (Intro)`, `ARTIST=Sangam`,
 `DATE=2018`, `COMMENT=Visit https://geometriclullaby.bandcamp.com`, `ALBUM=Swallowed Into The
@@ -81,7 +81,7 @@ had suggested.
 | **Open Heritage 3D** (587 sets) | **non-commercial in its own mission:** *"…for education, research and other non-commercial uses"* | NO | ❌ **rejected on licence.** The best real LiDAR on the open web, and legally dead |
 | **CyArk** | the same: *"…for education, research and other non-commercial purposes"* | NO | ❌ **rejected on licence** |
 | **Internet Archive** | *"no known copyright" (NKC) is **not a licence**.* *"It is not a License, and should not be used to license your Work"*; *"a conclusive determination could not be made"* | ⚠ host **unreachable** for automation (3/3 timeouts) | ❌ a rights assertion is not a licence; institutional opinion, not permission |
-| **Megascans / Quixel Bridge / Fab** | **Fab Standard License** (EULA 2024-10-01) plus a separate CC-BY path for explicitly-marked items. §8(c): *"you must first set up an account with Epic"* | **YES, mandatory** | ⚠ **rejected on the no-login rule, not on money** — §4(c) *permits* shipping a commercial game, and a free tier exists. **Free ≠ CC0** |
+| **Megascans / Quixel Bridge / Fab** | **Fab Standard License** — summary re-read 2026-12-08 at `fab.com/eula`: *"Use the assets commercially or privately"*, *"Commercially distribute your Projects with the Fab assets incorporated into it"*, *"You are not required to give credit"*, *"You may not: Resell or redistribute the asset for free on a standalone basis"*. ⚠ **The full binding text is not served below the summary** — UNVERIFIED (full text). Legacy path = **Epic Content License**, plan-dependent (`Free Assets — no plan` = evaluation-only, DO-NOT-SHIP). §8(c): *"you must first set up an account with Epic"* | **YES, mandatory** | ⚠ **rejected as an acquisition policy (no-login rule), not as a licence doubt** — the licence *permits* shipping a commercial game without attribution, and since **2026-11-05** the library is free again on Fab. **Free ≠ CC0**; **0 Megascans assets are shipped** |
 | **Quaternius** | Quaternius Asset License (QAL) v1.0 (2026-08-28) — bespoke, **not CC0**. Permits commercial games without attribution, **prohibits reselling the assets themselves** | NO | 🟡 usable, **but must not be called CC0** |
 | **ShareTextures** | "Custom CC0" with two clauses: **redistribution prohibited** and **automated downloads prohibited** | NO | ❌ not real CC0; fine by hand, wrong for a pipeline |
 | **NASA 3D** | ⚠ **UNVERIFIED** — the repository declares NASA Open Source Agreement 1.3, which is **not** public domain | NO | ❌ wrong subject matter (space) anyway |
@@ -116,7 +116,36 @@ what the old README claimed and was false.
 **Recommendation:** take **ambientCG CC0** as the primary surface source, not Megascans.
 **Free ≠ redistributable, and at Fab it is also login-gated.**
 
-## 4. ⛔ `antag.png` — unresolved, and not a licensing technicality
+### 3.1 ✅ Read 2026-12-08 — the finder's gap is closed, and the answer splits in two
+
+Read-only web lane (`_staging/roadmap/w17_licences_receipt.md`; every fetch dated 2026-12-08, primary
+sources):
+
+1. **Fab Standard License summary read** at `https://www.fab.com/eula` — permits commercial/private
+   use, modification, **commercial distribution of projects with the assets embedded**, and states
+   **no attribution required**; the one prohibition is standalone resale/redistribution. ⚠ The page
+   promises the full text "below" and **serves none** — the binding text is still read by nobody;
+   recorded UNVERIFIED, not a blocker. The project's "for friends" distribution is strictly narrower
+   than the commercial right granted.
+2. **Fab-era Megascans**: Epic staff posts (11 Dec 2024, 22 Nov 2024) name the Fab Standard License
+   for Fab claims, and Quixel's own news (**2026-11-05**) makes the full library **free again** —
+   *"You keep your license"* for prior purchases.
+3. **Legacy (Bridge/Quixel) = Epic Content License**, and the Megascans Addendum makes it
+   **plan-dependent**: Personal / Indie / UE plan all SHIP-OK for this project;
+   **"Free Assets — no plan" is evaluation-only → DO-NOT-SHIP**.
+4. **The licence question and the acquisition policy are now separate rows.** The licence permits
+   distribution; the project's **no-login rule is a procurement policy** and still blocks acquiring
+   from Fab. Neither is a doubt about the other.
+5. **The shipped tree is not affected at all** — see §6 (672 `.uasset`, zero Fab/Megascans strings).
+
+## 4. ✅ `antag.png` — CLOSED 2026-12-08 by owner ruling #4; the analysis below is kept as history
+
+> **Owner ruling #4 (2026-12-08): the face image is CREATED / AI-GENERATED — a generated asset, not
+> a photograph of a real person.** The provenance register records "AI-generated"; the face ships
+> as-is; **no consent/ownership question remains**. What follows was written under the opposite
+> premise and is preserved as a retraction, not deleted — it is the reason the ruling mattered.
+
+### 4.0 Historical record — ⛔ `antag.png` was treated as an unattributed photograph
 
 > The old README row read: *"local LO file, `E:\GNight\antag.png` — own work"*. **That is not
 > provenance, it is an assumption, and it is more dangerous than a missing row.**
@@ -178,6 +207,28 @@ wrong one: primary 4 748 268 B / compressed 921 248 B. Real Zenodo limit:
   GitHub's word alone.**
 - **A missing licence line is not a neutral gap.** It is an unresolved question, and the row does
   not enter a build until it is resolved.
+- **Separate the licence from the acquisition policy** (added 2026-12-08, `w17_licences_receipt.md`
+  §10). "The licence permits it" and "our rules let us acquire it" are two different sentences; a
+  row that conflates them reads as a licence doubt when it is a procurement decision, and vice
+  versa.
+
+### 6.1 The shipped tree, measured 2026-12-08 — CC0 / own work only
+
+`Content/` = **672 `.uasset`** (re-measured 2026-12-08 15:14: Art 482 · Audio 78 · `Audio_Lossy` 61 ·
+`GN_Character` 27 · `GrandpaNight` 7 incl. Cutscenes 3 · `GN_Debug` 6 · `TempW35*` 11). Every shipped
+class resolves to **ambientCG (CC0 1.0**, re-read live**)**, **Poly Haven (CC0**, re-read live**)**,
+own/generated work (49 SFX, 12 MIT music cues, Blender-authored meshes, VoxCPM2 voice pending its own
+row), or `antag_face_*` under owner ruling #4. A binary sweep `rg -a` across `Content/` for
+`Quixel|Megascans` and all 17 third-party seller names returns **0 matches**. Verdict:
+**0 Fab assets, 0 third-party-seller assets, 0 attribution obligations, 0 DO-NOT-SHIP.**
+
+**The compliant procedure for any future insertion** (from the same receipt §3.3): record the exact
+rendered **`License terms`** string (English locale), the **listing URL**, seller, asset title and
+**fetch date**; record free/paid and the Epic account; for anything that is not `Standard License`,
+record the specific licence — and for **CC BY**, creator, licence URL and a **"changes made"**
+statement, with the credit landing in the shipped credits UI. ⚠ A **public** repo with raw Fab assets
+is standalone redistribution, which the EULA forbids; repo visibility is `UNVERIFIED` and moot while
+`Content/` is CC0-only.
 
 **The provenance registry:** `E:\GNight\AUDIO_SOURCES.md` (54 324 B, created 2026-09-25 21:43) —
 **51 sources: 44 YES / 4 NO / 3 REPLACE / 0 unclassified**, plus machine data

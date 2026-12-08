@@ -119,12 +119,15 @@
 #include "Engine/World.h"
 #include "GNGameUserSettings.h"	// GetSelectableAAModes - the AA row's own reachability filter
 #include "GNHudWidget.h"		// UGNHudWidget::ObjectiveTextForLanguage - the pause page's objective
+#include "GNSubtitleWidget.h"	// UGNSubtitleWidget - the subtitle-scale draw-time assertions
 #include "GNMenuButtonAnim.h"
 #include "GNMenuSystem.h"
 #include "GNMenuWidget.h"
 #include "UObject/Package.h" // complete UPackage for NewObject<T>(GetTransientPackage())
 #include "EnhancedActionKeyMapping.h"	// FEnhancedActionKeyMapping - the legend-vs-bindings test
+#include "InputAction.h"			// UInputAction - the ApplyRebindsToMappingContext fixture
 #include "InputMappingContext.h"		// UInputMappingContext::GetMappings
+#include "InputModifiers.h"			// UInputModifierNegate - the in-place-edit proof
 #include "Styling/SlateTypes.h"	// ETextOverflowPolicy, explicitly rather than transitively
 
 
@@ -858,7 +861,12 @@ bool FGNMenuSettingsBackRowNavigatesInsteadOfCycling::RunTest(const FString& Par
 	// Order matters to the two assertions below and is why this is a count and
 	// not a set: Back is still LAST (the calibration row goes before it), which
 	// is what lets a player leave the settings page.
-	const int32 NonModelRows = 2;   // NitsCalibration, then Back.
+	// ⛔ NOW 3, AND THE THIRD ROW IS THE CONTROLS SCREEN'S ONLY DOOR. The
+	// rebind screen (owner ruling G-3) is reached from Settings, and its entry row
+	// sits beside NitsCalibration ahead of Back. A page with no row that opens it
+	// would be the "zero callers" defect this project has shipped twice, so the
+	// row is inside this count on purpose and Back is still LAST.
+	const int32 NonModelRows = 3;   // NitsCalibration, OpenControls, then Back.
 	const int32 ExpectedRows = NonModelRows
 		+ Menu->GetDiscreteSettingRows().Num()
 		+ Menu->GetScalarSettingRows().Num();
@@ -3042,7 +3050,11 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 		// labels now exist (GNMenuWidget.cpp, the two cases after Reflex) - the
 		// census caught a real untranslated row, which is the whole reason it
 		// walks the enum instead of a hand-kept list.
-		EGNSettingKind::Nanite, EGNSettingKind::PathTracing };
+		EGNSettingKind::Nanite, EGNSettingKind::PathTracing,
+		// Appended with the subtitle-size setting (owner ruling G-3). Its label
+		// and the four option names are asserted through GNMenuTextForSetting and
+		// the option census in OptionColumnNamesEveryEnumRow below.
+		EGNSettingKind::SubtitleScale };
 	// ⛔ "every member" IS NOW CHECKED RATHER THAN PROMISED. The array's section
 	// header claims every member, and while it was editorial nobody noticed it
 	// go stale. Sentinels are skipped BY NAME, not by subtraction, so an engine
@@ -3670,6 +3682,12 @@ bool FGNMenuOptionColumnNamesEveryEnumRow::RunTest(const FString& Parameters)
 			TEXT("EGN_FrameGenMode"), true },
 		{ EGNSettingKind::Reflex, StaticEnum<EGN_ReflexMode>(),
 			TEXT("EGN_ReflexMode"), true },
+		// The eighth enum-backed row (owner ruling G-3). All four values are
+		// translated, and the English is authored per member exactly as the header's
+		// UMETA text says - "Small (85%)" and not "Small", because the percentage is
+		// the only thing that tells a player what the step DOES.
+		{ EGNSettingKind::SubtitleScale, StaticEnum<EGN_SubtitleScale>(),
+			TEXT("EGN_SubtitleScale"), true },
 	};
 
 	// The census count itself. Seven, named explicitly, so that adding an eighth
@@ -3862,7 +3880,10 @@ bool FGNMenuOptionColumnNamesEveryEnumRow::RunTest(const FString& Parameters)
 	// correct English rather than to an ordinal.
 	if (Row.bHasRussianColumn)
 	{
-		const int32 Expected = (Row.Kind == EGNSettingKind::FrameGeneration) ? 3 : 2;
+		// SubtitleScale joined with FOUR translated values (Small/Normal/Large/
+		// Extra Large), Reflex has two and FrameGeneration three.
+		const int32 Expected = (Row.Kind == EGNSettingKind::FrameGeneration) ? 3
+			: (Row.Kind == EGNSettingKind::SubtitleScale) ? 4 : 2;
 		TestEqual(FString::Printf(
 			TEXT("%s has a Russian option column for every value except its named product names"),
 			Row.EnumName), RussianDifferences, Expected);
@@ -4020,6 +4041,7 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 		{ EGNSettingKind::AntiAliasing, StaticEnum<EGN_AAMode>() },
 		{ EGNSettingKind::FrameGeneration, StaticEnum<EGN_FrameGenMode>() },
 		{ EGNSettingKind::Reflex, StaticEnum<EGN_ReflexMode>() },
+		{ EGNSettingKind::SubtitleScale, StaticEnum<EGN_SubtitleScale>() },
 	};
 	// ⛔ THE SECOND COPY OF THE SAME TAUTOLOGY (H4):
 	//     TestEqual(..., UE_ARRAY_COUNT(EnumRows), 7);
@@ -4679,18 +4701,19 @@ bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Paramet
 
 	bool bOk = true;
 
-	// ? ONE ASSERTION PER ACTION, NOT A ROW COUNT. A count says "ten lines
+	// ? ONE ASSERTION PER ACTION, NOT A ROW COUNT. A count says "eleven lines
 	// exist"; this says "every key of every action the pawn binds is on the
 	// screen". A new action, a rebound key, or a legend line deleted on its own
 	// each break it, and each is a real way for the help screen to lie.
 	//
 	// ? AND THAT IS NOT ENOUGH ON ITS OWN - found in review, and it is the hole
 	// on the path a developer actually walks. Claimed is built from the legend
-	// and Bound from the mapping context, so "every key of THESE TEN actions is
-	// claimed" passes for an ELEVENTH action nobody wrote a line for: its key is
+	// and Bound from the mapping context, so "every key of THESE ELEVEN actions is
+	// claimed" passes for a TWELFTH action nobody wrote a line for: its key is
 	// in Bound, never in Claimed, and the loop never looks at it. Adding a verb is
 	// exactly how this project grows - peek was added as one MapKey call, and
-	// Hide (E) arrived the same way with the DEFEND lane.
+	// Hide (E) arrived the same way with the DEFEND lane, Interact (R) with the
+	// narrative lane.
 	//
 	// The FIRST cardinality below closes that hole exactly: Claimed is asserted
 	// subset-of Bound above, so equal sizes mean equal sets, and a new action's
@@ -4709,7 +4732,7 @@ bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Paramet
 	const TArray<UInputAction*> Actions = {
 		CDO->MoveAction, CDO->LookAction, CDO->FlashlightAction, CDO->ListenAction,
 		CDO->PeekAction, CDO->CrouchAction, CDO->SprintAction, CDO->HideAction,
-		CDO->JumpAction, CDO->MenuAction
+		CDO->InteractAction, CDO->JumpAction, CDO->MenuAction
 	};
 	for (const UInputAction* Action : Actions)
 	{
@@ -4966,17 +4989,21 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 		bOk &= TestTrue(FString::Printf(TEXT("one rendered line reads '<keys> - %s'"), *Row.VerbEn),
 			bLinePresent);
 	}
-	bOk &= TestEqual(TEXT("the rendered block is one line per verb, and has no empty eleventh line"),
+	bOk &= TestEqual(TEXT("the rendered block is one line per verb, and has no empty twelfth line"),
 		Lines.Num(), AGNCharacter::ControlLegend().Num());
 	bOk &= TestEqual(TEXT("the legend is a heading plus one line per verb"),
 		Widget->GetControlsLegendLineCount(), AGNCharacter::ControlLegend().Num() + 1);
 
 	// ? AND IT ADDED NO ROWS. This is the assertion that keeps the legend from
-	// quietly becoming ten focus stops on the keyboard path: the settings page
-	// is still every model row plus the calibration row and Back. (Ten verbs
-	// since the DEFEND lane added Hide; the block is TEXT, not rows, so the row
-	// count is unchanged and this line is what proves it.)
-	const int32 ExpectedRows = 2
+	// quietly becoming eleven focus stops on the keyboard path: the settings page
+	// is still every model row plus the calibration row and Back. (Eleven verbs:
+	// the DEFEND lane added Hide and the narrative lane added Interact; the block
+	// is TEXT, not rows, so the row count is unchanged and this line is what
+	// proves it.)
+	// 3, not 2: NitsCalibration, the OpenControls row that is the rebind
+	// screen's only door, then Back. The legend itself is still TEXT and still
+	// adds no focus stop - which is what this line exists to prove.
+	const int32 ExpectedRows = 3
 		+ Menu->GetDiscreteSettingRows().Num()
 		+ Menu->GetScalarSettingRows().Num();
 	bOk &= TestEqual(TEXT("the legend did not add a row, so it is not a focus stop"),
@@ -4993,16 +5020,17 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 		FMath::IsNearlyEqual(Widget->GetContentHeight(), RowsOnly + LegendHeight, 1.0f));
 
 	// ? AND THE METRIC IS THE SHIPPED ONE, not merely self-consistent: 32 above
-	// the heading, eleven lines of 24 (the heading plus ten verbs), 8 under the
-	// heading and 8 under the block = 312. That number is measured against the
-	// real page - "settings page content: 1436 px for 24 rows" was the ten-line
-	// value with rows alone at 1148 - so a restyle that moves the section break
-	// has to move this line too, deliberately. The DEFEND lane's Hide row moved
-	// it by one LegendLineHeight (24 px), which is the whole reason the metric is
-	// a function and not three copies of a literal.
+	// the heading, twelve lines of 24 (the heading plus eleven verbs), 8 under
+	// the heading and 8 under the block = 336. That number is measured against
+	// the real page - "settings page content: 1436 px for 24 rows" was the
+	// ten-line value with rows alone at 1148 - so a restyle that moves the
+	// section break has to move this line too, deliberately. The DEFEND lane's
+	// Hide row and the narrative lane's Interact row each moved it by one
+	// LegendLineHeight (24 px), which is the whole reason the metric is a
+	// function and not three copies of a literal.
 	bOk &= TestTrue(FString::Printf(
-		TEXT("the legend contributes 312 px for eleven lines, not %.1f"), LegendHeight),
-		FMath::IsNearlyEqual(LegendHeight, 312.0f, 1.0f));
+		TEXT("the legend contributes 336 px for twelve lines, not %.1f"), LegendHeight),
+		FMath::IsNearlyEqual(LegendHeight, 336.0f, 1.0f));
 
 	// And it belongs to the page that built it. A legend left behind on the main
 	// menu would be a paragraph under Play.
@@ -5167,6 +5195,579 @@ bool FGNMenuPausePageStatesTheObjective::RunTest(const FString& Parameters)
 	bOk &= TestEqual(TEXT("the settings page carries the legend, not the objective"),
 		Widget->GetObjectiveLineCount(), 0);
 
+	return bOk;
+}
+
+// ---------------------------------------------------------------------------
+// Owner ruling G-3: the controls rebind screen and the subtitle size setting.
+//
+// The two features share a shape and it is why they are tested together: each is
+// a value the PLAYER sets, persisted in UGNGameUserSettings, and applied to a
+// live object that already exists (a mapping context, a subtitle TextBlock)
+// rather than to the thing that will be built next time. So each test below
+// asserts the three legs separately - the pure rule, the application, and the
+// widget - because a bug that skips one of them is invisible in the other two.
+//
+// ⚠ NOTHING HERE SAVES THE CONFIG. CaptureRebindKeyForAutomation and
+// ResetRebindsForAutomation run every line of the shipping path EXCEPT
+// Settings->SaveSettings(), because SaveSettings persists every property in
+// memory and this suite runs on a developer's own machine. The save leg is one
+// call and it is UNVERIFIED by this file; see the receipt.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuRebindRuleMatrix,
+	"NightWithGrandpa.Menu.Widget.RebindRuleMatrix",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuRebindRuleMatrix::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	FStandaloneMenuFixture Fixture;
+	if (!Fixture.Create(*this))
+	{
+		return false;
+	}
+
+	UGNMenuSystem* const Menu = Fixture.GetMenu();
+	UGNGameUserSettings* const Settings = UGNGameUserSettings::GetGNSettings();
+	if (!TestNotNull(TEXT("the menu subsystem"), Menu)
+		|| !TestNotNull(TEXT("the settings object"), Settings))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+
+	// The settings object is the REAL one and InputRebinds is UPROPERTY(Config):
+	// on a machine where the player has rebound something, GetVerbBindings hands
+	// back THEIR keys and "the flashlight starts on F" would be a claim about the
+	// operator's ini rather than about the product. Clear in memory, restore at
+	// every exit; nothing here saves.
+	const TArray<FGNInputRebind> SavedRebinds = Settings->GetInputRebinds();
+	Settings->ClearInputRebinds();
+	const auto RestoreRebinds = [Settings, &SavedRebinds]()
+	{
+		Settings->ClearInputRebinds();
+		for (const FGNInputRebind& Entry : SavedRebinds)
+		{
+			Settings->SetInputRebind(Entry.ActionName, Entry.Key);
+		}
+	};
+
+	// The REAL table, not a hand-built one: GetVerbBindings reads
+	// AGNCharacter::ControlLegend(), the same static the pawn's MapKey calls are
+	// written beside, so a verb added there appears here with no edit.
+	TArray<FGNVerbBinding> Bindings = Menu->GetVerbBindings();
+	TestEqual(TEXT("every legend row is a binding"),
+		Bindings.Num(), AGNCharacter::ControlLegend().Num());
+
+	const auto FindVerb = [](TArray<FGNVerbBinding>& InBindings, const TCHAR* Name) -> FGNVerbBinding*
+	{
+		return InBindings.FindByPredicate([Name](const FGNVerbBinding& Candidate)
+		{
+			return Candidate.ActionName == FName(Name);
+		});
+	};
+
+	// ---- 1. WHAT IS EDITABLE, AND WHY THE EXCLUSIONS ARE NOT ARBITRARY -----
+	//
+	// Seven verbs: Flashlight, Listen, Crouch, Sprint, Peek, Hide, Jump. The four
+	// that are NOT editable are excluded by two named rules, and this assertion is
+	// the place both are pinned:
+	//   Move (eight keys) and Look (Mouse2D)  - a single captured key cannot
+	//     express them, so the arity test excludes them;
+	//   Interact - its key is published through AGNCharacter::GetInteractKey(),
+	//     a static literal the note prompt also reads, so rebinding it would make
+	//     the prompt lie;
+	//   Menu - Escape is the way out of a paused world.
+	const TCHAR* const ExpectedRebindable[] =
+	{
+		TEXT("GNIA_Flashlight"), TEXT("GNIA_Listen"), TEXT("GNIA_Crouch"),
+		TEXT("GNIA_Sprint"), TEXT("GNIA_Peek"), TEXT("GNIA_Hide"),
+		TEXT("GNIA_Jump"),
+	};
+	int32 RebindableCount = 0;
+	for (const FGNVerbBinding& Binding : Bindings)
+	{
+		const bool bExpected = [&ExpectedRebindable](FName Name)
+		{
+			for (const TCHAR* Candidate : ExpectedRebindable)
+			{
+				if (Name == FName(Candidate))
+				{
+					return true;
+				}
+			}
+			return false;
+		}(Binding.ActionName);
+
+		TestEqual(FString::Printf(TEXT("%s rebindability matches the design"),
+			*Binding.ActionName.ToString()), Binding.bRebindable, bExpected);
+		if (Binding.bRebindable)
+		{
+			++RebindableCount;
+			TestEqual(FString::Printf(TEXT("%s has exactly one key to exchange"),
+				*Binding.ActionName.ToString()), Binding.Keys.Num(), 1);
+		}
+	}
+	TestEqual(TEXT("seven verbs are editable, and the four fixed ones still print"),
+		RebindableCount, 7);
+
+	// ---- 2. THE RULE, ONE CASE PER OUTCOME --------------------------------
+	FGNVerbBinding* const Flashlight = FindVerb(Bindings, TEXT("GNIA_Flashlight"));
+	FGNVerbBinding* const Crouch = FindVerb(Bindings, TEXT("GNIA_Crouch"));
+	FGNVerbBinding* const Peek = FindVerb(Bindings, TEXT("GNIA_Peek"));
+	FGNVerbBinding* const Move = FindVerb(Bindings, TEXT("GNIA_Move"));
+	if (!TestNotNull(TEXT("the flashlight binding"), Flashlight)
+		|| !TestNotNull(TEXT("the crouch binding"), Crouch)
+		|| !TestNotNull(TEXT("the peek binding"), Peek)
+		|| !TestNotNull(TEXT("the move binding"), Move))
+	{
+		RestoreRebinds();
+		Fixture.Destroy();
+		return false;
+	}
+
+	TestEqual(TEXT("the flashlight starts on F"), Flashlight->GetPrimaryKey(), EKeys::F);
+
+	// APPLIED - a free key.
+	TestEqual(TEXT("a free keyboard key is applied"),
+		UGNMenuSystem::EvaluateRebind(Bindings, Flashlight->ActionName, EKeys::G),
+		EGN_RebindResult::Applied);
+	TestEqual(TEXT("and the binding now carries it"), Flashlight->GetPrimaryKey(), EKeys::G);
+
+	// SAME KEY - already this verb's.
+	TestEqual(TEXT("pressing the key a verb already has is refused, not re-applied"),
+		UGNMenuSystem::EvaluateRebind(Bindings, Flashlight->ActionName, EKeys::G),
+		EGN_RebindResult::RefusedSameKey);
+
+	// NOT A KEYBOARD KEY - a mouse button. A click on the row must not bind.
+	TestEqual(TEXT("a mouse button is refused"),
+		UGNMenuSystem::EvaluateRebind(Bindings, Crouch->ActionName, EKeys::LeftMouseButton),
+		EGN_RebindResult::RefusedNotAKey);
+
+	// RESERVED - Escape, refused by name even though GNIA_Menu is not editable.
+	TestEqual(TEXT("Escape is reserved"),
+		UGNMenuSystem::EvaluateRebind(Bindings, Crouch->ActionName, EKeys::Escape),
+		EGN_RebindResult::RefusedReserved);
+
+	// IN USE BY A FIXED VERB - W belongs to Move, which owns eight keys.
+	TestEqual(TEXT("a movement key is in use and refused"),
+		UGNMenuSystem::EvaluateRebind(Bindings, Peek->ActionName, EKeys::W),
+		EGN_RebindResult::RefusedInUse);
+
+	// SWAP - G is the flashlight's now, so crouch takes it and the flashlight
+	// takes C. Both verbs keep exactly one key.
+	const FKey CrouchOld = Crouch->GetPrimaryKey();
+	TestEqual(TEXT("a key owned by another editable verb is exchanged"),
+		UGNMenuSystem::EvaluateRebind(Bindings, Crouch->ActionName, EKeys::G),
+		EGN_RebindResult::Swapped);
+	TestEqual(TEXT("the crouch verb took the key"), Crouch->GetPrimaryKey(), EKeys::G);
+	TestEqual(TEXT("and the other verb took its old key in exchange"),
+		Flashlight->GetPrimaryKey(), CrouchOld);
+	for (const FGNVerbBinding& Binding : Bindings)
+	{
+		if (Binding.bRebindable)
+		{
+			TestEqual(FString::Printf(TEXT("%s was not left without a key"),
+				*Binding.ActionName.ToString()), Binding.Keys.Num(), 1);
+		}
+	}
+
+	// NOT REBINDABLE - Move is displayed but fixed.
+	TestEqual(TEXT("a fixed verb refuses on its own row"),
+		UGNMenuSystem::EvaluateRebind(Bindings, Move->ActionName, EKeys::H),
+		EGN_RebindResult::RefusedNotRebindable);
+
+	// UNKNOWN VERB - a name the table does not contain.
+	TestEqual(TEXT("an unknown verb refuses"),
+		UGNMenuSystem::EvaluateRebind(Bindings, FName(TEXT("GNIA_NoSuchVerb")), EKeys::H),
+		EGN_RebindResult::RefusedNotRebindable);
+
+	RestoreRebinds();
+	Fixture.Destroy();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuRebindAppliesInPlace,
+	"NightWithGrandpa.Menu.Widget.RebindAppliesInPlaceAndKeepsModifiers",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuRebindAppliesInPlace::RunTest(const FString& Parameters)
+{
+	// No fixture: this is ApplyRebindsToMappingContext against a context it owns,
+	// which is the whole point of the function being static and world-free.
+	UInputMappingContext* const Context = NewObject<UInputMappingContext>();
+	UInputAction* const Action = NewObject<UInputAction>(Context);
+	if (!TestNotNull(TEXT("a mapping context"), Context)
+		|| !TestNotNull(TEXT("an action"), Action))
+	{
+		return false;
+	}
+
+	Context->MapKey(Action, EKeys::F);
+	if (!TestEqual(TEXT("the fixture context has one mapping"), Context->GetMappings().Num(), 1))
+	{
+		return false;
+	}
+
+	// A MODIFIER, because the defect this assertion exists for is a remap that
+	// rebuilds the mapping and silently drops it. AGNCharacter's movement
+	// mappings carry swizzles and negations for exactly this reason; a negate is
+	// the cheapest stand-in with the same ownership semantics.
+	UInputModifierNegate* const Negate = NewObject<UInputModifierNegate>(Context);
+	Context->GetMapping(0).Modifiers.Add(Negate);
+
+	FGNVerbBinding Binding;
+	Binding.ActionName = Action->GetFName();
+	Binding.bRebindable = true;
+	Binding.DefaultKeys.Add(EKeys::F);
+	Binding.Keys.Add(EKeys::G);
+	TArray<FGNVerbBinding> Bindings;
+	Bindings.Add(Binding);
+
+	// CHANGED: one mapping moves from F to G.
+	TestEqual(TEXT("one mapping key changed"),
+		UGNMenuSystem::ApplyRebindsToMappingContext(*Context, Bindings), 1);
+	TestEqual(TEXT("the key is the wanted one"), Context->GetMapping(0).Key, EKeys::G);
+
+	// IN PLACE: the modifier is the same object, still there. An
+	// UnmapKey+MapKey implementation would leave this at 0.
+	TestEqual(TEXT("the mapping kept its modifier"),
+		Context->GetMapping(0).Modifiers.Num(), 1);
+	if (Context->GetMapping(0).Modifiers.Num() == 1)
+	{
+		TestTrue(TEXT("and it is the SAME modifier object, not a re-created one"),
+			Context->GetMapping(0).Modifiers[0].Get() == static_cast<UInputModifier*>(Negate));
+	}
+
+	// IDEMPOTENT: nothing changed the second time.
+	TestEqual(TEXT("a second application changes nothing"),
+		UGNMenuSystem::ApplyRebindsToMappingContext(*Context, Bindings), 0);
+
+	// ⛔ AND A DEFAULT-VALUED BINDING *WRITES*, BECAUSE RESET NEEDS IT TO. The
+	// product does not skip verbs whose Keys equal DefaultKeys: ResetRebindsInternal
+	// deletes every stored override and re-applies the whole table so the LIVE
+	// context returns to its authored keys ("Re-applying with an empty override set
+	// restores every authored key in the live context", GNMenuSystem.cpp:3928-3930).
+	// A skip here would leave the context on the player's old key while the menu
+	// showed the authored one. This assertion used to demand the skip and went red
+	// on the merged suite: "an unmodified verb writes nothing", expected 0, was 1
+	// (_staging/testrun_w17_nullrhi.log.copy:7760; the G -> F write is :7757).
+	Bindings[0].Keys.Reset();
+	Bindings[0].Keys.Add(EKeys::F);
+	TestEqual(TEXT("a reset writes the authored key back"),
+		UGNMenuSystem::ApplyRebindsToMappingContext(*Context, Bindings), 1);
+	TestEqual(TEXT("and the context is back on the authored key"),
+		Context->GetMapping(0).Key, EKeys::F);
+	TestTrue(TEXT("the reset write kept the modifier object too"),
+		Context->GetMapping(0).Modifiers.Num() == 1
+		&& Context->GetMapping(0).Modifiers[0].Get() == static_cast<UInputModifier*>(Negate));
+
+	// THE WORLD-INIT NO-OP NEEDS A FRESH CONTEXT, not the one above: that context
+	// was deliberately dirtied to G and then written back, so a 0 on it would be
+	// "restored", not "never touched". A player with no remaps boots with a context
+	// built from the authored keys and an empty override set, and THAT is the
+	// per-level re-apply this asserts is free. It is equality, not a filter:
+	// ApplyRebindsToMappingContext writes only when Mapping.Key != Wanted
+	// (GNMenuSystem.cpp:3770), so a fresh context on F with a default binding on F
+	// is untouched even though the product never skips default-valued verbs.
+	UInputMappingContext* const FreshContext = NewObject<UInputMappingContext>();
+	if (TestNotNull(TEXT("a fresh mapping context"), FreshContext))
+	{
+		FreshContext->MapKey(Action, EKeys::F);
+		TestEqual(TEXT("an unmodified verb on a fresh context writes nothing"),
+			UGNMenuSystem::ApplyRebindsToMappingContext(*FreshContext, Bindings), 0);
+		TestEqual(TEXT("and the fresh context's key is untouched"),
+			FreshContext->GetMapping(0).Key, EKeys::F);
+	}
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuSubtitleScaleDraws,
+	"NightWithGrandpa.Menu.Widget.SubtitleScalePersistsAndDraws",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuSubtitleScaleDraws::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	FStandaloneMenuFixture Fixture;
+	if (!Fixture.Create(*this))
+	{
+		return false;
+	}
+
+	UGNMenuSystem* const Menu = Fixture.GetMenu();
+	UGNGameUserSettings* const Settings = UGNGameUserSettings::GetGNSettings();
+	if (!TestNotNull(TEXT("the menu subsystem"), Menu)
+		|| !TestNotNull(TEXT("the real settings object the menu resolves"), Settings))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+
+	// Snapshot in memory. Nothing in this test saves, so restoring the fields
+	// restores the machine.
+	const EGN_SubtitleScale SavedScale = Settings->GetSubtitleScale();
+	bool bOk = true;
+
+	// ---- 1. THE TABLE: four steps, ascending, identity at Normal -----------
+	bOk &= TestTrue(TEXT("Small is smaller than Normal"),
+		UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::Small) <
+		UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::Normal));
+	bOk &= TestTrue(TEXT("Normal is exactly the authored size"),
+		FMath::IsNearlyEqual(UGNGameUserSettings::GetSubtitleScaleMultiplier(
+			EGN_SubtitleScale::Normal), 1.0f));
+	bOk &= TestTrue(TEXT("Large is larger than Normal and Extra Large larger still"),
+		UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::Large) >
+			UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::Normal)
+		&& UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::ExtraLarge) >
+			UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::Large));
+	bOk &= TestTrue(TEXT("every step is a real size, not a zero"),
+		UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::Small) > 0.0f);
+
+	// ---- 2. THE SETTER: stores, clamps, defaults ---------------------------
+	Settings->SetSubtitleScale(EGN_SubtitleScale::Large);
+	bOk &= TestEqual(TEXT("the setter stores the step"),
+		Settings->GetSubtitleScale(), EGN_SubtitleScale::Large);
+	Settings->SetSubtitleScale(static_cast<EGN_SubtitleScale>(200));
+	bOk &= TestEqual(TEXT("an ordinal from a newer build falls back to Normal"),
+		Settings->GetSubtitleScale(), EGN_SubtitleScale::Normal);
+
+	// ---- 3. THE MENU ROW: four named options, correct selection -----------
+	Settings->SetSubtitleScale(EGN_SubtitleScale::Large);
+	const FGNSettingsRow Row = Menu->DescribeSetting(EGNSettingKind::SubtitleScale);
+	bOk &= TestEqual(TEXT("the row offers the four steps"), Row.OptionValues.Num(), 4);
+	bOk &= TestTrue(TEXT("and it is selectable - there is no hardware blocker on a font size"),
+		Row.bSelectable);
+	bOk &= TestEqual(TEXT("the selected index is the stored step"),
+		Row.SelectedIndex, static_cast<int32>(EGN_SubtitleScale::Large));
+	for (int32 Index = 0; Index < Row.OptionValues.Num(); ++Index)
+	{
+		const FString English = GNMenuTextForOption(Row, Index, EGNMenuLanguage::English).ToString();
+		const FString Russian = GNMenuTextForOption(Row, Index, EGNMenuLanguage::Russian).ToString();
+		bOk &= TestFalse(FString::Printf(TEXT("subtitle step %d names itself in English"), Index),
+			English.IsEmpty());
+		bOk &= TestNotEqual(FString::Printf(TEXT("subtitle step %d is not its ordinal"), Index),
+			English, FString::FromInt(Row.OptionValues[Index]));
+		bOk &= TestFalse(FString::Printf(TEXT("subtitle step %d has a Russian name"), Index),
+			Russian.IsEmpty());
+		bOk &= TestNotEqual(FString::Printf(TEXT("subtitle step %d is translated"), Index),
+			Russian, English);
+	}
+
+	// ---- 4. THE DRAW: the widget's own size, read off the widget ----------
+	//
+	// Initialize -> BuildWidgetTree is the same path the first painted frame takes
+	// (RebuildWidget calls Initialize when !bInitialized). No renderer and no
+	// player are needed - the widget is asked what size it pushed, not what a PNG
+	// shows, which is why this assertion can run under -nullrhi.
+	Settings->SetSubtitleScale(EGN_SubtitleScale::Large);
+	UGNSubtitleWidget* const Subtitle = NewObject<UGNSubtitleWidget>(Fixture.World);
+	if (!TestNotNull(TEXT("a subtitle widget"), Subtitle))
+	{
+		Settings->SetSubtitleScale(SavedScale);
+		Fixture.Destroy();
+		return false;
+	}
+	// Initialize() is the hook that builds the tree (GNSubtitleWidget.cpp:38-39:
+	// Super::Initialize then BuildWidgetTree), and it is exactly what RebuildWidget
+	// calls on the first TakeWidget - so this is the painted path without Slate.
+	bOk &= TestTrue(TEXT("the widget initialises and builds its tree"),
+		Subtitle->Initialize());
+	bOk &= TestTrue(TEXT("the 1.2x step scales the 28 px line to 33.6"),
+		FMath::IsNearlyEqual(Subtitle->GetAppliedFontSize(), 33.6f, 0.05f));
+	bOk &= TestTrue(TEXT("and the line box scales with it, to 108 px"),
+		FMath::IsNearlyEqual(Subtitle->GetAppliedBandHeight(), 108.0f, 0.05f));
+
+	// A change lands on the next call - the same call NativeTick makes - rather
+	// than only at the next construction. This is the leg a settings screen needs:
+	// changing the value in the menu must move the subtitles already on screen.
+	Settings->SetSubtitleScale(EGN_SubtitleScale::Small);
+	Subtitle->ApplySubtitleScale();
+	bOk &= TestTrue(TEXT("the 0.85x step shrinks the live line without a rebuild"),
+		FMath::IsNearlyEqual(Subtitle->GetAppliedFontSize(), 23.8f, 0.05f));
+
+	// Restore.
+	Settings->SetSubtitleScale(SavedScale);
+
+	Fixture.Destroy();
+	return bOk;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuControlsPageBuilds,
+	"NightWithGrandpa.Menu.Widget.ControlsPageBuildsAndCaptures",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuControlsPageBuilds::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	FStandaloneMenuFixture Fixture;
+	if (!Fixture.Create(*this))
+	{
+		return false;
+	}
+
+	UGNMenuSystem* const Menu = Fixture.GetMenu();
+	UGNGameUserSettings* const Settings = UGNGameUserSettings::GetGNSettings();
+	if (!TestNotNull(TEXT("the menu subsystem"), Menu)
+		|| !TestNotNull(TEXT("the settings object"), Settings))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+
+	// Snapshot / clear in memory only - nothing here saves.
+	const TArray<FGNInputRebind> SavedRebinds = Settings->GetInputRebinds();
+	const EGN_SubtitleScale SavedScale = Settings->GetSubtitleScale();
+	Settings->ClearInputRebinds();
+
+	// The capture prompt is localised ("press a key..." / "нажмите клавишу...").
+	// Pin English for the copy assertion below, on every exit path, the way the
+	// localisation tests do; leaked, it would change the answer another test gets.
+	const FScopedLanguage EnglishCopy(EGNMenuLanguage::English);
+
+	// The page is reached the way a player reaches it: Settings, then the row.
+	Menu->OpenMainMenu();
+	Menu->OpenSettings();
+	Menu->OpenControls();
+	bool bOk = TestEqual(TEXT("the controls screen is active"),
+		Menu->GetActiveScreen(), EGNMenuScreen::Controls);
+
+	UGNMenuWidget* const Widget = NewObject<UGNMenuWidget>(Fixture.World);
+	if (!TestNotNull(TEXT("a world-backed menu widget"), Widget))
+	{
+		Settings->ClearInputRebinds();
+		for (const FGNInputRebind& Entry : SavedRebinds)
+		{
+			Settings->SetInputRebind(Entry.ActionName, Entry.Key);
+		}
+		Settings->SetSubtitleScale(SavedScale);
+		Fixture.Destroy();
+		return false;
+	}
+	Widget->ShowPage(EGNMenuPage::Controls);
+
+	const TArray<TObjectPtr<UGNMenuRowWidget>>& Rows = Widget->GetRows();
+	const int32 LegendCount = AGNCharacter::ControlLegend().Num();
+	bOk &= TestEqual(TEXT("one row per verb, then Reset and Back"),
+		Rows.Num(), LegendCount + 2);
+
+	// ORDER, verb by verb, from the same table the pawn binds from.
+	for (int32 Index = 0; Index < LegendCount && Index < Rows.Num(); ++Index)
+	{
+		bOk &= TestNotNull(FString::Printf(TEXT("row %d exists"), Index), Rows[Index].Get());
+		if (Rows[Index] != nullptr)
+		{
+			bOk &= TestTrue(FString::Printf(TEXT("row %d is a rebind row"), Index),
+				Rows[Index]->IsRebindRow());
+			bOk &= TestEqual(FString::Printf(TEXT("row %d is the legend's %dth verb"), Index, Index),
+				Rows[Index]->GetRebindActionName(),
+				AGNCharacter::ControlLegend()[Index].ActionName);
+			// A VALUE COLUMN on every verb row - the key has to be visible.
+			bOk &= TestTrue(FString::Printf(TEXT("row %d carries a key column"), Index),
+				Rows[Index]->GetBuiltWidgetCount() >= 7);
+		}
+	}
+	if (Rows.Num() >= 2)
+	{
+		bOk &= TestEqual(TEXT("the second-to-last row is Reset"),
+			Rows[Rows.Num() - 2]->GetAction(), EGNMenuAction::ResetRebinds);
+		bOk &= TestEqual(TEXT("and the last row is Back"),
+			Rows[Rows.Num() - 1]->GetAction(), EGNMenuAction::Back);
+		bOk &= TestEqual(TEXT("which draws no value column"),
+			Rows[Rows.Num() - 1]->GetBuiltWidgetCount(), 6);
+	}
+
+	// FLASHLIGHT and MOVE, found BY VERB rather than by index: the order
+	// assertion above already pins the rows to the legend, and a test that also
+	// hard-codes "row 2" breaks twice for one reordering.
+	const auto FindRebindRow = [&Rows](const TCHAR* ActionName) -> UGNMenuRowWidget*
+	{
+		for (const TObjectPtr<UGNMenuRowWidget>& Candidate : Rows)
+		{
+			if (Candidate != nullptr && Candidate->GetRebindActionName() == FName(ActionName))
+			{
+				return Candidate.Get();
+			}
+		}
+		return nullptr;
+	};
+	UGNMenuRowWidget* const FlashlightRow = FindRebindRow(TEXT("GNIA_Flashlight"));
+	UGNMenuRowWidget* const MoveRow = FindRebindRow(TEXT("GNIA_Move"));
+	if (TestNotNull(TEXT("the flashlight row"), FlashlightRow)
+		&& TestNotNull(TEXT("the move row"), MoveRow))
+	{
+		bOk &= TestFalse(TEXT("Move is displayed but not editable"), MoveRow->IsRowEnabled());
+		bOk &= TestTrue(TEXT("the flashlight is editable"), FlashlightRow->IsRowEnabled());
+		bOk &= TestEqual(TEXT("and its key column shows the authored cap"),
+			RenderedValue(FlashlightRow), FString(TEXT("F")));
+
+		// CLICK -> the capture is armed on THAT verb. The copy is pinned in
+		// English because the prompt is localised ("press a key..." /
+		// "нажмите клавишу...") and a Contains("key") assertion would be a
+		// language test wearing a capture test's clothes.
+		FlashlightRow->HandleClickedForAutomation();
+		bOk &= TestTrue(TEXT("clicking an editable row arms the capture"),
+			Menu->IsRebindCaptureActive());
+		bOk &= TestEqual(TEXT("on the verb the row names"),
+			Menu->GetRebindCaptureAction(), FName(TEXT("GNIA_Flashlight")));
+		bOk &= TestEqual(TEXT("and the value column asks for a key"),
+			RenderedValue(FlashlightRow), FString(TEXT("press a key...")));
+
+		// CAPTURE -> applied, stored, and the column shows the new key.
+		bOk &= TestEqual(TEXT("G is a free key and is applied"),
+			Menu->CaptureRebindKeyForAutomation(EKeys::G), EGN_RebindResult::Applied);
+		bOk &= TestFalse(TEXT("and the capture closes"), Menu->IsRebindCaptureActive());
+		FKey Stored;
+		bOk &= TestTrue(TEXT("the remap is in the settings object"),
+			Settings->FindInputRebind(FName(TEXT("GNIA_Flashlight")), Stored));
+		bOk &= TestEqual(TEXT("with the key that was pressed"), Stored, EKeys::G);
+		FlashlightRow->RefreshFromMenu();
+		bOk &= TestEqual(TEXT("and the row redraws with it"),
+			RenderedValue(FlashlightRow), FString(TEXT("G")));
+
+		// RESET puts the authored key back, in the model and on the screen.
+		bOk &= TestTrue(TEXT("reset succeeds"), Menu->ResetRebindsForAutomation());
+		bOk &= TestFalse(TEXT("and the remap is gone"),
+			Settings->FindInputRebind(FName(TEXT("GNIA_Flashlight")), Stored));
+		FlashlightRow->RefreshFromMenu();
+		bOk &= TestEqual(TEXT("the row shows the authored key again"),
+			RenderedValue(FlashlightRow), FString(TEXT("F")));
+
+		// A ROW THAT IS NOT EDITABLE REFUSES A CLICK, and this must run while
+		// the screen is still Controls: BeginRebind also refuses off-screen, so
+		// clicked after Back it would go green for the wrong reason. A fixed verb
+		// that arms is worse than a dead row, because the player would then bind a
+		// key to a verb that ignores it.
+		MoveRow->HandleClickedForAutomation();
+		bOk &= TestFalse(TEXT("a fixed verb does not arm a capture"),
+			Menu->IsRebindCaptureActive());
+
+		// LEAVING THE PAGE CANCELS AN ARMED CAPTURE. Without this a player could
+		// arm a row, press Back, and have their next keystroke in the settings list
+		// silently bind a key.
+		FlashlightRow->HandleClickedForAutomation();
+		bOk &= TestTrue(TEXT("capture armed again"), Menu->IsRebindCaptureActive());
+		Menu->TriggerAction(EGNMenuAction::Back);
+		bOk &= TestEqual(TEXT("Back left the controls screen"),
+			Menu->GetActiveScreen(), EGNMenuScreen::Settings);
+		bOk &= TestFalse(TEXT("and the capture did not survive the page change"),
+			Menu->IsRebindCaptureActive());
+	}
+
+	// Restore the machine's own values, in memory.
+	Settings->ClearInputRebinds();
+	for (const FGNInputRebind& Entry : SavedRebinds)
+	{
+		Settings->SetInputRebind(Entry.ActionName, Entry.Key);
+	}
+	Settings->SetSubtitleScale(SavedScale);
+
+	Fixture.Destroy();
 	return bOk;
 }
 

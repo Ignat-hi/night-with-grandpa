@@ -1302,22 +1302,20 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 	//
 	// What is here instead is the identity, read off the built tree.
 	//
-	// ? AND THE NON-MODEL COUNT IS 2, NOT 1. The leading literal is the only
-	// number typed here: the rows on this page that are NOT settings. `1` was
-	// Back; the HDR nits calibration row now sits in front of it
-	// (GNMenuWidget.cpp, RebuildRows) because outcome #8 was unreachable from a
-	// player until a row dispatched EGNMenuAction::NitsCalibration existed. The
-	// rest of the identity is read from the model - 17 discrete + 5 scalar today
-	// (GNMenuSystem.cpp:1997-2045), so any row added to either list moves the
-	// expectation with it, and the assertion is a fact about the product instead
-	// of a snapshot. The stale "18 -> 19" this replaced described a page two
-	// rewrites old.
+	// ? AND THE NON-MODEL COUNT IS 3. The leading literal is the only number
+	// typed here: the rows on this page that are NOT settings. `1` was Back;
+	// the HDR nits calibration row and the OpenControls row (the rebind screen's
+	// only door, owner ruling G-3) both sit in front of it (GNMenuWidget.cpp,
+	// RebuildRows). The rest of the identity is read from the model - 17
+	// discrete + 5 scalar at the time of writing - so any row added to either
+	// list moves the expectation with it, and the assertion is a fact about the
+	// product instead of a snapshot.
 	//
 	// The identity assertions this block was written for are below and unchanged:
 	// the LAST row is still Back (:1050), which is the row that lets a player
 	// leave. Adding a row in front of it is what keeps that true.
 	if (!TestEqual(TEXT("the settings page built its rows"), Rows,
-		2 + Fixture.GameInstance->GetSubsystem<UGNMenuSystem>()->GetDiscreteSettingRows().Num()
+		3 + Fixture.GameInstance->GetSubsystem<UGNMenuSystem>()->GetDiscreteSettingRows().Num()
 		  + Fixture.GameInstance->GetSubsystem<UGNMenuSystem>()->GetScalarSettingRows().Num()))
 	{
 		Fixture.Destroy();

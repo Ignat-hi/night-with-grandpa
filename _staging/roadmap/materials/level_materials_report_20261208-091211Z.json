@@ -1,0 +1,1133 @@
+{
+  "plan": {
+    "recipes": [
+      {
+        "name": "M_Tower_Concrete",
+        "kind": "pbr",
+        "set": "Plaster007",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "AmbientOcclusion"
+        ],
+        "tile_cm": 200.0,
+        "utiling": 0.5,
+        "vtiling": 0.5,
+        "why": "SUBSTITUTE, flagged. No cast-concrete SKU exists in the 15 ambientCG sets. Plaster007 is the only joint-free fine-grain set, and at a 200 cm tile a fair-faced hall wall and a fine plaster are indistinguishable under a sodium lamp at 1-3 m. Bricks097 is the alternative if the art pass prefers exposed brick; PavingStones* is wrong (visible joints on a cast base). NOTE: the project already owns a real concrete material, /Game/Art/AC_Concrete002/M_Concrete002, verified present in L_FactoryNight - it is the literal match for a slot named Concrete but is NOT one of the 196.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": false
+      },
+      {
+        "name": "M_Tower_Metal",
+        "kind": "pbr",
+        "set": "Rust004",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "Metalness"
+        ],
+        "tile_cm": 250.0,
+        "utiling": 0.4,
+        "vtiling": 0.4,
+        "why": "The level's primary: 19 of 23 tower slots, ~80% of the area. Chosen over CorrugatedSteel009 and MetalWalkway014 because (a) it IS the material the level is about - GDD.md:159 'старая водонапорная башня завода', a neglected 1979 steel tower, with GDD.md:21 'the streetlights had not been lit for three years'; (b) it is the only non-deck metal set with a real METALNESS map, so metallic is driven from texture and one material reads as rusted tank cladding AND as cleaner bar ladder; (c) 1024^2 keeps the tower inside its 600 MB ceiling. MetalWalkway014 is the better DECK material (it has an Opacity map for grating) but is wrong for a tank, a finial and a 22 m bridge, and there is only one slot. COST OF ONE SLOT FOR NINE MESHES: a 4 cm ladder rung samples 1.6% of a tile. Accepted - what reads at 2.5 m is the metallic/rust split, not the texel.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": false
+      },
+      {
+        "name": "M_Home_Walls",
+        "kind": "pbr",
+        "set": "PaintedPlaster017",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness"
+        ],
+        "tile_cm": 200.0,
+        "utiling": 0.5,
+        "vtiling": 0.25,
+        "why": "'painted plaster' IS штукатурка под покраску - the actual 1979 Soviet communal stairwell/flat finish (GDD.md:21 'старый жилой массив'). The walls are only 250 cm tall, so a 200 cm tile gives 1.25 courses and the oil-paint mottle reads at human scale; a 400 cm tile would give a 1.4 m mottle. 2:1 albedo, so V is halved.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": true
+      },
+      {
+        "name": "M_Home_Ceiling",
+        "kind": "pbr",
+        "set": "PaintedPlaster017",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness"
+        ],
+        "tile_cm": 300.0,
+        "utiling": 0.3333,
+        "vtiling": 0.1667,
+        "why": "Separate material at a COARSER tile (300 cm vs 200 cm) so the ceiling does not share the walls' repeat - at 250 cm tall and 0.5 V they would otherwise be the same visible surface. Lime-washed ceiling against oil-painted wall is also the real contrast in a Soviet flat. Tint is a lightening multiply on the shared albedo.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": true
+      },
+      {
+        "name": "M_Home_Courtyard",
+        "kind": "pbr",
+        "set": "Asphalt033",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "AmbientOcclusion"
+        ],
+        "tile_cm": 400.0,
+        "utiling": 0.25,
+        "vtiling": 0.25,
+        "why": "Exterior asphalt; level_tower_spec:7.1 'the yard only, never inside'. Tile pulled from the family's audited 1000 cm default down to 400 cm: a 1000 cm tile over a 1K albedo is 1.02 px/cm, and the courtyard is read from 1-3 m during the CHASE_1 run (GDD.md:173). 400 cm gives 2.56 px/cm.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": false
+      },
+      {
+        "name": "M_Home_Well",
+        "kind": "pbr",
+        "set": "Bricks097",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "AmbientOcclusion"
+        ],
+        "tile_cm": 150.0,
+        "utiling": 0.6667,
+        "vtiling": 0.3333,
+        "why": "The brick family's audited world size is 150 cm ~= 1.5 m ~= two 8-course repeats at 6.5 cm - correct coursing for a masonry well head (колодец), which GDD.md:163 names as a set piece. 2:1 albedo, so V is halved. Plaster007 rejected: a courtyard well head is masonry.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": true
+      },
+      {
+        "name": "M_Home_Roof",
+        "kind": "pbr",
+        "set": "CorrugatedSteel009",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "AmbientOcclusion"
+        ],
+        "tile_cm": 55.0,
+        "utiling": 1.8182,
+        "vtiling": 0.9091,
+        "why": "Soviet communal roof covering. CorrugatedSteel009 is the only RIBBED sheet in the batch and ribbed asbestos-cement sheet (рифлёный асбоцемент) is THE covering on a 1979 khrushchyovka hipped roof - at 55 cm per tile the ribs land near their real ~13 cm pitch. 2:1 albedo, so V is halved. SUBSTITUTE, flagged: the scan is GALVANISED STEEL, and a metalness map that reads metal would make the roof a specular sheet that catches DawnSun_East at 8.0 and blows out the dawn. Asbestos cement is a dielectric, so metallic is a CONSTANT 0.10 and the albedo is tinted grey-green for algae staining - the same reasoning as M_Home_Metal_Painted. The Metalness map is deliberately NOT imported, because it is a lie about this surface. Wetness 1.00: this is the one home surface in direct rain.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": true
+      },
+      {
+        "name": "M_Home_Floor",
+        "kind": "pbr",
+        "set": "Planks021",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "AmbientOcclusion"
+        ],
+        "tile_cm": 90.0,
+        "utiling": 1.1111,
+        "vtiling": 1.1111,
+        "why": "PROPOSED world size, NOT audited. ingest_assets.py:726-729 explicitly REFUSES to invent one for Planks021 and warns instead. Derived here: Planks021 reads as 6 boards across a square tile, and a 1979 communal floor is 130-150 mm boards, so 6 x 15 cm = 90 cm. THIS IS THE ONE NUMBER IN THE PLAN NOT BACKED BY A MEASURED AUDIT - check it by eye first. On a 1560 cm floor that is 17.3 repeats, the largest tiling here, and the one place the 'large tiling numbers' intuition is right, because a plank floor genuinely wants a fine repeat.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": false
+      },
+      {
+        "name": "M_Home_Floor_Wet",
+        "kind": "pbr",
+        "set": "Planks021",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "AmbientOcclusion"
+        ],
+        "tile_cm": 90.0,
+        "utiling": 1.1111,
+        "vtiling": 1.1111,
+        "why": "THE TILING MUST BE IDENTICAL TO M_Home_Floor or the wet patch reads as a different floor. The 320x460 cm quad sits at Z 0-0.01 directly on the floor quad and both use world-locked UV, so any tiling difference is a visible seam. Separate MATERIAL because the graphs differ: roughness 0.12 vs 0.72, albedo x0.55, normal x0.40 (level_tower_spec:7.3).",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": false
+      },
+      {
+        "name": "M_Home_Wood",
+        "kind": "pbr",
+        "set": "Planks021",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "AmbientOcclusion"
+        ],
+        "tile_cm": 90.0,
+        "utiling": 1.1111,
+        "vtiling": 1.1111,
+        "why": "One master graph for all five painted/bare timber surfaces, which differ ONLY in tint - a VectorParameter 'PaintTint' plus per-surface INSTANCES, so the five share one shader permutation set. A plank door's boards run VERTICALLY, and a square tile gives vertical boards on both axes without stretching. Window sections are 8-12 cm, so a 90 cm tile puts the grain finer than the section it sits on, which is how a painted sash reads. Paint is modelled as a TINT over the grain, not as a swap: the grain survives as the faint relief of Soviet oil paint thinned over 40 years (GDD.md:163, the door is the climax object).",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": false
+      },
+      {
+        "name": "M_Home_Metal",
+        "kind": "pbr",
+        "set": "Rust004",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "Metalness"
+        ],
+        "tile_cm": 50.0,
+        "utiling": 2.0,
+        "vtiling": 2.0,
+        "why": "Bed frame (200x140 cm, 3 cm members) and stove (64x79 cm). Target tile pulled to 50 cm from the family's 200 cm audited default so a 3 cm member still gets a legible frame rather than 1.5% of a texel. Stove is sooted sheet steel over a cast plate, so it is the same graph with a near-black Tint and a positive RoughBias. The bed's MATTRESS is fabric and there is no fabric in the 196 - noted, not split, because the frame is the larger area and the part that reads as an object.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": false
+      },
+      {
+        "name": "M_Home_Metal_Painted",
+        "kind": "pbr",
+        "set": "Rust004",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "Metalness"
+        ],
+        "tile_cm": 50.0,
+        "utiling": 2.0,
+        "vtiling": 2.0,
+        "why": "Cast-iron radiator, 468x76 cm, 4 cm fin pitch. SUBSTITUTE, flagged: a Soviet communal radiator is PAINTED, not rusted, and ASSET_LICENSING_DECISION:6.5 lists it as a HERO surface with no source anywhere (q=radiator -> 0). So metallic is a CONSTANT 0.15, not the map - paint over iron is a dielectric, the same point MATERIAL_SPEC:3.2 makes for rust on GN_Metal ('rust is a dielectric, this is the whole point'). The ribbing that makes a Soviet radiator recognisable is geometry, and it is already in the mesh (732 faces).",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": false
+      },
+      {
+        "name": "M_Home_Metal_Brass",
+        "kind": "pbr",
+        "set": "Rust004",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "Metalness"
+        ],
+        "tile_cm": 50.0,
+        "utiling": 2.0,
+        "vtiling": 2.0,
+        "why": "Samovar, 38x45 cm brass. Recorded as a MATCH, not a substitute: Rust004's fine pitting at metallic 1.0 and roughness ~0.25, multiplied toward brass, IS what an unpolished 1979 samovar looks like. Metallic is a CONSTANT 1.0 because a metalness map that reads rust is a lie about brass; the map is still imported and the roughness still comes from it, which is what carries the pitting.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": false
+      },
+      {
+        "name": "M_Tower_Glass_Grime",
+        "kind": "glass",
+        "set": null,
+        "maps": [],
+        "tile_cm": null,
+        "utiling": null,
+        "vtiling": null,
+        "why": "NO GLASS EXISTS in the 196. level_tower_spec:7.2 already rules it: 'grime multi-pane glass - author it, it is not a downloadable asset'; ASSET_LICENSING_DECISION:6.5 lists window glass as TEXTURE ONLY and condensation glass as a TOTAL GAP (q=condination -> 0). Built procedurally: Translucent, TwoSided (the lamp room is ENTERED), no normal map because a pane is flat. The Fresnel term is the honest stand-in for a grime mask - 0 head-on, 1 at grazing, and grime and condensation genuinely read hardest at the frame and at glancing angles. Two nodes, no texture, tunable where a grime scan would be.",
+        "unassigned": false,
+        "opt_in": false
+      },
+      {
+        "name": "M_Home_Glass_Dawn",
+        "kind": "glass",
+        "set": null,
+        "maps": [],
+        "tile_cm": null,
+        "utiling": null,
+        "vtiling": null,
+        "why": "Same construction, DIFFERENT opacity on purpose. The home is the only place the sun enters: build_home_umap.py:132-136 measures a 203 cm band of entry heights through H4's two east windows from DawnSun_East at 8.0. At the tower's 0.18 the panes would eat ~18% of the level's entire payoff, so this is 0.12. NOT emissive: the dawn read is a real directional through low-opacity glass, and an emissive on M_SM_Home_Glass would double-count the sun on the one surface the level is built around.",
+        "unassigned": false,
+        "opt_in": false
+      },
+      {
+        "name": "M_Tower_WindowGlow",
+        "kind": "glow",
+        "set": null,
+        "maps": [],
+        "tile_cm": null,
+        "utiling": null,
+        "vtiling": null,
+        "why": "Emissive card, 2x130x180 cm, seated in the shop window frame, collision off, visible from the bridge looking IN, hence TwoSided. Unlit, Opaque, no normal/roughness. Luminance 0.2126*3.84 + 0.7152*3.23 + 0.0722*2.31 = 3.29, which is 2.74x PPV_Tower's 1.2 bloom threshold - it blooms at 0.9*(3.29-1.2) = 1.88. The spec's proposed (12,10,7) at level_tower_spec:7.2 has luminance 10.21 and blooms at 8.11, an additive lobe centred on a 130x180 cm card that lifts the Z7 bridge and the 22 m of shaft above it, on a level running at min_brightness -2.0 EV whose stated art direction is that the emissive eyes are the only bright thing. Hue is the card's own point light Window_Emissive (1.00,0.84,0.60) normalised to that luminance.",
+        "unassigned": false,
+        "opt_in": false,
+        "emissive_luma": 3.293
+      },
+      {
+        "name": "M_GN_Glow_Door",
+        "kind": "glow",
+        "set": null,
+        "maps": [],
+        "tile_cm": null,
+        "utiling": null,
+        "vtiling": null,
+        "why": "STAGED, DELIBERATELY UNASSIGNED. The home has NO authored emissive slot: all 18 slot names are real surfaces, there is no glow card in the 18 OBJs, and no lamp-fixture or peephole mesh exists - so GDD.md:163's lit-doorway beat has no geometry to be emissive on. Assigning this to M_SM_Home_Door would make the whole leaf glow, which is wrong. Left for the editor lane to place as a spill card behind the inner leaf. Sodium, because Lamp_Vestibule (1.00,0.52,0.18, 300) is the sodium key and per build_home_umap.py:808-810 it is 'the last lamp to go out'. Luminance 2.40 against the home's 1.1 threshold and 1.1 bloom intensity - deliberately lower than the tower's 3.29, because this is a spill, not a source, and the finale camera sits on the volume with the HIGHER bloom intensity. bloom_out = 1.1*(2.40-1.1) = 1.43.",
+        "unassigned": true,
+        "opt_in": false,
+        "emissive_luma": 2.401
+      },
+      {
+        "name": "M_Home_Curtain_PLACEHOLDER",
+        "kind": "fabric_ph",
+        "set": "Plaster007",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness",
+          "AmbientOcclusion"
+        ],
+        "tile_cm": 20.0,
+        "utiling": 5.0,
+        "vtiling": 5.0,
+        "why": "PLACEHOLDER, NOT FABRIC. M_SM_Home_Curtain is the one slot CC0 inside the 196 cannot fill: no textile exists among the 15 ambientCG sets, and ASSET_LICENSING_DECISION:6.5 has no fabric row at all. A 20 cm tile of Plaster007's fine grain reads as a coarse cloth weave at 2.5 m, which keeps the level out of a grey hole without pretending to be textile. Run with --allow-fabric to upgrade to the real Fabric031 2K.",
+        "unassigned": false,
+        "opt_in": false,
+        "two_to_one": false
+      },
+      {
+        "name": "M_Home_Curtain_Fabric",
+        "kind": "pbr",
+        "set": "Fabric031",
+        "maps": [
+          "Color",
+          "NormalDX",
+          "Roughness"
+        ],
+        "tile_cm": 60.0,
+        "utiling": 1.6667,
+        "vtiling": 1.6667,
+        "why": "OPT-IN EXTENSION, same ambientCG site, same CC0 1.0 dedication. Fabric031_2K-JPG.zip is on disk at _staging/acg_dl/ (32 527 172 B, CRC clean, 2048^2 Color/NormalDX/Roughness, no AO) and was never imported. 2K matches the home's '~18 unique 2K domestic' VRAM budget (LEVELS_TOWER_HOMEDAWN_SPEC:3.6) exactly. 60 cm tile: a 288x723 cm drape is ~12 m of cloth, and cloth is the one surface that genuinely wants a large repeat count. TwoSided, because a drape is seen from both sides.",
+        "unassigned": false,
+        "opt_in": true,
+        "two_to_one": false
+      }
+    ],
+    "sets": {
+      "Plaster007": {
+        "ok": true,
+        "problems": [],
+        "maps": {
+          "AmbientOcclusion": [
+            1024,
+            1024
+          ],
+          "Color": [
+            1024,
+            1024
+          ],
+          "Displacement": [
+            1024,
+            1024
+          ],
+          "NormalDX": [
+            1024,
+            1024
+          ],
+          "NormalGL": [
+            1024,
+            1024
+          ],
+          "Roughness": [
+            1024,
+            1024
+          ]
+        }
+      },
+      "Rust004": {
+        "ok": true,
+        "problems": [],
+        "maps": {
+          "Color": [
+            1024,
+            1024
+          ],
+          "Displacement": [
+            1024,
+            1024
+          ],
+          "Metalness": [
+            1024,
+            1024
+          ],
+          "NormalDX": [
+            1024,
+            1024
+          ],
+          "NormalGL": [
+            1024,
+            1024
+          ],
+          "Roughness": [
+            1024,
+            1024
+          ]
+        }
+      },
+      "PaintedPlaster017": {
+        "ok": true,
+        "problems": [],
+        "maps": {
+          "Color": [
+            1024,
+            512
+          ],
+          "Displacement": [
+            1024,
+            512
+          ],
+          "NormalDX": [
+            1024,
+            512
+          ],
+          "NormalGL": [
+            1024,
+            512
+          ],
+          "Roughness": [
+            1024,
+            512
+          ]
+        }
+      },
+      "Asphalt033": {
+        "ok": true,
+        "problems": [],
+        "maps": {
+          "AmbientOcclusion": [
+            1024,
+            1024
+          ],
+          "Color": [
+            1024,
+            1024
+          ],
+          "Displacement": [
+            1024,
+            1024
+          ],
+          "NormalDX": [
+            1024,
+            1024
+          ],
+          "NormalGL": [
+            1024,
+            1024
+          ],
+          "Roughness": [
+            1024,
+            1024
+          ]
+        }
+      },
+      "Bricks097": {
+        "ok": true,
+        "problems": [],
+        "maps": {
+          "AmbientOcclusion": [
+            1024,
+            512
+          ],
+          "Color": [
+            1024,
+            512
+          ],
+          "Displacement": [
+            1024,
+            512
+          ],
+          "NormalDX": [
+            1024,
+            512
+          ],
+          "NormalGL": [
+            1024,
+            512
+          ],
+          "Roughness": [
+            1024,
+            512
+          ]
+        }
+      },
+      "CorrugatedSteel009": {
+        "ok": true,
+        "problems": [],
+        "maps": {
+          "AmbientOcclusion": [
+            1024,
+            512
+          ],
+          "Color": [
+            1024,
+            512
+          ],
+          "Displacement": [
+            1024,
+            512
+          ],
+          "Metalness": [
+            1024,
+            512
+          ],
+          "NormalDX": [
+            1024,
+            512
+          ],
+          "NormalGL": [
+            1024,
+            512
+          ],
+          "Roughness": [
+            1024,
+            512
+          ]
+        }
+      },
+      "Planks021": {
+        "ok": true,
+        "problems": [],
+        "maps": {
+          "AmbientOcclusion": [
+            1024,
+            1024
+          ],
+          "Color": [
+            1024,
+            1024
+          ],
+          "Displacement": [
+            1024,
+            1024
+          ],
+          "NormalDX": [
+            1024,
+            1024
+          ],
+          "NormalGL": [
+            1024,
+            1024
+          ],
+          "Roughness": [
+            1024,
+            1024
+          ]
+        }
+      },
+      "Fabric031": {
+        "ok": true,
+        "problems": [],
+        "maps": {
+          "Color": [
+            2048,
+            2048
+          ],
+          "Displacement": [
+            2048,
+            2048
+          ],
+          "NormalDX": [
+            2048,
+            2048
+          ],
+          "NormalGL": [
+            2048,
+            2048
+          ],
+          "Roughness": [
+            2048,
+            2048
+          ]
+        }
+      }
+    },
+    "textures_planned": 30,
+    "actor_slots": 69,
+    "meshes": 47
+  },
+  "textures": [
+    {
+      "set": "Plaster007",
+      "map": "AmbientOcclusion",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Plaster007/T_Plaster007_AmbientOcclusion.T_Plaster007_AmbientOcclusion",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Plaster007",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Plaster007/T_Plaster007_Color.T_Plaster007_Color",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Plaster007",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Plaster007/T_Plaster007_NormalDX.T_Plaster007_NormalDX",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Plaster007",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Plaster007/T_Plaster007_Roughness.T_Plaster007_Roughness",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Rust004",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Rust004/T_Rust004_Color.T_Rust004_Color",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Rust004",
+      "map": "Metalness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness.T_Rust004_Metalness",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Rust004",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX.T_Rust004_NormalDX",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Rust004",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness.T_Rust004_Roughness",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "PaintedPlaster017",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color.T_PaintedPlaster017_Color",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "PaintedPlaster017",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX.T_PaintedPlaster017_NormalDX",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "PaintedPlaster017",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness.T_PaintedPlaster017_Roughness",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Asphalt033",
+      "map": "AmbientOcclusion",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_AmbientOcclusion.T_Asphalt033_AmbientOcclusion",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Asphalt033",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Color.T_Asphalt033_Color",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Asphalt033",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_NormalDX.T_Asphalt033_NormalDX",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Asphalt033",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Roughness.T_Asphalt033_Roughness",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Bricks097",
+      "map": "AmbientOcclusion",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_AmbientOcclusion.T_Bricks097_AmbientOcclusion",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Bricks097",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_Color.T_Bricks097_Color",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Bricks097",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_NormalDX.T_Bricks097_NormalDX",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Bricks097",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_Roughness.T_Bricks097_Roughness",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "CorrugatedSteel009",
+      "map": "AmbientOcclusion",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_AmbientOcclusion.T_CorrugatedSteel009_AmbientOcclusion",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "CorrugatedSteel009",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Color.T_CorrugatedSteel009_Color",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "CorrugatedSteel009",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_NormalDX.T_CorrugatedSteel009_NormalDX",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "CorrugatedSteel009",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Roughness.T_CorrugatedSteel009_Roughness",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Planks021",
+      "map": "AmbientOcclusion",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion.T_Planks021_AmbientOcclusion",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Planks021",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Planks021/T_Planks021_Color.T_Planks021_Color",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Planks021",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX.T_Planks021_NormalDX",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Planks021",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness.T_Planks021_Roughness",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Fabric031",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Fabric031/T_Fabric031_Color.T_Fabric031_Color",
+      "px": [
+        2048,
+        2048
+      ],
+      "two_to_one": false,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Fabric031",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Fabric031/T_Fabric031_NormalDX.T_Fabric031_NormalDX",
+      "px": [
+        2048,
+        2048
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Fabric031",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Fabric031/T_Fabric031_Roughness.T_Fabric031_Roughness",
+      "px": [
+        2048,
+        2048
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    }
+  ],
+  "materials": [
+    {
+      "name": "MPC_TowerWet",
+      "path": "/Game/Art/LevelMats/MPC_TowerWet",
+      "nodes": 0,
+      "errors": 0
+    },
+    {
+      "name": "M_Tower_Concrete",
+      "path": "/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete",
+      "nodes": 23,
+      "errors": 1
+    },
+    {
+      "name": "M_Tower_Metal",
+      "path": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "nodes": 21,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Walls",
+      "path": "/Game/Art/LevelMats/M_Home_Walls.M_Home_Walls",
+      "nodes": 20,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Ceiling",
+      "path": "/Game/Art/LevelMats/M_Home_Ceiling.M_Home_Ceiling",
+      "nodes": 22,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Courtyard",
+      "path": "/Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard",
+      "nodes": 23,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Well",
+      "path": "/Game/Art/LevelMats/M_Home_Well.M_Home_Well",
+      "nodes": 23,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Roof",
+      "path": "/Game/Art/LevelMats/M_Home_Roof.M_Home_Roof",
+      "nodes": 29,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Floor",
+      "path": "/Game/Art/LevelMats/M_Home_Floor.M_Home_Floor",
+      "nodes": 23,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Floor_Wet",
+      "path": "/Game/Art/LevelMats/M_Home_Floor_Wet.M_Home_Floor_Wet",
+      "nodes": 23,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Wood",
+      "path": "/Game/Art/LevelMats/M_Home_Wood.M_Home_Wood",
+      "nodes": 25,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Metal",
+      "path": "/Game/Art/LevelMats/M_Home_Metal.M_Home_Metal",
+      "nodes": 21,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Metal_Painted",
+      "path": "/Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted",
+      "nodes": 24,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Metal_Brass",
+      "path": "/Game/Art/LevelMats/M_Home_Metal_Brass.M_Home_Metal_Brass",
+      "nodes": 24,
+      "errors": 1
+    },
+    {
+      "name": "M_Tower_Glass_Grime",
+      "path": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+      "nodes": 14,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Glass_Dawn",
+      "path": "/Game/Art/LevelMats/M_Home_Glass_Dawn.M_Home_Glass_Dawn",
+      "nodes": 14,
+      "errors": 1
+    },
+    {
+      "name": "M_Tower_WindowGlow",
+      "path": "/Game/Art/LevelMats/M_Tower_WindowGlow.M_Tower_WindowGlow",
+      "nodes": 1,
+      "errors": 1
+    },
+    {
+      "name": "M_GN_Glow_Door",
+      "path": "/Game/Art/LevelMats/M_GN_Glow_Door.M_GN_Glow_Door",
+      "nodes": 1,
+      "errors": 1
+    },
+    {
+      "name": "M_Home_Curtain_Fabric",
+      "path": "/Game/Art/LevelMats/M_Home_Curtain_Fabric.M_Home_Curtain_Fabric",
+      "nodes": 21,
+      "errors": 1
+    }
+  ],
+  "instances": [],
+  "slots": [],
+  "unfilled": [],
+  "warnings": [
+    "Fabric031 / Color: E:\\GNight\\Content\\Art\\LevelMats\\T\\Fabric031 does not exist yet (set never imported); the disk leg of the cross-stage check could not run for it",
+    "Fabric031 / NormalDX: E:\\GNight\\Content\\Art\\LevelMats\\T\\Fabric031 does not exist yet (set never imported); the disk leg of the cross-stage check could not run for it",
+    "Fabric031 / Roughness: E:\\GNight\\Content\\Art\\LevelMats\\T\\Fabric031 does not exist yet (set never imported); the disk leg of the cross-stage check could not run for it"
+  ],
+  "notes": [
+    "mode REAL, from the MODE constant in this file.",
+    "GN_MATERIALS_FABRIC is set: the curtain upgrades from the labelled placeholder to the real Fabric031 2K.",
+    "SM_Tower_Ground uses the project's existing /Game/Art/AC_Concrete002/M_Concrete002_Ground by reference. This run does not rebuild it and does not write to /Game/Art/AC_Concrete002.",
+    "--allow-fabric: M_SM_Home_Curtain upgrades from the labelled placeholder to the real Fabric031 2K (out of the 196, same CC0 site).",
+    "M_GN_Glow_Door is built and left UNASSIGNED. The home has no authored emissive slot.",
+    "MPC_TowerWet carries Wetness only.  level_tower_spec:7.3's 4-parameter / per-zone table is not expressible: an MPC scalar is one GLOBAL value and there is no per-actor override.  RustStreak, Biofilm and GrateBacklightBoost are ScalarParameters on the materials, and every material ALSO has its own Wetness scalar so a MID can trim it.",
+    "M_Tower_Metal: RustStreak is authored as a ScalarParameter(0.60) and is NOT wired into the graph -- a vertical streak needs a world-space gradient, which is a second pass. The parameter exists so the editor lane can add it without renaming anything.",
+    "M_Tower_Metal: Biofilm is authored as a ScalarParameter(0.35), not an MPC entry.  MPC values are GLOBAL -- there is no per-actor override -- so putting Biofilm in the collection would green the entire tower including the yard.  level_tower_spec:7.3's per-zone table cannot be expressed through one MPC; these two are ScalarParameters for that reason.",
+    "M_Tower_Metal: GrateBacklightBoost is authored as a ScalarParameter(0.40), unwired, for the same reason as Biofilm.",
+    "Fresnel: this build exposes no base-reflectance property (none); the engine default is used",
+    "Fresnel: this build exposes no base-reflectance property (none); the engine default is used",
+    "M_Tower_WindowGlow  L=3.29  tower bloom 0.9*(L-1.2)=1.88  home bloom 1.1*(L-1.1)=2.41",
+    "M_GN_Glow_Door  L=2.40  tower bloom 0.9*(L-1.2)=1.08  home bloom 1.1*(L-1.1)=1.43",
+    "stage 5b (the /Engine/ sentinel) is NOT run either, because stage 5 never touched a mesh.  The closing verdict will report slots as UNVERIFIED, not clear."
+  ],
+  "failures": [
+    "M_Tower_Concrete: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Tower_Metal: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Walls: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Walls.M_Home_Walls': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Ceiling: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Ceiling.M_Home_Ceiling': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Courtyard: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Well: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Well.M_Home_Well': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Roof: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Roof.M_Home_Roof': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Floor: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Floor.M_Home_Floor': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Floor_Wet: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Floor_Wet.M_Home_Floor_Wet': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Wood: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Wood.M_Home_Wood': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Metal: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Metal.M_Home_Metal': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Metal_Painted: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Metal_Brass: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Metal_Brass.M_Home_Metal_Brass': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Tower_Glass_Grime: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Glass_Dawn: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Glass_Dawn.M_Home_Glass_Dawn': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Tower_WindowGlow: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Tower_WindowGlow.M_Tower_WindowGlow': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_GN_Glow_Door: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_GN_Glow_Door.M_GN_Glow_Door': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "M_Home_Curtain_Fabric: recompile_material raised RuntimeError: MaterialEditingLibrary: Cannot compile material '/Game/Art/LevelMats/M_Home_Curtain_Fabric.M_Home_Curtain_Fabric': this editor has no renderer, so materials can't be compiled. Run without -nullrhi, or pass -AllowCommandletRendering to a commandlet.",
+    "stage 3 had 18 failures; stage 5 is NOT run, so no mesh is repointed at a half-wired material",
+    "MI_Home_Door_Painted: parent M_Home_Wood was not built",
+    "MI_Home_DoorInt_Painted: parent M_Home_Wood was not built",
+    "MI_Home_Window_Painted: parent M_Home_Wood was not built",
+    "MI_Home_Table_Wood: parent M_Home_Wood was not built",
+    "MI_Home_Chest_Painted: parent M_Home_Wood was not built",
+    "MI_Home_Bed_Metal: parent M_Home_Metal was not built",
+    "MI_Home_Stove_Sooted: parent M_Home_Metal was not built",
+    "stage 4 had 7 failures",
+    "stages 3/4 failed; stage 5 skipped so no mesh is repointed at a bad material"
+  ],
+  "stage5": {
+    "ran": false,
+    "meshes_expected": 0,
+    "meshes_ok": 0,
+    "meshes_failed": 0,
+    "unfilled": [],
+    "failures": []
+  },
+  "sentinel": {
+    "ran": false,
+    "meshes_read": 0,
+    "slots_read": 0,
+    "engine_slots": [],
+    "null_slots": [],
+    "unreadable": []
+  },
+  "verdict": {
+    "pass": false,
+    "exit_code": 1,
+    "mode": "REAL",
+    "reason": "self-check FAILED on 3 item(s): stage 5 did NOT run (--skip-materials, or stages 3/4 failed) -- every material slot in these two levels is UNVERIFIED by this run; stage 5b (the /Engine/ sentinel) did NOT run -- no slot was checked against the engine default, which is the check that would have caught the 2026-09-29 WorldGridMaterial defect; 28 recorded failure(s) in total",
+    "failures": 28,
+    "warnings": 3,
+    "unfilled": [],
+    "engine_slots": 0,
+    "null_slots": 0,
+    "sentinel_ran": false,
+    "stage5_ran": false,
+    "stage5_meshes_ok": 0,
+    "stage5_meshes_expected": 0,
+    "sentinel_meshes_read": 0,
+    "sentinel_slots_read": 0,
+    "meshes_total": 47,
+    "actor_slots_total": 69,
+    "finished_utc": "2026-12-08T08:51:55Z",
+    "elapsed_s": 5.3
+  }
+}

@@ -98,7 +98,18 @@ enum class EGNMenuPage : uint8
 	 *  copy of the type scale, the band policy and the entrance animation.
 	 *  The copy is the only thing that differs, and GNMenuTextForPage is where
 	 *  copy already lives. */
-	NightResult	UMETA(DisplayName = "Night Result")
+	NightResult	UMETA(DisplayName = "Night Result"),
+	/** APPENDED, ordinal 4. The rebind screen: one row per bound verb, then
+	 *  Reset and Back.
+	 *
+	 *  It is a page rather than a dialog for the same reason the calibration
+	 *  screen is reached from Settings and not from the front end: rebinding is
+	 *  a configuration act, and it lives one step under the page that says what
+	 *  the keys are. The rows are built from UGNMenuSystem::GetVerbBindings(),
+	 *  which reads AGNCharacter::ControlLegend() - the table the pawn's own
+	 *  MapKey calls are written beside - so this screen cannot print a key the
+	 *  pawn does not listen for. */
+	Controls	UMETA(DisplayName = "Controls")
 };
 
 /**
@@ -390,7 +401,26 @@ public:
 	 *      writing the DISPLAY MODE. */
 	void Configure(EGNMenuPage InPage, EGNMenuAction InAction,
 				   EGNSettingKind InSettingKind, EGNScalarKind InScalarKind,
-				   bool bInIsScalarRow = false);
+				   bool bInIsScalarRow = false,
+				   FName InRebindActionName = NAME_None);
+
+	/** Binds this row to ONE rebindable verb on the controls page. A thin wrapper
+	 *  over Configure, and it exists so the six-way call above is not spelled out
+	 *  at the page site: a rebind row is an Action==None row whose value column
+	 *  comes from the verb table rather than from a setting, and the only way to
+	 *  state that without a second configuration path is the rebind name.
+	 *
+	 *  The value column is decided by RowWantsValueColumn(), which now has a
+	 *  Controls arm - so the shape decision still has ONE owner and this wrapper
+	 *  cannot drift from it. */
+	void ConfigureRebindRow(EGNMenuPage InPage, FName InActionName);
+
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	bool IsRebindRow() const { return bIsRebindRow; }
+
+	/** The verb this row edits, or None on every other kind of row. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	FName GetRebindActionName() const { return RebindActionName; }
 
 	/** Re-reads the value from the subsystem and redraws. Cheap enough to call
 	 *  on every page build and on every apply. */
@@ -496,6 +526,24 @@ protected:
 	virtual bool Initialize() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
+	/** THE CAPTURE, and the reason it lives on the ROW rather than on the page.
+	 *
+	 *  UUserWidget::NativeOnKeyDown is reached from SObjectWidget::OnKeyDown
+	 *  (SObjectWidget.cpp:231-238), i.e. only for the widget that OWNS Slate
+	 *  focus. A rebind row is the focus target while it is capturing - see
+	 *  HandleClicked's SetUserFocus call - so the row is the one object that can
+	 *  see the key the player pressed. Routing it up to the page would need the
+	 *  page to know which row was armed, which is the binding UGNMenuSystem
+	 *  already holds (GetRebindCaptureAction), and reading it there would work -
+	 *  but the event itself arrives HERE, and handing it upward would be a
+	 *  forwarder whose only job is to undo the focus decision.
+	 *
+	 *  While this row is the armed one, EVERY key is consumed: Escape cancels,
+	 *  anything else is offered to UGNMenuSystem::CaptureRebindKey, which owns
+	 *  the conflict rule. Unhandled would let Space activate the row's button
+	 *  and re-arm capture instead of binding Space. */
+	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
+
 	/** The single click handler. Reads its OWN fields, which is the whole point
 	 *  of one row class: no handler has to know which row it is. */
 	UFUNCTION()
@@ -568,6 +616,12 @@ private:
 	/** Which model this row's value comes from. Stated by Configure, never
 	 *  inferred - see its parameter list. */
 	bool bIsScalarRow = false;
+	/** True only on the controls page's verb rows. Stated by Configure from the
+	 *  rebind name it is given, and never inferred from the page: the Controls
+	 *  page also carries Reset and Back, and a page-keyed test would make those
+	 *  two claim a value column whose text they do not have. */
+	bool bIsRebindRow = false;
+	FName RebindActionName;
 	EGNSettingBlocker Blocker = EGNSettingBlocker::Available;
 
 	FGNMenuButtonPalette Palette;
@@ -781,6 +835,8 @@ private:
 	UGNMenuRowWidget* AddRow(EGNMenuAction Action, EGNMenuRowBand Band = EGNMenuRowBand::Secondary);
 	UGNMenuRowWidget* AddDiscreteRow(EGNSettingKind Kind);
 	UGNMenuRowWidget* AddScalarRow(EGNScalarKind Kind);
+	/** One controls-page row for one verb, in the legend's reading order. */
+	UGNMenuRowWidget* AddRebindRow(FName ActionName);
 	/** The part of adding a row that is identical for all three shapes: the brake
 	 *  on a silent no-op, the shimmer phase, the resting appearance, the slot
 	 *  padding from the band, and the bookkeeping.

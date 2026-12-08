@@ -431,8 +431,8 @@ bool FGNFactorySprintHearingHasNoCeilingTest::RunTest(const FString& Parameters)
 		TEXT("L_FactoryNight hearing. Engine model (installed 5.8.3, AISense_Hearing.cpp:143-149): loudness is "
 			"clamped at 0 and NOT at 1, and the range test is DistSq > HearingRangeSq * Square(Loudness), so "
 			"audible radius = HearingRange x loudness with no ceiling. Shipped: HearingRange %.0f "
-			"[GNThreat.h:99], walk loudness %.2f [GNCharacter.h:1312], sprint multiplier %.1f "
-			"[GNCharacter.h:971] -> walk %.0f cm (%.1f m), sprint %.0f cm (%.1f m). GDD.md:90 asks for 40 m and "
+			"[GNThreat.h:99], walk loudness %.2f [GNCharacter.h:1677], sprint multiplier %.1f "
+			"[GNCharacter.h:1184] -> walk %.0f cm (%.1f m), sprint %.0f cm (%.1f m). GDD.md:90 asks for 40 m and "
 			"120 m, so BOTH are short by %.2fx and both are delivered by one HearingRange of %.0f. In a hall that "
 			"is %.0f cm across the authored bounds footprint, 66 m of sprint hearing is not a tuning nuance - it "
 			"is the difference between a level where noise is local and one where the building has no secrets."),
@@ -836,8 +836,8 @@ bool FGNFactoryNoHearingRangeCanQuietSprintTest::RunTest(const FString& Paramete
 	// needs that has to change the time-only path, not this flag.
 	FactoryFinding(*this, FString::Printf(
 		TEXT("L_FactoryNoise inversion. Ladders: StalkHearingThreshold %.2f [GNThreat.h:50], "
-			"ChargeHearingThreshold %.2f [GNThreat.h:66], walk loudness %.2f [GNCharacter.h:1312], sprint "
-			"multiplier %.1f [GNCharacter.h:971] -> sprint loudness %.2f. Threshold ratio charge/stalk = %.2f; "
+			"ChargeHearingThreshold %.2f [GNThreat.h:66], walk loudness %.2f [GNCharacter.h:1677], sprint "
+			"multiplier %.1f [GNCharacter.h:1184] -> sprint loudness %.2f. Threshold ratio charge/stalk = %.2f; "
 			"loudness ratio sprint/walk = %.1f. Because promotion compares RAW loudness and HearingRange only "
 			"scales audibility, no HearingRange makes a sprint safe while a walk still warns. Setting "
 			"bChargeOnLoudNoise = false on the factory's BP_Threat suppresses only the ON-THE-SPOT charge "

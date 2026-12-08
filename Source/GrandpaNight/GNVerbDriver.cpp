@@ -15,6 +15,7 @@
 #include "Character/GNCharacter.h"
 #include "GNLog.h"
 #include "GNThreat.h"
+#include "GrandpaNightGameMode.h"
 
 #include "Containers/Ticker.h"
 #include "CollisionQueryParams.h"
@@ -231,7 +232,7 @@ void AGNVerbDriver::SetScript(const TArray<FGNVerbDriverBeat>& InScript)
 	// Sorted so a table may be authored in any order. StableSort, not Sort,
 	// because two rows landing on the same timestamp MUST keep their authored
 	// relative order - the default script relies on it for the crouch+walk pair
-	// at t=12 and the sprint+walk pair at t=62, where the order is the difference
+	// at t=12 and the sprint+walk pair at t=82, where the order is the difference
 	// between the intended gait and the wrong one. `TArray::Sort` is not stable
 	// and would silently permute them.
 	Script.StableSort([](const FGNVerbDriverBeat& A, const FGNVerbDriverBeat& B)
@@ -273,16 +274,18 @@ TArray<FGNVerbDriverBeat> AGNVerbDriver::MakeDefaultParkNightScript()
 	};
 
 	// t=8. ONE jump opens the Charge gate with no movement at all:
-	// LandingNoiseLoudness 0.9 (GNCharacter.h:1337) >= ChargeHearingThreshold
+	// LandingNoiseLoudness 0.9 (GNCharacter.h:1702) >= ChargeHearingThreshold
 	// 0.75 (GNThreat.h:66). Apex 480^2 / (2*980) = 117.6 cm
 	// (JumpZVelocity, GNCharacter.cpp:156) against FallDeathHeight 150
-	// (GNCharacter.h:1325), so the pawn survives its own unblock.
+	// (GNCharacter.h:1690), so the pawn survives its own unblock.
 	Add(EGNVerbDriverVerb::Jump, 8.0f, 0.0f, TEXT("gate-open-jump"));
 
-	// t=10..115. Torch lit for 105 s at 1.0/s (GNCharacter.h:864) = 105 units
+	// t=10..115. Torch lit for 105 s at 1.0/s (GNCharacter.h:1077) = 105 units
 	// burned, so `[GNLog] flashlight off battery=375.00/480.00` is the drain
-	// receipt. It does NOT reach the low band: that needs 384 s from full and a
-	// night is 360 s. See the header's correction (a).
+	// receipt. THIS BEAT does not reach the low band: it ends at 375 units, while
+	// the band needs < 96, i.e. 384 s of burn from full. The 480 s night DOES reach
+	// it at t=384, but only a torch held that long - no row in this script does.
+	// See the header's correction (a).
 	Add(EGNVerbDriverVerb::HoldFlashlight, 10.0f, 105.0f, TEXT("torch-drain"));
 
 	// t=12..20. Crouch + walk together. GetGaitNoiseLoudness(false, true) =
@@ -299,13 +302,14 @@ TArray<FGNVerbDriverBeat> AGNVerbDriver::MakeDefaultParkNightScript()
 	// GNCharacter.cpp:1578 (`peek refused reason=light-off`).
 	Add(EGNVerbDriverVerb::Peek, 25.0f, 2.0f, TEXT("peek"));
 
-	// t=62..78. Sprint + walk, INSIDE CHASE_1. The GameMode opens the chase gate
-	// at hour 1.0 = t 60 for DurationSeconds 20 (rule row at
-	// GrandpaNightGameMode.cpp:154-160; gate opened at :2573, closed at :2673);
-	// outside that window `UpdateSprint` refuses and `SetSprintHeld` achieves nothing.
-	// 0.55 * 3.0 = 1.65 >= 0.75, the loudest verb in the game.
-	Add(EGNVerbDriverVerb::Sprint, 62.0f, 16.0f, TEXT("chase1-sprint"));
-	Add(EGNVerbDriverVerb::Walk, 62.0f, 16.0f, TEXT("chase1-walk"));
+	// t=82..98. Sprint + walk, INSIDE CHASE_1. The GameMode opens the chase gate
+	// at hour 1.0, which is t 80 at the shipped 80 s/hour, for DurationSeconds 20
+	// (rule row at GrandpaNightGameMode.cpp:154-160; opened in StartChaseBeat,
+	// closed in EndChaseBeat). Outside that window `UpdateSprint` refuses and
+	// `SetSprintHeld` achieves nothing. 0.55 * 3.0 = 1.65 >= 0.75, the loudest
+	// verb in the game.
+	Add(EGNVerbDriverVerb::Sprint, 82.0f, 16.0f, TEXT("chase1-sprint"));
+	Add(EGNVerbDriverVerb::Walk, 82.0f, 16.0f, TEXT("chase1-walk"));
 
 	// t=120..124. Listen LAST. Costs stamina, not battery
 	// (`listening is free of the torch`, GNCharacter.cpp:1540), and forces the
@@ -648,7 +652,7 @@ float AGNVerbDriver::ResolveExpectedLoudness(AGNCharacter& Pawn, EGNVerbDriverVe
 	case EGNVerbDriverVerb::Jump:
 		// A PREDICTION OF THE LANDING, not an emission of the jump: the jump itself
 		// makes no noise, and 0.9 (`GetLandingNoiseLoudness()`,
-		// GNCharacter.h:1337) fires later in `Landed()` - or not at all within the
+		// GNCharacter.h:1702) fires later in `Landed()` - or not at all within the
 		// night on a jump that never comes down inside it. The product logs nothing
 		// for a landing either: it goes through MakeNoiseForAI (GNCharacter.cpp:
 		// 2279-2282), whose only observable is the threat state it causes
@@ -658,14 +662,14 @@ float AGNVerbDriver::ResolveExpectedLoudness(AGNCharacter& Pawn, EGNVerbDriverVe
 
 	case EGNVerbDriverVerb::Walk:
 	case EGNVerbDriverVerb::StopWalk:
-		// 0.55 (GNCharacter.h:1312). The ONLY emitter in this game that writes a
+		// 0.55 (GNCharacter.h:1677). The ONLY emitter in this game that writes a
 		// line of its own: `chase noise gait=%s loudness=%.4f` at :2269.
 		bOutLogsNoise = true;
 		return Pawn.GetGaitNoiseLoudness(false, false);
 
 	case EGNVerbDriverVerb::Crouch:
 	case EGNVerbDriverVerb::UnCrouch:
-		// 0.55 * 0.45 = 0.2475 (the crouch multiplier, GNCharacter.h:1316) - the
+		// 0.55 * 0.45 = 0.2475 (the crouch multiplier, GNCharacter.h:1681) - the
 		// loudness of a CROUCHED FOOTSTEP, not of pressing crouch. The press emits
 		// nothing; the next footstep does. Below the stalk threshold, which is the
 		// correct and intended result. `bOutLogsNoise` means MAY: the product's
@@ -692,13 +696,14 @@ float AGNVerbDriver::ResolveExpectedLoudness(AGNCharacter& Pawn, EGNVerbDriverVe
 		// 0, AND THAT IS THE HONEST ANSWER, not a missing one.
 		//
 		// The dying-torch noise is DyingFlashlightNoiseLoudness 0.35
-		// (GNCharacter.h:929), emitted at :2193 once `bFlickering` is true -
+		// (GNCharacter.h:1142), emitted at :2193 once `bFlickering` is true -
 		// and `bFlickering` (:2143) requires the band to be Low or Critical,
 		// which needs FlashlightBatterySeconds < 0.20 * 480 = 96, i.e. 480 - 96 =
-		// 384 s of burn from full at 1.0/s. A night is 6 * 60 = 360 s
-		// (GrandpaNightGameMode.h:416). So in a standard night this verb NEVER
-		// makes a sound, and quoting 0.35 here would be quoting something no run
-		// can produce. See the header's correction (a).
+		// 384 s of burn from full at 1.0/s. The night is 6 * 80 = 480 s
+		// (GrandpaNightGameMode.h:516), so a torch held from t=0 does reach the band
+		// at t=384 - but THIS BEAT ends at 375 units, 279 s short of it. Quoting
+		// 0.35 here would be quoting a state this verb never holds. See the
+		// header's correction (a).
 		return 0.0f;
 
 	case EGNVerbDriverVerb::Hide:
@@ -1674,6 +1679,21 @@ namespace GNVerbDriverPrivate
 	FTSTicker::FDelegateHandle GVerbDriverBootstrapHandle;
 
 	/**
+	 * The shipped night length, read off the product's own GameMode CDO:
+	 * 6 game hours x RealSecondsPerGameHour.
+	 *
+	 * DERIVED, not transcribed. Two literals of 360 lived here until the P1-2
+	 * retune (owner_rulings_2026-12-08.md #3, 80 s/hour = 480 s) and each would
+	 * have finished the driven night 120 s before dawn, silently - the driver's
+	 * own `past-night-end` filter would have dropped the late beats instead of
+	 * reporting anything wrong.
+	 */
+	float ProductNightDurationSeconds()
+	{
+		return 6.0f * GetDefault<AGrandpaNightGameMode>()->RealSecondsPerGameHour;
+	}
+
+	/**
 	 * Wait for a game world, then put exactly one driver in it and stop.
 	 *
 	 * Returns true to KEEP WAITING and false to unsubscribe, which is the mirror
@@ -1700,7 +1720,7 @@ namespace GNVerbDriverPrivate
 			// Re-arm in place rather than spawning a rival. Two drivers would both
 			// call SetFlashlight / SetPeeking on the same pawn and the receipt would
 			// show interleaved beats with no way to tell which driver pressed what.
-			Existing->SetNightDurationSeconds(360.0f);
+			Existing->SetNightDurationSeconds(ProductNightDurationSeconds());
 			Existing->SetScript(AGNVerbDriver::MakeDefaultParkNightScript());
 			Existing->ResetRun();
 			UE_LOG(LogGNLog, Log,
@@ -1728,7 +1748,7 @@ namespace GNVerbDriverPrivate
 			return false;
 		}
 
-		Driver->SetNightDurationSeconds(360.0f);
+		Driver->SetNightDurationSeconds(ProductNightDurationSeconds());
 		Driver->SetScript(AGNVerbDriver::MakeDefaultParkNightScript());
 
 		UE_LOG(LogGNLog, Log,

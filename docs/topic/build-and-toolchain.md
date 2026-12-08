@@ -272,7 +272,46 @@ it. Close future sizes with
 — or just read it from the next `rebuild_and_launch.ps1` run, which prints `DLL <n> bytes <date>`
 itself (`:18-22`).
 
-## 3. Crash inventory — 7 bundles on 28.09, 15 by 30.09
+## 3. Crash inventory — TRIAGED 2026-12-08 (84 bundles / 58 processes / 7 defects); the 28.09/30.09 snapshot below is history
+
+### 3.0 The current population — G-10 triage, 2026-12-08
+
+**Source: `_staging/roadmap/ensure_triage_2026-12-08.md` (read-only lane; every bundle parsed from its
+own `CrashContext.runtime-xml`).** The inherited "36 bundles (17 Ensure + 12 Crash + 5 Assert + 2
+GPUCrash)" is **not what is on disk**, and the specific defects it named are gone.
+
+| Measure | Value |
+|---|---|
+| Bundle files (`UECC-Windows-*/` dirs) | **84** |
+| Distinct process GUIDs | **58** (a `_0000/_0001` suffix is a second crash in the same process) |
+| `CrashType` | **81 Ensure · 2 Crash · 1 OutOfMemory · 0 Assert · 0 GPUCrash** |
+| Engine | **5.8.4** on every bundle (`++UE5+Release-5.8-CL-58902052`) — pre-migration; every engine line number is a 5.8 pointer |
+| Locations | 78 under `_ship\Beta1Dev`, 2 `_ship\Beta0Dev`, 3 `Saved\Crashes`, 1 `_staging\w45_crash_optix` |
+
+**Seven distinct defects**, not 84:
+
+| id | Defect | Bundles | Class |
+|---|---|---|---|
+| **D1** | Chaos Cloth non-finite sim data (`bSimDataIsFinite`) | 46 | already diagnosed (w98/w30); last bundle 2026-11-07, constraint authoring landed 2026-11-08, **packaged unverified** |
+| **D2** | **Audio components outered to the World survive `CleanupWorld`** — 20 bundles, all `L_ParkNight` | 20 | **(c) PRODUCT — OPEN, no fix attempted.** `GNAudioDirector.cpp:2213` `NewObject<UAudioComponent>(World)` + `bAutoDestroy=false` (`:2216`); `FWorldDelegates::OnWorldCleanup` appears **0** times in the file; `DestroyVoice` is only called from `Deinitialize()`. Engine ensure is `World.cpp:6277` in 5.9 (`:6275` is the closing brace) |
+| **D3** | Procedural-wave payload width ≠ declared format (`QueueAudio`) | 14 | **(c) PRODUCT — fixed-in-source (December change), unproven at runtime.** Pooled wave kept the wrong class across a slot; the guard is `GNAudioDirector.cpp:2130`/`:2163-2170`. The packaged Nov binary contains **0** `GNFloatProceduralWave`, so it predates the fix |
+| **D4/D5** | Interchange ensure + access violation, one process, 12 s apart | 2 | **(b) INSTRUMENT** — unscoped `ResavePackages` commandlet; already documented in `Research\handover_2026-11-26.md:357-369`; attempt 3 (scoped) was green |
+| **D6** | Cook OOM at 707/861 packages | 1 | (d) external / already diagnosed — commit/page-file exhaustion |
+| **D7** | Shipping delay-load `OptiXDenoiseBase.dll` never staged | 1 | (a) diagnosed + fixed |
+
+⛔ **The inherited 36 are gone from `Saved\Crashes` — that folder now holds 3 bundles, all dated
+2026-12-06/07 (5.9-migration era).** A string sweep across all 84 contexts for the four signatures
+the old inventory named (`RF_ClassDefaultObject`, `InvocationList`, `PipelineStateCache`,
+`ScriptDelegates.h`) returns **0**. The honest register entry is **"pruned, not triaged"** — the
+16-save ensures, the `ScriptDelegates.h:1551` ensure and the `PipelineStateCache.cpp:730` assert
+cannot be triaged from disk because they are not on disk.
+
+The **two `GPUCrash` bundles from 14.09 are also not on disk** (no `.nv-gpudmp` exists anywhere);
+they survive only as decoded JSON under `_staging\aftermath\` and are analysed in
+`Research\gpu_crash_decode_2026-10-01.md` (null bindless write at GPU VA 0, driver 616.92,
+`Error_DMA_PageFault`, two identical signatures) — **already diagnosed, not re-triaged**.
+
+### 3.1 The 28.09/30.09 snapshot, kept as history
 
 `Saved/Crashes/` held **7 real bundles** when this section was written
 (`glob Saved/Crashes/*/CrashContext.runtime-xml` → exactly 7). **By 30.09 the count was
@@ -307,7 +346,7 @@ inherit either number — recount. `AGENTS.md` §4 currently says 15 and carries
 > The 17-hour session in `rt_evidence.md` §45/§73 is real, and it began **after** the GPU
 > crashes.
 
-### 3.1 Decoding the two `.nv-gpudmp` — the highest-value unblocked step
+### 3.2 Decoding the two `.nv-gpudmp` — the highest-value unblocked step
 
 The decoder was believed missing for eleven days. **It is installed:**
 
@@ -398,7 +437,7 @@ Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa.log -Pattern 'PluginBa
 # AUDIT: how many assets actually exist (669 .uasset + 4 .umap, measured 2026-12-07)
 Get-ChildItem E:\GNight\Content -Recurse -Include *.uasset,*.umap -File | Measure-Object
 
-# AUDIT: how many crash bundles (7 on 28.09, 15 on 30.09 - RECOUNT, do not inherit)
+# AUDIT: how many crash bundles (7 on 28.09, 15 on 30.09, 84 bundle files / 58 processes on 2026-12-08 - RECOUNT, do not inherit; see §3.0)
 Get-ChildItem E:\GNight\Saved\Crashes -Directory | Measure-Object
 
 # Decode the two .nv-gpudmp — TWO COMMANDS, TWO MINUTES, no engine launch (§3.1)

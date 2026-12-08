@@ -134,6 +134,40 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Subtitle")
 	bool IsSubtitleVisible() const { return !DisplayedText.IsEmpty(); }
 
+	/** The font size actually pushed to the TextBlock, after the player's scale.
+	 *
+	 *  Exposed because it is the ONLY way to tell "the setting is stored" from
+	 *  "the setting is drawn": the multiplier lives in UGNGameUserSettings and
+	 *  the pixels live here, and a test that reads the settings object alone
+	 *  would stay green while the widget ignored it. Equals SubtitleFontSize at
+	 *  the Normal step. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Subtitle")
+	float GetAppliedFontSize() const { return AppliedFontSize; }
+
+	/** The line box's height in px, after the player's scale. The box scales with
+	 *  the text on purpose: a 1.45x line inside a fixed 90 px band would clip its
+	 *  second row, and a subtitle that loses the end of a sentence is worse than
+	 *  a small one. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Subtitle")
+	float GetAppliedBandHeight() const { return AppliedBandHeight; }
+
+	/** Applies UGNGameUserSettings::GetSubtitleScaleMultiplier() to the font and
+	 *  the line box. Idempotent and cheap: it reads one enum through a cast and
+	 *  returns unless the multiplier changed, so calling it every tick costs a
+	 *  compare and makes a settings change land on the next frame rather than at
+	 *  the next widget construction - the player changes it in a menu that does
+	 *  not rebuild the HUD.
+	 *
+	 *  Applied at BUILD time too, not only on tick: the first frame a subtitle
+	 *  appears must already be at the chosen size, or a 1.45x player sees one
+	 *  line at 28 px and then a jump.
+	 *
+	 *  Public because it is the only way to verify the draw-time half without a
+	 *  renderer: a test can set the setting and ask the real widget to re-read it,
+	 *  which is the exact call NativeTick makes. Calling it twice is a no-op. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Subtitle")
+	void ApplySubtitleScale();
+
 protected:
 	/** Builds the UCanvasPanel + UTextBlock tree in C++ and assigns SubtitleText.
 	 *  Idempotent, and a no-op if a Widget Blueprint already supplied a root —
@@ -147,6 +181,17 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Subtitle")
 	int32 SubtitleFontSize = 28;
+
+	/** Last multiplier applied. -1 forces the first call through, so a widget
+	 *  built before the settings object exists still gets a paint once one does
+	 *  (and one built after it exists does not wait for a change). */
+	float AppliedScale = -1.0f;
+
+	/** What was pushed to the TextBlock, in px. Reported by GetAppliedFontSize. */
+	float AppliedFontSize = 0.0f;
+
+	/** What was pushed to the line box, in px. Reported by GetAppliedBandHeight. */
+	float AppliedBandHeight = 0.0f;
 
 	/** The line box. Assigned by BuildWidgetTree() — deliberately NOT
 	 *  meta=(BindWidget): that tag is consumed only by the Widget Blueprint

@@ -1,0 +1,32 @@
+w17 checkpoint: nine-lane implementation wave, 50-recipe sabotage campaign, both suite populations green
+
+The w17 wave (2026-12-08/09), uncommitted until now, lands in one checkpoint.
+
+Source lanes: P1-2 night retune (480 s = 6 x 80 s), P1-3 CS_03 staged hold, G-2 HUD
+widgets (battery / listen vignette / crouch / stamina), G-5 narrative notes + phone
+beats (Narrative module, 1303 lines), G-4 difficulty data layer (22 float fields x 4
+presets), P1-9 PhysicsAsset Plan B-C++ (UGNPhysicsAssetLibrary + 17 tests), cloth-test
+hardening (Q1-Q4), P1-7 level-materials real ingest PASS 47/47 (+13 tower rows),
+G-3 controls rebind + subtitle scale, G-10 ensure triage.
+
+Sabotage campaign: 50 recipes across 6 batches; 48 falsified with their own named
+assertion, 1 control stayed green (cloth S7), 1 recipe could not fail (B7 - recorded
+as a finding against the lane, not a green). Every batch: named reds under sabotage,
+byte-identical restore, canonical lint-gated rebuild, green re-run. Restore proven by
+content hash: live `git diff -- Source/` = 3cfaae904eefdf1d06658bf944b9954ec571b8513
+0687aea6f5abb1d97b6812e = the pre-batch snapshot.
+
+Populations (each counted from its own log copy's Test Completed lines, never paired):
+- nullrhi: 351 found / 350 Success / 1 Fail / MISSING 0
+  (_staging/testrun_w17_nullrhi.log.copy, banner :2861)
+- RHI:     358 found / 357 Success / 1 Fail / MISSING 0
+  (_staging/testrun_w17final_rhi_rhi.log.copy, banner :3623)
+The single red in each is the by-design
+NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels.
+
+Build: canonical lint gate passed (0 findings / 71 TUs), Result: Succeeded.
+
+Also included: w18 editor-wave kit (scripts + plan), w19 carousel cue receipt + 7
+candidate WAVs + 5 registry rows, w20 D2 world-cleanup prep + apply-ready patch set,
+w20 carousel apply-ready patch set (4 patches, each git apply --check verified),
+owner rulings 2026-12-08, docs updates.

@@ -1,0 +1,5 @@
+[31;1mParserError: [0mE:\GNight\_staging\roadmap\materials\run_editor_script.ps1:140[0m
+[31;1m[0m[36;1mLine |[0m
+[31;1m[0m[36;1m[36;1m 140 | [0m . Output ("EDITOR_OPEN tag={0} script={1} log={2} timeout={3}s rhi={4}"[36;1m[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m                                                                        ~[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1m??????????? ??????????? ?????? ")" ? ?????????.[0m

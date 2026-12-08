@@ -1,0 +1,349 @@
+{
+ "trees": [
+  "Generated",
+  "Generated/_master24",
+  "Mastered",
+  "Mastered_714",
+  "Mastered_714/_master24",
+  "Mastered_dcfix"
+ ],
+ "cues": [
+  "Carousel_HorseCreak",
+  "Carousel_OrganStrain",
+  "Carousel_Running",
+  "Carousel_SpinUp",
+  "Carousel_Stop"
+ ],
+ "rows": [
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 1.5,
+   "path": "E:\\GNight\\Audio\\Generated\\SFX_Batch2\\Carousel_HorseCreak.wav",
+   "bytes": 144044,
+   "sha256": "c57b9b5cf0c9683fc5bc4085a6e894cd87e9b9c9239476242a6b2d081229b6b8",
+   "cue": "Carousel_HorseCreak",
+   "tree": "Generated"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 1.5,
+   "path": "E:\\GNight\\Audio\\Generated\\SFX_Batch2\\_master24\\Carousel_HorseCreak.wav",
+   "bytes": 216044,
+   "sha256": "9fbfbf8c08a0fcfa3378ca90f585685dacde0e4627f0cb3a4a26279fc74b6cb4",
+   "cue": "Carousel_HorseCreak",
+   "tree": "Generated/_master24"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 1.5,
+   "path": "E:\\GNight\\Audio\\Mastered\\Generated\\SFX_Batch2\\Carousel_HorseCreak.wav",
+   "bytes": 144044,
+   "sha256": "c57b9b5cf0c9683fc5bc4085a6e894cd87e9b9c9239476242a6b2d081229b6b8",
+   "cue": "Carousel_HorseCreak",
+   "tree": "Mastered"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 1.5,
+   "path": "E:\\GNight\\Audio\\Mastered_714\\Generated\\SFX_Batch2\\Carousel_HorseCreak.wav",
+   "bytes": 216690,
+   "sha256": "45dabc647a2baffc02cb7419b8684625794f232adf298b0013057c901d1f7cfe",
+   "cue": "Carousel_HorseCreak",
+   "tree": "Mastered_714"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 1.5,
+   "path": "E:\\GNight\\Audio\\Mastered_714\\Generated\\SFX_Batch2\\_master24\\Carousel_HorseCreak.wav",
+   "bytes": 216690,
+   "sha256": "1d55cb5485f9868f7ddeb5d005f9c1aa710832a1bc710490b5226153da2450cf",
+   "cue": "Carousel_HorseCreak",
+   "tree": "Mastered_714/_master24"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 1.5,
+   "path": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Carousel_HorseCreak.wav",
+   "bytes": 144044,
+   "sha256": "c57b9b5cf0c9683fc5bc4085a6e894cd87e9b9c9239476242a6b2d081229b6b8",
+   "cue": "Carousel_HorseCreak",
+   "tree": "Mastered_dcfix"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 6.0,
+   "path": "E:\\GNight\\Audio\\Generated\\SFX_Batch2\\Carousel_OrganStrain.wav",
+   "bytes": 576044,
+   "sha256": "bf557db2151bec25488d00ede22b3c6e777e8edafcaeec89732ed8d9c1c5fb24",
+   "cue": "Carousel_OrganStrain",
+   "tree": "Generated"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 6.0,
+   "path": "E:\\GNight\\Audio\\Generated\\SFX_Batch2\\_master24\\Carousel_OrganStrain.wav",
+   "bytes": 864044,
+   "sha256": "db69e3efeba2ad2b415b6fbb482cdb205b3261ad6735dc43b794d4d189fd9844",
+   "cue": "Carousel_OrganStrain",
+   "tree": "Generated/_master24"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 6.0,
+   "path": "E:\\GNight\\Audio\\Mastered\\Generated\\SFX_Batch2\\Carousel_OrganStrain.wav",
+   "bytes": 576044,
+   "sha256": "bf557db2151bec25488d00ede22b3c6e777e8edafcaeec89732ed8d9c1c5fb24",
+   "cue": "Carousel_OrganStrain",
+   "tree": "Mastered"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 6.0,
+   "path": "E:\\GNight\\Audio\\Mastered_714\\Generated\\SFX_Batch2\\Carousel_OrganStrain.wav",
+   "bytes": 864690,
+   "sha256": "8053adbab8f6aecbd7be29232838b744ce83556a46e5ceadb27aefad11d1f5bc",
+   "cue": "Carousel_OrganStrain",
+   "tree": "Mastered_714"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 6.0,
+   "path": "E:\\GNight\\Audio\\Mastered_714\\Generated\\SFX_Batch2\\_master24\\Carousel_OrganStrain.wav",
+   "bytes": 864690,
+   "sha256": "7d4e8c029b5365d12d0681328769d2c9faf7c4bf72b40b9f6a31c84daa34d404",
+   "cue": "Carousel_OrganStrain",
+   "tree": "Mastered_714/_master24"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 6.0,
+   "path": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Carousel_OrganStrain.wav",
+   "bytes": 576044,
+   "sha256": "bf557db2151bec25488d00ede22b3c6e777e8edafcaeec89732ed8d9c1c5fb24",
+   "cue": "Carousel_OrganStrain",
+   "tree": "Mastered_dcfix"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 8.0,
+   "path": "E:\\GNight\\Audio\\Generated\\SFX_Batch2\\Carousel_Running.wav",
+   "bytes": 768044,
+   "sha256": "c501829233ab0fdbf99c38036b5e7969f4443a7ec756b65e2190558052a74d10",
+   "cue": "Carousel_Running",
+   "tree": "Generated"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 8.0,
+   "path": "E:\\GNight\\Audio\\Generated\\SFX_Batch2\\_master24\\Carousel_Running.wav",
+   "bytes": 1152044,
+   "sha256": "f515d72673c6a3ac2870af1b114777e388d7920a2a95ebdb0cce3e9fc83867ad",
+   "cue": "Carousel_Running",
+   "tree": "Generated/_master24"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 8.0,
+   "path": "E:\\GNight\\Audio\\Mastered\\Generated\\SFX_Batch2\\Carousel_Running.wav",
+   "bytes": 768044,
+   "sha256": "532deaf251b211014e6f83154e6abfaae66b650f87ecb4af58aac764c611d05c",
+   "cue": "Carousel_Running",
+   "tree": "Mastered"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 8.0,
+   "path": "E:\\GNight\\Audio\\Mastered_714\\Generated\\SFX_Batch2\\Carousel_Running.wav",
+   "bytes": 1152690,
+   "sha256": "1f1c22e48d67a6dd0f887b76e7d21c2153fc8e21ece8eee7ab8100f378856019",
+   "cue": "Carousel_Running",
+   "tree": "Mastered_714"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 8.0,
+   "path": "E:\\GNight\\Audio\\Mastered_714\\Generated\\SFX_Batch2\\_master24\\Carousel_Running.wav",
+   "bytes": 1152690,
+   "sha256": "39ec758656c84e84737ee73183e0965700afb996484a11800f92932336b1d218",
+   "cue": "Carousel_Running",
+   "tree": "Mastered_714/_master24"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 8.0,
+   "path": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Carousel_Running.wav",
+   "bytes": 768044,
+   "sha256": "532deaf251b211014e6f83154e6abfaae66b650f87ecb4af58aac764c611d05c",
+   "cue": "Carousel_Running",
+   "tree": "Mastered_dcfix"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Generated\\SFX_Batch2\\Carousel_SpinUp.wav",
+   "bytes": 288044,
+   "sha256": "11a1055dfe2a1e40f88323fee77958c381945e637229ed56a5c1e89fbc4ad0d1",
+   "cue": "Carousel_SpinUp",
+   "tree": "Generated"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Generated\\SFX_Batch2\\_master24\\Carousel_SpinUp.wav",
+   "bytes": 432044,
+   "sha256": "dc7699b71bbfa5dc346b56cdd36c260f8ab444e63b609c661e3ce5f0532df383",
+   "cue": "Carousel_SpinUp",
+   "tree": "Generated/_master24"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Mastered\\Generated\\SFX_Batch2\\Carousel_SpinUp.wav",
+   "bytes": 288044,
+   "sha256": "ef07cd2ec7dc2ed8321132f10bae143a97d14a52ea1c3277a48b20c411b78a05",
+   "cue": "Carousel_SpinUp",
+   "tree": "Mastered"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Mastered_714\\Generated\\SFX_Batch2\\Carousel_SpinUp.wav",
+   "bytes": 432690,
+   "sha256": "4f6b4563faeb1bde68eab70542b7d20837468101c3452916f392ef9b02201732",
+   "cue": "Carousel_SpinUp",
+   "tree": "Mastered_714"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Mastered_714\\Generated\\SFX_Batch2\\_master24\\Carousel_SpinUp.wav",
+   "bytes": 432690,
+   "sha256": "a3c634eb2cef4b23424492bfb77a89f97e384fc03f627adc5775e1044991b101",
+   "cue": "Carousel_SpinUp",
+   "tree": "Mastered_714/_master24"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Carousel_SpinUp.wav",
+   "bytes": 288044,
+   "sha256": "8705e0a87a14f6a554c472497bc6e215e4dd2254d1992070b5d8915cfc480b02",
+   "cue": "Carousel_SpinUp",
+   "tree": "Mastered_dcfix"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Generated\\SFX_Batch2\\Carousel_Stop.wav",
+   "bytes": 288044,
+   "sha256": "797c37695257d7bb820cd37b9bc9a8a99910fbab135b303116aac1556984e2fd",
+   "cue": "Carousel_Stop",
+   "tree": "Generated"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Generated\\SFX_Batch2\\_master24\\Carousel_Stop.wav",
+   "bytes": 432044,
+   "sha256": "94316d9df29edca1b4bab2c88b1eca2fd903f4a1955d1e6387d3f5a24fbdcdce",
+   "cue": "Carousel_Stop",
+   "tree": "Generated/_master24"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Mastered\\Generated\\SFX_Batch2\\Carousel_Stop.wav",
+   "bytes": 288044,
+   "sha256": "7ceef93f7f99832a7cb19ba851e089b99cd493028262e7cf43026a3a5c4e44d0",
+   "cue": "Carousel_Stop",
+   "tree": "Mastered"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Mastered_714\\Generated\\SFX_Batch2\\Carousel_Stop.wav",
+   "bytes": 432690,
+   "sha256": "0308b7dddc643f401f6dc0f5e3aaddee456af46d3187bab5b2bc178924285144",
+   "cue": "Carousel_Stop",
+   "tree": "Mastered_714"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 24,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Mastered_714\\Generated\\SFX_Batch2\\_master24\\Carousel_Stop.wav",
+   "bytes": 432690,
+   "sha256": "6ded8beaf3da9c4488d99c908a10f6135f2cbea949eddf01ce3aeabbec180854",
+   "cue": "Carousel_Stop",
+   "tree": "Mastered_714/_master24"
+  },
+  {
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "dur_s": 3.0,
+   "path": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Carousel_Stop.wav",
+   "bytes": 288044,
+   "sha256": "7a16bcb8636433ff373e6f1cf594dcadfb7acf43748a5f3af79be44c3b5976b3",
+   "cue": "Carousel_Stop",
+   "tree": "Mastered_dcfix"
+  }
+ ]
+}

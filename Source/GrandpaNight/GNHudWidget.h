@@ -9,7 +9,7 @@
 // hide the premise.
 //
 // ── Scope is taken from Research/UI_SPEC.md, not invented here ──
-// The spec already defines both widgets this class builds, with their numbers:
+// The spec already defines every widget this class builds, with their numbers:
 //   §3.2  WBP_NightClock     top-centre, offset 40 px, Roboto 26, #C8C2B4,
 //                            `%02d:%02d`, amber #D8C89A once past hour 5,
 //                            50 % opacity in L_ParkNight (Phase 1: the clock is
@@ -19,6 +19,15 @@
 //                            out 0.6 = 4 s, and NEVER a persistent tracker.
 //   §1.2  The ONLY numerals permitted in the HUD are the night clock. So the
 //         objective line carries no numbers, and a test asserts that.
+//   §3.3  WBP_StaminaBar     one pool, two skins, no second bar (DEFEND wave).
+//   §3.4  WBP_FlashlightBattery  bottom-left, 5 discrete cells, flicker strip.
+//   §4    WBP_ListenVignette     full-screen, Z 0: edge darkening, letterbox,
+//                                pulse ring; engage 0.18 s / release 0.30 s.
+//   §5.1  WBP_CrouchIndicator    bottom-centre above the bar, text only.
+//
+// The last three are the G-2 spec-gap widgets (owner ruling #7, 2026-12-08):
+// docs_4_spec.md:52 recorded them as "NOT DRAWN — only clock + objective
+// built". All four now exist in this tree.
 //
 // ── The spec's delivery route could not be used, and this is why ──
 // UI_SPEC.md §3.1 assumed a level Blueprint would call `Create Widget(WBP_HUD)`.
@@ -39,13 +48,24 @@
 #include "Blueprint/UserWidget.h"
 #include "GNHudWidget.generated.h"
 
+class UBorder;
+class UCanvasPanel;
+class UImage;
 class UTextBlock;
+class UTexture2D;
 class UProgressBar;
 class AGNCharacter;
 
+/** The character's charge band (GNCharacter.h:63-76). Forward-declared with the
+ *  same fixed underlying type so the HUD's pure helpers can take it without
+ *  this header dragging in all of Character/GNCharacter.h; the widget .cpp and
+ *  the tests include that header for the enumerators. */
+enum class EGNBatteryBand : uint8;
+
 /**
- * The night HUD: a clock, a one-shot objective line, and ONE bottom-centre
- * stamina/breath bar.
+ * The night HUD: a clock, a one-shot objective line, one bottom-centre
+ * stamina/breath bar, a bottom-left flashlight gauge, a full-screen listen
+ * vignette, and a crouch indicator.
  *
  * ⛔ THE "no stamina bar" LINE THAT USED TO SIT HERE IS SUPERSEDED, and the
  * reason is the DEFEND design rather than a change of taste: breath-hold spends
@@ -68,10 +88,12 @@ class AGNCharacter;
  *   - `UI_SPEC.md:149` requires the 2 Hz pulse to be a UWidgetAnimation rather
  *     than a tick. This class builds its tree in C++ and this project has no
  *     Widget Blueprint to author an animation in, so the pulse is the pure
- *     function `StaminaBarOpacity` - testable headless - and it costs one
- *     sin() per tick ONLY while the bar is visible, breath is held and the
- *     value is under 0.2, the one window in which the pulse can run. The
- *     spec's 1.06 scale is not implemented; opacity 0.45..1.0 is the pulse.
+ *     functions `StaminaBarOpacity` and `StaminaBarScale` - testable headless -
+ *     and it costs one sin() per tick ONLY while the bar is visible, breath is
+ *     held and the value is under 0.2, the one window in which the pulse can
+ *     run. The spec's opacity band is 0.75..1.0; the shipped trough is 0.45
+ *     (documented in the class history) and the spec's 1.0 -> 1.06 SCALE half
+ *     is implemented here.
  *
  * GEOMETRY, measured rather than inherited: the spec's fixed "bottom offset
  * 120 px (clears the subtitle's 90 px)" assumes a bottom-anchored subtitle.
@@ -80,7 +102,36 @@ class AGNCharacter;
  * from the bottom edge and BOTH 64 and the spec's own 120 sit inside it. A
  * fixed pixel offset cannot clear that band at every height, so the bar is
  * anchored 6 px ABOVE the subtitle band's top edge in the same fraction space
- * (BuildWidgetTree) and clears it by construction.
+ * (BuildWidgetTree) and clears it by construction. The crouch indicator stacks
+ * on the bar's own top edge for the same reason.
+ *
+ * ── The three G-2 widgets, and where their data comes from ──
+ *   * Battery: `AGNCharacter::GetFlashlightBatteryNormalized()` (GNCharacter.h
+ *     :353-354), `IsFlashlightOn()` (:243-244) and `GetBatteryBand()`
+ *     (:361-364). The band thresholds are the CHARACTER's (BatteryLowFraction
+ *     :1092 = 0.20, BatteryCriticalFraction :1097 = 0.05), so the gauge and the
+ *     beam cannot disagree about when the light is dying. The gauge reads
+ *     `UGNUIStatics::GetBatteryNormalized/IsBatteryDataAvailable` (GNUIStatics
+ *     .h:77-88) rather than the pawn directly, mirroring the stamina bar.
+ *     ⚠ RESIDUAL: the flicker RATES (`BatteryFlickerHz` :1109 = 7,
+ *     `BatteryFlickerHzCritical` :1113 = 12) are protected on the character
+ *     with no public getter, so the widget carries `BatteryLowFlickerHz` /
+ *     `BatteryCriticalFlickerHz` defaults matching them. UI_SPEC.md §3.4 says
+ *     the UI strobe must share the beam's rate; making that one value needs a
+ *     `GetBatteryFlickerHz()` on GNCharacter (another lane's file).
+ *   * Listen vignette: `AGNCharacter::IsListening()` (GNCharacter.h:246-247),
+ *     per UI_SPEC.md §4: edge darkening 0 -> 0.82 over 0.18 s, letterbox 12 %
+ *     of height at 0.55, pulse ring at 0.55 Hz scaling 0.86 -> 1.0 with
+ *     opacity 0.10 -> 0.0, release 0.30 s (deliberately slower: a snap-off
+ *     reads as a camera cut). The radial gradients are 256x256 transient
+ *     textures generated at build time - Content/ has no vignette texture, and
+ *     a UMG material is editor work. The FOV narrow and the audio duck that
+ *     UI_SPEC.md §4.1 also lists are NOT this widget's: the FOV is the
+ *     character's camera and the duck is the audio lane's.
+ *   * Crouch: `ACharacter::IsCrouched()` (Character.h:855) - engine state, no
+ *     project variable. UI_SPEC.md §5.1: text only, no icon (Content/ has no
+ *     art), bottom-centre above the bar. The copy is [DRAFT]: no GDD- or
+ *     LO-approved string exists; RU «ПРИСЕЛ» / EN "CROUCH".
  *
  * STILL deliberately absent, per UI_SPEC.md §1.2-§1.4: no health bar (there is
  * no damage system), no minimap, no compass, no proximity readout. EGNProximity
@@ -88,7 +139,9 @@ class AGNCharacter;
  * same point from the other side: a "how close is he" number converts a
  * listening problem into a reading problem, and the listening problem is the
  * game). The bar carries no numerals: UI_SPEC.md §1.2 permits digits only in
- * the night clock.
+ * the night clock. The listen vignette must never point at the threat
+ * (UI_SPEC.md §4: "your body changed", never "he is there") - it is a single
+ * centred ring and an edge falloff, with no directional term anywhere.
  *
  * The static helpers are static so the formatting, colour and visibility rules
  * can be tested without a world, a controller or a viewport — the suite has no
@@ -159,7 +212,7 @@ public:
 	static bool ShouldRevealObjective(float ElapsedSeconds, float DelaySeconds, bool bCutscenePlaying);
 
 	// ---------------------------------------------------------------------
-	// The stamina/breath bar. Three pure helpers so the rules are asserted
+	// The stamina/breath bar. Four pure helpers so the rules are asserted
 	// without a widget, and one runtime update in NativeTick.
 	// ---------------------------------------------------------------------
 
@@ -179,6 +232,82 @@ public:
 	 *  reproducible in a test. */
 	static float StaminaBarOpacity(float Normalized, bool bHoldingBreath, float Seconds);
 
+	/** The SCALE half of the same pulse: 1.0 normally, 1.0 -> 1.06 at 2 Hz
+	 *  under exactly the gate `StaminaBarOpacity` uses (UI_SPEC.md §3.3:145:
+	 *  "scale 1.0->1.06, opacity 0.75->1.0"). Both helpers share one waveform,
+	 *  so the two halves can never pulse out of phase. */
+	static float StaminaBarScale(float Normalized, bool bHoldingBreath, float Seconds);
+
+	// ---------------------------------------------------------------------
+	// WBP_FlashlightBattery (UI_SPEC.md §3.4). Four pure helpers; the runtime
+	// gauge is five UBorder cells and a 4 px flicker strip.
+	// ---------------------------------------------------------------------
+
+	/** UI_SPEC.md §3.4: hidden when the battery is full and the light is off.
+	 *  Any other combination - beam on, or charge below full - shows the gauge,
+	 *  so a recovering battery is visible while the light is off. */
+	static bool ShouldShowBatteryGauge(bool bFlashlightOn, float Normalized);
+
+	/** How many of the five cells are lit, 0..5.
+	 *  `Ceil(Normalized * 5)`: any non-zero fraction of a cell lights it, and
+	 *  exactly 1.0 lights all five. Ceil and not round, because a gauge that
+	 *  reads "empty" while the battery still has 1 % is a gauge that lies at
+	 *  the one moment the player is watching it. */
+	static int32 BatteryCellCount(float Normalized);
+
+	/** One cell's tint. Spent cells are #2A2620; lit cells are the spec's
+	 *  charged amber #C89A3C, except in the critical band where the last cell
+	 *  goes #A32B1E (UI_SPEC.md §3.4's `critical` state). The band comes from
+	 *  AGNCharacter::GetBatteryBand(), so the widget does not own a second
+	 *  threshold pair. */
+	static FLinearColor BatteryCellColour(EGNBatteryBand Band, bool bLit);
+
+	/** The flicker strip's opacity: 0 in the full and empty bands, otherwise a
+	 *  square wave at the band's rate - ~7 Hz low, ~12 Hz critical
+	 *  (UI_SPEC.md §3.4). The rates are parameters because the widget passes
+	 *  its own UPROPERTY copies of the character's protected flicker fields;
+	 *  see the residual note in the class comment. */
+	static float BatteryBandStrobe(EGNBatteryBand Band, float Seconds, float LowHz, float CriticalHz);
+
+	// ---------------------------------------------------------------------
+	// WBP_ListenVignette (UI_SPEC.md §4). The spec's state machine, as three
+	// pure functions: Engage 0.18 s, Holding (ring 0.55 Hz), Release 0.30 s.
+	// ---------------------------------------------------------------------
+
+	/** One frame of the vignette envelope. Rising at 0.82/0.18 per second,
+	 *  falling at 0.82/0.30 - the release is deliberately slower
+	 *  (UI_SPEC.md §4: "coming out of listening is the moment the player is
+	 *  most vulnerable"). Clamped to [0, 0.82], and a mid-flight reversal just
+	 *  changes which rate applies, so an interrupted engage fades from where it
+	 *  actually is rather than snapping. */
+	static float ListenVignetteStep(float Current, bool bListening, float DeltaSeconds);
+
+	/** Letterbox bar height as a fraction of viewport height: 12 % at full
+	 *  vignette, proportional below it (UI_SPEC.md §4 element 2). */
+	static float ListenLetterboxFraction(float VignetteOpacity);
+
+	/** The pulse ring's sine phase, 0..1, at UI_SPEC.md §4's 0.55 Hz. 0.55 and
+	 *  not 0.5: at 0.55 Hz it reads as a heartbeat rather than an animation. */
+	static float ListenRingPhase01(float Seconds);
+
+	/** Ring render scale, 0.86 -> 1.0 across the phase. */
+	static float ListenRingScale(float Phase01);
+
+	/** Ring opacity, 0.10 -> 0.0 across the phase (dimmest as it is widest). */
+	static float ListenRingOpacity(float Phase01);
+
+	// ---------------------------------------------------------------------
+	// WBP_CrouchIndicator (UI_SPEC.md §5.1)
+	// ---------------------------------------------------------------------
+
+	/** Visible while crouched, Collapsed otherwise (UI_SPEC.md §5.1). */
+	static bool ShouldShowCrouchIndicator(bool bCrouched);
+
+	/** [DRAFT] RU «ПРИСЕЛ» / EN "CROUCH": UI_SPEC.md §5.1 specifies the layout
+	 *  and the register but no string, and no GDD or LO-approved copy exists.
+	 *  Uppercase in both languages because the spec asks for uppercase. */
+	static FText CrouchTextForLanguage(bool bRussian);
+
 	// --- Runtime state, Blueprint-readable ---
 
 	/** The clock string currently on screen. Empty before the first tick. */
@@ -190,6 +319,15 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Grandpa|HUD")
 	float GetObjectiveOpacity() const { return ObjectiveOpacity; }
+
+	/** The listen envelope currently applied, 0..0.82. 0 means the vignette is
+	 *  collapsed and costs nothing. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|HUD")
+	float GetListenVignetteOpacity() const { return ListenVignetteOpacity; }
+
+	/** True while the crouch line is on screen. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|HUD")
+	bool IsCrouchIndicatorVisible() const { return bCachedCrouchVisible; }
 
 	/** Starts the objective line's 4 s life. Idempotent while one is running, so
 	 *  a caller that asks twice does not restart the fade mid-sentence. */
@@ -208,8 +346,8 @@ public:
 	void SetClockOpacity(float InOpacity);
 
 protected:
-	/** Builds the CanvasPanel + two TextBlocks in C++. Idempotent, and a no-op
-	 *  if a Widget Blueprint already supplied a root. */
+	/** Builds the CanvasPanel + two TextBlocks + the four G-2 widgets in C++.
+	 *  Idempotent, and a no-op if a Widget Blueprint already supplied a root. */
 	void BuildWidgetTree();
 
 	/** Polls the night clock and pushes it to the text block. */
@@ -220,8 +358,24 @@ protected:
 	void UpdateObjective(float DeltaSeconds);
 
 	/** Resolves the owning pawn, applies the visibility rule, and pushes the
-	 *  value, the band colour and the low-breath pulse. */
+	 *  value, the band colour and the low-breath pulse (opacity + scale). */
 	void UpdateStaminaBar();
+
+	/** Drives the five-cell gauge from the pawn's real battery. Reads the band
+	 *  from the character, so the gauge and the beam agree by construction. */
+	void UpdateBatteryGauge();
+
+	/** Advances the listen envelope and pushes it to the vignette, the two
+	 *  letterbox bars and the pulse ring. Collapses the whole group at 0. */
+	void UpdateListenVignette(float DeltaSeconds);
+
+	/** Shows/hides the crouch line and keeps its copy in the live language. */
+	void UpdateCrouchIndicator();
+
+	/** Re-anchors the two letterbox bars to `Fraction` of the viewport height
+	 *  (top from the top edge, bottom from the bottom edge). Anchor-space, so
+	 *  it is resolution-independent without reading the geometry. */
+	void ApplyListenLetterboxAnchors(float Fraction);
 
 	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
 	float ClockTopOffset = 40.0f;
@@ -252,6 +406,46 @@ protected:
 	UPROPERTY(Transient)
 	TObjectPtr<UProgressBar> StaminaBar;
 
+	// --- WBP_FlashlightBattery ---
+	// Five discrete cells and a flicker strip inside a 140 x 20 panel anchored
+	// 48 px from the bottom-left corner (UI_SPEC.md §3.4's final layout).
+	UPROPERTY(Transient)
+	TObjectPtr<UCanvasPanel> BatteryPanel;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UBorder>> BatteryCells;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UBorder> BatteryFlickerStrip;
+
+	// --- WBP_ListenVignette ---
+	// Full-screen edge-darkening image + two letterbox bars + one ring, all
+	// Z 0..2 so they sit UNDER the clock (10) and objective (20).
+	UPROPERTY(Transient)
+	TObjectPtr<UImage> ListenVignetteImage;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UBorder> LetterboxTop;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UBorder> LetterboxBottom;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UImage> ListenRingImage;
+
+	/** The 256x256 radial-gradient masks, generated once per widget. Held as
+	 *  UPROPERTYs so a texture referenced only by a Slate brush cannot be
+	 *  collected out from under it. */
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> ListenVignetteTexture;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> ListenRingTexture;
+
+	// --- WBP_CrouchIndicator ---
+	UPROPERTY(Transient)
+	TObjectPtr<UTextBlock> CrouchTextBlock;
+
 	/** Fraction of viewport height at which the subtitle band's TOP edge sits.
 	 *  Mirrors the CDO default of UGNSubtitleWidget::SubtitleScreenPosition.Y
 	 *  (GNSubtitleWidget.h:146: 0.86). That property is protected, so it cannot
@@ -272,6 +466,54 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
 	float StaminaBarHeight = 8.0f;
 
+	/** Battery layout, UI_SPEC.md §3.4 verbatim: offsets 48/48, panel 140 x 20,
+	 *  cells 24 x 14 with 4 px gaps, a 4 px flicker strip beneath. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float BatteryLeftOffset = 48.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float BatteryBottomOffset = 48.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float BatteryPanelWidth = 140.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float BatteryPanelHeight = 20.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float BatteryCellWidth = 24.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float BatteryCellHeight = 14.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float BatteryCellGap = 4.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float BatteryFlickerHeight = 4.0f;
+
+	/** ⚠ COPIES, and the reason is a missing accessor, not a choice: the
+	 *  character's BatteryFlickerHz/BatteryFlickerHzCritical (GNCharacter.h
+	 *  :1109/:1113) are protected with no getter. Defaults match those fields
+	 *  and UI_SPEC.md §3.4 (7 Hz low, 12 Hz critical). One source needs a
+	 *  GetBatteryFlickerHz() on AGNCharacter. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float BatteryLowFlickerHz = 7.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float BatteryCriticalFlickerHz = 12.0f;
+
+	/** Crouch line: UI_SPEC.md §5.1's font size, letter-spacing and the gap it
+	 *  keeps above the stamina bar's own top edge. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	int32 CrouchFontSize = 18;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	int32 CrouchLetterSpacing = 6;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|HUD")
+	float CrouchGapAboveBar = 4.0f;
+
 	/** Last string pushed to the clock, so SetText runs only on a change. */
 	UPROPERTY(Transient)
 	FString CachedClockString;
@@ -290,4 +532,30 @@ protected:
 	UPROPERTY(Transient)
 	float ClockOpacity = 1.0f;
 
+	/** The live listen envelope, 0..0.82 (UI_SPEC.md §4's max opacity). */
+	UPROPERTY(Transient)
+	float ListenVignetteOpacity = 0.0f;
+
+	/** Last anchor fraction pushed to the letterbox, so layout is invalidated
+	 *  only while the envelope actually moves. Negative = never applied. */
+	UPROPERTY(Transient)
+	float CachedLetterboxFraction = -1.0f;
+
+	UPROPERTY(Transient)
+	bool bCachedListenVisible = false;
+
+	/** Last battery band pushed to the cells, as the enum's uint8. 255 = never
+	 *  painted (EGNBatteryBand has no 255 value), so the first tick always
+	 *  paints even at Full. Decimal because UHT parses these defaults. */
+	UPROPERTY(Transient)
+	uint8 CachedBatteryBand = 255;
+
+	UPROPERTY(Transient)
+	int32 CachedBatteryCells = -1;
+
+	UPROPERTY(Transient)
+	bool bCachedCrouchVisible = false;
+
+	UPROPERTY(Transient)
+	bool bCachedCrouchRussian = true;
 };

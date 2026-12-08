@@ -39,6 +39,14 @@
 #include "GNAudioDirector.h"   // LogGNLog
 #include "GNVoiceSubsystem.h"
 
+// The staged-hold seam's two other parties: the game mode that owns the
+// cutscene -> mark table, the threat it holds, and the friended accessor that
+// latches a live player for the transition check.
+#include "Character/GNCharacter.h"
+#include "GrandpaNightGameMode.h"
+#include "GNThreat.h"
+#include "Tests/GNTestAccessors.h"
+
 // For FGNCutsceneVoiceLinesResolve's worldless subsystem, below.
 //   Misc/Paths.h               FPaths::GetCleanFilename
 //   UObject/Package.h          GetTransientPackage
@@ -1770,6 +1778,302 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 			TEXT("the sequence resolved and started: %d event keys are present to mirror, "
 				 "so the chain world -> load -> Play is closed"), EventKeys),
 		(Sequence != nullptr) && bStarted);
+
+	return true;
+}
+
+// ===========================================================================
+// 11. THE STAGED HOLD, DRIVEN THROUGH THE GAME-MODE SEAM  (CS_03_Dawn)
+// ===========================================================================
+//
+// The threat-level seam is tested in GNThreatPerceptionTests.cpp. These two pin
+// the layer above it: the GAME MODE owns the cutscene -> mark mapping, so it is
+// the game mode that must decide which cutscene may freeze the antagonist - and
+// its release must hand him back to the night.
+//
+// ⛔ WHAT IS NOT COVERED HERE, stated so nobody reads more into a green run:
+// the endpoint -> game-mode call sites resolve the game mode through
+// UWorld::GetAuthGameMode (GNCutsceneEndpoint.cpp, GetNightGameMode), and a
+// synthesized world cannot install one - UWorld exposes the getter only
+// (World.h:3879, :3888; there is no SetAuthGameMode). So a headless test cannot
+// drive PlayCutsceneByName -> staging. The endpoint call sites are
+// compile-checked and read by inspection; their runtime receipt is the PIE
+// re-shoot log, which must carry one `cutscene stage ... applied=1` per CS_03
+// playback and a matching `cutscene stage release applied=1`.
+namespace GNCutsceneStagingTestsPrivate
+{
+	static FActorSpawnParameters StagingSpawnParams()
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride =
+			ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		return Params;
+	}
+
+	/** A begun game world, transcribed from the chase fixture
+	 *  (GNChaseTests.cpp:553-630) - the project's engine-blessed shape.
+	 *
+	 *  NO GAME INSTANCE, deliberately: AGrandpaNightGameMode::BeginPlay folds a
+	 *  missing one into a logged refusal on every path that needs it (menu,
+	 *  audio director), which is how the chase suite already runs this class.
+	 *  The staged-hold seam touches none of those paths. */
+	struct FScopedStagingWorld
+	{
+		FScopedStagingWorld()
+		{
+			if (GEngine == nullptr)
+			{
+				return;
+			}
+
+			const FName WorldName = MakeUniqueObjectName(
+				nullptr, UWorld::StaticClass(), NAME_None,
+				EUniqueObjectNameOptions::GloballyUnique);
+
+			World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld=*/false,
+				WorldName, GetTransientPackage());
+			if (World == nullptr)
+			{
+				return;
+			}
+
+			World->AddToRoot();
+			WorldContext = &GEngine->CreateNewWorldContext(EWorldType::Game);
+			WorldContext->SetCurrentWorld(World);
+			World->InitializeActorsForPlay(FURL());
+			World->SetBegunPlay(true);
+		}
+
+		~FScopedStagingWorld()
+		{
+			if (World == nullptr)
+			{
+				return;
+			}
+			if (World->AreActorsInitialized())
+			{
+				for (AActor* const Actor : TActorRange<AActor>(World))
+				{
+					if (Actor)
+					{
+						Actor->RouteEndPlay(EEndPlayReason::LevelTransition);
+					}
+				}
+			}
+			if (GEngine != nullptr)
+			{
+				GEngine->ShutdownWorldNetDriver(World);
+			}
+			World->DestroyWorld(/*bInformEngineOfWorld=*/false);
+			World->SetPhysicsScene(nullptr);
+			if (GEngine != nullptr)
+			{
+				GEngine->DestroyWorldContext(World);
+			}
+			World->RemoveFromRoot();
+			World = nullptr;
+		}
+
+		FScopedStagingWorld(const FScopedStagingWorld&) = delete;
+		FScopedStagingWorld& operator=(const FScopedStagingWorld&) = delete;
+
+		UWorld* World = nullptr;
+		FWorldContext* WorldContext = nullptr;
+	};
+
+	static void TickWorld(UWorld& World, int32 Steps, float DeltaSeconds = 1.0f / 60.0f)
+	{
+		for (int32 Step = 0; Step < Steps; ++Step)
+		{
+			World.Tick(ELevelTick::LEVELTICK_All, DeltaSeconds);
+		}
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNStagingIsScopedToCS03Test,
+	"NightWithGrandpa.Cutscene.StagingIsScopedToCS03",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNStagingIsScopedToCS03Test::RunTest(const FString& Parameters)
+{
+	using namespace GNCutsceneStagingTestsPrivate;
+
+	FScopedStagingWorld World;
+	if (World.World == nullptr)
+	{
+		AddError(TEXT("could not create a transient game world; GEngine is null in this "
+					  "process or UWorld::CreateWorld refused"));
+		return false;
+	}
+
+	AGNThreat* const Grandpa = World.World->SpawnActor<AGNThreat>(
+		AGNThreat::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator,
+		StagingSpawnParams());
+	if (!TestNotNull(TEXT("an AGNThreat spawns, to be adopted"), Grandpa))
+	{
+		return false;
+	}
+
+	// ⛔ THE ORDER IS LOAD-BEARING. Threat first, game mode second, so SpawnThreat
+	// ADOPTS the placed actor (GrandpaNightGameMode.cpp:1033-1050) instead of
+	// spawning its own - and the test keeps a pointer to the very actor the seam
+	// is supposed to hold.
+	AGrandpaNightGameMode* const GameMode = World.World->SpawnActor<AGrandpaNightGameMode>(
+		AGrandpaNightGameMode::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator,
+		StagingSpawnParams());
+	if (!TestNotNull(TEXT("an AGrandpaNightGameMode spawns"), GameMode))
+	{
+		return false;
+	}
+	TestTrue(TEXT("the game mode adopted the placed threat, so the seam has a subject"),
+		GameMode->Threat == Grandpa);
+
+	// --- the scope: CS_03_Dawn only -----------------------------------------
+	TestFalse(TEXT("CS_01_Gate is NOT staged: CS_03_Dawn is the only row in the mark table"),
+		GameMode->StageThreatForCutscene(FName(TEXT("CS_01_Gate"))));
+	TestFalse(TEXT("and the refused cutscene left the threat out of hold"),
+		Grandpa->IsStagedHold());
+	TestFalse(TEXT("NAME_None is not staged either"),
+		GameMode->StageThreatForCutscene(NAME_None));
+
+	// --- and CS_03_Dawn stages him ------------------------------------------
+	const FName CS03(TEXT("CS_03_Dawn"));
+	TestTrue(TEXT("CS_03_Dawn stages the live threat"),
+		GameMode->StageThreatForCutscene(CS03));
+	TestTrue(TEXT("the threat reports the hold"), Grandpa->IsStagedHold());
+
+	const FVector Mark(624.0f, 1197.0f, 348.2f);
+	const FVector Held = Grandpa->GetActorLocation();
+	TestTrue(FString::Printf(
+			TEXT("and it is the authored mark, not wherever he spawned: (%.2f, %.2f, %.2f) "
+				 "vs (%.1f, %.1f, %.1f)"),
+			Held.X, Held.Y, Held.Z, Mark.X, Mark.Y, Mark.Z),
+		FVector::Dist2D(Held, Mark) < 1.0f);
+
+	const float HeldYaw = Grandpa->GetActorRotation().GetNormalized().Yaw;
+	TestTrue(FString::Printf(TEXT("facing the lens: yaw %.2f deg vs authored -50.8"), HeldYaw),
+		FMath::Abs(FRotator::NormalizeAxis(HeldYaw - (-50.8f))) < 1.0f);
+
+	// --- release, twice: idempotent -----------------------------------------
+	GameMode->ReleaseStagedThreat();
+	TestFalse(TEXT("ReleaseStagedThreat clears the hold"), Grandpa->IsStagedHold());
+	GameMode->ReleaseStagedThreat();
+	TestFalse(TEXT("a second release is idempotent"), Grandpa->IsStagedHold());
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNReleasingRestoresWanderTest,
+	"NightWithGrandpa.Cutscene.ReleasingRestoresWander",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNReleasingRestoresWanderTest::RunTest(const FString& Parameters)
+{
+	using namespace GNCutsceneStagingTestsPrivate;
+
+	FScopedStagingWorld World;
+	if (World.World == nullptr)
+	{
+		AddError(TEXT("could not create a transient game world; GEngine is null in this "
+					  "process or UWorld::CreateWorld refused"));
+		return false;
+	}
+
+	AGNThreat* const Grandpa = World.World->SpawnActor<AGNThreat>(
+		AGNThreat::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator,
+		StagingSpawnParams());
+	if (!TestNotNull(TEXT("an AGNThreat spawns, to be adopted"), Grandpa))
+	{
+		return false;
+	}
+
+	AGrandpaNightGameMode* const GameMode = World.World->SpawnActor<AGrandpaNightGameMode>(
+		AGrandpaNightGameMode::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator,
+		StagingSpawnParams());
+	if (!TestNotNull(TEXT("an AGrandpaNightGameMode spawns"), GameMode))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("the game mode adopted the placed threat"), GameMode->Threat == Grandpa))
+	{
+		return false;
+	}
+
+	// A live player is REQUIRED for the second half: TransitionCheck returns on
+	// its very first line with a null player (GNThreat.cpp:2319-2322), and "the
+	// stale noise did not promote him" would then be true because nothing ran.
+	// Far from the mark, so the proximity kill cannot fire during the test.
+	AGNCharacter* const Player = World.World->SpawnActor<AGNCharacter>(
+		AGNCharacter::StaticClass(), FVector(5000.0f, 5000.0f, 0.0f),
+		FRotator::ZeroRotator, StagingSpawnParams());
+	if (!TestNotNull(TEXT("an AGNCharacter spawns to stand in as the player"), Player))
+	{
+		return false;
+	}
+	FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, Player);
+
+	const FName CS03(TEXT("CS_03_Dawn"));
+	const FVector Mark(624.0f, 1197.0f, 348.2f);
+
+	// ---- (a) the pin is real while staged, and gone after release -----------
+	TestTrue(TEXT("the hold is taken"), GameMode->StageThreatForCutscene(CS03));
+
+	// Negative control, as in the threat-level test: move him off the mark, then
+	// let the world tick. Without the guard he would stay where he was moved.
+	Grandpa->SetActorLocation(FVector::ZeroVector, /*bSweep=*/false,
+		/*OutSweepHitResult=*/nullptr, ETeleportType::TeleportPhysics);
+	TickWorld(*World.World, 3);
+	TestTrue(TEXT("while staged, the tick guard pulls him back to the mark"),
+		FVector::Dist2D(Grandpa->GetActorLocation(), Mark) < 1.0f);
+
+	GameMode->ReleaseStagedThreat();
+	TestFalse(TEXT("release clears the flag"), Grandpa->IsStagedHold());
+
+	Grandpa->SetActorLocation(FVector::ZeroVector, /*bSweep=*/false,
+		/*OutSweepHitResult=*/nullptr, ETeleportType::TeleportPhysics);
+	TickWorld(*World.World, 2);
+	TestTrue(TEXT("after release the SAME manual move sticks: the tick guard is off, so "
+				  "wander can move him again"),
+		FVector::Dist2D(Grandpa->GetActorLocation(), FVector::ZeroVector) < 1.0f);
+	TestEqual(TEXT("and he is in Wander, so the night's patrol resumes"),
+		Grandpa->GetThreatState(), EGNThreatState::Wander);
+
+	// ---- (b) a pre-cut noise does not promote him on release ----------------
+	//
+	// ⛔ THE CONFIGURATION IS NAMED ON PURPOSE. The shipped default promotes a
+	// sprint to Charge inside the same stimulus (bChargeOnLoudNoise = true,
+	// GNThreat.cpp:1987-1998), which makes the time-only Stalk -> Charge commit
+	// (GNThreat.cpp:2454-2468) unreachable. That commit is the ONE mechanism
+	// that can turn a remembered pre-cut noise into a charge on release, so the
+	// test builds the documented escape-hatch configuration where it is live.
+	// It asserts the product's own branch, not a hypothetical.
+	Grandpa->bChargeOnLoudNoise = false;
+
+	const AGNCharacter* const PlayerCDO = GetDefault<AGNCharacter>();
+	const float SprintLoudness = PlayerCDO->GetFootstepNoiseLoudness()
+		* PlayerCDO->GetSprintNoiseLoudnessMultiplier();
+
+	FGNThreatTestAccessor::ReportNoise(*Grandpa, Player, SprintLoudness,
+		Player->GetActorLocation());
+	TestEqual(FString::Printf(
+			TEXT("with charge-on-noise off, a sprint (%.4f) leaves him in Stalk holding a "
+				 "LOUD remembered noise"), SprintLoudness),
+		Grandpa->GetThreatState(), EGNThreatState::Stalk);
+
+	TestTrue(TEXT("the hold can be taken mid-stalk"), GameMode->StageThreatForCutscene(CS03));
+	TickWorld(*World.World, 240, 1.0f / 60.0f);   // 4 s, past the 3 s commit window
+	TestEqual(TEXT("four staged seconds do not let the state machine run"),
+		Grandpa->GetThreatState(), EGNThreatState::Stalk);
+
+	GameMode->ReleaseStagedThreat();
+	TestFalse(TEXT("the second release clears the flag too"), Grandpa->IsStagedHold());
+
+	// Past the commit's own 2 s StateTimer gate (GNThreat.cpp:2454). If the hold
+	// had left the remembered noise in place, this is where it would fire.
+	TickWorld(*World.World, 150, 1.0f / 60.0f);   // 2.5 s
+	TestEqual(TEXT("the pre-cut noise did NOT promote him on release: the hold cleared "
+				   "the remembered stimulus, so the stale commit cannot fire"),
+		Grandpa->GetThreatState(), EGNThreatState::Stalk);
 
 	return true;
 }

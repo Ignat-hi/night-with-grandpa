@@ -1,0 +1,138 @@
+diff --git a/Source/GrandpaNight/GNAudioDirector.cpp b/Source/GrandpaNight/GNAudioDirector.cpp
+index f14f8b5..9f8c952 100644
+--- a/Source/GrandpaNight/GNAudioDirector.cpp
++++ b/Source/GrandpaNight/GNAudioDirector.cpp
+@@ -462,6 +462,19 @@ void UGNAudioDirector::Initialize(FSubsystemCollectionBase& Collection)
+ 	// (see Tick) and one-shots load when they are first asked for.
+ 	bInitialized = true;
+ 
++	// D2: hook world cleanup before any voice exists. Pooled components are
++	// outered to the world they play in (StartClipOnVoice, :2213) and nothing
++	// else unregisters them on a LEVEL TRAVEL: UEngine::LoadMap tears the world
++	// down (UnrealEngine.cpp:15674) without UGameInstance::Shutdown, the only
++	// caller of SubsystemCollection.Deinitialize (GameInstance.cpp:167).
++	// Subscribed here, never in the constructor — a CDO must register nothing
++	// (the same discipline the FTickableGameObject note above records).
++	if (!WorldCleanupHandle.IsValid())
++	{
++		WorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddUObject(
++			this, &UGNAudioDirector::HandleWorldCleanup);
++	}
++
+ 	UE_LOG(LogGNLog, Log,
+ 		TEXT("[GNLog] director up: registry=%d clips (generated=%d music=%d), footstep variants=%d over %d surfaces, one-shot pool=%d, beds=%d, spatial=%d, path=%s"),
+ 		KnownClips.Num(),
+@@ -508,9 +521,67 @@ void UGNAudioDirector::Deinitialize()
+ 	bMixStarted = false;
+ 	bInitialized = false;
+ 
++	// The subscription must not outlive the subsystem: the next world teardown
++	// would call into a dead object. The sweep above stays the final net for the
++	// quit path (GameInstance::Shutdown runs this before the world cleanup,
++	// GameEngine.cpp:1394); a level travel is covered by the handler.
++	if (WorldCleanupHandle.IsValid())
++	{
++		FWorldDelegates::OnWorldCleanup.Remove(WorldCleanupHandle);
++		WorldCleanupHandle.Reset();
++	}
++
+ 	Super::Deinitialize();
+ }
+ 
++void UGNAudioDirector::HandleWorldCleanup(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
++{
++	if (!World)
++	{
++		// The engine's broadcast always passes a world (World.cpp:6326); a null
++		// here would only make the sweep below compare every voice to nullptr.
++		return;
++	}
++
++	// DESTROY, not forget. These components have no owning actor, so
++	// UWorld::ClearWorldComponents cannot unregister them — that is the engine's
++	// own wording for this defect ("registered in the world without being owned
++	// by an actor and never unregistered", World.cpp:6256). Destroying them from
++	// this broadcast is both timely and safe:
++	//   * it fires at the TOP of UWorld::CleanupWorldInternal (World.cpp:6326),
++	//     while the scene is still whole — ReleaseScene has not run yet;
++	//   * UActorComponent::DestroyComponent unregisters synchronously
++	//     (ActorComponent.cpp:2180-2183 -> UnregisterComponent ->
++	//     ExecuteUnregisterEvents, which destroys the render state), i.e. exactly
++	//     the two-part predicate ValidateComponentsRegistration reads;
++	//   * the validator itself runs at the END of the same cleanup
++	//     (World.cpp:6496), long after this returns.
++	// Only voices whose component belongs to the cleaned world are touched: a PIE
++	// world being cleaned must not silence a voice that lives in another world.
++	auto DestroyIfInWorld = [this, World](FGNDirectorVoice& Voice)
++	{
++		if (UAudioComponent* Component = Voice.Component.Get())
++		{
++			if (Component->GetWorld() == World)
++			{
++				DestroyVoice(Voice);
++			}
++		}
++	};
++
++	for (FGNAmbienceChannel& Channel : BedChannels)
++	{
++		DestroyIfInWorld(Channel.Incoming);
++		DestroyIfInWorld(Channel.Outgoing);
++	}
++	for (FGNDirectorVoice& Voice : OneShots)
++	{
++		DestroyIfInWorld(Voice);
++	}
++	DestroyIfInWorld(MusicChannel.Incoming);
++	DestroyIfInWorld(MusicChannel.Outgoing);
++}
++
+ // =========================================================================
+ // Tick
+ // =========================================================================
+diff --git a/Source/GrandpaNight/GNAudioDirector.h b/Source/GrandpaNight/GNAudioDirector.h
+index 41000cc..f5269bb 100644
+--- a/Source/GrandpaNight/GNAudioDirector.h
++++ b/Source/GrandpaNight/GNAudioDirector.h
+@@ -1345,6 +1345,27 @@ private:
+ 	 */
+ 	UWorld* SyncMixWorld();
+ 
++	/**
++	 * FWorldDelegates::OnWorldCleanup handler. Signature from
++	 * Engine/Classes/Engine/World.h:4484 (UWorld*, bool bSessionEnded,
++	 * bool bCleanupResources).
++	 *
++	 * WHY THIS EXISTS. A pooled UAudioComponent is outered to the world it was
++	 * created in and registered into that world, with no owning actor
++	 * (GNAudioDirector.cpp:2213/:2223), and the ring is swept only in
++	 * Deinitialize — which a LEVEL TRAVEL never runs: UEngine::LoadMap tears the
++	 * world down (UnrealEngine.cpp:15674) without calling
++	 * UGameInstance::Shutdown, the only caller of SubsystemCollection.Deinitialize
++	 * (GameInstance.cpp:167). The components therefore survive into the engine's
++	 * own ValidateComponentsRegistration (World.cpp:6496) and trip its ensure
++	 * (World.cpp:6277) on every park teardown (_staging/w92_runB.log:2314).
++	 * Destroying them from this broadcast is timely as well as safe: it is the
++	 * FIRST thing CleanupWorldInternal does (World.cpp:6326), and DestroyComponent
++	 * unregisters synchronously, which is exactly the predicate the validator
++	 * reads (World.cpp:6256).
++	 */
++	void HandleWorldCleanup(UWorld* World, bool bSessionEnded, bool bCleanupResources);
++
+ 	APlayerController* ResolveLocalPlayerController() const;
+ 
+ 	// --- State ---
+@@ -1412,6 +1433,13 @@ private:
+ 	 */
+ 	TWeakObjectPtr<UWorld> MixWorld;
+ 
++	/**
++	 * The FWorldDelegates::OnWorldCleanup subscription, added in Initialize and
++	 * removed in Deinitialize. A delegate that outlived the subsystem would call
++	 * into a dead object on the next world teardown.
++	 */
++	FDelegateHandle WorldCleanupHandle;
++
+ 	/**
+ 	 * Whether the player is listening (GDD.md:45). Drives the low-pass on the
+ 	 * world and the boost on the antagonist; see SetEarMode.

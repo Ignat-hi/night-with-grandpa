@@ -84,3 +84,49 @@ Sources of record consumed: `_staging/roadmap/editor_wave_receipt.md` (40 184 B 
 - Settings-bottom render and loading-screen instantiation (both NOT PROVEN in the receipt).
 - A human listen (voice/music/subtitle counts are log fields, not ears).
 - Release state — a build lane is recooking; no partial log was read as a fact.
+
+---
+
+## Addendum — owner rulings folded in (same pass, 2026-12-08)
+
+Source of record: `_staging/roadmap/owner_rulings_2026-12-08.md` (9 rulings, read this session).
+
+- **`docs/ROADMAP.md` §8** gained nine dated `2026-12-08 | owner` rows: commit/push checkpoints
+  every 2 waves (#1); P1-3 HOOD, render-gated, LIGHT fallback (#2); P1-2 decision EIGHT —
+  80 s/game-hour, 480 s nights (#3); P1-6 AI-generated (#4); G-8 accept SM6-only (#5); G-1 keep
+  the shipped death presentation, GDD amended elsewhere (#6); G-2..G-5 all to be built (#7);
+  P2-10 WIRE (#8); up to 32 agents (#9). The four `PENDING` rows at the foot of §8 are marked
+  `ANSWERED 2026-12-08` with the answer, question preserved in strikethrough.
+- **Affected ROADMAP rows:** P1-2 → decision EIGHT, implementation pending; P1-3 → HOOD decided,
+  implementation pending; P1-6 → AI-generated recorded, options B1/B2/C/D moot; §6.5 GAP-4 and
+  GAP-11 marked closed decisions, GAP-5..GAP-8 marked "owner ordered built — planned lane, not
+  done" (the register's status counts are noted as predating the rulings); the P2 MetaSound bullet
+  and §5.1 Q1 both carry the WIRE ruling.
+- **`AGENTS.md`:** the §4 `antag.png` row is closed as AI-generated, old text kept as a retraction.
+- **`README.md`:** header item ⑥ and the distribution row (line 329) corrected; the O8 row (line
+  899) rewritten as resolved with the old blocker text preserved; §7.4 heading + top block now
+  mark the whole old section as historical; provenance-register rows (`antag_face_4k`, eye mask,
+  `antag.png`) re-licensed as AI-generated; the todo item is marked closed; the Low target row
+  and the "жёсткий пол" section record that GTX 1080 is retired from supported targets, SM6-only
+  accepted, history kept.
+- **Not touched:** `GDD.md` (another lane owns the two GDD amendments), `Research/`, any other
+  `_staging` file. No commit/push was made; per ruling #1 the orchestrator pushes only at the
+  every-second-wave checkpoint.
+
+## Second pass — status wording + checkpoint (same day, after the 13:13 checkpoint)
+
+- **Found and fixed the real miss:** the ruling paragraphs were already appended to P1-2 / P1-3 /
+  P1-6 and the nine rows were already in §8 (now committed in `58cd0f6`), but the **Next-action
+  cells still carried the open question** — P1-3 read "Owner answers the one-sentence question" and
+  P1-6 "Owner answers in one dated line" mid-row. Both are now struck through and marked
+  `ANSWERED 2026-12-08` with the decision; the §5 paragraph "Owner decisions currently parked"
+  now lists all three as answered, implementations in progress.
+- **Status wording upgraded per the orchestrator:** P1-2 → "Implementation IN PROGRESS
+  (retune underway)"; P1-3 → "Implementation IN PROGRESS"; GAP-5..GAP-8 → "moved to a
+  planned/in-progress lane — not complete"; §5.1 Q1 likewise.
+- **Checkpoint recorded:** `58cd0f6` (2026-12-08 13:13:10) is cited in the §8 commit-policy row.
+  ⚠ **Push state is `UNVERIFIED`, not "pushed":** this read measured
+  `git ls-remote origin refs/heads/main` = `b0cb55e` and local `main` ahead 1, so the remote does
+  not contain `58cd0f6` yet. Re-check before quoting it as pushed.
+- README needed no new PIE/smoke additions this pass — the run-2 PIE amendment and the w8b/w8c
+  smoke facts were already present (header, PIE row, Бинарники row).

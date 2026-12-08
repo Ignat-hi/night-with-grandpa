@@ -154,14 +154,16 @@
 //     (GNCharacter.cpp:1954-1956) compares `FlashlightBatterySeconds / 480`
 //     against 0.20, so the band opens when `FlashlightBatterySeconds < 96`, and
 //     from full at `FlashlightBatteryDrainRate` 1.0/s
-//     (GNCharacter.h:864) that is `480 - 96` = **384 s**. A night is
-//     `6 x RealSecondsPerGameHour` = `6 x 60` = 360 s
-//     (GrandpaNightGameMode.h:416), so with the torch lit from t=0 the night
-//     ends at 120 units = 25 % - still band `full`, never flickering.
-//     CONSEQUENCE: `bFlickering` (GNCharacter.cpp:2143) never becomes true in a
-//     standard night, so the dying-torch noise at :2193 NEVER FIRES, and the
-//     plan's "backup unblock" - hold the torch for 96 s and get a 0.35 Stalk -
-//     DOES NOT EXIST. Asserting it would be asserting a phantom.
+//     (GNCharacter.h:1077) that is `480 - 96` = **384 s**. A night is
+//     `6 x RealSecondsPerGameHour` = `6 x 80` = 480 s
+//     (GrandpaNightGameMode.h:516), so a torch lit from t=0 reaches the band at
+//     t=384 and is Critical (< 24 units) from t=456 - `bFlickering` IS reachable
+//     in the last 96 s of a standard night. But only by a torch held 384 s: no
+//     shipped verb script holds one longer than 105 s (t=10..115), so the noise
+//     below still never fires in a driven night, and the plan's "backup unblock"
+//     - hold the torch for 96 s and get a 0.35 Stalk - STILL DOES NOT EXIST
+//     (96 s of burn leaves 384 units, which is band `full`). Asserting it would
+//     be asserting a phantom.
 // (b) `SetListening` killing the torch (item 1) means the plan's own script -
 //     torch at t=10, listen at t=30, then `battery band full -> low` at t=106 -
 //     cannot produce that band line even setting (a) aside.
@@ -208,9 +210,9 @@
 //  3. X IS MONOTONIC DECREASING AND THE ARITHMETIC MATCHES `MaxWalkSpeed`. The
 //     two pre-chase walk holds are 8 s crouched and 3 s upright, against
 //     `MaxWalkSpeedCrouched` 110 (GNCharacter.cpp:73) and `WalkSpeed` 240
-//     (GNCharacter.h:941): 8*110 + 3*240 = **1600 cm**, and the log shows
+//     (GNCharacter.h:1154): 8*110 + 3*240 = **1600 cm**, and the log shows
 //     -2500 -> -4090 = **1590 cm**. Then the 16 s sprint hold against
-//     `SprintSpeed` 400 (GNCharacter.h:953) plus a walk, with stamina cutting in
+//     `SprintSpeed` 400 (GNCharacter.h:1166) plus a walk, with stamina cutting in
 //     and out at :3446 and :3451, covers -4090 -> -8282 = **4192 cm** over
 //     12.58 s = 333 cm/s average. Both agree to under 1%.
 //     **The pawn was not teleported, not moved by a path, and not shoved off by
@@ -222,7 +224,7 @@
 //     three, and a reader hunting for them will find nothing.
 //
 // THE TRAP THAT MADE IT INVISIBLE FOR A WEEK: `FallDeathHeight` 150
-// (GNCharacter.h:1325) is checked in `Landed()` (GNCharacter.cpp:955-965), which
+// (GNCharacter.h:1690) is checked in `Landed()` (GNCharacter.cpp:955-965), which
 // runs on LANDING. A pawn that leaves the world never lands, so the product's own
 // fall-death safety net never fires, the pawn never dies, and the night resolves
 // `OnNightSurvived` - logged once in this very file at `night survived` - with a
@@ -318,7 +320,7 @@ enum class EGNVerbDriverVerb : uint8
 	Wait,
 
 	/** `ACharacter::Jump()`. The Charge unblock: landing emits
-	 *  `LandingNoiseLoudness` 0.9 (GNCharacter.cpp:973, field GNCharacter.h:1337), above the charge
+	 *  `LandingNoiseLoudness` 0.9 (GNCharacter.cpp:973, field GNCharacter.h:1702), above the charge
 	 *  threshold 0.75, with no movement input required. */
 	Jump,
 
@@ -606,8 +608,8 @@ public:
 	 */
 	const TArray<FGNVerbDriverBeat>& GetScript() const { return Script; }
 
-	/** Length of the night in seconds. Default 360, which is
-	 *  `6 x RealSecondsPerGameHour` at the shipped 60 s (GrandpaNightGameMode.h:416).
+	/** Length of the night in seconds. Default 480, which is
+	 *  `6 x RealSecondsPerGameHour` at the shipped 80 s (GrandpaNightGameMode.h:516).
 	 *  A beat starting at or after this is rejected as `past-night-end`. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|VerbDriver")
 	void SetNightDurationSeconds(float InSeconds) { NightDurationSeconds = InSeconds; }
@@ -621,16 +623,16 @@ public:
 	 *
 	 * Times are chosen against measured values, and two of them are load-bearing:
 	 *
-	 *   t=8   Jump. `LandingNoiseLoudness` 0.9 (GNCharacter.h:1337) >=
+	 *   t=8   Jump. `LandingNoiseLoudness` 0.9 (GNCharacter.h:1702) >=
 	 *         `ChargeHearingThreshold` 0.75 (GNThreat.h:66), so ONE jump opens
 	 *         the Charge gate with no movement at all. Apex is
 	 *         `JumpZVelocity^2 / (2*980)` = 480^2/1960 = 117.6 cm
 	 *         (GNCharacter.cpp:156), far under `FallDeathHeight` 150
-	 *         (GNCharacter.h:1325), so the pawn survives it.
+	 *         (GNCharacter.h:1690), so the pawn survives it.
 	 *   t=10  Torch on, and it is released at t=115. Proves the drain by the
 	 *         charge VALUE falling: 105 s at 1.0/s, so `[GNLog] flashlight off
 	 *         battery=375.00/480.00` is the receipt. It does NOT reach the low
-	 *         band: that needs 384 s of burn from full and a night is 360 s.
+	 *         band: that needs 384 s of burn from full, and this hold is 105 s.
 	 *   t=12  Crouch + walk. `GetGaitNoiseLoudness(false, true)` = 0.55*0.45 =
 	 *         0.2475, which is BELOW the stalk threshold 0.30. Asserting that
 	 *         it does NOT promote is the point: it proves the gate is a real
@@ -638,13 +640,13 @@ public:
 	 *   t=21  Walk. 0.55 >= 0.30, so this is the STALK evidence.
 	 *   t=25  Peek, 25..27. Inside the lit window, so it is not refused at
 	 *         GNCharacter.cpp:1578.
-	 *   t=62  Sprint + walk, 62..78. Must sit inside CHASE_1, which the GameMode
-	 *         opens at hour 1.0 = t 60 for `DurationSeconds` 20 (rule row at
-	 *         GrandpaNightGameMode.cpp:154-160; the gate is opened in
-	 *         StartChaseBeat at :2573 and closed in EndChaseBeat at :2673). Outside
-	 *         that window `UpdateSprint` refuses and `SetSprintHeld` achieves
-	 *         nothing. 1.65 >= 0.75, so this is the second CHARGE evidence and the
-	 *         loudest verb in the game.
+	 *   t=82  Sprint + walk, 82..98. Must sit inside CHASE_1, which the GameMode
+	 *         opens at hour 1.0 = t 80 s at the shipped 80 s/hour for
+	 *         `DurationSeconds` 20 (rule row at GrandpaNightGameMode.cpp:154-160;
+	 *         the gate is opened in StartChaseBeat and closed in EndChaseBeat).
+	 *         Outside that window `UpdateSprint` refuses and `SetSprintHeld`
+	 *         achieves nothing. 1.65 >= 0.75, so this is the second CHARGE
+	 *         evidence and the loudest verb in the game.
 	 *   t=120 Listen, 120..124. LAST, because it forces the torch off
 	 *         (:908-911) - see the header's ORDERING section. It also ends five
 	 *         seconds after the torch hold closes, so the two never race.
@@ -788,8 +790,8 @@ public:
 	 *  project's own rule forbids it - the one written on `GetBatteryChargeSeconds`
 	 *  below: a number with two owners, one of them a comment, cannot fail when the
 	 *  designer moves the real one. And the real one is UNREACHABLE from here:
-	 *  `FallDeathHeight` is `private` in `AGNCharacter` (GNCharacter.h:1077 opens
-	 *  `private`, :1325 declares the field) and there is NO public getter for it -
+	 *  `FallDeathHeight` is `private` in `AGNCharacter` (GNCharacter.h:1357 opens
+	 *  `private`, :1690 declares the field) and there is NO public getter for it -
 	 *  measured this session, zero `Fall` members in the whole `public` section. So
 	 *  no test can read it and an equality assertion against it cannot be written at
 	 *  all. (The same is true of `WalkSpeed` and `SprintSpeed`, which are
@@ -1062,7 +1064,7 @@ private:
 	float ScriptTimeSeconds = 0.0f;
 
 	UPROPERTY()
-	float NightDurationSeconds = 360.0f;
+	float NightDurationSeconds = 480.0f;
 
 	UPROPERTY()
 	int32 MovementHoldTicks = 0;
@@ -1098,7 +1100,7 @@ private:
 	 *  of 34 (`GNCharacter.cpp:47 InitCapsuleSize(34.0f, 82.0f)`), so the probe
 	 *  reaches 166 cm - nearly five capsule radii - past the leading edge, which is
 	 *  more than the pawn covers while braking from `SprintSpeed` 400
-	 *  (`GNCharacter.h:953`). A property, not a constant, because that ratio is
+	 *  (`GNCharacter.h:1166`). A property, not a constant, because that ratio is
 	 *  the thing to retune if either number moves. */
 	UPROPERTY()
 	float FloorProbeAheadCm = 200.0f;

@@ -229,6 +229,20 @@ namespace GNThreatPerceptionTestPrivate
 		}
 		return Grandpa;
 	}
+
+	/** Step the world, which is how an actor's Tick actually runs.
+	 *
+	 *  AGNThreat::Tick is protected (GNThreat.h:361), so a test cannot call it
+	 *  directly, and driving the world is also the honest route: it exercises
+	 *  the tick registration the shipped game uses rather than a hand-rolled
+	 *  call the game never makes. */
+	static void TickWorld(UWorld& World, int32 Steps, float DeltaSeconds = 1.0f / 60.0f)
+	{
+		for (int32 Step = 0; Step < Steps; ++Step)
+		{
+			World.Tick(ELevelTick::LEVELTICK_All, DeltaSeconds);
+		}
+	}
 }
 
 // ===========================================================================
@@ -395,6 +409,162 @@ bool FGNThreatWalkStalksAndSprintChargesTest::RunTest(const FString& Parameters)
 		"NOT exercise UAISense_Hearing's distance or occlusion pipeline, which is the "
 		"engine's. The perception pipeline is still unverified in this project, and "
 		"the honest statement of what is now covered is 'the gate', not 'the hearing'."));
+
+	return true;
+}
+
+// ===========================================================================
+// 2b. THE STAGED HOLD. CS_03_Dawn's containment, at the threat seam.
+//
+// The dawn shot is behaviour-sensitive: AFTER1 and AFTER2 used the SAME camera
+// and light, and AFTER2 failed its eye count only because the antagonist's route
+// differed (1.44 deg -> 22.39 deg over 55 samples, 6/55 outside the half-FOV).
+// The containment holds him on a measured mark for the 11 s cut. These tests pin
+// the two halves that can be decided headlessly: the pose does not drift, and
+// the AI cannot promote him while the hold is on.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNThreatStagedHoldPinsTheMarkTest,
+	"NightWithGrandpa.GNThreat.Staging.StagedHoldPinsTheMark",
+	GNThreatPerceptionTestPrivate::GNThreatPerceptionTestFlags)
+
+bool FGNThreatStagedHoldPinsTheMarkTest::RunTest(const FString& Parameters)
+{
+	using namespace GNThreatPerceptionTestPrivate;
+
+	FScopedPerceptionWorld World(TEXT("threat_staged_hold"));
+	if (World.World == nullptr)
+	{
+		AddError(TEXT("could not create a transient world; the tick guard cannot be exercised "
+					  "without one"));
+		return false;
+	}
+
+	AGNThreat* const Grandpa = SpawnThreat(*this, *World.World);
+	if (Grandpa == nullptr)
+	{
+		return false;
+	}
+
+	const FVector Mark(624.0f, 1197.0f, 348.2f);
+	const float Yaw = -50.8f;
+
+	TestFalse(TEXT("he is not staged before BeginStagedHold"), Grandpa->IsStagedHold());
+	TestEqual(TEXT("and he starts in Wander, the state the dawn cut finds him in"),
+		Grandpa->GetThreatState(), EGNThreatState::Wander);
+
+	Grandpa->BeginStagedHold(Mark, Yaw);
+	TestTrue(TEXT("BeginStagedHold raises the staged flag"), Grandpa->IsStagedHold());
+
+	// ⛔ THE SETUP IS THE ASSERTION'S NEGATIVE CONTROL. He is moved 700 cm off
+	// the mark BEFORE the ticks below, so "did not drift" cannot be satisfied by
+	// a guard that never ran. A test that began the hold on the mark and then
+	// asserted the mark would pass with the whole tick guard deleted.
+	Grandpa->SetActorLocation(FVector::ZeroVector, /*bSweep=*/false,
+		/*OutSweepHitResult=*/nullptr, ETeleportType::TeleportPhysics);
+	Grandpa->SetActorRotation(FRotator::ZeroRotator);
+
+	TickWorld(*World.World, 5);
+
+	const FVector After = Grandpa->GetActorLocation();
+	const float Dz = After.Z - Mark.Z;
+	TestTrue(FString::Printf(
+			TEXT("after 5 ticks the guard has re-pinned him to the mark: (%.2f, %.2f, %.2f) "
+				 "vs authored (%.1f, %.1f, %.1f)"),
+			After.X, After.Y, After.Z, Mark.X, Mark.Y, Mark.Z),
+		FVector::Dist2D(After, Mark) < 1.0f);
+
+	// Z tolerance is one frame of gravity, not zero: the re-pin happens inside
+	// the actor tick and the character movement component may step after it in
+	// the same frame. The drift therefore cannot exceed a single frame's fall,
+	// which is what this bound asserts; a guard that did not run would leave him
+	// at Z=0 and fail by hundreds of cm.
+	TestTrue(FString::Printf(TEXT("and Z is held to within one frame of gravity: |dz|=%.3f cm"), Dz),
+		FMath::Abs(Dz) < 5.0f);
+
+	const float YawAfter = Grandpa->GetActorRotation().GetNormalized().Yaw;
+	TestTrue(FString::Printf(TEXT("the yaw is re-pinned too: %.2f deg vs authored %.1f"),
+			YawAfter, Yaw),
+		FMath::Abs(FRotator::NormalizeAxis(YawAfter - Yaw)) < 1.0f);
+
+	TestEqual(TEXT("and five staged ticks did not change the state"),
+		Grandpa->GetThreatState(), EGNThreatState::Wander);
+
+	Grandpa->EndStagedHold();
+	TestFalse(TEXT("EndStagedHold clears the flag"), Grandpa->IsStagedHold());
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNThreatStagedHoldSuspendsAndRestoresPerceptionTest,
+	"NightWithGrandpa.GNThreat.Staging.StagedHoldSuspendsAndRestoresPerception",
+	GNThreatPerceptionTestPrivate::GNThreatPerceptionTestFlags)
+
+bool FGNThreatStagedHoldSuspendsAndRestoresPerceptionTest::RunTest(const FString& Parameters)
+{
+	using namespace GNThreatPerceptionTestPrivate;
+
+	FScopedPerceptionWorld World(TEXT("threat_staged_perception"));
+	if (World.World == nullptr)
+	{
+		AddError(TEXT("could not create a transient world; OnPerceptionUpdated stamps "
+					  "LastNoiseTime from it"));
+		return false;
+	}
+
+	AGNThreat* const Grandpa = SpawnThreat(*this, *World.World);
+	if (Grandpa == nullptr)
+	{
+		return false;
+	}
+
+	AActor* const Player = World.World->SpawnActor<AActor>();
+	if (!TestNotNull(TEXT("a player stand-in exists for the stimulus to name"), Player))
+	{
+		return false;
+	}
+
+	const FLoudnessLadder Ladder = ReadLoudnessLadder();
+	const FVector Where(400.0f, 0.0f, 0.0f);
+
+	if (!TestNotNull(TEXT("the perception component exists"), Grandpa->Perception.Get()))
+	{
+		return false;
+	}
+
+	// bAutoActivate is set on this component in AGNThreat's constructor
+	// (GNThreat.cpp:957), so a false here is a fixture fault and not a staging
+	// result - and the two transitions below are only meaningful from TRUE.
+	TestTrue(TEXT("the perception component is ACTIVE before staging"), Grandpa->Perception->IsActive());
+
+	Grandpa->BeginStagedHold(FVector(624.0f, 1197.0f, 348.2f), -50.8f);
+	TestFalse(TEXT("BeginStagedHold deactivates the perception component"),
+		Grandpa->Perception->IsActive());
+
+	// ⛔ THE ASSERTION THAT MATTERS ON THIS ENGINE, and the reason the handler
+	// carries a bStagedHold gate: UAIPerceptionComponent overrides neither
+	// Activate nor Deactivate, so the component flag alone does NOT stop a
+	// stimulus reaching OnPerceptionUpdated (see GNThreat.h). This stimulus is
+	// the same one the ladder test uses to reach Charge from Wander, so if the
+	// hold were not a real suspension the state would move right here.
+	FGNThreatTestAccessor::ReportNoise(*Grandpa, Player, Ladder.Sprint, Where);
+	TestEqual(FString::Printf(
+			TEXT("a SPRINT (%.4f) delivered while staged does NOT promote him"),
+			Ladder.Sprint),
+		Grandpa->GetThreatState(), EGNThreatState::Wander);
+
+	TickWorld(*World.World, 2);
+	TestEqual(TEXT("and two ticks later he is still in Wander - the tick guard stops "
+				   "TransitionCheck too"),
+		Grandpa->GetThreatState(), EGNThreatState::Wander);
+
+	Grandpa->EndStagedHold();
+	TestTrue(TEXT("release reactivates the perception component"),
+		Grandpa->Perception->IsActive());
+
+	FGNThreatTestAccessor::ReportNoise(*Grandpa, Player, Ladder.Sprint, Where);
+	TestEqual(TEXT("and the SAME sprint is answered after release: perception is restored, "
+				   "not merely logged as restored"),
+		Grandpa->GetThreatState(), EGNThreatState::Charge);
 
 	return true;
 }

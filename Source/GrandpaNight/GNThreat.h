@@ -87,8 +87,8 @@ public:
 	 *  it further (it is tested second, in an `else if`).
 	 *
 	 *  GDD.md:90 states 40 m walk and 120 m sprint. Emitted loudness is 0.55
-	 *  walking (GNCharacter.h:1312) and 0.55 x 3.0 = 1.65 sprinting
-	 *  (GNCharacter.h:971), so BOTH figures are delivered by one value:
+	 *  walking (GNCharacter.h:1677) and 0.55 x 3.0 = 1.65 sprinting
+	 *  (GNCharacter.h:1184), so BOTH figures are delivered by one value:
 	 *  4000 / 0.55 = 7273, and 7273 x 1.65 = 12000. [PROPOSED] target 7273.
 	 *
 	 *  The default is deliberately still 4000. Raising it changes L_ParkNight's
@@ -180,6 +180,52 @@ public:
 	/** GameMode wiring. */
 	void SetGameMode(AGrandpaNightGameMode* InGM);
 	void SetThreatEnabled(bool bInEnabled);
+
+	// --- Staged hold (CS_03_Dawn containment) --------------------------------
+	//
+	// WHY THIS EXISTS. The dawn cutscene's camera is static and the shot is
+	// behaviour-sensitive: AFTER1 passed its eye count (24/32) and AFTER2 failed
+	// on the SAME camera and light because his route differed (1.44 deg -> 22.39
+	// deg over 55 samples, 6/55 outside the 17.7 deg half-FOV). The shot needs him
+	// held at a chosen mark for the 11 s cut, through the SHIPPING mechanism, so
+	// the re-shoot measures something the game really does.
+	//
+	// PAUSE, DON'T HIDE. SetThreatEnabled(false) is the night-over contract: it
+	// hides the actor and stops its tick (GNThreat.cpp:1519-1522), which would
+	// also stop the cloth and anim. Staging keeps bEnabled = true and instead
+	// deactivates perception, pauses the move, stops dead, teleports to the mark
+	// and replays the standstill sequence.
+	//
+	// NOT SetState(Wander), deliberately. SetState early-outs on a no-op change
+	// once bHasEnteredState is set (GNThreat.cpp:1690-1693), so it would not
+	// replay the idle on the common case - and the pose is the whole point.
+	// PlayAnim(AnimWander, true) is called directly instead; the state machine is
+	// left untouched and the tick guard stops it running (see Tick).
+	//
+	// ⛔ AND PERCEPTION->Deactivate() IS NOT THE SUSPENSION. On this engine
+	// UAIPerceptionComponent overrides neither Activate nor Deactivate, so the
+	// call only flips the component's own active flag (ActorComponent.cpp:2829-
+	// 2838) and leaves the listener registered with UAIPerceptionSystem
+	// (AIPerceptionSystem.cpp:295-320); ProcessStimuli has no active check
+	// (AIPerceptionComponent.cpp:482-599). OnPerceptionUpdated therefore also
+	// early-outs while staged, which is what makes the state hold at the handler
+	// level and what the headless test can reach (its synthesised stimulus goes
+	// straight to that handler).
+	//
+	// @param MarkLocation  actor (capsule-centre) location, exactly the threat_loc
+	//                      the re-shoot receipts record.
+	// @param FaceYawDeg    world yaw to hold, so he faces the lens.
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|State")
+	void BeginStagedHold(const FVector& MarkLocation, float FaceYawDeg);
+
+	/** Release the hold: clear the flag, reactivate perception, resume the move,
+	 *  reset the state timer and forget any noise heard before the cut, so a
+	 *  stale stimulus cannot promote him on release. Idempotent by the flag. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|State")
+	void EndStagedHold();
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|State")
+	bool IsStagedHold() const { return bStagedHold; }
 
 	/** Player flashlight toggled — the core FNAF4 dilemma. */
 	void OnPlayerFlashlight(bool bOn, FVector PlayerLocation, FVector PlayerForward);
@@ -387,6 +433,16 @@ private:
 	float StateTimer = 0.0f;
 	float FlashlightExposureTimer = 0.0f;
 	bool bEnabled = true;
+
+	/** True between BeginStagedHold and EndStagedHold. Read by Tick (re-pin and
+	 *  early-out) and by OnPerceptionUpdated (ignore stimuli). */
+	bool bStagedHold = false;
+
+	/** The held pose. Re-applied every tick by the guard in Tick, which defeats
+	 *  gravity and any residual move. */
+	FVector StagedMark = FVector::ZeroVector;
+	float StagedYaw = 0.0f;
+
 	// bPlayerLitThisFrame / bPlayerWasInBeam stood here and were never read or
 	// written anywhere in Source/ - the live beam state is FlashlightExposureTimer
 	// above. Deleted per RV07-F4: their names promised a per-frame flag that did

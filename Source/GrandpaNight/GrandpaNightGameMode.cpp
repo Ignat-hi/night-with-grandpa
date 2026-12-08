@@ -1080,6 +1080,76 @@ void AGrandpaNightGameMode::SpawnThreat()
 	}
 }
 
+namespace GrandpaNightStage
+{
+	// THE ONE ROW, and the only owner of the shot's staging datum.
+	//
+	// (624, 1197, 348.2) is the measured opening position of both committed
+	// re-shoot nights - the first cine sample of w22_result_AFTER1.json and
+	// w22_result_L_HomeDawn.json. It is the actor's capsule centre (a threat_loc,
+	// not a floor point), inside the authored envelope, and it was already
+	// rendered readable at g000 in both nights.
+	//
+	// -50.8 deg is the bearing from the mark to the shipped lens at
+	// (1550, 60, 415): atan2(-1137, 926), so he faces the camera.
+	static const FVector CS03StageMark(624.0f, 1197.0f, 348.2f);
+	static constexpr float CS03StageYaw = -50.8f;
+
+	static const FName CS03DawnName(TEXT("CS_03_Dawn"));
+}
+
+bool AGrandpaNightGameMode::StageThreatForCutscene(FName CutsceneName)
+{
+	using namespace GrandpaNightStage;
+
+	// THE SCOPE. CS_03_Dawn is the only cutscene whose framing depends on where
+	// the antagonist is standing; every other cutscene must leave the AI alone,
+	// or a cutscene added later would freeze the night behind the camera.
+	if (CutsceneName != CS03DawnName)
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] cutscene stage cutscene='%s' applied=0 reason=not-scoped"),
+			*CutsceneName.ToString());
+		return false;
+	}
+
+	if (!Threat)
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] cutscene stage cutscene='%s' mark=(%.1f,%.1f,%.1f) yaw=%.1f applied=0 reason=no-threat"),
+			*CutsceneName.ToString(),
+			CS03StageMark.X, CS03StageMark.Y, CS03StageMark.Z, CS03StageYaw);
+		return false;
+	}
+
+	// Every line carries mark= and yaw= so the re-shoot log states the pose that
+	// was actually applied, not the one the table intended.
+	Threat->BeginStagedHold(CS03StageMark, CS03StageYaw);
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] cutscene stage cutscene='%s' mark=(%.1f,%.1f,%.1f) yaw=%.1f applied=1"),
+		*CutsceneName.ToString(),
+		CS03StageMark.X, CS03StageMark.Y, CS03StageMark.Z, CS03StageYaw);
+	return true;
+}
+
+void AGrandpaNightGameMode::ReleaseStagedThreat()
+{
+	// Idempotent by construction: the endpoint calls this on the natural finish,
+	// on StopCutscene and on EndPlay, and a teardown can run more than one. The
+	// reason= field tells a reader which case this was, so a release that never
+	// had a stage to undo is visible rather than silent.
+	const bool bApplied = Threat != nullptr && Threat->IsStagedHold();
+	if (bApplied)
+	{
+		Threat->EndStagedHold();
+	}
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] cutscene stage release applied=%d reason=%s"),
+		bApplied ? 1 : 0,
+		Threat == nullptr ? TEXT("no-threat")
+			: (bApplied ? TEXT("staged") : TEXT("not-staged")));
+}
+
 void AGrandpaNightGameMode::ArmPhotoCapture()
 {
 	// A DETERMINISTIC SUBJECT FOR A PACKAGED CAPTURE, AND NOTHING ELSE.
@@ -1679,7 +1749,7 @@ void AGrandpaNightGameMode::Tick(float DeltaSeconds)
 	// beat a duration instead of having the presentation fight the hide.
 	//
 	// The early-out itself is untouched, and that is deliberate: once the player
-	// is dead the night clock must stop, or a six-minute night could tick
+	// is dead the night clock must stop, or an eight-minute night could tick
 	// through to 6:00 during the scare and produce a WIN on the same frame as a
 	// death. The win/lose latch enforces the same thing a second time, from the
 	// other side.
@@ -1731,12 +1801,12 @@ void AGrandpaNightGameMode::Tick(float DeltaSeconds)
 	// DeltaSeconds, so a 2.5 s hitch and forty 0.0625 s frames advance the night
 	// by the same amount, and the six-hour night lasts
 	// `6 * RealSecondsPerGameHour` seconds of WALL time whatever the frame rate.
-	// At the shipped default of 60.0 that is 360 s — six real minutes, which is
-	// what "FNAF pace" means in the header comment and what
-	// GDD.md:44 («фаза 2 — реальные 8 минут до 6:00») is a separate, larger
-	// number this project has not adopted. UNVERIFIED against a measured night:
-	// what would settle it is the S22/S23 `measured_total` in the harness, which
-	// compares the wall clock against `RealSecondsPerGameHour * 6`.
+	// At the shipped default of 80.0 that is 480 s — eight real minutes, which is
+	// the GDD's own figure (GDD.md:93 «фаза 2 — реальные 8 минут до 6:00»),
+	// adopted by the owner's P1-2 ruling on 2026-12-08
+	// (owner_rulings_2026-12-08.md #3: "EIGHT — retune to 80 s/game-hour"). The
+	// S22/S23 harness `measured_total` compares the wall clock against
+	// `RealSecondsPerGameHour * 6`, which is now 480.
 	CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour;
 
 	// The same DeltaSeconds into a seconds accumulator, so every terminal log
@@ -3042,10 +3112,10 @@ void AGrandpaNightGameMode::FinishNight(bool bSurvived)
 		// The beat's music belongs to the beat, not to the result page. On a
 		// win the dawn stinger is fired right after this returns (ResolveWin's
 		// PlayWinBeat), so stopping here cannot cut it short; on a loss the
-		// night's designed end state is silence (GDD.md:51).
+		// night's designed end state is silence (GDD.md:95).
 		UGNAudioPlayMap::StopMusic(bSurvived
 			? TEXT("night won - the result page owns the mix")
-			: TEXT("night ended - GDD.md:51 fail state is silence"));
+			: TEXT("night ended - GDD.md:95 fail state is silence"));
 	}
 
 	if (UWorld* const World = GetWorld())
@@ -3681,7 +3751,7 @@ void AGrandpaNightGameMode::PlayChaseResolveBeat(EGNChaseOutcome Outcome)
 {
 	if (Outcome == EGNChaseOutcome::Escape)
 	{
-		// Stop the cue rather than crossfading to something: GDD.md:175 is
+		// Stop the cue rather than crossfading to something: GDD.md:233 is
 		// "провал погони если Дед потерял (дистанция + время)", so an escape is
 		// the music going away, not another cue arriving.
 		UGNAudioPlayMap::FireBeat(EGNBeatCue::ChaseSurvived);
@@ -3690,12 +3760,14 @@ void AGrandpaNightGameMode::PlayChaseResolveBeat(EGNChaseOutcome Outcome)
 
 	if (Outcome == EGNChaseOutcome::Captured)
 	{
-		// GDD.md:51: «Просто тишина и "дождь продолжается" на чёрном». This fires a
+		// GDD.md:95: «Просто тишина: красное уходит в чёрное, и на чёрном —
+		// тихое "Вас поймали. Дед догнал вас.", отсюда игрок сам возвращается
+		// в меню». This fires a
 		// beat that plays NOTHING, which is the entire point. The two files that
 		// would contradict it — Stinger_Death (SFX lane) and STG_Death /
 		// STG_Lose (music lane) — are deliberately NOT wired anywhere, and the
 		// alternative is an owner decision, not a default. See the report.
-		UGNAudioPlayMap::StopMusic(TEXT("chase captured - GDD.md:51 fail state is silence"));
+		UGNAudioPlayMap::StopMusic(TEXT("chase captured - GDD.md:95 fail state is silence"));
 		UGNAudioPlayMap::FireBeat(EGNBeatCue::DeathSilence);
 	}
 	// LosesHim and Timeout are not terminal for the night — the chase simply

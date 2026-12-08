@@ -1,0 +1,16 @@
+stamp=20261208-091211Z
+result=FAIL
+fabric=on
+nullrhi=false
+copy_log=E:\GNight\_staging\roadmap\materials\logs\copy_reports_20261208-091211Z.log
+preflight_log=E:\GNight\_staging\roadmap\materials\logs\run_real_preflight_20261208-091211Z.log
+ingest_log=E:\GNight\_staging\roadmap\materials\logs\ingest_real_20261208-091211Z.log
+ingest_log_copy=E:\GNight\_staging\roadmap\materials\logs\ingest_real_20261208-091211Z.log.copy
+ingest_verdict=INGEST_LEVEL_MATERIALS VERDICT: PASS  mode=REAL exit=0 failures=0 unfilled=0 engine_slots=0 -- stage 5 repointed 47/47 meshes, sentinel read 47/47 mesh assets and 47 slots, 0 /Engine/ and 0 null, 0 unfilled, 0 failures
+ingest_pass=True
+dump_log=E:\GNight\_staging\roadmap\materials\logs\slot_dump_20261208-091211Z.log
+dump_log_copy=E:\GNight\_staging\roadmap\materials\logs\slot_dump_20261208-091211Z.log.copy
+dump_verdict=SLOT_DUMP VERDICT: PASS levels=4/4 mesh_assets=48 pipeline=47/47 actor_slots=762 engine=45 null=176 mismatch=0 unreadable=0 problems=0
+dump_conformance=SLOT_DUMP CONFORMANCE: NOT-YET scope=L_TowerNight+L_HomeDawn mesh_engine=0 mesh_null=0 pipeline_mismatch=0 pipeline_slot0_read=47/47 affected_engine=6 affected_null=0 affected_mismatch=3 override_engine=0
+dump_pass=True
+conformance_pass=False

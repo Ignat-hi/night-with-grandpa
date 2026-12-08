@@ -956,12 +956,16 @@ bool FGNHomeHasNoAuthoredBeatRowTest::RunTest(const FString& Parameters)
 //    THIS level once the two shipped beats are paid for. The arithmetic, entirely
 //    from product values:
 //
-//      night     = 6 game hours x RealSecondsPerGameHour 60.0 = 360 s
-//      CHASE_1   opens 1.0 h = 60 s,  lasts 20 s, closes by 80 s
-//      CHASE_2   opens 3.0 h = 180 s, lasts 26 s, closes by 206 s
-//      dawn      at 6.0 h    = 360 s
+//      night     = 6 game hours x RealSecondsPerGameHour 80.0 = 480 s
+//      CHASE_1   opens 1.0 h = 80 s,  lasts 20 s, closes by 100 s
+//      CHASE_2   opens 3.0 h = 240 s, lasts 26 s, closes by 266 s
+//      dawn      at 6.0 h    = 480 s
 //      => the whole playable window for Phase 4, from the moment CHASE_2
-//         resolves to the moment the sun comes up, is 154 s - 2 min 34 s.
+//         resolves to the moment the sun comes up, is 214 s - 3 min 34 s.
+//
+//    P1-2 RETUNE, 2026-12-08: the owner ruled "EIGHT - retune to 80 s/game-hour"
+//    (owner_rulings_2026-12-08.md #3). Every figure below moved with it; the old
+//    60 s/hour row was 360/60/80/180/206/154.
 //
 //    That is the number the entire final-level design has to fit inside, and it
 //    is why the level cannot hold a second 26 s tower climb of its own without
@@ -983,15 +987,15 @@ bool FGNHomePacingBudgetTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// RealSecondsPerGameHour defaults to 60.0 (GrandpaNightGameMode.h:416).
-	// ⛔ The declaration moved in the UE 5.9 migration: the ":327" and ":321"
-	// that older notes cite are historical and neither is the member today.
-	// GNTerminalStateTests.cpp's own note now cites a re-measured engine line.
+	// RealSecondsPerGameHour defaults to 80.0 (GrandpaNightGameMode.h:516; it was
+	// 60.0 until the P1-2 retune of 2026-12-08).
+	// ⛔ The declaration moved in the UE 5.9 migration: the ":416", ":327" and
+	// ":321" that older notes cite are historical and none is the member today.
 	const float SecondsPerHour = GameModeCDO->RealSecondsPerGameHour;
-	TestEqual(TEXT("one real minute is one game hour"), SecondsPerHour, 60.0f);
+	TestEqual(TEXT("one real minute twenty is one game hour"), SecondsPerHour, 80.0f);
 
 	const float NightSeconds = 6.0f * SecondsPerHour;
-	TestEqual(TEXT("a full night is 360 s of wall clock"), NightSeconds, 360.0f);
+	TestEqual(TEXT("a full night is 480 s of wall clock"), NightSeconds, 480.0f);
 
 	const FGNChaseBeatRule& ChaseTwo = GameModeCDO->ChaseBeatRules[1];
 	TestEqual(TEXT("CHASE_2 opens at 3.0 h"), ChaseTwo.TriggerGameHour, 3.0f);
@@ -1001,17 +1005,17 @@ bool FGNHomePacingBudgetTest::RunTest(const FString& Parameters)
 	const float ChaseTwoClosesAtSeconds = ChaseTwoOpensAtSeconds + ChaseTwo.DurationSeconds;
 	const float HomeWindowSeconds = NightSeconds - ChaseTwoClosesAtSeconds;
 
-	TestEqual(TEXT("CHASE_2 opens at 180 s"), ChaseTwoOpensAtSeconds, 180.0f);
-	TestEqual(TEXT("CHASE_2 closes at 206 s at the latest"), ChaseTwoClosesAtSeconds, 206.0f);
-	TestEqual(TEXT("Phase 4 therefore has 154 s - 2 min 34 s - after CHASE_2 resolves"),
-		HomeWindowSeconds, 154.0f);
-	TestEqual(TEXT("in game hours the Home window is 2.567 of the 6.0 h night"),
-		HomeWindowSeconds / SecondsPerHour, 2.5666666f, 0.001f);
+	TestEqual(TEXT("CHASE_2 opens at 240 s"), ChaseTwoOpensAtSeconds, 240.0f);
+	TestEqual(TEXT("CHASE_2 closes at 266 s at the latest"), ChaseTwoClosesAtSeconds, 266.0f);
+	TestEqual(TEXT("Phase 4 therefore has 214 s - 3 min 34 s - after CHASE_2 resolves"),
+		HomeWindowSeconds, 214.0f);
+	TestEqual(TEXT("in game hours the Home window is 2.675 of the 6.0 h night"),
+		HomeWindowSeconds / SecondsPerHour, 2.675f, 0.001f);
 
 	AddInfo(FString::Printf(
 		TEXT("Pacing budget for L_HomeDawn: %.0f s of wall clock (%.3f game hours) between the "
 			 "end of CHASE_2 and the dawn. A beat as long as CHASE_2 (26 s) fits once: "
-			 "26 + 154 = 180 s. A SECOND 26 s beat would still fit at 128 s remaining, and "
+			 "26 + 214 = 240 s. A SECOND 26 s beat would still fit at 188 s remaining, and "
 			 "that is the number the design should refuse - the report proposes one Home beat, "
 			 "not two, and puts the ending in the other half of the window."),
 		HomeWindowSeconds, HomeWindowSeconds / SecondsPerHour));
@@ -1027,7 +1031,7 @@ bool FGNHomePacingBudgetTest::RunTest(const FString& Parameters)
 //
 //       AGNCharacter::Landed                    GNCharacter.cpp:958
 //       drop test against FallDeathHeight       GNCharacter.cpp:966
-//       FallDeathHeight = 150.0f                GNCharacter.h:1325
+//       FallDeathHeight = 150.0f                GNCharacter.h:1690
 //       -> TriggerDeath()                       GNCharacter.cpp:2298, declared
 //                                              public at GNCharacter.h:752
 //       -> UpdateChase resolves the beat as Captured off
@@ -1107,7 +1111,10 @@ bool FGNHomeFallDeathResolvesChaseTest::RunTest(const FString& Parameters)
 		World.GameMode->GetLastChaseOutcome(), EGNChaseOutcome::None);
 
 	// Open a real beat. StartChaseBeat is public (GrandpaNightGameMode.h:381).
-	World.GameMode->RealSecondsPerGameHour = 60.0f;
+	// 80 s/hour is the shipped rate since the P1-2 retune; nothing in this test
+	// divides by it, but a fixture that transcribes a retired product value is a
+	// stale claim waiting to be quoted.
+	World.GameMode->RealSecondsPerGameHour = 80.0f;
 	World.GameMode->StartChaseBeat(EGNChaseBeat::TowerClimb);
 	TestTrue(TEXT("CHASE_2 is open after StartChaseBeat"), World.GameMode->IsChaseActive());
 	TestEqual(TEXT("starting a beat has not resolved anything yet"),
@@ -1640,25 +1647,29 @@ bool FGNHomeStairwellSpineIsAuthoredTest::RunTest(const FString& Parameters)
 }
 
 // ===========================================================================
-// 9. THE BATTERY CANNOT SERVE AS THE DAWN CLOCK, AND MUST NOT BE MADE TO.
+// 9. THE BATTERY COVERS THE NIGHT EXACTLY - ZERO HEADROOM, AND THAT IS RULED.
 //
 //    The dawn-as-a-dramatic-clock design wants a physical clock the player can
-//    watch instead of a number. The obvious candidate is the torch battery and
-//    it does not work unscaled:
+//    watch instead of a number. The obvious candidate is the torch battery, and
+//    at 60 s/game-hour it did not work unscaled:
 //
-//      FlashlightBatteryCapacity 480.0  GNCharacter.h:856
-//      FlashlightBatteryDrainRate 1.0   GNCharacter.h:864
-//      = 480 s of continuous burn against a 360 s night.
+//      FlashlightBatteryCapacity 480.0  GNCharacter.h:1069
+//      FlashlightBatteryDrainRate 1.0   GNCharacter.h:1077
+//      = 480 s of continuous burn against a 360 s night -> 120 s of headroom.
 //
-//    480 > 360, so a player who holds the beam all night still has 120 s of
-//    torch at 6:00. The battery is a RESOURCE with four minutes of headroom, not
-//    a clock. Turning it into a clock takes either a per-level capacity (an
-//    EditAnywhere override, no C++) or a per-hour battery cost, and this test
-//    pins the arithmetic so that whichever is chosen is a decision.
+//    P1-2 RETUNE, 2026-12-08 (owner_rulings_2026-12-08.md #3): the night is now
+//    6 x 80 = 480 s, so a full battery burns for exactly 480 s - ZERO headroom.
+//    A player who holds the beam all night runs out at 6:00 on the dot, which
+//    means the torch burning out IS a dawn clock: the exact thing this test used
+//    to forbid, accepted knowingly by the owner ("Battery headroom goes 120 s ->
+//    0 (accepted)"). The assertion below pins the zero instead of the old 120 s,
+//    so any future retune that moves either side has to face this test again.
 //
-//    The BAND behaviour is already right and needs no change: the dying bulb
-//    emits at 0.35 loudness (GNCharacter.h:929) every 1.5 s (:936), and 0.35
-//    sits ABOVE StalkHearingThreshold 0.30 and BELOW ChargeHearingThreshold
+//    The BAND behaviour is unchanged and is now REACHABLE in a standard night:
+//    the low band (< 96 units) opens at t=384 and Critical (< 24) at t=456, so
+//    the dying-bulb warning finally fires in the last 1:36 of a torch-lit night.
+//    The bulb emits at 0.35 loudness (GNCharacter.h:1142) every 1.5 s (:1149), and
+//    0.35 sits ABOVE StalkHearingThreshold 0.30 and BELOW ChargeHearingThreshold
 //    0.75 (GNThreat.h:50, :66 - the reasoning is written out at
 //    GNCharacter.cpp:2132-2140). So a dying torch makes him COME and never makes
 //    him CHARGE. In a 7-metre flat that is the level's one honest warning
@@ -1668,11 +1679,11 @@ bool FGNHomeStairwellSpineIsAuthoredTest::RunTest(const FString& Parameters)
 //    numbers it is compared against ARE read, so the band relationship is a real
 //    assertion against live product and only the 0.35 half is pinned text.
 // ===========================================================================
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeBatteryIsNotAClockTest,
-	"NightWithGrandpa.Home.Clock.BatteryOutlivesTheNightSoItIsNotASecondClock",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeBatteryCoversTheNightExactlyTest,
+	"NightWithGrandpa.Home.Clock.BatteryCoversTheNightExactlyAtZeroHeadroom",
 	GNHomeTestPrivate::GNHomeTestFlags)
 
-bool FGNHomeBatteryIsNotAClockTest::RunTest(const FString& Parameters)
+bool FGNHomeBatteryCoversTheNightExactlyTest::RunTest(const FString& Parameters)
 {
 	using namespace GNHomeTestPrivate;
 
@@ -1692,18 +1703,24 @@ bool FGNHomeBatteryIsNotAClockTest::RunTest(const FString& Parameters)
 	const float HeadroomSeconds = BurnSeconds - NightSeconds;
 
 	TestEqual(TEXT("a full battery is 480 units"), Capacity, 480.0f);
-	TestEqual(TEXT("a full night is 360 s"), NightSeconds, 360.0f);
+	TestEqual(TEXT("a full night is 480 s"), NightSeconds, 480.0f);
 	TestEqual(TEXT("so a full torch burns for 480 s"), BurnSeconds, 480.0f);
 
 	AddInfo(FString::Printf(
 		TEXT("Torch: %.0f s of burn against a %.0f s night, so %.0f s of headroom. A player "
-			 "who holds the beam the entire night is still holding torch at dawn."),
+			 "who holds the beam the entire night runs out exactly at dawn - the torch is now "
+			 "a dawn clock, accepted by the P1-2 ruling."),
 		BurnSeconds, NightSeconds, HeadroomSeconds));
 
-	// THE TRACKED FACT: the battery outlasts the night, so it cannot be the
-	// clock without a deliberate per-level change.
-	TestTrue(TEXT("the battery outlasts the whole night, so it is a resource and not a second clock"),
-		BurnSeconds > NightSeconds);
+	// THE RULED FACT: the battery covers the night exactly. Zero headroom is the
+	// shipped case since 2026-12-08, not the forbidden one it used to be - if a
+	// future retune reopens the gap, this assertion says so instead of letting the
+	// clock drift silently.
+	TestEqual(TEXT("the battery covers the whole night exactly - zero headroom, so the torch "
+				   "burning out IS the dawn clock (owner-accepted, P1-2)"),
+		BurnSeconds, NightSeconds);
+	TestEqual(TEXT("and the headroom is exactly zero, not a rounding error either way"),
+		HeadroomSeconds, 0.0f);
 
 	// The dying bulb's warning band, pinned because it is the only thing that
 	// tells the player he is coming in a space this small.

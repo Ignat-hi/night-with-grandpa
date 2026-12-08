@@ -1,0 +1,136 @@
+{
+ "steps": {
+  "census_before": {
+   "/Game/Art/Park/SM_Ground_Park_Geo": {
+    "loaded": true,
+    "slots": 1,
+    "ordinals": [
+     1
+    ],
+    "surfaces": [
+     "WetConcrete"
+    ],
+    "failures": ""
+   },
+   "/Game/Art/Factory/SM_FactoryFloor_v2": {
+    "loaded": true,
+    "slots": 1,
+    "ordinals": [
+     1
+    ],
+    "surfaces": [
+     "WetConcrete"
+    ],
+    "failures": ""
+   },
+   "/Game/Art/Tower/SM_Tower_Ground": {
+    "loaded": true,
+    "slots": 1,
+    "ordinals": [
+     1
+    ],
+    "surfaces": [
+     "WetConcrete"
+    ],
+    "failures": ""
+   },
+   "/Game/Art/Home/SM_Home_Ground": {
+    "loaded": true,
+    "slots": 1,
+    "ordinals": [
+     0
+    ],
+    "surfaces": [
+     "Default"
+    ],
+    "failures": ""
+   }
+  },
+  "referencers": {
+   "/Game/Art/LevelMats/M_Home_Courtyard": 2,
+   "/Game/Art/LevelMats/M_Home_Courtyard_Gravel": 0
+  },
+  "slot0_before": {
+   "material": "/Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard",
+   "slot_name": "GN_Ground_Courtyard"
+  },
+  "assign_probe_shared_current_slot": {
+   "status": "ok",
+   "passed": false,
+   "failures": "slot.material_shared: /Game/Art/Home/SM_Home_Ground slot 0 -- /Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard is referenced by 2 on-disk package(s); writing it re-points EVERY mesh that shares it. DUPLICATE the material for this mesh first",
+   "numbers": "{\"slots_written\": 0.000000, \"slots_refused\": 1.000000, \"saved\": 0.000000, \"mutated_before_refusal\": 0.000000}",
+   "lines": [
+    "mesh /Game/Art/Home/SM_Home_Ground render_slots=1",
+    "slot 0 material=/Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard"
+   ]
+  },
+  "slot0_after_set_material": {
+   "material": "/Game/Art/LevelMats/M_Home_Courtyard_Gravel.M_Home_Courtyard_Gravel",
+   "slot_name": "GN_Ground_Courtyard"
+  },
+  "mesh_save": "saved",
+  "assign_confirm_after_repoint": {
+   "status": "ok",
+   "passed": true,
+   "failures": "",
+   "numbers": "{\"slots_written\": 1.000000, \"slots_refused\": 0.000000, \"saved\": 1.000000}",
+   "lines": [
+    "mesh /Game/Art/Home/SM_Home_Ground render_slots=1",
+    "slot 0 material=/Game/Art/LevelMats/M_Home_Courtyard_Gravel.M_Home_Courtyard_Gravel",
+    "slot 0 written ordinal=1",
+    "saved material ../../../../../GNight/Content/Art/LevelMats/M_Home_Courtyard_Gravel.uasset bytes=13222"
+   ]
+  },
+  "census_after": {
+   "/Game/Art/Park/SM_Ground_Park_Geo": {
+    "loaded": true,
+    "slots": 1,
+    "ordinals": [
+     1
+    ],
+    "surfaces": [
+     "WetConcrete"
+    ],
+    "failures": ""
+   },
+   "/Game/Art/Factory/SM_FactoryFloor_v2": {
+    "loaded": true,
+    "slots": 1,
+    "ordinals": [
+     1
+    ],
+    "surfaces": [
+     "WetConcrete"
+    ],
+    "failures": ""
+   },
+   "/Game/Art/Tower/SM_Tower_Ground": {
+    "loaded": true,
+    "slots": 1,
+    "ordinals": [
+     1
+    ],
+    "surfaces": [
+     "WetConcrete"
+    ],
+    "failures": ""
+   },
+   "/Game/Art/Home/SM_Home_Ground": {
+    "loaded": true,
+    "slots": 1,
+    "ordinals": [
+     1
+    ],
+    "surfaces": [
+     "WetConcrete"
+    ],
+    "failures": ""
+   }
+  }
+ },
+ "errors": [],
+ "verdict": {
+  "problems": [],
+  "stamp": "20261208-163414Z"
+ }
+}

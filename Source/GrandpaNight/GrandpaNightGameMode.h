@@ -509,9 +509,11 @@ public:
 	static const TCHAR* GNChaseBeatName(EGNChaseBeat Beat);
 
 	/** --- Night clock --- */
-	// One real minute = one game hour by default (6-minute nights, FNAF pace).
+	// One real minute twenty = one game hour by default: 80 s/hour, so the
+	// six-hour night is 6 x 80 = 480 s — the GDD's 8 real minutes (GDD.md:93).
+	// Owner ruling P1-2, 2026-12-08: "EIGHT — retune to 80 s/game-hour".
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Night")
-	float RealSecondsPerGameHour = 60.0f;
+	float RealSecondsPerGameHour = 80.0f;
 
 	/** Current game hour, 0..6 where 0 = midnight. */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Night")
@@ -1210,7 +1212,7 @@ private:
 	void PlayChaseMusicBeat(EGNChaseBeat Beat);
 
 	/**
-	 * The other half of a chase, and the fail state. GDD.md:51 designs death to
+	 * The other half of a chase, and the fail state. GDD.md:95 designs death to
 	 * end in silence, so an ESCAPE stops the music and a CAPTURE fires
 	 * DeathSilence, which plays nothing on purpose.
 	 */
@@ -1363,6 +1365,24 @@ public:
 
 	UPROPERTY()
 	TObjectPtr<AGNCharacter> PlayerCharacter;
+
+	// --- Cutscene containment (CS_03_Dawn) -----------------------------------
+	//
+	// The game mode OWNS the cutscene -> mark mapping; the endpoint only says
+	// "this cutscene started/stopped". One row today, and a cutscene that is not
+	// in the table is not staged at all - that scoping is the reason a cutscene
+	// added later cannot silently freeze the antagonist.
+	//
+	// The mark data lives in the .cpp beside the function, not here: it is one
+	// datum with one owner, and a header is a thing every file including this one
+	// recompiles.
+	//
+	// @return true when a live threat was actually put on hold.
+	bool StageThreatForCutscene(FName CutsceneName);
+
+	/** Release the hold if there is one. Idempotent; safe on a null or
+	 *  not-staged threat, which is every teardown path that is not a cutscene. */
+	void ReleaseStagedThreat();
 
 	/**
 	 * The ambience / SFX director, resolved in BeginPlay. UPROPERTY + Transient

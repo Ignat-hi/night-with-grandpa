@@ -515,8 +515,8 @@
       }
     },
     "textures_planned": 27,
-    "actor_slots": 42,
-    "meshes": 34
+    "actor_slots": 69,
+    "meshes": 47
   },
   "textures": [],
   "materials": [],
@@ -525,25 +525,12 @@
   "unfilled": [],
   "warnings": [],
   "notes": [
+    "SM_Home_Ground uses the project's existing /Game/Art/LevelMats/M_Home_Courtyard_Gravel by reference. This run does not rebuild it and does not write to /Game/Art/LevelMats.",
     "SM_Tower_Ground uses the project's existing /Game/Art/AC_Concrete002/M_Concrete002_Ground by reference. This run does not rebuild it and does not write to /Game/Art/AC_Concrete002.",
     "M_SM_Home_Curtain is served by M_Home_Curtain_PLACEHOLDER and is FLAGGED as a placeholder, not fabric. Re-run with --allow-fabric for the real Fabric031 2K.",
     "M_GN_Glow_Door is built and left UNASSIGNED. The home has no authored emissive slot."
   ],
-  "failures": [
-    "MISSING FROM THE TABLES: SM_Tower_AntennaMast exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_CableDrum exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_CableTray exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_ConduitRun exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_Gauge exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_Insulator exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_Plinth exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_ServicesBracket exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_SignPlate exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_ValveWheel exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_VentCap exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_VentLouvre exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial",
-    "MISSING FROM THE TABLES: SM_Tower_Winch exists in E:\\GNight\\_staging\\geo\\out but no row covers it -- it would have been left on WorldGridMaterial"
-  ],
+  "failures": [],
   "stage5": {
     "ran": false,
     "meshes_expected": 0,
@@ -561,11 +548,11 @@
     "unreadable": []
   },
   "verdict": {
-    "pass": false,
-    "exit_code": 1,
+    "pass": true,
+    "exit_code": 0,
     "mode": "DRY",
-    "reason": "dry run: 13 preflight failure(s)",
-    "failures": 13,
+    "reason": "dry run: 0 warning(s), 0 failures; no slot verdict (stages 5/5b need the editor)",
+    "failures": 0,
     "warnings": 0,
     "unfilled": [],
     "engine_slots": 0,
@@ -576,9 +563,9 @@
     "stage5_meshes_expected": 0,
     "sentinel_meshes_read": 0,
     "sentinel_slots_read": 0,
-    "meshes_total": 34,
-    "actor_slots_total": 42,
-    "finished_utc": "2026-12-08T05:55:37Z",
+    "meshes_total": 47,
+    "actor_slots_total": 69,
+    "finished_utc": "2026-12-08T16:55:13Z",
     "elapsed_s": 0.4
   }
 }

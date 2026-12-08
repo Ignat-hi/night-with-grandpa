@@ -7230,7 +7230,8 @@ FGNClothAuthorResult UGNClothAuthorLibrary::RebindClothSectionMapping(
 
 	R.bPassed = R.Failures.IsEmpty();
 	return R;
-#endif // WITH_EDITOR
+#endif // !WITH_EDITOR -- closes the INNER guard (opened at the top of this function); the
+       // outer #if WITH_EDITOR is the file-level one, closed after the SHIPPING stub section.
 }
 
 FGNClothAuthorResult UGNClothAuthorLibrary::SyncMeshRefSkeletonToSkeleton(

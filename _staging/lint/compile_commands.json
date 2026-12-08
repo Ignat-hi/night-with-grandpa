@@ -552,6 +552,12 @@
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNCutsceneReceiver.cpp.obj"
 	},
 	{
+		"file": "E:/GNight/Source/GrandpaNight/GNDifficultyProfile.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNDifficultyProfile.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNDifficultyProfile.cpp.obj"
+	},
+	{
 		"file": "E:/GNight/Source/GrandpaNight/GNGameUserSettings.cpp",
 		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNGameUserSettings.cpp.obj.rsp\" ",
 		"directory": "E:/fortnite/UE_5.9/Engine/Source",
@@ -610,6 +616,12 @@
 		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicalMaterialAuthor.cpp.obj.rsp\" ",
 		"directory": "E:/fortnite/UE_5.9/Engine/Source",
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicalMaterialAuthor.cpp.obj"
+	},
+	{
+		"file": "E:/GNight/Source/GrandpaNight/GNPhysicsAssetLibrary.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicsAssetLibrary.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicsAssetLibrary.cpp.obj"
 	},
 	{
 		"file": "E:/GNight/Source/GrandpaNight/GNShotDirector.cpp",
@@ -678,6 +690,36 @@
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPuddleVolume.cpp.obj"
 	},
 	{
+		"file": "E:/GNight/Source/GrandpaNight/Narrative/GNNoteActor.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNNoteActor.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNNoteActor.cpp.obj"
+	},
+	{
+		"file": "E:/GNight/Source/GrandpaNight/Narrative/GNNoteSubsystem.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNNoteSubsystem.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNNoteSubsystem.cpp.obj"
+	},
+	{
+		"file": "E:/GNight/Source/GrandpaNight/Narrative/GNNoteTable.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNNoteTable.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNNoteTable.cpp.obj"
+	},
+	{
+		"file": "E:/GNight/Source/GrandpaNight/Narrative/GNPhoneCallMap.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhoneCallMap.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhoneCallMap.cpp.obj"
+	},
+	{
+		"file": "E:/GNight/Source/GrandpaNight/Narrative/GNPhoneCallSubsystem.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhoneCallSubsystem.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhoneCallSubsystem.cpp.obj"
+	},
+	{
 		"file": "E:/GNight/Source/GrandpaNight/Tests/GNAudioDirectorTests.cpp",
 		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNAudioDirectorTests.cpp.obj.rsp\" ",
 		"directory": "E:/fortnite/UE_5.9/Engine/Source",
@@ -724,6 +766,12 @@
 		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNDefendTests.cpp.obj.rsp\" ",
 		"directory": "E:/fortnite/UE_5.9/Engine/Source",
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNDefendTests.cpp.obj"
+	},
+	{
+		"file": "E:/GNight/Source/GrandpaNight/Tests/GNDifficultyTests.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNDifficultyTests.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNDifficultyTests.cpp.obj"
 	},
 	{
 		"file": "E:/GNight/Source/GrandpaNight/Tests/GNFearToolsTests.cpp",
@@ -786,6 +834,12 @@
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNNThreatCollisionTests.cpp.obj"
 	},
 	{
+		"file": "E:/GNight/Source/GrandpaNight/Tests/GNNarrativeTests.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNNarrativeTests.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNNarrativeTests.cpp.obj"
+	},
+	{
 		"file": "E:/GNight/Source/GrandpaNight/Tests/GNNitCalibrationWidgetTests.cpp",
 		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNNitCalibrationWidgetTests.cpp.obj.rsp\" ",
 		"directory": "E:/fortnite/UE_5.9/Engine/Source",
@@ -802,6 +856,12 @@
 		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicalMaterialTests.cpp.obj.rsp\" ",
 		"directory": "E:/fortnite/UE_5.9/Engine/Source",
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicalMaterialTests.cpp.obj"
+	},
+	{
+		"file": "E:/GNight/Source/GrandpaNight/Tests/GNPhysicsAssetLibraryTests.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicsAssetLibraryTests.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicsAssetLibraryTests.cpp.obj"
 	},
 	{
 		"file": "E:/GNight/Source/GrandpaNight/Tests/GNReflexRowTests.cpp",

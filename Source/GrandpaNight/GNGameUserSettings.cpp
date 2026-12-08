@@ -3888,6 +3888,109 @@ void UGNGameUserSettings::SetMusicLoudnessDb(float dB)
 }
 
 // ---------------------------------------------------------------------------
+// Subtitle size
+//
+// The table, not a curve. Four named steps are what the settings row offers, so
+// the multiplier a player gets is exactly the one the row's label says, and
+// Normal is 1.0 because that is the shipped 28 px line - a machine whose ini
+// predates this setting must render the subtitles it always rendered.
+// ---------------------------------------------------------------------------
+
+float UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale Scale)
+{
+	switch (Scale)
+	{
+	case EGN_SubtitleScale::Small:		return 0.85f;
+	case EGN_SubtitleScale::Normal:		return 1.0f;
+	case EGN_SubtitleScale::Large:		return 1.2f;
+	case EGN_SubtitleScale::ExtraLarge:	return 1.45f;
+	}
+	// An ordinal from a newer build. Normal is the SAFE fallback rather than the
+	// largest step: a subtitle that is too small is a readability complaint, and
+	// a subtitle that overflows its band is a defect the widget cannot lay out
+	// around.
+	return 1.0f;
+}
+
+void UGNGameUserSettings::SetSubtitleScale(EGN_SubtitleScale Scale)
+{
+	const int32 Ordinal = static_cast<int32>(Scale);
+	const int32 MaxOrdinal = static_cast<int32>(EGN_SubtitleScale::ExtraLarge);
+
+	// A config written by a newer build can carry an ordinal this build has no
+	// member for. Storing it unchanged would make GetSubtitleScale() return a
+	// value no switch handles; Normal is the documented fallback.
+	SubtitleScale = (Ordinal >= 0 && Ordinal <= MaxOrdinal)
+		? Scale : EGN_SubtitleScale::Normal;
+
+	UE_LOG(LogTemp, Log, TEXT("GN interface: subtitle scale ordinal=%d multiplier=%.2f"),
+		static_cast<int32>(SubtitleScale), GetSubtitleScaleMultiplier(SubtitleScale));
+}
+
+// ---------------------------------------------------------------------------
+// Persisted input remaps
+//
+// ⛔ STORAGE ONLY. Nothing here touches a UInputMappingContext; the live binding
+// is moved by UGNMenuSystem::ApplyRebindsToMappingContext and by nothing else.
+// The split is deliberate: this class is serialisable from disk before any
+// world, pawn or mapping context exists, and a setter that tried to bind here
+// would need a player that the settings screen may not have yet.
+// ---------------------------------------------------------------------------
+
+void UGNGameUserSettings::SetInputRebind(FName ActionName, FKey Key)
+{
+	if (ActionName.IsNone() || !Key.IsValid())
+	{
+		// An invalid entry is a REMOVAL, not a stored broken row: the applier
+		// skips invalid rows, and leaving one behind would make a reset look
+		// like it did not take when the config is read back.
+		InputRebinds.RemoveAll([ActionName](const FGNInputRebind& Entry)
+		{
+			return Entry.ActionName == ActionName;
+		});
+		return;
+	}
+
+	for (FGNInputRebind& Entry : InputRebinds)
+	{
+		if (Entry.ActionName == ActionName)
+		{
+			Entry.Key = Key;
+			UE_LOG(LogTemp, Log, TEXT("GN input: rebind stored verb=%s key=%s"),
+				*ActionName.ToString(), *Key.ToString());
+			return;
+		}
+	}
+
+	FGNInputRebind Entry;
+	Entry.ActionName = ActionName;
+	Entry.Key = Key;
+	InputRebinds.Add(Entry);
+	UE_LOG(LogTemp, Log, TEXT("GN input: rebind stored verb=%s key=%s"),
+		*ActionName.ToString(), *Key.ToString());
+}
+
+bool UGNGameUserSettings::FindInputRebind(FName ActionName, FKey& OutKey) const
+{
+	for (const FGNInputRebind& Entry : InputRebinds)
+	{
+		if (Entry.ActionName == ActionName && Entry.IsValid())
+		{
+			OutKey = Entry.Key;
+			return true;
+		}
+	}
+	return false;
+}
+
+void UGNGameUserSettings::ClearInputRebinds()
+{
+	const int32 Removed = InputRebinds.Num();
+	InputRebinds.Reset();
+	UE_LOG(LogTemp, Log, TEXT("GN input: rebinds cleared entries=%d"), Removed);
+}
+
+// ---------------------------------------------------------------------------
 // Audio quality tier
 //
 // ⛔ WHAT THIS SECTION IS NOT, restated once here because the whole file's

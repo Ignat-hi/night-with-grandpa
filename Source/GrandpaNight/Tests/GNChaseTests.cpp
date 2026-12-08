@@ -111,7 +111,7 @@
 //   * That a fall kills the player. Split, because the two halves have
 //     different answers and lumping them is what kept this one a skip:
 //       - THE LANDING, i.e. AGNCharacter::Landed comparing DropHeight against
-//         FallDeathHeight (150 cm, GNCharacter.h:1325) and calling TriggerDeath
+//         FallDeathHeight (150 cm, GNCharacter.h:1690) and calling TriggerDeath
 //         (GNCharacter.cpp:963-965). STILL unexercised, and genuinely so: it
 //         needs a physics scene, a floor and a real fall, because
 //         OnMovementModeChanged is what records FallStartZ and a character
@@ -1175,7 +1175,7 @@ bool FGNChaseTriggerNoiseLevelTest::RunTest(const FString& Parameters)
 	// The escalation is a LADDER, not a single switch, and the middle of it is
 	// the interesting half: a landing charges him, which means hopping over a
 	// gap is not a free action even though it makes no forward progress. That is
-	// GNCharacter.h:1327-1337's stated reason for the 0.9 existing at all.
+	// GNCharacter.h:1692-1702's stated reason for the 0.9 existing at all.
 	TestTrue(TEXT("landing charges while walk only stalks — the escalation has three distinct bands"),
 		Stalks(Ladder.Walk) && !Charges(Ladder.Walk) && Charges(Ladder.Landing));
 
@@ -1471,7 +1471,7 @@ bool FGNChaseDrainPlanArithmeticTest::RunTest(const FString& Parameters)
 	const float SprintSpeed = Character->GetSprintSpeed();
 
 	// --- The beat must fit inside the night ---
-	// 3.0h + 26 s at 60 s/hour is 3.43h, comfortably inside the 6.0h dawn. If a
+	// 3.0h + 26 s at 80 s/hour is 3.325h, comfortably inside the 6.0h dawn. If a
 	// designer shortens RealSecondsPerGameHour, this fails rather than letting a
 	// chase run past the end of the night, which UpdateChase would resolve as a
 	// Timeout for reasons that have nothing to do with the player.
@@ -1487,16 +1487,16 @@ bool FGNChaseDrainPlanArithmeticTest::RunTest(const FString& Parameters)
 	// active (GrandpaNightGameMode.cpp:2531-2541): a trigger that lands mid-beat
 	// is refused rather than replacing the open one, so an overlapping schedule
 	// silently loses CHASE_2 for the whole night. CHASE_1 ends at
-	// 1.0 + 20/60 = 1.333h and CHASE_2 opens at 3.0h, so there is an hour and a
-	// half of slack at the shipped rate.
+	// 1.0 + 20/80 = 1.25h and CHASE_2 opens at 3.0h, so there is an hour and
+	// three quarters of slack at the shipped 80 s/hour.
 	const float YardEndHour = Yard->TriggerGameHour + Yard->DurationSeconds / SecondsPerGameHour;
 	TestLessThan(TEXT("CHASE_1 resolves before CHASE_2's trigger hour, so the second beat is never refused as already-active"),
 		YardEndHour, Tower->TriggerGameHour);
 
 	// The minimum clock rate at which that still holds, which is the honest form
 	// of the guard: 20 s of beat has to fit in the 2 game hours between the two
-	// trigger hours, so RealSecondsPerGameHour must exceed 10.0. The shipped 60
-	// is six times that. A designer who compresses the night past 6x will break
+	// trigger hours, so RealSecondsPerGameHour must exceed 10.0. The shipped 80
+	// is eight times that. A designer who compresses the night past 8x will break
 	// this and needs to know why.
 	const float MinimumRateForNoOverlap =
 		Yard->DurationSeconds / (Tower->TriggerGameHour - Yard->TriggerGameHour);
@@ -2224,7 +2224,7 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 	// the drop against FallDeathHeight (150 cm) and calls TriggerDeath
 	// (Landed at GNCharacter.cpp:955, threshold at :963, death at :965 -
 	// re-derived 2026-12-06; the :738/:746/:748 this comment used to cite had
-	// drifted, and FallDeathHeight = 150.0f is at GNCharacter.h:1325, not
+	// drifted, and FallDeathHeight = 150.0f is at GNCharacter.h:1690, not
 	// :1092), and
 	// UpdateChase then resolves the beat as Captured off PlayerCharacter->IsDead()
 	// (GrandpaNightGameMode.cpp:2733-2737 - also re-derived; this comment used to

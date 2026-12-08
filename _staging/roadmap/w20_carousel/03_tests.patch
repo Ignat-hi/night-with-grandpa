@@ -1,0 +1,252 @@
+--- a/Source/GrandpaNight/Tests/GNAudioDirectorTests.cpp
++++ b/Source/GrandpaNight/Tests/GNAudioDirectorTests.cpp
+@@ -153,25 +153,32 @@
+ 	// =====================================================================
+ 
+ 	/**
+-	 * 49. Verified by listing the directory, NOT taken from the brief:
++	 * 52. The original 49 were verified by listing the directory, NOT taken
++	 * from the brief:
+ 	 *   Get-ChildItem E:\GNight\Audio\Generated -Filter *.wav -File  ->  49
+ 	 * Corroborated twice inside the manifest: "Totals: 49 files, 104.15 s of
+ 	 * audio, 9.5 MB on disk" (MANIFEST.md:165) and the per-section headers
+ 	 * 6 beds (:56) + 2 thunder (:67) + 18 footsteps (:74) + 11 props (:97)
+ 	 * + 4 stingers (:113) + 8 Endo layers (:122) = 49.
++	 *
++	 * + 3 carousel cues (w20): Carousel_SpinUp / _Running / _Stop, registered
++	 * in GClipTable and staged flat into Audio/Generated/ by the w20 apply
++	 * order. They are counted here because the registry total is asserted
++	 * against this mirror; a row added without a mirror entry must fail.
+ 	 */
+-	inline constexpr int32 GExpectedClipCount = 49;
++	inline constexpr int32 GExpectedClipCount = 52;
+ 
+ 	/** 44. Measured: 22 lines x {_ru,_en} at the top level of Audio/Voice. */
+ 	inline constexpr int32 GExpectedVoiceLineCount = 44;
+ 
+ 	/**
+-	 * The one-shot ring. `GOneShotPoolSize = 12` at GNAudioDirector.cpp:377
++	 * The one-shot ring. `GOneShotPoolSize = 12` at GNAudioDirector.cpp:395
+ 	 * (re-grepped 2026-12-06; the old ":215" predates the B3 edits). The header
+-	 * budgets 3 beds x 2 voices + 1 music bus x 2 + 12 one-shots = 20 of
+-	 * AudioMaxChannels' 32 (GNAudioDirector.h:102-111). ⛔ The 18-source figure
+-	 * this comment used to carry predates the music bus; MixerStateDump asserts
+-	 * 20 and reads the bed and pool operands off the director's own startup line.
++	 * budgets 3 beds x 2 voices + 1 music bus x 2 + 12 one-shots + 1 carousel
++	 * voice = 21 of AudioMaxChannels' 32 (GNAudioDirector.h:107-112). ⛔ The
++	 * 18-source figure this comment used to carry predates the music bus, and
++	 * the 20 predates the carousel voice; MixerStateDump asserts 21 and reads the
++	 * bed and pool operands off the director's own startup line.
+ 	 */
+ 	inline constexpr int32 GExpectedOneShotPoolSize = 12;
+ 
+@@ -562,14 +569,14 @@
+ 	}
+ 
+ 	// =====================================================================
+-	// The 49 clip ids, mirrored from GNAudioDirector.cpp:292-337
++	// The 52 clip ids, mirrored from GNAudioDirector.cpp:294-354
+ 	// =====================================================================
+ 	//
+ 	// This mirror exists because KnownClips is private. It is not a tautology:
+ 	// GrandpaNight.Audio.ClipInventory asserts set equality between this list
+-	// and the 49 files actually on disk, AND then drives the real director
+-	// through all 49 ids and requires every one to be accepted — which can only
+-	// happen if the director's own private registry holds the same 49 names.
++	// and the 52 files actually on disk, AND then drives the real director
++	// through all 52 ids and requires every one to be accepted — which can only
++	// happen if the director's own private registry holds the same 52 names.
+ 
+ 	inline const TCHAR* const GExpectedClipIds[GExpectedClipCount] =
+ 	{
+@@ -610,18 +617,25 @@
+ 		TEXT("Endo_Servo_Whine"),   TEXT("Endo_Jaw_Open"),
+ 		TEXT("Endo_Jaw_Clack"),     TEXT("Endo_Metal_Impact"),
+ 
+-		// 2 thunder — GNAudioDirector.cpp:336-337
++		// 2 thunder — GNAudioDirector.cpp:337-338
+ 		TEXT("Distant_Thunder"),
+ 		TEXT("Distant_Thunder_Close"),
++
++		// 3 carousel cues (w20) — GNAudioDirector.cpp:352-354. Running is the
++		// only looped one; the other two are one-shots.
++		TEXT("Carousel_SpinUp"),
++		TEXT("Carousel_Running"),
++		TEXT("Carousel_Stop"),
+ 	};
+ 
+ 	/**
+-	 * The 6 beds are the only looped entries: the registry stores the flag and
+-	 * it is the difference between "re-queue forever" and "play once"
+-	 * (GNAudioDirector.h:291-295 and :501-505, and the bed re-queue at
+-	 * GNAudioDirector.cpp:880-888). A bed mislabelled bLooped=false would play
+-	 * for its length and then go silent every 9-12 s, and nothing else in the
+-	 * codebase would notice.
++	 * The 6 beds plus the carousel's night loop are the only looped entries: the
++	 * registry stores the flag and it is the difference between "re-queue
++	 * forever" and "play once" (FGNDKnownClip::bLooped, and the re-queue at
++	 * GNAudioDirector.cpp:914-987). A looped cue mislabelled
++	 * bLooped=false would play for its length and then go silent — every 9-12 s
++	 * for a bed, every 8 s for the carousel — and nothing else in the codebase
++	 * would notice.
+ 	 */
+ 	inline bool ExpectedClipIsLooped(const FString& ClipId)
+ 	{
+@@ -630,7 +644,8 @@
+ 			|| ClipId == TEXT("Rain_Bed_Heavy")
+ 			|| ClipId == TEXT("Wind_Bed_Low")
+ 			|| ClipId == TEXT("Wind_Bed_Gusty")
+-			|| ClipId == TEXT("Factory_RoomTone");
++			|| ClipId == TEXT("Factory_RoomTone")
++			|| ClipId == TEXT("Carousel_Running");
+ 	}
+ 
+ 	// =====================================================================
+@@ -1835,11 +1850,13 @@
+ 	// The precondition for "structurally unreachable": if a voice file were
+ 	// copied into Audio/Generated/, its base name WOULD be registrable, because
+ 	// the registry is keyed on exactly that. 147 files under Audio/Voice, of
+-	// which 44 are top-level WAVs (22 lines x {_ru,_en}); 49 in Audio/Generated.
++	// which 44 are top-level WAVs (22 lines x {_ru,_en}); 52 in Audio/Generated
++	// (49 original + 3 carousel cues).
+ 	const TArray<FString> Generated = ListWavBaseNames(GeneratedDir());
+ 	const TArray<FString> VoiceLines = ListWavBaseNames(VoiceDir());
+ 
+-	TestEqual(TEXT("Audio/Generated holds 49 clips (verified by listing the directory)"),
++	TestEqual(FString::Printf(TEXT("Audio/Generated holds %d clips (verified by listing the directory)"),
++			GExpectedClipCount),
+ 		Generated.Num(), GExpectedClipCount);
+ 	TestEqual(TEXT("Audio/Voice holds 44 voice lines (22 x RU/EN)"),
+ 		VoiceLines.Num(), GExpectedVoiceLineCount);
+@@ -1955,9 +1972,10 @@
+ 
+ 	// --- part 1: the mirrored id set IS the directory listing -------------
+ 	const TArray<FString> OnDisk = ListWavBaseNames(GeneratedDir());
+-	TestEqual(TEXT("Audio/Generated contains exactly 49 WAVs"), OnDisk.Num(), GExpectedClipCount);
++	TestEqual(FString::Printf(TEXT("Audio/Generated contains exactly %d WAVs"), GExpectedClipCount),
++		OnDisk.Num(), GExpectedClipCount);
+ 
+-	// The mirror holds 49 distinct names, every one exists, and every file on
++	// The mirror holds 52 distinct names, every one exists, and every file on
+ 	// disk is covered. A renamed file, a deleted file, or an id added to the
+ 	// director without a file all fail here.
+ 	TSet<FString> Mirrored;
+@@ -1965,7 +1983,8 @@
+ 	{
+ 		Mirrored.Add(GExpectedClipIds[Index]);
+ 	}
+-	TestEqual(TEXT("the mirrored id list holds 49 distinct names"), Mirrored.Num(), GExpectedClipCount);
++	TestEqual(FString::Printf(TEXT("the mirrored id list holds %d distinct names"), GExpectedClipCount),
++		Mirrored.Num(), GExpectedClipCount);
+ 
+ 	TArray<FString> MissingFromDisk;
+ 	for (const FString& Id : Mirrored)
+@@ -2010,16 +2029,18 @@
+ 		}
+ 		TotalPcmBytes += Bytes;
+ 	}
+-	TestEqual(TEXT("all 49 files are 1-8 channel 16-bit PCM and parse"), Unreadable, 0);
++	TestEqual(FString::Printf(TEXT("all %d files are 1-8 channel 16-bit PCM and parse"), GExpectedClipCount),
++		Unreadable, 0);
+ 
+-	// 9.5 MB, from "Totals: 49 files, 104.15 s of audio, 9.5 MB on disk"
+-	// (MANIFEST.md:165). 49 clips x 104.15 s x 96000 bytes/s is the same order,
+-	// so the cache bound the header claims (GNAudioDirector.h:1048) holds
+-	// with room to spare.
++	// The original 49 measured 9.5 MB, from "Totals: 49 files, 104.15 s of audio,
++	// 9.5 MB on disk" (MANIFEST.md:165). The three carousel cues add 1 344 000
++	// data bytes (1.28 MiB), so the mirror is now ~10.8 MB; the bound is stated
++	// against the measured total rather than the stale 9.5. The cache block the
++	// header claims (GNAudioDirector.h:1456-1461) still holds with room to spare.
+ 	const double TotalMegabytes = static_cast<double>(TotalPcmBytes) / (1024.0 * 1024.0);
+-	TestTrue(FString::Printf(TEXT("the whole library is 9.5 MB on disk (measured %.2f MB of PCM)"),
++	TestTrue(FString::Printf(TEXT("the whole library is ~10.8 MB on disk (measured %.2f MB of PCM)"),
+ 			TotalMegabytes),
+-		FMath::IsNearlyEqual(TotalMegabytes, 9.5, 0.5));
++		FMath::IsNearlyEqual(TotalMegabytes, 10.8, 0.6));
+ 
+ 	// --- part 3: the 6 looped beds are exactly the looped ones ------------
+ 	// Registry ordering mirrored from GNAudioDirector.cpp:292 (GClipTable).
+@@ -2144,10 +2165,11 @@
+ 			UnreadableIds.Num(), 0);
+ 
+ 		TestEqual(FString::Printf(
+-				TEXT("exactly 6 clips are flagged looped by the LIVE registry (MANIFEST.md:56 "
+-					 "'Ambience beds (LOOP) - 6 files') - live found %d: %s"),
++				TEXT("exactly 7 clips are flagged looped by the LIVE registry: MANIFEST.md:56's "
++					 "'Ambience beds (LOOP) - 6 files' plus the carousel's Carousel_Running - "
++					 "live found %d: %s"),
+ 				LoopedLiveRegistry.Num(), *JoinNames(LoopedLiveRegistry, TEXT(", "))),
+-			LoopedLiveRegistry.Num(), 6);
++			LoopedLiveRegistry.Num(), 7);
+ 
+ 		// And the two independent sources must name the SAME clips, not merely
+ 		// agree on how many. This is the assertion that catches a registry flag
+@@ -2177,7 +2199,7 @@
+ 	// --- part 4: the director's OWN registry agrees ------------------------
+ 	// This is what stops parts 1-3 from being a test of a copy. KnownClips is
+ 	// private, so it is reached the only way the game can: ask the director to
+-	// play each id and require it to accept all 49. An id in the mirror that the
++	// play each id and require it to accept all 52. An id in the mirror that the
+ 	// real registry lacked would be refused here.
+ 	FGNTestWorld TestWorld;
+ 	if (!TestWorld.Create(*this))
+@@ -2199,8 +2221,8 @@
+ 		}
+ 	}
+ 	TestEqual(FString::Printf(
+-			TEXT("the director's own registry accepts all 49 ids — refused: %s"),
+-			*JoinNames(RefusedByDirector, TEXT(", "))),
++			TEXT("the director's own registry accepts all %d ids — refused: %s"),
++			GExpectedClipCount, *JoinNames(RefusedByDirector, TEXT(", "))),
+ 		RefusedByDirector.Num(), 0);
+ 
+ 	// Every id must also survive the SPATIAL path, which is a different
+@@ -2215,8 +2237,8 @@
+ 		}
+ 	}
+ 	TestEqual(FString::Printf(
+-			TEXT("all 49 ids also load on the spatial path — refused: %s"),
+-			*JoinNames(RefusedSpatially, TEXT(", "))),
++			TEXT("all %d ids also load on the spatial path — refused: %s"),
++			GExpectedClipCount, *JoinNames(RefusedSpatially, TEXT(", "))),
+ 		RefusedSpatially.Num(), 0);
+ 
+ 	return true;
+@@ -2655,14 +2677,17 @@
+ 	constexpr int32 kVoicesPerBedChannel = 2;
+ 	// The MUSIC BUS is the second concurrency pair the product budgets for, and
+ 	// this sum used to omit it — the test planned 18 sources for a director whose
+-	// own header budgets 20 (GNAudioDirector.h:102-111), so a quality level
++	// own header budgets 21 (GNAudioDirector.h:107-112), so a quality level
+ 	// capped at 18 would have passed "the plan fits" and silently culled two
+-	// voices. MusicChannel is an FGNAmbienceChannel (GNAudioDirector.h:1320),
++	// voices. MusicChannel is an FGNAmbienceChannel (GNAudioDirector.h:1441),
+ 	// i.e. the same Incoming/Outgoing pair as a bed, so 2 is structural here in
+ 	// exactly the way kVoicesPerBedChannel is.
+ 	constexpr int32 kVoicesPerMusicBus = 2;
++	// The carousel voice (w20) is a THIRD concurrency slot: one source, never a
++	// ring slot and never a bed channel, alive for as long as its cue is.
++	constexpr int32 kVoicesPerCarousel = 1;
+ 	const int32 BedVoices = LiveBedChannels * kVoicesPerBedChannel;
+-	const int32 PlannedSources = BedVoices + kVoicesPerMusicBus + LiveOneShotPool;
++	const int32 PlannedSources = BedVoices + kVoicesPerMusicBus + LiveOneShotPool + kVoicesPerCarousel;
+ 
+ 	// A missing key reads as the kUnknown sentinel, never as 0, so an absent
+ 	// field fails here instead of quietly making the plan smaller than the truth.
+@@ -2697,10 +2722,11 @@
+ 			"unnoticed"),
+ 		LiveRegistryClips == LiveGeneratedClips + LiveMusicClips);
+ 
+-	TestEqual(TEXT("the concurrent source count the director actually allocated is 20 - "
+-			"read as (live beds x 2 voices) + (music bus x 2) + live one-shot pool. "
+-			"NOT 18: the 18-source figure predates the music bus"),
+-		PlannedSources, 20);
++	TestEqual(TEXT("the concurrent source count the director actually allocated is 21 - "
++			"read as (live beds x 2 voices) + (music bus x 2) + live one-shot pool + "
++			"the carousel voice. NOT 20: the 20-source figure predates the carousel, "
++			"and 18 predates the music bus"),
++		PlannedSources, 21);
+ 
+ 	// The test mirror is retained as a CROSS-CHECK, not as the source of the
+ 	// number. This is the assertion that catches the mirror drifting away from

@@ -4,6 +4,9 @@
 This file is the lane's only write. No editor, no build, no commit, no project edit.
 Every pointer below was re-read this session unless marked *inherited*.
 
+> ## ⚖ RULED 2026-12-08: HOOD
+> The owner ruled **HOOD** — Option HOOD (§3.2), the prior ruling's Option A (`_staging/roadmap/owner_rulings_2026-12-08.md` #2): push the existing hood back with a one-clip head-tilt animation, gated by **one PIE render at the `CS_FINALE` station**; **LIGHT is the recorded fallback**; **RIG only if HOOD's render fails** and a hood-off beat is still wanted. **CAP not chosen** (contradicts §8 «единственная "одежда"», most expensive). Applied: `GDD.md:79`/`:208`/`:227` amended to «откидывает капюшон»; `Research/CUTSCENE_SPECS.md` §7.1 and shot 3 marked unblocked; `docs/topic/horror-mechanics.md` CS_FINALE row updated and the CS_MIDPOINT mis-attribution fixed. Receipt: `_staging/roadmap/w17_gdd_receipt.md`. The analysis below is kept as written.
+
 **The owner's question, in one sentence (also §8):**
 *Which headwear beat ships in CS_FINALE — the GDD-literal cap as a new prop, the existing
 hood pushed back by an animation, or no headwear beat at all (lighting only, GDD amended)?*

@@ -18,6 +18,7 @@
 #include "GNThreat.h"
 #include "GrandpaNightGameMode.h"
 #include "Hide/GNHideVolume.h"
+#include "Narrative/GNNoteActor.h" // TryInteract / GetNearestNoteInRange / RegisterNoteActor
 #include "Hide/GNPuddleVolume.h"
 #include "Perception/AISense_Hearing.h"
 #include "Kismet/GameplayStatics.h"
@@ -81,7 +82,7 @@ AGNCharacter::AGNCharacter()
 
 	// --- CROUCH IS THE PAWN'S ONLY STEALTH VERB, AND IT WAS DEAD ON ARRIVAL ---
 	//
-	// A live 360 s PIE night logged, verbatim:
+	// A live PIE night under the then-shipped 360 s clock logged, verbatim:
 	//   "GNCharacter_0 is trying to crouch, but crouching is disabled on this
 	//    character! (check CharacterMovement NavAgentSettings)"
 	// and `gait=crouch loudness=0.2475` occurred zero times. The log line is
@@ -109,13 +110,15 @@ AGNCharacter::AGNCharacter()
 	// DefaultEngine.ini can reach it. Editing that ini line would have looked like
 	// the fix and changed nothing. Hence C++.
 	//
-	// CONSEQUENCE, and it is the reason this is not cosmetic: the header records
-	// that the HideVolume does not exist yet (GNCharacter.h:164-167, on
-	// JumpAction) and that `E` / GNIA_Interact is reserved but unbuilt
-	// (GNCharacter.h:735-737, on SetPeeking). Crouch is therefore currently the
-	// ONLY way to move quietly, and with bCanCrouch false the crouch half of the sound table
-	// (0.2475, below StalkHearingThreshold) was unreachable - the whole loudness
-	// gradient collapsed to walk-or-get-seen.
+	// CONSEQUENCE, and it is the reason this is not cosmetic: at the time this
+	// line was written the header recorded that the HideVolume did not exist yet
+	// (on JumpAction) and that cover/hide was a reserved verb with no action
+	// behind it (on SetPeeking, then as `E` / GNIA_Interact). Crouch was
+	// therefore the ONLY way to move quietly, and with bCanCrouch false the
+	// crouch half of the sound table (0.2475, below StalkHearingThreshold) was
+	// unreachable - the whole loudness gradient collapsed to walk-or-get-seen.
+	// Both verbs are built now (GNIA_Hide on E, GNIA_Interact on R); this line
+	// stands on its own reason - the crouch noise row is design, not a stand-in.
 	GetCharacterMovement()->NavAgentProps.bCanCrouch = true;
 
 	// --- Jump / fall (GDD.md:232 «прыгает по настилам», «падение = смерть») ---
@@ -236,6 +239,9 @@ void AGNCharacter::InitializeInputBootstrap()
 	ListenAction = MakeAction(TEXT("GNIA_Listen"), EInputActionValueType::Boolean);
 	PeekAction = MakeAction(TEXT("GNIA_Peek"), EInputActionValueType::Boolean);
 	HideAction = MakeAction(TEXT("GNIA_Hide"), EInputActionValueType::Boolean);
+	// The tenth gameplay verb. See the header's InteractAction block for the key
+	// measurement: R is bound to nothing else in the live table.
+	InteractAction = MakeAction(TEXT("GNIA_Interact"), EInputActionValueType::Boolean);
 	CrouchAction = MakeAction(TEXT("GNIA_Crouch"), EInputActionValueType::Boolean);
 	SprintAction = MakeAction(TEXT("GNIA_Sprint"), EInputActionValueType::Boolean);
 	JumpAction = MakeAction(TEXT("GNIA_Jump"), EInputActionValueType::Boolean);
@@ -315,6 +321,12 @@ void AGNCharacter::InitializeInputBootstrap()
 	// Space inside it is breath instead of jump (HandleJumpStart). This is the
 	// 17th MapKey entry.
 	IMC->MapKey(HideAction, EKeys::E);
+	// R, the read verb. This is the 18th MapKey entry, and the key is free:
+	// nothing in the live table above binds R, README §3's only reservation was
+	// E (spent on Hide two lines up), and R is the conventional read key. The
+	// note actor reads this same binding back through GetInteractKey() so its
+	// prompt cannot name a different key than the pawn listens for.
+	IMC->MapKey(InteractAction, GetInteractKey());
 	IMC->MapKey(CrouchAction, EKeys::C);
 	// GDD §2.2 / §12: Shift. Bound here so the chase sprint is testable
 	// before todo #0 lands real IMC assets.
@@ -332,6 +344,14 @@ void AGNCharacter::InitializeInputBootstrap()
 	IMC->MapKey(MenuAction, EKeys::Escape);
 
 	DefaultMappingContext = IMC;
+}
+
+FKey AGNCharacter::GetInteractKey()
+{
+	// ONE owner of the key. The MapKey above and AGNNoteActor::GetPromptText
+	// both read this, so "Read (R)" on screen and the key the pawn listens for
+	// are the same fact; a second literal is how a prompt starts lying.
+	return EKeys::R;
 }
 
 const TArray<FGNControlLegendRow>& AGNCharacter::ControlLegend()
@@ -399,6 +419,10 @@ const TArray<FGNControlLegendRow>& AGNCharacter::ControlLegend()
 		// noun: the legend lists what the key DOES, and the same key is what you
 		// press to leave.
 		Add(TEXT("GNIA_Hide"), TEXT("E"), nullptr, TEXT("укрыться"), TEXT("hide"), { EKeys::E });
+		// The 1979 work notes (Narrative/GNNoteActor.h). "прочитать" and not
+		// "взаимодействовать": the legend lists what the key does, and what it
+		// does is read a note.
+		Add(TEXT("GNIA_Interact"), TEXT("R"), nullptr, TEXT("прочитать"), TEXT("read"), { EKeys::R });
 		Add(TEXT("GNIA_Jump"), TEXT("Space"), nullptr, TEXT("прыгнуть"), TEXT("jump"), { EKeys::SpaceBar });
 		Add(TEXT("GNIA_Menu"), TEXT("Esc"), nullptr, TEXT("меню"), TEXT("menu"), { EKeys::Escape });
 
@@ -986,6 +1010,9 @@ void AGNCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 		// the verb would last exactly as long as the keypress. This is the
 		// fourteenth BindAction.
 		EIC->BindAction(HideAction, ETriggerEvent::Started, this, &AGNCharacter::HandleHideToggle);
+		// R. Started only, for the same reason as hide: a held key autorepeats,
+		// and a Triggered binding would re-read the note at the frame rate.
+		EIC->BindAction(InteractAction, ETriggerEvent::Started, this, &AGNCharacter::HandleInteract);
 		EIC->BindAction(CrouchAction, ETriggerEvent::Started, this, &AGNCharacter::HandleCrouch);
 		EIC->BindAction(SprintAction, ETriggerEvent::Started, this, &AGNCharacter::HandleSprintStart);
 		EIC->BindAction(SprintAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleSprintEnd);
@@ -1001,7 +1028,7 @@ void AGNCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 	// is null there and the add is skipped - with no error and no second attempt.
 	// SetupPlayerInputComponent is called on PawnClientRestart, after possession,
 	// so it is the one place the controller exists by construction. Before this
-	// call, such a pawn bound fourteen actions that no mapping context mapped:
+	// call, such a pawn bound fifteen actions that no mapping context mapped:
 	// every keypress silently dropped, and nothing in the log said so.
 	AddRuntimeMappingContext();
 }
@@ -1044,6 +1071,62 @@ void AGNCharacter::HandleJumpEnd()
 void AGNCharacter::HandleHideToggle()
 {
 	SetHiding(!bHiding);
+}
+
+void AGNCharacter::HandleInteract()
+{
+	// The input layer resolves to the same verb a Blueprint or a sequencer
+	// calls; the handler owns no rule of its own, for the same reason
+	// HandleHideToggle is one line over SetHiding.
+	TryInteract();
+}
+
+bool AGNCharacter::TryInteract()
+{
+	if (bDead)
+	{
+		// A note is a thing the living read. Refused, not silently ignored:
+		// the SetPeeking/SetHiding pattern, one line per reason.
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] interact refused reason=dead"));
+		return false;
+	}
+
+	AGNNoteActor* const Note = GetNearestNoteInRange();
+	if (Note == nullptr)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] interact refused reason=no-note in_range=%d"),
+			NoteActorsInRange.Num());
+		return false;
+	}
+
+	// The actor owns the text, the language and the collection call; this verb
+	// only chose the target. ReadNote returns false solely for an unknown table
+	// id, which the actor has already logged by name.
+	return Note->ReadNote();
+}
+
+AGNNoteActor* AGNCharacter::GetNearestNoteInRange() const
+{
+	AGNNoteActor* Best = nullptr;
+	float BestDistSq = TNumericLimits<float>::Max();
+	for (const TWeakObjectPtr<AGNNoteActor>& Weak : NoteActorsInRange)
+	{
+		AGNNoteActor* const Note = Weak.Get();
+		if (Note == nullptr)
+		{
+			continue;
+		}
+		// 2D: a note on a table and a crouched player differ by eye height, not
+		// by reach, and the trigger sphere has already decided what "in range"
+		// means. This only breaks ties between two in-range notes.
+		const float DistSq = FVector::DistSquared2D(GetActorLocation(), Note->GetActorLocation());
+		if (DistSq < BestDistSq)
+		{
+			BestDistSq = DistSq;
+			Best = Note;
+		}
+	}
+	return Best;
 }
 
 void AGNCharacter::HandleMenuToggle()
@@ -2005,6 +2088,24 @@ void AGNCharacter::UnregisterPuddleVolume(AGNPuddleVolume* Volume)
 	});
 }
 
+void AGNCharacter::RegisterNoteActor(AGNNoteActor* Note)
+{
+	if (IsValid(Note))
+	{
+		NoteActorsInRange.AddUnique(TWeakObjectPtr<AGNNoteActor>(Note));
+	}
+}
+
+void AGNCharacter::UnregisterNoteActor(AGNNoteActor* Note)
+{
+	// Same pruning contract as UnregisterHideVolume: drop the actor AND every
+	// stale entry, so the list is honest at the only moment it changes.
+	NoteActorsInRange.RemoveAll([Note](const TWeakObjectPtr<AGNNoteActor>& Weak)
+	{
+		return !Weak.IsValid() || Weak.Get() == Note;
+	});
+}
+
 bool AGNCharacter::HasHideVolumeInRange() const
 {
 	for (const TWeakObjectPtr<AGNHideVolume>& Weak : HideVolumesInRange)
@@ -2632,7 +2733,7 @@ void AGNCharacter::UpdateFlashlightBattery(float DeltaSeconds)
 		// the player is not killed: the torch goes out and stays out until the
 		// charge climbs back to BatteryRearmFraction, which from empty is
 		// 0.20 * 480 = 96 units at 480/240 = 2.0 units/s, i.e. 48 s of enforced
-		// dark out of a 360 s night — 13 %.
+		// dark out of a 480 s night — 10 %.
 		//
 		// It has to be a window and not a penalty. An instant death would be a
 		// deathtrap with no counterplay, and the objective's own evidence list

@@ -1,6 +1,45 @@
 # BUILD REPORT — NightWithGrandpa (UE **5.8.3** historical · **5.9** at HEAD since `ce1fa9e`)
 
-> ## SESSION RECEIPT OF 2026-12-08 (editor wave · gate lane · docs integration) — **THIS BLOCK IS NEWEST AND WINS ON EVERY FACT BELOW**
+> ## W17 IMPLEMENTATION WAVE — 2026-12-08 (working tree, **no build, no suite, no editor for the source lanes**)
+>
+> **Nature of this block.** Folded by the docs-integration lane from the w17 lane receipts. Nine
+> source lanes plus a GDD-amendment lane wrote into the **working tree only**. ⛔ **No compiler, no
+> UBT, no suite run and no render followed them.** Every status below reads **"implementation landed
+> in working tree; merged build+suite pending"** — the merged build+suite lane is the gate, and its
+> own log is the only source a new count may come from.
+>
+> | Lane | What landed (working tree) | Receipt |
+> |---|---|---|
+> | gameplay | P1-2 night **EIGHT** — `GrandpaNightGameMode.h:516` `RealSecondsPerGameHour = 80.0f` (480 s), `GNVerbDriver.h:1067` `NightDurationSeconds = 480.0f`, verb script retimed to t=82, **13 timing assertions** re-derived, battery 480 units = zero headroom (accepted); P1-3 **staged hold** — `BeginStagedHold`/`EndStagedHold` + game-mode seam + `CS03StageMark(624, 1197, 348.2)`; **4 tests + 9 recipes** | `_staging/roadmap/w17_gameplay_receipt.md` |
+> | HUD | G-2 battery gauge (5 cells, ceil, 7/12 Hz), listen vignette (0.82 / 0.18-0.30 s / 12 % letterbox / 0.55 Hz), crouch line `[DRAFT]`, stamina scale 1.0→1.06; **8 tests + R1-R9 recipes**; 3 files, +1690/−27 | `_staging/roadmap/w17_hud_receipt.md` |
+> | narrative | G-5 — 10 new files under `Narrative/`, 7-note RU/EN table, `AGNNoteActor` + subsystem, 4 phone beats (`ignat_09` 330→450), `R` interact key (**11 actions / 18 MapKey / 15 BindAction**); **11 tests**; ✅ the legend handoff was absorbed by w-ui2 (`Tests/GNMenuWidgetTests.cpp:4735` `CDO->InteractAction`, `:5031-5033` 336 px) — **no expected reds** | `_staging/roadmap/w17_narr_receipt.md` |
+> | difficulty | G-4 data layer — `UGNDifficultyProfile`, 4 presets × 22 fields (Normal = shipped), 4 phase rows; **5 tests**; AI consumption / UI / persistence are the follow-up lane | `_staging/roadmap/w17_diff_receipt.md` |
+> | physics | P1-9 Plan B-C++ — `UGNPhysicsAssetLibrary` + `rebuild_physics_v3.py`; **17 headless tests**; real-asset rebuild still needs an editor lane | `_staging/roadmap/w17_physlib_receipt.md` |
+> | cloth tests | Q1-Q4 closed (object-anchored tripwire, parsed-JSON checks, live `counts.verts/tris`, `#endif` label); S1-S7 recipes recorded | `_staging/roadmap/w17_clothfix_receipt.md` |
+> | materials (**editor lane**) | 13 `SM_Tower_*` rows added (47 meshes / 69 slots), dry preflight PASS, **real ingest PASS `mode=REAL` 47/47** (`ingest_real_20261208-091211Z.log.copy:7232`), fresh slot dump PASS (`:4525`); residuals `affected_mismatch=3` + `affected_engine=6` → `run_real.ps1` exits 1 with `conformance=NOT-YET`; V5.5 eyes gate not run | `_staging/roadmap/w17_materials_receipt.md` |
+> | licences (read-only) | Fab Standard License **summary** read; Fab-era Megascans free again 2026-11-05; legacy Epic Content License plan-dependent (no-plan DO-NOT-SHIP); 3/17 sellers verified, 13 unread; **shipped tree 672 `.uasset`, 0 Fab/third-party, CC0/own work** | `_staging/roadmap/w17_licences_receipt.md` |
+> | ensure triage (read-only) | G-10 — **84 bundle files / 58 processes / 7 defects** (81 Ensure, 2 Crash, 1 OutOfMemory), all engine 5.8.4; **D2 OPEN product defect** (`GNAudioDirector.cpp:2213`), D3 fixed-in-source unproven; inherited 36 **pruned, not triaged** | `_staging/roadmap/ensure_triage_2026-12-08.md` |
+> | GDD amendments | **G-1 CLOSED** (`GDD.md:95` now states the shipped death presentation); P1-3 **HOOD** wording at `GDD.md:79/:208/:227`; `CUTSCENE_SPECS.md` shot-3 blocker closed | `_staging/roadmap/w17_gdd_receipt.md` |
+>
+> **Counts do NOT move.** The suite receipts of record remain `-nullrhi` **302 / 301 / 1** and RHI
+> **309 / 308 / 1** (gate lane, `MISSING 0`, one by-design chase red in each) — but they were
+> measured **before** this wave, and `Source/` has changed since, so **neither certifies the current
+> tree**. Expected new tests in the merged run are **arithmetic only: +45** (+4 staging · +8 HUD ·
+> +11 narrative · +5 difficulty · +17 physics; the w-ui2 lane's four new tests are additional and not
+> counted here). The menu-legend edits landed in w-ui2 on disk, so **no expected reds remain** — the
+> merged suite must still prove it. The merged build itself failed once on a real UHT error (duplicate
+> `UFUNCTION` name, `GNGameUserSettings.h:1892`) plus a second compile error; both are fixed in source
+> (`GNGameUserSettings.h:1888-1896`; `Tests/GNMenuWidgetTests.cpp:5346`), uncompiled — the retry
+> follows (`_staging/roadmap/w17_ui2_receipt.md` §9).
+>
+> ✅ **Landed after this block:** **G-3 controls rebind + subtitle scale (w-ui2 lane, working tree,
+> uncompiled and unrendered — merged build+suite pending; its legend edits are on disk:
+> `Tests/GNMenuWidgetTests.cpp:4735` `CDO->InteractAction`, `:5031-5033` 336 px)**.
+> **Still OPEN / RULED-BUT-NOT-BUILT:** P2-10 MetaSound wiring (ruled WIRE, no lane yet) · V5.5 render gates for
+> the new HUD/menu widgets · the CS_03 re-shoot · the PhysicsAsset real-asset rebuild · the 7
+> `AGNNoteActor` level placements. Release remains a **WAYPOINT** — older than every w17 write lane.
+
+> ## SESSION RECEIPT OF 2026-12-08 (editor wave · gate lane · docs integration) — ⛔ **SUPERSEDED ON STATUS BY THE W17 BLOCK ABOVE (the items the wave landed are no longer "blocked/pending"); its suite numbers remain the counts of record but PREDATE the w17 tree and do not certify it. Below this line it still wins on every older fact.**
 >
 > **Nature of this pass.** Docs-integration lane: this file, `AGENTS.md`, `README.md` and
 > `docs/ROADMAP.md` are the only files written. No compiler, no editor, no UBT invocation and no
@@ -48,13 +87,13 @@
 > (a) **PhysicsAsset** editor phase: **rc=4**, `ABORT post-create read failed:
 > skeletal_body_setups unreadable`; `PhysicsAsset.h:212` is `UPROPERTY(instanced)` with no editor
 > specifier and `:213` holds the array, so the 5.9 Python channel cannot write body setups. Target
-> `GN_Grandpa_v43_PhysicsAsset` does not exist. Plan B-C++ pending research.
+> `GN_Grandpa_v43_PhysicsAsset` does not exist. ~~Plan B-C++ pending research.~~ → **SUPERSEDED: the C++ library landed in the w17 block above; the real-asset rebuild is still owed.**
 > (b) **Level materials `--real`**: dry preflight `INGEST_LEVEL_MATERIALS VERDICT: FAIL  mode=DRY
 > exit=1 failures=13 unfilled=0 engine_slots=0 -- dry run: 13 preflight failure(s)` — **47
 > `SM_*.obj` on disk vs 34 in the tables**, 13
 > `SM_Tower_*` meshes missing from the ASSIGN tables
 > (`_staging/roadmap/materials/logs/dry_preflight_20261208-055534Z.log:155`, `:156-168`, `:681`,
-> `:693`, `:697`, `:699`). All 13 `.uasset` exist on disk; `run_real.ps1` was **not run**.
+> `:693`, `:697`, `:699`). All 13 `.uasset` exist on disk; `run_real.ps1` was **not run**. → **SUPERSEDED: the w17 materials lane added the 13 rows and the real ingest ran PASS 47/47 (w17 block above).**
 > (c) **Unitsfix reimport NOT owed**: the live v43 chain already measures clean — `bone_count=25`,
 > every bone `local_scale [1.0,1.0,1.0]`, mesh **181.8651 cm** (`_staging/unitsfix_probe_before.json`),
 > `refbone scale gate: … bones_not_one=0 of 25` and `threat mesh scale 1.0777` in the RHI run

@@ -273,7 +273,8 @@ namespace GNPlayMapPrivate
 		{ EGNBeatCue::DawnWin, TEXT("DawnWin"), TEXT("GDD.md:97"),
 			NAME_None, 0.0f, false, FName(TEXT("STG_Win_Dawn")), GMusicStingerTrimDb, NAME_None, 0.0f, EGNVoiceLineId::None },
 
-		// GDD.md:95 in full: «Просто тишина и "дождь продолжается" на чёрном».
+		// GDD.md:95 in full: «Просто тишина: красное уходит в чёрное, и на чёрном —
+		// тихое "Вас поймали. Дед догнал вас.", отсюда игрок сам возвращается в меню».
 		// This row has NO SFX, NO MUSIC AND NO VOICE, ON PURPOSE. Read the block
 		// in FireBeat before adding any of the three.
 		{ EGNBeatCue::DeathSilence, TEXT("DeathSilence"), TEXT("GDD.md:95"),

@@ -14,6 +14,7 @@
 #include "GNCutsceneReceiver.h"
 #include "GNMenuSystem.h"
 #include "GNAudioDirector.h"          // LogGNLog, declared at GNAudioDirector.h:126
+#include "GrandpaNightGameMode.h"     // the cutscene -> staged-mark seam
 
 // The three MovieScene includes are legal HERE and only here - see the header's
 // closing note and GrandpaNight.Build.cs:44-47.
@@ -62,6 +63,18 @@ namespace GNCutsceneEndpointPrivate
 	static ULevelSequence* AsSequence(UObject* Object)
 	{
 		return Cast<ULevelSequence>(Object);
+	}
+
+	/** The level's game mode, or null.
+	 *
+	 *  The staging seam lives there because the cutscene -> mark mapping is the
+	 *  game mode's data (GrandpaNightGameMode.cpp, GrandpaNightStage), not the
+	 *  endpoint's. A null here is a world with no auth game mode - a test
+	 *  fixture or a teardown - and every call site treats it as "nothing to do"
+	 *  rather than as an error. */
+	static AGrandpaNightGameMode* GetNightGameMode(const UWorld* World)
+	{
+		return World ? World->GetAuthGameMode<AGrandpaNightGameMode>() : nullptr;
 	}
 
 	/** Every trigger section on the asset, in track order. */
@@ -618,11 +631,25 @@ void AGNCutsceneEndpoint::Tick(float DeltaSeconds)
 		// A naturally finished cutscene has no further use for its sequence actor, and
 		// leaving it alive is what made the next playback's actor a second one (RV12-F6).
 		DestroySequenceActor();
+		// And the antagonist is released with it: the hold exists for the cut and
+		// must not outlive it by even one frame.
+		if (AGrandpaNightGameMode* const GM = GNCutsceneEndpointPrivate::GetNightGameMode(GetWorld()))
+		{
+			GM->ReleaseStagedThreat();
+		}
 	}
 }
 
 void AGNCutsceneEndpoint::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	// The staged hold is released unconditionally HERE, not only when bPlaying:
+	// level teardown is exactly the edge where a leaked hold would follow the
+	// antagonist into whatever world he lands in next. The call is idempotent.
+	if (AGrandpaNightGameMode* const GM = GNCutsceneEndpointPrivate::GetNightGameMode(GetWorld()))
+	{
+		GM->ReleaseStagedThreat();
+	}
+
 	// The receiver releases its own input lock on EndPlay
 	// (GNCutsceneReceiver.h:200-206, GNCutsceneReceiver.cpp:273), which is why a
 	// cutscene cannot leave the next level's player unable to move. Nothing to do
@@ -889,12 +916,31 @@ bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
 		return false;
 	}
 
+	// Containment (CS_03_Dawn): the pose must settle on the cut's first frame -
+	// the same tick the camera-cut track first evaluates - so the stage is
+	// applied here, after playback is CONFIRMED and before bPlaying is set. The
+	// game mode owns the scope: it stages CS_03_Dawn only and logs applied=0
+	// reason=not-scoped for every other cutscene.
+	if (AGrandpaNightGameMode* const GM = GNCutsceneEndpointPrivate::GetNightGameMode(GetWorld()))
+	{
+		GM->StageThreatForCutscene(CutsceneName);
+	}
+
 	bPlaying = true;
 	return true;
 }
 
 bool AGNCutsceneEndpoint::StopCutscene()
 {
+	// Containment first, and ABOVE the bPlaying early-out: a hold that only
+	// released while "playing" would leak wherever playback stopped some other
+	// way. The game mode's release is idempotent, so the extra call on a
+	// non-playing endpoint costs one log line and changes nothing.
+	if (AGrandpaNightGameMode* const GM = GNCutsceneEndpointPrivate::GetNightGameMode(GetWorld()))
+	{
+		GM->ReleaseStagedThreat();
+	}
+
 	if (!bPlaying)
 	{
 		return false;

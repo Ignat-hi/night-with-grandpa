@@ -40,6 +40,7 @@ class UInputMappingContext;
 class UInputAction;
 class AGNHideVolume;
 class AGNPuddleVolume;
+class AGNNoteActor;
 
 /**
  * Charge band. The four states the battery gauge in
@@ -201,6 +202,29 @@ public:
 	TObjectPtr<UInputAction> HideAction;
 
 	/**
+	 * Read. R. The verb that makes the 1979 work notes (Narrative/GNNoteActor.h)
+	 * reachable — a note with no key is the "built, correct, never invoked"
+	 * defect this project keeps shipping, one layer down.
+	 *
+	 * KEY CHOICE, MEASURED. Before this verb the live table was ten actions /
+	 * seventeen MapKeys: move (WASD + arrows), look (Mouse2D), F flashlight,
+	 * Ctrl listen, Q peek, E hide, C crouch, Shift sprint, Space jump, Esc menu.
+	 * R was bound to none of them — `EKeys::R` appeared nowhere in Source/ before
+	 * this change — and README §3's only reservation was E, spent on Hide. R is
+	 * also the keyboard's conventional "read/reload" key, so it teaches itself.
+	 *
+	 * Bound Started, not Triggered: a held R must read one note once, not
+	 * re-read it at the frame rate.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> InteractAction;
+
+	/** The key the interact verb is bound to, in ONE place. The note's prompt
+	 *  text reads it from here (AGNNoteActor::GetPromptText), so the sentence a
+	 *  player reads and the key the pawn listens for cannot drift apart. */
+	static FKey GetInteractKey();
+
+	/**
 	 * GDD §12 / UI_SPEC.md §5: Esc. The only way in and out of the pause menu,
 	 * and the reason it lives on the PAWN and not on the PlayerController is
 	 * that the pawn is the thing that owns the runtime mapping context built in
@@ -235,8 +259,8 @@ public:
 	// the Settings page, which is the reachable honest form of the same content.
 	// See Research/w89_controls_legend_2026-11-04.md.
 
-	/** The legend, in reading order: ten verbs - move, look, flashlight, listen,
-	 *  crouch, sprint, peek, hide, jump, menu. */
+	/** The legend, in reading order: eleven verbs - move, look, flashlight,
+	 *  listen, crouch, sprint, peek, hide, read, jump, menu. */
 	static const TArray<FGNControlLegendRow>& ControlLegend();
 
 	/** --- State queries for UI / audio --- */
@@ -843,7 +867,7 @@ public:
 	 * offset and a camera move, and no way in. The key, the `PeekAction` member
 	 * (above) and the Q MapKey in InitializeInputBootstrap were added afterwards;
 	 * the prohibition is preserved here as history, not as a rule. The current
-	 * input table is ten UInputActions and seventeen MapKey entries.
+	 * input table is eleven UInputActions and eighteen MapKey entries.
 	 *
 	 * ⛔ THE "E is still NOT bound" PARAGRAPH THAT USED TO SIT HERE IS NOW
 	 * HISTORY, NOT A RULE. E was reserved for cover/hide (GDD.md:92 «Укрытия
@@ -871,6 +895,27 @@ public:
 	void UnregisterHideVolume(AGNHideVolume* Volume);
 	void RegisterPuddleVolume(AGNPuddleVolume* Volume);
 	void UnregisterPuddleVolume(AGNPuddleVolume* Volume);
+
+	/** --- Narrative: readable notes, write side ---
+	 *
+	 *  The overlap handlers on AGNNoteActor (Narrative/GNNoteActor.h) call the
+	 *  two registration functions; the character owns the in-range list and
+	 *  picks the NEAREST on R. Same split as the hide volumes: the actor is a
+	 *  trigger with a payload, the pawn decides what a press means. */
+	void RegisterNoteActor(AGNNoteActor* Note);
+	void UnregisterNoteActor(AGNNoteActor* Note);
+
+	/**
+	 * Read the nearest note in range. R's handler, and the Blueprint-callable
+	 * verb, so a sequencer or a widget can drive it too.
+	 *
+	 * Refusals are no-ops with their own [GNLog] line, the SetPeeking/SetHiding
+	 * pattern: no-note (nothing in range), dead (a note cannot be read while
+	 * the night is over). A RE-READ is not a refusal: it shows the text again
+	 * and merely does not count twice (AGNNoteActor::ReadNote's contract).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Narrative")
+	bool TryInteract();
 
 	/** Enter or leave cover. E's handler, and the Blueprint-callable verb.
 	 *
@@ -945,7 +990,7 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
-	/** Builds the runtime IMC + ten UInputActions (nine verbs plus the menu).
+	/** Builds the runtime IMC + eleven UInputActions (ten verbs plus the menu).
 	 *  Called from the constructor and nowhere else: SetupPlayerInputComponent
 	 *  binds these actions, and the engine calls that BEFORE BeginPlay, so assets
 	 *  created in BeginPlay are still null at bind time and every keypress is
@@ -989,25 +1034,31 @@ protected:
 	// the whole set is a single argument and the numbers are not independent.
 	// ---------------------------------------------------------------------
 	//
-	// THE PACING ANCHOR, measured not guessed. AGrandpaNightGameMode advances
-	// the clock at `CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour`
-	// (GrandpaNightGameMode.cpp:1686) with
-	// `float RealSecondsPerGameHour = 60.0f` (GrandpaNightGameMode.h:416) and
-	// ends the night at `CurrentGameHour >= 6.0f` (GrandpaNightGameMode.cpp:1743).
-	// So the shipped night is 6 x 60 = 360 s, and the GameMode's own comment at
-	// :1679-1685 states that wall-time figure independently ("`6 * RealSecondsPerGameHour`
-	// seconds of WALL time whatever the frame rate"). GDD.md:93 separately
-	// promises «фаза 2 — реальные 8 минут до 6:00», i.e. 480 s, so a
-	// designer-authored night may be up to 480 s. The battery is therefore sized
-	// against 480 and has to be survivable at 360.
+	// THE PACING ANCHOR, measured not guessed. All four pointers below were
+	// re-read on 2026-12-08, after the owner's P1-2 retune
+	// (`_staging/roadmap/owner_rulings_2026-12-08.md:11`: 80 s/game-hour on
+	// every level). AGrandpaNightGameMode advances the clock at
+	// `CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour`
+	// (GrandpaNightGameMode.cpp:1810) with
+	// `float RealSecondsPerGameHour = 80.0f` (GrandpaNightGameMode.h:516) and
+	// ends the night at `CurrentGameHour >= 6.0f` (GrandpaNightGameMode.cpp:1875).
+	// So the shipped night is 6 x 80 = 480 s — it was 6 x 60 = 360 s before the
+	// retune. The GameMode's own comment at :1803 states that wall-time figure
+	// independently ("`6 * RealSecondsPerGameHour` seconds of WALL time whatever
+	// the frame rate"). GDD.md:93 promises «фаза 2 — реальные 8 минут до 6:00»,
+	// i.e. 480 s. The battery is therefore sized against 480, which since the
+	// retune is exactly the shipped night: the clock and the GDD agree, and the
+	// capacity invariant below is the zero-headroom case the owner accepted.
 
 	/** Seconds of continuous burn at FlashlightBatteryDrainRate.
 	 *
-	 *  480 = exactly GDD.md:93's 8-minute night, and 1.33x the shipped 360 s.
+	 *  480 = exactly GDD.md:93's 8-minute night, and since the 2026-12-08 P1-2
+	 *  retune it is exactly the shipped night too (it was 1.33x the old 360 s).
 	 *  THE INVARIANT: a player who holds the beam on for the whole night
 	 *  reaches dawn, and at the worst legal night length reaches it at exactly
-	 *  zero. The battery may cost you margin; it may never cost you the night.
-	 *  A capacity under 360 s would make "light on all night" fatal, which
+	 *  zero — the zero-headroom case the owner accepted with the retune. The
+	 *  battery may cost you margin; it may never cost you the night.
+	 *  A capacity under 480 s would make "light on all night" fatal, which
 	 *  contradicts GDD.md:93's «дожить» and turns a pacing pressure into a
 	 *  deathtrap with no counterplay.
 	 *
@@ -1028,8 +1079,8 @@ protected:
 	/** Seconds of torch-off time to refill the capacity from empty, so the
 	 *  recovery rate is Capacity / this = 480 / 240 = 2.0 units/s.
 	 *
-	 *  240 makes the BREAK-EVEN DUTY CYCLE EXACTLY 50 %: over a 360 s night,
-	 *  180 s in the beam and 180 s in the dark is precisely neutral, above half
+	 *  240 makes the BREAK-EVEN DUTY CYCLE EXACTLY 50 %: over a 480 s night,
+	 *  240 s in the beam and 240 s in the dark is precisely neutral, above half
 	 *  you finish short and below half you finish ahead. That single number is
 	 *  what turns GDD.md:91's «экономь» into arithmetic a player can do in their
 	 *  head, instead of a vibe.
@@ -1320,6 +1371,16 @@ private:
 	 *  entry points would each need to know the other's condition. */
 	void HandleHideToggle();
 
+	/** R. The input-layer path into TryInteract(); the split exists for the
+	 *  same reason HandlePeekStart/SetPeeking has one — the verb is callable
+	 *  from outside input, the handler only ever runs for a key press. */
+	void HandleInteract();
+
+	/** The note the R press should read: nearest by 2D distance among the
+	 *  registered, live actors, or nullptr. 2D because a note on a table and
+	 *  a crouched player differ by 60 cm of eye height, not by 60 cm of reach. */
+	AGNNoteActor* GetNearestNoteInRange() const;
+
 	/**
 	 * Esc. Opens the pause menu when the game is running and closes it when the
 	 * game is already paused.
@@ -1496,6 +1557,11 @@ private:
 
 	TArray<TWeakObjectPtr<class AGNHideVolume>> HideVolumesInRange;
 	TWeakObjectPtr<class AGNHideVolume> CurrentHideVolume;
+
+	/** Readable notes whose trigger sphere the pawn is inside. Non-owning, same
+	 *  as the volume lists: a streamed-out note must not keep a stale pointer
+	 *  alive, and IsValid() on every read is what makes that safe. */
+	TArray<TWeakObjectPtr<class AGNNoteActor>> NoteActorsInRange;
 
 	UPROPERTY()
 	bool bHiding = false;
@@ -1710,9 +1776,10 @@ private:
 	 * ⛔ 30, not `FloorContainmentMarginCm` (150), and the difference is a measured
 	 * defect rather than a preference. The rescue point used to be refreshed on
 	 * `!bFalling && Z >= datum - margin`, which asks nothing about whether a floor
-	 * exists under it. On a 360 s packaged night the pawn walked into a gap in the
-	 * park floor at x≈6100 and the guard recorded the frames just after it left the
-	 * ground - still `!bFalling`, still "within the margin" - as SAFE. Restoring
+	 * exists under it. On a packaged night under the then-shipped 360 s clock, the
+	 * pawn walked into a gap in the park floor at x≈6100 and the guard recorded the
+	 * frames just after it left the ground - still `!bFalling`, still "within the
+	 * margin" - as SAFE. Restoring
 	 * there put the pawn back into the void, so the guard re-tripped every 1-2 s:
 	 * 23 `PAWN_BELOW_FLOOR` lines, all with `restore=(6043.9,-2260.1,64.5)` against
 	 * `floor_z=99.4` (`_staging\w53_devnight.log:2007`-`:2048`). A rescue point 35 cm

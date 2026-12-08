@@ -98,10 +98,10 @@ STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
      SM_Home_Roof           17.68              1584       89.6
 
 ------------------------------------------------------------------------------
-[0b] THE 42 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)
+[0b] THE 69 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)
 ------------------------------------------------------------------------------
 
-  L_TowerNight  --  23 actor-slots over 15 meshes, 5 authored slot names
+  L_TowerNight  --  50 actor-slots over 28 meshes, 7 authored slot names
   MESH                     AUTHORED usemtl          ACTORS  SURFACE
   SM_Tower_Ground          GN_Ground_Concrete002        1  8000x8000 cm site slab, 22 cm thick, top face z -22
   SM_TowerPumpHall         GN_Tower_Concrete            1  pump-hall shell, 1160x1030 cm, standing water
@@ -118,7 +118,20 @@ STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
   SM_TowerLampRoom_Glass   GN_Tower_Glass               1  240x240 cm lamp-room glazing, ENTERED
   SM_TowerWindow_Glass     GN_Tower_Glass               1  130x186 cm pane, placed at (0,-146,0)
   SM_WindowGlowPlane       GN_Tower_WindowGlow          1  2x130x180 cm emissive card, collision off
-                           SUBTOTAL                    23
+  SM_Tower_Plinth          GN_Tower_Metal               1  plinth collar, 608 dia x 120, mounted at world z 1600 [D16]
+  SM_Tower_ServicesBracket GN_Tower_Metal               8  services hanger, 8 instances under decks Z0-Z3
+  SM_Tower_ValveWheel      GN_Tower_Metal               3  handwheel, 3 on the Z3 valve gallery
+  SM_Tower_VentCap         GN_Tower_Metal               1  vent cap on the lamp-room roof at world z 2160 [D21]
+  SM_Tower_Winch           GN_Tower_Metal               1  winch on the Z6 roof deck at world z 1980
+  SM_Tower_AntennaMast     M_Tower_Metal                1  lattice aerial on the lamp-room roof at world z 2160
+  SM_Tower_CableDrum       M_Tower_Concrete             2  wooden cable drum, decks Z2 and Z3
+  SM_Tower_CableTray       M_Tower_Metal                2  perforated tray, decks Z2 and Z3
+  SM_Tower_ConduitRun      M_Tower_Metal                2  conduit + 3 saddle clamps, decks Z1 and Z2
+  SM_Tower_Gauge           M_Tower_Metal                2  pressure gauge, 2 on the Z3 valve gallery
+  SM_Tower_Insulator       M_Tower_Concrete             2  shed insulator on the lamp-room roof at world z 2280
+  SM_Tower_SignPlate       M_Tower_Metal                1  blank enamel plate, Z3; the legend is a decal (NEEDS-PHASE-B)
+  SM_Tower_VentLouvre      M_Tower_Metal                1  louvred vent, Z2
+                           SUBTOTAL                    50
 
   L_HomeDawn  --  19 actor-slots over 19 meshes, 19 authored slot names
   MESH                     AUTHORED usemtl          ACTORS  SURFACE
@@ -143,8 +156,8 @@ STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
   SM_Home_Curtain          M_SM_Home_Curtain            1  288x723 cm drape on H6's south window  [FABRIC - see plan 3.4]
                            SUBTOTAL                    19
 
-  TOTAL 42 actor-slots over 34 meshes.
-  The 42 actor-slots live on 34 MESH assets, so the fix is 34 set_material calls:
+  TOTAL 69 actor-slots over 47 meshes.
+  The 69 actor-slots live on 47 MESH assets, so the fix is 47 set_material calls:
   6 actors share SM_TowerLadder, 4 share SM_TowerServiceSlot.  Fixing the MESH slot
   repairs the null FStaticMaterial::MaterialInterface at the source, so the levels need
   no override_materials and no re-save.
@@ -152,24 +165,14 @@ STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
 ------------------------------------------------------------------------------
 [0b-bis] COMPLETENESS  --  tables vs the .obj files on disk, both directions
 ------------------------------------------------------------------------------
-  47 SM_*.obj on disk, 34 in the tables above
-  FAIL  MISSING FROM THE TABLES: SM_Tower_AntennaMast exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_CableDrum exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_CableTray exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_ConduitRun exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_Gauge exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_Insulator exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_Plinth exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_ServicesBracket exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_SignPlate exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_ValveWheel exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_VentCap exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_VentLouvre exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
-  FAIL  MISSING FROM THE TABLES: SM_Tower_Winch exists in E:\GNight\_staging\geo\out but no row covers it -- it would have been left on WorldGridMaterial
+  47 SM_*.obj on disk, 47 in the tables above
+  both directions reconcile over 47 .obj files: 0 on disk uncovered by a row, 0 rows without a file.  Nothing omitted, nothing invented.
 
 ------------------------------------------------------------------------------
 [0b-ter] BORROWED MATERIALS  --  already in the project, read-only, NOT rebuilt here
 ------------------------------------------------------------------------------
+  SM_Home_Ground           /Game/Art/LevelMats/M_Home_Courtyard_Gravel    yes, 13222 B
+  NOTE  SM_Home_Ground uses the project's existing /Game/Art/LevelMats/M_Home_Courtyard_Gravel by reference. This run does not rebuild it and does not write to /Game/Art/LevelMats.
   SM_Tower_Ground          /Game/Art/AC_Concrete002/M_Concrete002_Ground  yes, 12811 B
   NOTE  SM_Tower_Ground uses the project's existing /Game/Art/AC_Concrete002/M_Concrete002_Ground by reference. This run does not rebuild it and does not write to /Game/Art/AC_Concrete002.
 
@@ -534,7 +537,7 @@ STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
      | upgrade to the real Fabric031 2K.
 
 ------------------------------------------------------------------------------
-[0e] SLOT ASSIGNMENT  --  34 meshes, 42 actor-slots
+[0e] SLOT ASSIGNMENT  --  47 meshes, 69 actor-slots
 ------------------------------------------------------------------------------
 
   MESH                     AUTHORED SLOT            MATERIAL                   ACTORS  NOTE
@@ -554,8 +557,21 @@ STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
   SM_TowerLampRoom_Glass   GN_Tower_Glass           M_Tower_Glass_Grime            1  Tower_LampRoomGlass
   SM_TowerWindow_Glass     GN_Tower_Glass           M_Tower_Glass_Grime            1  Tower_ShopWindow_Glass
   SM_WindowGlowPlane       GN_Tower_WindowGlow      M_Tower_WindowGlow             1  Tower_WindowGlowCard
+  SM_Tower_Plinth          GN_Tower_Metal           M_Tower_Concrete               1  Tower_Plinth
+  SM_Tower_ServicesBracket GN_Tower_Metal           M_Tower_Metal                  8  Tower_SvcBr_Z0_L1, Tower_SvcBr_Z0_R1, Tower_SvcBr_Z400_1 ...
+  SM_Tower_ValveWheel      GN_Tower_Metal           M_Tower_Metal                  3  Tower_Valve_Z3_a, Tower_Valve_Z3_b, Tower_Valve_Z3_c
+  SM_Tower_VentCap         GN_Tower_Metal           M_Tower_Metal                  1  Tower_VentCap
+  SM_Tower_Winch           GN_Tower_Metal           M_Tower_Metal                  1  Tower_Winch_Z6
+  SM_Tower_AntennaMast     M_Tower_Metal            M_Tower_Metal                  1  Tower_Antenna
+  SM_Tower_CableDrum       M_Tower_Concrete         M_Tower_Metal                  2  Tower_Drum_Z2, Tower_Drum_Z3
+  SM_Tower_CableTray       M_Tower_Metal            M_Tower_Metal                  2  Tower_Tray_Z2, Tower_Tray_Z3
+  SM_Tower_ConduitRun      M_Tower_Metal            M_Tower_Metal                  2  Tower_Conduit_Z1, Tower_Conduit_Z2
+  SM_Tower_Gauge           M_Tower_Metal            M_Tower_Metal                  2  Tower_Gauge_Z3_a, Tower_Gauge_Z3_b
+  SM_Tower_Insulator       M_Tower_Concrete         M_Tower_Metal                  2  Tower_Insul_a, Tower_Insul_b
+  SM_Tower_SignPlate       M_Tower_Metal            M_Tower_Metal                  1  Tower_Sign_Z3
+  SM_Tower_VentLouvre      M_Tower_Metal            M_Tower_Metal                  1  Tower_Vent_Z2
   --- HOME ---
-  SM_Home_Ground           GN_Ground_Courtyard      M_Home_Courtyard               1  Home_Ground
+  SM_Home_Ground           GN_Ground_Courtyard      M_Home_Courtyard_Gravel        1  Home_Ground
   SM_Home_Roof             M_SM_Home_Roof           M_Home_Roof                    1  Home_Roof
   SM_Home_Walls            M_SM_Home_Walls          M_Home_Walls                   1  Home_Walls
   SM_Home_Ceiling          M_SM_Home_Ceiling        M_Home_Ceiling                 1  Home_Ceiling
@@ -575,9 +591,9 @@ STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
   SM_Home_Glass            M_SM_Home_Glass          M_Home_Glass_Dawn              1  Home_Glass
   SM_Home_Curtain          M_SM_Home_Curtain        M_Home_Curtain_PLACEHOLDER     1  Home_Curtain_H6
 
-  actor-slots covered by the table: 42 of 42
+  actor-slots covered by the table: 69 of 69
 
-  UNASSIGNED (staged for manual placement, NOT counted in the 42):
+  UNASSIGNED (staged for manual placement, NOT counted in the 69):
     M_GN_Glow_Door  -- see [0d]; assigning it to an authored slot would be wrong
 
 ------------------------------------------------------------------------------
@@ -678,7 +694,7 @@ STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor
   halved, per the already-audited rule in ingest_assets.py:733-736.
 
 ==============================================================================
-PREFLIGHT COMPLETE  --  0 warnings, 13 failures
+PREFLIGHT COMPLETE  --  0 warnings, 0 failures
 ==============================================================================
   NOTE  M_SM_Home_Curtain is served by M_Home_Curtain_PLACEHOLDER and is FLAGGED as a placeholder, not fabric. Re-run with --allow-fabric for the real Fabric031 2K.
   NOTE  M_GN_Glow_Door is built and left UNASSIGNED. The home has no authored emissive slot.
@@ -694,9 +710,11 @@ DRY RUN COMPLETE  --  0.4 s
   It makes NO claim about any material slot: stages 5, 5b and 7 need the editor, so a
   dry-run PASS means the sources and the recipe tables agree -- nothing more.
 
-*** 13 FAILURES -- do NOT run --real until they are fixed ***
+Next: give the editor lane this command and nothing else will touch the project
+  UnrealEditor.exe E:\GNight\NightWithGrandpa.uproject `
+    -ExecutePythonScript=E:/GNight/_staging/build/ingest_level_materials.py --real
 
-INGEST_LEVEL_MATERIALS VERDICT: FAIL  mode=DRY exit=1 failures=13 unfilled=0 engine_slots=0 -- dry run: 13 preflight failure(s)
+INGEST_LEVEL_MATERIALS VERDICT: PASS  mode=DRY exit=0 failures=0 unfilled=0 engine_slots=0 -- dry run: 0 warning(s), 0 failures; no slot verdict (stages 5/5b need the editor)
 
   This line is the verdict.  A caller MUST NOT use the exit code of an editor-driven run:
   under -ExecutePythonScript= the exit status is Unreal's, and a host teardown fault after

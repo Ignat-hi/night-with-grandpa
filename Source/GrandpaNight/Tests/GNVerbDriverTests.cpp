@@ -48,19 +48,24 @@
 // Both were re-derived from source in the session that wrote this file. Both are
 // load-bearing, and one of them invalidates a "backup unblock" the plan offers.
 //
-// (a) THE LOW BAND IS 384 s AWAY, NOT 96. The plan multiplies
+// (a) THE LOW BAND IS 384 SECONDS OF BURN AWAY, NOT 96. The plan multiplies
 //     `BatteryLowFraction` 0.20 by `FlashlightBatteryCapacity` 480 to get 96 and
 //     calls it "96 s of lit time". 96 is the CHARGE REMAINING at the band edge.
-//     `GetBatteryBand()` (GNCharacter.cpp:1954-1957, delegating to
-//     `ClassifyBattery` at :1896-1899) tests
-//     `FlashlightBatterySeconds / 480 < 0.20`, i.e. it opens when the charge is
-//     BELOW 96, which from full at `FlashlightBatteryDrainRate` 1.0/s
-//     (GNCharacter.h:864) is `480 - 96` = 384 s. A night is
-//     `6 * RealSecondsPerGameHour` = 360 s. So `bFlickering`
-//     (GNCharacter.cpp:2143) never becomes true in a standard night, the
-//     dying-torch noise at GNCharacter.cpp:2193 NEVER FIRES, and the plan's "hold the torch
-//     for 96 s and get a 0.35 Stalk" DOES NOT EXIST.
-//     `BatteryBandStaysFullAcrossAnEntireNight` below is the falsifiable form.
+//     `GetBatteryBand()` (GNCharacter.cpp:2529, via `ClassifyBattery` at
+//     :2427-2474) tests `FlashlightBatterySeconds / 480 < 0.20`, i.e. it opens
+//     when the charge is BELOW 96, which from full at
+//     `FlashlightBatteryDrainRate` 1.0/s (GNCharacter.h:1077) is `480 - 96` =
+//     384 s. At the pre-P1-2 night length (`6 * RealSecondsPerGameHour` =
+//     6 x 60 = 360 s) that was beyond the night, so `bFlickering` never became
+//     true in a standard night and the dying-torch noise at GNCharacter.cpp:2193
+//     NEVER FIRED. ⛔ SINCE THE 2026-12-08 RETUNE THE NIGHT IS 480 s (6 x 80), so
+//     a torch held from t=0 DOES reach the band at t=384 and the warning is
+//     reachable in the last 96 s - but only by a 384 s hold, which no shipped
+//     verb script has (the longest is 105 s). The plan's "hold the torch for
+//     96 s and get a 0.35 Stalk" STILL DOES NOT EXIST: 96 s of burn leaves 384
+//     units, which is band Full.
+//     `BatteryBandCrossesItsThresholdsInTheLastMinutes` below is the falsifiable
+//     form of every number in this paragraph.
 //
 // (b) `SetListening(true)` FORCES THE FLASHLIGHT OFF (GNCharacter.cpp:1503-1506)
 //     and ends any peek (GNCharacter.cpp:1508-1518). The plan's script lights the torch at t=10,
@@ -272,8 +277,9 @@ namespace GNVerbDriverTestPrivate
 	/** Real seconds at which CHASE_1 opens, read off the CDO rather than
 	 *  restated: `TriggerGameHour * RealSecondsPerGameHour`
 	 *  (GrandpaNightGameMode.h:129 reads the beat's TriggerGameHour; the beat rows
-	 *  are set up in GrandpaNightGameMode.cpp:152-171). A test that typed 60.0f would
-	 *  keep passing if a designer moved the beat to hour 2. */
+	 *  are set up in GrandpaNightGameMode.cpp:152-171). A test that typed the
+	 *  current value would keep passing if a designer moved the beat to hour 2 -
+	 *  and the P1-2 retune (60 -> 80 s/hour) is what that costs when it is typed. */
 	static float ChaseWindowStartSeconds(int32 BeatIndex)
 	{
 		const AGrandpaNightGameMode* const CDO = GetDefault<AGrandpaNightGameMode>();
@@ -726,11 +732,13 @@ bool FGNVerbDriverCrouchIsAssertedPositivelyTest::RunTest(const FString& Paramet
 	}
 	TestTrue(TEXT("the torch record agrees with the engine"), Torch->bStateReadBack);
 
-	// The dying-torch claim is deliberately 0. See the header: at the shipped
-	// drain the low band is 384 s away and a night is 360 s, so quoting 0.35 here
-	// would be quoting something no run can produce.
-	TestEqual(TEXT("the torch verb claims NO noise: the dying-torch 0.35 needs the low "
-				   "band, which is 384 s of burn from full against a 360 s night"),
+	// The dying-torch claim is deliberately 0. See the header: the low band is
+	// 384 s of BURN away, and this hold is 105 s. Since the 2026-12-08 retune the
+	// 480 s night does reach the band - at t=384 - but no beat in the default
+	// script holds a torch that long, so quoting 0.35 here would still be quoting
+	// a state this verb never reaches.
+	TestEqual(TEXT("the torch verb claims NO noise: the dying-torch 0.35 needs 384 s of "
+				   "burn, and this hold is 105 s"),
 		Torch->NoiseLoudness, 0.0f);
 
 	return true;
@@ -969,20 +977,25 @@ bool FGNVerbDriverDefaultScriptRespectsItsConstraintsTest::RunTest(const FString
 }
 
 // ===========================================================================
-// 7. THE BATTERY, IN BANDS - NOT IN EXHAUSTION.
+// 7. THE BATTERY CROSSES EVERY BAND IN THE LAST MINUTES - AND DIES AT DAWN.
 //
-// The trap this file exists partly to defuse: `battery exhausted darkFor=`
-// (GNCharacter.cpp:2101) CANNOT appear in a 360 s night, so a harness that waits
-// for it waits forever and then reports the torch as broken. The band crossing at
-// GNCharacter.cpp:2123 cannot appear either - see correction (a) in the header - and this is
-// the falsifiable form of that claim, asserted against the SHIPPED integrator
-// rather than against arithmetic done in a comment.
+// ⛔ THIS TEST USED TO ASSERT THE OPPOSITE, AND THE P1-2 RETUNE MADE IT FALSE.
+// At 60 s/game-hour the night was 360 s and the capacity is 480 s of burn, so
+// `battery exhausted darkFor=` could not appear in a night and the torch never
+// left band Full: a harness that waited for either waited forever and then
+// reported the torch as broken. Since 2026-12-08 the night is 480 s (6 x 80,
+// owner_rulings_2026-12-08.md #3), so a torch held from t=0 burns down to
+// exactly zero AT dawn: Full until t=384, Low from t=385, Critical from t=457,
+// Empty and exhausted at t=480. Every one of those boundaries is asserted below
+// against the SHIPPED integrator, not against arithmetic done in a comment -
+// and the renamed test is the falsifiable form of the new claim rather than of
+// the one it was written for.
 // ===========================================================================
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNVerbDriverBatteryBandStaysFullAcrossANightTest,
-	"NightWithGrandpa.GNVerbDriver.BatteryBandStaysFullAcrossANight",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNVerbDriverBatteryBandCrossesThresholdsTest,
+	"NightWithGrandpa.GNVerbDriver.BatteryBandCrossesItsThresholdsInTheLastMinutes",
 	GNVerbDriverTestPrivate::GNVerbDriverTestFlags)
 
-bool FGNVerbDriverBatteryBandStaysFullAcrossANightTest::RunTest(const FString& Parameters)
+bool FGNVerbDriverBatteryBandCrossesThresholdsTest::RunTest(const FString& Parameters)
 {
 	using namespace GNVerbDriverTestPrivate;
 
@@ -1008,50 +1021,73 @@ bool FGNVerbDriverBatteryBandStaysFullAcrossANightTest::RunTest(const FString& P
 	TestEqual(TEXT("BeginPlay filled the battery to capacity (GNCharacter.cpp:455)"),
 		Pawn->GetFlashlightBatterySeconds(), Capacity);
 
-	// Light the torch and drain it for a WHOLE night at 1 s per step.
+	// The checkpoints below are transcribed against the shipped 480-unit
+	// capacity; if a designer retunes it, this line fails FIRST and says why.
+	TestEqual(TEXT("the transcription below assumes the shipped 480-unit capacity"),
+		Capacity, 480.0f);
+
+	// Light the torch and drain it at 1 s per step, checking the band at each
+	// boundary the product's own thresholds define (Low 0.20, Critical 0.05).
 	Pawn->SetFlashlight(true);
 	TestTrue(TEXT("the torch lit"), Pawn->IsFlashlightOn());
 
-	for (int32 Step = 0; Step < static_cast<int32>(NightSeconds); ++Step)
+	auto DrainSeconds = [Pawn](int32 Count)
 	{
-		// Public and deliberate (GNCharacter.h:316-334): the one place the battery
-		// changes, exposed so a test can drive it without a world tick.
-		Pawn->UpdateFlashlightBattery(1.0f);
-	}
+		for (int32 Step = 0; Step < Count; ++Step)
+		{
+			// Public and deliberate (GNCharacter.h:316-334): the one place the
+			// battery changes, exposed so a test can drive it without a world tick.
+			Pawn->UpdateFlashlightBattery(1.0f);
+		}
+	};
 
-	const float Left = Pawn->GetFlashlightBatterySeconds();
-
-	// ---- the drain HAPPENED. Without this the three below pass vacuously. ----
-	TestTrue(FString::Printf(
-			TEXT("a whole night of lit torch burned real charge (%.2f left of %.2f) - the "
-				 "drain predicate is `bFlashlightOn || bPeeking` (GNCharacter.cpp:2026) "
-				 "and nothing about it is gated on movement or on noise"),
-			Left, Capacity),
-		Left < Capacity);
-
-	// ---- the correction (a), asserted. ----
-	TestFalse(TEXT("the battery is NOT exhausted after a whole night of continuous "
-				   "burn: 480 units at 1.0/s needs 480 s and a night is 360 s, so "
-				   "`battery exhausted darkFor=` (GNCharacter.cpp:2101) is unreachable "
-				   "in one night and a harness must not wait for it"),
-		Pawn->IsBatteryExhausted());
-
-	TestTrue(FString::Printf(
-			TEXT("the band after a whole night of burn is STILL `full` (value %d), because "
-				 "the low band opens at charge < 20%% of %.0f = %.1f, which from full is "
-				 "%.1f s of burn - more than the %.1f s night. `battery band full -> "
-				 "low` (GNCharacter.cpp:2123) is therefore ALSO unreachable in one standard night, and "
-				 "the dying-torch noise at :2193 never fires"),
-			static_cast<int32>(Pawn->GetBatteryBand()),
-			Capacity, Capacity * 0.20f,
-			Capacity - (Capacity * 0.20f),
-			NightSeconds),
+	// ---- t=384: 96 units left, and the low band opens strictly BELOW 96. ----
+	DrainSeconds(384);
+	TestEqual(TEXT("384 s of burn leaves exactly 96 units"),
+		Pawn->GetFlashlightBatterySeconds(), 96.0f, 0.0f);
+	TestTrue(TEXT("96/480 is still band Full: the low threshold is a strict <, so the "
+				  "edge itself belongs to Full"),
 		Pawn->GetBatteryBand() == EGNBatteryBand::Full);
 
-	// ---- what IS provable in one night, and is what the driver asserts. ----
-	TestTrue(TEXT("the charge value FELL, and that is the flashlight-battery evidence a "
-				  "360 s night can actually carry - not a band crossing"),
-		Left < Capacity && Left > 0.0f);
+	// ---- t=385: the dying-bulb warning fires inside a shipped night for the
+	//      first time - the 480 s retune is what moved this moment inside one. ----
+	DrainSeconds(1);
+	TestTrue(FString::Printf(
+			TEXT("one second later (%.1f units, %.1f %% of capacity) the low band opens - "
+				 "the dying-torch warning at GNCharacter.cpp:2193 is reachable in a "
+				 "standard night, and only since the 480 s retune"),
+			Pawn->GetFlashlightBatterySeconds(),
+			Pawn->GetFlashlightBatteryNormalized() * 100.0f),
+		Pawn->GetBatteryBand() == EGNBatteryBand::Low);
+
+	// ---- t=456: 24 units = exactly 0.05, still Low; t=457 is Critical. ----
+	DrainSeconds(456 - 385);
+	TestEqual(TEXT("456 s of burn leaves exactly 24 units"),
+		Pawn->GetFlashlightBatterySeconds(), 24.0f, 0.0f);
+	TestTrue(TEXT("24/480 is exactly the Critical threshold, also a strict <, so this "
+				  "instant is still Low"),
+		Pawn->GetBatteryBand() == EGNBatteryBand::Low);
+
+	DrainSeconds(1);
+	TestTrue(TEXT("457 s of burn is Critical"),
+		Pawn->GetBatteryBand() == EGNBatteryBand::Critical);
+
+	// ---- t=480: zero units, Empty, and the hard cutoff latches. ----
+	DrainSeconds(480 - 457);
+	const float Left = Pawn->GetFlashlightBatterySeconds();
+	TestEqual(TEXT("a whole night of lit torch ends at exactly zero charge"),
+		Left, 0.0f, 0.0f);
+	TestTrue(TEXT("the band at zero is Empty"),
+		Pawn->GetBatteryBand() == EGNBatteryBand::Empty);
+	TestTrue(FString::Printf(
+			TEXT("the exhaustion latch is SET at dawn: 480 units at 1.0/s is exactly the "
+				 "%.1f s night, so the torch dies at 6:00 and `battery exhausted "
+				 "darkFor=` (GNCharacter.cpp:2674) is a reachable line in a standard "
+				 "night - the pre-retune test asserted the reverse"),
+			NightSeconds),
+		Pawn->IsBatteryExhausted());
+	TestFalse(TEXT("and the torch was force-cut by the hard cutoff rather than left on"),
+		Pawn->IsFlashlightOn());
 
 	// ---- and the pure model agrees with the stepped one. ----
 	const float Modelled = AGNCharacter::IntegrateBatteryCharge(

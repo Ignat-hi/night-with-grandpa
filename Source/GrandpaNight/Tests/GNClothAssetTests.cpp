@@ -1094,6 +1094,93 @@ bool FGNClothSimSheetProvenanceTest::RunTest(const FString& Parameters)
 	}
 	else
 	{
+		// ---- THE COUNTS, as a real cross-check rather than a comment ---------------------
+		// w17, Q3 of _staging/roadmap/cloth_review_four_questions_2026-12-08.md: the
+		// sidecar's counts.verts_used / counts.tris were quoted in comments (the derivation
+		// table above test 8, and the 2026-11-22 re-pin note) and never asserted, so
+		// "source, sidecar and import all agree" was prose. The author cross-checks the
+		// sidecar against the FBX's DECLARED counts (GNClothCollectionAuthor.cpp:5226-5247);
+		// this closes the other half by checking the sidecar against the LIVE asset. A
+		// mismatch means the sidecar describes a different sheet than the asset was built
+		// from -- exactly the drift a re-pin absorbs silently when the numbers are only
+		// written down.
+		{
+			const TSharedPtr<FJsonObject>* CountsObj = nullptr;
+			bool bHaveCounts = Root->TryGetObjectField(TEXT("counts"), CountsObj) &&
+			                   CountsObj && CountsObj->IsValid();
+			int32 SidecarVertsUsed = -1;
+			int32 SidecarTris = -1;
+			if (!bHaveCounts)
+			{
+				AddError(TEXT("the sidecar has no counts object, so the vertex/triangle counts "
+				              "the derivation table quotes cannot be cross-checked against the "
+				              "asset. A sidecar whose counts are unreadable cannot say which sheet "
+				              "was built."));
+			}
+			else
+			{
+				double VertsUsed = 0.0;
+				double Tris = 0.0;
+				if (!(*CountsObj)->TryGetNumberField(TEXT("verts_used"), VertsUsed) ||
+				    !(*CountsObj)->TryGetNumberField(TEXT("tris"), Tris))
+				{
+					AddError(TEXT("the sidecar's counts object is missing verts_used and/or tris. "
+					              "Without them the three-way agreement (sheet -> sidecar -> "
+					              "import) is unverified prose."));
+				}
+				else
+				{
+					SidecarVertsUsed = FMath::RoundToInt32(VertsUsed);
+					SidecarTris = FMath::RoundToInt32(Tris);
+				}
+			}
+			if (bHaveCounts && SidecarVertsUsed >= 0 && SidecarTris >= 0)
+			{
+				UChaosClothAsset* const CountsAsset = LoadChecked<UChaosClothAsset>(
+					*this, TEXT("cloth asset"), kClothAssetPath);
+				if (CountsAsset == nullptr)
+				{
+					return false;
+				}
+				int32 AssetSimVerts2D = 0;
+				int32 AssetSimFaces = 0;
+				for (const TSharedRef<const FManagedArrayCollection>& C : ConstColls(CountsAsset))
+				{
+					UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+					AssetSimVerts2D += F.GetNumSimVertices2D();
+					AssetSimFaces += F.GetNumSimFaces();
+				}
+				AddInfo(FString::Printf(
+					TEXT("counts: sidecar verts_used=%d tris=%d, asset sim2D=%d simFaces=%d"),
+					SidecarVertsUsed, SidecarTris, AssetSimVerts2D, AssetSimFaces));
+				if (AssetSimVerts2D <= 0 || AssetSimFaces <= 0)
+				{
+					AddError(TEXT("the asset reports no sim topology, so the counts comparison "
+					              "would compare the sidecar against nothing and report a clean "
+					              "run. Failing loudly instead."));
+				}
+				if (SidecarVertsUsed != AssetSimVerts2D)
+				{
+					AddError(FString::Printf(
+						TEXT("the sidecar records counts.verts_used=%d but the asset's 2D sim "
+						     "mesh has %d vertices. The sidecar is generated from the same "
+						     "source art as the sheet and the author cross-checks it against the "
+						     "FBX's declared counts, so a disagreement means one of the three "
+						     "was regenerated without the others -- the derivation table's "
+						     "numbers describe a different sheet than the asset renders."),
+						SidecarVertsUsed, AssetSimVerts2D));
+				}
+				if (SidecarTris != AssetSimFaces)
+				{
+					AddError(FString::Printf(
+						TEXT("the sidecar records counts.tris=%d but the asset's sim mesh has %d "
+						     "faces. See the verts_used message: this is the sheet / sidecar / "
+						     "import chain disagreeing about which garment was built."),
+						SidecarTris, AssetSimFaces));
+				}
+			}
+		}
+
 		const TSharedPtr<FJsonObject>* Predicted = nullptr;
 		if (!Root->TryGetObjectField(TEXT("bounds_cm_predicted"), Predicted) || !Predicted ||
 		    !Predicted->IsValid())
@@ -1299,30 +1386,101 @@ bool FGNClothSimSheetProvenanceTest::RunTest(const FString& Parameters)
 			// and the values on the lines below, so anything after the bracket on the same
 			// line means the generator re-minified.
 			{
+				// ⛔ OBJECT-SCOPED (w17, Q2 of the 2026-12-08 cloth review). The tripwire used
+				// to scan every line of the FILE for `"x": [`, and the sidecar carries TWO
+				// objects with that key shape: bounds_m (sidecar :40-53) and
+				// bounds_cm_predicted (:54-67). A compact reformat of bounds_m -- an object
+				// the numeric gate above never reads -- therefore turned this test RED while
+				// its own message said the change was harmless. The scan below is anchored to
+				// the bounds_cm_predicted object by brace matching, so only the object the
+				// test actually reads can flip this verdict.
 				const TCHAR* const TripwireAxis[3] = { TEXT("x"), TEXT("y"), TEXT("z") };
-				TArray<FString> Lines;
-				Raw.ParseIntoArrayLines(Lines, /*bCullEmpty*/ false);
-				for (const TCHAR* Axis : TripwireAxis)
+				const FString ObjectKey = TEXT("\"bounds_cm_predicted\"");
+				const FString OpenBrace = TEXT("{");
+				int32 ObjectBegin = INDEX_NONE;
+				int32 ObjectEnd = INDEX_NONE;
+				const int32 KeyAt = Raw.Find(ObjectKey, ESearchCase::CaseSensitive);
+				if (KeyAt != INDEX_NONE)
 				{
-					const FString Head = FString::Printf(TEXT("\"%s\": ["), Axis);
-					for (const FString& Line : Lines)
+					const int32 OpenAt = Raw.Find(OpenBrace, ESearchCase::CaseSensitive,
+					                              ESearchDir::FromStart, KeyAt);
+					if (OpenAt != INDEX_NONE)
 					{
-						const FString Trimmed = Line.TrimStartAndEnd();
-						if (!Trimmed.StartsWith(Head))
+						// Brace-match the object, skipping over string literals so a brace in
+						// a note cannot close it early. Layout-independent on purpose: this is
+						// the check that must still see the object after a reformat.
+						int32 Depth = 0;
+						bool bInString = false;
+						for (int32 I = OpenAt; I < Raw.Len(); ++I)
 						{
-							continue;
+							const TCHAR Ch = Raw[I];
+							if (bInString)
+							{
+								if (Ch == TEXT('\\')) { ++I; continue; }
+								if (Ch == TEXT('"')) { bInString = false; }
+								continue;
+							}
+							if (Ch == TEXT('"')) { bInString = true; continue; }
+							if (Ch == TEXT('{'))
+							{
+								++Depth;
+							}
+							else if (Ch == TEXT('}'))
+							{
+								--Depth;
+								if (Depth == 0)
+								{
+									ObjectBegin = OpenAt;
+									ObjectEnd = I + 1;
+									break;
+								}
+							}
 						}
-						const FString Tail = Trimmed.Mid(Head.Len()).TrimStartAndEnd();
-						if (!Tail.IsEmpty() && Tail[0] != TEXT(']'))
+					}
+				}
+				if (ObjectBegin == INDEX_NONE || ObjectEnd == INDEX_NONE)
+				{
+					AddError(TEXT("the layout tripwire could not locate the bounds_cm_predicted "
+					              "object in the raw sidecar text, even though the JSON above "
+					              "parsed. That is a defect in the tripwire, not in the sidecar -- "
+					              "the layout check is now blind."));
+				}
+				else
+				{
+					const FString ObjectText = Raw.Mid(ObjectBegin, ObjectEnd - ObjectBegin);
+					for (const TCHAR* Axis : TripwireAxis)
+					{
+						const FString Head = FString::Printf(TEXT("\"%s\": ["), Axis);
+						int32 At = ObjectText.Find(Head, ESearchCase::CaseSensitive);
+						while (At != INDEX_NONE)
 						{
-							AddError(FString::Printf(
-								TEXT("the sidecar now contains the COMPACT form for \"%s\" "
-								     "(values on the same line as the key). This test reads "
-								     "the JSON, not the layout, so this is harmless -- but it "
-								     "means the generator's formatting changed, and any other "
-								     "check that greps for compact JSON has just gone quietly "
-								     "false. Offending line: %s"),
-								Axis, *Trimmed.Left(160)));
+							// The character run after this bracket ON ITS OWN LINE. The pretty
+							// form leaves it empty (values start on the next line); anything
+							// else means the generator re-minified.
+							int32 LineEnd = At + Head.Len();
+							while (LineEnd < ObjectText.Len() &&
+							       ObjectText[LineEnd] != TEXT('\n') &&
+							       ObjectText[LineEnd] != TEXT('\r'))
+							{
+								++LineEnd;
+							}
+							const FString Tail = ObjectText.Mid(At + Head.Len(),
+							                                    LineEnd - (At + Head.Len()))
+							                         .TrimStartAndEnd();
+							if (!Tail.IsEmpty() && Tail[0] != TEXT(']'))
+							{
+								AddError(FString::Printf(
+									TEXT("the sidecar now contains the COMPACT form for \"%s\" "
+									     "inside bounds_cm_predicted (values on the same line as "
+									     "the key). This test reads the JSON, not the layout, so "
+									     "the bounds gate above still holds -- but the generator's "
+									     "formatting changed, and any other check that greps for "
+									     "compact JSON has just gone quietly false. Offending "
+									     "text: %s"),
+									Axis, *ObjectText.Mid(At, 160).TrimStartAndEnd()));
+							}
+							At = ObjectText.Find(Head, ESearchCase::CaseSensitive,
+							                     ESearchDir::FromStart, At + Head.Len());
 						}
 					}
 				}
@@ -1335,23 +1493,64 @@ bool FGNClothSimSheetProvenanceTest::RunTest(const FString& Parameters)
 		AddError(TEXT("the sidecar contains a cloth-asset flag; it is supposed to describe "
 		              "geometry only."));
 	}
-	if (!Raw.Contains(TEXT("\"fully_pinned\"")))
+	// The three sidecar facts below used to be whole-file `Raw.Contains` checks, and Q2 of
+	// the 2026-12-08 cloth review measured why that is a defect: the `"nonmanifold_edges": 0`
+	// substring is satisfied only by today's exact spacing, so a reformat to
+	// `"nonmanifold_edges":0` FAILED this test with "the sheet reports non-manifold edges" --
+	// naming a sheet defect for a layout change. They are read through the parsed JSON now,
+	// so each verdict follows the VALUE, not the formatting. (The `is_chaos_cloth_asset`
+	// check above stays a raw substring on purpose: it asserts ABSENCE of a key name, which
+	// no reformat can fake. If the parse above failed, it has already failed the test and
+	// these reads are skipped rather than cascading.)
+	if (Root.IsValid())
 	{
-		AddError(TEXT("the sidecar has no fully_pinned count; the pin mask cannot be verified."));
-	}
-	if (!Raw.Contains(TEXT("AUTHORED IN-PROJECT")))
-	{
+		double FullyPinned = 0.0;
+		if (!Root->TryGetNumberField(TEXT("fully_pinned"), FullyPinned))
+		{
+			AddError(TEXT("the sidecar has no numeric fully_pinned count; the pin mask cannot "
+			              "be verified."));
+		}
+		else
+		{
+			// Reported, not asserted: the sidecar counts EXACT zeros while the asset test's
+			// `kinematic=` counter admits vertices on the pin ramp (review, 2026-12-08), so
+			// the two are different quantities and comparing them would invent a defect.
+			AddInfo(FString::Printf(TEXT("fully_pinned = %d (sidecar's own exact-zero count)"),
+			                        FMath::RoundToInt32(FullyPinned)));
+		}
+
 		// Provenance is a hard requirement in this project (WAVE_BRIEF section 5): a free
 		// giveaway under a marketplace EULA is still a licence, and the licence is read
 		// BEFORE insertion, not after.
-		AddError(TEXT("the sidecar carries no licence line. If this sheet ever stops being "
-		              "authored in-project, the licence must be recorded here before the asset "
-		              "is rebuilt, not after."));
-	}
-	if (!Raw.Contains(TEXT("\"nonmanifold_edges\": 0")))
-	{
-		AddError(TEXT("the sheet reports non-manifold edges. A cloth sheet with a non-manifold "
-		              "edge has no consistent interior and the solver will not converge."));
+		FString Licence;
+		if (!Root->TryGetStringField(TEXT("licence"), Licence))
+		{
+			AddError(TEXT("the sidecar carries no licence field. If this sheet ever stops "
+			              "being authored in-project, the licence must be recorded here before "
+			              "the asset is rebuilt, not after."));
+		}
+		else if (!Licence.Contains(TEXT("AUTHORED IN-PROJECT")))
+		{
+			AddError(TEXT("the sidecar's licence no longer records AUTHORED IN-PROJECT. If this "
+			              "sheet ever stops being authored in-project, the licence must be "
+			              "recorded here before the asset is rebuilt, not after."));
+		}
+
+		double NonManifoldEdges = -1.0;
+		if (!Root->TryGetNumberField(TEXT("nonmanifold_edges"), NonManifoldEdges))
+		{
+			AddError(TEXT("the sidecar has no numeric nonmanifold_edges field, so the sheet "
+			              "cannot be stated manifold. A missing field and a non-zero count are "
+			              "different facts and get different messages."));
+		}
+		else if (NonManifoldEdges != 0.0)
+		{
+			AddError(FString::Printf(
+				TEXT("the sheet reports %d non-manifold edge(s). A cloth sheet with a "
+				     "non-manifold edge has no consistent interior and the solver will not "
+				     "converge."),
+				FMath::RoundToInt32(NonManifoldEdges)));
+		}
 	}
 	return true;
 }
@@ -1933,7 +2132,7 @@ bool FGNClothRenderMeshIsPopulatedAndSkinnedTest::RunTest(const FString& Paramet
 	// RE-PINNED 2026-11-22 for the v4 garment. This pair is a CHANGE DETECTOR, not a defect
 	// gate -- which is why re-pinning is the right maintenance and why it is written down.
 	// The sheet was regenerated from the widened garment by
-	// _staging/gen_cloak_cloth_sim_from_cape.py: 5 198 verts / 9 258 tris, 1 component,
+	// _staging/geo/gen_cloak_cloth_sim_from_cape.py: 5 198 verts / 9 258 tris, 1 component,
 	// 39/39 checks passed, and the sidecar it wrote agrees (`counts.verts_used` 5198,
 	// `counts.tris` 9258, _staging/geo/GN_CloakCloth_sim.pin.json). The asset's own
 	// authoring census read back the same pair (5198 / 9258), so source, sidecar and import
@@ -3131,13 +3330,19 @@ bool FGNClothSimStaysFiniteAndSeatedTest::RunTest(const FString& Parameters)
 	// torn/untethered subset, a majority means a global frame/scale failure.
 	int32 WorstBeyond3m = 0;
 	float WorstFarCm = 0.f;
-	// Kinematic-follow check: the ~256 kinematic (pinned) particles must track
-	// the body 1:1. Snapshot first-sample positions, compare at the last
-	// sample: how many particles moved ~6 m with the actor vs ~0 m? If NONE
-	// track the walk, even the bone-follow is broken (mapping/reference-frame
-	// fault); if ~256 track it, the frame is fine and only the free particles
-	// diverge (solver/tether fault). Same space both ends, so the comparison is
-	// frame-safe whatever space the sim uses.
+	// Sim-space motion split, plus the frame caveat that keeps it honest: the
+	// instance read is PRE-transform / reference-bone-local (see the frame note
+	// above), so actor translation (0 .. +149 cm at the walk peak) never moves
+	// a sampled position. The live reading on a HEALTHY sheet is therefore
+	// `follow: tracked=0 frozen=5198 of 5198` (w9_final2:3960). The text here
+	// used to call tracked=0 "even the bone-follow is broken (mapping /
+	// reference-frame fault)" -- it is not: a reference-bone-local read cannot
+	// track a translated actor, so 0 is the EXPECTED reading of a correct
+	// frame. What the counters DO report is particle motion WITHIN the sim
+	// frame between the first sample (T=0) and the walk-peak sample (T=450):
+	// >100 cm means flung that far in sim space (a torn/untethered subset),
+	// <10 cm means at rest. Nothing is gated on them -- both are AddInfo in
+	// the follow block below.
 	TArray<FVector> FirstPositions;
 	TArray<FVector> PeakPositions;
 	TArray<FVector> PeakFlat;

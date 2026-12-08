@@ -688,9 +688,9 @@ bool FGNVerbDriverFallGuardIgnoresAJumpAndASmallDropTest::RunTest(const FString&
 	// The margin's VALUE cannot be asserted against the product's own fall-death
 	// tolerance, and the reason is worth recording because it is a measurement and
 	// not a shrug: `FallDeathHeight` is `private` in `AGNCharacter`
-	// (GNCharacter.h:1077 opens `private`, :1325 declares it) and has NO public
+	// (GNCharacter.h:1357 opens `private`, :1690 declares it) and has NO public
 	// getter - zero `Fall` members in the whole `public` section, measured this
-	// session. `WalkSpeed` and `SprintSpeed` are `protected` at :941 and :953, so
+	// session. `WalkSpeed` and `SprintSpeed` are `protected` at :1154 and :1166, so
 	// the same applies to them. A test that typed 150.0f here and called it
 	// "matches FallDeathHeight" would be asserting a number with two owners, one of
 	// them a comment - the exact failure GNVerbDriver.h documents on

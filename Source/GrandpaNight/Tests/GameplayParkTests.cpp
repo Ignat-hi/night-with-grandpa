@@ -1005,12 +1005,12 @@ bool FGNParkObjectiveIsATenthOfTheNightTest::RunTest(const FString& Parameters)
 			"corridors are longer (gate->plaza 1150 cm [art_pass_park_v2_plan.txt:83-84]; the spawn now sits "
 			"IN the doorway, so there is no playerstart->gate leg at all). "
 			"At WalkSpeed %.0f cm/s that is %.1f s of walking against a %.0f s night (6 h x "
-			"RealSecondsPerGameHour %.0f [GrandpaNightGameMode.h:416]) = %.1f %%. A player who never stops wins "
+			"RealSecondsPerGameHour %.0f [GrandpaNightGameMode.h:516]) = %.1f %%. A player who never stops wins "
 			"in under a minute; a careful player who hides and waits for him to pass still finishes inside minute "
 			"two. The clock has nothing to measure. AND THE WIN IS STILL THE CLOCK: "
-			"GrandpaNightGameMode.cpp:1747-1767 awards a result on `if (CurrentGameHour >= 6.0f) "
+			"GrandpaNightGameMode.cpp:1875-1899 awards a result on `if (CurrentGameHour >= 6.0f) "
 			"ResolveWin(\"dawn_timer\")` with no per-level location test, and there is no bClockAwardsWin and "
-			"no AwardNightSurvived() anywhere in the module. EvaluateDawnGate (:2074) now refuses a win when no "
+			"no AwardNightSurvived() anywhere in the module. EvaluateDawnGate (:2206) now refuses a win when no "
 			"live player is present, so an empty world can no longer 'survive' - but a live player who waits out "
 			"the clock still wins without reaching the entrance, against GDD.md:93 and :97 which both say the "
 			"park is won by reaching it. See Phase-B patch proposal P1."),
@@ -1048,11 +1048,13 @@ bool FGNParkObjectiveIsATenthOfTheNightTest::RunTest(const FString& Parameters)
 // loudest thing in the game, 1.65, audible to 6600 cm, which is 256.8 % of this
 // park's short axis, and it is reachable only while a beat is open.
 //
-// The park has one beat row, 20 s long, and the night is 360 s. So the top of
-// the GDD's risk gradient - «Бег (Shift) - на 120 м, почти самоубийство» -
-// exists for 5.6 % of the night. A player who never triggers the beat never
-// hears the game's own warning that sprinting is fatal, and the whole loudness
-// ladder collapses to two rungs (crouch, walk) for 94 % of the level.
+// The park's live schedule sums 46 s across its two beat rows (20 s CHASE_1 +
+// 26 s CHASE_2, GrandpaNightGameMode.cpp:156/:167), and the night is 480 s
+// (6 x 80). So the top of the GDD's risk gradient - «Бег (Shift) - на 120 м,
+// почти самоубийство» - exists for 9.6 % of the night. A player who never
+// triggers a beat never hears the game's own warning that sprinting is fatal,
+// and the whole loudness ladder collapses to two rungs (crouch, walk) for the
+// other 90 % of the level.
 // =========================================================================
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNParkSprintIsReachableOnlyInsideABeatTest,
@@ -1116,10 +1118,13 @@ bool FGNParkSprintIsReachableOnlyInsideABeatTest::RunTest(const FString& Paramet
 	// in the project specifies a maximum fraction of the night, GDD.md only
 	// scopes sprint to chases («стамина-спринт (Shift только в chase)»,
 	// GDD.md:231), and the GDD's own banner figure of "20 s of 360" (GDD.md:57)
-	// is STALE - it predates CHASE_2 being given a duration, and the live CDO
-	// now sums 20 + 26 = 46 s = 12.8 %. So the bound was invented by the test
-	// lane, and it disagreed with the code by 2.8 points, which is a tuning
-	// argument dressed as a design assertion.
+	// is STALE twice over - it predates CHASE_2 being given a duration, and it
+	// predates the P1-2 retune to 6 x 80 = 480 s. At the old 360 s night the
+	// live CDO summed 20 + 26 = 46 s = 12.8 %, 2.8 points over the invented
+	// bound; at the shipped 480 s the same 46 s is 9.6 %, i.e. the bound now
+	// passes only because the night got longer. That is exactly the problem: a
+	// number that swings with an unrelated retune is a tuning argument dressed
+	// as a design assertion.
 	//
 	// What IS load-bearing and design-derived, asserted here instead:
 	//   1. GDD.md:231-232 defines exactly two chase beats, CHASE_1 (YardSprint)
@@ -1303,7 +1308,7 @@ bool FGNParkFootstepCadenceIsHumanTest::RunTest(const FString& Parameters)
 	// GNCharacter.cpp:518 emits a step every FootstepIntervalDistance CENTIMETRES
 	// travelled, and only while velocity > 40 cm/s. So the cadence in seconds is
 	// interval / speed, and the interval is ONE constant for every gait
-	// (GNCharacter.h:1309) - which is why the steps-per-metre rate is identical
+	// (GNCharacter.h:1674) - which is why the steps-per-metre rate is identical
 	// for walking and crouching and only the loudness differs. That is a real
 	// property of the design, and the reason a crouch is 2.22x quieter PER METRE
 	// rather than per second.
@@ -1340,7 +1345,7 @@ bool FGNParkFootstepCadenceIsHumanTest::RunTest(const FString& Parameters)
 		SprintStepSeconds < WalkStepSeconds && SprintStepSeconds >= 0.15f);
 
 	ParkFinding(*this, FString::Printf(
-		TEXT("Footstep cadence. Interval %.0f cm, one constant for every gait (GNCharacter.h:1309, consumed at "
+		TEXT("Footstep cadence. Interval %.0f cm, one constant for every gait (GNCharacter.h:1674, consumed at "
 			"GNCharacter.cpp:518 above a 40 cm/s velocity floor). Walk %.0f cm/s -> %.2f s/step (%.0f "
 			"steps/min); sprint %.0f cm/s -> %.2f s/step (%.0f steps/min). Steps per METRE is 1/%.0f for both, "
 			"which is why crouching is a loudness multiplier and not a rate change. Crouch SPEED is not a "

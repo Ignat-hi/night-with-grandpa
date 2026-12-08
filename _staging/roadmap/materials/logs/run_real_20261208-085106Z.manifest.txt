@@ -1,0 +1,16 @@
+stamp=20261208-085106Z
+result=FAIL
+fabric=on
+nullrhi=true
+copy_log=E:\GNight\_staging\roadmap\materials\logs\copy_reports_20261208-085106Z.log
+preflight_log=E:\GNight\_staging\roadmap\materials\logs\run_real_preflight_20261208-085106Z.log
+ingest_log=E:\GNight\_staging\roadmap\materials\logs\ingest_real_20261208-085106Z.log
+ingest_log_copy=E:\GNight\_staging\roadmap\materials\logs\ingest_real_20261208-085106Z.log.copy
+ingest_verdict=INGEST_LEVEL_MATERIALS VERDICT: FAIL  mode=REAL exit=1 failures=28 unfilled=0 engine_slots=0 -- self-check FAILED on 3 item(s): stage 5 did NOT run (--skip-materials, or stages 3/4 failed) -- every material slot in these two levels is UNVERIFIED by this run; stage 5b (the /Engine/ sentinel) did NOT run -- no slot was checked against the engine default, which is the check that would have caught the 2026-09-29 WorldGridMaterial defect; 28 recorded failure(s) in total
+ingest_pass=False
+dump_log=E:\GNight\_staging\roadmap\materials\logs\slot_dump_20261208-085106Z.log
+dump_log_copy=E:\GNight\_staging\roadmap\materials\logs\slot_dump_20261208-085106Z.log.copy
+dump_verdict=SLOT_DUMP VERDICT: PASS levels=4/4 mesh_assets=48 pipeline=47/47 actor_slots=762 engine=45 null=176 mismatch=7 unreadable=0 problems=0
+dump_conformance=SLOT_DUMP CONFORMANCE: NOT-YET scope=L_TowerNight+L_HomeDawn mesh_engine=0 mesh_null=0 pipeline_mismatch=7 pipeline_slot0_read=47/47 affected_engine=6 affected_null=0 affected_mismatch=9 override_engine=0
+dump_pass=True
+conformance_pass=False

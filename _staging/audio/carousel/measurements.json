@@ -1,0 +1,283 @@
+{
+ "ceiling_enforced_dbtp": -5.0,
+ "files": [
+  {
+   "file": "Carousel_SpinUp.wav",
+   "path": "E:\\GNight\\Audio\\Candidates\\Carousel\\Carousel_SpinUp.wav",
+   "sample_rate": 48000,
+   "channels": 1,
+   "bit_depth": 16,
+   "frames": 144000,
+   "duration_s": 3.0,
+   "sample_peak_dbfs": -12.208200137670126,
+   "rms_dbfs": -22.102451449169518,
+   "true_peak_dbtp_16x": -12.207927757861974,
+   "integrated_lufs": -29.49855961897423,
+   "lufs_blocks": 27,
+   "dc_offset": 3.832075330946181e-06,
+   "dc_frac_of_peak": 1.5625864166804935e-05,
+   "clipped_samples": 0,
+   "transient_events_creak_band": [
+    [
+     0.34289583333333334,
+     0.0
+    ],
+    [
+     1.342875,
+     -5.6494806605177414
+    ],
+    [
+     2.345,
+     -1.0470219972135861
+    ]
+   ]
+  },
+  {
+   "file": "Carousel_Running.wav",
+   "path": "E:\\GNight\\Audio\\Candidates\\Carousel\\Carousel_Running.wav",
+   "sample_rate": 48000,
+   "channels": 1,
+   "bit_depth": 16,
+   "frames": 384000,
+   "duration_s": 8.0,
+   "sample_peak_dbfs": -9.990073826043034,
+   "rms_dbfs": -22.00026023336678,
+   "true_peak_dbtp_16x": -9.856991554372193,
+   "integrated_lufs": -28.368848569783665,
+   "lufs_blocks": 77,
+   "dc_offset": 0.0004141847292582194,
+   "dc_frac_of_peak": 0.0013082711787481525,
+   "clipped_samples": 0,
+   "loop": {
+    "seam_abs": 0.014862060546875,
+    "seam_db_rel_peak": -26.56834564885864,
+    "seam_percentile_of_adjacent_deltas": 73.75826499548175,
+    "adjacent_median": 0.008819580078125,
+    "adjacent_p999": 0.048919677734375,
+    "adjacent_max": 0.091644287109375
+   },
+   "creak_events": [
+    [
+     0.49514583333333334,
+     -4.205272618759322
+    ],
+    [
+     1.504875,
+     -0.5191198181772454
+    ],
+    [
+     2.4836458333333336,
+     -1.9427480809304032
+    ],
+    [
+     3.519041666666667,
+     -4.2572404771853805
+    ],
+    [
+     4.488333333333333,
+     -1.209820563788332
+    ],
+    [
+     5.504875,
+     -1.0222666842383579
+    ],
+    [
+     6.4796458333333335,
+     -3.6242469632172893
+    ],
+    [
+     7.5052916666666665,
+     0.0
+    ]
+   ],
+   "creak_band": "1.4-2.25 kHz analytic envelope, 20 ms smoothing, -12 dB floor, 0.6 s min gap",
+   "creak_intervals_s": [
+    1.01,
+    0.979,
+    1.035,
+    0.969,
+    1.017,
+    0.975,
+    1.026
+   ]
+  },
+  {
+   "file": "Carousel_Stop.wav",
+   "path": "E:\\GNight\\Audio\\Candidates\\Carousel\\Carousel_Stop.wav",
+   "sample_rate": 48000,
+   "channels": 1,
+   "bit_depth": 16,
+   "frames": 144000,
+   "duration_s": 3.0,
+   "sample_peak_dbfs": -8.85371027817935,
+   "rms_dbfs": -22.024921049870674,
+   "true_peak_dbtp_16x": -8.65969962179032,
+   "integrated_lufs": -37.23989189264972,
+   "lufs_blocks": 21,
+   "dc_offset": 2.074347601996528e-06,
+   "dc_frac_of_peak": 5.7486656141933544e-06,
+   "clipped_samples": 0,
+   "transient_events_creak_band": [
+    [
+     0.012166666666666666,
+     0.0
+    ]
+   ]
+  },
+  {
+   "file": "Carousel_HorseCreak.wav",
+   "path": "E:\\GNight\\Audio\\Candidates\\Carousel\\Carousel_HorseCreak.wav",
+   "sample_rate": 48000,
+   "channels": 1,
+   "bit_depth": 16,
+   "frames": 72000,
+   "duration_s": 1.5,
+   "sample_peak_dbfs": -6.500123505060556,
+   "rms_dbfs": -27.35967074545198,
+   "true_peak_dbtp_16x": -6.156929476074339,
+   "integrated_lufs": -24.524180258121273,
+   "lufs_blocks": 7,
+   "dc_offset": 2.2666083441840276e-05,
+   "dc_frac_of_peak": 4.7905200091732594e-05,
+   "clipped_samples": 0,
+   "transient_events_creak_band": [
+    [
+     0.27625,
+     0.0
+    ]
+   ]
+  },
+  {
+   "file": "Carousel_OrganStrain.wav",
+   "path": "E:\\GNight\\Audio\\Candidates\\Carousel\\Carousel_OrganStrain.wav",
+   "sample_rate": 48000,
+   "channels": 1,
+   "bit_depth": 16,
+   "frames": 288000,
+   "duration_s": 6.0,
+   "sample_peak_dbfs": -6.4264854639901685,
+   "rms_dbfs": -23.911263627990962,
+   "true_peak_dbtp_16x": -6.38789133652855,
+   "integrated_lufs": -24.0751920982082,
+   "lufs_blocks": 55,
+   "dc_offset": -7.184028625488282e-06,
+   "dc_frac_of_peak": 1.5055400997697621e-05,
+   "clipped_samples": 0,
+   "transient_events_creak_band": [
+    [
+     0.22275,
+     0.0
+    ],
+    [
+     1.0747291666666667,
+     -8.260383234383424
+    ],
+    [
+     1.878875,
+     -6.080121583225781
+    ],
+    [
+     3.3905625,
+     -10.699445042425793
+    ],
+    [
+     4.7850625,
+     -13.272423653951957
+    ],
+    [
+     5.99,
+     -14.012797056240307
+    ]
+   ]
+  },
+  {
+   "file": "Carousel_Running.delivery-mix.wav",
+   "path": "E:\\GNight\\Audio\\Candidates\\Carousel\\Carousel_Running.delivery-mix.wav",
+   "sample_rate": 48000,
+   "channels": 1,
+   "bit_depth": 16,
+   "frames": 384000,
+   "duration_s": 8.0,
+   "sample_peak_dbfs": -9.869509596993156,
+   "rms_dbfs": -22.00307816366635,
+   "true_peak_dbtp_16x": -9.736403281518415,
+   "integrated_lufs": -28.865316227945648,
+   "lufs_blocks": 77,
+   "dc_offset": 0.0002473885218302409,
+   "dc_frac_of_peak": 0.000770646172006211,
+   "clipped_samples": 0,
+   "loop": {
+    "seam_abs": 0.015106201171875,
+    "seam_db_rel_peak": -26.54738512352983,
+    "seam_percentile_of_adjacent_deltas": 74.36920408646898,
+    "adjacent_median": 0.008880615234375,
+    "adjacent_p999": 0.04864501953125,
+    "adjacent_max": 0.092926025390625
+   },
+   "creak_events": [
+    [
+     0.011041666666666667,
+     -2.660230977488578
+    ],
+    [
+     0.6760416666666667,
+     -2.47043415259244
+    ],
+    [
+     1.3421875,
+     -6.812681822960554
+    ],
+    [
+     2.0165416666666665,
+     -6.258000022149562
+    ],
+    [
+     3.0093125,
+     -3.214541155375299
+    ],
+    [
+     4.026770833333333,
+     -2.793957998610016
+    ],
+    [
+     4.6685625,
+     -3.88312956950164
+    ],
+    [
+     5.3446875,
+     0.0
+    ],
+    [
+     6.0635,
+     -8.285486038060219
+    ],
+    [
+     6.676125,
+     -2.552668707431054
+    ],
+    [
+     7.3459375,
+     -5.384916437039121
+    ],
+    [
+     7.99,
+     -8.386691509085217
+    ]
+   ],
+   "creak_band": "1.4-2.25 kHz analytic envelope, 20 ms smoothing, -12 dB floor, 0.6 s min gap",
+   "creak_intervals_s": [
+    0.665,
+    0.666,
+    0.674,
+    0.993,
+    1.017,
+    0.642,
+    0.676,
+    0.719,
+    0.613,
+    0.67,
+    0.644
+   ]
+  }
+ ]
+}

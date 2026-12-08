@@ -75,6 +75,29 @@ enum class EGNVoiceLineId : uint8
 };
 static_assert(TIsEnum<EGNVoiceLineId>::Value, "EGNVoiceLineId must be an enum");
 
+/**
+ * Phone-call narrative beats.
+ *
+ * The beat -> line TABLE is Narrative/GNPhoneCallMap.h; this enum lives here
+ * because PlayPhoneCallBeat below is the voice lane's one entry point for a
+ * beat. Declaring the vocabulary beside EGNVoiceLineId keeps a beat's id and
+ * the line it plays in the same header a caller already includes.
+ *
+ * Count is the sentinel, as it is for EGNVoiceLineId and EGNBeatCue, so "no
+ * beat" is representable and a caller cannot accidentally fire the first row.
+ */
+UENUM(BlueprintType)
+enum class EGNPhoneBeat : uint8
+{
+	None = 0,
+	IntroShift,			/**< grandma_01 — "I'm on my shift, back in the morning." */
+	IntroNotByWindow,	/**< grandma_02 — "Don't sit by the window, please." */
+	IntroGoodnight,		/**< grandma_04 — "Kisses. Sleep tight, dear." */
+	FinaleCallback,		/**< ignat_09 — "Grandma, pick up... please pick up..." */
+	Count
+};
+static_assert(TIsEnum<EGNPhoneBeat>::Value, "EGNPhoneBeat must be an enum");
+
 /** Spoken-language selector persisted via GNVoice.ini. */
 UENUM(BlueprintType)
 enum class EGNAudioLanguage : uint8
@@ -145,6 +168,23 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Voice")
 	bool PlayVoiceLine(EGNVoiceLineId LineId);
+
+	/**
+	 * Plays one phone-call beat through the voice lane.
+	 *
+	 * The beat -> line mapping is Narrative/GNPhoneCallMap.h; this function is
+	 * the wiring between that map and PlayVoiceLine, and it adds exactly one
+	 * rule: a beat is REFUSED (false, logged) while another line is active.
+	 * PlayVoiceLine itself replaces the active line — which is correct for a
+	 * scripted replacement and wrong for a phone call, where cutting grandma
+	 * off mid-word because the player sprinted is a defect, not a beat.
+	 *
+	 * The scheduled caller (Narrative/GNPhoneCallSubsystem) checks the lane
+	 * first and retries on a later tick, so this refusal is the Blueprint/
+	 * direct-call guard rather than the normal path.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Voice")
+	bool PlayPhoneCallBeat(EGNPhoneBeat Beat);
 
 	/**
 	 * True only while an audio component EXISTS. Not a synonym for "a line is

@@ -7,7 +7,7 @@ licence table).  This file is the executable form of it.
 
 WHAT IT DOES, in order:
     0  PREFLIGHT  -- locate + CRC-verify the CC0 sources, MEASURE every map's pixel size, read the
-                     34 OBJ usemtl groups, compute every tiling number, print the whole plan.
+                     47 OBJ usemtl groups, compute every tiling number, print the whole plan.
                      Runs in a STANDALONE python.  No `unreal` import and no ASSET written -- but
                      see RUN LOCATION: a --dry-run does write the two report files, because
                      dump_reports() is on the dry path too.
@@ -15,10 +15,10 @@ WHAT IT DOES, in order:
     2  MPC        -- build MPC_TowerWet.
     3  MATERIALS  -- build 17-18 material graphs (12 textured, 5 procedural, 1 opt-in fabric).
     4  INSTANCES  -- build 5 material instances off M_Home_Wood.
-    5  SLOTS      -- StaticMesh.set_material(0, M) on all 34 meshes.  This is the fix: the mesh's
+    5  SLOTS      -- StaticMesh.set_material(0, M) on all 47 meshes.  This is the fix: the mesh's
                      own FStaticMaterial::MaterialInterface is WorldGridMaterial, so the level's
                      actors need no override and the maps need no re-save.
-    5b SENTINEL   -- re-read all 34 mesh assets and COUNT every material slot that still reads a
+    5b SENTINEL   -- re-read all 47 mesh assets and COUNT every material slot that still reads a
                      /Engine/ material (WorldGridMaterial is /Engine/EngineMaterials/WorldGridMaterial,
                      so this is the check that would have caught the 2026-09-29 defect on the run
                      that produced it).  See check_no_engine_materials() for its exact scope and its
@@ -304,12 +304,12 @@ def tiling_for_recipe(recipe, cm_per_uv=None):
 
 
 # ---------------------------------------------------------------------------
-# 2.  THE INVENTORY  --  42 slots, as authored
+# 2.  THE INVENTORY  --  69 actor-slots, as authored
 # ---------------------------------------------------------------------------
 #
 # Actor counts and labels are read off the two placement tables:
 #   build_tower_umap.py:514-573   build_home_umap.py:595-618
-# Slot names are the `usemtl` lines of the 34 .obj files.  Mesh bounds from the same two files.
+# Slot names are the `usemtl` lines of the 47 .obj files.  Mesh bounds from the same two files.
 #
 # 2026-09-29  THE ARITHMETIC MOVED, 31 -> 34 meshes and 39 -> 42 actor-slots.  Three meshes were
 # generated this session by _staging/geo/gen_level_shells.py (GEOMETRY ONLY -- it created no actor
@@ -317,7 +317,15 @@ def tiling_for_recipe(recipe, cm_per_uv=None):
 # rows.  Documents that quote "39 actor-slots" are now stale by 3; the reconciliation is
 #   TOWER  13 -> 15 meshes, 21 -> 23 actor-slots        (SM_Tower_Ground, SM_Tower_ShaftShell)
 #   HOME   18 -> 19 meshes, 18 -> 19 actor-slots        (SM_Home_Ground)
-# The set_material call count rises with the MESH count, not the slot count: 31 -> 34.
+# The set_material call count rises with the MESH count, not the slot count: 31 -> 34 -> 47.
+#
+# 2026-12-08  THE ARITHMETIC MOVED AGAIN, 34 -> 47 meshes and 42 -> 69 actor-slots.  The 13
+# authored Tower props below (5 from art_pass_tower.py, 8 from art_pass_tower_v2.py) were written
+# 2026-09-30 and 2026-10-01, after the table's last extension, and the [0b-bis] completeness gate
+# refused every run until each had a row.  TOWER 15 -> 28 meshes, 23 -> 50 actor-slots; HOME
+# unchanged at 19/19.  Rows drafted in _staging/roadmap/materials/proposal_13_rows_2026-12-08.md;
+# the three ambiguous families follow the LIVE asset (CableDrum and Insulator metal, Plinth
+# concrete) per the owner ruling in _staging/roadmap/owner_rulings_2026-12-08.md.
 #
 # PROVENANCE CAVEAT, and it is a real one: the three new rows are NOT in either placement table
 # yet -- grep for ShaftShell / Tower_Ground / Home_Ground in build_tower_umap.py and
@@ -348,6 +356,24 @@ TOWER_MESHES = [
     ("SM_TowerLampRoom_Glass", 1, ["Tower_LampRoomGlass"],                         1980, 2160, "240x240 cm lamp-room glazing, ENTERED"),
     ("SM_TowerWindow_Glass",   1, ["Tower_ShopWindow_Glass"],                       1974, 2160, "130x186 cm pane, placed at (0,-146,0)"),
     ("SM_WindowGlowPlane",     1, ["Tower_WindowGlowCard"],                         1980, 2160, "2x130x180 cm emissive card, collision off"),
+    # the 13 authored props -- art_pass_tower.py (5) + art_pass_tower_v2.py (8), tabled 2026-12-08
+    ("SM_Tower_Plinth",          1, ["Tower_Plinth"],                                  0,   120, "plinth collar, 608 dia x 120, mounted at world z 1600 [D16]"),
+    ("SM_Tower_ServicesBracket", 8, ["Tower_SvcBr_Z0_L1", "Tower_SvcBr_Z0_R1",
+                                     "Tower_SvcBr_Z400_1", "Tower_SvcBr_Z400_2",
+                                     "Tower_SvcBr_Z800_1", "Tower_SvcBr_Z800_2",
+                                     "Tower_SvcBr_Z1200_1", "Tower_SvcBr_Z1200_2"],     -9,    15, "services hanger, 8 instances under decks Z0-Z3"),
+    ("SM_Tower_ValveWheel",      3, ["Tower_Valve_Z3_a", "Tower_Valve_Z3_b",
+                                     "Tower_Valve_Z3_c"],                                0,  66.5, "handwheel, 3 on the Z3 valve gallery"),
+    ("SM_Tower_VentCap",         1, ["Tower_VentCap"],                                 0,    57, "vent cap on the lamp-room roof at world z 2160 [D21]"),
+    ("SM_Tower_Winch",           1, ["Tower_Winch_Z6"],                                0,  45.7, "winch on the Z6 roof deck at world z 1980"),
+    ("SM_Tower_AntennaMast",     1, ["Tower_Antenna"],                                 0,   194, "lattice aerial on the lamp-room roof at world z 2160"),
+    ("SM_Tower_CableDrum",       2, ["Tower_Drum_Z2", "Tower_Drum_Z3"],                0,    90, "wooden cable drum, decks Z2 and Z3"),
+    ("SM_Tower_CableTray",       2, ["Tower_Tray_Z2", "Tower_Tray_Z3"],                0,    70, "perforated tray, decks Z2 and Z3"),
+    ("SM_Tower_ConduitRun",      2, ["Tower_Conduit_Z1", "Tower_Conduit_Z2"],         -5,   125, "conduit + 3 saddle clamps, decks Z1 and Z2"),
+    ("SM_Tower_Gauge",           2, ["Tower_Gauge_Z3_a", "Tower_Gauge_Z3_b"],          0,   105, "pressure gauge, 2 on the Z3 valve gallery"),
+    ("SM_Tower_Insulator",       2, ["Tower_Insul_a", "Tower_Insul_b"],                0,    60, "shed insulator on the lamp-room roof at world z 2280"),
+    ("SM_Tower_SignPlate",       1, ["Tower_Sign_Z3"],                                 0,    12, "blank enamel plate, Z3; the legend is a decal (NEEDS-PHASE-B)"),
+    ("SM_Tower_VentLouvre",      1, ["Tower_Vent_Z2"],                                 0,    40, "louvred vent, Z2"),
 ]
 
 # --- HOME ----------------------------------------------------------------
@@ -373,10 +399,10 @@ HOME_MESHES = [
     ("SM_Home_Curtain",      1, ["Home_Curtain_H6"],      6,    234,  "288x723 cm drape on H6's south window  [FABRIC - see plan 3.4]"),
 ]
 
-TOWER_ACTOR_SLOTS = sum(m[1] for m in TOWER_MESHES)          # 23
+TOWER_ACTOR_SLOTS = sum(m[1] for m in TOWER_MESHES)          # 50
 HOME_ACTOR_SLOTS = sum(m[1] for m in HOME_MESHES)            # 19
-TOTAL_ACTOR_SLOTS = TOWER_ACTOR_SLOTS + HOME_ACTOR_SLOTS     # 42
-TOTAL_MESHES = len(TOWER_MESHES) + len(HOME_MESHES)          # 34
+TOTAL_ACTOR_SLOTS = TOWER_ACTOR_SLOTS + HOME_ACTOR_SLOTS     # 69
+TOTAL_MESHES = len(TOWER_MESHES) + len(HOME_MESHES)          # 47
 
 # ---------------------------------------------------------------------------
 # 3.  THE MATERIAL RECIPES
@@ -652,7 +678,7 @@ INSTANCES = [
 ]
 
 # ---------------------------------------------------------------------------
-# 4.  SLOT ASSIGNMENT  --  34 meshes, 42 actor-slots
+# 4.  SLOT ASSIGNMENT  --  47 meshes, 69 actor-slots
 # ---------------------------------------------------------------------------
 #
 # Keyed by OBJ name.  The value is the material asset NAME (no /Game prefix); the folder is D_MAT.
@@ -680,8 +706,30 @@ ASSIGN = {
     "SM_TowerLampRoom_Glass": ("M_Tower_Glass_Grime",   "GN_Tower_Glass",        1),
     "SM_TowerWindow_Glass":   ("M_Tower_Glass_Grime",   "GN_Tower_Glass",        1),
     "SM_WindowGlowPlane":     ("M_Tower_WindowGlow",    "GN_Tower_WindowGlow",   1),
+    # ---- TOWER: the 13 authored props (5 from art_pass_tower.py, 8 from art_pass_tower_v2.py) ----
+    # The three ambiguous families follow the LIVE asset per owner ruling 2026-12-08 (do not flip a
+    # shipped look without a render gate): CableDrum and Insulator carry M_Tower_Metal live, Plinth
+    # carries M_Tower_Concrete live.  The second field is the OBJ usemtl, not the target material.
+    "SM_Tower_Plinth":          ("M_Tower_Concrete",   "GN_Tower_Metal",     1),
+    "SM_Tower_ServicesBracket": ("M_Tower_Metal",      "GN_Tower_Metal",     8),
+    "SM_Tower_ValveWheel":      ("M_Tower_Metal",      "GN_Tower_Metal",     3),
+    "SM_Tower_VentCap":         ("M_Tower_Metal",      "GN_Tower_Metal",     1),
+    "SM_Tower_Winch":           ("M_Tower_Metal",      "GN_Tower_Metal",     1),
+    "SM_Tower_AntennaMast":     ("M_Tower_Metal",      "M_Tower_Metal",      1),
+    "SM_Tower_CableDrum":       ("M_Tower_Metal",      "M_Tower_Concrete",   2),
+    "SM_Tower_CableTray":       ("M_Tower_Metal",      "M_Tower_Metal",      2),
+    "SM_Tower_ConduitRun":      ("M_Tower_Metal",      "M_Tower_Metal",      2),
+    "SM_Tower_Gauge":           ("M_Tower_Metal",      "M_Tower_Metal",      2),
+    "SM_Tower_Insulator":       ("M_Tower_Metal",      "M_Tower_Concrete",   2),
+    "SM_Tower_SignPlate":       ("M_Tower_Metal",      "M_Tower_Metal",      1),
+    "SM_Tower_VentLouvre":      ("M_Tower_Metal",      "M_Tower_Metal",      1),
     # ---- HOME: 19 meshes, 19 actor-slots, 19 authored names ----
-    "SM_Home_Ground":         ("M_Home_Courtyard",        "GN_Ground_Courtyard",  1),
+    # ⛔ SM_Home_Ground BORROWS the shipped M_Home_Courtyard_Gravel, and the reason is PHYSICAL,
+    # not visual.  The 2026-12-08 run pointed this slot at M_Home_Courtyard (the Asphalt033
+    # recipe) and silently dropped the mesh's footstep surface from ordinal 1 (WetConcrete) to
+    # ordinal 0 (Default) -- the recipe material carries no PhysMaterial while the shipped Gravel
+    # one does.  See the BORROW block below and _staging/roadmap/w17_materials_receipt.md §8.
+    "SM_Home_Ground":         ("M_Home_Courtyard_Gravel", "GN_Ground_Courtyard",  1),
     "SM_Home_Roof":           ("M_Home_Roof",              "M_SM_Home_Roof",        1),
     "SM_Home_Walls":          ("M_Home_Walls",            "M_SM_Home_Walls",        1),
     "SM_Home_Ceiling":        ("M_Home_Ceiling",          "M_SM_Home_Ceiling",      1),
@@ -752,12 +800,19 @@ UNASSIGNED = ["M_GN_Glow_Door"]
 # NOT HERE, DELIBERATELY:
 #   SM_Tower_ShaftShell  -> M_Tower_Metal   is a recipe in this file (Rust004, 250 cm tile).  Wired
 #                                                   like any other tower metal mesh.  No borrow.
-#   SM_Home_Ground       -> M_Home_Courtyard is a recipe in this file (Asphalt033, 400 cm tile).
-#                                                   No borrow.  The courtyard and its surrounding
-#                                                   ground sharing one asphalt is the plan's call
-#                                                   (gen_level_shells_report.json deviations A4).
+#   SM_Home_Ground       -> M_Home_Courtyard_Gravel  IS A BORROW (see below).  It was
+#                                                   M_Home_Courtyard (Asphalt033 recipe) until
+#                                                   2026-12-08, when that repoint silently dropped
+#                                                   the mesh's footstep surface from ordinal 1 to 0:
+#                                                   the recipe material carries no PhysMaterial, the
+#                                                   shipped Gravel one carries PM_GN_WetConcrete.
+#                                                   w17_materials_receipt.md §8-§9.  Do not move it
+#                                                   back without re-authoring the surface first.
 BORROW = {
     "SM_Tower_Ground": "/Game/Art/AC_Concrete002",
+    # Read-only opt-in, not a location change: this folder IS D_MAT.  Gravel has no recipe, so
+    # stage 5 can only resolve it through BORROW -- without this line the row is UNFILLED.
+    "SM_Home_Ground": "/Game/Art/LevelMats",
 }
 
 # ---------------------------------------------------------------------------
@@ -1194,7 +1249,7 @@ def preflight(allow_fabric):
         say("     %-22s %-18.2f %-10.0f %.1f" % (obj, o["u_span"], world_cm, world_cm / o["u_span"]))
     say("")
 
-    # -- 5b the 42 slots ---------------------------------------------------
+    # -- 5b the 69 slots ---------------------------------------------------
     #    The authored-slot-name count is COUNTED off the .obj files, never hardcoded: it was "4"
     #    when the tower had four usemtl groups and went stale the moment a fifth arrived.  Same
     #    reasoning as the [0b-bis] gate -- a number in this file is a claim, and a claim that
@@ -1203,7 +1258,7 @@ def preflight(allow_fabric):
         return {read_obj_usemtl(m[0])["usemtl"] for m in meshes if read_obj_usemtl(m[0])}
 
     say("-" * 78)
-    say("[0b] THE 42 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)")
+    say("[0b] THE 69 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)")
     say("-" * 78)
     say("")
     say("  L_TowerNight  --  %d actor-slots over %d meshes, %d authored slot names"

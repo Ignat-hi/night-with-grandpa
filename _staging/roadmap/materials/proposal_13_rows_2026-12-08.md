@@ -1,7 +1,14 @@
 # Proposal — material rows for the 13 untabled tower props
 
-**Status: NOT APPLIED. Read-only materials-prep lane, 2026-12-08.**
-Nothing in this file has been pasted into any script, and no ingest, preflight, editor, or
+**Status: APPLIED 2026-12-08 by the w17 materials-apply lane** — with one change: the three
+ambiguous rows follow the LIVE mesh asset (owner ruling via the lane brief) instead of the
+generator, so `SM_Tower_CableDrum` and `SM_Tower_Insulator` are `M_Tower_Metal` and
+`SM_Tower_Plinth` is `M_Tower_Concrete` in both blocks below as applied. The ingest verdict is
+PASS mode=REAL 47/47; receipt `_staging/roadmap/w17_materials_receipt.md`. The paragraphs below
+are kept as the proposal's own record.
+
+**As written: NOT APPLIED. Read-only materials-prep lane, 2026-12-08.**
+Nothing in this file had been pasted into any script, and no ingest, preflight, editor, or
 UBT command was run to produce it. It is a proposal for the owner of
 `_staging/build/ingest_level_materials.py`.
 

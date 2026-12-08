@@ -169,8 +169,9 @@ namespace GNFearToolsTestPrivate
 	// stating because it is the opposite of the usual instinct: a test that reads
 	// its expectations out of the code under test proves only that the code agrees
 	// with itself. The battery numbers are DESIGN decisions justified in
-	// GNCharacter.h against the shipped 360 s night (GrandpaNightGameMode.h:301
-	// RealSecondsPerGameHour 60, GrandpaNightGameMode.cpp:306 the 6.0 f night-over test) and against
+	// GNCharacter.h against the shipped 480 s night (GrandpaNightGameMode.h:516
+	// RealSecondsPerGameHour 80 since the P1-2 retune of 2026-12-08, and the
+	// `>= 6.0f` dawn test in GrandpaNightGameMode::Tick) and against
 	// ui_spec_2026-09-27.md §4.3's 20 % / 5 % gauge boundaries. They are
 	// transcribed here so that changing a tunable in GNCharacter.h BREAKS this
 	// file, which is the only way a pacing number stays a decision instead of
@@ -185,12 +186,15 @@ namespace GNFearToolsTestPrivate
 	constexpr float ShippedCritical    = 0.05f;    // GNCharacter.h BatteryCriticalFraction
 	constexpr float ShippedRearm       = 0.20f;    // GNCharacter.h BatteryRearmFraction
 
-	/** The shipped night, in real seconds: 6 game hours x 60 s per hour. */
-	constexpr float ShippedNightSeconds = 360.0f;
+	/** The shipped night, in real seconds: 6 game hours x 80 s per hour.
+	 *  It was 6 x 60 = 360 until the P1-2 retune (owner_rulings_2026-12-08.md #3). */
+	constexpr float ShippedNightSeconds = 480.0f;
 
-	/** GDD.md:44 «фаза 2 — реальные 8 минут до 6:00». The upper bound a
-	 *  designer-authored night may reach, and therefore the number the battery
-	 *  capacity is sized against. */
+	/** GDD.md:93 «фаза 2 — реальные 8 минут до 6:00». The figure the battery
+	 *  capacity was originally sized against as "the worst legal night" - and since
+	 *  2026-12-08 it IS the shipped night, so this pair is equal by ruling rather
+	 *  than tiered. Kept as its own constant because the two claims are different:
+	 *  one is what the clock ships, the other is what the GDD promises. */
 	constexpr float LongestAuthoredNightSeconds = 480.0f;
 
 	// ------------------------------------------------------------------------
@@ -453,16 +457,24 @@ bool FGNFearToolsBatteryDrainAndPacingTest::RunTest(const FString& Parameters)
 	// If the capacity were under the shipped night length, a player who left the
 	// beam on would run out of torch before 6 AM — and the light is the only
 	// defence, so the battery would not be a pacing pressure, it would be the
-	// cause of death. GDD.md:44's «дожить» and the objective's own "a battery that
+	// cause of death. GDD.md:93's «дожить» and the objective's own "a battery that
 	// dies before dawn ruins the loop" are the same requirement.
+	//
+	// ⛔ THE OPERATOR FLIPPED FROM `>` TO `>=` ON 2026-12-08, AND THAT IS THE
+	// RULING, NOT A LOOSENED TEST. The night is now 480 s and the battery is 480 s
+	// of burn: light-on-all-night reaches dawn at exactly zero, which the owner
+	// accepted knowingly (owner_rulings_2026-12-08.md #3: "Battery headroom goes
+	// 120 s -> 0 (accepted)"). Equality is the shipped case; a capacity below the
+	// night is still a failure, which is what this assertion guards.
 	TestTrue(FString::Printf(
-		TEXT("the capacity (%.0f s) EXCEEDS the shipped night (%.0f s), so light-on-all-night still reaches dawn"),
+		TEXT("the capacity (%.0f s) is at least the shipped night (%.0f s), so light-on-all-night still reaches dawn at exactly zero"),
 		ShippedCapacity, ShippedNightSeconds),
-		ShippedCapacity > ShippedNightSeconds);
+		ShippedCapacity >= ShippedNightSeconds);
 
-	// And it exactly covers GDD.md:44's own longer 8-minute phase 2, so at the
-	// WORST legal night length a player who never turns the torch off arrives at
-	// dawn at precisely zero — the worst legal outcome, and still a win.
+	// And the GDD's own 8-minute phase 2 is the SAME number now, so this pair
+	// states that the promise and the clock agree - at the worst legal night
+	// length a player who never turns the torch off arrives at dawn at precisely
+	// zero, the worst legal outcome, and still a win.
 	TestTrue(FString::Printf(
 		TEXT("the capacity (%.0f s) is at least the longest authored night (%.0f s)"),
 		ShippedCapacity, LongestAuthoredNightSeconds),
@@ -480,7 +492,8 @@ bool FGNFearToolsBatteryDrainAndPacingTest::RunTest(const FString& Parameters)
 
 	AddInfo(FString::Printf(
 		TEXT("capacity=%.0fs  shippedNight=%.0fs  longestAuthoredNight=%.0fs  margin=%.0fs (%.0f%%). ")
-		TEXT("A capacity below the shipped night would make the light, the only defence, a cause of death."),
+		TEXT("Zero margin is the 2026-12-08 ruling, so the torch burning out at dawn is a clock, not a death. ")
+		TEXT("A capacity BELOW the shipped night would make the light, the only defence, a cause of death."),
 		ShippedCapacity, ShippedNightSeconds, LongestAuthoredNightSeconds,
 		ShippedCapacity - ShippedNightSeconds,
 		(ShippedCapacity / ShippedNightSeconds - 1.0f) * 100.0f));
@@ -1771,6 +1784,11 @@ bool FGNInputBindingsTest::RunTest(const FString& Parameters)
 	// long before the action existed; it is now bound, so the reservation is
 	// discharged rather than pending.
 	AddRow(CDO->HideAction,       TEXT("GNIA_Hide"),       { TEXT("E") });
+	// The narrative verb: R reads the nearest in-range note (Narrative/GNNoteActor.h).
+	// R is bound to nothing else, and GetInteractKey() plus the legend row are its
+	// single owners — NightWithGrandpa.Narrative.Interaction.KeyIsFreeAndInTheLegend
+	// asserts the same pairing from the other side.
+	AddRow(CDO->InteractAction,   TEXT("GNIA_Interact"),   { TEXT("R") });
 	AddRow(CDO->JumpAction,       TEXT("GNIA_Jump"),       { TEXT("SpaceBar") });
 	AddRow(CDO->MenuAction,       TEXT("GNIA_Menu"),       { TEXT("Escape") });
 
@@ -1811,10 +1829,12 @@ bool FGNInputBindingsTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	// DIRECTION 1 — every declared action has a table row. This is the assertion an
-	// eleventh verb breaks: its new UPROPERTY lands in Declared and matches no row.
+	// DIRECTION 1 — every declared action has a table row. This is the assertion a
+	// twelfth verb breaks: its new UPROPERTY lands in Declared and matches no row.
 	// (It has already caught one: HideAction arrived with the DEFEND lane and this
-	// census is why the row above had to be added rather than remembered.)
+	// census is why the row above had to be added rather than remembered.
+	// InteractAction (R) added its row in the same change as the action, which is
+	// the shape this comment asks for.)
 	for (const UInputAction* Action : Declared)
 	{
 		const FString ActionNameForLog =
@@ -1911,11 +1931,12 @@ bool FGNInputBindingsTest::RunTest(const FString& Parameters)
 		TEXT("UInputActions, %d missing required key(s)"),
 		Tabulated.Num(), TotalMapKeyEntries, Declared.Num(), UnmappedKeys));
 
-	// The count is asserted against the CENSUS, not against a table literal: an
-	// eleventh action already fails DIRECTION 1 by name; this line keeps the number
-	// visible. Ten since the DEFEND lane added HideAction (E).
-	TestEqual(TEXT("the character declares exactly ten input actions"),
-		Declared.Num(), 10);
+	// The count is asserted against the CENSUS, not against a table literal: a
+	// twelfth action already fails DIRECTION 1 by name; this line keeps the number
+	// visible. Eleven since the narrative lane added InteractAction (R); the tenth
+	// was the DEFEND lane's HideAction (E).
+	TestEqual(TEXT("the character declares exactly eleven input actions"),
+		Declared.Num(), 11);
 
 	return true;
 }

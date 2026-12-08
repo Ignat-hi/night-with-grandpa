@@ -2,7 +2,7 @@
 
 > **Todo #9, part 1.** Executable Sequencer specifications for the three cutscenes of `GDD.md` §11. Written for a Sequencer agent **who will not read the GDD**.
 >
-> **Companions:** `BEAT_SHEET.md` (the whole timeline), `CHASE_SPECS.md` (todo #9 part 2), `CAP_HOOD_RULING.md` (the finale blocker).
+> **Companions:** `BEAT_SHEET.md` (the whole timeline), `CHASE_SPECS.md` (todo #9 part 2), `CAP_HOOD_RULING.md` (headwear — **RULED 2026-12-08: HOOD**, see §7.1).
 >
 > **Status: proposal. Nothing here is built, and nothing here edits `GDD.md`.** Every GDD claim is quoted with a line number. Every derivation is `[PROPOSED]`. Every absence is `NOT IN GDD` or `UNVERIFIED`.
 
@@ -12,16 +12,16 @@
 
 ## 0. The hard truth first / Сначала о жестком факте
 
-**GDD §11 (`GDD.md:158-162`), verbatim — this is the entirety of the design record for cutscenes:**
+**GDD §11 (`GDD.md:225-227`), verbatim — this is the entirety of the design record for cutscenes:**
 
 > - **CS_INTRO (~60с)**: полёт камеры над парком под ливень → карусель крутится сама → приземление за спиной Игната → звонок бабушки (TTS озвучка RU/EN + субтитры) → фонарик поднят → fade.
 > - **CS_MIDPOINT (~45с)**: рассветный проблеск в цехе → Дед неподвижно у станка → панорама стены с накладными 1979–1991 → Дед МЕДЛЕННО поворачивает голову В КАМЕРУ (лицо antag крупно) → blackout.
-> - **CS_FINALE (~90с)**: дождь стихает → Дед у подъезда снимает кепку → уходит в парк → карусель останавливается → Игнат в окне → рассвет → титры.
+> - **CS_FINALE (~90с)**: дождь стихает → Дед у подъезда откидывает капюшон → уходит в парк → карусель останавливается → Игнат в окне → рассвет → титры.
 
 **EN gloss:**
 - **CS_INTRO (~60 s):** camera flight over the park in the downpour → the carousel turns by itself → landing behind Ignat → Grandma's phone call (TTS RU/EN + subtitles) → the flashlight raised → fade.
 - **CS_MIDPOINT (~45 s):** a dawn glimpse in the shop → Grandpa motionless at a machine → a pan along the wall of work orders 1979–1991 → Grandpa SLOWLY turns his head TO CAMERA (the antag face large) → blackout.
-- **CS_FINALE (~90 s):** the rain eases → Grandpa at the entrance takes his cap off → walks away to the park → the carousel stops → Ignat at the window → dawn → credits.
+- **CS_FINALE (~90 s):** the rain eases → Grandpa at the entrance pushes the hood back → walks away to the park → the carousel stops → Ignat at the window → dawn → credits.
 
 **That is 4 lines of Russian prose for 195 seconds of cinema. There is no storyboard, no shot list, no timing, no camera language, and no audio design anywhere in the project.** Everything below is my design, derived from these four lines plus `GDD.md` §6, §1 and §9–§10.
 
@@ -323,13 +323,11 @@ GDD §11 says «рассветный проблеск **в цехе**» (a dawn 
 
 ⚠ **`L_HomeDawn` is blocked on all of `L_TowerNight`** (levels spec §0.3: the Home's materials are instances of the Tower's Substrate masters). **This is the last thing that gets built, not the first.**
 
-### 7.1 ⚠ Shot 3 is BLOCKED — see `CAP_HOOD_RULING.md`
+### 7.1 ✅ Shot 3's blocker is CLOSED — RULED 2026-12-08: HOOD
 
-GDD §11: «Дед у подъезда **снимает кепку**». GDD §10 (`GDD.md:156`): «Дед **снимает кепку** у подъезда». GDD §8 (`GDD.md:145`): the endoskeleton wears a black hooded cloak as «единственная "одежда"» — **the only clothing.** There is no cap.
+**The ruling** (`_staging/roadmap/owner_rulings_2026-12-08.md` #2; full analysis in `CAP_HOOD_RULING.md` / `p1_3_cap_ruling_brief.md`): **HOOD** — the existing hood is pushed back by a one-clip head-tilt animation. He tips his head back; the hood crown (100 % `head`-weighted above z 170 cm) rotates with it while the clavicle-anchored collar stays, and the brow is exposed. **One PIE render gate at the `CS_FINALE` station** must show the brow clearly clear of the hood; **LIGHT — no headwear beat, the dawn key on the face — is the recorded fallback** if it does not. The GDD §11 line is amended accordingly: «Дед у подъезда **откидывает капюшон**» (`GDD.md:227`; §10 `GDD.md:208`, §1 `GDD.md:79`).
 
-**The climax of the game removes an object the final character design deleted.** Full options analysis, technical costs, and the recommendation are in **`CAP_HOOD_RULING.md`**. Short version: **recommend Option A (the hood falls back), implemented as a `head`-bone keyframe on the existing skeleton plus a lighting cue — zero re-import, zero cloth, zero new asset.**
-
-**My recommendation for the executing agent, pending LO's ruling: build shots 1, 2 and 4–8. Do not open shot 3's timeline until LO rules.** Shot 3 is 8 s of 90. Everything else is independent of it. **This is the correct way to spend the block: build 82 of 90 seconds and leave a marked hole.**
+**Shot 3 (22.0–30.0 s) is unblocked. Build it with the rest of the sequence.** What remains blocking `CS_FINALE` is the level (`L_HomeDawn`) and the other dependencies in §7.3 — not this beat.
 
 ### 7.2 Shot list — 8 shots, 90.0 s
 
@@ -337,7 +335,7 @@ GDD §11: «Дед у подъезда **снимает кепку**». GDD §10
 |---|---|---|---|---|---|---|---|---|---|
 | **1** | **12.0** | 0.0–12.0 | **No camera move. Locked off on the vestibule from inside the flat, looking at the closed door.** | Medium, the door fills the centre | **The door. The peephole. One dead sodium lamp.** Rain still audible, **visually not changing** | **none** | **`RainOnBlinds_16min.flac` filtered down over ~40 s, starting loud** — GDD §11 beat 1 «дождь стихает» | Cut | Levels spec §3.9: *"**The first beat of the finale is an audio cue with no visual.**"* The player has spent 8 minutes at this door; they know it better than anywhere in the game. **Nothing moves. That is the shot.** ⚠ **12 s with no VO and no visual event is the biggest hole in the sequence** — if LO wants a line here, it is **new TTS**, and new TTS is licence-blocked (§7.3). `[PROPOSED]` optional, **not** a recommendation: `grandma_02` «Не сиди у окна, пожалуйста.» as an echo of the woman who left him here. It would be lovely. **It is also her only line about the window, and the finale is the window** — a plant paying off. **But** GDD `GDD.md:64` says she speaks **«только по телефону»** (only by phone), and she is not on the phone. **Marked optional; LO's call.** |
 | **2** | **10.0** | 12.0–22.0 | Slow push toward the door, stopping just short of it | Medium, tightening | **6:00. The clock hits. The dawn key moves 4 → 5. Through the peephole: two white eyes. Then he is at the door, and the headwear beat begins** | `grandpa_04` — «Я всегда проверяю карусели. Всегда.» / *"I always check the carousel. Always."* (5.930 / 3.073) | Rain down to a whisper. Room tone only | Cut | **The thesis line.** `GDD.md:31`: the street repeats the habit. He says it while leaving. **4.07 s headroom over RU, 6.93 s over EN — the widest margin in the sequence, and it is deliberate, because this line is the one that must not be rushed.** |
-| **3** | **8.0** | 22.0–30.0 | **Locked off. Nothing in frame moves but him.** | Close. His head and shoulders, hooded, lit from the side | **⚠ THE HEADWEAR BEAT. The cap that does not exist. See §7.1** | **none — SILENCE** | **Nothing.** Room tone only | Cut | GDD §11: «Дед у подъезда снимает кепку». **GDD `GDD.md:29`: «на секунду это снова просто старик»** — *for a second this is just an old man again.* **8 seconds of silence is the beat.** The face arrives and there is no sound, because the horror of this face all night was that it is silent (levels spec §3.4.4). **Do not put a line here. Do not put music here. The absence is the payoff.** |
+| **3** | **8.0** | 22.0–30.0 | **Locked off. Nothing in frame moves but him.** | Close. His head and shoulders, hooded, lit from the side | **THE HEADWEAR BEAT — RULED HOOD (2026-12-08): he tips his head back and the hood falls back off the brow. See §7.1** | **none — SILENCE** | **Nothing.** Room tone only | Cut | GDD §11 (amended): «Дед у подъезда откидывает капюшон». **GDD `GDD.md:79`: «на секунду это снова просто старик»** — *for a second this is just an old man again.* **8 seconds of silence is the beat.** The face arrives and there is no sound, because the horror of this face all night was that it is silent (levels spec §3.4.4). **Do not put a line here. Do not put music here. The absence is the payoff.** |
 | **4** | **10.0** | 30.0–40.0 | Slow lateral track, following him | Medium-wide, he crosses **H0 courtyard** past the well | **He walks away east, through the courtyard the player entered through, on camera** | `grandpa_05` — «Дождь... мой дождь.» / *"The rain... my rain."* (2.178 / 1.845) | Rain **returns** for one line, then thins | Cut | GDD §11 beat 2 «уходит в парк». Levels spec §3.9: *"**The direction matters:** he must walk through H0, the space the player entered 8 minutes earlier, on camera."* Adopting. **He leaves without a word to Ignat — see §7.4.** |
 | **5** | **8.0** | 40.0–48.0 | Cut to the carousel, or a long lens across the courtyard's far edge | Medium on the carousel | **The carousel, in the far background. It is slowing. It stops.** | `ignat_06` — «Карусель крутится... сама по себе.» / *"The carousel is turning... all by itself."* (4.058 / 2.701) | **The carousel's own creak, decelerating, and then not** | Cut | GDD §11 beat 3 «карусель останавливается». ⚠ **The carousel is in `L_ParkNight`, not in this map** — levels spec §3.9 `CS_FINALE.3` and §7.4 item 27, **undecided**. **My recommendation: instance it into `L_HomeDawn`'s far background.** A cutaway to another level means a level load inside a cutscene, which the project has no machinery for. **The far background is cheaper and needs no new map dependency.** **And the line is the callback:** in `CS_INTRO` shot 2 the carousel turned *by itself* and that was horror. Here Ignat says the same words and it is *relief*. **Same asset, same line, inverted — the same trick the face gets in shot 3.** |
 | **6** | **14.0** | 48.0–62.0 | **One continuous move: H1 vestibule → H6 window.** The corridor, past the kitchen, up to the alcove | Starts OTS on the empty doorway, ends at the window looking out | **Ignat leaves the door he has defended for 8 minutes and goes to the window** | `ignat_09` — «Бабушка, возьми трубку... возьми же трубку...» / *"Grandma, pick up... please pick up..."* (2.402 / 2.596) | Room tone; his footsteps on lino (loudest floor in the house, levels spec §3.5.3) | **No cut — one move** | GDD §11 beat 4 «Игнат в окне». Levels spec §3.9: *"**The level's biggest move is a camera move, not a cut.** The player leaves the door they spent 8 minutes defending and goes to the window. **That relocation IS the resolution** — the door is no longer where the story is."* Adopted verbatim. **He calls her. She does not answer.** GDD `GDD.md:15`: she is on a night shift at the pharmacy. **11.4 s of headroom — and the silence after the call is the point, so do not fill it.** |
@@ -351,7 +349,7 @@ GDD §11: «Дед у подъезда **снимает кепку**». GDD §10
 | # | Dependency | Exists? | Note |
 |---|---|---|---|
 | 1 | **`L_HomeDawn.umap`** | ❌ **BLOCKING** | Does not exist. **And it is blocked on all of `L_TowerNight`** (levels spec §0.3 — the Home's 2K domestic materials are instances of the Tower's Substrate masters at `Wetness=0`). |
-| 2 | **The headwear ruling** | ❌ **BLOCKING shot 3 only** | `CAP_HOOD_RULING.md`. LO. **Build shots 1,2,4–8 first.** |
+| 2 | **The headwear ruling** | ✅ **CLOSED 2026-12-08: HOOD** | `_staging/roadmap/owner_rulings_2026-12-08.md` #2. The head-tilt pushes the existing hood back; one PIE render gate; LIGHT is the recorded fallback. **Shot 3 is unblocked — see §7.1.** |
 | 3 | `SEQ_Dawn_Home` — the 6-key dawn track | ❌ | `BEAT_SHEET.md` §6.2 `[PROPOSED]`. Depends on `OnGameHourPassed`, **never observed in PIE** (levels spec §7.1 item 5). |
 | 4 | A carousel asset instanced into `L_HomeDawn` | ❌ | Levels spec §3.9 `CS_FINALE.3`, §7.4 item 27 — **undecided cutaway.** My recommendation: far-background instance. |
 | 5 | H0 courtyard + H1 vestibule + H2 corridor + H6 window, dressed | ❌ | The whole level. |
@@ -362,7 +360,7 @@ GDD §11: «Дед у подъезда **снимает кепку**». GDD §10
 | 10 | A dawn `DirectionalLight` in a MegaLights project | ⚠ | Levels spec §3.4.2 / §7.3 item 12 — **untested mixed path.** Named acceptance test. |
 | 11 | 5 per-surface footsteps for the flat | ❌ | Levels spec §3.5.3. |
 | 12 | 8 `ReverbVolume`s | ❌ | Levels spec §3.5.2. |
-| 13 | The hood-off mechanism | ❌ | Only if Option B/C/D is ruled. **Option A needs none of it** — `CAP_HOOD_RULING.md` §4. |
+| 13 | The hood-off mechanism | — | **Moot: HOOD was ruled (2026-12-08)**, so no cap prop and no hood-off asset is needed. HOOD needs only the head-tilt clip plus the staged-hold seam — `CAP_HOOD_RULING.md` §4. |
 
 ### 7.4 ⚠ A trap I am flagging so the executing agent does not fall into it
 
@@ -370,7 +368,7 @@ GDD §11: «Дед у подъезда **снимает кепку**». GDD §10
 
 They are Grandpa calling the boy by name and telling him not to be afraid. They are beautiful. A well-meaning Sequencer agent will absolutely want to put them in the finale, because the finale is the emotional peak.
 
-**Putting them there destroys the ending.** GDD `GDD.md:29`: «Дед останавливается на пороге, снимает кепку, и на секунду это снова просто старик… **Он уходит в дождь.**» — *he stops at the threshold, takes off the cap, and for a second this is just an old man again… **He walks away into the rain.*** Levels spec §3.1 beat 4: *"**The antagonist loses interest. That is the win condition.**"*
+**Putting them there destroys the ending.** GDD `GDD.md:79`: «Дед останавливается на пороге, откидывает капюшон, и на секунду это снова просто старик… **Он уходит в дождь.**» — *he stops at the threshold, pushes the hood back, and for a second this is just an old man again… **He walks away into the rain.*** Levels spec §3.1 beat 4: *"**The antagonist loses interest. That is the win condition.**"*
 
 **If he says "Little Ignat… come here, darling, don't be afraid," he has not lost interest. He is calling the boy over. The night is not over. The whole thesis of `GDD.md:31` — *the horror is not of an evil creature* — inverts into an invitation, and the player leaves the window still hunted.**
 
@@ -431,7 +429,7 @@ They are Grandpa calling the boy by name and telling him not to be afraid. They 
 |---|---|---|---|---|---|
 | `CS_INTRO` | 7 | **60.0 s** | 8 | `L_ParkNight` ✓ exists | subtitles, audio beds, Ignat's body |
 | `CS_MIDPOINT` | 7 | **45.0 s** | 4 | `L_TowerNight` ✗ **does not exist** + level ambiguous | the level, LO's §11 reading, a turn-to-camera AnimSequence |
-| `CS_FINALE` | 8 | **90.0 s** | 4 | `L_HomeDawn` ✗ **does not exist** | the level (which needs the Tower), the headwear ruling, dawn track |
+| `CS_FINALE` | 8 | **90.0 s** | 4 | `L_HomeDawn` ✗ **does not exist** | the level (which needs the Tower), dawn track — **headwear ✅ ruled HOOD 2026-12-08** |
 | **Total** | **22** | **195.0 s** | **16 slots, 14 distinct** | 1 of 3 levels exists | |
 
 **Distinct TTS lines used: 14 of 22.** Deliberately unused: `ignat_02` (§8.2 G3, held in reserve), `ignat_05`, `ignat_07` (gameplay ambience), `grandpa_01` (jumpscare sting only), `grandpa_02` + `grandpa_03` (**§7.4 — reserved by design**), `grandpa_06` (optional, `CS_FINALE` shot 3 alternative if LO wants a word instead of silence — but §7.4's logic says silence).
@@ -445,7 +443,7 @@ They are Grandpa calling the boy by name and telling him not to be afraid. They 
 | 1 | Which level `CS_MIDPOINT` is in | **Ambiguous in the GDD.** §11 says «в цехе»; §1 and §9 make "the shop" two moments. Levels spec §7.1 item 6, unresolved by me too. |
 | 2 | **Whether «рассветный проблеск» means actual dawn** | **Second, sharper contradiction — I could not find it flagged anywhere.** A dawn glimpse 45 s into a game whose clock peaks at 6:00 would mean Phases 2–3 are moot. My `[PROPOSED]` fix: read it as the tower window's light. **LO ruling required.** |
 | 3 | Is «тс-с-с» really his only line, given 8 recorded lines? | **Contradiction between `GDD.md:60-61` and `subtitles.json`.** §2 of this doc. **LO ruling required; it gates VO in 2 of 3 sequences.** |
-| 4 | The headwear beat | **Unresolved.** `CAP_HOOD_RULING.md`. Gates `CS_FINALE` shot 3 (8 s of 90). |
+| 4 | The headwear beat | ✅ **RESOLVED 2026-12-08: HOOD** (owner ruling #2). The head-tilt pushes the existing hood back. The *visual direction* of the reveal — brim lifts vs. shell shears — is still `UNVERIFIED`; that is exactly what the one PIE render gate measures. |
 | 5 | `L_TowerNight`, `L_HomeDawn` | **Do not exist.** |
 | 6 | A `GN_TurnToCamera` AnimSequence | **Does not exist** and **I have not verified it is cheap to author.** `[PROPOSED]` as a 5th sequence on the existing 24-bone skeleton. |
 | 7 | Any subtitle display path | **Does not exist.** `UGNSubtitleWidget` is a forward declaration (`GNVoiceSubsystem.h:14`); `EnsureSubtitleWidget()` is an empty stub (`.cpp:364-369`); zero widget assets. **GDD §11 explicitly requires subtitles.** |

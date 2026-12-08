@@ -16,7 +16,7 @@
 # -ReportsAlreadyCopied because it copies them itself before this call.
 #
 # WHAT A DRY PASS PROVES: the 7 CC0 zips are intact, the texture names reconcile
-# across stages, and all 34 table meshes now exist.  WHAT IT DOES NOT PROVE:
+# across stages, and all 47 table meshes now exist.  WHAT IT DOES NOT PROVE:
 # anything about a material slot.  Never quote a DRY PASS as a slot verdict.
 #
 # EXIT CODES
@@ -166,7 +166,14 @@ $checks = [ordered]@{}
 $checks['python_exit_zero'] = ($exitCode -eq 0)
 $checks['preflight_complete'] = $text.Contains('PREFLIGHT COMPLETE')
 $checks['every_row_has_mesh_asset'] = $text.Contains('every row in the tables has its mesh asset')
-$checks['actor_slots_42_of_42'] = $text.Contains('actor-slots covered by the table: 42 of 42')
+# The denominators are DERIVED from the ingest tables (TOTAL_ACTOR_SLOTS), so this
+# check recomputes from the line the ingest printed instead of matching a literal.
+# A hardcoded "42 of 42" here would report FAIL on a genuinely green run after any
+# table extension (the 2026-12-08 one moved it to 69 of 69).
+$slotCoveredMatch = [regex]::Match($text, 'actor-slots covered by the table:\s*(\d+) of (\d+)')
+$checks['actor_slots_covered'] = ($slotCoveredMatch.Success `
+    -and [int]$slotCoveredMatch.Groups[2].Value -gt 0 `
+    -and [int]$slotCoveredMatch.Groups[1].Value -eq [int]$slotCoveredMatch.Groups[2].Value)
 $checks['verdict_pass'] = ($verdictMatch.Success -and $verdictMatch.Groups[1].Value -eq 'PASS')
 $checks['mode_dry'] = ($verdictMatch.Success -and $verdictMatch.Value -match 'mode=DRY')
 $checks['failures_zero'] = ($verdictMatch.Success -and $verdictMatch.Value -match 'failures=0')

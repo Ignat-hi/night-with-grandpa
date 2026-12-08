@@ -74,6 +74,7 @@ namespace GNMenuWidgetPrivate
 		case EGNSettingKind::AntiAliasing:			return StaticEnum<EGN_AAMode>();
 		case EGNSettingKind::FrameGeneration:		return StaticEnum<EGN_FrameGenMode>();
 		case EGNSettingKind::Reflex:				return StaticEnum<EGN_ReflexMode>();
+		case EGNSettingKind::SubtitleScale:		return StaticEnum<EGN_SubtitleScale>();
 		default:									return nullptr;
 		}
 	}
@@ -555,6 +556,14 @@ int32 GNMenuLayout::BandsForPage(EGNMenuPage Page, EGNMenuRowBand* Out, int32 Ma
 		Local[1] = EGNMenuRowBand::Destructive;
 		Count = 2;
 		break;
+	case EGNMenuPage::Controls:
+		// One band, like Settings and for the same reason: none of these rows
+		// ends anything. Reset to Defaults is the one row that changes several
+		// keys at once, and it is NOT banded Destructive because everything it
+		// does is reversible from the same screen - the destructive band is for
+		// a row that throws away a night or closes the game.
+		Count = 1;
+		break;
 	}
 
 	if (Out == nullptr)
@@ -747,6 +756,12 @@ FText GNMenuTextForPage(EGNMenuPage Page, EGNMenuLanguage Language, EGNMenuResul
 		return GNMenuLocPrivate::Translate(
 			NSLOCTEXT("GrandpaNight", "ResultTitleUnknown", "Night Over"),
 			TEXT("Ночь окончена"), Language);
+	case EGNMenuPage::Controls:
+		// Its own name IS its title, like Settings and unlike the two pages that
+		// show the game's name: a player who opened this page is looking for the
+		// controls, and the largest word on screen should be the thing they asked
+		// for.
+		return GNMenuLocPrivate::Translate(English, TEXT("Управление"), Language);
 	default:
 		// An unknown page from a newer build. Settings is the answer it has
 		// always given, and it is still the least wrong one: a page with a
@@ -817,6 +832,12 @@ static FText GNMenuEnglishLabel(EGNMenuAction Action)
 	case EGNMenuAction::Back:				return FText::AsCultureInvariant(TEXT("Back"));
 	case EGNMenuAction::NitsCalibration:	return FText::AsCultureInvariant(TEXT("Nits Calibration"));
 	case EGNMenuAction::ReturnToMenu:		return FText::AsCultureInvariant(TEXT("Return to Menu"));
+	case EGNMenuAction::OpenControls:		return FText::AsCultureInvariant(TEXT("Controls"));
+	// Not "Reset": the row does not reset the SCREEN or the night, it puts every
+	// key back to the one the game shipped with, and "Reset" alone would read as
+	// "undo everything on this page" including a rebind the player just made and
+	// likes.
+	case EGNMenuAction::ResetRebinds:		return FText::AsCultureInvariant(TEXT("Reset to Defaults"));
 	case EGNMenuAction::None:
 	default:
 		// Not dead copy: None IS rendered, as the label of a row that has not
@@ -846,6 +867,7 @@ static FText GNMenuEnglishLabel(EGNSettingKind Kind)
 	case EGNSettingKind::Reflex:				return FText::AsCultureInvariant(TEXT("NVIDIA Reflex"));
 	case EGNSettingKind::Nanite:				return FText::AsCultureInvariant(TEXT("Nanite"));
 	case EGNSettingKind::PathTracing:			return FText::AsCultureInvariant(TEXT("Path Tracing"));
+	case EGNSettingKind::SubtitleScale:		return FText::AsCultureInvariant(TEXT("Subtitle Size"));
 	default:									break;
 	}
 	// An ordinal from a newer build that no table here names. EnumText derives a
@@ -920,6 +942,10 @@ FText GNMenuTextForAction(EGNMenuAction Action, EGNMenuLanguage Language)
 		// here would be read as closing the game, which is the next row down on
 		// exactly this page.
 		return GNMenuLocPrivate::Translate(English, TEXT("В главное меню"), Language);
+	case EGNMenuAction::OpenControls:
+		return GNMenuLocPrivate::Translate(English, TEXT("Управление"), Language);
+	case EGNMenuAction::ResetRebinds:
+		return GNMenuLocPrivate::Translate(English, TEXT("Сбросить клавиши"), Language);
 	case EGNMenuAction::None:
 	default:
 		return GNMenuLocPrivate::Translate(English, TEXT("Нет"), Language);
@@ -998,6 +1024,11 @@ FText GNMenuTextForSetting(EGNSettingKind Kind, EGNMenuLanguage Language)
 		return FText::AsCultureInvariant(TEXT("Nanite (виртуализация геометрии)"));
 	case EGNSettingKind::PathTracing:
 		return FText::AsCultureInvariant(TEXT("Трассировка путей"));
+	// "Размер субтитров", not "Масштаб": the row's four steps are named sizes a
+	// player picks by eye, not a scale factor they compute, and the option column
+	// carries the percentages for anyone who wants the number.
+	case EGNSettingKind::SubtitleScale:
+		return FText::AsCultureInvariant(TEXT("Размер субтитров"));
 	default:									return English;
 	}
 }
@@ -1194,6 +1225,29 @@ static FText GNMenuOptionEnglishLabel(EGNSettingKind Kind, int32 Value)
 		default:					break;
 		}
 		break;
+	case EGNSettingKind::SubtitleScale:
+		// The percentage is DERIVED FROM the settings class's own multiplier table
+		// rather than retyped, so "Large" cannot say 120% on a screen where it
+		// renders at 1.45x. Reading it once per option keeps the value column
+		// honest through any future change to the four steps - which is the one
+		// thing a player would use to check that the setting did something.
+		switch (static_cast<EGN_SubtitleScale>(Ordinal))
+		{
+		case EGN_SubtitleScale::Small:
+			return FText::FromString(FString::Printf(TEXT("Small (%d%%)"), FMath::RoundToInt(
+				UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::Small) * 100.0f)));
+		case EGN_SubtitleScale::Normal:
+			return FText::FromString(FString::Printf(TEXT("Normal (%d%%)"), FMath::RoundToInt(
+				UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::Normal) * 100.0f)));
+		case EGN_SubtitleScale::Large:
+			return FText::FromString(FString::Printf(TEXT("Large (%d%%)"), FMath::RoundToInt(
+				UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::Large) * 100.0f)));
+		case EGN_SubtitleScale::ExtraLarge:
+			return FText::FromString(FString::Printf(TEXT("Extra Large (%d%%)"), FMath::RoundToInt(
+				UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale::ExtraLarge) * 100.0f)));
+		default:					break;
+		}
+		break;
 	default:
 		break;
 	}
@@ -1293,6 +1347,36 @@ static FText GNMenuOptionEnumText(EGNSettingKind Kind, int32 Value, EGNMenuLangu
 			break;
 		}
 		break;
+	case EGNSettingKind::SubtitleScale:
+	{
+		// The word is translated; the number is READ FROM the settings class's own
+		// multiplier table, in both languages, so the two columns cannot disagree
+		// about what "Large" means. A Russian space before the percent sign is the
+		// typographic convention this table already follows elsewhere.
+		const auto PercentOf = [](EGN_SubtitleScale Step)
+		{
+			return FMath::RoundToInt(
+				UGNGameUserSettings::GetSubtitleScaleMultiplier(Step) * 100.0f);
+		};
+		switch (static_cast<EGN_SubtitleScale>(static_cast<uint8>(Value)))
+		{
+		case EGN_SubtitleScale::Small:
+			return FText::FromString(FString::Printf(TEXT("Мелкий (%d %%)"),
+				PercentOf(EGN_SubtitleScale::Small)));
+		case EGN_SubtitleScale::Normal:
+			return FText::FromString(FString::Printf(TEXT("Обычный (%d %%)"),
+				PercentOf(EGN_SubtitleScale::Normal)));
+		case EGN_SubtitleScale::Large:
+			return FText::FromString(FString::Printf(TEXT("Крупный (%d %%)"),
+				PercentOf(EGN_SubtitleScale::Large)));
+		case EGN_SubtitleScale::ExtraLarge:
+			return FText::FromString(FString::Printf(TEXT("Очень крупный (%d %%)"),
+				PercentOf(EGN_SubtitleScale::ExtraLarge)));
+		default:
+			break;
+		}
+		break;
+	}
 	default:
 		// The five option-column enums with no Russian: EGN_GIMode,
 		// EGN_Reflections, EGN_Shadows, EGN_QualityTier, EGN_AAMode. They fall
@@ -1419,7 +1503,7 @@ UGNMenuRowWidget::UGNMenuRowWidget(const FObjectInitializer& ObjectInitializer)
 
 void UGNMenuRowWidget::Configure(EGNMenuPage InPage, EGNMenuAction InAction,
 								 EGNSettingKind InSettingKind, EGNScalarKind InScalarKind,
-								 bool bInIsScalarRow)
+								 bool bInIsScalarRow, FName InRebindActionName)
 {
 	// The SHAPE is decided by two things, not one: the page and whether this row
 	// draws a value column. Asking only about the page left a real hole - a row
@@ -1439,6 +1523,10 @@ void UGNMenuRowWidget::Configure(EGNMenuPage InPage, EGNMenuAction InAction,
 	SettingKind = InSettingKind;
 	ScalarKind = InScalarKind;
 	bIsScalarRow = bInIsScalarRow;
+	// Stated, not inferred from the page: the Controls page carries Reset and
+	// Back as well as the verb rows, and only the verb rows draw a value column.
+	bIsRebindRow = !InRebindActionName.IsNone();
+	RebindActionName = InRebindActionName;
 	const bool bShapeChanged = bPageChanged || (RowWantsValueColumn() != bWantedValueBefore);
 
 	// ⛔ THE VALUE COLUMN IS DECIDED AT BUILD TIME, SO A TREE BUILT UNDER THE
@@ -1494,6 +1582,26 @@ void UGNMenuRowWidget::Configure(EGNMenuPage InPage, EGNMenuAction InAction,
 		ApplyState();
 		ApplyAppearance();
 	}
+}
+
+void UGNMenuRowWidget::ConfigureRebindRow(EGNMenuPage InPage, FName InActionName)
+{
+	// One call, no second configuration path: the kind and scalar slots carry
+	// their documented sentinels (DisplayMode is the slot AddRow already passes on
+	// an action row) and bIsRebindRow is what tells the row which model its value
+	// comes from. A rebind row is Action == None like a setting row, so it takes
+	// the same shape gate - see RowWantsValueColumn.
+	Configure(InPage, EGNMenuAction::None, EGNSettingKind::DisplayMode,
+		EGNScalarKind::HDRPaperWhiteNits, /*bInIsScalarRow*/ false,
+		/*InRebindActionName*/ InActionName);
+
+	// A rebind row must be able to TAKE keyboard focus: UUserWidget's
+	// NativeSupportsKeyboardFocus is what SObjectWidget::SupportsKeyboardFocus
+	// reports (SObjectWidget.cpp:175-182 -> UserWidget.cpp:2443-2446), and
+	// HandleClicked only moves focus here when it is true. Set after Configure so
+	// it survives the tree teardown, and on every configuration rather than once
+	// because the flag is what the capture depends on.
+	SetIsFocusable(true);
 }
 
 bool UGNMenuRowWidget::Initialize()
@@ -1563,6 +1671,16 @@ bool UGNMenuRowWidget::RowWantsValueColumn() const
 	// EGNMenuAction::None is the documented sentinel for "this row is not a
 	// command" (GNMenuSystem.h:137-138), so reading it here is reading its
 	// meaning, not working around its absence.
+	if (Page == EGNMenuPage::Controls)
+	{
+		// The controls page is the OTHER page with two kinds of row: verb rows
+		// (Action == None, and they carry a key) and Reset/Back (real actions).
+		// The page test alone would give Reset and Back a key column showing the
+		// DisplayMode the row was configured with - the identical defect the
+		// settings page shipped, one screen over. bIsRebindRow is stated by
+		// Configure from the rebind name, so there is no lookup to get wrong.
+		return bIsRebindRow;
+	}
 	return Page == EGNMenuPage::Settings && Action == EGNMenuAction::None;
 }
 
@@ -2046,6 +2164,42 @@ void UGNMenuRowWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime
 	ApplyAppearance();
 }
 
+FReply UGNMenuRowWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
+{
+	if (Page == EGNMenuPage::Controls && bIsRebindRow)
+	{
+		if (UGNMenuSystem* const Menu = ResolveMenu())
+		{
+			const bool bArmed = Menu->IsRebindCaptureActive()
+				&& Menu->GetRebindCaptureAction() == RebindActionName;
+			if (bArmed)
+			{
+				// Escape is the way OUT of a capture, never a bindable key.
+				// UGNMenuSystem::EvaluateRebind would also refuse it, but the
+				// refusal would leave the capture ARMED and the player pressing
+				// Escape in a loop - so the cancel happens here, where the key
+				// arrives, and the row is redrawn in the same event.
+				if (InKeyEvent.GetKey() == EKeys::Escape)
+				{
+					Menu->CancelRebind();
+					RefreshFromMenu();
+					return FReply::Handled();
+				}
+
+				// EVERY other key is consumed. Returning Unhandled for one the
+				// rule refuses would let it reach the button or Slate's own
+				// navigation - and Space, which is Jump's default, is exactly the
+				// key SButton would eat.
+				Menu->CaptureRebindKey(InKeyEvent.GetKey());
+				RefreshFromMenu();
+				return FReply::Handled();
+			}
+		}
+	}
+
+	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
+}
+
 void UGNMenuRowWidget::HandleHovered()	{ Anim.bHoverInput = true; }
 void UGNMenuRowWidget::HandleUnhovered()	{ Anim.bHoverInput = false; }
 void UGNMenuRowWidget::HandlePressed()	{ Anim.bPressInput = true; }
@@ -2077,6 +2231,33 @@ FText UGNMenuRowWidget::LabelTextForRow() const
 	// displayed, and on a click WROTE, the display mode. Three rows of the
 	// settings screen were silently wired to the wrong setting.
 	const EGNMenuLanguage Language = ResolveLanguage();
+	if (Page == EGNMenuPage::Controls && bIsRebindRow)
+	{
+		// The verb's name, from the same table the pawn's key bindings are
+		// written beside. A row whose verb is not in the table prints its action
+		// name rather than an empty line - a blank row is indistinguishable from
+		// a broken one, which is the failure this whole file is organised against.
+		if (UGNMenuSystem* const Menu = ResolveMenu())
+		{
+			for (const FGNVerbBinding& Binding : Menu->GetVerbBindings())
+			{
+				if (Binding.ActionName == RebindActionName)
+				{
+					FString Verb = (Language == EGNMenuLanguage::Russian)
+						? Binding.VerbRu : Binding.VerbEn;
+					if (!Verb.IsEmpty())
+					{
+						// Sentence case: the legend stores lower-case verbs
+						// ("идти", "move") because it prints them mid-line, and a
+						// row label starts a line.
+						Verb[0] = FChar::ToUpper(Verb[0]);
+					}
+					return FText::FromString(Verb);
+				}
+			}
+		}
+		return FText::FromName(RebindActionName);
+	}
 	if (Action == EGNMenuAction::None)
 	{
 		FText Base = bIsScalarRow
@@ -2106,6 +2287,69 @@ void UGNMenuRowWidget::RefreshFromMenu()
 	UGNMenuSystem* Menu = ResolveMenu();
 	if (Menu == nullptr)
 	{
+		return;
+	}
+
+	if (Page == EGNMenuPage::Controls && bIsRebindRow)
+	{
+		// The key column, and it has three states a player must be able to tell
+		// apart: armed and waiting ("press a key"), carrying a key the player
+		// chose, and carrying the authored key. A row whose verb is fixed - Move,
+		// Look, Interact, Menu - still shows its authored keys, because the page's
+		// job is also to TEACH the keys; it is greyed instead, and its label says
+		// nothing about being editable.
+		const TArray<FGNVerbBinding> Bindings = Menu->GetVerbBindings();
+		const FGNVerbBinding* Binding = Bindings.FindByPredicate(
+			[this](const FGNVerbBinding& Candidate)
+			{
+				return Candidate.ActionName == RebindActionName;
+			});
+
+		if (Binding == nullptr)
+		{
+			// The model does not know this verb any more. Grey it and say so.
+			bRowSelectable = false;
+			Blocker = EGNSettingBlocker::QueryFailed;
+			ApplyState();
+			return;
+		}
+
+		bRowSelectable = Binding->bRebindable;
+		Blocker = EGNSettingBlocker::Available;
+
+		if (ValueText != nullptr)
+		{
+			const EGNMenuLanguage Language = ResolveLanguage();
+			const bool bCapturing =
+				Menu->IsRebindCaptureActive() && Menu->GetRebindCaptureAction() == RebindActionName;
+
+			if (bCapturing)
+			{
+				ValueText->SetText(GNMenuLocPrivate::Translate(
+					NSLOCTEXT("GrandpaNight", "RebindPressAKey", "press a key..."),
+					TEXT("нажмите клавишу..."), Language));
+			}
+			else if (Binding->IsCustomised())
+			{
+				// The player's own key, by the name their keyboard prints. This is
+				// the ONLY branch that reads an FKey for display; the default
+				// branch uses the authored caps ("Shift", "Space") because those
+				// are what the legend and the settings page already show, and two
+				// spellings of the same key on two screens is how a help screen
+				// starts disagreeing with itself.
+				ValueText->SetText(FText::FromString(
+					Binding->GetPrimaryKey().GetDisplayName().ToString()));
+			}
+			else
+			{
+				const FString& Caps = (Language == EGNMenuLanguage::Russian
+					&& !Binding->DefaultCapsRu.IsEmpty())
+					? Binding->DefaultCapsRu : Binding->DefaultCaps;
+				ValueText->SetText(FText::FromString(Caps));
+			}
+		}
+
+		ApplyState();
 		return;
 	}
 
@@ -2202,6 +2446,31 @@ void UGNMenuRowWidget::HandleClicked()
 	UGNMenuSystem* Menu = ResolveMenu();
 	if (Menu == nullptr)
 	{
+		return;
+	}
+
+	if (Page == EGNMenuPage::Controls && bIsRebindRow)
+	{
+		// Arm the capture and TAKE FOCUS. The focus move is the load-bearing half:
+		// a click lands keyboard focus on the row's SButton, and SButton consumes
+		// Space and Enter itself (it treats them as "press me"), so a capture left
+		// there could never bind Space - Jump's own default key. Focus goes to this
+		// UUserWidget, whose SObjectWidget forwards keys to NativeOnKeyDown.
+		if (!Menu->BeginRebind(RebindActionName))
+		{
+			// A fixed verb, or no such verb. Refused loudly by the subsystem and
+			// acknowledged here, because a row that silently does nothing reads as
+			// a row that is broken.
+			GNMenuButtonAnim::TriggerRefusal(Anim);
+			ApplyAppearance();
+			return;
+		}
+
+		if (APlayerController* const PC = GetOwningPlayer())
+		{
+			SetUserFocus(PC);
+		}
+		RefreshFromMenu();
 		return;
 	}
 
@@ -2793,9 +3062,40 @@ void UGNMenuWidget::RebuildRows()
 		// NightWithGrandpa.Menu.Widget.ControlsLegendMatchesTheRealBindings
 		// compares that table against the mapping context the pawn builds.
 		AddControlsLegendSection();
+
+		// THE WAY IN TO THE REBIND SCREEN, and it exists because the legend above
+		// it is READ-ONLY copy. Owner ruling G-3 asks for a screen where a player
+		// can change the keys; a page with no row that opens it is the "zero
+		// callers" defect this project has shipped twice. Inside the guard, before
+		// Back, for the same reasons as the calibration row.
+		AddRow(EGNMenuAction::OpenControls, EGNMenuRowBand::Secondary);
 	}
 	AddRow(EGNMenuAction::Back, EGNMenuRowBand::Secondary);
 	break;
+
+	case EGNMenuPage::Controls:
+		if (Menu != nullptr)
+		{
+			// The legend's own reading order, every verb including the fixed ones.
+			// The fixed rows are not filtered out: this page also has to TEACH the
+			// keys a player cannot change (Move, Look, Read, Menu), and a page that
+			// showed only the seven editable verbs would leave a player looking for
+			// the movement keys on a screen called Controls.
+			for (const FGNVerbBinding& Binding : Menu->GetVerbBindings())
+			{
+				AddRebindRow(Binding.ActionName);
+			}
+
+			// Inside the guard, like the settings page's Back-adjacent rows: with no
+			// subsystem there is no verb table and no reset to perform, so the page
+			// stays one row - the way out.
+			AddRow(EGNMenuAction::ResetRebinds, EGNMenuRowBand::Secondary);
+		}
+		// Back LAST on this page as on every other. A player who walked onto a
+		// controls screen and found the exit above eleven rows they did not want
+		// would learn the wrong thing about it.
+		AddRow(EGNMenuAction::Back, EGNMenuRowBand::Secondary);
+		break;
 	}
 
 
@@ -3122,6 +3422,25 @@ UGNMenuRowWidget* UGNMenuWidget::AddScalarRow(EGNScalarKind Kind)
 	return AttachRow(Row, EGNMenuRowBand::Secondary);
 }
 
+UGNMenuRowWidget* UGNMenuWidget::AddRebindRow(FName ActionName)
+{
+	if (PageBox == nullptr || WidgetTree == nullptr)
+	{
+		return nullptr;
+	}
+	UGNMenuRowWidget* Row = MakeRow();
+	if (Row == nullptr)
+	{
+		return nullptr;
+	}
+	// The verb name IS the row's model. ConfigureRebindRow routes through the one
+	// Configure so the value-column shape decision stays in RowWantsValueColumn,
+	// and states the rebind name rather than letting any caller infer it from the
+	// page - see the Controls arm there.
+	Row->ConfigureRebindRow(Page, ActionName);
+	return AttachRow(Row, EGNMenuRowBand::Secondary);
+}
+
 void UGNMenuWidget::ShowPage(EGNMenuPage InPage)
 {
 	Page = InPage;
@@ -3239,10 +3558,11 @@ FText UGNMenuWidget::TitleTextForPage() const
 FText UGNMenuWidget::EyebrowTextForPage() const
 {
 	const EGNMenuLanguage Language = ResolveLanguage();
-	if (Page == EGNMenuPage::Settings)
+	if (Page == EGNMenuPage::Settings || Page == EGNMenuPage::Controls)
 	{
-		// Nothing. The settings page is the one that overflows, and every pixel
-		// added above its rows is a pixel taken from the scroll area.
+		// Nothing. Both of these pages overflow - Settings with its settings list
+		// and legend, Controls with eleven verbs plus Reset and Back - and every
+		// pixel added above their rows is a pixel taken from the scroll area.
 		return FText::GetEmpty();
 	}
 	if (Page == EGNMenuPage::PauseMenu)
@@ -3273,6 +3593,18 @@ FText UGNMenuWidget::EyebrowTextForPage() const
 FText UGNMenuWidget::SubtitleTextForPage() const
 {
 	const EGNMenuLanguage Language = ResolveLanguage();
+	if (Page == EGNMenuPage::Controls)
+	{
+		// The ONE page whose interaction is not "click a row and something
+		// obvious happens": a rebind row arms a capture and then waits for a key,
+		// and a player who has never seen that flow needs the instruction before
+		// they press something. The sentence is short on purpose - the row itself
+		// says "press a key" while it is armed.
+		return GNMenuLocPrivate::Translate(
+			NSLOCTEXT("GrandpaNight", "ControlsHint",
+				"Choose a row, then press the new key. Esc cancels."),
+			TEXT("Выберите строку и нажмите новую клавишу. Esc отменяет."), Language);
+	}
 	if (Page == EGNMenuPage::Settings)
 	{
 		return FText::GetEmpty();
@@ -3678,7 +4010,12 @@ float UGNMenuWidget::GetContentHeight() const
 	// eyebrow that is not drawn over-states the page by one 13px line plus its
 	// gap - the safe direction for a "does it fit" test, and the wrong number
 	// to hand anything that lays the page out.
-	const bool bHasEyebrow = !bSettings && (Page != EGNMenuPage::NightResult);
+	// The controls page joins them: EyebrowTextForPage returns empty for it too,
+	// and counting an eyebrow that is not drawn is the same over-statement the
+	// sentence above rejects. Its SUBTITLE is real - the "choose a row, then press
+	// the new key" line - so bHasSubtitle stays true for it.
+	const bool bHasEyebrow = !bSettings && Page != EGNMenuPage::NightResult
+		&& Page != EGNMenuPage::Controls;
 	const float RowsHeight = GNMenuLayout::PageContentHeight(Rows.Num(), RowBands.GetData(),
 		RowBands.Num(), bHasEyebrow, /*bHasSubtitle*/ !bSettings);
 

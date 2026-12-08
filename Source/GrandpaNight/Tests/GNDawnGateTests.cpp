@@ -383,9 +383,9 @@ namespace GNDawnGateTestPrivate
 			}
 
 			// A positive rate for every block. Set explicitly rather than relying
-			// on the member's 60.0 default so a night is 60 s in this file no
-			// matter what the shipped default is, and so a reader can see the
-			// clock is being driven deliberately.
+			// on the member's 80.0 default (GrandpaNightGameMode.h:516) so a night
+			// is 60 s in this file no matter what the shipped default is, and so a
+			// reader can see the clock is being driven deliberately.
 			GameMode->RealSecondsPerGameHour = SecondsPerGameHour;
 
 			// Emptied HERE so every count below starts from zero, including in a

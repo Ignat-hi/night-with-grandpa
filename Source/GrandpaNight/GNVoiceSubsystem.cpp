@@ -15,6 +15,10 @@
 #include "Misc/ConfigCacheIni.h"
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonSerializer.h"
+// PlayPhoneCallBeat's beat -> line mapping. Declared beside EGNVoiceLineId in
+// the header; the TABLE lives in Narrative/ so the four narrative rows have one
+// owner and the voice lane has one wiring function.
+#include "Narrative/GNPhoneCallMap.h"
 #include "UObject/Class.h" // UEnum::GetValueAsString / StaticEnum
 // Non-unity completeness: GetTransientPackage at :611 (UPackage), GEngine and
 // FWorldContext at :836-843 (Engine/Engine.h). Unity supplied both.
@@ -674,6 +678,47 @@ bool UGNVoiceSubsystem::PlayVoiceLine(EGNVoiceLineId LineId)
 		ActiveWave ? ActiveWave->GetAvailableAudioByteCount() : 0,
 		ActiveText.Len());
 	return true;
+}
+
+bool UGNVoiceSubsystem::PlayPhoneCallBeat(EGNPhoneBeat Beat)
+{
+	// The mapping is read, never duplicated: a row repointed in the table must
+	// move this call site with it. An unknown beat and a row with no line are
+	// separate refusals because they are separate authoring mistakes.
+	FGNPhoneBeatRow Row;
+	if (!UGNPhoneCallMap::FindPhoneBeat(Beat, Row))
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] phone beat REFUSED reason=unknown-beat ordinal=%d"), (int32)Beat);
+		return false;
+	}
+	if (Row.Line == EGNVoiceLineId::None)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] phone beat REFUSED reason=no-line beat=%s"), Row.Name);
+		return false;
+	}
+
+	// THE ONE RULE THIS FUNCTION ADDS. PlayVoiceLine replaces whatever is
+	// active — correct for a scripted cutscene cue, wrong for a phone call:
+	// grandma must never be cut off mid-word because a chase started or the
+	// scheduler fired while another line was still speaking. Refuse and let the
+	// caller retry; the scheduled path (GNPhoneCallSubsystem) checks the lane
+	// before calling, so this is the guard for every other caller.
+	if (GetActiveLineId() != EGNVoiceLineId::None)
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] phone beat DEFERRED reason=line-active beat=%s active=%s"),
+			Row.Name, *UEnum::GetValueAsString(GetActiveLineId()));
+		return false;
+	}
+
+	const bool bPlayed = PlayVoiceLine(Row.Line);
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] phone beat beat=%s line=%s level=%s at=%.1fs played=%d"),
+		Row.Name, *UEnum::GetValueAsString(Row.Line), *Row.Level.ToString(),
+		Row.AtSeconds, bPlayed ? 1 : 0);
+	return bPlayed;
 }
 
 void UGNVoiceSubsystem::StopActive()

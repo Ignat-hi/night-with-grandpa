@@ -161,10 +161,10 @@ namespace GNTowerGameplayTestPrivate
 	 * pass.
 	 *
 	 * ONE MEMBER IS A COPY, AND SAYS SO. FallDeathHeightCm is 150, read from
-	 * GNCharacter.h:1325 -- which is in the PRIVATE section (the header's
-	 * access specifiers are at :108 public, :772 protected, :1077 private) and
+	 * GNCharacter.h:1690 -- which is in the PRIVATE section (the header's
+	 * access specifiers are at :127 public, :979 protected, :1357 private) and
 	 * has NO public getter. WalkSpeed and SprintSpeed have getters
-	 * (GetWalkSpeed :636, GetSprintSpeed :639) and are read through them;
+	 * (GetWalkSpeed :773, GetSprintSpeed :776) and are read through them;
 	 * FallDeathHeight has neither, so the value below is a literal.
 	 *
 	 * A literal in a test pins NOTHING about the product. It is here because the
@@ -182,9 +182,9 @@ namespace GNTowerGameplayTestPrivate
 		float LadderPitchCm;        // 400, measured from the six placements
 		float PlayerJumpZVelocity;  // 480, GNCharacter.cpp:156
 		float ThreatJumpZVelocity;  // 0,   GNThreat.cpp:965
-		float PlayerWalkSpeed;      // 240, GNCharacter.h:636 GetWalkSpeed()
-		float PlayerSprintSpeed;    // 400, GNCharacter.h:639 GetSprintSpeed()
-		float FallDeathHeightCm;    // 150, GNCharacter.h:1325 -- SEE THE CAVEAT
+		float PlayerWalkSpeed;      // 240, GNCharacter.h:773 GetWalkSpeed()
+		float PlayerSprintSpeed;    // 400, GNCharacter.h:776 GetSprintSpeed()
+		float FallDeathHeightCm;    // 150, GNCharacter.h:1690 -- SEE THE CAVEAT
 		float AttackDistance;       // 220, GNThreat.h:103
 		float FlashlightLethal;     // 900, GNThreat.h:107
 		float FlashlightVertical;   // 900, GNThreat.h:124
@@ -711,13 +711,13 @@ bool FGTowerFallDeathAsymmetryTest::RunTest(const FString& Parameters)
 	const FTowerNumbers N = ReadNumbers();
 
 	// The player's fall death is real and is the tower's second verb: FallDeathHeight
-	// 150 cm (GNCharacter.h:1325), enforced in AGNCharacter::Landed against the
+	// 150 cm (GNCharacter.h:1690), enforced in AGNCharacter::Landed against the
 	// height recorded in AGNCharacter::OnMovementModeChanged (both functions are
 	// named rather than line-numbered: their positions in GNCharacter.cpp moved
 	// three times in three truth passes). On a 400 cm
 	// deck pitch that is a 2-deck drop and then death, so a missed footing on
 	// the climb is fatal.
-	TestEqual(TEXT("FallDeathHeight is 150 cm (GNCharacter.h:1325, copied -- see the "
+	TestEqual(TEXT("FallDeathHeight is 150 cm (GNCharacter.h:1690, copied -- see the "
 				  "private-field caveat in ReadNumbers)"),
 		N.FallDeathHeightCm, 150.0f);
 	TestTrue(*FString::Printf(

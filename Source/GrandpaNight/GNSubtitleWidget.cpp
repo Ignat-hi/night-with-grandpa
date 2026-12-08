@@ -12,6 +12,7 @@
 
 #include "GNSubtitleWidget.h"
 
+#include "GNGameUserSettings.h"
 #include "GNVoiceSubsystem.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
@@ -93,6 +94,50 @@ void UGNSubtitleWidget::BuildWidgetTree()
 
 	// Default UUserWidget visibility (SelfHitTestInvisible) is already correct —
 	// the subtitle must never eat clicks meant for the game.
+
+	// The player's chosen size, applied before the first paint. BuildWidgetTree
+	// runs inside Initialize(), which runs before RebuildWidget, so this is the
+	// only place that can put the right size on the FIRST frame; doing it in
+	// NativeConstruct would repaint after the first render and a 1.45x player
+	// would see one line at 28 px.
+	ApplySubtitleScale();
+}
+
+void UGNSubtitleWidget::ApplySubtitleScale()
+{
+	// Null-safe by construction: GetGNSettings is a Cast that returns null in a
+	// commandlet, a server, and any build whose config names a different settings
+	// class, and 1.0 is the authored size - the same value the widget had before
+	// this setting existed.
+	const UGNGameUserSettings* const Settings = UGNGameUserSettings::GetGNSettings();
+	const float Scale = (Settings != nullptr) ? Settings->GetSubtitleScaleMultiplier() : 1.0f;
+
+	if (FMath::IsNearlyEqual(Scale, AppliedScale, KINDA_SMALL_NUMBER))
+	{
+		// Nothing changed. This early-out is what makes a per-frame call honest:
+		// SetFontSize and a slot resize are layout invalidations, and doing them
+		// 60 times a second for a value that changes once a session is the kind
+		// of per-frame work that later reads as a stutter nobody can place.
+		return;
+	}
+
+	AppliedScale = Scale;
+	AppliedFontSize = static_cast<float>(SubtitleFontSize) * Scale;
+	// The band scales WITH the text. A fixed 90 px box under a 1.45x two-line
+	// subtitle clips the second line - and an auto-sized box was already rejected
+	// (see the comment on SetAutoSize in BuildWidgetTree) because it wrapped into
+	// a narrow column. Scaling the fixed box keeps the rejected behaviour
+	// rejected and gives the larger text the room it needs.
+	AppliedBandHeight = 90.0f * Scale;
+
+	if (SubtitleText != nullptr)
+	{
+		SubtitleText->SetFontSize(AppliedFontSize);
+		if (UCanvasPanelSlot* const CanvasSlot = Cast<UCanvasPanelSlot>(SubtitleText->Slot))
+		{
+			CanvasSlot->SetSize(FVector2D(0.0f, AppliedBandHeight));
+		}
+	}
 }
 
 void UGNSubtitleWidget::NativeConstruct()
@@ -117,6 +162,10 @@ void UGNSubtitleWidget::NativeDestruct()
 void UGNSubtitleWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
+
+	// Before the text poll, so a size change and a line change land on the same
+	// frame. Cheap when nothing changed - see the early-out in the definition.
+	ApplySubtitleScale();
 
 	UGNVoiceSubsystem* Voice = GetVoiceSubsystem();
 	if (!Voice)

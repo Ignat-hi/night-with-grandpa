@@ -65,9 +65,10 @@
 // READS AGrandpaNightGameMode, to refuse a pause over a night that already has
 // a result. That read is the entire coupling, and it is a read.
 //
-// The overlay-that-lets-the-world-run alternative is refused outright: a
-// six-minute night with the clock ticking behind a settings screen is not a
-// pause, it is a bug that costs the player their night.
+// The overlay-that-lets-the-world-run alternative is refused outright: an
+// eight-minute night (480 s: 6 game hours x RealSecondsPerGameHour 80 s,
+// GrandpaNightGameMode.h:516) with the clock ticking behind a settings screen
+// is not a pause, it is a bug that costs the player their night.
 //
 // WHAT IS DELIBERATELY NOT HERE
 // =============================
@@ -125,6 +126,7 @@
 class AGrandpaNightGameMode;
 class APlayerController;
 class UGNNitCalibrationWidget;
+class UInputMappingContext;
 class UUserWidget;
 class UWorld;
 
@@ -161,7 +163,18 @@ enum class EGNMenuScreen : uint8
 	 *  frame since before it existed: "A win or a death screen owns that frame,
 	 *  and pausing over it would freeze the presentation that exists to end the
 	 *  night." */
-	NightResult		UMETA(DisplayName = "Night Result")
+	NightResult		UMETA(DisplayName = "Night Result"),
+	/** APPENDED, ordinal 5. The controls rebind screen: one row per verb, the
+	 *  key-capture flow, and reset-to-defaults.
+	 *
+	 *  It is a SCREEN and not a section of the settings page because it has its
+	 *  own modal behaviour: while a row is capturing, a keypress means "bind
+	 *  this key", not "navigate the page". Sharing the settings screen would
+	 *  put that mode on the page whose scroll box and Back row are the way out,
+	 *  and a capture that swallowed Escape would be a soft-lock. It lives one
+	 *  level under Settings (Settings -> Controls -> Back -> Settings) so the
+	 *  origin menu is preserved without a second settings-origin field. */
+	Controls		UMETA(DisplayName = "Controls")
 };
 
 /** How the night ended, as the RESULT SCREEN needs it. Deliberately NOT
@@ -206,7 +219,18 @@ enum class EGNMenuAction : uint8
 	 *  Sharing one action would mean either a lie in the copy or a second
 	 *  meaning smuggled into the blocker, and this file's rule is that an action
 	 *  is one verb. */
-	ReturnToMenu		UMETA(DisplayName = "Return to Menu")
+	ReturnToMenu		UMETA(DisplayName = "Return to Menu"),
+	/** APPENDED, ordinal 9. Opens the controls rebind screen from Settings.
+	 *
+	 *  Its own action rather than a direct SetScreen call from the row, for the
+	 *  reason every row here dispatches through TriggerAction: one dispatcher,
+	 *  and a refusal is logged in one place. */
+	OpenControls		UMETA(DisplayName = "Controls"),
+	/** APPENDED, ordinal 10. Clears every persisted remap and re-applies the
+	 *  authored defaults. A row on the controls screen, and its own action
+	 *  because it is destructive-ish (it throws away a player's choices) and
+	 *  therefore wants a refusal path and a log line, not an inline lambda. */
+	ResetRebinds		UMETA(DisplayName = "Reset to Defaults")
 };
 
 /** Why a row cannot be used. A value, not a sentence: the UI owns the words. */
@@ -328,7 +352,21 @@ enum class EGNSettingKind : uint8
 	 *  so an unhandled kind falls through and reports the PREVIOUS apply as
 	 *  this row's success. The row is permanently grey with
 	 *  EGNSettingBlocker::NotInThisBuild, and that is the honest state. */
-	PathTracing			UMETA(DisplayName = "Path Tracing")
+	PathTracing			UMETA(DisplayName = "Path Tracing"),
+	/** ⛔ APPENDED, ordinal 17, and appended for the same rule as the three rows
+	 *  above: these ordinals are written into configs already on player disks,
+	 *  so nothing may be inserted mid-enum.
+	 *
+	 *  Subtitle size. A DISCRETE row (EGN_SubtitleScale: Small / Normal / Large /
+	 *  Extra Large) rather than a scalar, because
+	 *  NightWithGrandpa.Audio.VolumeRowsAreOnTheSettingsPage pins
+	 *  GetScalarSettingRows() at exactly five entries and that file belongs to
+	 *  another lane. See EGN_SubtitleScale's doc block for the whole argument.
+	 *
+	 *  The value is persisted in UGNGameUserSettings::SubtitleScale and applied
+	 *  by UGNSubtitleWidget at draw time; unlike every other row here it writes
+	 *  no cvar, so its apply path is a save rather than a settings apply. */
+	SubtitleScale		UMETA(DisplayName = "Subtitle Size")
 };
 
 /** Continuous settings. Split from EGNSettingKind because a slider cannot be
@@ -472,6 +510,79 @@ struct FGNScalarSetting
 	EGNSettingBlocker Blocker = EGNSettingBlocker::Available;
 };
 
+/** What happened to one key-capture attempt. A value rather than a sentence, so
+ *  the widget owns the copy and the log owns the token. */
+UENUM(BlueprintType)
+enum class EGN_RebindResult : uint8
+{
+	/** Nothing was being captured, so the key was not consumed. */
+	NoCapture			UMETA(DisplayName = "No capture in progress"),
+	/** The verb took the key; nothing else moved. */
+	Applied				UMETA(DisplayName = "Applied"),
+	/** The key belonged to another rebindable verb and the two were exchanged,
+	 *  so no verb is left without a key. */
+	Swapped				UMETA(DisplayName = "Swapped with the other verb"),
+	/** Already this verb's key; no change. */
+	RefusedSameKey		UMETA(DisplayName = "Already bound to this verb"),
+	/** Escape. Reserved for the menu and refused on purpose - binding it would
+	 *  let a player make the pause menu unreachable. */
+	RefusedReserved		UMETA(DisplayName = "Reserved key"),
+	/** The key belongs to a verb that cannot give it up (a movement key, the
+	 *  mouse axis, or a secondary key of a multi-key verb). */
+	RefusedInUse		UMETA(DisplayName = "Already used by a fixed binding"),
+	/** This verb is displayed but not editable (Move, Look, Menu). */
+	RefusedNotRebindable UMETA(DisplayName = "This verb cannot be rebound"),
+	/** Not a keyboard key at all (a mouse button, an axis, an unknown key). */
+	RefusedNotAKey		UMETA(DisplayName = "Not a keyboard key")
+};
+
+/**
+ * One controls-screen row, resolved: the verb, its keys, and whether the player
+ * may change it.
+ *
+ * A plain C++ struct rather than a USTRUCT, because it is a VIEW over two
+ * sources (the authored legend and the persisted remaps) and not a persisted
+ * record. FGNInputRebind is the persisted half and lives in the settings class
+ * where UHT can serialise it; this one is rebuilt on demand and never leaves
+ * the process.
+ */
+struct FGNVerbBinding
+{
+	/** The UInputAction subobject name, e.g. "GNIA_Flashlight". The identity
+	 *  AGNCharacter::ControlLegend() already uses. */
+	FName ActionName;
+
+	/** The verb in both languages, from the legend. */
+	FString VerbEn;
+	FString VerbRu;
+
+	/** The authored caps ("Ctrl", "W A S D / arrows") and their Russian form.
+	 *  Shown whenever the key is still the authored one, so the screen reads
+	 *  exactly like the legend it replaces. */
+	FString DefaultCaps;
+	FString DefaultCapsRu;
+
+	/** The authored keys - the reset target and the set the conflict rules
+	 *  treat as fixed for a verb that is not rebindable. */
+	TArray<FKey> DefaultKeys;
+
+	/** The keys in force now: DefaultKeys with the persisted override applied
+	 *  to a single-key verb. */
+	TArray<FKey> Keys;
+
+	/** True when this verb can be changed by the player: exactly one authored
+	 *  key, that key is a keyboard key, and the verb is not the menu key. */
+	bool bRebindable = false;
+
+	FKey GetPrimaryKey() const { return Keys.Num() > 0 ? Keys[0] : EKeys::Invalid; }
+
+	bool IsCustomised() const
+	{
+		return bRebindable && Keys.Num() == 1 && DefaultKeys.Num() == 1
+			&& !(Keys[0] == DefaultKeys[0]);
+	}
+};
+
 /**
  * Owns the menu state machine, the real pause, the input-mode switch and the
  * binding of UGNGameUserSettings onto a settings screen. See the header block
@@ -569,6 +680,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void OpenSettings();
 
+	/** The controls rebind screen, one level under Settings. Refused unless the
+	 *  settings screen is actually up: its only entry point is a row there, and
+	 *  opening it from a pause screen would strand BackOnControls with no
+	 *  settings origin to return through. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void OpenControls();
+
 	/** THE END-OF-NIGHT SCREEN, and the ONLY screen control here that ignores
 	 *  GetPauseBlocker on purpose.
 	 *
@@ -621,6 +739,12 @@ public:
 	 *  the running level rather than standing in for a front-end map. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void BackFromSettings();
+
+	/** Back out of the controls screen to the settings page that opened it.
+	 *  Cancels any capture in progress first - a hidden capture still armed
+	 *  would eat the next keypress on the settings page. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void BackFromControls();
 
 	/**
 	 * THE ESCAPE POLICY, in one place. What the menu key does depends on which
@@ -925,6 +1049,110 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
 	bool DidLastApplyTakeEffect() const;
 
+	// ---------------------------------------------------------------------
+	// Controls rebind
+	//
+	// THE MECHANISM, stated once. Enhanced Input's own user-settings registry
+	// cannot rebind this project's actions (they are runtime C++ objects with no
+	// player-mappable metadata; see UGNGameUserSettings::InputRebinds for the
+	// engine citations), so this layer persists the player's choices in
+	// UGNGameUserSettings and applies them to the LIVE mapping context with the
+	// public mutation API: UInputMappingContext::GetMapping(Index) returns a
+	// mutable FEnhancedActionKeyMapping&, and
+	// IEnhancedInputSubsystemInterface::RequestRebuildControlMappings is the
+	// sanctioned rebuild call. Nothing here writes a key by hand or fabricates
+	// an API.
+	// ---------------------------------------------------------------------
+
+	/** The controls screen's rows, in the legend's reading order: every verb,
+	 *  including the three that cannot be rebound, so the screen still teaches
+	 *  the fixed keys.
+	 *
+	 *  Plain C++ rather than a UFUNCTION because FGNVerbBinding is a view type,
+	 *  not a reflected one. A widget reads this and owns the copy. */
+	TArray<FGNVerbBinding> GetVerbBindings() const;
+
+	/** Arm the key-capture flow for one verb. Refused when the controls screen
+	 *  is not up, when the verb is not in the table, or when it is displayed
+	 *  but fixed. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu|Input")
+	bool BeginRebind(FName ActionName);
+
+	/** Disarm the capture flow without changing anything. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu|Input")
+	void CancelRebind();
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Input")
+	bool IsRebindCaptureActive() const { return !RebindCaptureAction.IsNone(); }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Input")
+	FName GetRebindCaptureAction() const { return RebindCaptureAction; }
+
+	/** Consume one captured key. Applies it, exchanges keys with another
+	 *  rebindable verb when it already owns one, refuses reserved/in-use/
+	 *  non-keyboard input, persists the result and re-applies it to the live
+	 *  mapping context. Logs one [GNLog] line per outcome. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu|Input")
+	EGN_RebindResult CaptureRebindKey(FKey Key);
+
+	/** Drop every persisted remap and re-apply the authored defaults. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu|Input")
+	bool ResetRebinds();
+
+#if WITH_DEV_AUTOMATION_TESTS
+	/** The capture and reset paths WITHOUT the SaveSettings call.
+	 *
+	 *  A test that drives CaptureRebindKey as-is would rewrite the operator's real
+	 *  GameUserSettings.ini - SaveSettings persists every property in memory, not
+	 *  just the one being tested - and ResetRebinds would erase rebinds a player
+	 *  on this machine had actually configured. Both are unacceptable side effects
+	 *  for a suite that runs on a developer's own machine, so the persistence is
+	 *  parameterised: the shipping entry points pass true, these pass false, and
+	 *  every OTHER line of the two functions is the same code. The save leg itself
+	 *  is then the only untested line, and it is one call.
+	 *
+	 *  Guarded by WITH_DEV_AUTOMATION_TESTS so a Shipping build never sees the
+	 *  symbols, the same contract Tests/GNTestAccessors.h documents. */
+	EGN_RebindResult CaptureRebindKeyForAutomation(FKey Key)
+	{
+		return CaptureRebindKeyInternal(Key, /*bPersist*/ false);
+	}
+
+	bool ResetRebindsForAutomation()
+	{
+		return ResetRebindsInternal(/*bPersist*/ false);
+	}
+#endif
+
+	/** Write the current remaps into the live pawn's mapping context and request
+	 *  a rebuild through UEnhancedInputLibrary::RequestRebuildControlMappings-
+	 *  UsingContext. Idempotent; returns true only when at least one mapping key
+	 *  actually changed, so "false" means "nothing to do" or "no pawn yet" and
+	 *  never "the player's remap was silently dropped". Called at world
+	 *  initialisation, when the main menu / settings / controls screens open,
+	 *  and after every capture/reset. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu|Input")
+	bool ApplyInputRebinds();
+
+	/** THE PURE RULE. Mutates InOutBindings only when the result is Applied or
+	 *  Swapped, and returns what it did. Static and world-free so the conflict
+	 *  matrix is testable without a pawn, a settings file or a render. */
+	static EGN_RebindResult EvaluateRebind(TArray<FGNVerbBinding>& InOutBindings,
+		FName ActionName, FKey Key);
+
+	/** Write every rebindable verb's primary key into a mapping context.
+	 *  Returns the number of mappings whose key changed. Preserves the mapping's
+	 *  own Triggers and Modifiers by editing the mapping in place rather than
+	 *  unmapping and re-mapping it - a re-map would drop the movement swizzles
+	 *  and negations AGNCharacter builds for W/S/A/D. */
+	static int32 ApplyRebindsToMappingContext(UInputMappingContext& Context,
+		const TArray<FGNVerbBinding>& Bindings);
+
+	/** A key this screen will accept: a real keyboard key. Mouse buttons and
+	 *  axes are excluded (a click on the row itself would capture the left mouse
+	 *  button), and so is anything the key registry does not know. */
+	static bool IsKeyboardRebindKey(FKey Key);
+
 	/** Pack/unpack a resolution for the TArray<int32> option list. X * 10000 + Y
 	 *  fits int32 for any real mode (3840 * 10000 = 38,400,000). The packing is
 	 *  public because a UI list has to be able to read the row it was handed. */
@@ -949,6 +1177,12 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
 	void OnSettingsShown();
+
+	/** The controls rebind screen came up. Its own seam for the same reason
+	 *  every screen has one: a Blueprint that showed a settings layout would
+	 *  draw a scroll box where the capture flow needs a row list. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
+	void OnControlsShown();
 
 	/** The end-of-night screen came up, and which way the night ended. Its own
 	 *  seam rather than a reuse of OnPauseMenuShown: a Blueprint that shows a
@@ -995,6 +1229,12 @@ private:
 	// ---------------------------------------------------------------------
 
 	UWorld* ResolveWorld() const;
+	/** The shared bodies of CaptureRebindKey / ResetRebinds, parameterised on the
+	 *  one line a test must not run - Settings->SaveSettings(). See the
+	 *  WITH_DEV_AUTOMATION_TESTS block above for why. */
+	EGN_RebindResult CaptureRebindKeyInternal(FKey Key, bool bPersist);
+	bool ResetRebindsInternal(bool bPersist);
+
 	APlayerController* ResolveLocalPlayerController() const;
 	AGrandpaNightGameMode* ResolveNightGameMode() const;
 	UGNGameUserSettings* ResolveSettings() const;
@@ -1155,6 +1395,19 @@ private:
 	TSubclassOf<UGNNitCalibrationWidget> CalibrationWidgetClass;
 
 	FName DestinationLevelName = NAME_None;
+
+	/** The verb whose key the next captured keypress belongs to, or None.
+	 *
+	 *  THE ONE PIECE OF STATE THE CAPTURE FLOW NEEDS, and it is deliberately
+	 *  held here rather than in the widget: the widget can be rebuilt between
+	 *  the click and the keypress (a page refresh does exactly that), and a
+	 *  capture that lived on a row would be lost by its own rebuild. It is also
+	 *  why the row asks the subsystem whether a capture is active instead of
+	 *  owning a bool.
+	 *
+	 *  Cleared by BackFromControls, by CloseMenu through SetScreen's screen
+	 *  change, and by the capture itself. Never persisted. */
+	FName RebindCaptureAction = NAME_None;
 
 	/**
 	 * Whether the world this subsystem's menu sits in has already begun a night.

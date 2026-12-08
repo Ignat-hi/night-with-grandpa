@@ -1544,6 +1544,97 @@ void AGNThreat::SetThreatEnabled(bool bInEnabled)
 	}
 }
 
+void AGNThreat::BeginStagedHold(const FVector& MarkLocation, float FaceYawDeg)
+{
+	// See the header for why this is not SetThreatEnabled and not SetState.
+	// bEnabled stays TRUE on purpose: hiding the actor would also stop the cloth
+	// and the anim, and the pose is the whole point of the hold.
+	bStagedHold = true;
+	StagedMark = MarkLocation;
+	StagedYaw = FaceYawDeg;
+
+	// The two AI levers SetThreatEnabled uses when disabling (GNThreat.cpp:1524-
+	// 1544), minus the hide. Deactivate is NOT the state suspension on its own -
+	// OnPerceptionUpdated guards on bStagedHold for that - but it keeps any real
+	// hearing stimulus from being filed while the pose is held.
+	if (Perception)
+	{
+		Perception->Deactivate();
+	}
+
+	if (AAIController* AIC = Cast<AAIController>(GetController()))
+	{
+		if (UPathFollowingComponent* PFC = AIC->GetPathFollowingComponent())
+		{
+			PFC->PauseMove();
+		}
+	}
+
+	// Dead stop before the teleport, so no carried velocity or in-flight path
+	// resumes when the hold is released and drags him off the mark.
+	GetCharacterMovement()->StopMovementImmediately();
+
+	// TeleportPhysics, the same form the GameMode's own threat projection uses
+	// (GrandpaNightGameMode.cpp:1643-1652): the mark is the actor
+	// (capsule-centre) location, not a floor point.
+	SetActorLocation(StagedMark, /*bSweep=*/false, /*OutSweepHitResult=*/nullptr,
+		ETeleportType::TeleportPhysics);
+	SetActorRotation(FRotator(0.0f, StagedYaw, 0.0f), ETeleportType::TeleportPhysics);
+
+	// The STANDSTILL sequence, played explicitly: SetState(Wander) early-outs
+	// when the state already is Wander (GNThreat.cpp:1690-1693) and would not
+	// replay the idle.
+	PlayAnim(AnimWander, /*bLooping=*/true);
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] threat staged hold BEGIN mark=(%.1f,%.1f,%.1f) yaw=%.1f"),
+		StagedMark.X, StagedMark.Y, StagedMark.Z, StagedYaw);
+}
+
+void AGNThreat::EndStagedHold()
+{
+	if (!bStagedHold)
+	{
+		// Idempotent by the flag: the endpoint releases on every exit, and more
+		// than one of those can run on a single teardown.
+		UE_LOG(LogGNLog, Verbose,
+			TEXT("[GNLog] threat staged hold RELEASE applied=0 reason=not-staged"));
+		return;
+	}
+	bStagedHold = false;
+
+	if (Perception)
+	{
+		Perception->Activate();
+	}
+
+	if (AAIController* AIC = Cast<AAIController>(GetController()))
+	{
+		if (UPathFollowingComponent* PFC = AIC->GetPathFollowingComponent())
+		{
+			PFC->ResumeMove();
+		}
+	}
+
+	// A pre-cut noise must not promote him on release. The hold can outlast the
+	// 3 s Stalk -> Charge commit (GNThreat.cpp:2454-2468), so a stale timestamp
+	// plus a remembered location would fire the instant TransitionCheck runs
+	// again - a staged cutscene would hand the night a charge it never heard.
+	StateTimer = 0.0f;
+	bHasNoiseLocation = false;
+	LastKnownNoiseLocation = FVector::ZeroVector;
+	LastNoiseLoudness = 0.0f;
+	LastNoiseTime = -1000.0f;
+
+	// And the Wander idle/walk hysteresis starts from zero rather than from
+	// pre-cut accumulators, so the first post-release frame cannot flip the
+	// sequence off a stale total.
+	WanderMovingSeconds = 0.0f;
+	WanderIdleSeconds = 0.0f;
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] threat staged hold RELEASE applied=1"));
+}
+
 void AGNThreat::PlayStateVoiceCue()
 {
 	if (!bVoiceCues)
@@ -1863,7 +1954,12 @@ UAnimSequence* AGNThreat::GetCurrentAnimSequence() const
 
 void AGNThreat::OnPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
-	if (!bEnabled || !IsValid(Actor))
+	// bStagedHold is part of the gate because the component's Deactivate is not
+	// the suspension on this engine: UAIPerceptionComponent overrides neither
+	// Activate nor Deactivate, so the listener stays registered with the
+	// perception system and this handler is still reachable. A staged cutscene
+	// must not have him promote behind the camera.
+	if (!bEnabled || bStagedHold || !IsValid(Actor))
 	{
 		return;
 	}
@@ -1934,6 +2030,19 @@ void AGNThreat::OnPlayerFlashlight(bool bOn, FVector PlayerLocation, FVector Pla
 void AGNThreat::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+
+	// --- STAGED HOLD: re-pin and stop the AI dead ----------------------------
+	// Return BEFORE StateTimer and before UpdateMovement/TransitionCheck, so the
+	// state machine cannot advance during the cut. The teleport is re-applied
+	// every tick because it defeats both gravity (a character with no floor
+	// falls) and any residual move the path following component still holds.
+	if (bStagedHold)
+	{
+		SetActorLocation(StagedMark, /*bSweep=*/false, /*OutSweepHitResult=*/nullptr,
+			ETeleportType::TeleportPhysics);
+		SetActorRotation(FRotator(0.0f, StagedYaw, 0.0f), ETeleportType::TeleportPhysics);
+		return;
+	}
 
 	if (!bEnabled)
 	{
@@ -2136,7 +2245,7 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
  * the one-token bug it replaced actually did to the animation.
  *
  * GetCurrentAnimSequence() is the project's own read-back for this question
- * (GNThreat.h:298, whose doc comment says UAnimSingleNodeInstance::CurrentAsset
+ * (GNThreat.h:334-344, whose doc comment says UAnimSingleNodeInstance::CurrentAsset
  * is private and unreachable from the MCP property bridge).
  * USkeletalMeshComponent has no GetAnimation(), so this is the accessor, not a
  * convenience.
