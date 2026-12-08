@@ -1,8 +1,8 @@
 // Night with Grandpa — ambience / SFX director.
 //
-// Streams the procedurally synthesised clips off disk — 49 SFX from
+// Streams the procedurally synthesised clips off disk — 52 SFX from
 // <project>/Audio/Generated/ plus 12 music cues from <project>/Audio/Music/,
-// 61 in all across the two EGNClipLane values — and mixes them against the
+// 64 in all across the two EGNClipLane values — and mixes them against the
 // antagonist's state machine. Follows the streaming pattern already proven by
 // UGNVoiceSubsystem (GNVoiceSubsystem.cpp: FFileHelper::LoadFileToArray ->
 // ParseWav -> USoundWaveProcedural::QueueAudio -> a UAudioComponent on the
@@ -106,9 +106,10 @@
 //    explicit rather than left to arithmetic.
 //    It IS why the one-shot pool is a fixed ring rather than "NewObject per
 //    call": 3 beds x 2 voices (a crossfade needs the outgoing bed alive) +
-//    1 music bus x 2 + 12 one-shots = 20 concurrent sources. 20 < 32, and :649
-//    now reads 32 so the headroom is real rather than nominal. (The 18-source
-//    figure in the tests predates the music bus; 20 is the current number.)
+//    1 music bus x 2 + 12 one-shots + 1 carousel voice = 21 concurrent
+//    sources. 21 < 32, and :649 now reads 32 so the headroom is real rather
+//    than nominal. (The 18-source figure in the tests predates the music bus;
+//    20 predates the carousel voice; 21 is the current number.)
 //  ⚠ THE OTHER 8 IN THIS FILE IS NOT THIS ONE. FGNDownmixMatrix::MaxChannels
 //    (GNSpatialDownmix.h:153) is 8 and is correct: it is the 7.1 OUTPUT width,
 //    matching EAudioSpeakers::SPEAKER_Count. Speaker width and voice count are
@@ -281,7 +282,7 @@ enum class EGNAmbienceChannel : uint8
  */
 enum class EGNClipLane : uint8
 {
-	/** Audio/Generated/ — 49 clips, 48 kHz / 16-bit / mono PCM. */
+	/** Audio/Generated/ — 52 clips (49 SFX + 3 carousel), 48 kHz / 16-bit / mono PCM. */
 	Generated,
 	/** Audio/Music/ — 12 cues, 48 kHz / 24-bit / stereo PCM. */
 	Music
@@ -324,8 +325,8 @@ enum class EGNVoiceRole : uint8
  * raw sample data with no business in the reflection system or in a save game.
  *
  * The music lane makes this a bounded cache rather than "everything ever
- * played" — see MaxMusicCacheMb and TrimMusicCache. The 49 generated clips
- * (9.5 MB) are never evicted; the 12 music cues are, and each counts as BOTH
+ * played" — see MaxMusicCacheMb and TrimMusicCache. The 52 generated clips
+ * (10.8 MB) are never evicted; the 12 music cues are, and each counts as BOTH
  * its narrowed 16-bit Pcm AND its float FloatPcm (a 60 s stereo cue is
  * ~34.5 MB resident), so the old "~109 MB as 16-bit" figure is half the
  * footprint. MaxMusicCacheMb carries the arithmetic.
@@ -344,7 +345,7 @@ struct FGNDirectorClip
 
 	/**
 	 * The bit depth the FILE was in, which is not always the bit depth Pcm is.
-	 * All 49 generated clips are 16-bit; all 12 music cues are 24-bit and are
+	 * All 52 generated clips are 16-bit; all 12 music cues are 24-bit and are
 	 * downconverted to 16 on load (the engine gate is
 	 * SoundWave.cpp:2057 "Expected 16bit audio"). Recorded so the load log
 	 * line can report what was actually on disk, which is the only way a reader
@@ -728,6 +729,69 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Audio|OneShot")
 	bool PlayEndoOneShot(FName ClipId, const FVector& WorldLocation, float VolumeDb = 0.0f, float Pitch = 1.0f);
 
+	// --- Carousel (w20) ---
+
+	/**
+	 * Plays a CAROUSEL cue at a world position on the SPATIAL bus.
+	 *
+	 * WHY ITS OWN ENTRY POINT AND ITS OWN VOICE
+	 * GDD.md:170 asks for «точечный 3D» — a point source in the park, not a
+	 * sound attached to the listener — and the two existing routes cannot
+	 * provide it: PlayOneShot is the dry 2D bus, and the ambience beds are also
+	 * dry 2D by design. The one-shot ring additionally STEALS its oldest slot
+	 * when full, so an 8 s night loop on it would be cut by the player's own
+	 * footsteps. This voice is never acquired from the ring and never carries a
+	 * music cue.
+	 *
+	 * CONCURRENCY: exactly ONE. A call replaces whatever the carousel voice is
+	 * playing, because the three cues are successive states of one physical
+	 * source (spin up -> run -> stop), not layers. There is no queue and no
+	 * crossfade; a caller that wants a gap calls StopCarouselCue first.
+	 *
+	 * LOOPING comes from the clip's registry row, never from this call
+	 * (Carousel_Running is the only looped carousel id). A looped cue is
+	 * re-queued by Tick from the same circular-buffer path the beds use.
+	 *
+	 * ATTENUATION is CarouselFalloffCm (below), a sphere with the engine's
+	 * logarithmic curve — the same shape PlayEndoOneShot uses, tuned for the
+	 * park instead of for the antagonist.
+	 *
+	 * @param ClipId        a GENERATED-lane id; music and voice ids are refused
+	 * @param WorldLocation where the carousel stands (the level actor's location)
+	 * @param VolumeDb      mix trim, folded into the start gain like every other
+	 * @param Pitch         multiplier; the carousel is not pitch-jittered
+	 * @param FadeSeconds   > 0 fades in; 0 starts at full level
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio|Carousel")
+	bool PlayCarouselCue(FName ClipId, const FVector& WorldLocation, float VolumeDb = 0.0f,
+		float Pitch = 1.0f, float FadeSeconds = 0.0f);
+
+	/**
+	 * Stops the carousel voice. FadeSeconds <= 0 stops immediately; > 0 ramps to
+	 * silence on the audio thread's fader. The re-queue is disabled FIRST, so a
+	 * looped cue cannot refill its FIFO during its own fade-out.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio|Carousel")
+	void StopCarouselCue(float FadeSeconds = 0.0f);
+
+	/** True while the carousel voice has a running instance (mirrors IsMusicPlaying). */
+	UFUNCTION(BlueprintPure, Category = "Audio|Carousel")
+	bool IsCarouselCuePlaying() const;
+
+	/**
+	 * Read seam on the clip registry: does this id exist, and is it looped?
+	 *
+	 * Both exist because the registry is deliberately private and a table row
+	 * added or removed must be observable WITHOUT playing the clip — a missing
+	 * file would otherwise fail a registration test for the wrong reason. They
+	 * are also useful to Blueprint: "does this cue exist before I fire it".
+	 */
+	UFUNCTION(BlueprintPure, Category = "Audio|Clips")
+	bool IsClipRegistered(FName ClipId) const;
+
+	UFUNCTION(BlueprintPure, Category = "Audio|Clips")
+	bool IsClipLooped(FName ClipId) const;
+
 	// --- Music bus ---
 	//
 	// A SEPARATE bus from the three ambience channels, and separate for two
@@ -994,6 +1058,18 @@ public:
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "100.0"))
 	float EndoFalloffCm = 6000.0f;
+
+	/**
+	 * Sphere falloff for the carousel, in cm. The carousel is a park LANDMARK:
+	 * it has to be audible while approaching it, not only beside it, and the
+	 * same 6000 cm that carries the Endo across the "audible approach" band is
+	 * the measured band the park was tuned around (NearProximityDistance 3600 at
+	 * GrandpaNightGameMode.h:862, CloseProximityDistance 1200 at :859). A separate
+	 * property rather than a shared constant because the two sources are tuned
+	 * independently: the carousel is scenery, the Endo is a threat.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "100.0"))
+	float CarouselFalloffCm = 6000.0f;
 
 	/**
 	 * Music bus crossfade. Longer than CrossfadeSeconds on purpose: the two
@@ -1345,6 +1421,27 @@ private:
 	 */
 	UWorld* SyncMixWorld();
 
+	/**
+	 * FWorldDelegates::OnWorldCleanup handler. Signature from
+	 * Engine/Classes/Engine/World.h:4484 (UWorld*, bool bSessionEnded,
+	 * bool bCleanupResources).
+	 *
+	 * WHY THIS EXISTS. A pooled UAudioComponent is outered to the world it was
+	 * created in and registered into that world, with no owning actor
+	 * (GNAudioDirector.cpp:2213/:2223), and the ring is swept only in
+	 * Deinitialize — which a LEVEL TRAVEL never runs: UEngine::LoadMap tears the
+	 * world down (UnrealEngine.cpp:15674) without calling
+	 * UGameInstance::Shutdown, the only caller of SubsystemCollection.Deinitialize
+	 * (GameInstance.cpp:167). The components therefore survive into the engine's
+	 * own ValidateComponentsRegistration (World.cpp:6496) and trip its ensure
+	 * (World.cpp:6277) on every park teardown (_staging/w92_runB.log:2314).
+	 * Destroying them from this broadcast is timely as well as safe: it is the
+	 * FIRST thing CleanupWorldInternal does (World.cpp:6326), and DestroyComponent
+	 * unregisters synchronously, which is exactly the predicate the validator
+	 * reads (World.cpp:6256).
+	 */
+	void HandleWorldCleanup(UWorld* World, bool bSessionEnded, bool bCleanupResources);
+
 	APlayerController* ResolveLocalPlayerController() const;
 
 	// --- State ---
@@ -1365,17 +1462,27 @@ private:
 	FGNAmbienceChannel MusicChannel;
 
 	/**
+	 * The carousel's own voice (w20): one source, never a ring slot and never a
+	 * bed channel. See PlayCarouselCue for why it cannot share either — the ring
+	 * steals its oldest slot under load and both existing routes are dry 2D.
+	 * Reset by SyncMixWorld on level travel and destroyed by Deinitialize, like
+	 * every other voice in this class.
+	 */
+	UPROPERTY(Transient)
+	FGNDirectorVoice CarouselVoice;
+
+	/**
 	 * Clip id -> decoded PCM. Not a UPROPERTY: raw sample data, not a UObject.
 	 *
 	 * BOUNDED, not "everything ever played". The generated lane is small enough
-	 * to keep (9.5 MB for all 49), but one 60 s music cue is ~34.5 MB once both
+	 * to keep (10.8 MB for all 52), but one 60 s music cue is ~34.5 MB once both
 	 * its 16-bit Pcm and its float FloatPcm are counted (see MaxMusicCacheMb), so
 	 * TrimMusicCache drops the largest unused music clip past that cap.
 	 */
 	TMap<FName, TSharedPtr<const FGNDirectorClip>> ClipCache;
 
 	/**
-	 * The whitelist, two lanes wide. Built in Initialize() from the 49 generated
+	 * The whitelist, two lanes wide. Built in Initialize() from the 52 generated
 	 * ids and the 12 music ids in the .cpp and never extended at runtime, so
 	 * ResolveClip() can only ever return a clip from Audio/Generated/ or
 	 * Audio/Music/. Audio/Voice/ has no lane, which is what keeps the 44 VoxCPM2
@@ -1411,6 +1518,13 @@ private:
 	 * night's first SetThreatState actually brings its beds up.
 	 */
 	TWeakObjectPtr<UWorld> MixWorld;
+
+	/**
+	 * The FWorldDelegates::OnWorldCleanup subscription, added in Initialize and
+	 * removed in Deinitialize. A delegate that outlived the subsystem would call
+	 * into a dead object on the next world teardown.
+	 */
+	FDelegateHandle WorldCleanupHandle;
 
 	/**
 	 * Whether the player is listening (GDD.md:45). Drives the low-pass on the

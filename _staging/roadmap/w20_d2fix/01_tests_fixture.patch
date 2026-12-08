@@ -1,0 +1,184 @@
+diff --git a/Source/GrandpaNight/Tests/GNAudioWorldCleanupTests.cpp b/Source/GrandpaNight/Tests/GNAudioWorldCleanupTests.cpp
+index 7eb6a16..9e39a4d 100644
+--- a/Source/GrandpaNight/Tests/GNAudioWorldCleanupTests.cpp
++++ b/Source/GrandpaNight/Tests/GNAudioWorldCleanupTests.cpp
+@@ -16,11 +16,28 @@
+ //
+ // WHAT THIS TEST PROVES. After FWorldDelegates::OnWorldCleanup broadcasts for
+ // the world a pool was built in, no pooled component outered to that world is
+-// still registered with render state created — the exact two-part predicate the
+-// engine's validator checks (World.cpp:6256) — and the director still serves a
+-// voice afterwards (the pool rebuilds lazily, GNAudioDirector.cpp:2211-2224).
++// still REGISTERED — the half of the engine validator's predicate
++// (IsRegistered() && IsRenderStateCreated(), World.cpp:6256) that this defect
++// actually leaves set, and the half DestroyComponent clears synchronously — and
++// the director still serves a voice afterwards (the pool rebuilds lazily,
++// GNAudioDirector.cpp:2211-2224). In a rendering process the render-state half
++// is asserted as well, because that is the only population where the engine
++// creates it.
+ //
+-// WHY THE TEST ASSERTS THE PREDICATE ITSELF. ValidateComponentsRegistration's
++// WHY THE PREMISE SPLITS THE PREDICATE. UActorComponent::ExecuteRegisterEvents
++// creates render state only under FApp::CanEverRender() (ActorComponent.cpp:
++// 2522), and that is false in a -nullrhi process by definition (App.h's
++// CanEverRender() ends in `!(USE_NULL_RHI || IsNullRHIRequested())`, and
++// IsNullRHIRequested() parses -nullrhi from the command line). In that
++// population bRenderStateCreated is false for every component that exists, so
++// asserting it there is a statement about the harness, and a decisive count
++// filtered on it is structurally zero and cannot fail — the defect would
++// survive its own test. Registration is observable in BOTH populations, and it
++// is sufficient: ExecuteUnregisterEvents destroys whatever render state was
++// created BEFORE it clears bRegistered (ActorComponent.cpp:2539-2546), so
++// "not registered" implies "no render state" wherever render state can exist.
++//
++// WHY THE TEST DUPLICATES THE PREDICATE AT ALL. ValidateComponentsRegistration's
+ // body is compiled `#if !WITH_EDITOR` (World.cpp:6248), and the project's suite
+ // runs against UnrealEditor.exe, so the engine's Error/ensure can never fire
+ // in-suite. A log-scrape would be green in every build the suite runs in; this
+@@ -37,27 +54,28 @@
+ //   (GNAudioDirector.cpp, the `WorldCleanupHandle = FWorldDelegates::
+ //   OnWorldCleanup.AddUObject(...)` line), rebuild, run this test alone.
+ //   Expected RED, with its own message:
+-//     "after a world-cleanup broadcast, N pooled UAudioComponent(s) outered to
+-//      the cleaned world are still registered with render state created — the
+-//      engine's own predicate (World.cpp:6256) must be false for all of them
+-//      before ValidateComponentsRegistration runs (World.cpp:6496)"
++//     "decisive: after the OnWorldCleanup broadcast, N pooled UAudioComponent(s)
++//      outered to the cleaned world are still REGISTERED — HandleWorldCleanup
++//      must destroy every voice in the cleaned world before
++//      ValidateComponentsRegistration runs later in the same cleanup
++//      (World.cpp:6496)"
+ //   Restore the line, rebuild, expect green. A test that cannot fail on the
+ //   unfixed tree is not a test.
+ //
+-// FLAGS: EditorContext | ClientContext | ProductFilter | NonNullRHI. The trio
+-// is the sibling audio tests' own (GNAudioDirectorTests.cpp:146-149). The
+-// NonNullRHI flag is added because this test's PREMISE requires a LIVE audio
+-// device: IsRenderStateCreated() is false in a -nullrhi run (measured
+-// 2026-12-09 — the premise failed there, while the same test passes 1/1 with
+-// RHI up, _staging/testrun_w20w3_d2base_rhi.log.copy). The engine strips
+-// NonNullRHI under -nullrhi (AutomationTest.cpp:841-846, :867-871), so the
+-// test is listed only in the RHI population — the convention
+-// GNMenuWidgetRenderTests.cpp:108-146 documents. If the flag is ever dropped,
+-// the premise assert below is the loud tripwire rather than a vacuous pass.
++// FLAGS: EditorContext | ClientContext | ProductFilter — the sibling audio
++// tests' trio (GNAudioDirectorTests.cpp:146-149), deliberately WITHOUT
++// NonNullRHI. The -nullrhi population is the suite of record, and the
++// registration half is fully observable there (see above). A revision at
++// 2026-12-09 03:59 added NonNullRHI to skip this test where the old two-part
++// premise failed; that trades a broken assertion for missing coverage, which
++// this file no longer needs. The RHI population keeps the full predicate and
++// was measured green with it before this fixture change
++// (_staging/testrun_w20w3_d2base_rhi.log.copy:3723, Result={Success}).
+ 
+ #if WITH_DEV_AUTOMATION_TESTS
+ 
+ #include "Misc/AutomationTest.h"
++#include "Misc/App.h"
+ 
+ #include "Components/AudioComponent.h"
+ #include "Engine/Engine.h"
+@@ -71,8 +89,7 @@ namespace GNAudioWorldCleanupTestPrivate
+ 	inline constexpr EAutomationTestFlags GWorldCleanupTestFlags =
+ 		EAutomationTestFlags::EditorContext
+ 		| EAutomationTestFlags::ClientContext
+-		| EAutomationTestFlags::ProductFilter
+-		| EAutomationTestFlags::NonNullRHI;
++		| EAutomationTestFlags::ProductFilter;
+ 
+ 	// =====================================================================
+ 	// A live, headless game world for this one test
+@@ -252,11 +269,14 @@ bool FGNAudioPoolDoesNotSurviveWorldCleanupTest::RunTest(const FString& Paramete
+ 		return false;
+ 	}
+ 
+-	// Premise 2 is what makes the decisive assertion non-vacuous: if the
+-	// components were not registered with render state created, "zero
+-	// survivors" would be true before the fix as well. This is the engine's own
+-	// two-part predicate (World.cpp:6256), read back through the public
+-	// accessors.
++	// Premise 2 is what makes the decisive assertion non-vacuous: a component
++	// that is not registered cannot prove that cleanup unregisters anything.
++	// The registration half of the engine's predicate (World.cpp:6256) is
++	// demanded of every population; the render-state half only of a process that
++	// can render, because ActorComponent.cpp:2522 never creates it under
++	// -nullrhi (see the header note). The count is reported either way, so both
++	// suite logs carry it.
++	int32 WithRenderState = 0;
+ 	for (const TWeakObjectPtr<UAudioComponent>& Weak : Pooled)
+ 	{
+ 		UAudioComponent* Component = Weak.Get();
+@@ -264,13 +284,26 @@ bool FGNAudioPoolDoesNotSurviveWorldCleanupTest::RunTest(const FString& Paramete
+ 		{
+ 			return false;
+ 		}
++		if (Component->IsRenderStateCreated())
++		{
++			++WithRenderState;
++		}
+ 		if (!TestTrue(
+-			TEXT("premise: every pooled component starts registered with render state created — the exact predicate ValidateComponentsRegistration checks (World.cpp:6256)"),
+-			Component->IsRegistered() && Component->IsRenderStateCreated()))
++			TEXT("premise: every pooled component starts REGISTERED — the registration half of ValidateComponentsRegistration's predicate (World.cpp:6256), which must hold in every suite population"),
++			Component->IsRegistered()))
++		{
++			return false;
++		}
++		if (FApp::CanEverRender() && !TestTrue(
++			TEXT("premise (rendering process): every pooled component also has render state created — the engine's full predicate (World.cpp:6256)"),
++			Component->IsRenderStateCreated()))
+ 		{
+ 			return false;
+ 		}
+ 	}
++	AddInfo(FString::Printf(
++		TEXT("canvas: FApp::CanEverRender()=%d, %d of %d pooled component(s) have render state — it is created only when CanEverRender() is true (ActorComponent.cpp:2522)"),
++		FApp::CanEverRender() ? 1 : 0, WithRenderState, Pooled.Num()));
+ 
+ 	// --- 2. The engine's own cleanup broadcast, simulated -----------------
+ 	//
+@@ -283,20 +316,42 @@ bool FGNAudioPoolDoesNotSurviveWorldCleanupTest::RunTest(const FString& Paramete
+ 	FWorldDelegates::OnWorldCleanup.Broadcast(TestWorld.World, /*bSessionEnded*/ false, /*bCleanupResources*/ true);
+ 
+ 	// --- 3. THE DECISIVE ASSERTION ---------------------------------------
++	//
++	// Counted on REGISTRATION in every population. Under -nullrhi
++	// bRenderStateCreated is false for every component that exists
++	// (ActorComponent.cpp:2522), so a count filtered on it would be
++	// structurally zero and this assertion could not fail — the defect would
++	// survive its own test. Registration is exactly what the defect leaves
++	// behind, and what the fix clears synchronously here: DestroyComponent ->
++	// UnregisterComponent (:2180-2183) -> ExecuteUnregisterEvents (:2537) ->
++	// OnUnregister (:1625).
+ 	int32 StillRegistered = 0;
++	int32 StillRenderState = 0;
+ 	for (const TWeakObjectPtr<UAudioComponent>& Weak : Pooled)
+ 	{
+ 		UAudioComponent* Component = Weak.Get();
+-		if (Component && Component->IsRegistered() && Component->IsRenderStateCreated())
++		if (Component && Component->IsRegistered())
+ 		{
+ 			++StillRegistered;
+ 		}
++		if (Component && Component->IsRenderStateCreated())
++		{
++			++StillRenderState;
++		}
+ 	}
+ 	TestEqual(
+ 		FString::Printf(
+-			TEXT("after a world-cleanup broadcast, %d pooled UAudioComponent(s) outered to the cleaned world are still registered with render state created — the engine's own predicate (World.cpp:6256) must be false for all of them before ValidateComponentsRegistration runs (World.cpp:6496)"),
++			TEXT("decisive: after the OnWorldCleanup broadcast, %d pooled UAudioComponent(s) outered to the cleaned world are still REGISTERED — HandleWorldCleanup must destroy every voice in the cleaned world before ValidateComponentsRegistration runs later in the same cleanup (World.cpp:6496)"),
+ 			StillRegistered),
+ 		StillRegistered, 0);
++	if (FApp::CanEverRender())
++	{
++		TestEqual(
++			FString::Printf(
++				TEXT("decisive (rendering process): %d pooled UAudioComponent(s) still have render state created after the OnWorldCleanup broadcast — the engine's full predicate (World.cpp:6256)"),
++				StillRenderState),
++			StillRenderState, 0);
++	}
+ 
+ 	// --- 4. The director still serves a voice afterwards ------------------
+ 	//

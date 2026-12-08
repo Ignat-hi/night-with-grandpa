@@ -263,6 +263,16 @@ public:
 	static EGNVoiceLineId GetBeatVoiceId(EGNBeatCue Beat);
 
 	/**
+	 * The generated-lane SFX id a beat's row resolves to, or NAME_None.
+	 *
+	 * The read seam that makes the carousel wiring assertable: a row silently
+	 * repointed to SfxClip=NAME_None keeps every FireBeat-returns-true assertion
+	 * green whenever the beat has another layer (voice, music), which three of
+	 * the carousel rows do. Read-only; no behaviour change.
+	 */
+	static FName GetBeatSfxClip(EGNBeatCue Beat);
+
+	/**
 	 * Fires a voice line through UGNVoiceSubsystem, which owns that lane.
 	 *
 	 * Exposed rather than kept private so a caller that has a line id but no

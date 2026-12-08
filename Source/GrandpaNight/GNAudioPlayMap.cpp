@@ -8,6 +8,8 @@
 #include "Engine/World.h"
 #include "GNAudioDirector.h"
 #include "GNVoiceSubsystem.h"
+#include "GameFramework/Actor.h"
+#include "Kismet/GameplayStatics.h"
 
 namespace GNPlayMapPrivate
 {
@@ -98,15 +100,16 @@ namespace GNPlayMapPrivate
 		{ EGNBeatCue::ParkOpening, TEXT("ParkOpening"), TEXT("GDD.md:69"),
 			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat01 },
 
-		// The opening scare. NO CAROUSEL SFX EXISTS IN ANY LANE. GDD.md:69 and
-		// :225 (CS_INTRO's spinning carousel) both make the creaking wet carousel
-		// the first thing the player hears, and there is no file for it — not in
-		// Generated/, not in Music/, not in the FLAC set. The beat therefore plays
-		// the player's reaction and nothing else, and logs the absence every time.
-		// Row 10 of the matrix, CRITICAL, and it is an ASSET gap: it cannot be
-		// closed from C++.
+		// The opening scare. "NO CAROUSEL SFX EXISTS IN ANY LANE" was TRUE when
+		// this row was written and is FALSE since w19/w20: the carousel cues were
+		// generated in Batch2, registered in GClipTable and imported. The night
+		// loop is Carousel_Running (8 s, 4 revolutions at 0.5 rev/s, registered
+		// looped), and it is emitted from the carousel ACTOR rather than the
+		// listener — see the carousel branch in FireBeat. The beat still plays
+		// the player's reaction (Ignat06) on top, which is the point: the creak is
+		// the world and the line is what Ignat says about it.
 		{ EGNBeatCue::CarouselTurnsByItself, TEXT("CarouselTurnsByItself"), TEXT("GDD.md:69"),
-			NAME_None, 0.0f, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Ignat06 },
+			NAME_None, 0.0f, false, NAME_None, 0.0f, FName(TEXT("Carousel_Running")), 0.0f, EGNVoiceLineId::Ignat06 },
 
 		// GDD.md:81's own work-order text is "проверил карусели, всё чисто".
 		// grandpa_04 says exactly that out loud. It is the most on-design line in
@@ -302,15 +305,22 @@ namespace GNPlayMapPrivate
 		// cutscene. No behaviour change here — the caller already chooses one —
 		// this records which one owns the cue so the next reader does not "fix"
 		// the apparent duplicate.
+		// CS_INTRO's «карусель крутится сама» (GDD.md:225) gets its spin-up on the
+		// carousel actor, under the music sting. NOTE: this row has no shipping
+		// caller today (grep FireBeat(CutsceneIntro): zero); the Sequencer player
+		// owns the cue when it is live. The row is the fallback path, and it now
+		// carries the complete cue instead of half of it.
 		{ EGNBeatCue::CutsceneIntro, TEXT("CutsceneIntro"), TEXT("GDD.md:225"),
-			NAME_None, 0.0f, false, FName(TEXT("CS_INTRO_Arrival")), GMusicStingerTrimDb, NAME_None, 0.0f, EGNVoiceLineId::None },
+			NAME_None, 0.0f, false, FName(TEXT("CS_INTRO_Arrival")), GMusicStingerTrimDb, FName(TEXT("Carousel_SpinUp")), 0.0f, EGNVoiceLineId::None },
 		{ EGNBeatCue::CutsceneMidpoint, TEXT("CutsceneMidpoint"), TEXT("GDD.md:226"),
 			NAME_None, 0.0f, false, FName(TEXT("CS_MIDPOINT_Discovery")), GMusicStingerTrimDb, FName(TEXT("Paper_Rustle")), -2.0f, EGNVoiceLineId::Ignat10 },
 		// The suffix "Escape" names a different game — GDD.md:227's finale is Ignat
 		// AT A WINDOW watching Grandpa take off his cap, and nothing violent
-		// happens. Rain-stops and carousel-stops have no cues (row 33).
+		// happens. The carousel STOP now has a cue (Carousel_Stop, registered
+		// one-shot); the rain stop still does not (row 33), and that half stays
+		// open. Like CutsceneIntro, this row has no shipping caller today.
 		{ EGNBeatCue::CutsceneFinale, TEXT("CutsceneFinale"), TEXT("GDD.md:227"),
-			NAME_None, 0.0f, false, FName(TEXT("CS_FINALE_Escape_Dawn")), GMusicStingerTrimDb, NAME_None, 0.0f, EGNVoiceLineId::None },
+			NAME_None, 0.0f, false, FName(TEXT("CS_FINALE_Escape_Dawn")), GMusicStingerTrimDb, FName(TEXT("Carousel_Stop")), 0.0f, EGNVoiceLineId::None },
 
 		// ---- Menu (roadmap item 6, GDD.md:189) ----
 		{ EGNBeatCue::MenuTitle, TEXT("MenuTitle"), TEXT("GDD.md:189"),
@@ -462,6 +472,60 @@ namespace GNPlayMapPrivate
 		UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
 		return GameInstance ? GameInstance->GetSubsystem<UGNAudioDirector>() : nullptr;
 	}
+
+	/**
+	 * Is this id a CAROUSEL cue? The carousel family is positional; every other
+	 * generated id belongs on the dry 2D bus. Decided by the id NAMESPACE rather
+	 * than by a second list of three names, so a fourth carousel cue added to the
+	 * clip table is positional the moment it is registered — a list here could
+	 * silently drift from GClipTable, which is the failure this avoids.
+	 */
+	bool IsCarouselClip(FName ClipId)
+	{
+		return ClipId.ToString().StartsWith(TEXT("Carousel_"), ESearchCase::CaseSensitive);
+	}
+
+	/**
+	 * The carousel's world position, from the level actor tagged GNAudioCarousel.
+	 *
+	 * There is no C++ object for the carousel: GNCutsceneReceiver.cpp records the
+	 * GN_CarouselTurning flag and hands it to Blueprint, and the level-side prop
+	 * owns the mesh. So the audio side asks the WORLD, not a hard-coded vector —
+	 * a constant here would be a second owner of a level position. The game
+	 * mode's proximity predicate measures from the world origin
+	 * (GrandpaNightGameMode.cpp ShouldFireCarouselCue, FVector::ZeroVector),
+	 * which is where the park's plaza props sit; the tag is what the level wave
+	 * must add to the prop, and until it does the cue REFUSES by name rather
+	 * than falling back to 2D.
+	 *
+	 * Deterministic with more than one tagged actor: actor name order, and a
+	 * warning, because two anchors is a level bug that should be heard.
+	 */
+	bool ResolveCarouselAnchor(UWorld* World, FVector& OutLocation)
+	{
+		if (World == nullptr)
+		{
+			return false;
+		}
+
+		TArray<AActor*> Anchors;
+		UGameplayStatics::GetAllActorsWithTag(World, FName(TEXT("GNAudioCarousel")), Anchors);
+		if (Anchors.Num() == 0)
+		{
+			return false;
+		}
+
+		Anchors.Sort([](const AActor& A, const AActor& B) { return A.GetName() < B.GetName(); });
+		if (Anchors.Num() > 1)
+		{
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] carousel anchor is ambiguous: %d actors carry the tag GNAudioCarousel; using '%s'"),
+				Anchors.Num(), *Anchors[0]->GetName());
+		}
+
+		OutLocation = Anchors[0]->GetActorLocation();
+		return true;
+	}
 }
 
 bool UGNAudioPlayMap::FireBeat(EGNBeatCue Beat)
@@ -540,10 +604,40 @@ bool UGNAudioPlayMap::FireBeat(EGNBeatCue Beat)
 	// --- generated-lane sfx ---
 	if (!Row->SfxClip.IsNone())
 	{
-		const bool bSfx = Audio->PlayOneShot(Row->SfxClip, Row->SfxGainDb);
-		bAnyPlayed |= bSfx;
-		SfxResult = FString::Printf(TEXT("%s@%.1fdB%s"), *Row->SfxClip.ToString(), Row->SfxGainDb,
-			bSfx ? TEXT("") : TEXT(":FAIL"));
+		if (IsCarouselClip(Row->SfxClip))
+		{
+			// GDD.md:170 «точечный 3D»: the carousel is a POINT SOURCE in the
+			// park, so its cues go to the director's spatial carousel voice with
+			// the anchor's location, never to PlayOneShot's dry 2D bus.
+			FVector CarouselLocation;
+			if (ResolveCarouselAnchor(World, CarouselLocation))
+			{
+				const bool bSfx = Audio->PlayCarouselCue(Row->SfxClip, CarouselLocation, Row->SfxGainDb);
+				bAnyPlayed |= bSfx;
+				SfxResult = FString::Printf(TEXT("%s@%.1fdB@(%.0f,%.0f,%.0f)%s"),
+					*Row->SfxClip.ToString(), Row->SfxGainDb,
+					CarouselLocation.X, CarouselLocation.Y, CarouselLocation.Z,
+					bSfx ? TEXT("") : TEXT(":FAIL"));
+			}
+			else
+			{
+				// NO 2D FALLBACK. A cue that quietly loses its direction sounds
+				// like it is playing correctly and is the wrong mix; the beat names
+				// the missing anchor instead. The level hookup is one actor tag
+				// (GNAudioCarousel) — see ResolveCarouselAnchor.
+				SfxResult = TEXT("carousel-anchor-missing(tag GNAudioCarousel)");
+				UE_LOG(LogGNLog, Warning,
+					TEXT("[GNLog] BEAT %s carousel cue '%s' refused reason=no-anchor — no actor in '%s' carries the tag GNAudioCarousel"),
+					Row->Name, *Row->SfxClip.ToString(), *World->GetMapName());
+			}
+		}
+		else
+		{
+			const bool bSfx = Audio->PlayOneShot(Row->SfxClip, Row->SfxGainDb);
+			bAnyPlayed |= bSfx;
+			SfxResult = FString::Printf(TEXT("%s@%.1fdB%s"), *Row->SfxClip.ToString(), Row->SfxGainDb,
+				bSfx ? TEXT("") : TEXT(":FAIL"));
+		}
 	}
 	else
 	{
@@ -558,9 +652,6 @@ bool UGNAudioPlayMap::FireBeat(EGNBeatCue Beat)
 			break;
 		case EGNBeatCue::HourMark:
 			SfxResult = TEXT("none-no-clock-tick-asset");
-			break;
-		case EGNBeatCue::CarouselTurnsByItself:
-			SfxResult = TEXT("none-no-carousel-sfx-asset(GDD.md:69 CRITICAL)");
 			break;
 		case EGNBeatCue::HoldBreath:
 			SfxResult = TEXT("none-no-player-breath-asset(Stinger_Whisper is Grandpa's)");
@@ -657,6 +748,12 @@ EGNVoiceLineId UGNAudioPlayMap::GetBeatVoiceId(EGNBeatCue Beat)
 {
 	const GNPlayMapPrivate::FGNBeatRow* Row = GNPlayMapPrivate::FindRow(Beat);
 	return Row ? Row->Voice : EGNVoiceLineId::None;
+}
+
+FName UGNAudioPlayMap::GetBeatSfxClip(EGNBeatCue Beat)
+{
+	const GNPlayMapPrivate::FGNBeatRow* Row = GNPlayMapPrivate::FindRow(Beat);
+	return Row ? Row->SfxClip : NAME_None;
 }
 
 bool UGNAudioPlayMap::PlayVoiceLine(EGNVoiceLineId LineId)

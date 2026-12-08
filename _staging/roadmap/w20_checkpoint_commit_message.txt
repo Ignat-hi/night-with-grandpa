@@ -1,0 +1,40 @@
+w20 wave 3: carousel cues + D2 world-cleanup fix, both populations green at 356/355/1 and 363/362/1
+
+Carousel (4 applied patches, _staging/roadmap/w20_carousel/): three generated-lane
+clip rows (SpinUp / Running / Stop - Running the only looped), PlayCarouselCue on a
+dedicated positional voice that replaces on play and refuses unregistered ids, play-map
+rows on CarouselTurnsByItself / CutsceneIntro / CutsceneFinale with a positional
+branch and no 2D fallback, GetBeatSfxClip seam, and a new 4-test file. Runtime roster
+measured 64 clips (generated=52 music=12).
+
+D2 world-cleanup (2 applied patches + w-ensure fixture repair): an
+FWorldDelegates::OnWorldCleanup subscription destroys every pooled voice outered to
+the cleaned world before ValidateComponentsRegistration runs, closing the ensure on
+level travel. The shipped test splits the engine's predicate - registration asserted
+in every population, the render-state half only under FApp::CanEverRender() - which
+supersedes the temporary NonNullRHI flag edit (kept on disk as a .bak). Engine
+citations re-verified against UE 5.9 source this session (ActorComponent.cpp
+ExecuteRegisterEvents / ExecuteUnregisterEvents ordering).
+
+Sabotage, measured, every red named by its own assertion:
+- carousel combined edits (roster row deleted + play-map row blanked): 5 found /
+  5 Fail - all four carousel tests plus ClipInventory red.
+- D2 subscription disabled: red under RHI (pre-repair test) and under -nullrhi
+  (shipped test - listed in the nullrhi roster again, "3 pooled ... still REGISTERED
+  ... to be 0, but it was 3"). All restores byte-identical to their .bak references.
+
+Populations (each counted from its own log copy's Test Completed lines, never paired):
+- -nullrhi: 356 found / 355 Success / 1 Fail / MISSING 0
+  (_staging/testrun_w20final_nullrhi_nullrhi.log.copy, banner :2875, D2 Success :3569)
+- RHI:     363 found / 362 Success / 1 Fail / MISSING 0
+  (_staging/testrun_w20final_rhi_rhi.log.copy, banner :3636, D2 Success :4337)
+The single red in each is the by-design
+NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels.
+
+Builds: canonical lint gate PASS 0 findings / 73 translation units and Result:
+Succeeded on both the carousel tree (w20_final_build.log) and the final tree
+(w20_final2_build.log).
+
+Also included: the wave-3 receipt (_staging/roadmap/w20_wave3_receipt.md), w-ensure's
+fixture patch (w20_d2fix/), the wave-3 and final testrun log copies, the three carousel
+candidate WAVs, and w-build17's post-checkpoint recopies (w17final2, w17gpB2green).

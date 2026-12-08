@@ -720,6 +720,12 @@
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhoneCallSubsystem.cpp.obj"
 	},
 	{
+		"file": "E:/GNight/Source/GrandpaNight/Tests/GNAudioCarouselTests.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNAudioCarouselTests.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNAudioCarouselTests.cpp.obj"
+	},
+	{
 		"file": "E:/GNight/Source/GrandpaNight/Tests/GNAudioDirectorTests.cpp",
 		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNAudioDirectorTests.cpp.obj.rsp\" ",
 		"directory": "E:/fortnite/UE_5.9/Engine/Source",
@@ -736,6 +742,12 @@
 		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNAudioVolumeTests.cpp.obj.rsp\" ",
 		"directory": "E:/fortnite/UE_5.9/Engine/Source",
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNAudioVolumeTests.cpp.obj"
+	},
+	{
+		"file": "E:/GNight/Source/GrandpaNight/Tests/GNAudioWorldCleanupTests.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNAudioWorldCleanupTests.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNAudioWorldCleanupTests.cpp.obj"
 	},
 	{
 		"file": "E:/GNight/Source/GrandpaNight/Tests/GNChaseTests.cpp",

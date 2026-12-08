@@ -674,7 +674,7 @@ tests` · 22 Success / 8 Fail. The 8 failing tests: `ReleasingRestoresWander`,
 | A1 | `GrandpaNightGameMode.h:516` 80→60 s/hour | `:3507` `a full night is 480 s` to be 480, **was 360** (GameplayHomeTests.cpp:1707) · `:3509` battery-covers-the-night · `:3510` headroom to be 0, was 120 → `BatteryCoversTheNightExactlyAtZeroHeadroom`; `:3519` `one real minute twenty is one game hour` to be 80, was 60 · `:3520`–`:3524` CHASE_2/Phase-4/Home-window → `PacingBudgetAfterChaseTwo`; **collateral** `:3275` `the sprint hold (82.0..98.0 s) is entirely inside CHASE_1 (60.0..80.0 s)` → `DefaultScriptRespectsItsConstraints` |
 | B1 | `GNThreat.cpp:2039` `if (bStagedHold)`→`if (false && bStagedHold)` | `:3159` `after 5 ticks the guard has re-pinned him to the mark: (0.00, 0.00, -0.14) vs authored (624.0, 1197.0, 348.2)` + `:3160` Z-hold → `StagedHoldPinsTheMark` (exactly the receipt's expected message) |
 | B8 | same line as B1 (second witness test) | `:3068` `while staged, the tick guard pulls him back to the mark` → `ReleasingRestoresWander` (GNCutsceneEndpointTests.cpp:2029) |
-| B2 | `GNThreat.cpp:1962` drop `bStagedHold \|\|` | batch `:3194` `a SPRINT (1.6500) delivered while staged does NOT promote him` + `:3195` — **but this test also carries B3's witness, so the batch cannot attribute it**; **SOLO** `_staging/testrun_w17sab_gpB2_nullrhi.log.copy` `:2843` `Found 1`, fail `:2881`, witnesses `:2888`/`:2889` identical — B2 alone produces them |
+| B2 | `GNThreat.cpp:1962` drop `bStagedHold \|\|` | batch `:3194` `a SPRINT (1.6500) delivered while staged does NOT promote him` + `:3195` — **but this test also carries B3's witness, so the batch cannot attribute it**; **SOLO** `_staging/testrun_w17sab_gpB2_nullrhi.log.copy` `:2843` `Found 1`, fail `:2881`, witnesses `:2888`/`:2889` identical — B2 alone produces them. Solo green after restore: `_staging/testrun_w17gpB2green_nullrhi.log.copy` `:2856` `Found 1`, `:2894` `Result={Success}`, `PASS[0]`, `EXITCODE 0` (canonical rebuild `_staging/w17_restore_gpB2_build.log` `:9` LINT PASS 0/71, `:217` `Result: Succeeded`, `:219` `BUILD_EXIT=0`) |
 | B3 | delete `GNThreat.cpp:1562` `Perception->Deactivate();` | `:3193` `BeginStagedHold deactivates the perception component` to be false (GNThreatPerceptionTests.cpp:549) — uniquely B3's (component state, not the handler) |
 | B4 | delete `GNThreat.cpp:1608` `Perception->Activate();` | **masked in the batch by construction** (B3's deletion leaves the component active, so "release reactivates" cannot fail in the combined tree) → **SOLO** `_staging/testrun_w17sab_b47_nullrhi.log.copy` `:2943` `release reactivates the perception component` to be true (GNThreatPerceptionTests.cpp:564) |
 | B5 | `GrandpaNightGameMode.cpp:1108` `if (CutsceneName != CS03DawnName)`→`if (false)` | `:3121` `CS_01_Gate is NOT staged: CS_03_Dawn is the only row in the mark table` + `:3122`/`:3123` → `StagingIsScopedToCS03` |
@@ -751,21 +751,58 @@ Red `_staging/testrun_w17sab_narr8_nullrhi.log.copy`: `:2856` `Found 1`; fail `:
   309/308/1 RHI): **+49 in both populations** — the same number, which is the cross-check.
   Arithmetic against the wave's forecast: +45 forecast + 4 ui2 tests = 49 (arithmetic, not a
   receipt; the rosters are the authority).
-- `PASS[0] COMPLETE` on every batch green run (§10); the two population runs are
-  `COMPLETE-FAILED` with `EXITCODE 1` **solely** because of the one by-design red, and both
-  have `found == verdict` and `MISSING 0`, so no test was lost or abandoned.
-- **Tree:** `HEAD` = `58cd0f6fb774a03794477951b0c4a09c8dbfa683`; `git status --porcelain
-  Source/` = **46 entries** (38 `M` + 8 `??`), identical to §7's list. This lane made **zero
-  net `Source/` changes**: every file it touched for a sabotage was restored byte-identically,
-  and the only files it leaves altered are the two lint report artifacts the gate rewrites on
-  every run.
-- **No commit was made by this lane. No push. No stash. No index operation.**
+- `PASS[0] COMPLETE` on every analyzer-verified batch green run (§10): `b2green`, `s2green`,
+  `hudgreen`, `b3green`, `b4green`, `narr8green`, `gpB2green`. The cloth-S7 control run was
+  counted from its own single `Result={Success}` line only (a named filter run, not
+  analyzer-scored). The two population runs are `COMPLETE-FAILED` with `EXITCODE 1`
+  **solely** because of the one by-design red, and both have `found == verdict` and
+  `MISSING 0`, so no test was lost or abandoned.
+- **Tree, as measured:** the working tree this lane built, ran and restored is the one §7
+  lists — `git status --porcelain Source/` = **46 entries** (38 `M` + 8 `??`) at every
+  checkpoint of this section. This lane made **zero net `Source/` changes**: every file it
+  touched for a sabotage was restored byte-identically, and the only files it leaves altered
+  are the two lint report artifacts the gate rewrites on every run.
+- **The commit is the orchestrator's, not this lane's:** `2df8f86937e9ed4c10c70edbb3a43e6cd4a480a6`
+  `2026-12-09 03:10:53 +0500` — *"w17 checkpoint: nine-lane implementation wave, 50-recipe
+  sabotage campaign, both suite populations green"* — made from exactly the tree above. **No
+  commit and no push were made by this lane; no stash, no index operation.**
+- **Post-checkpoint drift, recorded so nobody reads the current status as a failed restore:**
+  after the commit, a **separate audio lane** landed seven further `Source/` entries (5 `M`:
+  `GNAudioDirector.cpp`/`.h`, `GNAudioPlayMap.cpp`/`.h`, `Tests/GNAudioDirectorTests.cpp`; 2
+  `??`: `Tests/GNAudioCarouselTests.cpp`, `Tests/GNAudioWorldCleanupTests.cpp`; mtimes
+  `03:11`–`03:12`, i.e. after `03:10:53`). `git status --porcelain Source/` therefore now reads
+  **7**, and those files are **not measured by this lane and not covered by any count above** —
+  they postdate the last canonical build (`_staging/w17_restore_gpB2_build.log`, finished
+  03:08) and its green run (`testrun_w17gpB2green_nullrhi.log.copy`, 03:11, which used the
+  03:08 binary). The next build lane must re-count before quoting 351/350/1 or 358/357/1 as
+  claims about the current working tree.
+- **That re-count was partially taken, and it measures the drift's shape without touching the
+  committed tree:** a full `-nullrhi` population re-run on the SAME 03:08 binary
+  (`_staging/testrun_w17final2_nullrhi.log.copy`; wrapper
+  `_staging/w17_final2_nullrhi_wrapper.log`) found **351 found / 348 Success / 3 Fail /
+  MISSING 0**. The roster is **identical** (351 vs 351 unique `Path=` entries, `diff` empty —
+  the binary did not change), and the two extra reds are **exactly the two tests that
+  inventory `Audio/Generated` on disk**: `GrandpaNight.Audio.ClipInventory` — `Expected 'every
+  file in Audio/Generated is registered — orphans: Carousel_Running, Carousel_SpinUp,
+  Carousel_Stop' to be 0, but it was 3` (`GNAudioDirectorTests.cpp(1990)`, `:3359`) — and
+  `GrandpaNight.Audio.VoiceIsolation` — `Expected 'Audio/Generated holds 49 clips (verified by
+  listing the directory)' to be 49, but it was 52` (`GNAudioDirectorTests.cpp(1844)`,
+  `:3826`). The three WAVs are the audio lane's untracked
+  `Audio/Generated/Carousel_{Running,SpinUp,Stop}.wav`, mtimes `2026-12-09 03:12:04 +0500`,
+  and that lane also modified `GNAudioDirectorTests.cpp` in the same drift window —
+  presumably to register them. **The committed tree's counts are unaffected** (both
+  assertions pass there: `testrun_w17_nullrhi.log.copy` is green on exactly these two), and
+  no audio-lane file was touched to take this measurement. **What the audio lane owes its own
+  proof of:** a rebuild carrying its registry update, after which these two go green again.
 
 **Artifacts added by attempt 5 and the batches:** `_staging/w17_build.log` ·
 `_staging/testrun_w17_nullrhi.log.copy` · `_staging/w17_sab_build.ps1` ·
 `_staging/w17_run_named.ps1` · `_staging/w17_sab_batch4.patch` (snapshot) and
 `_staging/w17_sab_batch4_{applied,restored}.patch` · `_staging/w17_sab_gpB2_restored.patch` ·
-every `_staging/w17_sab_*_{nullrhi,*}build.log` · the ten `_staging/testrun_w17sab_*` red logs
-and their `.copy` siblings · the six `_staging/testrun_w17*green_nullrhi.log.copy` greens ·
+every `_staging/w17_sab_*_{nullrhi,*}build.log` · the eleven `_staging/testrun_w17sab_*` runs
+(ten red logs plus the cloth-S7 control green) and their `.copy` siblings · the seven
+`_staging/testrun_w17*green_nullrhi.log.copy` analyzer-verified greens (`b2green`, `s2green`,
+`hudgreen`, `b3green`, `b4green`, `narr8green`, `gpB2green`) · `_staging/w17_final2_nullrhi_wrapper.log`
+and `_staging/testrun_w17final2_nullrhi.log.copy` (the post-drift measurement above) ·
 `_staging/testrun_w17final_rhi_rhi.log.copy` · the ten `_staging/w17_sab_batch4_*.bak` byte
 backups · `_staging/w17_sab_gpB2_GNThreat.cpp.bak` · `_staging/w17_sab_narr8_GNPhoneCallMap.cpp.bak`.

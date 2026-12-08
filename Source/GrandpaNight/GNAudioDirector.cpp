@@ -270,7 +270,7 @@ namespace GNDirectorPrivate
 
 	// --- Clip registry ----------------------------------------------------
 	//
-	// Every one of the 49 clips in Audio/Generated/, by id (the file name
+	// Every one of the 52 clips in Audio/Generated/, by id (the file name
 	// without ".wav"). Listing them explicitly rather than globbing the
 	// directory means a renamed or deleted file shows up as an unresolvable id
 	// in the log instead of silently vanishing from the mix, and it is the
@@ -278,9 +278,11 @@ namespace GNDirectorPrivate
 	// entry for it and ClipFilePath can only ever build a path under
 	// Audio/Generated/.
 	//
-	// bLooped marks the six circular beds from MANIFEST.md §1. They are built
-	// on a circular timeline and every one of them passes the seam test, which
-	// is what makes a sample-exact re-queue loop inaudible.
+	// bLooped marks a circular timeline that PumpVoiceLoop re-queues. Six are the
+	// ambience beds from MANIFEST.md §1 and the seventh is the carousel's night
+	// loop (w20); every one of them passes the seam test, which is what makes a
+	// sample-exact re-queue loop inaudible. The flag is the ONLY owner of
+	// "re-queue me": a looped clip without it plays once and goes silent.
 
 	struct FGNClipEntry
 	{
@@ -334,6 +336,22 @@ namespace GNDirectorPrivate
 		// would be a guess. PlayOneShot("Distant_Thunder_Close") fires it.
 		{ TEXT("Distant_Thunder"),       false, EGNClipLane::Generated },
 		{ TEXT("Distant_Thunder_Close"), false, EGNClipLane::Generated },
+
+		// --- 3 carousel cues (w20) ---
+		// GDD.md:69, :225 and :227 name the carousel as a SOUND SOURCE, not
+		// scenery: it creaks in time with steps nobody can see (:69), spins up
+		// under CS_INTRO (:225) and stops under CS_FINALE (:227). The five files
+		// were generated in Batch2; three ship here and the two extras
+		// (Carousel_HorseCreak, Carousel_OrganStrain) stay candidates, i.e. NOT
+		// registered — an id with no row cannot be played by accident.
+		//
+		// Running is the ONLY looped one. It is 8 s = 4 revolutions at 0.5 rev/s
+		// and its seam measures 0.0149, the 73.8th percentile of its own adjacent
+		// sample deltas (w19 receipt §8), so the circular re-queue IS the loop —
+		// the same mechanism as the six beds, not a different one.
+		{ TEXT("Carousel_SpinUp"),  false, EGNClipLane::Generated },
+		{ TEXT("Carousel_Running"), true,  EGNClipLane::Generated },
+		{ TEXT("Carousel_Stop"),    false, EGNClipLane::Generated },
 
 		// =================================================================
 		// MUSIC LANE — Audio/Music/, 12 cues, 48 kHz / 24-bit / stereo.
@@ -462,6 +480,19 @@ void UGNAudioDirector::Initialize(FSubsystemCollectionBase& Collection)
 	// (see Tick) and one-shots load when they are first asked for.
 	bInitialized = true;
 
+	// D2: hook world cleanup before any voice exists. Pooled components are
+	// outered to the world they play in (StartClipOnVoice, :2213) and nothing
+	// else unregisters them on a LEVEL TRAVEL: UEngine::LoadMap tears the world
+	// down (UnrealEngine.cpp:15674) without UGameInstance::Shutdown, the only
+	// caller of SubsystemCollection.Deinitialize (GameInstance.cpp:167).
+	// Subscribed here, never in the constructor — a CDO must register nothing
+	// (the same discipline the FTickableGameObject note above records).
+	if (!WorldCleanupHandle.IsValid())
+	{
+		WorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddUObject(
+			this, &UGNAudioDirector::HandleWorldCleanup);
+	}
+
 	UE_LOG(LogGNLog, Log,
 		TEXT("[GNLog] director up: registry=%d clips (generated=%d music=%d), footstep variants=%d over %d surfaces, one-shot pool=%d, beds=%d, spatial=%d, path=%s"),
 		KnownClips.Num(),
@@ -504,11 +535,70 @@ void UGNAudioDirector::Deinitialize()
 	FootstepVariants.Reset();
 	DestroyVoice(MusicChannel.Incoming);
 	DestroyVoice(MusicChannel.Outgoing);
+	DestroyVoice(CarouselVoice);
 	bEarMode = false;
 	bMixStarted = false;
 	bInitialized = false;
 
+	// The subscription must not outlive the subsystem: the next world teardown
+	// would call into a dead object. The sweep above stays the final net for the
+	// quit path (GameInstance::Shutdown runs this before the world cleanup,
+	// GameEngine.cpp:1394); a level travel is covered by the handler.
+	if (WorldCleanupHandle.IsValid())
+	{
+		FWorldDelegates::OnWorldCleanup.Remove(WorldCleanupHandle);
+		WorldCleanupHandle.Reset();
+	}
+
 	Super::Deinitialize();
+}
+
+void UGNAudioDirector::HandleWorldCleanup(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
+{
+	if (!World)
+	{
+		// The engine's broadcast always passes a world (World.cpp:6326); a null
+		// here would only make the sweep below compare every voice to nullptr.
+		return;
+	}
+
+	// DESTROY, not forget. These components have no owning actor, so
+	// UWorld::ClearWorldComponents cannot unregister them — that is the engine's
+	// own wording for this defect ("registered in the world without being owned
+	// by an actor and never unregistered", World.cpp:6256). Destroying them from
+	// this broadcast is both timely and safe:
+	//   * it fires at the TOP of UWorld::CleanupWorldInternal (World.cpp:6326),
+	//     while the scene is still whole — ReleaseScene has not run yet;
+	//   * UActorComponent::DestroyComponent unregisters synchronously
+	//     (ActorComponent.cpp:2180-2183 -> UnregisterComponent ->
+	//     ExecuteUnregisterEvents, which destroys the render state), i.e. exactly
+	//     the two-part predicate ValidateComponentsRegistration reads;
+	//   * the validator itself runs at the END of the same cleanup
+	//     (World.cpp:6496), long after this returns.
+	// Only voices whose component belongs to the cleaned world are touched: a PIE
+	// world being cleaned must not silence a voice that lives in another world.
+	auto DestroyIfInWorld = [this, World](FGNDirectorVoice& Voice)
+	{
+		if (UAudioComponent* Component = Voice.Component.Get())
+		{
+			if (Component->GetWorld() == World)
+			{
+				DestroyVoice(Voice);
+			}
+		}
+	};
+
+	for (FGNAmbienceChannel& Channel : BedChannels)
+	{
+		DestroyIfInWorld(Channel.Incoming);
+		DestroyIfInWorld(Channel.Outgoing);
+	}
+	for (FGNDirectorVoice& Voice : OneShots)
+	{
+		DestroyIfInWorld(Voice);
+	}
+	DestroyIfInWorld(MusicChannel.Incoming);
+	DestroyIfInWorld(MusicChannel.Outgoing);
 }
 
 // =========================================================================
@@ -571,6 +661,12 @@ void UGNAudioDirector::Tick(float /*DeltaTime*/)
 	// also covers the crossfade's outgoing music voice for free.
 	PumpVoiceLoop(MusicChannel.Incoming);
 	PumpVoiceLoop(MusicChannel.Outgoing);
+	// The carousel's night loop is an 8 s circular buffer and starves exactly
+	// like a bed if nobody re-queues it. It lives on its OWN voice, not on a bed
+	// channel and not on the one-shot ring: the beds are dry 2D by design while
+	// the carousel is a point source (GDD.md:170), and a ring slot would be
+	// stolen by the player's own footsteps. See PlayCarouselCue.
+	PumpVoiceLoop(CarouselVoice);
 	RetireFinishedBedFades();
 
 	// LAST, and the ordering is the reason. Everything above it is starvation
@@ -1612,6 +1708,90 @@ bool UGNAudioDirector::PlayEndoOneShot(FName ClipId, const FVector& WorldLocatio
 		WorldLocation, EffectiveFalloff, EGNVoiceRole::Endo);
 }
 
+bool UGNAudioDirector::PlayCarouselCue(FName ClipId, const FVector& WorldLocation, float VolumeDb,
+	float Pitch, float FadeSeconds)
+{
+	if (!SyncMixWorld())
+	{
+		return false;
+	}
+
+	// The same two refusals as PlayOneShot, and for the same reason: a bad id
+	// must not touch the voice it is about to replace. KnownClips is also the
+	// ONLY statement of whether this cue loops (Carousel_Running true, the other
+	// two false) — the flag is read here, never guessed from the id.
+	const FGNDKnownClip* Known = KnownClips.Find(ClipId);
+	if (!Known)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] carousel cue REFUSED clip='%s' reason=unknown-id — not in the registry"),
+			*ClipId.ToString());
+		return false;
+	}
+	if (Known->Lane != EGNClipLane::Generated)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] carousel cue REFUSED clip='%s' reason=not-in-generated-lane — a music cue belongs on the music bus"),
+			*ClipId.ToString());
+		return false;
+	}
+
+	// ONE voice, replace-on-play. The carousel is one physical source and the
+	// three cues are successive STATES of it (spin up -> run -> stop), so a
+	// second call is the next state, not a layer: concurrency is 1 by design and
+	// a new cue stops whatever the voice was playing. No ReleaseVoice first —
+	// StartClipOnVoice resets the wave's FIFO and re-uses the registered
+	// component, which is what every pooled play in this file does.
+	return StartClipOnVoice(CarouselVoice, ClipId, VolumeDb, Pitch,
+		/*bLooped*/ Known->bLooped, /*bDry2D*/ false, FadeSeconds,
+		WorldLocation, CarouselFalloffCm, EGNVoiceRole::Prop);
+}
+
+void UGNAudioDirector::StopCarouselCue(float FadeSeconds)
+{
+	if (CarouselVoice.ClipId.IsNone())
+	{
+		return;
+	}
+
+	// Clear bLooped FIRST. PumpVoiceLoop keys off it, so a voice still marked
+	// looped would keep refilling the FIFO during its own fade-out and the cue
+	// would never end.
+	CarouselVoice.bLooped = false;
+
+	if (FadeSeconds > 0.0f && CarouselVoice.Component)
+	{
+		// FadeOut ends by stopping the instance. The faded voice keeps its ClipId
+		// until the next play on the voice, which re-uses it; PumpVoiceLoop is a
+		// no-op once bLooped is false, so nothing re-queues it in the meantime.
+		CarouselVoice.Component->FadeOut(FadeSeconds, 0.0f);
+		return;
+	}
+
+	ReleaseVoice(CarouselVoice);
+}
+
+bool UGNAudioDirector::IsCarouselCuePlaying() const
+{
+	// Mirrors IsMusicPlaying: a clip named on the voice is not enough, because a
+	// finished ONE-SHOT (SpinUp, Stop) leaves its id behind. The engine's own
+	// IsPlaying() is the report that the instance is still running.
+	return !CarouselVoice.ClipId.IsNone()
+		&& CarouselVoice.Component != nullptr
+		&& CarouselVoice.Component->IsPlaying();
+}
+
+bool UGNAudioDirector::IsClipRegistered(FName ClipId) const
+{
+	return KnownClips.Contains(ClipId);
+}
+
+bool UGNAudioDirector::IsClipLooped(FName ClipId) const
+{
+	const FGNDKnownClip* Known = KnownClips.Find(ClipId);
+	return Known != nullptr && Known->bLooped;
+}
+
 // =========================================================================
 // Music bus
 // =========================================================================
@@ -2581,8 +2761,8 @@ void UGNAudioDirector::ApplySpatialAttenuation(UAudioComponent& Component, float
 	// code wearing the costume of a fix. Measured on this build, not assumed.
 	//
 	// Two consequences worth keeping. (1) The beds are already dry, so this fix
-	// changes nothing for them and everything for the 49 props and the 44 voice
-	// lines, which is where the 0.95 was actually audible. (2) Because
+	// changes nothing for them and everything for the 52 generated clips and the
+	// 44 voice lines, which is where the 0.95 was actually audible. (2) Because
 	// AudioComponent.cpp:488 discards the struct whenever bAllowSpatialization is
 	// false, the WET branch's ramp has to be right on its own merits: for a dry
 	// play it is thrown away, and for a spatialised play it IS the entire send.
@@ -2750,7 +2930,7 @@ const FGNDirectorClip* UGNAudioDirector::ResolveClip(FName ClipId)
 	// A float payload is 4 bytes per sample where Pcm is 2, so this doubles the
 	// memory a music bed holds. That is the deliberate cost of not throwing away
 	// eight bits, and it is why the read is attempted only when
-	// SourceBitDepth says there is something to preserve: the 49 generated SFX
+	// SourceBitDepth says there is something to preserve: the 52 generated SFX
 	// are 16-bit on disk and never enter this branch.
 	if (Clip->SourceBitDepth > 16)
 	{
@@ -2820,7 +3000,7 @@ void UGNAudioDirector::TrimMusicCache(const FName& JustLoaded)
 	// no per-entry timestamp — a music clip is 9-16 MB, so dropping the biggest
 	// is almost always the single clip that brings the cache back under the cap.
 	//
-	// A generated clip is NEVER evicted: all 49 together are 9.5 MB, and the
+	// A generated clip is NEVER evicted: all 52 together are 10.8 MB, and the
 	// footstep and stinger lanes are the ones that must never miss.
 	//
 	// A live voice is never evicted, and "live" is built from every voice this
@@ -3105,6 +3285,7 @@ UWorld* UGNAudioDirector::SyncMixWorld()
 	}
 	MusicChannel.Incoming = FGNDirectorVoice();
 	MusicChannel.Outgoing = FGNDirectorVoice();
+	CarouselVoice = FGNDirectorVoice();
 
 	bMixStarted = false;
 	ThreatState = EGNThreatAudioState::Wander;
