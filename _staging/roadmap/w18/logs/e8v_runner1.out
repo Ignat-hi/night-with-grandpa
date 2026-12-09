@@ -1,0 +1,43 @@
+EDITOR_CHECK (precondition): none alive
+PackageRestoreData: already disarmed
+W18_RUN stage=E8V route=file rhi=False mcp=False script=E:\GNight\_staging\roadmap\w18\w18_e8_carousel.py
+EDITOR_OPEN tag=w18_e8_verify log=E:\GNight\_staging\roadmap\w18\logs\w18_e8_verify_20261209-110406Z.log timeout=600s
+EDITOR_PID tag=w18_e8_verify pid=13508
+  [w18_e8_verify] t=0s editor_up=True
+  [w18_e8_verify] t=5s editor_up=True
+MARKER tag=w18_e8_verify found=True marker=W18 E8 VERIFY DONE
+EDITOR_CLOSED tag=w18_e8_verify alive=0
+LOG_COPY tag=w18_e8_verify OK -> E:\GNight\_staging\roadmap\w18\logs\w18_e8_verify_20261209-110406Z.log.copy
+  [2026.12.09-11.04.13:722][  2]LogPython: [w10a] W18 E8V | pid=13508 (fresh process)
+  [2026.12.09-11.04.13:722][  2]LogPython: [w10a] W18 E8V | PROBE has_EditorAssetLibrary       = True
+  [2026.12.09-11.04.13:723][  2]LogPython: [w10a] W18 E8V | PROBE has_EditorAssetSubsystem     = True
+  [2026.12.09-11.04.13:723][  2]LogPython: [w10a] W18 E8V | PROBE has_get_editor_subsystem     = True
+  [2026.12.09-11.04.13:723][  2]LogPython: [w10a] W18 E8V | PROBE sub_does_asset_exist         = True
+  [2026.12.09-11.04.13:723][  2]LogPython: [w10a] W18 E8V | PROBE sub_list_assets              = True
+  [2026.12.09-11.04.13:723][  2]LogPython: [w10a] W18 E8V | PROBE sub_load_asset               = True
+  [2026.12.09-11.04.13:723][  2]LogPython: [w10a] W18 E8V | PROBE subsystem                    = EditorAssetSubsystem
+  [2026.12.09-11.04.13:726][  2]LogPython: [w10a] W18 E8V | DIRECTORY root=/Game/Audio/SFX assets=52 carousel_found=3/3
+  [2026.12.09-11.04.13:726][  2]LogPython: [w10a] W18 E8V | ASSET name=Carousel_SpinUp    path=/Game/Audio/SFX/Carousel_SpinUp.Carousel_SpinUp exists=True
+  [2026.12.09-11.04.13:726][  2]LogPython: [w10a] W18 E8V | ASSET name=Carousel_Running   path=/Game/Audio/SFX/Carousel_Running.Carousel_Running exists=True
+  [2026.12.09-11.04.13:726][  2]LogPython: [w10a] W18 E8V | ASSET name=Carousel_Stop      path=/Game/Audio/SFX/Carousel_Stop.Carousel_Stop exists=True
+  [2026.12.09-11.04.13:730][  2]LogPython: [w10a] W18 E8V | DIRECTORY root=/Game/Audio_Lossy/SFX assets=52 carousel_found=3/3
+  [2026.12.09-11.04.13:730][  2]LogPython: [w10a] W18 E8V | ASSET name=Carousel_SpinUp    path=/Game/Audio_Lossy/SFX/Carousel_SpinUp.Carousel_SpinUp exists=True
+  [2026.12.09-11.04.13:730][  2]LogPython: [w10a] W18 E8V | ASSET name=Carousel_Running   path=/Game/Audio_Lossy/SFX/Carousel_Running.Carousel_Running exists=True
+  [2026.12.09-11.04.13:730][  2]LogPython: [w10a] W18 E8V | ASSET name=Carousel_Stop      path=/Game/Audio_Lossy/SFX/Carousel_Stop.Carousel_Stop exists=True
+  [2026.12.09-11.04.13:732][  2]LogPython: [w10a] W18 E8V | REFERENCE /Game/Audio/SFX found=True quality=100 codec=<SoundAssetCompressionType.PCM: 2> group=<SoundGroup.SOUNDGROUP_EFFECTS: 1>
+  [2026.12.09-11.04.13:733][  2]LogPython: [w10a] W18 E8V | OPTIONS name=Carousel_SpinUp    looping=False compression_quality=100 codec=<SoundAssetCompressionType.PCM: 2> group=<SoundGroup.SOUNDGROUP_EFFECTS: 1> dur=3.0 ch=1 sr=48000
+  [2026.12.09-11.04.13:736][  2]LogPython: [w10a] W18 E8V | OPTIONS name=Carousel_Running   looping=True compression_quality=100 codec=<SoundAssetCompressionType.PCM: 2> group=<SoundGroup.SOUNDGROUP_EFFECTS: 1> dur=8.0 ch=1 sr=48000
+  [2026.12.09-11.04.13:738][  2]LogPython: [w10a] W18 E8V | OPTIONS name=Carousel_Stop      looping=False compression_quality=100 codec=<SoundAssetCompressionType.PCM: 2> group=<SoundGroup.SOUNDGROUP_EFFECTS: 1> dur=3.0 ch=1 sr=48000
+  [2026.12.09-11.04.13:738][  2]LogPython: [w10a] W18 E8V | TIER root=/Game/Audio/SFX        present=3/3 loop_only_on_running=True quality_ok=True (ref 100) codec_ok=True (ref <SoundAssetCompressionType.PCM: 2>)
+  [2026.12.09-11.04.13:739][  2]LogPython: [w10a] W18 E8V | REFERENCE /Game/Audio_Lossy/SFX found=True quality=100 codec=<SoundAssetCompressionType.OPUS: 3> group=<SoundGroup.SOUNDGROUP_EFFECTS: 1>
+  [2026.12.09-11.04.13:740][  2]LogPython: [w10a] W18 E8V | OPTIONS name=Carousel_SpinUp    looping=False compression_quality=100 codec=<SoundAssetCompressionType.OPUS: 3> group=<SoundGroup.SOUNDGROUP_EFFECTS: 1> dur=3.0 ch=1 sr=48000
+  [2026.12.09-11.04.13:743][  2]LogPython: [w10a] W18 E8V | OPTIONS name=Carousel_Running   looping=True compression_quality=100 codec=<SoundAssetCompressionType.OPUS: 3> group=<SoundGroup.SOUNDGROUP_EFFECTS: 1> dur=8.0 ch=1 sr=48000
+  [2026.12.09-11.04.13:744][  2]LogPython: [w10a] W18 E8V | OPTIONS name=Carousel_Stop      looping=False compression_quality=100 codec=<SoundAssetCompressionType.OPUS: 3> group=<SoundGroup.SOUNDGROUP_EFFECTS: 1> dur=3.0 ch=1 sr=48000
+  [2026.12.09-11.04.13:744][  2]LogPython: [w10a] W18 E8V | TIER root=/Game/Audio_Lossy/SFX  present=3/3 loop_only_on_running=True quality_ok=True (ref 100) codec_ok=True (ref <SoundAssetCompressionType.OPUS: 3>)
+  [2026.12.09-11.04.13:744][  2]LogPython: [w10a] W18 E8V | ACCEPT present=3/3 loop_only_on_running=True quality_matches_reference=True lossy_twins=3/3
+  [2026.12.09-11.04.13:746][  2]LogPython: [w10a] W18 E8V | SOURCE name=Carousel_SpinUp    bytes=288044 sha256=OK sr=48000 ch=1 bits=16 dur_s=3.0
+  [2026.12.09-11.04.13:750][  2]LogPython: [w10a] W18 E8V | SOURCE name=Carousel_Running   bytes=768044 sha256=OK sr=48000 ch=1 bits=16 dur_s=8.0
+  [2026.12.09-11.04.13:752][  2]LogPython: [w10a] W18 E8V | SOURCE name=Carousel_Stop      bytes=288044 sha256=OK sr=48000 ch=1 bits=16 dur_s=3.0
+  [2026.12.09-11.04.13:753][  2]LogPython: [w10a] W18 E8 VERDICT: PASS
+  [2026.12.09-11.04.13:753][  2]LogPython: [w10a] W18 E8 VERIFY DONE
+W18_RUN VERDICT: PASS stage=E8V marker_found=True alive_after=0

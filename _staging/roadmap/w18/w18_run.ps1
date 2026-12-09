@@ -53,7 +53,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('E2', 'E3A', 'E3P', 'E4W', 'E4R', 'E5', 'E6', 'E7', 'E8I', 'E8V')]
+    [ValidateSet('E2', 'E3A', 'E3P', 'E4W', 'E4R', 'E5', 'E6', 'E7', 'E8I', 'E8V', 'E9')]
     [string]$Stage,
 
     # Override the stage's script.  E6 defaults to the existing slot dump; E4
@@ -65,6 +65,21 @@ param(
     [int]$TimeoutSeconds = 0,
     [switch]$Rhi,
     [switch]$Mcp,
+    # DDC graph handed to the editor via -DDC=<graph>.  The default is the
+    # Installed graph MINUS its two Zen nodes, plus the stock FileSystem node
+    # `InstalledLocal` (BaseEngine.ini:2869).  Why: on this host the IPv6
+    # loopback stack is DOWN (measured 2026-12-09 13:2xZ local: `ping ::1`
+    # 100% loss / "General failure", a raw [::1] TCP connect refused while the
+    # 127.0.0.1 control connects; WinHTTP direct, WinINET proxy disabled), and
+    # the engine's Zen endpoint is hardcoded to [::1] (ZenServerInterface.cpp:
+    # 1784/3830/4371) -- so the first boot of the day died at
+    # DerivedDataCacheFactory.cpp:357 "cache graph 'Installed' ... no writable
+    # nodes available" before any Python ran.  With no Zen node the same graph
+    # needs no server and no IPv6; the PAK nodes still serve the prebuilt
+    # engine shader cache (.ddp, 1908 MiB).  Inline -DDC= syntax and store
+    # types documented at BaseEngine.ini:2756-2760, 2801-2869.  Pass
+    # -DdcGraph '' to restore the engine's own choice.
+    [string]$DdcGraph = '(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal)',
     [string]$EditorExe = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe',
     [string]$Project = 'E:\GNight\NightWithGrandpa.uproject',
     [string]$OutDir = 'E:\GNight\_staging\roadmap\w18'
@@ -109,7 +124,13 @@ $STAGES = @{
         tag     = 'w18_e3_play'
         marker  = 'W18 E3 PLAY DONE'
         pass    = 'W18 E3 PLAY VERDICT:\s*PASS'
-        timeout = 900
+        # 900 -> 1800 after attempt 1 (2026-12-09 08:33Z): the first RHI boot on
+        # the fresh local FileSystem DDC spent 7 min 7 s compiling shaders
+        # (launch 08:33:39Z, script start 08:40:46Z, log -083339Z), so the 900 s
+        # marker deadline killed the run at PIE + 463 s of a 480 s night.
+        # A warm DDC shortens the boot; the budget must still cover boot + the
+        # 480 s night + the script's own 600 s hold window + teardown.
+        timeout = 1800
         rhi     = $true
         mcp     = $false
         route   = 'exec'
@@ -202,6 +223,24 @@ $STAGES = @{
         route   = 'file'
         env     = @{ W18_E8_MODE = 'verify'; W18_E8_TIERS = 'both' }
     }
+    # E9: tag the park's carousel prop GNAudioCarousel and SAVE L_ParkNight.
+    # Found live 2026-12-09: the E2 PIE night refused every carousel cue with
+    # `reason=no-anchor - no actor in 'UEDPIE_0_L_ParkNight' carries the tag
+    # GNAudioCarousel'` -- the positional carousel path is DEAD IN THE SHIPPED
+    # PARK until the actor carries the tag GNAudioPlayMap.cpp:504-528 enumerates.
+    # FAILS on ambiguity (more than one SM_Carousel actor): the C++ warns and
+    # picks one by name, and a level bug must not be shipped by guessing.
+    'E9' = @{
+        script  = 'E:\GNight\_staging\roadmap\w18\w18_e9_carousel_tag.py'
+        tag     = 'w18_e9_carousel'
+        marker  = 'W18 E9 DONE'
+        pass    = 'W18 E9 VERDICT:\s*PASS'
+        timeout = 600
+        rhi     = $false
+        mcp     = $false
+        route   = 'file'
+        env     = @{ W18_E9 = '1' }
+    }
 }
 
 $S = $STAGES[$Stage]
@@ -221,7 +260,7 @@ function Assert-NoEditor {
     $procs = @(Get-Process UnrealEditor, UnrealEditor-Cmd -ErrorAction SilentlyContinue)
     if ($procs.Count -gt 0) {
         $names = ($procs | ForEach-Object { "{0}#{1}" -f $_.ProcessName, $_.Id }) -join ', '
-        [Console]::Out.WriteLine("REFUSING ({0}): editor process(es) alive: {1}" -f $When, $names)
+        [Console]::Out.WriteLine(("REFUSING ({0}): editor process(es) alive: {1}" -f $When, $names))
         return $false
     }
     [Console]::Out.WriteLine("EDITOR_CHECK ({0}): none alive" -f $When)
@@ -247,7 +286,7 @@ function Wait-ForMarker {
         $up = $true
         try { $up = -not $Process.HasExited } catch { $up = $false }
         # [Console] for the same reason as Assert-NoEditor.
-        [Console]::Out.WriteLine("  [{0}] t={1}s editor_up={2}" -f $Label, [int]((Get-Date) - $start).TotalSeconds, $up)
+        [Console]::Out.WriteLine(("  [{0}] t={1}s editor_up={2}" -f $Label, [int]((Get-Date) - $start).TotalSeconds, $up))
         if (-not $up -and [int]((Get-Date) - $start).TotalSeconds -gt 45) {
             [Console]::Out.WriteLine("  [{0}] editor exited before the marker appeared" -f $Label)
             return $false
@@ -299,7 +338,7 @@ $logDir = Join-Path $OutDir 'logs'
 try {
     New-Item -ItemType Directory -Force -Path $logDir -ErrorAction Stop | Out-Null
 } catch {
-    [Console]::Out.WriteLine("W18_RUN VERDICT: FAIL cannot create {0}: {1}" -f $logDir, $_.Exception.Message)
+    [Console]::Out.WriteLine(("W18_RUN VERDICT: FAIL cannot create {0}: {1}" -f $logDir, $_.Exception.Message))
     exit 1
 }
 
@@ -345,6 +384,9 @@ if ($Route -eq 'exec') {
     $argList += ('-ExecutePythonScript={0}' -f $pyPath)
 }
 if (-not $UseRhi) { $argList += '-nullrhi' }
+# See the -DdcGraph parameter comment.  No spaces in the value: Start-Process
+# joins the argument array with spaces, so a space would split it into two argv.
+if ($DdcGraph) { $argList += ('-DDC={0}' -f $DdcGraph) }
 if ($UseMcp) {
     $argList += '-ModelContextProtocolStartServer'
     $argList += '-ModelContextProtocolPort=8000'
@@ -361,30 +403,30 @@ $env:W18_ABSLOG = $log
 $env:W10A_ABSLOG = $log
 foreach ($k in $S.env.Keys) { Set-Item -Path ("env:" + $k) -Value ([string]$S.env[$k]) }
 
-[Console]::Out.WriteLine("W18_RUN stage={0} route={1} rhi={2} mcp={3} script={4}" -f $Stage, $Route, $UseRhi, $UseMcp, $ScriptPath)
-[Console]::Out.WriteLine("EDITOR_OPEN tag={0} log={1} timeout={2}s" -f $Tag, $log, $TimeoutSeconds)
+[Console]::Out.WriteLine(("W18_RUN stage={0} route={1} rhi={2} mcp={3} script={4}" -f $Stage, $Route, $UseRhi, $UseMcp, $ScriptPath))
+[Console]::Out.WriteLine(("EDITOR_OPEN tag={0} log={1} timeout={2}s" -f $Tag, $log, $TimeoutSeconds))
 try {
     $proc = Start-Process -FilePath $EditorExe -ArgumentList $argList -PassThru -WindowStyle Normal -ErrorAction Stop
 } catch {
     [Console]::Out.WriteLine("W18_RUN VERDICT: FAIL editor launch failed: {0}" -f $_.Exception.Message)
     exit 1
 }
-[Console]::Out.WriteLine("EDITOR_PID tag={0} pid={1}" -f $Tag, $proc.Id)
+[Console]::Out.WriteLine(("EDITOR_PID tag={0} pid={1}" -f $Tag, $proc.Id))
 
 $found = Wait-ForMarker -LogPath $log -Marker $Marker -TimeoutSeconds $TimeoutSeconds -Process $proc -Label $Tag
-[Console]::Out.WriteLine("MARKER tag={0} found={1} marker={2}" -f $Tag, $found, $Marker)
+[Console]::Out.WriteLine(("MARKER tag={0} found={1} marker={2}" -f $Tag, $found, $Marker))
 Start-Sleep -Seconds 8
 try { if (-not $proc.HasExited) { $proc.Kill() } } catch { }
 Stop-Editors
 $alive = Wait-NoEditor -Seconds 20
-[Console]::Out.WriteLine("EDITOR_CLOSED tag={0} alive={1}" -f $Tag, $alive)
+[Console]::Out.WriteLine(("EDITOR_CLOSED tag={0} alive={1}" -f $Tag, $alive))
 
 if (-not (Copy-LogWithRetry -Source $log -Destination $copy)) {
-    [Console]::Out.WriteLine("LOG_COPY tag={0} FAILED -> {1}" -f $Tag, $copy)
+    [Console]::Out.WriteLine(("LOG_COPY tag={0} FAILED -> {1}" -f $Tag, $copy))
     [Console]::Out.WriteLine('W18_RUN VERDICT: FAIL log copy failed (the engine still held the file)')
     exit 1
 }
-[Console]::Out.WriteLine("LOG_COPY tag={0} OK -> {1}" -f $Tag, $copy)
+[Console]::Out.WriteLine(("LOG_COPY tag={0} OK -> {1}" -f $Tag, $copy))
 
 # -------------------------------------------------------------------- verdicts
 $text = Read-Text $copy
@@ -398,12 +440,12 @@ foreach ($line in ($text -split "`r?`n")) {
 $unverified = ($text -match 'W18 E\d+ (?:[A-Z]+ )?VERDICT:\s*UNVERIFIED')
 $pass = ($found -and ($text -match $PassPattern) -and -not $unverified)
 if ($pass) {
-    [Console]::Out.WriteLine("W18_RUN VERDICT: PASS stage={0} marker_found={1} alive_after={2}" -f $Stage, $found, $alive)
+    [Console]::Out.WriteLine(("W18_RUN VERDICT: PASS stage={0} marker_found={1} alive_after={2}" -f $Stage, $found, $alive))
     exit 0
 }
 if ($found -and $unverified) {
-    [Console]::Out.WriteLine("W18_RUN VERDICT: UNVERIFIED stage={0} marker_found={1} alive_after={2}" -f $Stage, $found, $alive)
+    [Console]::Out.WriteLine(("W18_RUN VERDICT: UNVERIFIED stage={0} marker_found={1} alive_after={2}" -f $Stage, $found, $alive))
     exit 3
 }
-[Console]::Out.WriteLine("W18_RUN VERDICT: FAIL stage={0} marker_found={1} alive_after={2} pattern={3}" -f $Stage, $found, $alive, $PassPattern)
+[Console]::Out.WriteLine(("W18_RUN VERDICT: FAIL stage={0} marker_found={1} alive_after={2} pattern={3}" -f $Stage, $found, $alive, $PassPattern))
 exit 1

@@ -1,7 +1,7 @@
 {
   "generated_by": "_staging/build/ingest_audio.py",
-  "generated_at": "2026-09-29T06:46:48",
-  "interpreter": "E:\\GNight\\.tools\\mp-venv\\Scripts\\python.exe",
+  "generated_at": "2026-12-09T16:00:44",
+  "interpreter": "E:\\fortnite\\UE_5.9\\Engine\\Binaries\\Win64\\UnrealEditor.exe",
   "measurement_enabled": true,
   "mode": "plan-only; NOTHING was imported by this run",
   "gates": {
@@ -32,17 +32,17 @@
     "save_order": "task.save=False; the codec/quality/loop/group are written after the import and the package is saved by UEditorAssetSubsystem::SaveLoadedAsset (EditorAssetSubsystem.h:277). EditorAssetLibrary is unavailable -- EditorScriptingUtilities is EnabledByDefault:false and absent from NightWithGrandpa.uproject:16-77."
   },
   "counts": {
-    "clip_ids_in_cpp": 61,
-    "accepted": 61,
+    "clip_ids_in_cpp": 64,
+    "accepted": 64,
     "refused": 0,
     "warnings": 0,
-    "assets_a_real_run_creates": 122
+    "assets_a_real_run_creates": 128
   },
   "accepted": [
     {
       "path": "E:\\GNight\\Audio\\Generated\\Park_Ambience.wav",
       "bytes": 1152044,
-      "mtime": "2026-09-27T03:23:09",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -80,7 +80,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Rain_Bed_Medium.wav",
       "bytes": 960044,
-      "mtime": "2026-09-27T03:23:03",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -118,7 +118,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Rain_Bed_Heavy.wav",
       "bytes": 1056044,
-      "mtime": "2026-09-27T03:23:04",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -156,7 +156,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Wind_Bed_Low.wav",
       "bytes": 1152044,
-      "mtime": "2026-09-27T03:23:05",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -194,7 +194,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Wind_Bed_Gusty.wav",
       "bytes": 960044,
-      "mtime": "2026-09-27T03:23:07",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -232,7 +232,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Factory_RoomTone.wav",
       "bytes": 864044,
-      "mtime": "2026-09-27T03:23:08",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -270,7 +270,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_01.wav",
       "bytes": 29736,
-      "mtime": "2026-09-27T03:23:10",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -299,7 +299,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_02.wav",
       "bytes": 30432,
-      "mtime": "2026-09-27T03:23:10",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -328,7 +328,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_03.wav",
       "bytes": 31404,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -357,7 +357,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_04.wav",
       "bytes": 31132,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -386,7 +386,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_05.wav",
       "bytes": 28882,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -415,7 +415,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_06.wav",
       "bytes": 31280,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -444,7 +444,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_01.wav",
       "bytes": 29046,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -473,7 +473,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_02.wav",
       "bytes": 29180,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -502,7 +502,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_03.wav",
       "bytes": 29784,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -531,7 +531,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_04.wav",
       "bytes": 30560,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -560,7 +560,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_05.wav",
       "bytes": 32212,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -589,7 +589,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_06.wav",
       "bytes": 29518,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -618,7 +618,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_01.wav",
       "bytes": 30450,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -647,7 +647,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_02.wav",
       "bytes": 32956,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -676,7 +676,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_03.wav",
       "bytes": 33348,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -705,7 +705,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_04.wav",
       "bytes": 31556,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -734,7 +734,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_05.wav",
       "bytes": 32012,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -763,7 +763,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_06.wav",
       "bytes": 32150,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -792,7 +792,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Metal_Creak_01.wav",
       "bytes": 88310,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -821,7 +821,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Metal_Creak_02.wav",
       "bytes": 121518,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -850,7 +850,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Metal_Creak_03.wav",
       "bytes": 153984,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -879,7 +879,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Door_Swing.wav",
       "bytes": 120044,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -908,7 +908,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Chain_Rattle.wav",
       "bytes": 69164,
-      "mtime": "2026-09-27T03:23:11",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -937,7 +937,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Valve_Hiss.wav",
       "bytes": 59564,
-      "mtime": "2026-09-27T03:23:12",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -966,7 +966,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Ratchet_Clank.wav",
       "bytes": 38444,
-      "mtime": "2026-09-27T03:23:12",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -995,7 +995,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Paper_Rustle.wav",
       "bytes": 40364,
-      "mtime": "2026-09-27T03:23:12",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1024,7 +1024,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Glass_Break.wav",
       "bytes": 91244,
-      "mtime": "2026-09-27T03:23:12",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1053,7 +1053,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Bucket_Drop.wav",
       "bytes": 74924,
-      "mtime": "2026-09-29T02:26:20",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1082,7 +1082,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Ladder_Rung.wav",
       "bytes": 42284,
-      "mtime": "2026-09-27T03:23:12",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1111,7 +1111,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Stinger_Approach.wav",
       "bytes": 326444,
-      "mtime": "2026-09-27T03:23:12",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1140,7 +1140,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Stinger_Whisper.wav",
       "bytes": 182444,
-      "mtime": "2026-09-27T03:23:13",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1169,7 +1169,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Stinger_Jumpscare.wav",
       "bytes": 74924,
-      "mtime": "2026-09-27T03:23:13",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1198,7 +1198,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Stinger_Death.wav",
       "bytes": 345644,
-      "mtime": "2026-09-27T03:23:13",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1227,7 +1227,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_01.wav",
       "bytes": 60304,
-      "mtime": "2026-09-27T03:23:14",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1256,7 +1256,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_02.wav",
       "bytes": 62440,
-      "mtime": "2026-09-27T03:23:14",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1285,7 +1285,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_03.wav",
       "bytes": 61804,
-      "mtime": "2026-09-27T03:23:14",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1314,7 +1314,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_04.wav",
       "bytes": 64466,
-      "mtime": "2026-09-27T03:23:14",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1343,7 +1343,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Endo_Servo_Whine.wav",
       "bytes": 91244,
-      "mtime": "2026-09-27T03:23:14",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1372,7 +1372,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Endo_Jaw_Open.wav",
       "bytes": 100844,
-      "mtime": "2026-09-27T03:23:14",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1401,7 +1401,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Endo_Jaw_Clack.wav",
       "bytes": 26924,
-      "mtime": "2026-09-27T03:23:14",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1430,7 +1430,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Endo_Metal_Impact.wav",
       "bytes": 120044,
-      "mtime": "2026-09-27T03:23:14",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1459,7 +1459,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Distant_Thunder.wav",
       "bytes": 499244,
-      "mtime": "2026-09-27T03:23:08",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1488,7 +1488,7 @@
     {
       "path": "E:\\GNight\\Audio\\Generated\\Distant_Thunder_Close.wav",
       "bytes": 384044,
-      "mtime": "2026-09-27T03:23:08",
+      "mtime": "2026-10-17T15:14:27",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1509,6 +1509,102 @@
       "source_note": "16-bit master (Audio/Generated)",
       "clip": {
         "id": "Distant_Thunder_Close",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Carousel_SpinUp.wav",
+      "bytes": 288044,
+      "mtime": "2026-12-09T03:12:04",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 144000,
+      "duration_s": 3.0,
+      "peak_dbfs": -12.208,
+      "rms_dbfs": -22.102,
+      "crest_db": 9.894,
+      "per_channel_peak_dbfs": [
+        -12.208
+      ],
+      "true_peak_dbtp": -12.208,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Carousel_SpinUp.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Carousel_SpinUp",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Carousel_Running.wav",
+      "bytes": 768044,
+      "mtime": "2026-12-09T03:12:04",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 384000,
+      "duration_s": 8.0,
+      "peak_dbfs": -9.99,
+      "rms_dbfs": -22.0,
+      "crest_db": 12.01,
+      "per_channel_peak_dbfs": [
+        -9.99
+      ],
+      "true_peak_dbtp": -9.87,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "loop": {
+        "seam_step": 0.014862060546875,
+        "seam_step_dbfs": -36.558,
+        "interior_p99.9_step": 0.048919678,
+        "seam_vs_interior_ratio": 0.3038053649407361,
+        "edge_max_abs": 0.303741,
+        "interior_median_abs": 0.05484,
+        "edge_dip_db": -14.868
+      },
+      "source": "E:\\GNight\\Audio\\Generated\\Carousel_Running.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Carousel_Running",
+        "looped": true,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Carousel_Stop.wav",
+      "bytes": 288044,
+      "mtime": "2026-12-09T03:12:04",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 144000,
+      "duration_s": 3.0,
+      "peak_dbfs": -8.854,
+      "rms_dbfs": -22.025,
+      "crest_db": 13.171,
+      "per_channel_peak_dbfs": [
+        -8.854
+      ],
+      "true_peak_dbtp": -8.84,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Carousel_Stop.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Carousel_Stop",
         "looped": false,
         "lane": "Generated"
       },
@@ -1810,7 +1906,7 @@
     {
       "path": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Jumpscare.wav",
       "bytes": 983084,
-      "mtime": "2026-09-29T02:26:23",
+      "mtime": "2026-10-17T15:14:30",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1841,7 +1937,7 @@
     {
       "path": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Death.wav",
       "bytes": 1536044,
-      "mtime": "2026-09-29T02:26:23",
+      "mtime": "2026-10-17T15:14:30",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,
@@ -1872,7 +1968,7 @@
     {
       "path": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Lose.wav",
       "bytes": 1920044,
-      "mtime": "2026-09-29T02:26:23",
+      "mtime": "2026-10-17T15:14:30",
       "format_tag": 1,
       "sample_rate": 48000,
       "bits": 16,

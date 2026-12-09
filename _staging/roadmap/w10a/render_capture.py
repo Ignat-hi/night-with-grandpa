@@ -527,14 +527,23 @@ def ensure_probe():
             scene_tset = t
             break
     gv_tools = (P["toolsets"].get(scene_tset) or {}).get("tools") or []
-    if P["umg_route"] is None and scene_tset and "CaptureGameViewport" in gv_tools:
+    # The describe_toolsets names are FULLY QUALIFIED
+    # ("SceneCaptureToolset.SceneCaptureToolset.CaptureGameViewport"), which the
+    # 2026-12-09 run proved: a bare `"CaptureGameViewport" in gv_tools` test read
+    # enumerated=False while the name sat in the same list, and the UMG route was
+    # never attempted.  Match on the suffix.
+    gv_names = [n for n in gv_tools
+                if n == "CaptureGameViewport"
+                or str(n).endswith(".CaptureGameViewport")]
+    if P["umg_route"] is None and scene_tset and gv_names:
         gv_args = {"MaxResolution": 1920}
         try:
             msg = yield from call_toolset_raw(scene_tset, "CaptureGameViewport",
                                               gv_args, PROBE_LIMIT_S)
             b64 = _first_png_b64(msg)
             P["capture_game_viewport"] = {"ok": True, "has_image": bool(b64),
-                                          "b64_len": len(b64)}
+                                          "b64_len": len(b64),
+                                          "enumerated_as": gv_names[0]}
             out("PROBE CaptureGameViewport OK has_image=%s" % bool(b64))
             if b64:
                 P["umg_route"] = {"toolset": scene_tset,
@@ -549,8 +558,10 @@ def ensure_probe():
     elif P["umg_route"] is None:
         P["capture_game_viewport"] = {
             "ok": False,
-            "error": "not attempted: toolset=%s, CaptureGameViewport enumerated=%s"
-                     % (scene_tset or "<none>", "CaptureGameViewport" in gv_tools)}
+            "error": "not attempted: toolset=%s, CaptureGameViewport enumerated=%s "
+                     "(tools seen: %s)"
+                     % (scene_tset or "<none>", bool(gv_names),
+                        ", ".join(str(n) for n in gv_tools[:8]) or "<none>")}
 
     P["verdict"] = ("UMG_ROUTE_FOUND" if P["umg_route"]
                     else "UMG_ROUTE_UNAVAILABLE")
@@ -1020,7 +1031,7 @@ def menu_state():
 
 def capture_menu():
     """Generator.  Main menu frame; opens it if the GameMode has not presented it."""
-    R = {"tag": "menu_main"}
+    R: dict = {"tag": "menu_main"}
     if C.gw() is None:
         R["error"] = ("no PIE game world -- a capture here would show the EDITOR "
                       "world, which is a false frame")
@@ -1046,7 +1057,7 @@ def capture_settings():
     (ScrollBox.h:293-309).  BackFromSettings' destination is asserted too, because
     the 2026-11-01 defect was exactly that it closed the menu and started the night.
     """
-    R = {"tag": "menu_settings"}
+    R: dict = {"tag": "menu_settings"}
     if C.gw() is None:
         R["error"] = "no PIE game world"
         out("menu_settings SKIPPED: no PIE game world")
@@ -1064,8 +1075,34 @@ def capture_settings():
     sc = None
     wgt = C.attempt("menu.presented", lambda: m.get_presented_widget())
     if wgt is not None:
-        sc = C.attempt("menu.page_scroller",
-                       lambda: wgt.get_editor_property("page_scroller"))
+        # GetPageScroller() is the BlueprintCallable seam: the property itself
+        # is UPROPERTY(Transient) and Python refuses to read it ("is protected
+        # and cannot be read" -- CanGetPropertyValue needs CPF_Edit/
+        # CPF_BlueprintVisible, PropertyAccessUtil.cpp:425-433; measured
+        # 2026-12-09). The property spellings are kept as fallbacks for a
+        # build that predates the accessor.
+        sc = C.attempt("menu.GetPageScroller",
+                       lambda: wgt.get_page_scroller())
+        if sc is None:
+            sc = C.attempt("menu.PageScroller",
+                           lambda: wgt.get_editor_property("PageScroller"))
+        if sc is None:
+            sc = C.attempt("menu.page_scroller",
+                           lambda: wgt.get_editor_property("page_scroller"))
+    if sc is None and wgt is None:
+        # Last resort: the presented menu widget through the widget library
+        # (WidgetBlueprintLibrary.h:303, proven at verify_loop.py:1764).
+        lib = getattr(unreal, "WidgetBlueprintLibrary", None)
+        widgets = (C.attempt("menu.widgets",
+                             lambda: lib.get_all_widgets_of_class(
+                                 C.gw(), unreal.GNMenuWidget, True))
+                   if lib is not None else None)
+        for w in (widgets or []):
+            sc = C.attempt("menu.widget_scroller",
+                           lambda w=w: w.get_editor_property("PageScroller"))
+            if sc is not None:
+                R["widget_source"] = "get_all_widgets_of_class"
+                break
     R["scroller_found"] = sc is not None
     if sc is not None:
         C.attempt("scroll.scroll_to_end", lambda: sc.scroll_to_end())
@@ -1107,7 +1144,7 @@ def capture_loading():
     route B is a transient new_object, which is how _staging/shoot_calib.py built
     the calibration widget.  Which route produced the widget is recorded.
     """
-    R = {"tag": "loading_screen", "route": None}
+    R: dict = {"tag": "loading_screen", "route": None}
     if C.gw() is None:
         R["error"] = "no PIE game world"
         out("loading_screen SKIPPED: no PIE game world")
@@ -1120,18 +1157,27 @@ def capture_loading():
     pc = C.attempt("loading.pc",
                    lambda: unreal.GameplayStatics.get_player_controller(world, 0))
     wgt = None
-    lib = getattr(unreal, "WidgetLibrary", None)
-    if lib is not None and pc is not None:
-        wgt = C.attempt("loading.create", lambda: lib.create(world, cls, pc))
+    # UWidgetBlueprintLibrary::Create is BlueprintInternalUseOnly="true"
+    # (WidgetBlueprintLibrary.h:33) and IsScriptExposedFunction excludes that
+    # metadata (PyGenUtil.cpp:2160) -- so on 5.9 there is NO Python Create route
+    # (measured 2026-12-09: "type object 'WidgetLibrary' has no attribute
+    # 'create'").  NewObject is the supported path: the class self-heals a
+    # missing WidgetTree in EnsureTree() (GNLoadingScreen.h traps 1-2), and
+    # unreal.get_transient_package() does not exist in this build's Python
+    # surface (cleanup_orphan_audio_volumes.py:949-950 measured the same).
+    # The outer must be a live UObject; the PIE world gives the widget the world
+    # AddToViewport resolves through.
+    for label, outer_fn in (
+            ("new_object(outer=PIE world)",
+             lambda: unreal.new_object(cls, outer=world)),
+            ("new_object(outer=player controller)",
+             lambda: unreal.new_object(cls, outer=pc) if pc is not None else None)):
+        wgt = C.attempt(label, outer_fn)
         if wgt is not None:
-            R["route"] = "WidgetLibrary.create(world, GNLoadingScreen, pc)"
+            R["route"] = "unreal." + label
+            break
     if wgt is None:
-        wgt = C.attempt("loading.new_object",
-                        lambda: unreal.new_object(cls, outer=unreal.get_transient_package()))
-        if wgt is not None:
-            R["route"] = "unreal.new_object(GNLoadingScreen, transient) -- no player context"
-    if wgt is None:
-        R["error"] = "could not instantiate GNLoadingScreen by either route"
+        R["error"] = "could not instantiate GNLoadingScreen by either outer"
         return R
 
     C.attempt("loading.ensure_tree", lambda: wgt.ensure_tree())

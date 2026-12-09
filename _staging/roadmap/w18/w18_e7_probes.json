@@ -1,0 +1,2199 @@
+{
+ "started": "2026-12-09 16:29:38",
+ "script": "w18_e7_probes",
+ "maps": {
+  "L_TowerNight": {
+   "map_before": "L_ParkNight",
+   "load": {
+    "ok": true,
+    "form": "load_level(path, LevelEditorUnsavedChangesPolicy.DISCARD)",
+    "want": "L_TowerNight"
+   },
+   "map_asserts": {
+    "a1_get_current_level_name": "L_TowerNight",
+    "a2_world_name": "L_TowerNight",
+    "a2b_world_path": "/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight",
+    "a3_load_return_path": "/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight:PersistentLevel",
+    "all_ok": true
+   },
+   "actor_count": 108,
+   "tower_rotators": {
+    "plan": "E:\\GNight\\_staging\\w42_tower_fix_plan.json",
+    "ok": [
+     "Tower_Gauge_Z3_a",
+     "Tower_Gauge_Z3_b",
+     "Tower_Kit_PipeLamp_Z3",
+     "Tower_Kit_PowerBox",
+     "Tower_Kit_UtilBox_Z1",
+     "Tower_Kit_UtilBox_Z3",
+     "Tower_Sconce_Z2",
+     "Tower_Sconce_Z3",
+     "Tower_Sign_Z3",
+     "Tower_Valve_Z3_a",
+     "Tower_Valve_Z3_b",
+     "Tower_Valve_Z3_c",
+     "Tower_Vent_Z2"
+    ],
+    "bad": [],
+    "missing": [],
+    "plan_rows": 13,
+    "verdict": "PASS"
+   },
+   "tower_props": [
+    {
+     "name": "StaticMeshActor_2",
+     "label": "Tower_Decks",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerDecks.SM_TowerDecks"
+    },
+    {
+     "name": "StaticMeshActor_3",
+     "label": "Tower_Tank",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_Tank.SM_Tower_Tank"
+    },
+    {
+     "name": "StaticMeshActor_4",
+     "label": "Tower_RoofDeck",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerRoofDeck.SM_TowerRoofDeck"
+    },
+    {
+     "name": "StaticMeshActor_5",
+     "label": "Tower_LampRoomGlass",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerLampRoom_Glass.SM_TowerLampRoom_Glass"
+    },
+    {
+     "name": "StaticMeshActor_6",
+     "label": "Tower_Finial",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerFinial.SM_TowerFinial"
+    },
+    {
+     "name": "StaticMeshActor_7",
+     "label": "Tower_Z7_Bridge",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerBridge.SM_TowerBridge"
+    },
+    {
+     "name": "StaticMeshActor_8",
+     "label": "Tower_ShopWindow",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerWindow.SM_TowerWindow"
+    },
+    {
+     "name": "StaticMeshActor_9",
+     "label": "Tower_ShopWindow_Glass",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 146.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerWindow_Glass.SM_TowerWindow_Glass"
+    },
+    {
+     "name": "StaticMeshActor_10",
+     "label": "Tower_WindowGlowCard",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_WindowGlowPlane.SM_WindowGlowPlane"
+    },
+    {
+     "name": "StaticMeshActor_11",
+     "label": "Tower_Ladder_Z0_Z1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder"
+    },
+    {
+     "name": "StaticMeshActor_12",
+     "label": "Tower_Ladder_Z1_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 400.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder"
+    },
+    {
+     "name": "StaticMeshActor_13",
+     "label": "Tower_Ladder_Z2_Z3",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 800.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder"
+    },
+    {
+     "name": "StaticMeshActor_14",
+     "label": "Tower_Ladder_Z3_Z4",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 1200.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder"
+    },
+    {
+     "name": "StaticMeshActor_15",
+     "label": "Tower_Ladder_Z4_Z5",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 1600.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 0.29
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder"
+    },
+    {
+     "name": "StaticMeshActor_16",
+     "label": "Tower_Ladder_Z5_Z6",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": -300.0,
+      "z": 1720.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 0.57
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder"
+    },
+    {
+     "name": "StaticMeshActor_17",
+     "label": "Tower_ServiceSlot_Yard",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot"
+    },
+    {
+     "name": "StaticMeshActor_18",
+     "label": "Tower_ServiceSlot_S1_Z2Z1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 52.0,
+      "z": 695.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot"
+    },
+    {
+     "name": "StaticMeshActor_19",
+     "label": "Tower_ServiceSlot_S2_Z3Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 52.0,
+      "z": 1095.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot"
+    },
+    {
+     "name": "StaticMeshActor_20",
+     "label": "Tower_ServiceSlot_S3_Z4Z3",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 52.0,
+      "z": 1495.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot"
+    },
+    {
+     "name": "DirectionalLight_0",
+     "label": "Moonlight_Tower",
+     "class": "DirectionalLight",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2400.0
+     },
+     "rot": {
+      "pitch": -58.0,
+      "yaw": 145.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 2.5,
+      "y": 2.5,
+      "z": 2.5
+     }
+    },
+    {
+     "name": "PostProcessVolume_0",
+     "label": "PPV_Tower",
+     "class": "PostProcessVolume",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 1000.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "NavMeshBoundsVolume_0",
+     "label": "NavMeshBoundsVolume_Tower",
+     "class": "NavMeshBoundsVolume",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 1050.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 43.0,
+      "y": 43.0,
+      "z": 24.0
+     }
+    },
+    {
+     "name": "PlayerStart_0",
+     "label": "PlayerStart_Tower",
+     "class": "PlayerStart",
+     "loc": {
+      "x": 300.0,
+      "y": 350.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -131.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "StaticMeshActor_0",
+     "label": "Tower_PumpHall",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerPumpHall.SM_TowerPumpHall"
+    },
+    {
+     "name": "StaticMeshActor_1",
+     "label": "Tower_Shaft",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_TowerShaft.SM_TowerShaft"
+    },
+    {
+     "name": "StaticMeshActor_23",
+     "label": "SM_Tower_ShaftShell",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 991.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ShaftShell_V2.SM_Tower_ShaftShell_V2"
+    },
+    {
+     "name": "StaticMeshActor_24",
+     "label": "SM_Tower_Ground",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -33.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_Ground.SM_Tower_Ground"
+    },
+    {
+     "name": "StaticMeshActor_21",
+     "label": "Tower_Pipe_Z1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": 0.0,
+      "z": 252.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Industrial/SM_modular_industrial_pipes_01.SM_modular_industrial_pipes_01"
+    },
+    {
+     "name": "StaticMeshActor_22",
+     "label": "Tower_Pipe_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 250.0,
+      "y": 0.0,
+      "z": 652.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Industrial/SM_modular_industrial_pipes_01.SM_modular_industrial_pipes_01"
+    },
+    {
+     "name": "StaticMeshActor_25",
+     "label": "Tower_Pipe_Z3",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": 0.0,
+      "z": 1052.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Industrial/SM_modular_industrial_pipes_01.SM_modular_industrial_pipes_01"
+    },
+    {
+     "name": "StaticMeshActor_26",
+     "label": "Tower_Duct_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 630.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 90.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Industrial/SM_modular_airduct_rectangular_01.SM_modular_airduct_rectangular_01"
+    },
+    {
+     "name": "StaticMeshActor_27",
+     "label": "Tower_Propane_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 185.0,
+      "y": -195.0,
+      "z": 800.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 15.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Industrial/SM_propane_tank.SM_propane_tank"
+    },
+    {
+     "name": "StaticMeshActor_28",
+     "label": "Tower_Sconce_Z0_a",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -540.0,
+      "y": 0.0,
+      "z": 200.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Industrial/SM_industrial_caged_sconce.SM_industrial_caged_sconce"
+    },
+    {
+     "name": "StaticMeshActor_29",
+     "label": "Tower_Sconce_Z0_b",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 540.0,
+      "y": 0.0,
+      "z": 200.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 180.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Industrial/SM_industrial_caged_sconce.SM_industrial_caged_sconce"
+    },
+    {
+     "name": "StaticMeshActor_30",
+     "label": "Tower_Sconce_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": -440.0,
+      "z": 780.0
+     },
+     "rot": {
+      "pitch": -90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Industrial/SM_industrial_caged_sconce.SM_industrial_caged_sconce"
+    },
+    {
+     "name": "StaticMeshActor_31",
+     "label": "Tower_Sconce_Z3",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 440.0,
+      "z": 1180.0
+     },
+     "rot": {
+      "pitch": 90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp"
+    },
+    {
+     "name": "StaticMeshActor_32",
+     "label": "Tower_Ladder_Z1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 250.0,
+      "y": 0.0,
+      "z": 400.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -90.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Industrial/SM_wooden_ladder.SM_wooden_ladder"
+    },
+    {
+     "name": "StaticMeshActor_33",
+     "label": "Tower_Valve_Z3_a",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -185.0,
+      "y": -150.0,
+      "z": 1200.0
+     },
+     "rot": {
+      "pitch": 90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ValveWheel.SM_Tower_ValveWheel"
+    },
+    {
+     "name": "StaticMeshActor_34",
+     "label": "Tower_Valve_Z3_b",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -185.0,
+      "y": 150.0,
+      "z": 1200.0
+     },
+     "rot": {
+      "pitch": -90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ValveWheel.SM_Tower_ValveWheel"
+    },
+    {
+     "name": "StaticMeshActor_35",
+     "label": "Tower_Valve_Z3_c",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 185.0,
+      "y": -150.0,
+      "z": 1200.0
+     },
+     "rot": {
+      "pitch": 90.0,
+      "yaw": 180.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ValveWheel.SM_Tower_ValveWheel"
+    },
+    {
+     "name": "StaticMeshActor_36",
+     "label": "Tower_Winch_Z6",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 150.0,
+      "z": 1980.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 25.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_Winch.SM_Tower_Winch"
+    },
+    {
+     "name": "StaticMeshActor_37",
+     "label": "Tower_Plinth",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 1600.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_Plinth.SM_Tower_Plinth"
+    },
+    {
+     "name": "StaticMeshActor_38",
+     "label": "Tower_VentCap",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2160.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_VentCap.SM_Tower_VentCap"
+    },
+    {
+     "name": "StaticMeshActor_39",
+     "label": "Tower_SvcBr_Z0_L1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": -180.0,
+      "z": 110.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 90.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket"
+    },
+    {
+     "name": "StaticMeshActor_40",
+     "label": "Tower_SvcBr_Z0_R1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 250.0,
+      "y": 180.0,
+      "z": 110.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -90.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket"
+    },
+    {
+     "name": "StaticMeshActor_41",
+     "label": "Tower_SvcBr_Z400_1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": -180.0,
+      "z": 270.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 90.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket"
+    },
+    {
+     "name": "StaticMeshActor_42",
+     "label": "Tower_SvcBr_Z400_2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 250.0,
+      "y": 180.0,
+      "z": 270.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -90.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket"
+    },
+    {
+     "name": "StaticMeshActor_43",
+     "label": "Tower_SvcBr_Z800_1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": -180.0,
+      "z": 670.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 90.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket"
+    },
+    {
+     "name": "StaticMeshActor_44",
+     "label": "Tower_SvcBr_Z800_2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 250.0,
+      "y": 180.0,
+      "z": 670.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -90.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket"
+    },
+    {
+     "name": "StaticMeshActor_45",
+     "label": "Tower_SvcBr_Z1200_1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": -180.0,
+      "z": 1070.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 90.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket"
+    },
+    {
+     "name": "StaticMeshActor_46",
+     "label": "Tower_SvcBr_Z1200_2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 250.0,
+      "y": 180.0,
+      "z": 1070.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -90.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket"
+    },
+    {
+     "name": "StaticMeshActor_47",
+     "label": "Tower_Gauge_Z3_a",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 250.0,
+      "y": -60.0,
+      "z": 1295.0
+     },
+     "rot": {
+      "pitch": 90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_Gauge.SM_Tower_Gauge"
+    },
+    {
+     "name": "StaticMeshActor_48",
+     "label": "Tower_Gauge_Z3_b",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": 70.0,
+      "z": 1295.0
+     },
+     "rot": {
+      "pitch": -90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_Gauge.SM_Tower_Gauge"
+    },
+    {
+     "name": "StaticMeshActor_49",
+     "label": "Tower_Sign_Z3",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": -250.0,
+      "z": 1310.0
+     },
+     "rot": {
+      "pitch": -90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_SignPlate.SM_Tower_SignPlate"
+    },
+    {
+     "name": "StaticMeshActor_50",
+     "label": "Tower_Vent_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": 0.0,
+      "z": 920.0
+     },
+     "rot": {
+      "pitch": 90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_VentLouvre.SM_Tower_VentLouvre"
+    },
+    {
+     "name": "StaticMeshActor_51",
+     "label": "Tower_Conduit_Z1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": 0.0,
+      "z": 210.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ConduitRun.SM_Tower_ConduitRun"
+    },
+    {
+     "name": "StaticMeshActor_52",
+     "label": "Tower_Conduit_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 250.0,
+      "y": 0.0,
+      "z": 610.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 180.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_ConduitRun.SM_Tower_ConduitRun"
+    },
+    {
+     "name": "StaticMeshActor_53",
+     "label": "Tower_Tray_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -230.0,
+      "y": 0.0,
+      "z": 670.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_CableTray.SM_Tower_CableTray"
+    },
+    {
+     "name": "StaticMeshActor_54",
+     "label": "Tower_Tray_Z3",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 230.0,
+      "y": 0.0,
+      "z": 1070.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_CableTray.SM_Tower_CableTray"
+    },
+    {
+     "name": "StaticMeshActor_55",
+     "label": "Tower_Drum_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -150.0,
+      "y": 150.0,
+      "z": 800.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_CableDrum.SM_Tower_CableDrum"
+    },
+    {
+     "name": "StaticMeshActor_56",
+     "label": "Tower_Drum_Z3",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 150.0,
+      "y": 150.0,
+      "z": 1200.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_CableDrum.SM_Tower_CableDrum"
+    },
+    {
+     "name": "StaticMeshActor_57",
+     "label": "Tower_Antenna",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2160.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_AntennaMast.SM_Tower_AntennaMast"
+    },
+    {
+     "name": "StaticMeshActor_58",
+     "label": "Tower_Insul_a",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 130.0,
+      "y": 0.0,
+      "z": 2280.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_Insulator.SM_Tower_Insulator"
+    },
+    {
+     "name": "StaticMeshActor_59",
+     "label": "Tower_Insul_b",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -130.0,
+      "y": 0.0,
+      "z": 2280.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/Tower/SM_Tower_Insulator.SM_Tower_Insulator"
+    },
+    {
+     "name": "StaticMeshActor_60",
+     "label": "Tower_Kit_Compressor",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -320.0,
+      "y": -260.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 24.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_old_military_compressor.SM_FacAAA_old_military_compressor"
+    },
+    {
+     "name": "StaticMeshActor_61",
+     "label": "Tower_Kit_DrillPress",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -320.0,
+      "y": 300.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -12.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_drill_press_01.SM_FacAAA_drill_press_01"
+    },
+    {
+     "name": "StaticMeshActor_62",
+     "label": "Tower_Kit_ToolChest",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 300.0,
+      "y": 280.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 8.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_metal_tool_chest.SM_FacAAA_metal_tool_chest"
+    },
+    {
+     "name": "StaticMeshActor_63",
+     "label": "Tower_Kit_HandTruck",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 120.0,
+      "y": -330.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 70.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_hand_truck.SM_FacAAA_hand_truck"
+    },
+    {
+     "name": "StaticMeshActor_64",
+     "label": "Tower_Kit_CrateA",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -60.0,
+      "y": 330.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -5.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_old_military_crate.SM_FacAAA_old_military_crate"
+    },
+    {
+     "name": "StaticMeshActor_65",
+     "label": "Tower_Kit_CrateB",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 90.0,
+      "y": 340.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 16.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_wooden_military_crate.SM_FacAAA_wooden_military_crate"
+    },
+    {
+     "name": "StaticMeshActor_66",
+     "label": "Tower_Kit_PowerBox",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -520.0,
+      "y": 0.0,
+      "z": 90.0
+     },
+     "rot": {
+      "pitch": 90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_power_box_01.SM_FacAAA_power_box_01"
+    },
+    {
+     "name": "StaticMeshActor_67",
+     "label": "Tower_Kit_Cable_Z0",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": 0.0,
+      "z": 150.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables.SM_FacAAA_modular_electric_cables"
+    },
+    {
+     "name": "StaticMeshActor_68",
+     "label": "Tower_Kit_Cable_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 250.0,
+      "y": 0.0,
+      "z": 950.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 180.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables.SM_FacAAA_modular_electric_cables"
+    },
+    {
+     "name": "StaticMeshActor_69",
+     "label": "Tower_Kit_UtilBox_Z1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -250.0,
+      "y": -80.0,
+      "z": 310.0
+     },
+     "rot": {
+      "pitch": 90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_utility_box_01.SM_FacAAA_utility_box_01"
+    },
+    {
+     "name": "StaticMeshActor_70",
+     "label": "Tower_Kit_UtilBox_Z3",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 250.0,
+      "y": 80.0,
+      "z": 1110.0
+     },
+     "rot": {
+      "pitch": -90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_utility_box_01.SM_FacAAA_utility_box_01"
+    },
+    {
+     "name": "StaticMeshActor_71",
+     "label": "Tower_Kit_Rack_Z2",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -190.0,
+      "y": 0.0,
+      "z": 800.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 90.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_steel_frame_shelves_01.SM_FacAAA_steel_frame_shelves_01"
+    },
+    {
+     "name": "StaticMeshActor_72",
+     "label": "Tower_Kit_ToolCart_Z1",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 190.0,
+      "y": 0.0,
+      "z": 400.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -20.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_tool_cart.SM_FacAAA_tool_cart"
+    },
+    {
+     "name": "StaticMeshActor_73",
+     "label": "Tower_Kit_Crate_Z3",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": -150.0,
+      "y": -150.0,
+      "z": 1200.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 11.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_old_military_crate.SM_FacAAA_old_military_crate"
+    },
+    {
+     "name": "StaticMeshActor_74",
+     "label": "Tower_Kit_FireEscape",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": -250.0,
+      "z": 400.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_modular_fire_escape.SM_FacAAA_modular_fire_escape"
+    },
+    {
+     "name": "StaticMeshActor_75",
+     "label": "Tower_Kit_PipeLamp_Z3",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 250.0,
+      "z": 1350.0
+     },
+     "rot": {
+      "pitch": -90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_industrial_pipe_lamp.SM_FacAAA_industrial_pipe_lamp"
+    },
+    {
+     "name": "StaticMeshActor_76",
+     "label": "Tower_Kit_HangLamp_Z0",
+     "class": "StaticMeshActor",
+     "loc": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 220.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "mesh_path": "/Game/Art/PH_Props/SM_FacAAA_hanging_industrial_lamp.SM_FacAAA_hanging_industrial_lamp"
+    }
+   ],
+   "tower_prop_count": 81,
+   "tower_props_with_nonzero_rot": 39,
+   "nav_volume": {
+    "actor": "NavMeshBoundsVolume_Tower",
+    "origin": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 1050.0
+    },
+    "extent": {
+     "x": 4300.0,
+     "y": 4300.0,
+     "z": 2400.0
+    }
+   },
+   "nav_grid": {
+    "tested": 441,
+    "on_mesh": 0,
+    "box": {
+     "x0": -3870.0,
+     "x1": 3870.0,
+     "y0": -3870.0,
+     "y1": 3870.0,
+     "z": 1050.0
+    },
+    "step": {
+     "x": 387.0,
+     "y": 387.0
+    },
+    "extent": 300.0,
+    "mesh_z_histogram": {},
+    "errors": []
+   },
+   "playerstarts": [
+    {
+     "name": "PlayerStart_0",
+     "label": "PlayerStart_Tower",
+     "class": "PlayerStart",
+     "loc": {
+      "x": 300.0,
+      "y": 350.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -131.0,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "nav_project": {
+      "ok": false
+     }
+    },
+    {
+     "name": "PlayerStart_1",
+     "label": "PlayerStart_1",
+     "class": "PlayerStart",
+     "loc": {
+      "x": 0.0,
+      "y": 400.0,
+      "z": 90.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "nav_project": {
+      "ok": false
+     }
+    }
+   ],
+   "targetpoints": [
+    {
+     "name": "TargetPoint_0",
+     "label": "TP_Z0",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 0.0,
+      "y": 250.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_1",
+     "label": "TP_Z1",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 0.0,
+      "y": 150.0,
+      "z": 400.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_2",
+     "label": "TP_Z2",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 0.0,
+      "y": 150.0,
+      "z": 800.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_3",
+     "label": "TP_Z3",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 0.0,
+      "y": 150.0,
+      "z": 1200.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_4",
+     "label": "TP_Z4",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 0.0,
+      "y": 420.0,
+      "z": 1600.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_5",
+     "label": "TP_Z5",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 0.0,
+      "y": 260.0,
+      "z": 1720.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_6",
+     "label": "TP_Z6",
+     "class": "TargetPoint",
+     "loc": {
+      "x": -200.0,
+      "y": 0.0,
+      "z": 1980.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_7",
+     "label": "TP_Z7",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 2400.0,
+      "y": 0.0,
+      "z": 1980.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    }
+   ]
+  },
+  "L_HomeDawn": {
+   "map_before": "L_TowerNight",
+   "load": {
+    "ok": true,
+    "form": "load_level(path, LevelEditorUnsavedChangesPolicy.DISCARD)",
+    "want": "L_HomeDawn"
+   },
+   "map_asserts": {
+    "a1_get_current_level_name": "L_HomeDawn",
+    "a2_world_name": "L_HomeDawn",
+    "a2b_world_path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn",
+    "a3_load_return_path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel",
+    "all_ok": true
+   },
+   "actor_count": 51,
+   "playerstarts": [
+    {
+     "name": "PlayerStart_0",
+     "label": "PlayerStart_Home",
+     "class": "PlayerStart",
+     "loc": {
+      "x": 700.0,
+      "y": 400.0,
+      "z": 342.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": -142.1,
+      "roll": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "nav_project": {
+      "ok": false
+     }
+    }
+   ],
+   "targetpoints": [
+    {
+     "name": "TargetPoint_0",
+     "label": "TP_Courtyard",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 700.0,
+      "y": 1000.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_1",
+     "label": "TP_Well",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 700.0,
+      "y": 700.0,
+      "z": 60.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_2",
+     "label": "TP_Entrance",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 195.0,
+      "y": -60.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_3",
+     "label": "TP_MainRoom",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 1260.0,
+      "y": -400.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_4",
+     "label": "TP_Bed",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 800.0,
+      "y": -310.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_5",
+     "label": "TP_Samovar",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 490.0,
+      "y": -286.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_6",
+     "label": "TP_Window_H6",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 1360.0,
+      "y": 140.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    },
+    {
+     "name": "TargetPoint_7",
+     "label": "TP_Stairwell",
+     "class": "TargetPoint",
+     "loc": {
+      "x": 140.0,
+      "y": 200.0,
+      "z": 0.0
+     },
+     "rot": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     }
+    }
+   ]
+  }
+ },
+ "read_only": true,
+ "grid_n": 21,
+ "query_extent": 300.0,
+ "pid": {
+  "python_pid": 21988,
+  "python_ppid": 3376,
+  "abslog_env": "E:\\GNight\\_staging\\roadmap\\w18\\logs\\w18_e7_probes_20261209-112931Z.log",
+  "cmdline": "-unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -abslog=E:\\GNight\\_staging\\roadmap\\w18\\logs\\w18_e7_probes_20261209-112931Z.log -ExecutePythonScript=E:/GNight/_staging/roadmap/w18/w18_e7_probes.py -nullrhi -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal)"
+ },
+ "finished": "2026-12-09 16:29:41"
+}

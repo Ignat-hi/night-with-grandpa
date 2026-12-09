@@ -116,7 +116,12 @@ def actor_record(a, with_mesh=True):
     t = C.attempt("transform", lambda: a.get_actor_transform())
     if t is not None:
         rec["loc"] = vec(t.translation)
-        rec["rot"] = rot(t.rotation)
+        # FTransform.rotation is a Quat in UE5 Python and has no .pitch --
+        # .rotator() is the proven conversion (fix_tower_ladder.py:72,
+        # cams_and_ladder_verify.py:56). Measured 2026-12-09: without it every
+        # prop record carried {'error': "AttributeError: 'Quat' object has no
+        # attribute 'pitch'"} while the rotator check (get_actor_rotation) passed.
+        rec["rot"] = rot(t.rotation.rotator())
         rec["scale"] = vec(t.scale3d)
     if with_mesh:
         smc = C.attempt("smc", lambda: a.get_editor_property("static_mesh_component"))
@@ -159,9 +164,14 @@ def assert_map(short, loaded):
     a2 = C.attempt("a2", lambda: world.get_name()) if world else None
     a2b = C.attempt("a2b", lambda: world.get_path_name()) if world else None
     a3 = C.attempt("a3", lambda: loaded.get_path_name()) if loaded is not None else None
+    # a3 may be a ULevel path: '<pkg>.<Map>:PersistentLevel'. Parse the map
+    # name out of it instead of demanding the string end with it (measured
+    # 2026-12-09: the old form reported all_ok=False on L_HomeDawn while a1
+    # and a2 both read 'L_HomeDawn').
+    a3_name = str(a3 or "").split(".")[-1].split(":")[0]
     ok = (a1 == short and a2 == short
           and str(a2b or "").endswith("." + short)
-          and str(a3 or "").endswith("." + short))
+          and a3_name == short)
     rep.update({"a1_get_current_level_name": a1, "a2_world_name": a2,
                 "a2b_world_path": a2b, "a3_load_return_path": a3, "all_ok": bool(ok)})
     say("map assert %s: a1=%r a2=%r a3=%r all_ok=%s" % (short, a1, a2, a3, ok))
@@ -238,7 +248,9 @@ def probe_map(short, R):
         say("%s map assert MISMATCH -- records below are marked untrusted" % short)
 
     eas = C.attempt("eas", lambda: unreal.get_editor_subsystem(unreal.EditorActorSubsystem))
-    actors = C.attempt("actors", lambda: list(eas.get_all_level_actors())) if eas is not None else None
+    # Filter None once, where the roster is built: Pyright widens lambda-captured
+    # elements back to Optional and flags every `a.get_class()` downstream.
+    actors = C.attempt("actors", lambda: [a for a in eas.get_all_level_actors() if a is not None]) if eas is not None else None
     if actors is None:
         ent["error"] = "get_all_level_actors failed"
         return
@@ -317,7 +329,15 @@ def probe_map(short, R):
     # ---- (d) PlayerStarts + TargetPoints, every level ----
     starts, targets = [], []
     for a in actors:
-        cls = C.attempt("cls", lambda: a.get_class().get_name()) or ""
+        if a is None:
+            continue
+        # Direct try/except, not C.attempt: Pyright discards the None-narrowing
+        # inside a lambda capture (reportOptionalMemberAccess on get_class), and
+        # the lambda buys nothing here (measured 2026-12-09).
+        try:
+            cls = a.get_class().get_name() or ""
+        except Exception:                                    # noqa: BLE001
+            cls = ""
         if cls == "PlayerStart":
             starts.append(actor_record(a, with_mesh=False))
         elif "TargetPoint" in cls:

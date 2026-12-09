@@ -1,0 +1,106 @@
+{
+ "started": "2026-12-09 14:35:42",
+ "mode": "play",
+ "clip": "/Game/GN_Character/GN_TurnHeadBack",
+ "clip_loaded": true,
+ "clip_tracks": [
+  "head"
+ ],
+ "clip_has_head_track": true,
+ "clip_head_keys": null,
+ "identity": {
+  "map": "L_HomeDawn",
+  "path": "/Game/GrandpaNight/Maps/L_HomeDawn",
+  "started": "2026-12-09 14:35:42",
+  "map_before": "L_ParkNight",
+  "reloaded": true,
+  "load": {
+   "ok": true,
+   "form": "load_level(path, LevelEditorUnsavedChangesPolicy.DISCARD)",
+   "want": "L_HomeDawn"
+  },
+  "load_mark": 504553,
+  "way1_current_level": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel",
+  "way1_short": "L_HomeDawn",
+  "way2_get_current_level_name": "L_HomeDawn",
+  "way2_short": "L_HomeDawn",
+  "world_has_get_map_name": false,
+  "way2b_world_get_map_name": null,
+  "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way 2 is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+  "way3_world_name": "L_HomeDawn",
+  "way3_short": "L_HomeDawn",
+  "way3_log_count": 0,
+  "way3_log_lines": [],
+  "actor_count": 51,
+  "actor_classes_top": [
+   [
+    "StaticMeshActor",
+    19
+   ],
+   [
+    "PointLight",
+    8
+   ],
+   [
+    "TargetPoint",
+    8
+   ],
+   [
+    "AudioVolume",
+    5
+   ],
+   [
+    "DirectionalLight",
+    1
+   ],
+   [
+    "SkyAtmosphere",
+    1
+   ],
+   [
+    "SkyLight",
+    1
+   ],
+   [
+    "ExponentialHeightFog",
+    1
+   ],
+   [
+    "PostProcessVolume",
+    1
+   ],
+   [
+    "NavMeshBoundsVolume",
+    1
+   ]
+  ],
+  "fingerprint_TP_Stairwell": 0,
+  "way1_pass": true,
+  "way2_pass": true,
+  "way3_pass": true,
+  "pass": true,
+  "finished": "2026-12-09 14:35:42"
+ },
+ "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+ "autoplay_cmd": "None",
+ "hold_seen": true,
+ "hold_wait_s": 0.0,
+ "endpoint_found": true,
+ "explicit_cue": null,
+ "explicit_cue_at_s": null,
+ "threat": "BP_Threat_C_0",
+ "mesh": "CharacterMesh0",
+ "neutral_control": true,
+ "play_animation": true,
+ "cutscene_playing_at_shot": true,
+ "screenshot_task": "<Object '/Engine/Transient.AutomationEditorTask_0' (0x000000025F353DC0) Class 'AutomationEditorTask'>",
+ "png_exists": true,
+ "png_path": "E:\\GNight\\_staging\\shots\\w18\\hood_gate_cs03_neutral.png",
+ "png_bytes": 571297,
+ "screenshot_b_task": "<Object '/Engine/Transient.AutomationEditorTask_1' (0x00000003422A17C0) Class 'AutomationEditorTask'>",
+ "png_b_exists": true,
+ "png_b_path": "E:\\GNight\\_staging\\shots\\w18\\hood_gate_cs03_neutral_4k.png",
+ "png_b_bytes": 4544361,
+ "pie_stop": "MCP EditorAppToolset.StopPIE",
+ "finished": "2026-12-09 14:36:06"
+}

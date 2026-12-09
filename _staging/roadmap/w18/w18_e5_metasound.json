@@ -1,0 +1,37 @@
+{
+ "started": "2026-12-09 14:57:22",
+ "mode": "read",
+ "assets": {
+  "MS_GN_Stinger_Approach": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Approach",
+   "exists": true,
+   "uasset_bytes": 54122
+  },
+  "MS_GN_Stinger_Whisper": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Whisper",
+   "exists": true,
+   "uasset_bytes": 54115
+  },
+  "MS_GN_Stinger_Jumpscare": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Jumpscare",
+   "exists": true,
+   "uasset_bytes": 54129
+  },
+  "MS_GN_Stinger_Death": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Death",
+   "exists": true,
+   "uasset_bytes": 54101
+  },
+  "MS_GN_Footstep": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Footstep",
+   "exists": true,
+   "uasset_bytes": 54085
+  },
+  "MS_GN_Stinger": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Stinger",
+   "exists": true,
+   "uasset_bytes": 54069
+  }
+ },
+ "finished": "2026-12-09 14:57:22"
+}

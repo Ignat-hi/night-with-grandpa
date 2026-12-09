@@ -1,0 +1,177 @@
+{
+  "mode": "readback",
+  "argv_sources": {
+    "mode": "env",
+    "mesh": "DEFAULT",
+    "asset": "DEFAULT",
+    "table_json": "DEFAULT",
+    "capsule_height_cm": "DEFAULT",
+    "save_mesh": "DEFAULT",
+    "backup_dir": "DEFAULT",
+    "probe_out": "DEFAULT",
+    "tol_cm": "DEFAULT"
+  },
+  "mesh_height_cm": 181.86512932873575,
+  "S": 1.0777217200649518,
+  "census": [
+    {
+      "bone": "pelvis",
+      "elements": 1,
+      "radius": 8.734000205993652,
+      "length": 0.0,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "spine_01",
+      "elements": 1,
+      "radius": 7.191999912261963,
+      "length": 5.261000156402588,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "spine_02",
+      "elements": 1,
+      "radius": 7.191999912261963,
+      "length": 5.261000156402588,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "spine_03",
+      "elements": 1,
+      "radius": 7.191999912261963,
+      "length": 3.124000072479248,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "head",
+      "elements": 1,
+      "radius": 8.220000267028809,
+      "length": 9.34000015258789,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "clavicle_L",
+      "elements": 1,
+      "radius": 3.5959999561309814,
+      "length": 12.586999893188477,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "upperarm_L",
+      "elements": 1,
+      "radius": 3.2880001068115234,
+      "length": 27.413000106811523,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "forearm_L",
+      "elements": 1,
+      "radius": 2.877000093460083,
+      "length": 26.211000442504883,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "clavicle_R",
+      "elements": 1,
+      "radius": 3.5959999561309814,
+      "length": 12.586999893188477,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "upperarm_R",
+      "elements": 1,
+      "radius": 3.2880001068115234,
+      "length": 27.413000106811523,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "forearm_R",
+      "elements": 1,
+      "radius": 2.877000093460083,
+      "length": 26.211000442504883,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "thigh_L",
+      "elements": 1,
+      "radius": 3.9040000438690186,
+      "length": 37.42100143432617,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "shin_L",
+      "elements": 1,
+      "radius": 3.2880001068115234,
+      "length": 39.67100143432617,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "thigh_R",
+      "elements": 1,
+      "radius": 3.9040000438690186,
+      "length": 37.42100143432617,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "shin_R",
+      "elements": 1,
+      "radius": 3.2880001068115234,
+      "length": 39.67100143432617,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "neck",
+      "elements": 1,
+      "radius": 6.164999961853027,
+      "length": 1.0789999961853027,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "hand_L",
+      "elements": 1,
+      "radius": 2.6710000038146973,
+      "length": 10.130999565124512,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    },
+    {
+      "bone": "hand_R",
+      "elements": 1,
+      "radius": 2.6710000038146973,
+      "length": 10.130999565124512,
+      "collision": "QueryAndPhysics",
+      "shape": "sphyl=1"
+    }
+  ],
+  "census_summary": {
+    "passed": true,
+    "body_count": 18,
+    "constraint_count": 17,
+    "shaped_count": 0,
+    "emptied_count": 0,
+    "created_count": 0,
+    "missing_required_count": 0,
+    "summary": "bodies=18 constraints=17 shaped=0 emptied=0 created=0 untouched=0 missing_required=0 fails=0",
+    "failures": "",
+    "asset_path": "/Game/GN_Character/GN_Grandpa_v43_PhysicsAsset.GN_Grandpa_v43_PhysicsAsset"
+  },
+  "mesh_link": "/Game/GN_Character/GN_Grandpa_v43_PhysicsAsset.GN_Grandpa_v43_PhysicsAsset",
+  "cloth_count": 3,
+  "readback_fails": []
+}

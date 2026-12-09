@@ -99,6 +99,7 @@ import re
 import sys
 import time
 import traceback
+from typing import Any
 
 import unreal
 
@@ -164,7 +165,7 @@ def problem(where, what):
     P("PROBLEM %s: %s" % (where, what))
 
 
-def read_prop(obj, prop, where):
+def read_prop(obj, prop, where) -> Any:
     """get_editor_property that returns MISSING instead of raising."""
     try:
         return obj.get_editor_property(prop)
@@ -258,7 +259,10 @@ def parse_ingest_tables(path):
             key_node = target.slice
             index_cls = getattr(ast, "Index", None)
             if index_cls is not None and isinstance(key_node, index_cls):
-                key_node = key_node.value
+                # ast.Index is gone on 3.9+; kept for the 3.8 compat shim.  getattr
+                # keeps pyright quiet about a narrowing it cannot see through a
+                # dynamic class; the isinstance above is the only path here.
+                key_node = getattr(key_node, "value", key_node)
             key = literal(key_node, "%s key" % target.value.id)
             value = literal(node.value, "%s[%s]" % (target.value.id, key))
             if key is not MISSING and value is not MISSING:
@@ -334,7 +338,7 @@ def scan_write_calls(path):
         with open(path, "r", encoding="utf-8") as handle:
             tree = ast.parse(handle.read(), filename=path)
     except (OSError, SyntaxError) as exc:
-        return None, "could not scan own source: %s: %s" % (type(exc).__name__, exc)
+        return [], "could not scan own source: %s: %s" % (type(exc).__name__, exc)
     hits = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
@@ -407,48 +411,109 @@ def parse_physmat_roster(path):
     return roster, []
 
 
-def enum_int(value):
-    """UE Python enums convert by .value; a plain int converts by int()."""
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        pass
-    try:
-        return int(getattr(value, "value"))
-    except (AttributeError, TypeError, ValueError):
-        return None
-
-
 def read_physmat(material, where):
-    """Resolve a slot material's physical material through the ENGINE getter.
+    """Resolve a slot material's physical material OBJECT through the ENGINE getter.
 
     UMaterialInterface::GetPhysicalMaterial() is UFUNCTION(BlueprintCallable,
     Engine/Public/Materials/MaterialInterface.h:757-758).  It is the same call
     the C++ census makes, and it applies the two rules a raw field read would
     miss: a UMaterialInstance with bOverridePhysMaterial=0 reports its parent's
     surface (MaterialInstance.h:686-687, :751-753), and a null PhysMaterial
-    reports GEngine->DefaultPhysMaterial, i.e. ordinal 0.  The field read would
-    report "none" for both, which is a different claim.
+    reports GEngine->DefaultPhysMaterial, i.e. ordinal 0.
+
+    ⛔ The ORDINAL is NOT read here.  get_editor_property("surface_type") on a
+    UPhysicalMaterial CANNOT convert in this build: the field is
+    TEnumAsByte<EPhysicalSurface> (a ByteProperty) and the Python glue's
+    PythonizeEnumEntry path raises TypeError before any value is returned
+    (PyConversion.cpp:1363-1372 getter branch -> PyConversion.cpp:837-858;
+    measured 2026-12-09: four `<mesh>[0].physmat: get_editor_property(
+    'surface_type') raised TypeError: Failed to convert property 'SurfaceType'
+    (ByteProperty)` problems, one per roster target, operator note
+    _staging/roadmap/w18/logs/w18_e6_slotdump_20261209-110533Z.log.copy).
+    The ordinal comes from census_ordinal() below, which is the C++ route the
+    C++ test itself trusts.
     """
     if material is MISSING or material is None:
-        return None, None
+        return None
     getter = getattr(material, "get_physical_material", None)
     if not callable(getter):
         problem(where, "%s exposes no get_physical_material()"
                 % type(material).__name__)
-        return None, None
+        return None
     try:
         phys = getter()
     except Exception as exc:  # noqa: BLE001 -- the exception text is the receipt
         problem(where, "get_physical_material raised %s: %s"
                 % (type(exc).__name__, exc))
-        return None, None
-    if phys is None:
-        return None, None
-    ordinal_raw = read_prop(phys, "surface_type", where)
-    if ordinal_raw is MISSING:
-        return phys, None
-    return phys, enum_int(ordinal_raw)
+        return None
+    return phys
+
+
+def struct_field(obj: Any, *candidates: str) -> Any:
+    """Read a USTRUCT field by whichever name this build exposes.  Never raises.
+
+    Same pattern as fix_home_ground_physmat.py:86-96, which this editor has
+    already run green: a USTRUCT from a UFUNCTION answers get_editor_property()
+    for one of the `bLoaded` / `b_loaded` spellings and getattr() for some of
+    the others, and which one varies per field.
+    """
+    for name in candidates:
+        try:
+            return obj.get_editor_property(name)
+        except Exception:  # noqa: BLE001 -- wrong spelling is the expected miss
+            pass
+    for name in candidates:
+        try:
+            return getattr(obj, name)
+        except AttributeError:
+            pass
+    return MISSING
+
+
+def census_ordinal(mesh_path, slot_index):
+    """Resolve a mesh slot's EPhysicalSurface integer through the PROJECT census.
+
+    UGNAudioDirector's own surface plumbing already reads the ordinal in C++
+    through the ENGINE resolver -- FBodyInstance::GetComplexPhysicalMaterials
+    then UPhysicalMaterial::DetermineSurfaceType then SurfaceTypeToFootstepSurface
+    (GNPhysicalMaterialAuthor.h:170-211) -- so this is a stronger claim than a
+    private field read, not a weaker one.  The roster above is parsed from the
+    C++ test; the ordinal is read through the same library the test calls.
+
+    Returns (ordinal, error_text).  ordinal is an int >= 0 or None; error_text
+    is None iff ordinal is not None.
+    """
+    lib = getattr(unreal, "GNPhysicalMaterialAuthorLibrary", None)
+    if lib is None:
+        return None, "unreal.GNPhysicalMaterialAuthorLibrary is not exposed"
+    try:
+        census = lib.census_mesh_surfaces(mesh_path)
+    except Exception as exc:  # noqa: BLE001 -- the exception text is the receipt
+        return None, "census_mesh_surfaces(%s) raised %s: %s" % (
+            mesh_path, type(exc).__name__, exc)
+    if census is None:
+        return None, "census_mesh_surfaces(%s) returned None" % mesh_path
+    loaded = struct_field(census, "bLoaded", "b_loaded")
+    if loaded is not True:
+        failures = struct_field(census, "Failures", "failures")
+        return None, "census did not load: %s" % (
+            "MISSING" if failures is MISSING else repr(failures))
+    slots = struct_field(census, "Slots", "slots")
+    if slots is MISSING or slots is None:
+        return None, "census exposes no Slots array"
+    for slot in list(slots):
+        index = struct_field(slot, "SlotIndex", "slot_index")
+        if index is MISSING or index != slot_index:
+            continue
+        raw = struct_field(slot, "SurfaceOrdinal", "surface_ordinal")
+        try:
+            ordinal = int(raw)
+        except (TypeError, ValueError):
+            return None, "slot %d SurfaceOrdinal unreadable: %r" % (slot_index, raw)
+        if ordinal < 0:
+            return None, "slot %d SurfaceOrdinal is the INDEX_NONE sentinel" % slot_index
+        return ordinal, None
+    return None, "census carries no slot %d" % slot_index
 
 
 def dump_physmat_targets():
@@ -481,8 +546,11 @@ def dump_physmat_targets():
             continue
         slot_name, material = slot_fields(slots[0], "%s[0]" % where)
         material_path = object_path(material) if material is not MISSING else None
-        phys, ordinal = read_physmat(material, "%s[0].physmat" % where)
+        phys = read_physmat(material, "%s[0].physmat" % where)
         phys_path = object_path(phys) if phys is not None else None
+        ordinal, ord_err = census_ordinal(mesh_path, 0)
+        if ordinal is None and ord_err:
+            problem("%s[0].ordinal" % where, ord_err)
         expected = entry["expected_ordinal"]
         bump(STATS, "physmat_targets")
         if ordinal is None:
@@ -770,8 +838,6 @@ def dump_level(les, ues, eas, tag, map_path, expected):
                 if override_pkg and override_pkg.startswith("/Engine/"):
                     bump(STATS, "override_engine")
                 exp_path = exp["path"] if (exp and index == 0) else None
-                exp_slot = exp["slot_name"] if (exp and index == 0) else None
-                is_pipeline_slot0 = bool(exp and index == 0)
                 if mesh_method_path is MISSING and override_path is None:
                     verdict = "UNREADABLE"
                     bump(STATS, "unreadable")

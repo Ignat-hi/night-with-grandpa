@@ -1,0 +1,15 @@
+EDITOR_CHECK (precondition): none alive
+PackageRestoreData: already disarmed
+W18_RUN stage=E9 route=file rhi=False mcp=False script=E:\GNight\_staging\roadmap\w18\w18_e9_carousel_tag.py
+EDITOR_OPEN tag=w18_e9_carousel log=E:\GNight\_staging\roadmap\w18\logs\w18_e9_carousel_20261209-113314Z.log timeout=600s
+EDITOR_PID tag=w18_e9_carousel pid=31940
+  [w18_e9_carousel] t=0s editor_up=True
+  [w18_e9_carousel] t=5s editor_up=True
+MARKER tag=w18_e9_carousel found=True marker=W18 E9 DONE
+EDITOR_CLOSED tag=w18_e9_carousel alive=0
+LOG_COPY tag=w18_e9_carousel OK -> E:\GNight\_staging\roadmap\w18\logs\w18_e9_carousel_20261209-113314Z.log.copy
+  [2026.12.09-11.33.21:573][  2]LogPython: [w10a] W18 E9 | census: actors=314 carousel_actors=1
+  [2026.12.09-11.33.21:576][  2]LogPython: [w10a] W18 E9 | tag_holders=['StaticMeshActor_9'] changed=False save=not needed (tag already present)
+  [2026.12.09-11.33.21:576][  2]LogPython: [w10a] W18 E9 VERDICT: PASS
+  [2026.12.09-11.33.21:576][  2]LogPython: [w10a] W18 E9 DONE
+W18_RUN VERDICT: PASS stage=E9 marker_found=True alive_after=0

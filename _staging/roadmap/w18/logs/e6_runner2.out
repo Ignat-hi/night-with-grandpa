@@ -1,0 +1,12 @@
+EDITOR_CHECK (precondition): none alive
+PackageRestoreData: already disarmed
+W18_RUN stage=E6 route=file rhi=False mcp=False script=E:\GNight\_staging\roadmap\materials\slot_dump.py
+EDITOR_OPEN tag=w18_e6_slotdump log=E:\GNight\_staging\roadmap\w18\logs\w18_e6_slotdump_20261209-112830Z.log timeout=900s
+EDITOR_PID tag=w18_e6_slotdump pid=18708
+  [w18_e6_slotdump] t=0s editor_up=True
+  [w18_e6_slotdump] t=5s editor_up=True
+MARKER tag=w18_e6_slotdump found=True marker=SLOT_DUMP VERDICT:
+EDITOR_CLOSED tag=w18_e6_slotdump alive=0
+LOG_COPY tag=w18_e6_slotdump OK -> E:\GNight\_staging\roadmap\w18\logs\w18_e6_slotdump_20261209-112830Z.log.copy
+  [2026.12.09-11.28.39:134][  2]LogPython: [SLOTS] SLOT_DUMP VERDICT: PASS levels=4/4 mesh_assets=48 pipeline=47/47 actor_slots=762 engine=45 null=176 mismatch=0 unreadable=0 physmat=4/4 problems=0
+W18_RUN VERDICT: PASS stage=E6 marker_found=True alive_after=0

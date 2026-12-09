@@ -280,7 +280,21 @@ LANE_DIRS = {
 # Import contract per lane/tier. SoundGroup mirrors what GNAudioDirector assigns
 # to its procedural waves at GNAudioDirector.cpp:1532-1534 and :1548-1550, so an
 # asset-loaded cue lands on the same bus a disk-loaded one does.
+#
+# MEASURED 2026-12-09 (w18 E8 probe 3, log w18_e8_probe3_20261209-102311Z.log
+# .copy:2852/2864/2868): the 5.9 Python glue UPPER-CASES this plain enum's
+# enumerators -- the members are SOUNDGROUP_DEFAULT/EFFECTS/UI/MUSIC/VOICE.
+# The C++ spelling (SOUNDGROUP_Effects, SoundGroups.h:12-16) does NOT exist in
+# Python and neither does the DisplayName ("Effects"): E8I attempt 2 tried
+# "EFFECTS" and was refused with "unreal.SoundGroup has none of ['EFFECTS']".
+# The tuple is ordered measured-first, C++-source spelling second; the first
+# two entries of SOUNDGROUP_BY_LANE remain the LOGICAL bus names (stable, they
+# are what the manifest JSON records), SOUNDGROUP_PY is the reflection bridge.
 SOUNDGROUP_BY_LANE = {"Generated": "EFFECTS", "Music": "MUSIC"}
+SOUNDGROUP_PY = {
+    "EFFECTS": ("SOUNDGROUP_EFFECTS", "SOUNDGROUP_Effects"),
+    "MUSIC": ("SOUNDGROUP_MUSIC", "SOUNDGROUP_Music"),
+}
 LOSSY_DEFAULT_CODEC = "OPUS"        # see the header: OGG is not a member
 LOSSY_DEFAULT_QUALITY = 100         # SoundWave.h:427 -- 100 is BEST quality
 LOSSY_CODEC_CHOICES = ("OPUS", "ADPCM", "PCM", "PLATFORM_SPECIFIC", "BINK_AUDIO")
@@ -1103,10 +1117,20 @@ def write_manifest(accepted, clips, lossy_codec=LOSSY_DEFAULT_CODEC,
 # ---------------------------------------------------------------------------
 
 def setp(obj, prop, value, ctx=""):
-    """Set a UPROPERTY by reflection. Returns (ok, message). Never silent."""
+    """Set a UPROPERTY by reflection. Returns (ok, message). Never silent.
+
+    NO hasattr() GATE, and that is measured rather than taste: `hasattr` is
+    False on reflected properties this build nonetheless accepts.  Probe 4
+    (log w18_e8_probe4_20261209-103256Z.log.copy:2898-2914) read
+    hasattr(SoundFactory(), "auto_create_cue") False while
+    set_editor_property("auto_create_cue", False) succeeded and read back.
+    The project already recorded the same rule for SoundWave -- "hasattr() on
+    the CLASS is NOT a valid test for whether get_editor_property() works"
+    (_staging/audio/w6_probe_props.py:3-5).  E8I run 3 refused through this
+    gate with "SoundFactory.b_auto_create_cue DOES NOT EXIST in this build"
+    while the property existed.  The try/except pair below IS the existence
+    test."""
     who = ctx or obj.get_class().get_name()
-    if not hasattr(obj, prop):
-        return False, "%s.%s DOES NOT EXIST in this build" % (who, prop)
     try:
         obj.set_editor_property(prop, value)
         return True, "%s.%s = %r" % (who, prop, value)
@@ -1116,9 +1140,10 @@ def setp(obj, prop, value, ctx=""):
         setattr(obj, prop, value)
         return True, "%s.%s = %r (setattr)" % (who, prop, value)
     except Exception as exc:                                     # noqa: BLE001
-        return False, ("%s.%s = %r refused. set_editor_property said: %s; "
-                       "setattr said: %s: %s"
-                       % (who, prop, value, first, type(exc).__name__, exc))
+        return False, ("%s.%s = %r refused (hasattr=%s). set_editor_property "
+                       "said: %s; setattr said: %s: %s"
+                       % (who, prop, value, hasattr(obj, prop), first,
+                          type(exc).__name__, exc))
 
 
 def enum_of(holder_name, *candidates):
@@ -1141,8 +1166,17 @@ def preflight_editor():
         ("SoundFactory", ("SoundFactory",)),
         ("AssetImportTask", ("AssetImportTask",)),
         ("AssetToolsHelpers", ("AssetToolsHelpers",)),
-        ("SoundAssetCompressionType",
-         ("SoundAssetCompressionType", "SoundCompressionType")),
+        # MEASURED 2026-12-09 on 5.9 (w18 E8 probe, log w18_e8_probe_2026
+        # 1209-100442Z.log.copy:2802/2804): `unreal.SoundAssetCompressionType`
+        # EXISTS with members ADPCM/BINK_AUDIO/OPUS/PCM/PLATFORM_SPECIFIC/
+        # PROJECT_DEFINED/RAD_AUDIO, and `SoundCompressionType` does not exist
+        # and never did.  The old two-name tuple was WALKED AS AN ATTRIBUTE
+        # PATH by the loop below (hasattr on each element in turn), so it
+        # demanded a member named SoundCompressionType ON the enum object and
+        # could never pass -- the capability report literally read
+        # `MISSING unreal.SoundAssetCompressionType.SoundCompressionType`.
+        # One spelling here; alternative-name resolution is enum_of()'s job.
+        ("SoundAssetCompressionType", ("SoundAssetCompressionType",)),
         ("SoundGroup", ("SoundGroup",)),
         ("EditorAssetSubsystem", ("EditorAssetSubsystem",)),
         ("get_editor_subsystem", ("get_editor_subsystem",)),
@@ -1189,10 +1223,18 @@ def make_sound_factory():
     settings = [
         # A SoundCue per clip is content nobody asked for, and a looping node
         # inside it would fight the director's own re-queue loop.
-        ("b_auto_create_cue", False),
-        ("b_include_attenuation_node", False),
-        ("b_include_looping_node", False),
-        ("b_include_modulator_node", False),
+        #
+        # MEASURED SPELLINGS 2026-12-09 (probe 4, log w18_e8_probe4_20261209
+        # -103256Z.log.copy:2906-2914): the Python names of these bitfield
+        # booleans STRIP the leading `b` (C++ bAutoCreateCue ->
+        # auto_create_cue, SoundFactory.h:32-44) -- the same rule under which
+        # bLooping is `looping` (probe 3 round-trip).  The stripped forms are
+        # the ones that set AND read back; note hasattr is False for BOTH
+        # spellings, which is why setp() no longer gates on it.
+        ("auto_create_cue", False),
+        ("include_attenuation_node", False),
+        ("include_looping_node", False),
+        ("include_modulator_node", False),
         ("cue_volume", 1.0),
     ]
     for prop, value in settings:
@@ -1209,11 +1251,11 @@ def import_one(accepted, lossy_codec, lossy_quality, tools, saver):
     clip = accepted["clip"]
     sub = SUBDIR[clip["lane"]]
     name = clip["id"]
-    group_value, group_where = enum_of("SoundGroup",
-                                       SOUNDGROUP_BY_LANE[clip["lane"]])
+    group_candidates = SOUNDGROUP_PY[SOUNDGROUP_BY_LANE[clip["lane"]]]
+    group_value, group_where = enum_of("SoundGroup", *group_candidates)
     if group_value is None:
-        raise IngestError("cannot resolve SoundGroup.%s: %s"
-                          % (SOUNDGROUP_BY_LANE[clip["lane"]], group_where))
+        raise IngestError("cannot resolve SoundGroup %s: %s"
+                          % (list(group_candidates), group_where))
 
     for tier, root, codec_name, quality in (
             ("lossless", ROOT_LOSSLESS, "PCM", LOSSY_DEFAULT_QUALITY),
@@ -1381,6 +1423,40 @@ def run_import(accepted, lossy_codec, lossy_quality):
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     if tools is None:
         raise IngestError("AssetToolsHelpers.get_asset_tools() returned None")
+
+    # SYNCHRONOUS AUDIO COMPRESSION -- a mitigation, and its measured status
+    # is NARROWER than "a crash fix".  Three consecutive E8I runs died inside
+    # an audio/DDC build worker with the identical signature
+    #   "Runnable thread Background Worker #N crashed ... EXCEPTION_ACCESS_
+    #    VIOLATION writing address 0x0000000000000024"
+    # after 15, 40 and 58 saved assets (logs w18_e8_import_20261209-103733Z
+    # .log.copy:3355, w18_e8_import_20261209-104552Z.log.copy:4026,
+    # w18_e8_import_20261209-104833Z.log.copy:4453); the crash frames map
+    # (via the DLL export table) into Engine's audio band and are reached
+    # from UnrealEditor-DerivedDataCache.  The first two ran with async
+    # compression ON (the default); the third ran with this CVar set to 0 and
+    # STILL crashed in the same two Engine frames -- so the switch alone is
+    # NOT sufficient.  What the fourth run had that the first three lacked
+    # was a warmed DDC: this loop reimports OVER existing packages
+    # (replace_existing=True), every first visit rebuilds several derived-
+    # data variants per wave, and the crash landed in that fresh-build
+    # burst each time.  The switch is kept because it serialises the burst
+    # (cost: import speed only) and costs nothing when the DDC is warm, but
+    # the receipt must say what was measured: attempt 7 passed after the
+    # cache warmed, not because of this line.  au.compression.
+    # AsyncCompression is declared at AudioDerivedData.cpp:44-50; the build
+    # thread-safety gate it feeds is :2338-2341.
+    ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
+    world = ues.get_editor_world() if ues is not None else None
+    try:
+        unreal.SystemLibrary.execute_console_command(
+            world, "au.compression.AsyncCompression 0")
+        readback = unreal.SystemLibrary.execute_console_command(
+            world, "au.compression.AsyncCompression")
+        say("async compression OFF for this import: readback=%r" % (readback,))
+    except Exception as exc:                                     # noqa: BLE001
+        warn("could not set au.compression.AsyncCompression 0: %s: %s"
+             % (type(exc).__name__, exc))
 
     say()
     say("-- importing %d clips x 2 tiers = %d assets --"
@@ -1558,6 +1634,7 @@ def self_test():
                 fh.write(b"data" + struct.pack("<I", 4) + b"\x00" * 4)
         else:
             _write_wav(path, fill=fill, **kw)
+        meas_err = ""
         try:
             rec = measure(path, want_loop=False)
         except Exception as exc:                                 # noqa: BLE001

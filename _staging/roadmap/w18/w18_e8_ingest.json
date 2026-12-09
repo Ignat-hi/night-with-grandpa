@@ -1,0 +1,178 @@
+{
+ "started": "2026-12-09 16:00:34",
+ "canonical": "E:\\GNight\\_staging\\build\\ingest_audio.py",
+ "tiers": "both",
+ "canonical_mode_file": "DRY",
+ "canonical_mode_runtime": "REAL",
+ "artifacts_before": [
+  {
+   "path": "E:\\GNight\\_staging\\audio\\audio_ingest_dryrun.txt",
+   "exists": true,
+   "bytes": 12163,
+   "mtime": "2026-12-09 15:29:48"
+  },
+  {
+   "path": "E:\\GNight\\_staging\\audio\\audio_ingest_plan.json",
+   "exists": true,
+   "bytes": 59154,
+   "mtime": "2026-12-09 15:48:50"
+  },
+  {
+   "path": "E:\\GNight\\_staging\\audio\\audio_clip_manifest.json",
+   "exists": true,
+   "bytes": 55954,
+   "mtime": "2026-12-09 15:48:50"
+  },
+  {
+   "path": "E:\\GNight\\_staging\\audio\\audio_clip_manifest_cpp.txt",
+   "exists": true,
+   "bytes": 5286,
+   "mtime": "2026-12-09 15:48:50"
+  }
+ ],
+ "preconditions": [
+  {
+   "label": "tiers",
+   "ok": true,
+   "detail": "W18_E8_TIERS='both' (both required by lead decision)"
+  },
+  {
+   "label": "table_rows",
+   "ok": true,
+   "detail": "64 rows parsed from GClipTable"
+  },
+  {
+   "label": "row_Carousel_SpinUp",
+   "ok": true,
+   "detail": "row={'id': 'Carousel_SpinUp', 'looped': False, 'lane': 'Generated'} expected lane=Generated looped=False"
+  },
+  {
+   "label": "row_Carousel_Running",
+   "ok": true,
+   "detail": "row={'id': 'Carousel_Running', 'looped': True, 'lane': 'Generated'} expected lane=Generated looped=True"
+  },
+  {
+   "label": "row_Carousel_Stop",
+   "ok": true,
+   "detail": "row={'id': 'Carousel_Stop', 'looped': False, 'lane': 'Generated'} expected lane=Generated looped=False"
+  },
+  {
+   "label": "source_Carousel_SpinUp",
+   "ok": true,
+   "detail": "path='E:\\\\GNight\\\\Audio\\\\Generated\\\\Carousel_SpinUp.wav' note=16-bit master (Audio/Generated)"
+  },
+  {
+   "label": "source_Carousel_Running",
+   "ok": true,
+   "detail": "path='E:\\\\GNight\\\\Audio\\\\Generated\\\\Carousel_Running.wav' note=16-bit master (Audio/Generated)"
+  },
+  {
+   "label": "source_Carousel_Stop",
+   "ok": true,
+   "detail": "path='E:\\\\GNight\\\\Audio\\\\Generated\\\\Carousel_Stop.wav' note=16-bit master (Audio/Generated)"
+  }
+ ],
+ "roster_rows": 64,
+ "ingest_seconds": 29.119,
+ "canonical_result": {
+  "accepted": 64,
+  "refused": 0
+ },
+ "artifacts_after": [
+  {
+   "path": "E:\\GNight\\_staging\\audio\\audio_ingest_dryrun.txt",
+   "exists": true,
+   "bytes": 59930,
+   "mtime": "2026-12-09 16:01:03"
+  },
+  {
+   "path": "E:\\GNight\\_staging\\audio\\audio_ingest_plan.json",
+   "exists": true,
+   "bytes": 59154,
+   "mtime": "2026-12-09 16:00:44"
+  },
+  {
+   "path": "E:\\GNight\\_staging\\audio\\audio_clip_manifest.json",
+   "exists": true,
+   "bytes": 55954,
+   "mtime": "2026-12-09 16:00:44"
+  },
+  {
+   "path": "E:\\GNight\\_staging\\audio\\audio_clip_manifest_cpp.txt",
+   "exists": true,
+   "bytes": 5286,
+   "mtime": "2026-12-09 16:00:44"
+  }
+ ],
+ "postcheck_error": null,
+ "postcheck": [
+  {
+   "root": "/Game/Audio/SFX",
+   "name": "Carousel_SpinUp",
+   "path": "/Game/Audio/SFX/Carousel_SpinUp.Carousel_SpinUp",
+   "exists": true,
+   "loads": true,
+   "expected_looping": false,
+   "looping": "False",
+   "compression_quality": "100",
+   "sound_asset_compression_type": "<SoundAssetCompressionType.PCM: 2>"
+  },
+  {
+   "root": "/Game/Audio/SFX",
+   "name": "Carousel_Running",
+   "path": "/Game/Audio/SFX/Carousel_Running.Carousel_Running",
+   "exists": true,
+   "loads": true,
+   "expected_looping": true,
+   "looping": "True",
+   "compression_quality": "100",
+   "sound_asset_compression_type": "<SoundAssetCompressionType.PCM: 2>"
+  },
+  {
+   "root": "/Game/Audio/SFX",
+   "name": "Carousel_Stop",
+   "path": "/Game/Audio/SFX/Carousel_Stop.Carousel_Stop",
+   "exists": true,
+   "loads": true,
+   "expected_looping": false,
+   "looping": "False",
+   "compression_quality": "100",
+   "sound_asset_compression_type": "<SoundAssetCompressionType.PCM: 2>"
+  },
+  {
+   "root": "/Game/Audio_Lossy/SFX",
+   "name": "Carousel_SpinUp",
+   "path": "/Game/Audio_Lossy/SFX/Carousel_SpinUp.Carousel_SpinUp",
+   "exists": true,
+   "loads": true,
+   "expected_looping": false,
+   "looping": "False",
+   "compression_quality": "100",
+   "sound_asset_compression_type": "<SoundAssetCompressionType.OPUS: 3>"
+  },
+  {
+   "root": "/Game/Audio_Lossy/SFX",
+   "name": "Carousel_Running",
+   "path": "/Game/Audio_Lossy/SFX/Carousel_Running.Carousel_Running",
+   "exists": true,
+   "loads": true,
+   "expected_looping": true,
+   "looping": "True",
+   "compression_quality": "100",
+   "sound_asset_compression_type": "<SoundAssetCompressionType.OPUS: 3>"
+  },
+  {
+   "root": "/Game/Audio_Lossy/SFX",
+   "name": "Carousel_Stop",
+   "path": "/Game/Audio_Lossy/SFX/Carousel_Stop.Carousel_Stop",
+   "exists": true,
+   "loads": true,
+   "expected_looping": false,
+   "looping": "False",
+   "compression_quality": "100",
+   "sound_asset_compression_type": "<SoundAssetCompressionType.OPUS: 3>"
+  }
+ ],
+ "verdict": "PASS",
+ "finished": "2026-12-09 16:01:03"
+}

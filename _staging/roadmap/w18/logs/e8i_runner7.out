@@ -1,0 +1,46 @@
+EDITOR_CHECK (precondition): none alive
+PackageRestoreData: already disarmed
+W18_RUN stage=E8I route=file rhi=False mcp=False script=E:\GNight\_staging\roadmap\w18\w18_e8_ingest.py
+EDITOR_OPEN tag=w18_e8_import log=E:\GNight\_staging\roadmap\w18\logs\w18_e8_import_20261209-110027Z.log timeout=1800s
+EDITOR_PID tag=w18_e8_import pid=6424
+  [w18_e8_import] t=0s editor_up=True
+  [w18_e8_import] t=5s editor_up=True
+  [w18_e8_import] t=10s editor_up=True
+  [w18_e8_import] t=15s editor_up=True
+  [w18_e8_import] t=20s editor_up=True
+  [w18_e8_import] t=25s editor_up=True
+  [w18_e8_import] t=30s editor_up=True
+  [w18_e8_import] t=35s editor_up=True
+MARKER tag=w18_e8_import found=True marker=W18 E8 IMPORT DONE
+EDITOR_CLOSED tag=w18_e8_import alive=0
+LOG_COPY tag=w18_e8_import OK -> E:\GNight\_staging\roadmap\w18\logs\w18_e8_import_20261209-110027Z.log.copy
+  [2026.12.09-11.00.34:740][  2]LogPython: [w10a] W18 E8I | pid=6424 engine=5.9.0-60738873+++UE5+Release-5.9
+  [2026.12.09-11.00.34:741][  2]LogPython: [w10a] W18 E8I | W18 E8 CANONICAL MODE_file=DRY entry=main(mode="execute")
+  [2026.12.09-11.00.34:741][  2]LogPython: [w10a] W18 E8I | W18 E8 CANONICAL MODE_runtime=REAL (module global set in memory; the canonical file is untouched)
+  [2026.12.09-11.00.34:741][  2]LogPython: [w10a] W18 E8I | W18 E8 INGEST artifact when=before path=E:\GNight\_staging\audio\audio_ingest_dryrun.txt exists=True bytes=12163 mtime=2026-12-09 15:29:48
+  [2026.12.09-11.00.34:741][  2]LogPython: [w10a] W18 E8I | W18 E8 INGEST artifact when=before path=E:\GNight\_staging\audio\audio_ingest_plan.json exists=True bytes=59154 mtime=2026-12-09 15:48:50
+  [2026.12.09-11.00.34:741][  2]LogPython: [w10a] W18 E8I | W18 E8 INGEST artifact when=before path=E:\GNight\_staging\audio\audio_clip_manifest.json exists=True bytes=55954 mtime=2026-12-09 15:48:50
+  [2026.12.09-11.00.34:741][  2]LogPython: [w10a] W18 E8I | W18 E8 INGEST artifact when=before path=E:\GNight\_staging\audio\audio_clip_manifest_cpp.txt exists=True bytes=5286 mtime=2026-12-09 15:48:50
+  [2026.12.09-11.00.34:742][  2]LogPython: [w10a] W18 E8I | W18 E8 PRE tiers                    ok=True  W18_E8_TIERS='both' (both required by lead decision)
+  [2026.12.09-11.00.34:743][  2]LogPython: [w10a] W18 E8I | W18 E8 PRE table_rows               ok=True  64 rows parsed from GClipTable
+  [2026.12.09-11.00.34:743][  2]LogPython: [w10a] W18 E8I | W18 E8 PRE row_Carousel_SpinUp      ok=True  row={'id': 'Carousel_SpinUp', 'looped': False, 'lane': 'Generated'} expected lane=Generated looped=False
+  [2026.12.09-11.00.34:743][  2]LogPython: [w10a] W18 E8I | W18 E8 PRE row_Carousel_Running     ok=True  row={'id': 'Carousel_Running', 'looped': True, 'lane': 'Generated'} expected lane=Generated looped=True
+  [2026.12.09-11.00.34:743][  2]LogPython: [w10a] W18 E8I | W18 E8 PRE row_Carousel_Stop        ok=True  row={'id': 'Carousel_Stop', 'looped': False, 'lane': 'Generated'} expected lane=Generated looped=False
+  [2026.12.09-11.00.34:743][  2]LogPython: [w10a] W18 E8I | W18 E8 PRE source_Carousel_SpinUp   ok=True  path='E:\\GNight\\Audio\\Generated\\Carousel_SpinUp.wav' note=16-bit master (Audio/Generated)
+  [2026.12.09-11.00.34:743][  2]LogPython: [w10a] W18 E8I | W18 E8 PRE source_Carousel_Running  ok=True  path='E:\\GNight\\Audio\\Generated\\Carousel_Running.wav' note=16-bit master (Audio/Generated)
+  [2026.12.09-11.00.34:743][  2]LogPython: [w10a] W18 E8I | W18 E8 PRE source_Carousel_Stop     ok=True  path='E:\\GNight\\Audio\\Generated\\Carousel_Stop.wav' note=16-bit master (Audio/Generated)
+  [2026.12.09-11.00.34:743][  2]LogPython: [w10a] W18 E8I | W18 E8 INGEST scope=all-ids-x2-roots roster_rows=64 lossy_codec=OPUS lossy_quality=100
+  [2026.12.09-11.01.03:862][  2]LogPython: [w10a] W18 E8I | W18 E8 INGEST artifact when=after path=E:\GNight\_staging\audio\audio_ingest_dryrun.txt exists=True bytes=59930 mtime=2026-12-09 16:01:03
+  [2026.12.09-11.01.03:862][  2]LogPython: [w10a] W18 E8I | W18 E8 INGEST artifact when=after path=E:\GNight\_staging\audio\audio_ingest_plan.json exists=True bytes=59154 mtime=2026-12-09 16:00:44
+  [2026.12.09-11.01.03:863][  2]LogPython: [w10a] W18 E8I | W18 E8 INGEST artifact when=after path=E:\GNight\_staging\audio\audio_clip_manifest.json exists=True bytes=55954 mtime=2026-12-09 16:00:44
+  [2026.12.09-11.01.03:863][  2]LogPython: [w10a] W18 E8I | W18 E8 INGEST artifact when=after path=E:\GNight\_staging\audio\audio_clip_manifest_cpp.txt exists=True bytes=5286 mtime=2026-12-09 16:00:44
+  [2026.12.09-11.01.03:864][  2]LogPython: [w10a] W18 E8I | W18 E8 ASSET root=/Game/Audio/SFX        name=Carousel_SpinUp    exists=True loads=True looping=False expected=False quality=100 codec=<SoundAssetCompressionType.PCM: 2>
+  [2026.12.09-11.01.03:864][  2]LogPython: [w10a] W18 E8I | W18 E8 ASSET root=/Game/Audio/SFX        name=Carousel_Running   exists=True loads=True looping=True expected=True quality=100 codec=<SoundAssetCompressionType.PCM: 2>
+  [2026.12.09-11.01.03:864][  2]LogPython: [w10a] W18 E8I | W18 E8 ASSET root=/Game/Audio/SFX        name=Carousel_Stop      exists=True loads=True looping=False expected=False quality=100 codec=<SoundAssetCompressionType.PCM: 2>
+  [2026.12.09-11.01.03:864][  2]LogPython: [w10a] W18 E8I | W18 E8 ASSET root=/Game/Audio_Lossy/SFX  name=Carousel_SpinUp    exists=True loads=True looping=False expected=False quality=100 codec=<SoundAssetCompressionType.OPUS: 3>
+  [2026.12.09-11.01.03:865][  2]LogPython: [w10a] W18 E8I | W18 E8 ASSET root=/Game/Audio_Lossy/SFX  name=Carousel_Running   exists=True loads=True looping=True expected=True quality=100 codec=<SoundAssetCompressionType.OPUS: 3>
+  [2026.12.09-11.01.03:865][  2]LogPython: [w10a] W18 E8I | W18 E8 ASSET root=/Game/Audio_Lossy/SFX  name=Carousel_Stop      exists=True loads=True looping=False expected=False quality=100 codec=<SoundAssetCompressionType.OPUS: 3>
+  [2026.12.09-11.01.03:865][  2]LogPython: [w10a] W18 E8I | W18 E8 INGEST accepted=64 refused=0 postcheck=6/6
+  [2026.12.09-11.01.03:866][  2]LogPython: [w10a] W18 E8 IMPORT VERDICT: PASS
+  [2026.12.09-11.01.03:866][  2]LogPython: [w10a] W18 E8 IMPORT DONE
+W18_RUN VERDICT: PASS stage=E8I marker_found=True alive_after=0

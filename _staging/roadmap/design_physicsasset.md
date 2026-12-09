@@ -335,6 +335,21 @@ So the Python path reaches **17 of the 18 QAP bodies** — everything except `ne
 `spine_03` (R 7.2) and `head` (R 8.2) and adds nothing a player can touch; add it only if the
 render gate or the cloth shows a gap at the collar.
 
+> ⛔ **AMENDED BY MEASUREMENT 2026-12-09 — the reimported v43 mesh produces 15, not 17.**
+> The E4W write run censused a fresh generator on the CURRENT mesh:
+> `ROSTER bodies=15 constraints=14 neck=absent feet=none extra=none`
+> (`logs/w18_e4_write_20261209-094023Z.log.copy:2822`), and the driver's required-body
+> pre-check aborted on `hand_L,hand_R` before anything was saved. The hands' design
+> length is 10.131 cm — under the same `MinBoneSize=20` threshold the neck falls to —
+> so on this mesh **both hands are welded as well as the neck**. The 2026-09-28
+> "19 bodies / absent neck only" reading above was a DIFFERENT mesh (pre-reimport).
+> The accepted Phase-1 roster is now **measured**: 15 generator bodies + 3 Plan-B
+> creations (`neck`, `hand_L`, `hand_R` via `ApplyBodyTable`'s `CreateIfMissing` path,
+> which joints each to its parent and shapes the capsule from the table numbers) =
+> **18 bodies / 17 constraints**. The table rows for the hands now carry
+> `required=False, create_if_missing=True`; every capsule is still verified
+> post-apply. The "17 of 18" claim and the 19-body prediction are history.
+
 ### 2.4 Constraints
 
 Keep the generated constraints. `bCreateConstraints=true` and each body gets one joint to the

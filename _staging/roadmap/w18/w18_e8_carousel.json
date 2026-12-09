@@ -1,0 +1,213 @@
+{
+ "started": "2026-12-09 16:04:13",
+ "mode": "verify",
+ "tiers": "both",
+ "note": "read-only: the import leg was removed 2026-12-09; E8I is w18_e8_ingest.py around the canonical ingest_audio.py",
+ "probe": {
+  "has_EditorAssetSubsystem": true,
+  "has_get_editor_subsystem": true,
+  "has_EditorAssetLibrary": true,
+  "subsystem": "EditorAssetSubsystem",
+  "sub_does_asset_exist": true,
+  "sub_load_asset": true,
+  "sub_list_assets": true
+ },
+ "directory": {
+  "root": "/Game/Audio/SFX",
+  "assets": 52,
+  "carousel": [
+   "/Game/Audio/SFX/Carousel_Running.Carousel_Running",
+   "/Game/Audio/SFX/Carousel_SpinUp.Carousel_SpinUp",
+   "/Game/Audio/SFX/Carousel_Stop.Carousel_Stop"
+  ],
+  "Carousel_SpinUp": "/Game/Audio/SFX/Carousel_SpinUp.Carousel_SpinUp",
+  "Carousel_Running": "/Game/Audio/SFX/Carousel_Running.Carousel_Running",
+  "Carousel_Stop": "/Game/Audio/SFX/Carousel_Stop.Carousel_Stop"
+ },
+ "directory_lossy": {
+  "root": "/Game/Audio_Lossy/SFX",
+  "assets": 52,
+  "carousel": [
+   "/Game/Audio_Lossy/SFX/Carousel_Running.Carousel_Running",
+   "/Game/Audio_Lossy/SFX/Carousel_SpinUp.Carousel_SpinUp",
+   "/Game/Audio_Lossy/SFX/Carousel_Stop.Carousel_Stop"
+  ],
+  "Carousel_SpinUp": "/Game/Audio_Lossy/SFX/Carousel_SpinUp.Carousel_SpinUp",
+  "Carousel_Running": "/Game/Audio_Lossy/SFX/Carousel_Running.Carousel_Running",
+  "Carousel_Stop": "/Game/Audio_Lossy/SFX/Carousel_Stop.Carousel_Stop"
+ },
+ "options": {
+  "tiers": {
+   "/Game/Audio/SFX": {
+    "present": 3,
+    "loop_only_on_running": true,
+    "quality_ok": true,
+    "codec_ok": true,
+    "ok": true,
+    "root": "/Game/Audio/SFX",
+    "rows": {
+     "Carousel_SpinUp": {
+      "exists": true,
+      "looping": false,
+      "compression_quality": 100,
+      "sound_asset_compression_type": "<SoundAssetCompressionType.PCM: 2>",
+      "sound_group": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "duration": 3.0,
+      "num_channels": 1,
+      "sample_rate": 48000
+     },
+     "Carousel_Running": {
+      "exists": true,
+      "looping": true,
+      "compression_quality": 100,
+      "sound_asset_compression_type": "<SoundAssetCompressionType.PCM: 2>",
+      "sound_group": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "duration": 8.0,
+      "num_channels": 1,
+      "sample_rate": 48000
+     },
+     "Carousel_Stop": {
+      "exists": true,
+      "looping": false,
+      "compression_quality": 100,
+      "sound_asset_compression_type": "<SoundAssetCompressionType.PCM: 2>",
+      "sound_group": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "duration": 3.0,
+      "num_channels": 1,
+      "sample_rate": 48000
+     }
+    },
+    "ref_quality": "100",
+    "ref_codec": "<SoundAssetCompressionType.PCM: 2>"
+   },
+   "/Game/Audio_Lossy/SFX": {
+    "present": 3,
+    "loop_only_on_running": true,
+    "quality_ok": true,
+    "codec_ok": true,
+    "ok": true,
+    "root": "/Game/Audio_Lossy/SFX",
+    "rows": {
+     "Carousel_SpinUp": {
+      "exists": true,
+      "looping": false,
+      "compression_quality": 100,
+      "sound_asset_compression_type": "<SoundAssetCompressionType.OPUS: 3>",
+      "sound_group": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "duration": 3.0,
+      "num_channels": 1,
+      "sample_rate": 48000
+     },
+     "Carousel_Running": {
+      "exists": true,
+      "looping": true,
+      "compression_quality": 100,
+      "sound_asset_compression_type": "<SoundAssetCompressionType.OPUS: 3>",
+      "sound_group": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "duration": 8.0,
+      "num_channels": 1,
+      "sample_rate": 48000
+     },
+     "Carousel_Stop": {
+      "exists": true,
+      "looping": false,
+      "compression_quality": 100,
+      "sound_asset_compression_type": "<SoundAssetCompressionType.OPUS: 3>",
+      "sound_group": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "duration": 3.0,
+      "num_channels": 1,
+      "sample_rate": 48000
+     }
+    },
+    "ref_quality": "100",
+    "ref_codec": "<SoundAssetCompressionType.OPUS: 3>"
+   }
+  },
+  "refs": {
+   "/Game/Audio/SFX": {
+    "asset": "/Game/Audio/SFX/Bucket_Drop.Bucket_Drop",
+    "found": true,
+    "quality": "100",
+    "codec": "<SoundAssetCompressionType.PCM: 2>",
+    "group": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+   },
+   "/Game/Audio_Lossy/SFX": {
+    "asset": "/Game/Audio_Lossy/SFX/Bucket_Drop.Bucket_Drop",
+    "found": true,
+    "quality": "100",
+    "codec": "<SoundAssetCompressionType.OPUS: 3>",
+    "group": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+   }
+  },
+  "lossy_twins": "3/3",
+  "loop_all": true,
+  "quality_all": true,
+  "ok": true
+ },
+ "sources": [
+  {
+   "name": "Carousel_SpinUp",
+   "wav": "E:\\GNight\\Audio\\Candidates\\Carousel\\Carousel_SpinUp.wav",
+   "loop": false,
+   "bytes": 288044,
+   "sha256": "8705e0a87a14f6a554c472497bc6e215e4dd2254d1992070b5d8915cfc480b02",
+   "riff": {
+    "sr": 48000,
+    "ch": 1,
+    "bits": 16,
+    "frames": 144000,
+    "dur_s": 3.0
+   },
+   "hash_ok": true,
+   "bytes_ok": true,
+   "format_ok": true
+  },
+  {
+   "name": "Carousel_Running",
+   "wav": "E:\\GNight\\Audio\\Candidates\\Carousel\\Carousel_Running.wav",
+   "loop": true,
+   "bytes": 768044,
+   "sha256": "4d26537d6e09f5068b9440166268a570ad5f36758e6ce1aa14c6fb97d241af62",
+   "riff": {
+    "sr": 48000,
+    "ch": 1,
+    "bits": 16,
+    "frames": 384000,
+    "dur_s": 8.0
+   },
+   "hash_ok": true,
+   "bytes_ok": true,
+   "format_ok": true
+  },
+  {
+   "name": "Carousel_Stop",
+   "wav": "E:\\GNight\\Audio\\Candidates\\Carousel\\Carousel_Stop.wav",
+   "loop": false,
+   "bytes": 288044,
+   "sha256": "7a16bcb8636433ff373e6f1cf594dcadfb7acf43748a5f3af79be44c3b5976b3",
+   "riff": {
+    "sr": 48000,
+    "ch": 1,
+    "bits": 16,
+    "frames": 144000,
+    "dur_s": 3.0
+   },
+   "hash_ok": true,
+   "bytes_ok": true,
+   "format_ok": true
+  }
+ ],
+ "finished": "2026-12-09 16:04:13"
+}

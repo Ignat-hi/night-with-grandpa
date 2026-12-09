@@ -1,0 +1,315 @@
+{
+ "started": "2026-12-09 16:33:21",
+ "cfg": {
+  "path": "E:\\GNight\\Config\\DefaultEngine.ini",
+  "total_lines": 979,
+  "editor_startup_map_3": "EditorStartupMap=/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+  "supported_agents_977": "+SupportedAgents=(Name=\"Default\",Color=(B=255,G=128,R=0,A=255),DefaultQueryExtent=(X=50.000000,Y=50.000000,Z=250.000000),NavDataClass=\"/Script/NavigationSystem.RecastNavMesh\",AgentRadius=44.000000,AgentHeight=196.000000,AgentStepHeight=45.000000,NavWalkingSearchHeightScale=0.800000,PreferredNavData=\"/Script/NavigationSystem.RecastNavMesh\",bCanCrouch=False,bCanJump=False,bCanWalk=True,bCanSwim=False,bCanFly=False)",
+  "authored_agent": [
+   44.0,
+   196.0
+  ]
+ },
+ "levels": {
+  "L_ParkNight": {
+   "map": "L_ParkNight",
+   "path": "/Game/GrandpaNight/Maps/L_ParkNight",
+   "started": "2026-12-09 16:33:21",
+   "map_before": "L_ParkNight",
+   "reloaded": false,
+   "load": {
+    "ok": true,
+    "form": "already current -- NOT reloaded",
+    "note": "EditorStartupMap is the park (Config/DefaultEngine.ini:3), so the park check must not reload it."
+   },
+   "load_mark": 369992,
+   "way1_current_level": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+   "way1_short": "L_ParkNight",
+   "way2_get_current_level_name": "L_ParkNight",
+   "way2_short": "L_ParkNight",
+   "world_has_get_map_name": false,
+   "way2b_world_get_map_name": null,
+   "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way 2 is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+   "way3_world_name": "L_ParkNight",
+   "way3_short": "L_ParkNight",
+   "way3_log_count": 0,
+   "way3_log_lines": [],
+   "way3_log_note": "no load was performed (the map was already current), so 0 load lines in the window is expected, not a miss",
+   "actor_count": 314,
+   "actor_classes_top": [
+    [
+     "StaticMeshActor",
+     289
+    ],
+    [
+     "PointLight",
+     11
+    ],
+    [
+     "AudioVolume",
+     3
+    ],
+    [
+     "PlayerStart",
+     2
+    ],
+    [
+     "TargetPoint",
+     1
+    ],
+    [
+     "DirectionalLight",
+     1
+    ],
+    [
+     "SkyAtmosphere",
+     1
+    ],
+    [
+     "SkyLight",
+     1
+    ],
+    [
+     "ExponentialHeightFog",
+     1
+    ],
+    [
+     "NavMeshBoundsVolume",
+     1
+    ]
+   ],
+   "fingerprint_AAA_Treeline": 0,
+   "way1_pass": true,
+   "way2_pass": true,
+   "way3_pass": true,
+   "pass": true,
+   "finished": "2026-12-09 16:33:21"
+  },
+  "L_FactoryNight": {
+   "map": "L_FactoryNight",
+   "path": "/Game/GrandpaNight/Maps/L_FactoryNight",
+   "started": "2026-12-09 16:33:21",
+   "map_before": "L_ParkNight",
+   "reloaded": true,
+   "load": {
+    "ok": true,
+    "form": "load_level(path, LevelEditorUnsavedChangesPolicy.DISCARD)",
+    "want": "L_FactoryNight"
+   },
+   "load_mark": 369992,
+   "way1_current_level": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight:PersistentLevel",
+   "way1_short": "L_FactoryNight",
+   "way2_get_current_level_name": "L_FactoryNight",
+   "way2_short": "L_FactoryNight",
+   "world_has_get_map_name": false,
+   "way2b_world_get_map_name": null,
+   "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way 2 is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+   "way3_world_name": "L_FactoryNight",
+   "way3_short": "L_FactoryNight",
+   "way3_log_count": 0,
+   "way3_log_lines": [],
+   "actor_count": 227,
+   "actor_classes_top": [
+    [
+     "StaticMeshActor",
+     196
+    ],
+    [
+     "PointLight",
+     11
+    ],
+    [
+     "SpotLight",
+     6
+    ],
+    [
+     "PlayerStart",
+     2
+    ],
+    [
+     "DirectionalLight",
+     2
+    ],
+    [
+     "AudioVolume",
+     2
+    ],
+    [
+     "SkyAtmosphere",
+     1
+    ],
+    [
+     "SkyLight",
+     1
+    ],
+    [
+     "ExponentialHeightFog",
+     1
+    ],
+    [
+     "TargetPoint",
+     1
+    ]
+   ],
+   "way1_pass": true,
+   "way2_pass": true,
+   "way3_pass": true,
+   "pass": true,
+   "finished": "2026-12-09 16:33:21"
+  },
+  "L_TowerNight": {
+   "map": "L_TowerNight",
+   "path": "/Game/GrandpaNight/Maps/L_TowerNight",
+   "started": "2026-12-09 16:33:21",
+   "map_before": "L_FactoryNight",
+   "reloaded": true,
+   "load": {
+    "ok": true,
+    "form": "load_level(path, LevelEditorUnsavedChangesPolicy.DISCARD)",
+    "want": "L_TowerNight"
+   },
+   "load_mark": 372344,
+   "way1_current_level": "/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight:PersistentLevel",
+   "way1_short": "L_TowerNight",
+   "way2_get_current_level_name": "L_TowerNight",
+   "way2_short": "L_TowerNight",
+   "world_has_get_map_name": false,
+   "way2b_world_get_map_name": null,
+   "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way 2 is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+   "way3_world_name": "L_TowerNight",
+   "way3_short": "L_TowerNight",
+   "way3_log_count": 0,
+   "way3_log_lines": [],
+   "actor_count": 108,
+   "actor_classes_top": [
+    [
+     "StaticMeshActor",
+     77
+    ],
+    [
+     "PointLight",
+     8
+    ],
+    [
+     "TargetPoint",
+     8
+    ],
+    [
+     "AudioVolume",
+     3
+    ],
+    [
+     "SpotLight",
+     2
+    ],
+    [
+     "PlayerStart",
+     2
+    ],
+    [
+     "DirectionalLight",
+     1
+    ],
+    [
+     "SkyLight",
+     1
+    ],
+    [
+     "ExponentialHeightFog",
+     1
+    ],
+    [
+     "LocalFogVolume",
+     1
+    ]
+   ],
+   "way1_pass": true,
+   "way2_pass": true,
+   "way3_pass": true,
+   "pass": true,
+   "finished": "2026-12-09 16:33:22"
+  },
+  "L_HomeDawn": {
+   "map": "L_HomeDawn",
+   "path": "/Game/GrandpaNight/Maps/L_HomeDawn",
+   "started": "2026-12-09 16:33:22",
+   "map_before": "L_TowerNight",
+   "reloaded": true,
+   "load": {
+    "ok": true,
+    "form": "load_level(path, LevelEditorUnsavedChangesPolicy.DISCARD)",
+    "want": "L_HomeDawn"
+   },
+   "load_mark": 374270,
+   "way1_current_level": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel",
+   "way1_short": "L_HomeDawn",
+   "way2_get_current_level_name": "L_HomeDawn",
+   "way2_short": "L_HomeDawn",
+   "world_has_get_map_name": false,
+   "way2b_world_get_map_name": null,
+   "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way 2 is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+   "way3_world_name": "L_HomeDawn",
+   "way3_short": "L_HomeDawn",
+   "way3_log_count": 0,
+   "way3_log_lines": [],
+   "actor_count": 51,
+   "actor_classes_top": [
+    [
+     "StaticMeshActor",
+     19
+    ],
+    [
+     "PointLight",
+     8
+    ],
+    [
+     "TargetPoint",
+     8
+    ],
+    [
+     "AudioVolume",
+     5
+    ],
+    [
+     "DirectionalLight",
+     1
+    ],
+    [
+     "SkyAtmosphere",
+     1
+    ],
+    [
+     "SkyLight",
+     1
+    ],
+    [
+     "ExponentialHeightFog",
+     1
+    ],
+    [
+     "PostProcessVolume",
+     1
+    ],
+    [
+     "NavMeshBoundsVolume",
+     1
+    ]
+   ],
+   "fingerprint_TP_Stairwell": 0,
+   "way1_pass": true,
+   "way2_pass": true,
+   "way3_pass": true,
+   "pass": true,
+   "finished": "2026-12-09 16:33:22"
+  }
+ },
+ "order": [
+  "L_ParkNight",
+  "L_FactoryNight",
+  "L_TowerNight",
+  "L_HomeDawn"
+ ],
+ "finished": "2026-12-09 16:33:22",
+ "pass_count": 4,
+ "pass": true
+}

@@ -1,0 +1,13 @@
+EDITOR_CHECK (precondition): none alive
+PackageRestoreData: already disarmed
+W18_RUN stage=E5 route=file rhi=False mcp=False script=E:/GNight/_staging/roadmap/w18/w18_e8_probe.py
+EDITOR_OPEN tag=w18_e8_probe4 log=E:\GNight\_staging\roadmap\w18\logs\w18_e8_probe4_20261209-103256Z.log timeout=600s
+EDITOR_PID tag=w18_e8_probe4 pid=17648
+  [w18_e8_probe4] t=0s editor_up=True
+  [w18_e8_probe4] t=5s editor_up=True
+MARKER tag=w18_e8_probe4 found=True marker=W18 E8 PROBE DONE
+EDITOR_CLOSED tag=w18_e8_probe4 alive=0
+LOG_COPY tag=w18_e8_probe4 OK -> E:\GNight\_staging\roadmap\w18\logs\w18_e8_probe4_20261209-103256Z.log.copy
+  [2026.12.09-10.33.03:261][  2]LogPython: W18 E8 PROBE VERDICT: PASS
+  [2026.12.09-10.33.03:263][  2]LogPython: W18 E8 PROBE DONE
+W18_RUN VERDICT: PASS stage=E5 marker_found=True alive_after=0

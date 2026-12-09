@@ -1,0 +1,231 @@
+{
+  "schema": "gn-physics-table/1",
+  "provenance": {
+    "design": "_staging/roadmap/design_physicsasset.md section 2.2",
+    "numbers_from": "_staging/build/rebuild_physics_v2.py:115-135 (QAP_TABLE)",
+    "basis": {
+      "capsule_height_cm": 196.0,
+      "mesh_height_cm": 181.865133,
+      "S": 1.077722
+    },
+    "units": "cm, mesh space; Length is the capsule CYLINDER length"
+  },
+  "rows": [
+    {
+      "bone": "pelvis",
+      "role": "capsule",
+      "radius_cm": 8.734,
+      "length_cm": 0.0,
+      "required": true,
+      "create_if_missing": false,
+      "parent": null
+    },
+    {
+      "bone": "spine_01",
+      "role": "capsule",
+      "radius_cm": 7.192,
+      "length_cm": 5.261,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "pelvis"
+    },
+    {
+      "bone": "spine_02",
+      "role": "capsule",
+      "radius_cm": 7.192,
+      "length_cm": 5.261,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "spine_01"
+    },
+    {
+      "bone": "spine_03",
+      "role": "capsule",
+      "radius_cm": 7.192,
+      "length_cm": 3.124,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "spine_02"
+    },
+    {
+      "bone": "neck",
+      "role": "capsule",
+      "radius_cm": 6.165,
+      "length_cm": 1.079,
+      "required": false,
+      "create_if_missing": true,
+      "parent": "spine_03"
+    },
+    {
+      "bone": "head",
+      "role": "capsule",
+      "radius_cm": 8.22,
+      "length_cm": 9.34,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "neck"
+    },
+    {
+      "bone": "clavicle_L",
+      "role": "capsule",
+      "radius_cm": 3.596,
+      "length_cm": 12.587,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "spine_03"
+    },
+    {
+      "bone": "upperarm_L",
+      "role": "capsule",
+      "radius_cm": 3.288,
+      "length_cm": 27.413,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "clavicle_L"
+    },
+    {
+      "bone": "forearm_L",
+      "role": "capsule",
+      "radius_cm": 2.877,
+      "length_cm": 26.211,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "upperarm_L"
+    },
+    {
+      "bone": "hand_L",
+      "role": "capsule",
+      "radius_cm": 2.671,
+      "length_cm": 10.131,
+      "required": false,
+      "create_if_missing": true,
+      "parent": "forearm_L"
+    },
+    {
+      "bone": "thigh_L",
+      "role": "capsule",
+      "radius_cm": 3.904,
+      "length_cm": 37.421,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "pelvis"
+    },
+    {
+      "bone": "shin_L",
+      "role": "capsule",
+      "radius_cm": 3.288,
+      "length_cm": 39.671,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "thigh_L"
+    },
+    {
+      "bone": "clavicle_R",
+      "role": "capsule",
+      "radius_cm": 3.596,
+      "length_cm": 12.587,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "spine_03"
+    },
+    {
+      "bone": "upperarm_R",
+      "role": "capsule",
+      "radius_cm": 3.288,
+      "length_cm": 27.413,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "clavicle_R"
+    },
+    {
+      "bone": "forearm_R",
+      "role": "capsule",
+      "radius_cm": 2.877,
+      "length_cm": 26.211,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "upperarm_R"
+    },
+    {
+      "bone": "hand_R",
+      "role": "capsule",
+      "radius_cm": 2.671,
+      "length_cm": 10.131,
+      "required": false,
+      "create_if_missing": true,
+      "parent": "forearm_R"
+    },
+    {
+      "bone": "thigh_R",
+      "role": "capsule",
+      "radius_cm": 3.904,
+      "length_cm": 37.421,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "pelvis"
+    },
+    {
+      "bone": "shin_R",
+      "role": "capsule",
+      "radius_cm": 3.288,
+      "length_cm": 39.671,
+      "required": true,
+      "create_if_missing": false,
+      "parent": "thigh_R"
+    },
+    {
+      "bone": "foot_L",
+      "role": "no_collision",
+      "radius_cm": 0.0,
+      "length_cm": 0.0,
+      "required": false,
+      "create_if_missing": false,
+      "parent": "shin_L"
+    },
+    {
+      "bone": "foot_R",
+      "role": "no_collision",
+      "radius_cm": 0.0,
+      "length_cm": 0.0,
+      "required": false,
+      "create_if_missing": false,
+      "parent": "shin_R"
+    },
+    {
+      "bone": "root",
+      "role": "no_collision",
+      "radius_cm": 0.0,
+      "length_cm": 0.0,
+      "required": false,
+      "create_if_missing": false,
+      "parent": null
+    },
+    {
+      "bone": "jaw",
+      "role": "no_collision",
+      "radius_cm": 0.0,
+      "length_cm": 0.0,
+      "required": false,
+      "create_if_missing": false,
+      "parent": "head"
+    },
+    {
+      "bone": "fingers_L",
+      "role": "no_collision",
+      "radius_cm": 0.0,
+      "length_cm": 0.0,
+      "required": false,
+      "create_if_missing": false,
+      "parent": "hand_L"
+    },
+    {
+      "bone": "fingers_R",
+      "role": "no_collision",
+      "radius_cm": 0.0,
+      "length_cm": 0.0,
+      "required": false,
+      "create_if_missing": false,
+      "parent": "hand_R"
+    }
+  ]
+}

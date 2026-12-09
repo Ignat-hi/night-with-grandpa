@@ -1,0 +1,69 @@
+EDITOR_CHECK (precondition): none alive
+PackageRestoreData: already disarmed
+W18_RUN stage=E7 route=file rhi=False mcp=False script=E:\GNight\_staging\roadmap\w18\w18_e7_probes.py
+EDITOR_OPEN tag=w18_e7_probes log=E:\GNight\_staging\roadmap\w18\logs\w18_e7_probes_20261209-112931Z.log timeout=600s
+EDITOR_PID tag=w18_e7_probes pid=21988
+  [w18_e7_probes] t=0s editor_up=True
+  [w18_e7_probes] t=5s editor_up=True
+MARKER tag=w18_e7_probes found=True marker=W18 E7 DONE
+EDITOR_CLOSED tag=w18_e7_probes alive=0
+LOG_COPY tag=w18_e7_probes OK -> E:\GNight\_staging\roadmap\w18\logs\w18_e7_probes_20261209-112931Z.log.copy
+  [2026.12.09-11.29.38:563][  2]LogPython: [w10a] W18 E7 | start pid=21988 ppid=3376
+  [2026.12.09-11.29.38:567][  2]LogPython: [w10a] W18 E7 | REPL_PID python_pid=21988 ppid=3376 abslog=E:\GNight\_staging\roadmap\w18\logs\w18_e7_probes_20261209-112931Z.log
+  [2026.12.09-11.29.38:567][  2]LogPython: [w10a] W18 E7 | cmdline: -unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -abslog=E:\GNight\_staging\roadmap\w18\logs\w18_e7_probes_20261209-112931Z.log -ExecutePythonScript=E:/GNight/_staging/roadmap/w18/w18_e7_probes.py -nullrhi -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal)
+  [2026.12.09-11.29.38:567][  2]LogPython: [w10a] W18 E7 | ---- map L_TowerNight ----
+  [2026.12.09-11.29.38:834][  2]LogPython: [w10a] W18 E7 | map assert L_TowerNight: a1='L_TowerNight' a2='L_TowerNight' a3='/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight:PersistentLevel' all_ok=True
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Gauge_Z3_a           got=[0.0, 90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Gauge_Z3_b           got=[0.0, -90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Kit_PipeLamp_Z3      got=[0.0, -90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Kit_PowerBox         got=[0.0, 90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Kit_UtilBox_Z1       got=[0.0, 90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Kit_UtilBox_Z3       got=[0.0, -90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Sconce_Z2            got=[0.0, -90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Sconce_Z3            got=[0.0, 90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Sign_Z3              got=[0.0, -90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Valve_Z3_a           got=[0.0, 90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Valve_Z3_b           got=[0.0, -90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Valve_Z3_c           got=[0.0, 90.0, 180.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROT PASS Tower_Vent_Z2              got=[0.0, 90.0, 0.0]
+  [2026.12.09-11.29.38:835][  2]LogPython: [w10a] W18 E7 | ROTATORS PASS ok=13 bad=0 missing=0 of 13
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 | tower props=81 (non-zero rotation: 39)
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_Decks                  class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_Tank                   class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_RoofDeck               class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_LampRoomGlass          class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_Finial                 class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_Z7_Bridge              class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_ShopWindow             class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_ShopWindow_Glass       class=StaticMeshActor        loc={'x': 0.0, 'y': 146.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_WindowGlowCard         class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_Ladder_Z0_Z1           class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_Ladder_Z1_Z2           class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 400.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_Ladder_Z2_Z3           class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 800.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_Ladder_Z3_Z4           class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 1200.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_Ladder_Z4_Z5           class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 1600.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_Ladder_Z5_Z6           class=StaticMeshActor        loc={'x': 0.0, 'y': -300.0, 'z': 1720.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_ServiceSlot_Yard       class=StaticMeshActor        loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_ServiceSlot_S1_Z2Z1    class=StaticMeshActor        loc={'x': 0.0, 'y': 52.0, 'z': 695.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_ServiceSlot_S2_Z3Z2    class=StaticMeshActor        loc={'x': 0.0, 'y': 52.0, 'z': 1095.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:839][  2]LogPython: [w10a] W18 E7 |   Tower_ServiceSlot_S3_Z4Z3    class=StaticMeshActor        loc={'x': 0.0, 'y': 52.0, 'z': 1495.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': -0.0}
+  [2026.12.09-11.29.38:840][  2]LogPython: [w10a] W18 E7 |   Moonlight_Tower              class=DirectionalLight       loc={'x': 0.0, 'y': 0.0, 'z': 2400.0} rot={'pitch': -58.0, 'yaw': 145.0, 'roll': 0.0}
+  [2026.12.09-11.29.38:843][  2]LogPython: [w10a] W18 E7 | nav grid tested=441 on_mesh=0 box={'x0': -3870.0, 'x1': 3870.0, 'y0': -3870.0, 'y1': 3870.0, 'z': 1050.0}
+  [2026.12.09-11.29.38:843][  2]LogPython: [w10a] W18 E7 | PlayerStart PlayerStart_Tower        loc={'x': 300.0, 'y': 350.0, 'z': 0.0} nav={'ok': False}
+  [2026.12.09-11.29.38:843][  2]LogPython: [w10a] W18 E7 | PlayerStart PlayerStart_1            loc={'x': 0.0, 'y': 400.0, 'z': 90.0} nav={'ok': False}
+  [2026.12.09-11.29.39:852][114]LogPython: [w10a] W18 E7 | ---- map L_HomeDawn ----
+  [2026.12.09-11.29.40:031][114]LogPython: [w10a] W18 E7 | map assert L_HomeDawn: a1='L_HomeDawn' a2='L_HomeDawn' a3='/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel' all_ok=True
+  [2026.12.09-11.29.40:031][114]LogPython: [w10a] W18 E7 | PlayerStart PlayerStart_Home         loc={'x': 700.0, 'y': 400.0, 'z': 342.0} nav={'ok': False}
+  [2026.12.09-11.29.40:031][114]LogPython: [w10a] W18 E7 | TargetPoint TP_Courtyard             loc={'x': 700.0, 'y': 1000.0, 'z': 0.0}
+  [2026.12.09-11.29.40:031][114]LogPython: [w10a] W18 E7 | TargetPoint TP_Well                  loc={'x': 700.0, 'y': 700.0, 'z': 60.0}
+  [2026.12.09-11.29.40:031][114]LogPython: [w10a] W18 E7 | TargetPoint TP_Entrance              loc={'x': 195.0, 'y': -60.0, 'z': 0.0}
+  [2026.12.09-11.29.40:031][114]LogPython: [w10a] W18 E7 | TargetPoint TP_MainRoom              loc={'x': 1260.0, 'y': -400.0, 'z': 0.0}
+  [2026.12.09-11.29.40:031][114]LogPython: [w10a] W18 E7 | TargetPoint TP_Bed                   loc={'x': 800.0, 'y': -310.0, 'z': 0.0}
+  [2026.12.09-11.29.40:031][114]LogPython: [w10a] W18 E7 | TargetPoint TP_Samovar               loc={'x': 490.0, 'y': -286.0, 'z': 0.0}
+  [2026.12.09-11.29.40:031][114]LogPython: [w10a] W18 E7 | TargetPoint TP_Window_H6             loc={'x': 1360.0, 'y': 140.0, 'z': 0.0}
+  [2026.12.09-11.29.40:031][114]LogPython: [w10a] W18 E7 | TargetPoint TP_Stairwell             loc={'x': 140.0, 'y': 200.0, 'z': 0.0}
+  [2026.12.09-11.29.41:039][233]LogPython: [w10a] W18 E7 | JSON -> E:\GNight\_staging\roadmap\w18\w18_e7_probes.json
+  [2026.12.09-11.29.41:039][234]LogPython: [w10a] W18 E7 | tower_props=81 tower_grid=0/441 home_starts=1
+  [2026.12.09-11.29.41:039][234]LogPython: [w10a] W18 E7 VERDICT: PASS
+  [2026.12.09-11.29.41:039][234]LogPython: [w10a] W18 E7 DONE
+W18_RUN VERDICT: PASS stage=E7 marker_found=True alive_after=0

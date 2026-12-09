@@ -88,8 +88,12 @@ import os
 import sys
 
 W18_DIR = r"E:\GNight\_staging\roadmap\w18"
+W10A_DIR = r"E:\GNight\_staging\roadmap\w10a"
 BUILD_DIR = r"E:\GNight\_staging\build"
-for p in (W18_DIR, BUILD_DIR):
+# W10A_DIR is where w10a_common.py lives -- the same path set w18_e3_hood.py
+# uses.  Its absence was the E5 attempt-1 failure: ModuleNotFoundError at the
+# import below, nothing run (log w18_e5_metasound_20261209-095234Z.log.copy:25).
+for p in (W18_DIR, W10A_DIR, BUILD_DIR):
     if p not in sys.path:
         sys.path.insert(0, p)
 

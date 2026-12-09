@@ -1,6 +1,6 @@
 {
   "generated_by": "_staging/build/ingest_audio.py",
-  "generated_at": "2026-09-29T06:46:48",
+  "generated_at": "2026-12-09T16:00:44",
   "clip_table_source": "Source/GrandpaNight/GNAudioDirector.cpp :: GClipTable",
   "roots": {
     "lossless": "/Game/Audio",
@@ -14,11 +14,11 @@
   "ogg_unavailable": "ESoundAssetCompressionType (SoundWave.h:347-372) has no OGG member in 5.8. OGG survives only as a PLATFORM format (BaseEngine.ini:1780 +AllWaveFormats=OGG). Opus is the lossy per-asset codec here.",
   "voice_excluded": "44 lines in Audio/Voice are USoundWaveProcedural streams and can never be SoundWave assets",
   "counts": {
-    "clip_ids_in_cpp": 61,
-    "imported": 61,
+    "clip_ids_in_cpp": 64,
+    "imported": 64,
     "refused": 0,
     "no_file": 0,
-    "assets_per_tier": 61
+    "assets_per_tier": 64
   },
   "clips": [
     {
@@ -42,7 +42,7 @@
       "true_peak_dbtp": -6.944,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-29T02:26:20"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "CS_FINALE_Escape_Dawn",
@@ -114,6 +114,75 @@
       "mtime": "2026-09-29T02:26:22"
     },
     {
+      "clip_id": "Carousel_Running",
+      "lane": "Generated",
+      "looped": true,
+      "sound_group": "EFFECTS",
+      "verdict": "ACCEPT",
+      "import_source": "E:\\GNight\\Audio\\Generated\\Carousel_Running.wav",
+      "import_source_note": "16-bit master (Audio/Generated)",
+      "import_source_sha256": "4d26537d6e09f5068b9440166268a570ad5f36758e6ce1aa14c6fb97d241af62",
+      "import_source_bytes": 768044,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "duration_s": 8.0,
+      "lossless_package": "/Game/Audio/SFX/Carousel_Running",
+      "lossy_package": "/Game/Audio_Lossy/SFX/Carousel_Running",
+      "peak_dbfs": -9.99,
+      "rms_dbfs": -22.0,
+      "true_peak_dbtp": -9.87,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "mtime": "2026-12-09T03:12:04"
+    },
+    {
+      "clip_id": "Carousel_SpinUp",
+      "lane": "Generated",
+      "looped": false,
+      "sound_group": "EFFECTS",
+      "verdict": "ACCEPT",
+      "import_source": "E:\\GNight\\Audio\\Generated\\Carousel_SpinUp.wav",
+      "import_source_note": "16-bit master (Audio/Generated)",
+      "import_source_sha256": "8705e0a87a14f6a554c472497bc6e215e4dd2254d1992070b5d8915cfc480b02",
+      "import_source_bytes": 288044,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "duration_s": 3.0,
+      "lossless_package": "/Game/Audio/SFX/Carousel_SpinUp",
+      "lossy_package": "/Game/Audio_Lossy/SFX/Carousel_SpinUp",
+      "peak_dbfs": -12.208,
+      "rms_dbfs": -22.102,
+      "true_peak_dbtp": -12.208,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "mtime": "2026-12-09T03:12:04"
+    },
+    {
+      "clip_id": "Carousel_Stop",
+      "lane": "Generated",
+      "looped": false,
+      "sound_group": "EFFECTS",
+      "verdict": "ACCEPT",
+      "import_source": "E:\\GNight\\Audio\\Generated\\Carousel_Stop.wav",
+      "import_source_note": "16-bit master (Audio/Generated)",
+      "import_source_sha256": "7a16bcb8636433ff373e6f1cf594dcadfb7acf43748a5f3af79be44c3b5976b3",
+      "import_source_bytes": 288044,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "duration_s": 3.0,
+      "lossless_package": "/Game/Audio/SFX/Carousel_Stop",
+      "lossy_package": "/Game/Audio_Lossy/SFX/Carousel_Stop",
+      "peak_dbfs": -8.854,
+      "rms_dbfs": -22.025,
+      "true_peak_dbtp": -8.84,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "mtime": "2026-12-09T03:12:04"
+    },
+    {
       "clip_id": "Chain_Rattle",
       "lane": "Generated",
       "looped": false,
@@ -134,7 +203,7 @@
       "true_peak_dbtp": -8.693,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Distant_Thunder",
@@ -157,7 +226,7 @@
       "true_peak_dbtp": -11.998,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:08"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Distant_Thunder_Close",
@@ -180,7 +249,7 @@
       "true_peak_dbtp": -5.0,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:08"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Door_Swing",
@@ -203,7 +272,7 @@
       "true_peak_dbtp": -10.451,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Endo_Jaw_Clack",
@@ -226,7 +295,7 @@
       "true_peak_dbtp": -7.319,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:14"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Endo_Jaw_Open",
@@ -249,7 +318,7 @@
       "true_peak_dbtp": -6.123,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:14"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Endo_Metal_Impact",
@@ -272,7 +341,7 @@
       "true_peak_dbtp": -5.482,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:14"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Endo_Servo_Whine",
@@ -295,7 +364,7 @@
       "true_peak_dbtp": -13.529,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:14"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Endo_Step_Metal_01",
@@ -318,7 +387,7 @@
       "true_peak_dbtp": -7.939,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:14"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Endo_Step_Metal_02",
@@ -341,7 +410,7 @@
       "true_peak_dbtp": -7.994,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:14"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Endo_Step_Metal_03",
@@ -364,7 +433,7 @@
       "true_peak_dbtp": -7.616,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:14"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Endo_Step_Metal_04",
@@ -387,7 +456,7 @@
       "true_peak_dbtp": -7.895,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:14"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Factory_RoomTone",
@@ -410,7 +479,7 @@
       "true_peak_dbtp": -25.999,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:08"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_Gravel_01",
@@ -433,7 +502,7 @@
       "true_peak_dbtp": -10.512,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_Gravel_02",
@@ -456,7 +525,7 @@
       "true_peak_dbtp": -10.236,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_Gravel_03",
@@ -479,7 +548,7 @@
       "true_peak_dbtp": -11.0,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_Gravel_04",
@@ -502,7 +571,7 @@
       "true_peak_dbtp": -10.679,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_Gravel_05",
@@ -525,7 +594,7 @@
       "true_peak_dbtp": -10.786,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_Gravel_06",
@@ -548,7 +617,7 @@
       "true_peak_dbtp": -10.775,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_MetalGrate_01",
@@ -571,7 +640,7 @@
       "true_peak_dbtp": -6.831,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_MetalGrate_02",
@@ -594,7 +663,7 @@
       "true_peak_dbtp": -7.295,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_MetalGrate_03",
@@ -617,7 +686,7 @@
       "true_peak_dbtp": -6.663,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_MetalGrate_04",
@@ -640,7 +709,7 @@
       "true_peak_dbtp": -7.502,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_MetalGrate_05",
@@ -663,7 +732,7 @@
       "true_peak_dbtp": -7.378,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_MetalGrate_06",
@@ -686,7 +755,7 @@
       "true_peak_dbtp": -7.5,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_WetConcrete_01",
@@ -709,7 +778,7 @@
       "true_peak_dbtp": -9.453,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:10"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_WetConcrete_02",
@@ -732,7 +801,7 @@
       "true_peak_dbtp": -9.45,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:10"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_WetConcrete_03",
@@ -755,7 +824,7 @@
       "true_peak_dbtp": -8.69,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_WetConcrete_04",
@@ -778,7 +847,7 @@
       "true_peak_dbtp": -9.422,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_WetConcrete_05",
@@ -801,7 +870,7 @@
       "true_peak_dbtp": -9.5,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Footstep_WetConcrete_06",
@@ -824,7 +893,7 @@
       "true_peak_dbtp": -9.468,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Glass_Break",
@@ -847,7 +916,7 @@
       "true_peak_dbtp": -5.026,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:12"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Ladder_Rung",
@@ -870,7 +939,7 @@
       "true_peak_dbtp": -7.731,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:12"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "MUS_Ambient_Factory",
@@ -1008,7 +1077,7 @@
       "true_peak_dbtp": -12.0,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Metal_Creak_02",
@@ -1031,7 +1100,7 @@
       "true_peak_dbtp": -12.0,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Metal_Creak_03",
@@ -1054,7 +1123,7 @@
       "true_peak_dbtp": -12.0,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:11"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Paper_Rustle",
@@ -1077,7 +1146,7 @@
       "true_peak_dbtp": -13.997,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:12"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Park_Ambience",
@@ -1100,7 +1169,7 @@
       "true_peak_dbtp": -12.996,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:09"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Rain_Bed_Heavy",
@@ -1123,7 +1192,7 @@
       "true_peak_dbtp": -10.896,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:04"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Rain_Bed_Medium",
@@ -1146,7 +1215,7 @@
       "true_peak_dbtp": -13.884,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:03"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Ratchet_Clank",
@@ -1169,7 +1238,7 @@
       "true_peak_dbtp": -5.975,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:12"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "STG_Death",
@@ -1192,7 +1261,7 @@
       "true_peak_dbtp": -13.267,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-29T02:26:23"
+      "mtime": "2026-10-17T15:14:30"
     },
     {
       "clip_id": "STG_Jumpscare",
@@ -1215,7 +1284,7 @@
       "true_peak_dbtp": -4.518,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-29T02:26:23"
+      "mtime": "2026-10-17T15:14:30"
     },
     {
       "clip_id": "STG_Lose",
@@ -1238,7 +1307,7 @@
       "true_peak_dbtp": -7.06,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-29T02:26:23"
+      "mtime": "2026-10-17T15:14:30"
     },
     {
       "clip_id": "STG_Win_Dawn",
@@ -1284,7 +1353,7 @@
       "true_peak_dbtp": -6.0,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:12"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Stinger_Death",
@@ -1307,7 +1376,7 @@
       "true_peak_dbtp": -5.0,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:13"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Stinger_Jumpscare",
@@ -1330,7 +1399,7 @@
       "true_peak_dbtp": -1.5,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:13"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Stinger_Whisper",
@@ -1353,7 +1422,7 @@
       "true_peak_dbtp": -16.763,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:13"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Valve_Hiss",
@@ -1376,7 +1445,7 @@
       "true_peak_dbtp": -12.725,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:12"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Wind_Bed_Gusty",
@@ -1399,7 +1468,7 @@
       "true_peak_dbtp": -15.988,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:07"
+      "mtime": "2026-10-17T15:14:27"
     },
     {
       "clip_id": "Wind_Bed_Low",
@@ -1422,7 +1491,7 @@
       "true_peak_dbtp": -18.923,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:05"
+      "mtime": "2026-10-17T15:14:27"
     }
   ],
   "refused": [],

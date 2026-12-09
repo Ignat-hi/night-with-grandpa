@@ -269,16 +269,18 @@ def run():
     mark_holder = [C.LOG.mark()]
 
     # ---- hud_base: the torch hold (t=10..115 of the driver's script) ----
-    line, _ = yield from wait_line(r"verbdriver beat=\d+ verb=\w+ label=torch-drain[^\n]*",
+    # `verb=[\w-]+`, NOT `verb=\w+`: the torch beat logs `verb=hold-flashlight`,
+    # and `\w` stops at the hyphen.  The 2026-12-09 run timed out on this line
+    # while it was already in the log, and every later wait inherited the hole.
+    line, _ = yield from wait_line(r"verbdriver beat=\d+ verb=[\w-]+ label=torch-drain[^\n]*",
                                    180.0, "torch-drain beat", mark_holder)
     yield from C.wait(1.0)
     R["frames"]["hud_base"] = yield from capture(
         "hud_base", "night HUD, torch held (battery lit), no chase", line)
 
-    # ---- hud_crouch: the crouch beat (t=12..20; may already have passed) ----
-    line, _ = yield from wait_line(r"verbdriver beat=\d+ verb=\w+ label=crouch[^\n]*",
+    # ---- hud_crouch: the crouch beat (t=12..20; an 8 s window, no extra sleep) ----
+    line, _ = yield from wait_line(r"verbdriver beat=\d+ verb=[\w-]+ label=crouch[^\n]*",
                                    120.0, "crouch beat", mark_holder)
-    yield from C.wait(0.5)
     R["frames"]["hud_crouch"] = yield from capture(
         "hud_crouch", "night HUD during the crouch beat (crouch indicator)", line)
 
@@ -286,16 +288,16 @@ def run():
     line, _ = yield from wait_line(r"chase start[^\n]*", 300.0, "chase start", mark_holder)
     if line is None:
         # A missed chase line is a datum, not a reason to invent a timestamp.
-        line, _ = yield from wait_line(r"verbdriver beat=\d+ verb=\w+ label=chase1-sprint[^\n]*",
+        line, _ = yield from wait_line(r"verbdriver beat=\d+ verb=[\w-]+ label=chase1-sprint[^\n]*",
                                        60.0, "chase1-sprint beat", mark_holder)
     yield from C.wait(1.0)
     R["frames"]["hud_chase"] = yield from capture(
         "hud_chase", "night HUD during CHASE_1 (stamina bar visible)", line)
 
     # ---- hud_listen: the listen beat (t=120..124; it forces the torch off) ----
-    line, _ = yield from wait_line(r"verbdriver beat=\d+ verb=\w+ label=listen[^\n]*",
+    # The hold is 4 s, so the capture starts on the line with no added sleep.
+    line, _ = yield from wait_line(r"verbdriver beat=\d+ verb=[\w-]+ label=listen[^\n]*",
                                    240.0, "listen beat", mark_holder)
-    yield from C.wait(0.5)
     R["frames"]["hud_listen"] = yield from capture(
         "hud_listen", "night HUD during the listen beat (vignette)", line)
 

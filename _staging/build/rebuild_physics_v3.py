@@ -116,9 +116,20 @@ VALID_MODES = ("auto", "probe", "write", "readback")
 #
 # `neck` is optional: the generator welds it when its merged vertex span is
 # below FPhysAssetCreateParams::MinBoneSize = 20. If generated -> shaped like
-# the rest; if not -> Phase-1 acceptance is the 17 required QAP bodies, and the
-# create flag is the documented Plan B (which then needs the preview mesh's
-# reference skeleton for the capsule frame -- the library refuses to guess).
+# the rest; if not -> it is created by the documented Plan B (which then needs
+# the preview mesh's reference skeleton for the capsule frame -- the library
+# refuses to guess).
+#
+# CORRECTED BY MEASUREMENT 2026-12-09 (E4W run, log
+# logs/w18_e4_write_20261209-094023Z.log.copy:2822): a fresh generator run on
+# this v43 mesh produced `bodies=15 constraints=14 neck=absent feet=none` --
+# the HANDS are welded too, by the same MinBoneSize rule (their design length
+# is 10.131 cm, under 20), so the original "17 required QAP bodies" premise was
+# wrong for THIS mesh. hand_L/hand_R therefore move to the neck's path:
+# required=False, create_if_missing=True, parent = forearm_L/R, shaped from
+# the same design numbers. Phase-1 acceptance is measured, not assumed:
+# 15 QAP-generated + 3 Plan-B-created (neck, hand_L, hand_R) = 18 bodies /
+# 17 constraints, and every capsule row is still verified after the apply.
 #
 # feet are generated then emptied; root/jaw/fingers are never generated at all
 # (design section 2.5). A missing NoCollision body is the EXPECTED state and is
@@ -135,13 +146,13 @@ TABLE_ROWS = [
     {"bone": "clavicle_L", "role": "capsule", "radius_cm": 3.596, "length_cm": 12.587, "required": True, "create_if_missing": False, "parent": "spine_03"},
     {"bone": "upperarm_L", "role": "capsule", "radius_cm": 3.288, "length_cm": 27.413, "required": True, "create_if_missing": False, "parent": "clavicle_L"},
     {"bone": "forearm_L",  "role": "capsule", "radius_cm": 2.877, "length_cm": 26.211, "required": True, "create_if_missing": False, "parent": "upperarm_L"},
-    {"bone": "hand_L",     "role": "capsule", "radius_cm": 2.671, "length_cm": 10.131, "required": True, "create_if_missing": False, "parent": "forearm_L"},
+    {"bone": "hand_L",     "role": "capsule", "radius_cm": 2.671, "length_cm": 10.131, "required": False, "create_if_missing": True, "parent": "forearm_L"},
     {"bone": "thigh_L",    "role": "capsule", "radius_cm": 3.904, "length_cm": 37.421, "required": True, "create_if_missing": False, "parent": "pelvis"},
     {"bone": "shin_L",     "role": "capsule", "radius_cm": 3.288, "length_cm": 39.671, "required": True, "create_if_missing": False, "parent": "thigh_L"},
     {"bone": "clavicle_R", "role": "capsule", "radius_cm": 3.596, "length_cm": 12.587, "required": True, "create_if_missing": False, "parent": "spine_03"},
     {"bone": "upperarm_R", "role": "capsule", "radius_cm": 3.288, "length_cm": 27.413, "required": True, "create_if_missing": False, "parent": "clavicle_R"},
     {"bone": "forearm_R",  "role": "capsule", "radius_cm": 2.877, "length_cm": 26.211, "required": True, "create_if_missing": False, "parent": "upperarm_R"},
-    {"bone": "hand_R",     "role": "capsule", "radius_cm": 2.671, "length_cm": 10.131, "required": True, "create_if_missing": False, "parent": "forearm_R"},
+    {"bone": "hand_R",     "role": "capsule", "radius_cm": 2.671, "length_cm": 10.131, "required": False, "create_if_missing": True, "parent": "forearm_R"},
     {"bone": "thigh_R",    "role": "capsule", "radius_cm": 3.904, "length_cm": 37.421, "required": True, "create_if_missing": False, "parent": "pelvis"},
     {"bone": "shin_R",     "role": "capsule", "radius_cm": 3.288, "length_cm": 39.671, "required": True, "create_if_missing": False, "parent": "thigh_R"},
     {"bone": "foot_L",     "role": "no_collision", "radius_cm": 0.0, "length_cm": 0.0, "required": False, "create_if_missing": False, "parent": "shin_L"},
@@ -909,15 +920,19 @@ def run_write(opts, src, mesh, cls, rows):
     names = set(row["bone"] for row in census_rows(census1))
     missing = [b for b in REQUIRED_CAPSULE if b not in names]
     extras = sorted(names - set(r["bone"] for r in TABLE_ROWS))
-    emit("ROSTER bodies=%d constraints=%d neck=%s feet=%s extra=%s"
+    emit("ROSTER bodies=%d constraints=%d neck=%s hands=%s feet=%s extra=%s"
          % (after_create["body_count"], after_create["constraint_count"],
             "present" if "neck" in names else "absent",
+            ",".join(b for b in names if b in ("hand_L", "hand_R")) or "none",
             ",".join(b for b in names if b in ("foot_L", "foot_R")) or "none",
             "none" if not extras else ",".join(extras)))
     if missing:
-        error("ABORT generator did not produce required bodies: %s. The design's "
-              "roster is 17 QAP + 2 feet (neck optional). The v43 mesh differs -- "
-              "STOP and re-derive; nothing saved." % ",".join(missing))
+        error("ABORT generator did not produce required bodies: %s. A fresh v43 "
+              "generator run measured 15 bodies (hands+neck welded by MinBoneSize); "
+              "the accepted roster is those 15 generated + 3 Plan-B-created. A "
+              "required body missing here that is NOT on the Plan-B rows means the "
+              "mesh or the generator changed -- STOP and re-derive; nothing saved."
+              % ",".join(missing))
         return 4
     if extras:
         error("ABORT generator produced bodies the design does not describe: %s. "

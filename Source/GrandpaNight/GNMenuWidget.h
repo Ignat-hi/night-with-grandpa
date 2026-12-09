@@ -697,6 +697,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	int32 GetBuiltWidgetCount() const;
 
+	/** The settings page's scroll box, for the numeric scroll proof.
+	 *
+	 *  PageScroller is UPROPERTY(Transient) on this class's private state, and
+	 *  UE 5.9 Python REFUSES to read such a property -- "is protected and cannot
+	 *  be read" -- because PropertyAccessUtil::CanGetPropertyValue requires
+	 *  CPF_Edit | CPF_BlueprintVisible | CPF_BlueprintAssignable
+	 *  (PropertyAccessUtil.cpp:425-433, measured 2026-12-09 in the w18 E2 gate).
+	 *  That refusal silently cost the settings-bottom scroll proof
+	 *  (render_capture.py: get_scroll_offset vs get_scroll_offset_of_end is the
+	 *  w73 evidence), so this accessor is the seam.  Null until BuildTree has
+	 *  run. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	UScrollBox* GetPageScroller() const { return PageScroller; }
+
 	/** Ensures the widget tree exists and returns whether it does. See
 	 *  UGNMenuRowWidget::EnsureTree for why this is public and not Initialize. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
