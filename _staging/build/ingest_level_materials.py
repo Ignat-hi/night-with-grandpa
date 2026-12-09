@@ -250,6 +250,25 @@ def texture_object_name(tex):
     return name
 
 
+def sampler_type_for(texture_name):
+    """The MaterialSamplerType a TextureSampleParameter2D must declare for this texture.
+
+    MEASURED DEFECT, w19 editor wave 2026-12-10: every generated node left sampler_type at its
+    Color default, so PCD3D_SM6 refused all 14 LevelMats ("Sampler type is Color, should be
+    Normal / Linear Color for <texture>") and the engine substituted Default Material in game.
+    The mapping is by the texture asset's own name, lowercased.  Keep this mapping identical to
+    _staging/roadmap/w20/fix_levelmat_samplers.py and verify_levelmat_samplers.py.
+    """
+    enum = require_editor().MaterialSamplerType
+    name = str(texture_name).lower()
+    if "_normal" in name:
+        return enum.SAMPLERTYPE_NORMAL
+    if any(token in name for token in ("_metalness", "_roughness", "_ambientocclusion",
+                                       "_displacement", "_height")):
+        return enum.SAMPLERTYPE_LINEAR_COLOR
+    return enum.SAMPLERTYPE_COLOR
+
+
 # ---------------------------------------------------------------------------
 # 1.  THE UV RULE  (the load-bearing constant of this whole script)
 # ---------------------------------------------------------------------------
@@ -2244,6 +2263,8 @@ class Mat(object):
                                "deliver it" % (name or "<unnamed>"))
             return None
         setp(n, "texture", tex, "TextureSampleParameter2D")
+        setp(n, "sampler_type", sampler_type_for(texture_object_name(tex)),
+             "TextureSampleParameter2D")
         # The parameter name is a LABEL, not a second asset name.  It used to be
         # `name or ("T_%s" % tex.get_name())`, and get_name() is ALREADY T_Rust004_Color, so the
         # literal T_ doubled the prefix: <T_><T_>Rust004_Color is the FName a byte scan finds in 13 of

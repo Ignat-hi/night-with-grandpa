@@ -109,7 +109,17 @@ enum class EGNMenuPage : uint8
 	 *  which reads AGNCharacter::ControlLegend() - the table the pawn's own
 	 *  MapKey calls are written beside - so this screen cannot print a key the
 	 *  pawn does not listen for. */
-	Controls	UMETA(DisplayName = "Controls")
+	Controls	UMETA(DisplayName = "Controls"),
+	/** APPENDED, ordinal 5. The credits page: one text block from
+	 *  GNMenuCreditLines() and a Back row.
+	 *
+	 *  It is a page and not a section of the settings page for the same reason
+	 *  the objective and the legend ARE sections there: those sit under the page
+	 *  that owns the question they answer, and nobody opens Settings to find out
+	 *  who made the game. It is also not the main menu's section because the
+	 *  front page is three verbs and the title lockup, and a nine-line block
+	 *  under QUIT is read by every player who never asked for it. */
+	Credits		UMETA(DisplayName = "Credits")
 };
 
 /**
@@ -803,6 +813,15 @@ public:
 	 *  every page that does not carry one. GetContentHeight counts these. */
 	int32 GetControlsLegendLineCount() const { return ControlsLegendLineCount; }
 
+	/** The credits block as the Credits page drew it, or empty on any other
+	 *  page. Read from the widget, not from the table, so a page that forgot to
+	 *  render it is distinguishable from a table that exists. */
+	const FString& GetCreditsBody() const { return CreditsBody; }
+
+	/** How many lines the credits section took, heading included. Zero on every
+	 *  other page. */
+	int32 GetCreditsLineCount() const { return CreditsLineCount; }
+
 	/** The night's objective as the Pause page drew it, or empty on every other
 	 *  page. ⛔ THE TEXT IS NOT A SECOND COPY: it is
 	 *  UGNHudWidget::ObjectiveTextForLanguage's own string. The HUD states the
@@ -881,6 +900,13 @@ private:
 	 *  behaviour is exactly that. What the spec does not forbid is the player
 	 *  ASKING for it: this page is only on screen while the night is paused. */
 	void AddObjectiveSection();
+
+	/** The credits page's whole content above Back: a heading and one line per
+	 *  entry of GNMenuCreditLines(), built exactly like the controls legend
+	 *  (text blocks, not rows) so the page gains no focus stop. The text is not
+	 *  written here - the table is the single source, and the test compares the
+	 *  rendered block to that same table line by line. */
+	void AddCreditsSection();
 
 	/** Puts Slate's focus on the selected row, if there is one, this widget has
 	 *  an owning player, and the row has a cached Slate widget. Without a player
@@ -963,6 +989,12 @@ private:
 	FText ObjectiveLine;
 	int32 ObjectiveLineCount = 0;
 
+	/** The credits block as the Credits page drew it, and how many lines it took
+	 *  (heading included). Cleared by every RebuildRows, like the two above and
+	 *  for the same reason: a stale value would report another page's text. */
+	FString CreditsBody;
+	int32 CreditsLineCount = 0;
+
 	FGNMenuButtonPalette Palette;
 	/** UNCHANGED from the measured-correct value of 2026-09-30
 	 *  (0.02, 0.02, 0.03) at alpha 0.88, which sampled as #686872 and matched
@@ -1043,6 +1075,46 @@ GRANDPANIGHT_API FText GNMenuTextForScalar(EGNScalarKind Kind,
 /** The refusal sentence, read from EGNSettingBlocker's own DisplayName. */
 GRANDPANIGHT_API FText GNMenuTextForBlocker(EGNSettingBlocker Blocker,
 	EGNMenuLanguage Language = EGNMenuLanguage::English);
+
+/**
+ * One line of the credits page: the same sentence in both languages, and the
+ * provenance-register row it derives from.
+ *
+ * ⛔ RegisterRow IS NOT DECORATION. This project ships only CC0 and own-work
+ * assets (docs/topic/licensing-and-provenance.md §6.1, measured 2026-12-08:
+ * 672 `.uasset`, "0 Fab assets, 0 third-party-seller assets, 0 attribution
+ * obligations, 0 DO-NOT-SHIP"), so a credits screen that invented a studio, an
+ * author or a "special thanks" would be the one false string in the build.
+ * Every line names the register row that licenses it, the slug is unique
+ * across the table, and the test fails on an entry whose RegisterRow is empty
+ * - a line with no provenance is a line nobody measured. The slug -> document
+ * row -> citation mapping lives in `_staging/roadmap/w19_credits_receipt.md`
+ * §2, because the register is a document and not a code type.
+ */
+struct GRANDPANIGHT_API FGNCreditLine
+{
+	/** The sentence as an English player reads it. */
+	FString TextEn;
+
+	/** The same sentence in Russian. Equal to TextEn only for proper nouns
+	 *  (product and company names), which is why nothing here asserts that the
+	 *  two differ. */
+	FString TextRu;
+
+	/** The provenance-register row this line traces to, as a unique slug. */
+	FName RegisterRow;
+};
+
+/**
+ * The credits table, in reading order. The page renders this table and the test
+ * compares the RENDERED text back to THIS table - one list, so "the credits say
+ * something the register does not" is a red test rather than a review note.
+ *
+ * The strings are a PROPOSAL: GDD.md §10/§11 (`:208`, `:227`) name the roll
+ * ("Титры") and specify no wording, so every line is written from the measured
+ * register and is flagged for owner sign-off in the w19 receipt §2 and §6.
+ */
+GRANDPANIGHT_API const TArray<FGNCreditLine>& GNMenuCreditLines();
 
 /**
  * The value a discrete row shows.

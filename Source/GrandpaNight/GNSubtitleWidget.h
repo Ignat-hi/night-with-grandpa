@@ -21,11 +21,11 @@
 // was REFUTED
 // -----------------------------------------------------------------------------
 // UGNVoiceSubsystem streams its WAVs with FFileHelper::LoadFileToArray
-// (GNVoiceSubsystem.cpp:496) against FPaths::ProjectDir() / TEXT("Audio/Voice")
-// (the path is built at :358-359 and :533).
-// Config\DefaultGame.ini:70 stages that folder with the MANDATORY leading `..`:
+// (GNVoiceSubsystem.cpp:504) against FPaths::ProjectDir() / TEXT("Audio/Voice")
+// (the paths are built at :366-367 and :541-542; re-read 2026-12-09).
+// Config\DefaultGame.ini:116 stages that folder with the MANDATORY leading `..`:
 //     +DirectoriesToAlwaysStageAsNonUFS=(Path="../Audio/Voice")
-// The `..` is explained at DefaultGame.ini:34-51: `Audio/Voice` is resolved
+// The `..` is explained at DefaultGame.ini:65-86: `Audio/Voice` is resolved
 // relative to Content\, i.e. <Project>\Content\Audio\Voice, which does not
 // exist, and UAT logs only a warning and continues — a silent no-op that reads
 // like a fix. Do not "correct" the path by dropping the `..`; that is exactly

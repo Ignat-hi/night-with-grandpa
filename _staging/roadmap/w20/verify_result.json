@@ -1,0 +1,481 @@
+{
+  "bad": 0,
+  "load_failures": [],
+  "materials_expected": 14,
+  "materials_loaded": 14,
+  "missing_texture": 0,
+  "nodes": 53,
+  "records": [
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Ceiling",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_PaintedPlaster017_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_PaintedPlaster017_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_PaintedPlaster017_Roughness"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Courtyard",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Asphalt033_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Asphalt033_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Asphalt033_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Asphalt033_AmbientOcclusion"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Curtain_Fabric",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Fabric031_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Fabric031_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Fabric031_Roughness"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Floor",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Planks021_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Planks021_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Planks021_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Planks021_AmbientOcclusion"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Floor_Wet",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Planks021_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Planks021_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Planks021_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Planks021_AmbientOcclusion"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Metal",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Metal_Brass",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Metal_Painted",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Roof",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_CorrugatedSteel009_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_CorrugatedSteel009_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_CorrugatedSteel009_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_CorrugatedSteel009_AmbientOcclusion"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Walls",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_PaintedPlaster017_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_PaintedPlaster017_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_PaintedPlaster017_Roughness"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Well",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Bricks097_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Bricks097_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Bricks097_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Bricks097_AmbientOcclusion"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Home_Wood",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Planks021_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Planks021_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Planks021_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Planks021_AmbientOcclusion"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Tower_Concrete",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Plaster007_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Plaster007_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Plaster007_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Plaster007_AmbientOcclusion"
+        }
+      ]
+    },
+    {
+      "load_error": null,
+      "loaded": true,
+      "material": "M_Tower_Metal",
+      "nodes": [
+        {
+          "desired": "0",
+          "expr": 1,
+          "ok": true,
+          "sampler": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "desired": "3",
+          "expr": 2,
+          "ok": true,
+          "sampler": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "desired": "6",
+          "expr": 3,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "desired": "6",
+          "expr": 4,
+          "ok": true,
+          "sampler": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ]
+    }
+  ],
+  "script": "verify_levelmat_samplers.py",
+  "unreadable_materials": 0
+}

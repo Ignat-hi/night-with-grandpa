@@ -1,0 +1,305 @@
+{
+ "started": "2026-12-10 04:31:14",
+ "lane": "w19-pack-pie",
+ "stage": "level_frames",
+ "run_tag": "AFTER",
+ "map": "L_FactoryNight",
+ "out_dir": "E:\\GNight\\_staging\\roadmap\\w19\\level_frames",
+ "shot_w": 1280,
+ "shot_h": 720,
+ "eye_cm": 140.0,
+ "verdict": "PASS",
+ "preflight": {
+  "level_known": true,
+  "level": "L_FactoryNight",
+  "take_high_res_screenshot": true,
+  "EditorLevelLibrary.set_level_viewport_camera_info": true,
+  "LevelEditorSubsystem.set_level_viewport_camera_info": true,
+  "screenshot_dir_exists": true,
+  "screenshot_dir": "E:\\GNight\\Saved\\Screenshots",
+  "out_dir_ready": true,
+  "ok": true
+ },
+ "identity": {
+  "map": "L_FactoryNight",
+  "path": "/Game/GrandpaNight/Maps/L_FactoryNight",
+  "started": "2026-12-10 04:31:14",
+  "map_before": "L_ParkNight",
+  "reloaded": true,
+  "load": {
+   "ok": true,
+   "form": "load_level(path, LevelEditorUnsavedChangesPolicy.DISCARD)",
+   "want": "L_FactoryNight"
+  },
+  "load_mark": 503483,
+  "way1_current_level": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight:PersistentLevel",
+  "way1_short": "L_FactoryNight",
+  "way2_get_current_level_name": "L_FactoryNight",
+  "way2_short": "L_FactoryNight",
+  "world_has_get_map_name": false,
+  "way2b_world_get_map_name": null,
+  "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way 2 is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+  "way3_world_name": "L_FactoryNight",
+  "way3_short": "L_FactoryNight",
+  "way3_log_count": 0,
+  "way3_log_lines": [],
+  "actor_count": 227,
+  "actor_classes_top": [
+   [
+    "StaticMeshActor",
+    196
+   ],
+   [
+    "PointLight",
+    11
+   ],
+   [
+    "SpotLight",
+    6
+   ],
+   [
+    "PlayerStart",
+    2
+   ],
+   [
+    "DirectionalLight",
+    2
+   ],
+   [
+    "AudioVolume",
+    2
+   ],
+   [
+    "SkyAtmosphere",
+    1
+   ],
+   [
+    "SkyLight",
+    1
+   ],
+   [
+    "ExponentialHeightFog",
+    1
+   ],
+   [
+    "TargetPoint",
+    1
+   ]
+  ],
+  "way1_pass": true,
+  "way2_pass": true,
+  "way3_pass": true,
+  "pass": true,
+  "finished": "2026-12-10 04:31:15"
+ },
+ "triage": {
+  "script": {
+   "mark": 503483,
+   "window": "script",
+   "skipped_bytes": 0,
+   "counts": {
+    "loglevel": 0,
+    "logproperty": 0,
+    "warning": 1,
+    "error": 0,
+    "logpython": 1,
+    "load_corrected": 1,
+    "load_level_probe_regex": 0
+   },
+   "severity": {
+    "Warning": 0,
+    "Error": 0,
+    "Display": 0,
+    "other": 0
+   },
+   "lines": {
+    "loglevel": [],
+    "logproperty": [],
+    "warning": [
+     "[2026.12.09-23.31.14:873][  2]LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance"
+    ],
+    "error": [],
+    "logpython": [
+     "[2026.12.09-23.31.14:786][  2]LogPython: [w10a] === level frames: L_FactoryNight (run AFTER) rhi=rhi ==="
+    ]
+   },
+   "load_lines_corrected": [
+    "[2026.12.09-23.31.14:787][  2]Cmd: MAP LOAD FILE=\"../../../../../GNight/Content/GrandpaNight/Maps/L_FactoryNight.umap\" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4"
+   ],
+   "load_lines_level_probe_regex": []
+  },
+  "load": {
+   "mark": 503483,
+   "window": "load",
+   "skipped_bytes": 0,
+   "counts": {
+    "loglevel": 0,
+    "logproperty": 0,
+    "warning": 1,
+    "error": 0,
+    "logpython": 1,
+    "load_corrected": 1,
+    "load_level_probe_regex": 0
+   },
+   "severity": {
+    "Warning": 0,
+    "Error": 0,
+    "Display": 0,
+    "other": 0
+   },
+   "lines": {
+    "loglevel": [],
+    "logproperty": [],
+    "warning": [
+     "[2026.12.09-23.31.14:873][  2]LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance"
+    ],
+    "error": [],
+    "logpython": [
+     "[2026.12.09-23.31.14:786][  2]LogPython: [w10a] === level frames: L_FactoryNight (run AFTER) rhi=rhi ==="
+    ]
+   },
+   "load_lines_corrected": [
+    "[2026.12.09-23.31.14:787][  2]Cmd: MAP LOAD FILE=\"../../../../../GNight/Content/GrandpaNight/Maps/L_FactoryNight.umap\" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4"
+   ],
+   "load_lines_level_probe_regex": []
+  }
+ },
+ "frame": {
+  "ok": true,
+  "path": "E:\\GNight\\_staging\\roadmap\\w19\\level_frames\\AFTER_L_FactoryNight_playerstart.png",
+  "source_path": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\AFTER_L_FactoryNight_f5.png",
+  "bytes": 529933,
+  "requests_fired": 6,
+  "pngs_seen": 5,
+  "camera_source": "EditorLevelLibrary.set_level_viewport_camera_info",
+  "camera_loc": [
+   2100.0,
+   -2100.0,
+   340.0
+  ],
+  "camera_rot": {
+   "roll": 0.0,
+   "pitch": 0.0,
+   "yaw": 0.0
+  },
+  "playerstart": "PlayerStart_0",
+  "playerstart_loc": [
+   2100.0,
+   -2100.0,
+   200.0
+  ],
+  "playerstart_authored_pitch": 0.0,
+  "player_loc": null,
+  "player_note": "no PIE in this stage -- the authored PlayerStart is the stand-in for the player position",
+  "errors": []
+ },
+ "rotations": {
+  "actors_in_map": 227,
+  "scanned": 115,
+  "pitch_nonzero": [
+   {
+    "name": "SpotLight_0",
+    "label": "AAA_Task_00",
+    "class": "SpotLight",
+    "rot": {
+     "roll": -0.0,
+     "pitch": -62.0,
+     "yaw": 18.0
+    }
+   },
+   {
+    "name": "SpotLight_1",
+    "label": "AAA_Task_01",
+    "class": "SpotLight",
+    "rot": {
+     "roll": -0.0,
+     "pitch": -62.0,
+     "yaw": 18.0
+    }
+   },
+   {
+    "name": "SpotLight_2",
+    "label": "AAA_Task_02",
+    "class": "SpotLight",
+    "rot": {
+     "roll": -0.0,
+     "pitch": -62.0,
+     "yaw": 18.0
+    }
+   },
+   {
+    "name": "SpotLight_3",
+    "label": "AAA_Task_03",
+    "class": "SpotLight",
+    "rot": {
+     "roll": -0.0,
+     "pitch": -62.0,
+     "yaw": 18.0
+    }
+   },
+   {
+    "name": "SpotLight_4",
+    "label": "AAA_Task_04",
+    "class": "SpotLight",
+    "rot": {
+     "roll": -0.0,
+     "pitch": -62.0,
+     "yaw": 18.0
+    }
+   },
+   {
+    "name": "SpotLight_5",
+    "label": "AAA_Task_05",
+    "class": "SpotLight",
+    "rot": {
+     "roll": -0.0,
+     "pitch": -62.0,
+     "yaw": 18.0
+    }
+   }
+  ],
+  "intent": "pure yaw: art_pass_factory_v2.py:1476 builds (0.0, 0.0, yaw) and :1397/:1402 pass it POSITIONALLY into unreal.Rotator, whose positional order is (roll, pitch, yaw) -- so pitch must be 0",
+  "selected_by": "actor label starts 'AAA_' -- the factory art pass's LABEL_PRE (art_pass_factory_v2.py:148)",
+  "pitch_nonzero_count": 6,
+  "tolerance_deg": 0.5
+ },
+ "threat": null,
+ "saved_anything": false,
+ "rhi": "rhi",
+ "playerstarts": [
+  {
+   "name": "PlayerStart_0",
+   "label": "PS_Ignat",
+   "loc": [
+    2100.0,
+    -2100.0,
+    200.0
+   ],
+   "rot": {
+    "roll": 0.0,
+    "pitch": 0.0,
+    "yaw": 0.0
+   }
+  },
+  {
+   "name": "PlayerStart_1",
+   "label": "PS_Ignat_Factory",
+   "loc": [
+    5600.0,
+    -5600.0,
+    200.0
+   ],
+   "rot": {
+    "roll": 0.0,
+    "pitch": 0.0,
+    "yaw": 0.0
+   }
+  }
+ ],
+ "playerstart_census": 227,
+ "playerstart_choice_rule": "exact actor name PlayerStart_0",
+ "provenance_jsonl": "E:\\GNight\\_staging\\roadmap\\w19\\level_frames\\L_FactoryNight_provenance.jsonl",
+ "provenance_records": 2,
+ "verdict_reason": "instruments proven and frame written",
+ "finished": "2026-12-10 04:31:32"
+}

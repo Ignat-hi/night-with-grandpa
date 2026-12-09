@@ -803,6 +803,43 @@ int32 GNLoadingPhaseCount()
 	return Visible;
 }
 
+bool GNLoadingPhaseForLevelName(const FString& CleanLevelName, EGNLoadingScreenPhase& OutPhase)
+{
+	// ONE TABLE, so the level names and the phases cannot drift apart, and so the
+	// mapping is total over the four authored nights rather than four ifs that a
+	// fifth level could quietly fall between. The names are the maps' own clean
+	// file names (Content/GrandpaNight/Maps/L_*.umap), which is the fact
+	// UGameplayStatics::GetCurrentLevelName(..., true) reports and the one
+	// AGrandpaNightGameMode::BeginPlay stores.
+	struct FNightName
+	{
+		const TCHAR* CleanName;
+		EGNLoadingScreenPhase Phase;
+	};
+	static const FNightName Nights[] =
+	{
+		{ TEXT("L_ParkNight"),    EGNLoadingScreenPhase::Park },
+		{ TEXT("L_FactoryNight"), EGNLoadingScreenPhase::Factory },
+		{ TEXT("L_TowerNight"),   EGNLoadingScreenPhase::Tower },
+		{ TEXT("L_HomeDawn"),     EGNLoadingScreenPhase::Home },
+	};
+
+	for (const FNightName& Night : Nights)
+	{
+		if (CleanLevelName.Equals(Night.CleanName, ESearchCase::IgnoreCase))
+		{
+			OutPhase = Night.Phase;
+			return true;
+		}
+	}
+
+	// ⛔ NO DEFAULT PHASE. Defaulting an unknown level to Park would put "Black
+	// Pond" on the hero line of a screen the player is looking at while entering
+	// somewhere else - the exact class of lie this whole file is written against.
+	// The caller gets false and shows nothing.
+	return false;
+}
+
 // ===========================================================================
 // CONSTRUCTION AND THE SELF-HEAL
 // ===========================================================================
@@ -1512,6 +1549,12 @@ bool UGNLoadingScreen::BeginLoadForArea(EGNLoadingScreenPhase InPhase, const FSo
 	// same reason AdvancePhase resets it - and a caller that removed the screen on
 	// a stale CanDismissNow would never see the new area at all.
 	SecondsInState = 0.0f;
+	// ⛔ THE SCREEN HAS NOW BEEN ASKED. Set before the null-path return below, so
+	// "asked and refused" is distinguishable from "never asked" - they have
+	// different dismissal rules, and CanDismissNow reads this. Without it, a
+	// refused load is NoSource forever AND dismissible never, which is the
+	// soft-lock the wiring recipe in the header now spells out.
+	bLoadAttempted = true;
 
 	// NO SOURCE IS A REAL OUTCOME, so it is handled as one. A null path is a legal
 	// call from a caller that has not decided what to stream yet, and
@@ -1613,6 +1656,13 @@ EGNLoadingScreenPhase UGNLoadingScreen::AdvancePhase()
 	// down in its first frame, which is the stutter defect the dwell exists to
 	// prevent, reintroduced through the reset path.
 	SecondsInState = 0.0f;
+	// ⛔ AND THE REFUSAL FACT RESETS WITH IT. The new area has not been attempted
+	// yet, so carrying bLoadAttempted across would make the next area's screen
+	// dismissible through the refusal arm before anything had been asked for it -
+	// the new area's screen would come down in its first frame, which is the
+	// stutter defect the dwell exists to prevent. Same reasoning as the clock
+	// reset above, applied to the flag that gates the other arm.
+	bLoadAttempted = false;
 	ApplyState();
 	return Phase;
 }
@@ -1867,24 +1917,44 @@ float UGNLoadingScreen::GetCompletionDwellRemaining() const
 
 bool UGNLoadingScreen::CanDismissNow() const
 {
-	// TWO CONJUNCTS, and both are load-bearing.
+	// TWO ARMS, and both are load-bearing.
 	//
-	// The first makes it impossible to dismiss a screen mid-load: while the engine
-	// still reports streaming, this is false no matter what the dwell says, so a
-	// caller cannot tear the screen down over a loaded area and leave the player
-	// looking at a frozen world.
+	// THE COMPLETION ARM makes it impossible to dismiss a screen mid-load: while
+	// the engine still reports streaming, this is false no matter what the dwell
+	// says, so a caller cannot tear the screen down over a loaded area and leave
+	// the player looking at a frozen world. It is also the AAA defect the brief
+	// names - a screen that vanishes on the frame the bar fills reads as a
+	// stutter, because "it ended" and "something broke" arrive as the same event.
 	//
-	// The second is the AAA defect the brief names - a screen that vanishes on the
-	// frame the bar fills reads as a stutter, because "it ended" and "something
-	// broke" arrive as the same event.
+	// ⛔ THE REFUSAL ARM, and it is a fix rather than a convenience. Complete is
+	// refused without a real handle (SetProgressState), so a screen whose
+	// BeginLoadForArea() returned false - a null path, or no AssetManager - can
+	// NEVER satisfy the completion arm, and that refusal is a reachable, documented
+	// outcome rather than a thought experiment. Without this arm the state the
+	// class calls honest, "no load in flight", is permanently non-dismissible, and
+	// a flow that follows the header's wiring recipe soft-locks the moment it is
+	// finally wired up. The screen has been ASKED and the answer was no, so it owes
+	// the same minimum dwell and nothing more.
+	//
+	// A screen that was never asked for a load satisfies neither arm: there is no
+	// flow that owns it and nothing it could be waiting for.
 	//
 	// ⛔ AND IT IS NOT A SELF-DESTRUCT. This function does not remove the screen,
 	// and nothing in this class calls RemoveFromParent. Teardown belongs to
 	// whoever owns the flow; a widget that removed itself would be guessing at its
 	// own lifetime, and this screen's contract is that it is safe to construct and
 	// never call.
-	return (ProgressState == EGNLoadingProgressState::Complete)
+	const bool bCompleteAndHeld =
+		(ProgressState == EGNLoadingProgressState::Complete)
 		&& (GetCompletionDwellRemaining() <= 0.0f);
+	// SecondsInState is reset by BeginLoadForArea (cpp:1514) and by AdvancePhase
+	// (cpp:1621), and AdvanceDwell clamps a negative delta to zero (cpp:1867), so
+	// the refusal arm inherits a live, monotone clock with no new timing.
+	const bool bRefusedAndHeld =
+		(ProgressState == EGNLoadingProgressState::NoSource)
+		&& bLoadAttempted
+		&& (SecondsInState >= FMath::Max(0.0f, MinimumDwellSeconds));
+	return bCompleteAndHeld || bRefusedAndHeld;
 }
 
 // ===========================================================================

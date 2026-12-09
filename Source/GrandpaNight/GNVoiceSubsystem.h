@@ -7,7 +7,8 @@
 // grandpa_01_ru is the procedurally-synthesised "тс-с-с" gesture, because no
 // TTS renders a hush correctly. The superseded XTTS-v2 baseline (CPML) is
 // archived at Audio/Voice_Upgrade/_archive_xttsv2_cpml_20260928/.
-// Audio/Voice/silero_backup/ is a THIRD, older pack — the render reference
+// Audio/Archive/silero_backup/ (moved out of Audio/Voice/ on 2026-10-04, so
+// packaging no longer stages it) is a THIRD, older pack — the render reference
 // every TTS was cut against — and is not a backup of the shipped one.
 // See Audio/Voice/PACK_PROVENANCE.md.
 

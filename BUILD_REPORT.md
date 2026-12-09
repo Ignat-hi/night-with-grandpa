@@ -1,5 +1,188 @@
 # BUILD REPORT — NightWithGrandpa (UE **5.8.3** historical · **5.9** at HEAD since `ce1fa9e`)
 
+> ## SESSION RECORD OF 2026-12-09 (w18 wave · release · merged build+suite; W19 open) — ⛔ **CURRENT: supersedes the W17 block below on status and on every count. The W17 block is kept in full, untouched, as the state it described.**
+>
+> **Nature of this pass.** Docs lane `docs-build-report`: read-only except this file and its own
+> receipt (`_staging/roadmap/w19_build_report_receipt.md`). No compiler, no UBT, no editor and no
+> suite run were performed by this lane. Every number below is quoted from `docs/ROADMAP.md` §2 /
+> §3.2 / §4 / §5 (truth-folded 2026-12-09) and the receipts those rows cite; the load-bearing lines
+> — the cook logs, the editor build, the lint receipt, both merged-suite runners and their log
+> copies, the parent commit's counts, and the `_ship\W18` artefact sizes — were re-read or
+> re-measured in this session, and each row says so.
+>
+> ### The release — `_ship\W18` is the current archive (recook attempt 3)
+>
+> ROADMAP §2's own words: **"THE RECOOK LANDED 2026-12-09 — `_ship\W18` is the current archive.
+> `BUILD SUCCESSFUL`, `EXITCODE=0`, attempt 3 ran 17:30:34→18:08:54 local (`BuildCookRun time:
+> 2299.17 s` …)"**. Re-read this session: `_staging/roadmap/w10a/cook_w10a_Shipping.log:2722`
+> `BUILD SUCCESSFUL`, `:2725` `EXITCODE=0 at 2026-12-09T18:08:54.8683732+05:00`; `:36` is the
+> cooker line and it carries **both** switches — `-DDC=(ProjectPak,InstalledProjectPak,
+> InstalledEnginePak,EnterprisePak,InstalledLocal)` and `-SkipZenStore`; wrapper
+> `_staging/w18_cook_w3.log:122` `cook EXITCODE=0`, `:136` `RESULT cook=ok artifacts=ok
+> smoke_alive=True menu_lines=0`.
+>
+> **The two host failures those switches fixed — attempts 1 and 2, exit 25 each.** ROADMAP §4
+> records both as environmental; the fix in both cases was on the cook command line, never in
+> `Source/` or `Content/`:
+> 1. **Attempt 1** (16:57-17:00, `_staging/w18_cook_w1.log`) — UAT's own `-build` stage SUCCEEDED,
+>    then the cook's `UnrealEditor-Cmd` died at boot: `Fatal error: [DerivedDataCacheFactory.cpp]
+>    [Line: 357] Unable to use cache graph 'Installed' because it has no writable nodes available`,
+>    after `ZenLocal: Unable to reach ZenServer HTTP service at [::1]`. **Exit 25**
+>    (`Error_UnknownCookFailure`); both artefacts MISSING. Cause, per ROADMAP: the Installed
+>    graph's only writable nodes are Zen, and **the host's IPv6 loopback stack is down** (`ping -6
+>    ::1` → `General failure`, 100 % loss; measured 2026-12-09) — the same host defect the editor
+>    lanes hit. Fix: `-AdditionalCookerOptions=-DDC=(ProjectPak,InstalledProjectPak,
+>    InstalledEnginePak,EnterprisePak,InstalledLocal)`, the graph list every passing editor run
+>    already used — PAK nodes still serve the prebuilt engine shader cache, no Zen, no IPv6.
+> 2. **Attempt 2** (17:11-17:12, `_staging/w18_cook_w2.log`) — the DDC fatal was gone and the
+>    **full cook** died in the pak stage at `ZenStoreWriter.cpp:497` `Failed to delete oplog on the
+>    ZenServer`: the IoStore writer talks to the auto-launched ZenServer at `[::1]:8558`. **Exit
+>    25.** Fix: add `-SkipZenStore` — a real cooker switch (ROADMAP cites
+>    `E:\fortnite\UE_5.9\Engine\Source\Editor\UnrealEd\Private\Commandlets\CookCommandlet.cpp:474`,
+>    `!Switches.Contains(TEXT("SkipZenStore")) && (…)`), which drops
+>    `ECookByTheBookOptions::ZenStore` and cooks IoStore locally, the engine's own supported legacy
+>    path (`CopyBuildToStagingDirectory.Automation.cs:6565`). ⛔ **`au.compression.AsyncCompression=0`
+>    was measured NOT to be the fix** for a related crash band — it was already applied and the
+>    crash still occurred; it is retained only as a serialiser, with that status in its comment.
+> 3. **Attempt 3** — both switches on the cooker line; `BUILD SUCCESSFUL`, `EXITCODE=0`,
+>    `BuildCookRun time: 2299.17 s`.
+>
+> **Artefacts, re-measured on disk this session (all match ROADMAP §2):** launcher
+> `_ship/W18/Windows/GrandpaNight.exe` **174 080 B**; staged
+> `…/NightWithGrandpa/Binaries/Win64/GrandpaNight-Win64-Shipping.exe` **191 000 064 B**, sha256
+> `a47b7fe91d702ae732a78e332784c614756a153b71ddfa5090b51d3d7ba2e99f` — **byte-identical to the
+> built `Binaries/Win64/GrandpaNight-Win64-Shipping.exe`** (same hash, measured here);
+> `pakchunk0-Windows.pak` **12 544 539 B**; `.ucas` **737 215 904 B** / `.utoc` **507 016 B**; all
+> four map names grep **1 hit each** in the `.utoc` (measured here). ROADMAP §2 also records the
+> pak sha256 `236f06d3…9bb7d` and the launcher sha256 `dafbe108…e3f25`.
+> ⛔ **What the release does NOT prove: a packaged NIGHT over `_ship\W18`.** The packaged smoke is
+> `alive_after_60s=True`, `menu_lines=0`, window title empty, abslog absent (Shipping compiles
+> logging out → `UNVERIFIED`, not a failure) — the launcher starts, survives 60 s and owns a GUI
+> subsystem, nothing more. Driving a night needs the w92 desktop-use pattern and is **owed**. The
+> 2026-12-07 waypoint `_ship\Roadmap` is superseded and **must not ship**.
+>
+> ### The merged build + suite at HEAD `820b5bf` — green, and suite-neutral
+>
+> **Tree identity, measured here:** `git diff --stat 6950778..820b5bf` touches **7 files, all under
+> `_staging/`** (`run_suite.ps1` +10 and the receipts/log copies) and **0 files under `Source/`,
+> `Config/` or `Content/`** — so the counts measured on the merged w18 tree are `820b5bf`'s counts.
+>
+> **Editor build:** `_staging/w18_build_editor_w1.log:178` `Result: Succeeded` (re-read here); the
+> log opens on the clang-tidy gate (`:2` `=== clang-tidy lint gate ===`), whose receipt is
+> `_staging/lint/lint_report.txt`.
+> **Lint gate:** `_staging/lint/lint_report.txt:3-4` `GeneratedUtc: 2026-12-09T11:44:31.1880770Z` /
+> `Verdict: PASS`, `:6` `Findings: 0`, `:7` `OutOfScope: 0`, `:18` `FilesLinted: 73` (of `:17`
+> `SourceFiles: 73`), `:19` `ResponseFiles: 184` — **PASS, 0 findings, 73 TUs**, re-read here.
+> **Suite — both populations, each counted from its own `Test Completed` lines, never paired:**
+> `-nullrhi` **356 found / 355 Success / 1 Fail, MISSING 0** — runner
+> `_staging/w18merged_nullrhi_runner2.log:27-34` reads `found 356 / verdict 356 (Success 355 +
+> Fail 1) / no verdict 0 / MISSING 0`; log copy `_staging/testrun_w18merged_nullrhi.log.copy`
+> banner `:2842` `Found 356 automation tests based on 'GrandpaNight+NightWithGrandpa'`, the only
+> red `:5792`. RHI **363 found / 362 Success / 1 Fail, MISSING 0** — runner
+> `_staging/w18merged_rhi_runner2.log:43-50`, copy `_staging/testrun_w18merged_rhi.log.copy`
+> banner `:3646`, only red `:6637`. The one red in each is the documented by-design
+> `NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`.
+> **Suite-neutral, checked against the parent's own files:** both counts are **equal to HEAD
+> `29ec890`'s exactly** — re-counted here from
+> `_staging/testrun_w20final_nullrhi_nullrhi.log.copy` (`:2875` `Found 356`; 355
+> `Result={Success}` + 1 `Result={Fail}`) and `_staging/testrun_w20final_rhi_rhi.log.copy`
+> (`:3636` `Found 363`; 362 + 1). The honest statement is **"the merged tree measures the same
+> suite as its parent"**, not "+45 tests": the w17/w20 expected-test arithmetic had already landed
+> in the waves that produced those counts. ⛔ **The 363−356 gap is the render roster, absent from
+> `-nullrhi`, not skipped; never pair the two populations.**
+> **One environment fatal precedes the green run and is kept, not smoothed:** attempt 1 measured
+> **zero on both populations (exit 3 EMPTY)** because the editor died ~35 s in at
+> `DerivedDataCacheFactory.cpp:357` — ZenLocal unreachable at `[::1]`
+> (`_staging/testrun_w18merged_nullrhi_ddcfatal.log.copy:1419-1430`, re-read here), the same
+> IPv6/Zen host defect as cook attempt 1. Fixed by adding the `-DDC=(…)` graph to
+> `_staging/run_suite.ps1` (+10 lines). A zero from a dead editor is not a test result.
+>
+> ### Wave outcomes that closed product gaps
+>
+> **P1-3 staged hold (w17; carried into w18).** `AGNThreat::BeginStagedHold` / `EndStagedHold`
+> (`GNThreat.h:219` / `:225`; impl `GNThreat.cpp:1547` / `:1594`),
+> `AGrandpaNightGameMode::StageThreatForCutscene` / `ReleaseStagedThreat`
+> (`GrandpaNightGameMode.h:1381` / `:1385`), `CS03StageMark(624.0f, 1197.0f, 348.2f)` with yaw
+> −50.8 and `CS03DawnName = "CS_03_Dawn"` (`GrandpaNightGameMode.cpp:1083-1099`); **4 tests + 9
+> sabotage recipes** (A1 + 8, all predictions at lane time — ROADMAP §7). The semantics are
+> pause-don't-hide: perception is deactivated **and** a `bStagedHold` term gates
+> `OnPerceptionUpdated`, because `UAIPerceptionComponent::Deactivate` alone leaves the listener
+> registered on this engine. Receipt `_staging/roadmap/w17_gameplay_receipt.md`.
+>
+> **P1-3 HOOD beat (w18 E3) — authored, played and render-proven; the LIGHT fallback is not
+> needed.** E3A: `GN_TurnHeadBack` exists on `GN_Grandpa_Skeleton` with a live `head` track and **3
+> authored keys** — `set_bone_track_keys('head', 3 keys) -> True`, `save_loaded_asset -> True`,
+> disk scan `{'bytes': 9888, 'tok_head': 1}`. E3P: the real product path (`gn.night.autoplay` →
+> endpoint auto-cue → staged hold `seen=True after 0.0s`), `play_animation(GN_TurnHeadBack) -> None
+> on mesh CharacterMesh0`, 4K frame 4 594 969 B. The content verdict is a **comparison against a
+> neutral control**, not an assertion: at the identical head crop box `(1030,470,440,440)` the
+> tilted frame shows "skin brow band clearly exposed above the eyes" and "two round white
+> pupil-less eyes, fully visible", while the neutral frame shows "hood front rim sits AT the brow
+> line" and "narrow light slits". Frames `_staging/shots/w18/hood_gate_cs03_station_4k.png` /
+> `hood_gate_cs03_neutral_4k.png` (neutral 4 544 361 B). Receipt
+> `_staging/roadmap/w18/w18_wave_receipt.md` §E3. ⚠ Two false greens are preserved in that
+> receipt (attempt 3 passed on `add_bone_curve`'s 31 identity defaults; attempt 4 read the model's
+> frame count instead of the track's 3 keys) — the gate was hardened to require `keys == 3` before
+> it was allowed to pass. ⛔ Scope: the clip is a 1.0 s 3-key tilt whose 28° key sits at t=0.5 s,
+> so it must be **played** at the beat; nothing yet wires it into `CS_FINALE` shot 3, and the
+> credits screen / explicit skip is still owed.
+>
+> **P1-9 PhysicsAsset (w18 E4) — CLOSED: `GN_Grandpa_v43_PhysicsAsset` exists with 18 bodies / 17
+> constraints, read back in a fresh process.** E4W: `MESH height=181.865129 cm capsule=196.000
+> S=1.077722 table_S=1.077722 drift=0.000000 PASS` (S derived in-process, not inherited), `APPLY
+> via=batch/list passed=True shaped=18 emptied=0 created=3 missing_required=0`, `VERIFY PASS
+> bodies=18 constraints=17`, `SAVED asset=…/GN_Grandpa_v43_PhysicsAsset ok=True`; the mesh's
+> physics-asset link moved (`linked=True`) and the E1 cloth repair survived (`cloth=3`, unchanged
+> from the before-line). E4R: fresh editor process, `RESULT rc=0 READBACK-PASS`. ⛔ **The design's
+> "17 required QAP bodies" premise was refuted by measurement, and this is the part worth
+> keeping:** attempt 1 aborted correctly with `ROSTER bodies=15 … neck=absent` and `ABORT generator
+> did not produce required bodies: hand_L,hand_R … nothing saved`, because the hands are welded by
+> the same `MinBoneSize=20` rule that welded the neck; the two hands were re-derived onto the
+> neck's Plan-B path, giving **15 generated + 3 created = 18 bodies / 17 constraints**. Receipt
+> `w18_wave_receipt.md` §E4. ⚠ Still open: the `GN_Endoskeleton` collision-profile line in
+> `Config/` and the `GNThreat.cpp` profile-name flip — `CharacterMesh` remains `QueryOnly` and
+> would still ignore the player.
+>
+> **The rest of w18, each gate from its own log (ROADMAP §5 W18 row):** E2 render gates PASS —
+> `UMG front-end=4/4 (scroll_proof=True) hud=4/4`, closing the settings-bottom scroll proof and
+> the loading-screen capture P0-2 listed as owed (frames
+> `_staging/shots/w18/{menu_main_win,menu_settings_bottom_win,loading_screen_win}.png`; the loading
+> frame is **captured, not yet judged** by native `Read`); E5 four stinger MetaSounds saved +
+> wave-bound, fresh-process read 4/4, footstep inputs **recorded NOT delivered**; E6 physmat
+> `SLOT_DUMP VERDICT: PASS … physmat=4/4 problems=0` after an instrument fix; E7 `ROTATORS PASS
+> ok=13 bad=0` and tower nav re-measured `tested=441 on_mesh=0` at z=1050 with an explicit
+> `query_extent=300`; E8 carousel audio `accepted=64 refused=0 postcheck=6/6`,
+> `carousel_found=3/3`, after a four-run native crash band (pass requires a warmed DDC;
+> `au.compression.AsyncCompression=0` refuted as the fix); E9 park carousel anchor written to
+> `StaticMeshActor_9`, saved and re-read in a new process (`changed=False save=not needed`).
+> Receipt `_staging/roadmap/w18/w18_wave_receipt.md`.
+>
+> ⛔ **Still owed after the wave (ROADMAP §5/§6.4, each with the measurement that would close
+> it):** a packaged **night** over `_ship\W18`; a PIE night resolving `Carousel_Running` with the
+> anchor live; the CS_03 **eyes count** (E3P shot one frame per attempt, not every unique frame of
+> the 11 s cut); the MetaSound **footstep input contract**; a native-`Read` verdict on
+> `loading_screen_win.png`; the `GN_Endoskeleton` profile line; a human listen.
+>
+> ### W19 open state — the counts above do NOT certify the current working tree
+>
+> Measured in this session by `git status --short`, at HEAD `820b5bf` (2026-12-09 19:09:19 +0500,
+> "w18 follow-up: final Shipping recook lands (attempt 3, SkipZenStore+DDC), merged suite
+> receipts"): the working tree carries uncommitted edits under `Source/` —
+> `GNLoadingScreen.{h,cpp}` + `Tests/GNLoadingScreenTests.cpp` (loading-hardening),
+> `GNDifficultyProfile.{h,cpp}` + `Tests/GNDifficultyTests.cpp` (difficulty), the new
+> `Tests/GNSubtitleWidgetTests.cpp` (subtitle-widget tests), plus `GNThreat.{h,cpp}` and
+> `GNGameUserSettings.{h,cpp}`. ⛔ **The W19 build and suite are pending: no build or suite receipt
+> for this working tree exists, and the merged run measured the `820b5bf` tree.** So
+> **356/355/1 and 363/362/1 certify the merged w18 tree, not this working tree** — the next
+> merged build+suite lane must re-count from its own logs' `Test Completed` lines. This is the
+> same scope rule the W17 block
+> below states for itself. Also uncommitted outside `Source/`, as measured: `README.md`,
+> `docs/ROADMAP.md` and `_staging/lint/lint_report.*` — docs/lint files, not a source claim.
+>
+> **Done criteria for this block:** every number traces to a `file:line` re-read in this session
+> or to a receipt ROADMAP cites; no suite count is quoted from memory; the W17 block below is left
+> untouched as history.
+
 > ## W17 IMPLEMENTATION WAVE — 2026-12-08 (working tree, **no build, no suite, no editor for the source lanes**)
 >
 > **Nature of this block.** Folded by the docs-integration lane from the w17 lane receipts. Nine
@@ -2591,6 +2774,7 @@ numbers given.
 | **2026-10-04 (late, 14:23→15:23)** | top block | **Sixty-four commits.** ⛔ **Two Shipping breaks found, both invisible to every Editor build, both fixed** — `UnrealEd` deleted (it never needed to be there) and the one unguarded test file guarded, with a **discriminating** module-boundary gate. ⛔ **The eye gate's three instrument faults separated**: a paused clock (20+ runs), a band only a **spatially flat** patch can satisfy (0.378 on a 60×60 two-eye patch whose nested eye core read **0.003**), and a wrong aim. **v43 shipped** and both face defects are gone by eye. **Camera cuts on all three cutscenes**, and the counter that could not see them. **Cloth authored into nothing** — `Build()` succeeded on an empty collection. Suite is **206/197-9** `-nullrhi` and **212/203-9** RHI | ⛔ **the 179/184 pair is RETIRED**; ⛔ **four LTO census figures moved** (1 161→**1 162** `.obj`, 11→**12** project objects, 101→**113** `.rsp`, 6→**11** Editor-link objects); ⛔ **the Editor DLL rotated twice inside this pass**; ⛔ **and four of its figures moved AGAIN within six hours** — see the block above |
 | **2026-10-04 (21:34, evening)** | **top block (this pass)** | **Seventy-three commits.** ⛔ **Suite re-derived in both populations and the reds are now NAMED: 207/203/4 `-nullrhi`, 213/209/4 RHI**, four identical failures, and the 6 render tests proven **absent** (not skipped) by a set difference whose reverse is empty. 🚨 **A failed run that looks like a receipt** — `testrun_clothrender_rhi.log` announces `Found 213`, completes 117, and carries **zero** `TEST COMPLETE` markers. ⛔ **LTO REFUTED and re-measured: four more census figures moved** (1 162→**1 165** `.obj`, 12→**15** project objects, 113→**114** `.rsp`, and the Editor link's `UnrealEditor-*.lib` count is **31** — which is where "22" lived). ⛔ **The newest `.exe` post-dates every Shipping build log**, so binary and receipt cannot be paired. 🔒 `BP_Threat` re-hashed, unchanged. 🔊 **The audio caps are both 32** and the config now says *why* at `:629-646`. 🧭 **Tower "UNVERIFIED" retracted a second time — the brief repeated a retired retraction.** 👁 **THE RENDER GATE RUN FIRST-HAND: four screens, and `Back` is below the fold on a page whose two `Back` tests are green** | ✅ the retractions survive · ⚠ **the figures are superseded by the blocks above** |
 | **2026-12-08** | **top block (newest)** | **Editor wave + gate lane + docs integration.** ✅ **P0-2 DELIVERED on 5.9**: a **360.010 s** PIE night on `L_ParkNight` with the authored pawn and an evasive driver (`move_ticks=28465 sprint_ticks=8526 idle_ticks=0 min_dist_cm=336.3`), both beats vs a **moving** threat (4 628.8 / 3 124.4 cm), `Stalk`/`Charge` observed live at 82.4 / 58.1 s, `mirrored_events=7`; run 1 (threat frozen, 60/60 projections failed) kept as a degenerate-win history. Stage A: four levels load (314/227/108/51 actors); navmesh park 441/441 · tower 441/441 · home 418/441, islands 1 at 44/196; tower bake-band answered; menu + settings-top renders PASS by `Read`, settings-bottom + loading screen NOT PROVEN. ⛔ **Blocked, nothing written:** PhysicsAsset editor phase **rc=4** (5.9 `SkeletalBodySetups` not Python-reachable → Plan B-C++ needs research); level-materials `--real` (dry preflight **13 failures**, 47 objs vs 34 tabled). Unitsfix reimport **not owed** — the live chain already measures scale 1.0 / 181.8651 cm. Gate lane closed **302/301/1** `-nullrhi` and **309/308/1** RHI, 43 arms / 41 red / **0 unproven**, final build lint PASS. Release stays a **WAYPOINT** — recook in progress | ✅ current · ⚠ release row moves only on the recook receipt |
+| **2026-12-09** | **top block (newest)** | **w18 wave + release.** Nine stage lanes (E2-E9) through one bounded editor process each; merged build+suite at `820b5bf`: Editor `Result: Succeeded`, lint **PASS 0 findings / 73 TUs**, `-nullrhi` **356/355/1** and RHI **363/362/1**, MISSING 0, both **equal to HEAD `29ec890` exactly** (suite-neutral). Final Shipping recook **landed**: `_ship\W18`, `BUILD SUCCESSFUL` / `EXITCODE=0`, attempt 3; attempts 1/2 **exit 25** on the IPv6-down Zen graph, fixed by `-DDC=(…)` + `-SkipZenStore`. Closed by measurement: PhysicsAsset **18 bodies / 17 constraints** (fresh-process `READBACK-PASS`, design's 17-body premise refuted), HOOD beat authored + played + judged against a neutral control, carousel audio + park anchor, physmat 4/4, settings-bottom scroll proof, loading-screen capture. ⛔ **W19 lanes are editing `Source/` uncommitted — the counts do not certify the working tree; build+suite pending.** | ⚠ the release's packaged-night run and the CS_03 eyes count are still owed; W19 pending |
 
 ---
 

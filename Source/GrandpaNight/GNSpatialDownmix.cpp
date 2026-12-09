@@ -10,9 +10,11 @@
 #include "AudioDeviceManager.h"
 #include "AudioMixerBlueprintLibrary.h"
 #include "AudioMixerDevice.h"
+#include "AudioMixerSubmix.h"
 #include "DSP/Dsp.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "GNLog.h"
 #include "HAL/Platform.h"
 #include "Math/UnrealMathUtility.h"
 #include "Sound/SoundSubmix.h"
@@ -80,6 +82,20 @@ namespace GNPrivate
 	TAtomic<float> GCrossoverHz{ DefaultCrossoverHz };
 	TAtomic<float> GIldDb{ DefaultIldDb };
 	TAtomic<uint32> GRevision{ 0 };
+
+	/** The last AttachToMasterSubmix verdict, so the caller's log line and the debug
+	 *  overlay can print what actually happened instead of re-deriving it. */
+	TAtomic<uint8> GLastAttachOutcome{ static_cast<uint8>(EGNSpatialAttachOutcome::NotAttempted) };
+
+	EGNSpatialAttachOutcome LoadAttachOutcome()
+	{
+		return static_cast<EGNSpatialAttachOutcome>(GLastAttachOutcome.Load());
+	}
+
+	void RecordAttachOutcome(EGNSpatialAttachOutcome Outcome)
+	{
+		GLastAttachOutcome.Store(static_cast<uint8>(Outcome));
+	}
 
 	EGNOutputMode LoadMode()
 	{
@@ -178,30 +194,56 @@ EGNOutputMode FGNDownmixMatrix::ResolveMode(EGNOutputMode Mode, int32 DeviceChan
 	return EGNOutputMode::Surround71;
 }
 
-bool FGNDownmixMatrix::IsBypass(EGNOutputMode Mode, int32 SubmixChannels, int32 DeviceChannels)
+EGNStageStatus FGNDownmixMatrix::GetStageStatus(EGNOutputMode Mode, int32 SubmixChannels, int32 DeviceChannels)
 {
-	if (Mode == EGNOutputMode::BypassPassthrough)
-	{
-		return true;
-	}
-
-	// THE CHANNEL CROSSOVER. False — i.e. actually fold — only when the device is
-	// strictly narrower than the submix. A 7.1.4 device therefore takes a bit-exact
-	// copy and the kernel's DSP state is never even advanced.
+	// THE CHANNEL CROSSOVER. Active — i.e. the DSP actually folds — only when the
+	// device is strictly narrower than the submix. A 7.1.4 device therefore takes
+	// a bit-exact copy and the kernel's DSP state is never even advanced.
 	//
 	// ⚠ THIS IS THE RULE THAT MAKES THE WHOLE STAGE A NO-OP ON THIS PROJECT'S
-	// HARDWARE, and it is recorded here rather than changed, because changing it is
-	// a product decision. The engine slaves the submix width to the device width
-	// (FMixerSubmix::NumChannels, AudioMixerSubmix.cpp:1338-1341, :466), so
-	// SubmixChannels == DeviceChannels on every block and this comparison is
-	// always true. The kernel is therefore reached only through an explicit
-	// BypassPassthrough check — never for DSP. The two ways out, if the owner wants
-	// the fold audible: (a) delete the channel crossover and always process
-	// (removes the "bit-exact on a wide device" property), or (b) force the submix
-	// to a fixed 8 channels independent of the endpoint (needs a submix asset /
-	// engine setting, and makes NumChannels != NumDeviceChannels). Neither is
-	// taken here; the w99 RV13-1 decision is report-only.
-	return DeviceChannels >= SubmixChannels;
+	// HARDWARE. The engine slaves the submix width to the device width
+	// (FMixerSubmix::NumChannels = MixerDevice->GetNumDeviceChannels(),
+	// AudioMixerSubmix.cpp:473/:487/:1347-1350), and fills the block from that
+	// same value (:1589-1590, :1938), so SubmixChannels == DeviceChannels on every
+	// block: InertEngineWidth. The stage is documented and TESTED as dormant
+	// (Tests/GNSpatialDownmixTests.cpp) rather than silently pretending. The two
+	// ways out, if the owner ever wants the fold audible: (a) delete the channel
+	// crossover and always process (removes the "bit-exact on a wide device"
+	// property), or (b) force the submix to a fixed 8 channels independent of the
+	// endpoint (needs a submix asset / engine setting, and makes NumChannels !=
+	// NumDeviceChannels). Neither is taken here; both are product decisions.
+	if (Mode == EGNOutputMode::BypassPassthrough)
+	{
+		return EGNStageStatus::InertForcedBypass;
+	}
+	if (DeviceChannels > SubmixChannels)
+	{
+		return EGNStageStatus::InertDeviceWider;
+	}
+	if (DeviceChannels == SubmixChannels)
+	{
+		return EGNStageStatus::InertEngineWidth;
+	}
+	return EGNStageStatus::Active;
+}
+
+bool FGNDownmixMatrix::IsBypass(EGNOutputMode Mode, int32 SubmixChannels, int32 DeviceChannels)
+{
+	// One rule, two spellings: the kernel branches on the boolean, the diagnostic
+	// prints the reason. Expressed from GetStageStatus so they cannot drift.
+	return GetStageStatus(Mode, SubmixChannels, DeviceChannels) != EGNStageStatus::Active;
+}
+
+const TCHAR* FGNDownmixMatrix::GetStageStatusName(EGNStageStatus Status)
+{
+	switch (Status)
+	{
+	case EGNStageStatus::Active:            return TEXT("active");
+	case EGNStageStatus::InertEngineWidth:  return TEXT("inert(engine-width)");
+	case EGNStageStatus::InertDeviceWider:  return TEXT("inert(device-wider)");
+	case EGNStageStatus::InertForcedBypass: return TEXT("inert(forced-bypass)");
+	}
+	return TEXT("unknown");
 }
 
 void FGNDownmixMatrix::BuildMatrix(int32 InChannels, int32 OutChannels, EGNOutputMode Mode, float OutGains[MaxChannels][MaxChannels], Audio::FAlignedFloatBuffer* Scratch)
@@ -794,6 +836,21 @@ namespace GNPrivate
 		const Audio::FMixerDevice* const Mixer = FAudioDeviceManager::GetAudioMixerDeviceFromWorldContext(World);
 		return Mixer != nullptr ? FMath::Max(0, Mixer->GetNumDeviceChannels()) : 0;
 	}
+
+	/**
+	 * The mixer device for a world, or nullptr.
+	 *
+	 * Deliberately the SAME lookup the engine's own AddMasterSubmixEffect /
+	 * AddSubmixEffect perform as their only gate (AudioMixerBlueprintLibrary.cpp:
+	 * 125-145 / :174-205). When it returns nullptr those calls do nothing at all,
+	 * silently — which is precisely how D3's false "attached" was produced.
+	 */
+	Audio::FMixerDevice* QueryMixerDeviceForWorld(UWorld* World)
+	{
+		return World != nullptr
+			? FAudioDeviceManager::GetAudioMixerDeviceFromWorldContext(World)
+			: nullptr;
+	}
 }
 
 void UGNSpatialDownmixLibrary::SetGNSpatialOutputMode(EGNOutputMode Mode)
@@ -837,10 +894,28 @@ bool UGNSpatialDownmixLibrary::AttachToMasterSubmix(USoundSubmix* Submix)
 	UWorld* const World = GNPrivate::ResolveGameWorld();
 	if (World == nullptr || GEngine == nullptr)
 	{
-		// No audio device exists yet, so there is no chain to attach to. Returning
-		// false rather than logging an error: the documented startup order can call
-		// this before the device is up, and a caller that retries is doing the right
-		// thing.
+		// No world, so no audio device lookup is possible and there is no chain to
+		// attach to. This is the documented startup-order case; it is now RECORDED
+		// and logged instead of being reported as a success (D3).
+		GNPrivate::RecordAttachOutcome(EGNSpatialAttachOutcome::RefusedNoWorld);
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] output stage attach refused cause=no-world (no Game/PIE world, so no audio device can be resolved)"));
+		return false;
+	}
+
+	// THE D3 GATE. UAudioMixerBlueprintLibrary::AddMasterSubmixEffect
+	// (AudioMixerBlueprintLibrary.cpp:125-145) and AddSubmixEffect (:174-205) act
+	// only inside `if (Audio::FMixerDevice* MixerDevice =
+	// FAudioDeviceManager::GetAudioMixerDeviceFromWorldContext(WorldContextObject))`
+	// and are otherwise SILENT — one returns void, the other 0. Returning true
+	// without this check is exactly the false "attached" that every PIE log on
+	// disk prints next to `device=2 (fallback)`.
+	Audio::FMixerDevice* const MixerDevice = GNPrivate::QueryMixerDeviceForWorld(World);
+	if (MixerDevice == nullptr)
+	{
+		GNPrivate::RecordAttachOutcome(EGNSpatialAttachOutcome::RefusedNoMixerDevice);
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] output stage attach refused cause=no-mixer-device (the engine's Add* calls no-op without one; this is the startup-order case the old log reported as attached)"));
 		return false;
 	}
 
@@ -869,20 +944,51 @@ bool UGNSpatialDownmixLibrary::AttachToMasterSubmix(USoundSubmix* Submix)
 	Effect->Settings = Seed;
 	Effect->Init();
 
-	if (Submix != nullptr)
+	const bool bNamedSubmix = (Submix != nullptr);
+	int32 AddSubmixReturnCount = 0;
+	if (bNamedSubmix)
 	{
 		// UAudioMixerBlueprintLibrary::AddSubmixEffect (AudioMixerBlueprintLibrary.h:240)
-		// appends to the end of the given submix's chain and returns the new count.
-		UAudioMixerBlueprintLibrary::AddSubmixEffect(World, Submix, Effect);
+		// appends to the end of the given submix's chain and RETURNS the new count.
+		// 0 is every refusal path (invalid submix, not running, no mixer), so this
+		// branch has a synchronous verification.
+		AddSubmixReturnCount = UAudioMixerBlueprintLibrary::AddSubmixEffect(World, Submix, Effect);
 	}
 	else
 	{
 		// UAudioMixerBlueprintLibrary::AddMasterSubmixEffect (:228), the same call for
 		// the master submix. Both are the 5.9 replacements for the
 		// USubmix::AddSubmixEffect the brief asked for; that function does not exist.
+		// The master add is QUEUED to the audio render thread (AudioMixerDevice.cpp:
+		// 2497-2500), so "attached" here means queued onto a LIVE mixer device — the
+		// strongest synchronous claim the engine allows; IsGNSpatialStageAttached()
+		// observes it landing on the chain.
 		UAudioMixerBlueprintLibrary::AddMasterSubmixEffect(World, Effect);
 	}
 
+	const EGNSpatialAttachOutcome Outcome = ResolveAttachOutcome(
+		/*bWorldResolved*/ true,
+		/*bMixerDevicePresent*/ MixerDevice != nullptr,
+		bNamedSubmix,
+		AddSubmixReturnCount);
+	GNPrivate::RecordAttachOutcome(Outcome);
+
+	if (Outcome != EGNSpatialAttachOutcome::Attached)
+	{
+		// The preset never reached a chain; keeping it rooted would leak a transient
+		// forever. Same balance as the RemoveFromRoot in DetachFromMasterSubmix.
+		Effect->RemoveFromRoot();
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] output stage attach refused cause=%s add_submix_return=%d target=%s"),
+			AttachOutcomeName(Outcome),
+			AddSubmixReturnCount,
+			bNamedSubmix ? TEXT("named-submix") : TEXT("master-submix"));
+		return false;
+	}
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] output stage attach ok target=%s verdict=attached (the fold's own stage status is a separate question; see state=[...])"),
+		bNamedSubmix ? TEXT("named-submix") : TEXT("master-submix"));
 	return true;
 }
 
@@ -916,6 +1022,116 @@ void UGNSpatialDownmixLibrary::DetachFromMasterSubmix(USoundSubmix* Submix)
 		// permanent root.
 		Effect->RemoveFromRoot();
 	}
+
+	// The last explicit operation was a detach; the chain query that Describe runs
+	// will report absent (or pending only if a stale "Attached" were kept).
+	GNPrivate::RecordAttachOutcome(EGNSpatialAttachOutcome::Detached);
+}
+
+EGNSpatialAttachOutcome UGNSpatialDownmixLibrary::ResolveAttachOutcome(
+	bool bWorldResolved,
+	bool bMixerDevicePresent,
+	bool bNamedSubmix,
+	int32 AddSubmixReturnCount)
+{
+	if (!bWorldResolved)
+	{
+		return EGNSpatialAttachOutcome::RefusedNoWorld;
+	}
+	if (!bMixerDevicePresent)
+	{
+		// THE D3 ROW. The engine's Add* calls no-op here, so nothing may be
+		// reported as attached, whatever else is true.
+		return EGNSpatialAttachOutcome::RefusedNoMixerDevice;
+	}
+	if (bNamedSubmix && AddSubmixReturnCount <= 0)
+	{
+		return EGNSpatialAttachOutcome::RefusedNoSubmix;
+	}
+	return EGNSpatialAttachOutcome::Attached;
+}
+
+const TCHAR* UGNSpatialDownmixLibrary::AttachOutcomeName(EGNSpatialAttachOutcome Outcome)
+{
+	switch (Outcome)
+	{
+	case EGNSpatialAttachOutcome::NotAttempted:         return TEXT("not-attempted");
+	case EGNSpatialAttachOutcome::Attached:             return TEXT("attached");
+	case EGNSpatialAttachOutcome::Detached:             return TEXT("detached");
+	case EGNSpatialAttachOutcome::RefusedNoWorld:       return TEXT("refused(no-world)");
+	case EGNSpatialAttachOutcome::RefusedNoMixerDevice: return TEXT("refused(no-mixer-device)");
+	case EGNSpatialAttachOutcome::RefusedNoSubmix:      return TEXT("refused(no-submix)");
+	}
+	return TEXT("unknown");
+}
+
+EGNSpatialChainState UGNSpatialDownmixLibrary::ResolveChainState(EGNSpatialAttachOutcome LastOutcome, bool bPresentInChain)
+{
+	if (bPresentInChain)
+	{
+		return EGNSpatialChainState::Present;
+	}
+	if (LastOutcome == EGNSpatialAttachOutcome::Attached)
+	{
+		// The add was issued but the audio render thread has not pumped the queued
+		// command yet (AudioMixerDevice.cpp:2497-2500). Calling this absent would
+		// turn a healthy attach into a false negative.
+		return EGNSpatialChainState::Pending;
+	}
+	return EGNSpatialChainState::Absent;
+}
+
+const TCHAR* UGNSpatialDownmixLibrary::ChainStateName(EGNSpatialChainState State)
+{
+	switch (State)
+	{
+	case EGNSpatialChainState::Present: return TEXT("present");
+	case EGNSpatialChainState::Pending: return TEXT("pending");
+	case EGNSpatialChainState::Absent:  return TEXT("absent");
+	}
+	return TEXT("unknown");
+}
+
+EGNSpatialAttachOutcome UGNSpatialDownmixLibrary::GetLastAttachOutcome()
+{
+	return GNPrivate::LoadAttachOutcome();
+}
+
+bool UGNSpatialDownmixLibrary::IsGNSpatialStageAttached()
+{
+	// FMixerSubmix::GetCurrentEffectChainPresets checks IsInGameThread() itself;
+	// answer false rather than trip its check from a non-game thread.
+	if (!IsInGameThread() || GEngine == nullptr)
+	{
+		return false;
+	}
+
+	UWorld* const World = GNPrivate::ResolveGameWorld();
+	Audio::FMixerDevice* const Mixer = GNPrivate::QueryMixerDeviceForWorld(World);
+	if (Mixer == nullptr)
+	{
+		return false;
+	}
+
+	// Ask the engine what it is playing, rather than trusting our own bookkeeping.
+	// GetMasterSubmix is a rename of GetMainSubmix (AudioMixerDevice.cpp:2060-2068)
+	// and AddMasterSubmixEffect lands on the same Main instance (:2099-2110).
+	auto const Master = Mixer->GetMainSubmix().Pin();
+	if (!Master.IsValid())
+	{
+		return false;
+	}
+
+	bool bIsOverride = false;
+	const TArray<USoundEffectSubmixPreset*> Chain = Master->GetCurrentEffectChainPresets(bIsOverride);
+	for (USoundEffectSubmixPreset* const Preset : Chain)
+	{
+		if (Cast<UGNSpatialDownmixEffect>(Preset) != nullptr)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 FString UGNSpatialDownmixLibrary::DescribeGNSpatialOutputState()
@@ -937,8 +1153,17 @@ FString UGNSpatialDownmixLibrary::DescribeGNSpatialOutputState()
 	const int32 ModeWidth = FGNDownmixMatrix::GetModeOutputWidth(Resolved);
 	const int32 FoldTarget = bBypass ? DeviceChannels : FMath::Min(ModeWidth, DeviceChannels);
 
+	// THE HONEST DIAGNOSIS (D2/D3). `bypass=YES` alone reads like a mode choice;
+	// `stage=` says WHY (on this project: the engine slaves the submix width to the
+	// endpoint, so the fold is unreachable), `attach=` says what the last attach
+	// attempt actually did and why it failed, and `chain=` asks the engine whether
+	// the preset is really on the main submix chain right now.
+	const EGNStageStatus Stage = FGNDownmixMatrix::GetStageStatus(Resolved, AssumedSubmixChannels, DeviceChannels);
+	const EGNSpatialAttachOutcome LastAttach = GNPrivate::LoadAttachOutcome();
+	const EGNSpatialChainState ChainState = ResolveChainState(LastAttach, IsGNSpatialStageAttached());
+
 	return FString::Printf(
-		TEXT("[GNSPATIAL] mode=%s resolved=%s device=%d (%s) submix<=%d bypass=%s fold->%d ILD=%.2fdB LFE=%.2fdB@%.0fHz"),
+		TEXT("[GNSPATIAL] mode=%s resolved=%s device=%d (%s) submix<=%d bypass=%s fold->%d stage=%s attach=%s chain=%s hrtf=ResonanceAudio(config) ILD=%.2fdB LFE=%.2fdB@%.0fHz"),
 		GNPrivate::ModeName(Requested),
 		GNPrivate::ModeName(Resolved),
 		DeviceChannels,
@@ -946,6 +1171,9 @@ FString UGNSpatialDownmixLibrary::DescribeGNSpatialOutputState()
 		AssumedSubmixChannels,
 		bBypass ? TEXT("YES") : TEXT("no"),
 		FoldTarget,
+		FGNDownmixMatrix::GetStageStatusName(Stage),
+		AttachOutcomeName(LastAttach),
+		ChainStateName(ChainState),
 		FGNDownmixMatrix::GetIldDb(),
 		FGNDownmixMatrix::GetLfeGainDb(),
 		FGNDownmixMatrix::GetCrossoverHz());

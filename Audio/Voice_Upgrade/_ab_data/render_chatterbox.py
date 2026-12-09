@@ -14,7 +14,7 @@ import librosa
 
 SR = 48000
 BAK = r"E:\GNight\Audio\Voice\Voice_refs_silero"   # not used; real path below
-BAK = r"E:\GNight\Audio\Voice\silero_backup"
+BAK = r"E:\GNight\Audio\Archive\silero_backup"
 
 LINES = {
     "grandpa_01": ("Тс-с-с...", "Shhh..."),

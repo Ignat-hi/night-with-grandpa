@@ -3,6 +3,7 @@
 #include "GNThreat.h"
 
 #include "Character/GNCharacter.h"
+#include "GNGameUserSettings.h"
 #include "GNLog.h"
 #include "GNVoiceSubsystem.h"
 #include "GrandpaNightGameMode.h"
@@ -466,10 +467,11 @@ static void GNLogNavRequest(const AActor& Threat, EGNThreatState State,
 		// actor origin (the capsule CENTRE for ACharacter). GetNavAgentLocation()
 		// is the agent's own navigation reference — APawn.h:336 returns
 		// GetActorLocation() - BaseEyeHeight, and BaseEyeHeight is 64 for a pawn
-		// (Pawn.cpp:90), which is NOT the 98 half-height InitCapsuleSize set at
-		// GNThreat.cpp:890. So the two are 34 cm apart BY CONSTRUCTION and their
-		// difference is not evidence of anything. What is evidence is that value
-		// against the mesh: GetCurrentNavLocation() is the path following
+		// (Pawn.cpp:90), which is NOT the 98 half-height the constructor's
+		// InitCapsuleSize call sets. So the two are 34 cm apart BY CONSTRUCTION
+		// and their difference is not evidence of anything. What is evidence is
+		// that value against the mesh: GetCurrentNavLocation() is the path
+		// following
 		// component's own projection of him onto a polygon, and printing it next
 		// to the projection above is the comparison nobody has.
 		//
@@ -874,7 +876,7 @@ AGNThreat::AGNThreat()
 	//
 	// This one number is the WHOLE height change, and it is the reason the mesh follows for
 	// free. The mesh component's scale is derived at BeginPlay as
-	//   TargetHeightCm = 2 * GetScaledCapsuleHalfHeight()      (GNThreat.cpp:1281)
+	//   TargetHeightCm = 2 * GetScaledCapsuleHalfHeight()      (the block below)
 	//   Scale          = TargetHeightCm / MeshHeightCm          = 196 / 325.1 = 0.60289
 	// so raising the capsule raises the RENDERED height by exactly the same amount, with the
 	// feet still on the ground. The feet clause is the ORIGIN half of that derivation, and it
@@ -906,7 +908,7 @@ AGNThreat::AGNThreat()
 	// Blueprint's override does not exist yet. That is why BeginPlay re-applies
 	// it; see the comment there.
 	HearingConfig->HearingRange = HearingRange;
-	HearingConfig->SetMaxAge(4.0f);
+	HearingConfig->SetMaxAge(HearingMaxAge);
 
 	// --- THE AFFILIATION GATE. This three-line block is the entire reason the
 	// escalation ladder was dead at runtime, and it is here because of a DEFAULT,
@@ -1028,89 +1030,115 @@ void AGNThreat::ApplyEndoskeletonCollision()
 		return;
 	}
 
-	// ORDER IS LOAD-BEARING: the profile first, the channel table second.
+	// THE PROFILE IS NAMED, AND THE NAME IS THE CONTRACT.
 	//
-	// SetCollisionProfileName re-reads the whole profile out of UCollisionProfile
-	// and overwrites the per-channel array behind it
-	// (FBodyInstance::LoadProfileData -> UCollisionProfile::ReadConfig,
-	// BodyInstance.cpp:4475-4534). Table first, profile second would throw the
-	// table away on the very next line.
+	// This used to apply the engine's "PhysicsActor" profile and then narrow six
+	// channels by hand. The table was right but the name was not: any write
+	// through SetCollisionResponseToChannel calls InvalidateCollisionProfileName
+	// (BodyInstance.cpp:565-567), so the component reported "Custom" - a name that
+	// says nothing and is indistinguishable from any other ad-hoc table. The table
+	// now lives in Config/DefaultEngine.ini as the profile "GN_Endoskeleton", and
+	// this call is the only write on the success path.
 	//
-	// Why "PhysicsActor" and not a project profile. This project has NO
-	// [/Script/Engine.CollisionProfile] section at all - Config/DefaultEngine.ini
-	// declares no +Profiles and no +DefaultChannelResponses - so a purpose-named
-	// profile would have to be added to Config/ to exist at all. The engine ships
-	// one that is exactly the right base:
+	// WHY THE COMPONENT PROFILE IS THE RIGHT LEVER FOR A SKELETAL MESH. The
+	// per-bone body instances do not read this component's profile name; the
+	// ENGINE intersects their response container with the component's at
+	// filter-build time: FBodyInstance::BuildBodyFilterData takes
+	// UseChannel = SkelMeshComp->GetCollisionObjectType() and
+	// UseResponse = CreateMinContainer(body responses,
+	// SkelMeshComp->BodyInstance.CollisionResponses) (BodyInstance.cpp:4816-4844;
+	// CreateMinContainer is a per-channel FMath::Min, PhysUtils.cpp:249-257). The
+	// generator's bodies are all-Block by default (FBodyInstance's ctor leaves
+	// CollisionProfileName at Custom, BodyInstance.cpp:397, and the response
+	// container defaults to all-Block, CollisionProfile.cpp:390), so the
+	// component's table is what narrows them.
 	//
-	//   BaseEngine.ini:3113
-	//   +Profiles=(Name="PhysicsActor",CollisionEnabled=QueryAndPhysics,
-	//     ObjectTypeName="PhysicsBody",CustomResponses=,...)
+	// The profile itself is PhysicsActor's semantics written down:
+	// CollisionEnabled=QueryAndPhysics (the header note at GNThreat.h:518-530
+	// explains why QueryOnly cannot obstruct), ObjectTypeName="PhysicsBody" (the
+	// honest type for a physics-asset-driven mesh; the engine maps it onto every
+	// limb body's filter at BodyInstance.cpp:4842), and the channels the profile
+	// does not list (Vehicle, Destructible) stay at the engine default, ECR_Block
+	// (FillProfileData starts every profile from the all-Block container,
+	// CollisionProfile.cpp:676) - exactly where the old hand-written table left
+	// them.
 	//
-	// QueryAndPhysics is the part that matters (see the header note on why
-	// QueryOnly cannot work), ObjectTypeName="PhysicsBody" is the honest type for
-	// a physics-asset-driven mesh, and an empty CustomResponses means every
-	// channel takes its default, which is ECR_Block
-	// (FCollisionResponseTemplate's ctor sets all channels to ECR_Block,
-	// EngineTypes.h:1428 and the note at :1748). So the base is "blocks
-	// everything" and the table below is what narrows it.
-	ThreatMesh->SetCollisionProfileName(UCollisionProfile::PhysicsActor_ProfileName);
+	// WHY A FALLBACK AND NOT A HARD FAILURE. Deleting one ini line must not turn
+	// the antagonist's collision off silently. With the name missing,
+	// SetCollisionProfileName logs "COLLISION PROFILE [...] is not found" and
+	// invalidates the name (BodyInstance.cpp:4511-4513), leaving the mesh on the
+	// inherited "CharacterMesh" defaults - QueryOnly, Pawn=Ignore - which cannot
+	// obstruct the player at all. So the fallback re-creates the measured table by
+	// hand; the BeginPlay line then reads profile=Custom, which is the visible
+	// receipt that this branch ran.
+	static const FName GNEndoskeletonProfileName(TEXT("GN_Endoskeleton"));
+	FCollisionResponseTemplate EndoTemplate;
+	if (UCollisionProfile::Get()->GetProfileTemplate(GNEndoskeletonProfileName, EndoTemplate))
+	{
+		ThreatMesh->SetCollisionProfileName(GNEndoskeletonProfileName);
+	}
+	else
+	{
+		ThreatMesh->SetCollisionProfileName(UCollisionProfile::PhysicsActor_ProfileName);
 
-	// The narrowed table. One interaction added, none removed:
-	//
-	//   Pawn -> BLOCK is the entire point of this change. It is what makes a limb
-	//   rod stop the player's R34/H82 capsule (GNCharacter.cpp:47) during a
-	//   Charge, which is the behaviour PHYSICS_REBUILD.md 7 V2.3 asks for and
-	//   which the 2-body physics asset could not deliver.
-	//
-	//   WorldStatic/WorldDynamic -> IGNORE. The R44/H96 movement capsule above
-	//   already owns level geometry, and that capsule is what keeps him on the
-	//   floor and off the ledges (bCanWalkOffLedges = false, in the constructor
-	//   above). The limb bodies are not simulated ragdoll parts - they are
-	//   kinematic shapes whose transforms the animation rewrites every frame, so a
-	//   wall cannot stop them whether or not they respond to WorldStatic. Blocking
-	//   it would buy nothing and cost a narrowphase pass for every rod against
-	//   every railing in a rainy park, on the most AI-active actor in the level.
-	//   Ignoring it also makes the "snags on a doorframe" failure structurally
-	//   impossible rather than merely unlikely: the limb bodies cannot interact
-	//   with level geometry at all.
-	//
-	//   Visibility -> IGNORE, unchanged from CharacterMesh. Sight is not a channel
-	//   he uses - hearing is set as the sole dominant sense in the constructor
-	//   above - and no trace in this project may shift behaviour.
-	//
-	//   Camera -> IGNORE. The player's capsule already blocks Camera (the "Pawn"
-	//   profile has no Camera override, BaseEngine.ini:3110), so the mesh
-	//   blocking it too would only add a second thing between the camera and
-	//   whatever it is looking at.
-	//
-	//   PhysicsBody -> IGNORE. His own limb bodies carry ObjectTypeName
-	//   "PhysicsBody" after the profile line above, and the rebuild's own body
-	//   table has consecutive capsules overlapping by ~10 cm at the knee and
-	//   ~11 cm at the hip (PHYSICS_REBUILD.md 3.3). Block would make the
-	//   animated skeleton collide with itself the moment anything queries or
-	//   simulates those bodies - the cloak shuddering against his chest that
-	//   PHYSICS_REBUILD.md 7 V3 already lists as a cloth failure mode.
-	//
-	// UNVERIFIED (cloth, todo #9): whether Chaos Cloth reads this component's
-	// channel table at all. The reasoning above is about SELF-collision between
-	// his own bodies and says nothing about the cloak. What would settle it:
-	// implementing the cloth asset and running PHYSICS_REBUILD.md 7 V3 — if the
-	// cloak still rests on the trunk capsule and drapes over an upper arm with
-	// PhysicsBody on Ignore, the table is not in cloth's way; if it collapses
-	// inward, cloth DOES consult these responses and this entry has to be
-	// revisited together with WorldStatic above. Until that run happens, do not
-	// cite this comment as evidence that cloth is safe.
-	//
-	// NOT SET, ON PURPOSE: ECC_Vehicle and ECC_Destructible. Nothing in this
-	// project puts an actor on either channel, and neither does any character in
-	// the engine defaults, so an opinion about them here would be decoration.
-	// They keep PhysicsActor's default, ECR_Block.
-	ThreatMesh->SetCollisionResponseToChannel(ECC_Pawn,        ECR_Block);
-	ThreatMesh->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Ignore);
-	ThreatMesh->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Ignore);
-	ThreatMesh->SetCollisionResponseToChannel(ECC_Visibility,  ECR_Ignore);
-	ThreatMesh->SetCollisionResponseToChannel(ECC_Camera,      ECR_Ignore);
-	ThreatMesh->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Ignore);
+		// The narrowed table, for the fallback path only. One interaction added,
+		// none removed:
+		//
+		//   Pawn -> BLOCK is the entire point of this change. It is what makes a limb
+		//   rod stop the player's R34/H82 capsule (GNCharacter.cpp:55) during a
+		//   Charge, which is the behaviour PHYSICS_REBUILD.md 7 V2.3 asks for and
+		//   which the 2-body physics asset could not deliver.
+		//
+		//   WorldStatic/WorldDynamic -> IGNORE. The R44/H96 movement capsule above
+		//   already owns level geometry, and that capsule is what keeps him on the
+		//   floor and off the ledges (bCanWalkOffLedges = false, in the constructor
+		//   above). The limb bodies are not simulated ragdoll parts - they are
+		//   kinematic shapes whose transforms the animation rewrites every frame, so a
+		//   wall cannot stop them whether or not they respond to WorldStatic. Blocking
+		//   it would buy nothing and cost a narrowphase pass for every rod against
+		//   every railing in a rainy park, on the most AI-active actor in the level.
+		//   Ignoring it also makes the "snags on a doorframe" failure structurally
+		//   impossible rather than merely unlikely: the limb bodies cannot interact
+		//   with level geometry at all.
+		//
+		//   Visibility -> IGNORE, unchanged from CharacterMesh. Sight is not a channel
+		//   he uses - hearing is set as the sole dominant sense in the constructor
+		//   above - and no trace in this project may shift behaviour.
+		//
+		//   Camera -> IGNORE. The player's capsule already blocks Camera (the "Pawn"
+		//   profile has no Camera override, BaseEngine.ini:3112), so the mesh
+		//   blocking it too would only add a second thing between the camera and
+		//   whatever it is looking at.
+		//
+		//   PhysicsBody -> IGNORE. His own limb bodies carry ObjectTypeName
+		//   "PhysicsBody" after the profile line above, and the rebuild's own body
+		//   table has consecutive capsules overlapping by ~10 cm at the knee and
+		//   ~11 cm at the hip (PHYSICS_REBUILD.md 3.3). Block would make the
+		//   animated skeleton collide with itself the moment anything queries or
+		//   simulates those bodies - the cloak shuddering against his chest that
+		//   PHYSICS_REBUILD.md 7 V3 already lists as a cloth failure mode.
+		//
+		// UNVERIFIED (cloth, todo #9): whether Chaos Cloth reads this component's
+		// channel table at all. The reasoning above is about SELF-collision between
+		// his own bodies and says nothing about the cloak. What would settle it:
+		// implementing the cloth asset and running PHYSICS_REBUILD.md 7 V3 — if the
+		// cloak still rests on the trunk capsule and drapes over an upper arm with
+		// PhysicsBody on Ignore, the table is not in cloth's way; if it collapses
+		// inward, cloth DOES consult these responses and this entry has to be
+		// revisited together with WorldStatic above. Until that run happens, do not
+		// cite this comment as evidence that cloth is safe.
+		//
+		// NOT SET, ON PURPOSE: ECC_Vehicle and ECC_Destructible. Nothing in this
+		// project puts an actor on either channel, and neither does any character in
+		// the engine defaults, so an opinion about them here would be decoration.
+		// They keep PhysicsActor's default, ECR_Block.
+		ThreatMesh->SetCollisionResponseToChannel(ECC_Pawn,        ECR_Block);
+		ThreatMesh->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Ignore);
+		ThreatMesh->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Ignore);
+		ThreatMesh->SetCollisionResponseToChannel(ECC_Visibility,  ECR_Ignore);
+		ThreatMesh->SetCollisionResponseToChannel(ECC_Camera,      ECR_Ignore);
+		ThreatMesh->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Ignore);
+	}
 }
 
 void AGNThreat::BeginPlay()
@@ -1133,12 +1161,12 @@ void AGNThreat::BeginPlay()
 	// it is why the seam sits between Super::BeginPlay() and ApplyEndoskeletonCollision().
 	//
 	// ⛔ AND WHY THE PHYSICS ASSET MUST ALREADY BE ON v43, WHICH IS WHY IT IS NOT DONE HERE.
-	// ApplyEndoskeletonCollision() (below) is SEVEN WRITES: one SetCollisionProfileName and a
-	// six-entry channel table. It creates NO bodies. v43 shipped with NO PhysicsAsset of its
-	// own -- MEASURED pre-swap: GN_Grandpa.mesh_physics_asset = GN_Grandpa_PhysicsAsset,
-	// GN_Grandpa_v43.mesh_physics_asset = None, i.e. 2 bodies -> 0 -- so this swap taken alone
-	// would have removed the antagonist's collision with NO log line and NO failing test,
-	// because nothing in the suite asserted a body count.
+	// ApplyEndoskeletonCollision() (below) is ONE named-profile write: SetCollisionProfileName.
+	// The six-entry channel table is now the profile's config row. It creates NO bodies. v43
+	// shipped with NO PhysicsAsset of its own -- MEASURED pre-swap: GN_Grandpa.mesh_physics_asset
+	// = GN_Grandpa_PhysicsAsset, GN_Grandpa_v43.mesh_physics_asset = None, i.e. 2 bodies -> 0 --
+	// so this swap taken alone would have removed the antagonist's collision with NO log line
+	// and NO failing test, because nothing in the suite asserted a body count.
 	// GN_Grandpa_PhysicsAsset was therefore assigned to v43 in the editor FIRST, and
 	// NightWithGrandpa.Threat.MeshKeepsCollisionBodies is the gate that keeps it that way.
 	// Both meshes share GN_Grandpa_Skeleton, so the asset assigns to v43 directly and its
@@ -1242,7 +1270,7 @@ void AGNThreat::BeginPlay()
 	//   GN_Grandpa_v43   BoxExtent.Z 162.554 -> 325.1 cm tall, Bounds.Origin.Z 172.03
 	//   GN_Grandpa       BoxExtent.Z  95.830 -> 191.7 cm tall   (same character)
 	//   the FBX          authored for 187.6 cm (Research/w94_anim_fix_2026-11-07.md)
-	//   THIS ACTOR       InitCapsuleSize(44, 98) -> 196 cm       (GNThreat.cpp:890)
+	//   THIS ACTOR       InitCapsuleSize(44, 98) -> 196 cm       (constructor)
 	// Actor and component scale at runtime were both 1.0, so nothing compensated.
 	// In PIE the result was a figure whose head sat above a 300 cm frame aimed at
 	// his chest, and a jumpscare that framed his shins rather than his face.
@@ -1303,15 +1331,15 @@ void AGNThreat::BeginPlay()
 	// In a constructor, UPrimitiveComponent::SetCollisionProfileName only records
 	// the name: it takes the ThreadContext.ConstructedObject == this branch and
 	// calls SetCollisionProfileNameDeferred (PrimitiveComponentPhysics.cpp:1402-
-	// 1407). The channel table ApplyEndoskeletonCollision writes is then thrown
-	// away, because UPrimitiveComponent::PostInitProperties calls
-	// ApplyDeferredCollisionProfileName (PrimitiveComponent.cpp:1802-1807), which
-	// runs SetCollisionProfileName -> LoadProfileData and re-reads every response
-	// out of the profile (BodyInstance.cpp:682-689, :698-717, :4475-4534).
-	// Pawn=Block survives that by luck, because PhysicsActor blocks Pawn anyway;
-	// WorldStatic=Ignore does not. So the constructor call ALONE leaves the mesh
-	// blocking level geometry, which is precisely the configuration this change
-	// exists to remove. This call is what actually lands the table.
+	// 1407). UPrimitiveComponent::PostInitProperties then calls
+	// ApplyDeferredCollisionProfileName (PrimitiveComponent.cpp:1808-1814), which
+	// runs SetCollisionProfileName -> LoadProfileData and reads the table out of
+	// the profile (BodyInstance.cpp:683-690, :699-718, :4487-4547). So the NAMED
+	// profile is carried by the class default object without this call - the
+	// headless test asserts exactly that - but the FALLBACK path's six channel
+	// writes are exactly what that deferred re-read would discard, and a Blueprint
+	// construction script can clobber either path. This call is what actually
+	// lands the table on every instance.
 	//
 	// Second reason, the same one that applies to HearingRange below: a Blueprint
 	// child (BP_Threat) or a level can write the Skeletal Mesh component's
@@ -1348,8 +1376,10 @@ void AGNThreat::BeginPlay()
 	//   ECollisionChannel       (EngineTypes.h:1101-1108)  WorldStatic 0,
 	//     WorldDynamic 1, Pawn 2, Visibility 3, Camera 4, PhysicsBody 5
 	// So the line this change must produce in PIE is exactly:
-	//   [GNLog] threat collision profile=PhysicsActor enabled=3 objectType=5
+	//   [GNLog] threat collision profile=GN_Endoskeleton enabled=3 objectType=5
 	//          pawn=2 worldStatic=0 physicsBody=0
+	// profile=Custom here means Config/DefaultEngine.ini's GN_Endoskeleton row was
+	// not found and the hand-written fallback in ApplyEndoskeletonCollision ran.
 	if (const USkeletalMeshComponent* ThreatMesh = GetMesh())
 	{
 		UE_LOG(LogGNLog, Log, TEXT("[GNLog] threat collision profile=%s enabled=%d objectType=%d pawn=%d worldStatic=%d physicsBody=%d"),
@@ -1457,7 +1487,19 @@ void AGNThreat::BeginPlay()
 	}
 
 	SpawnAnchor = GetActorLocation();
-	SetState(EGNThreatState::Wander);
+
+	// Difficulty + phase, BEFORE the first SetState so the very first state's
+	// speed is the resolved one, and before the hearing re-apply below so the
+	// perception digest is rebuilt from the resolved range (that block's own
+	// comment explains why ConfigureSense has to be re-issued at all).
+	ApplyDifficultyProfile();
+
+	// The START STATE comes from the phase row, not from a literal. Wander for
+	// Phases 1-3 (the shipped behaviour, so Normal on the Park is a no-op) and
+	// Retreat for Phase 4 — AI_TUNING §D.3's "retreat-looping at the door". A
+	// literal here would leave FGNDifficultyPhaseEscalation::StartState with no
+	// consumer, which is the decorative-field shape this project keeps finding.
+	SetState(AppliedStartState);
 
 	// Re-apply HearingRange here, not only in the constructor. A UPROPERTY set on
 	// BP_Threat is written onto the instance AFTER the C++ constructor has run,
@@ -1473,6 +1515,14 @@ void AGNThreat::BeginPlay()
 	// and the digest is rebuilt. Without this the new range would be stored and
 	// never consulted.
 	HearingConfig->HearingRange = HearingRange;
+
+	// MaxAge gets the same re-apply for the same reason, and it is a difficulty
+	// field (Preset.HearingMaxAgeSeconds): the constructor wrote it from the CDO
+	// default, which is the Normal value, so without this line a harder preset's
+	// shorter memory would be stored in `HearingMaxAge` and never reach the
+	// sense. SetMaxAge is the AISenseConfig setter (AISenseConfig.h:48-49); the
+	// following ConfigureSense carries it into the digest.
+	HearingConfig->SetMaxAge(HearingMaxAge);
 
 	// The affiliation filter, for exactly the reason HearingRange is re-applied
 	// here and not only in the constructor: BP_Threat is written onto the
@@ -1514,6 +1564,120 @@ void AGNThreat::SetGameMode(AGrandpaNightGameMode* InGM)
 	GM = InGM;
 }
 
+EGNSceneId AGNThreat::ResolveSceneFromWorld() const
+{
+	// The level name is the only phase signal that exists in BOTH the editor and
+	// a packaged build. There is no GameMode at runtime on this project, and the
+	// cutscene endpoint already keys its three-way level mapping off exactly this
+	// string (GNCutsceneEndpoint.cpp:164-185), so the two cannot drift.
+	//
+	// The name-to-phase mapping itself lives in UGNDifficultyProfile so this is
+	// not a third hand-written copy of it; the PIE-prefix and package-path
+	// normalisation is documented there.
+	const UWorld* const World = GetWorld();
+	if (World == nullptr)
+	{
+		return EGNSceneId::ParkNight;
+	}
+	return UGNDifficultyProfile::SceneFromMapName(World->GetMapName());
+}
+
+void AGNThreat::ApplyDifficultyProfile()
+{
+	// BeginPlay's entry point: hand the resolution whatever the process has.
+	// GetGNSettings() is null-guarded at the source (GNGameUserSettings.cpp:827-844,
+	// the GEngine check at :838) because UGameUserSettings::GetGameUserSettings()
+	// dereferences GEngine unconditionally (GameUserSettings.cpp:1123-1126), so
+	// this call is safe in a commandlet and in a headless fixture as well as in
+	// the game.
+	ApplyDifficultyProfile(UGNGameUserSettings::GetGNSettings());
+}
+
+void AGNThreat::ApplyDifficultyProfile(const UGNGameUserSettings* Settings)
+{
+	// ------------------------------------------------------------------
+	// Which preset? The settings object owns the selection; the table owns the
+	// default. Both halves are named here and neither is a literal in the branch.
+	// ------------------------------------------------------------------
+	// UGNGameUserSettings::DifficultyPreset is the persisted choice and the only
+	// writer of it is SetDifficultyPreset (which clamps). When no settings object
+	// exists — commandlet, dedicated server, headless fixture — the documented
+	// default applies, and that is Normal: the shipped night, so an environment
+	// that never chose a difficulty gets the game as it always was.
+	const EGNDifficulty Difficulty = (Settings != nullptr)
+		? Settings->GetDifficultyPreset()
+		: UGNDifficultyProfile::GetDefaultDifficulty();
+
+	ApplyDifficultyValues(Difficulty, ResolveSceneFromWorld());
+}
+
+void AGNThreat::ApplyDifficultyValues(EGNDifficulty Difficulty, EGNSceneId Scene)
+{
+	AppliedDifficulty = Difficulty;
+	AppliedScene = Scene;
+
+	const FGNDifficultyPreset& Preset = UGNDifficultyProfile::GetPresetRef(Difficulty);
+	// The phase row's sixth field — the state the phase opens in. It is not a
+	// multiplier, so it is carried rather than applied: BeginPlay enters it.
+	AppliedStartState = UGNDifficultyProfile::GetPhaseEscalationRef(Scene).StartState;
+
+	// ------------------------------------------------------------------
+	// The phase row scales exactly five axes (AI_TUNING.md §D.2); the preset's
+	// thresholds and timers move by difficulty only. Every value below is
+	// written from the TABLE, never read back from the member it wrote, so a
+	// second call cannot compound a multiplier.
+	// ------------------------------------------------------------------
+	// Perception
+	StalkHearingThreshold = Preset.StalkHearingThreshold;
+	ChargeHearingThreshold = Preset.ChargeHearingThreshold;
+	HearingRange = UGNDifficultyProfile::ScaleHearingRange(AppliedScene, Preset.HearingRangeCm);
+	HearingMaxAge = Preset.HearingMaxAgeSeconds;
+
+	// Movement (the phase speed scale applies to all three)
+	WanderSpeed = UGNDifficultyProfile::ScaleSpeed(AppliedScene, Preset.WanderSpeedCmPerSec);
+	StalkSpeed = UGNDifficultyProfile::ScaleSpeed(AppliedScene, Preset.StalkSpeedCmPerSec);
+	ChargeSpeed = UGNDifficultyProfile::ScaleSpeed(AppliedScene, Preset.ChargeSpeedCmPerSec);
+
+	// Radii
+	AttackDistance = UGNDifficultyProfile::ScaleAttackDistance(AppliedScene, Preset.AttackDistanceCm);
+	StalkAcceptanceRadius = Preset.StalkAcceptanceRadiusCm;
+	WanderRadius = UGNDifficultyProfile::ScaleWanderRadius(AppliedScene, Preset.WanderRadiusCm);
+	RetreatDistance = Preset.RetreatDistanceCm;
+
+	// Flashlight
+	FlashlightLethalRange = Preset.FlashlightLethalRangeCm;
+	FlashlightVerticalLethalRange = Preset.FlashlightVerticalLethalRangeCm;
+	FlashlightBeamDotThreshold = Preset.FlashlightBeamDotThreshold;
+	FlashlightScareTime = UGNDifficultyProfile::ScaleFlashlightScareTime(
+		AppliedScene, Preset.FlashlightScareTimeSeconds);
+
+	// Timers
+	RetreatDuration = Preset.RetreatDurationSeconds;
+	WanderForgetTime = Preset.WanderForgetTimeSeconds;
+	StalkGiveUpTime = Preset.StalkGiveUpTimeSeconds;
+	StalkCommitDelay = Preset.StalkCommitDelaySeconds;
+	NoiseSilenceWindow = Preset.NoiseSilenceWindowSeconds;
+	ChargeTimeout = Preset.ChargeTimeoutSeconds;
+
+	// One line, so a PIE run and a packaged run both say which row was applied
+	// and at what phase — the same reason every other resolution in this file
+	// logs. `[GNLog]` and not LogTemp: the project's receipts capture by
+	// category and a LogTemp line is invisible to them.
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] threat difficulty preset=%s phase=%d speed=%.1f hearing=%.1f attack=%.1f scare=%.2f wander_radius=%.1f"),
+		*UGNDifficultyProfile::GetPresetId(Difficulty).ToString(),
+		static_cast<int32>(AppliedScene),
+		ChargeSpeed, HearingRange, AttackDistance, FlashlightScareTime, WanderRadius);
+
+	// The hearing config is NOT touched here. BeginPlay re-applies it from the
+	// resolved HearingRange and HearingMaxAge in the block below this call, and
+	// ConfigureSense rebuilds the sense digest there; re-issuing it twice in one
+	// BeginPlay would be the duplicated-ownership shape this project keeps
+	// finding. A caller that reaches this function AFTER BeginPlay (a test
+	// driving a preset switch) has to re-apply the sense itself — which is why
+	// the consumer seam for that case is the UPROPERTY, not this function.
+}
+
 void AGNThreat::SetThreatEnabled(bool bInEnabled)
 {
 	bEnabled = bInEnabled;
@@ -1553,8 +1717,8 @@ void AGNThreat::BeginStagedHold(const FVector& MarkLocation, float FaceYawDeg)
 	StagedMark = MarkLocation;
 	StagedYaw = FaceYawDeg;
 
-	// The two AI levers SetThreatEnabled uses when disabling (GNThreat.cpp:1524-
-	// 1544), minus the hide. Deactivate is NOT the state suspension on its own -
+	// The two AI levers SetThreatEnabled uses when disabling, minus the hide.
+	// Deactivate is NOT the state suspension on its own -
 	// OnPerceptionUpdated guards on bStagedHold for that - but it keeps any real
 	// hearing stimulus from being filed while the pose is held.
 	if (Perception)
@@ -1582,7 +1746,7 @@ void AGNThreat::BeginStagedHold(const FVector& MarkLocation, float FaceYawDeg)
 	SetActorRotation(FRotator(0.0f, StagedYaw, 0.0f), ETeleportType::TeleportPhysics);
 
 	// The STANDSTILL sequence, played explicitly: SetState(Wander) early-outs
-	// when the state already is Wander (GNThreat.cpp:1690-1693) and would not
+	// when the state already is Wander (see its definition) and would not
 	// replay the idle.
 	PlayAnim(AnimWander, /*bLooping=*/true);
 
@@ -1617,7 +1781,7 @@ void AGNThreat::EndStagedHold()
 	}
 
 	// A pre-cut noise must not promote him on release. The hold can outlast the
-	// 3 s Stalk -> Charge commit (GNThreat.cpp:2454-2468), so a stale timestamp
+	// 3 s Stalk -> Charge commit in TransitionCheck, so a stale timestamp
 	// plus a remembered location would fire the instant TransitionCheck runs
 	// again - a staged cutscene would hand the night a charge it never heard.
 	StateTimer = 0.0f;
@@ -1710,8 +1874,9 @@ void AGNThreat::SetState(EGNThreatState NewState)
 	// switch below: TriggerDeath (GNCharacter.cpp:2294) calls
 	// GM->NotifyPlayerDied (GNCharacter.cpp:2348) -> FinishNight(false)
 	// (GrandpaNightGameMode.cpp:2219) -> SetThreatEnabled(false)
-	// (GrandpaNightGameMode.cpp:2941) -> SetActorHiddenInGame(true)
-	// (GNThreat.cpp:1519). Playing the sequence after the switch therefore handed
+	// (GrandpaNightGameMode.cpp:2941) -> SetThreatEnabled(false), whose
+	// SetActorHiddenInGame(true) hides him. Playing the sequence after the
+	// switch therefore handed
 	// the lunge to an actor that had already been hidden in the same frame, so
 	// the one-shot could never be rendered. Hoisting it beside the voice cue
 	// puts every presentation channel ahead of the state-specific work.
@@ -1815,7 +1980,7 @@ void AGNThreat::PlayAnimForState(EGNThreatState NewState)
 		// CurrentTime reaches GetPlayLength and leaves its last pose up
 		// (AnimSingleNodeInstanceProxy.cpp:606-614 - "if it's not looping, just
 		// set play to be false when reached to end"). Charge is a 12 s state
-		// (GNThreat.cpp:2350) and GDD.md:231 puts a 20-second chase in it, so a
+		// (ChargeTimeout) and GDD.md:231 puts a 20-second chase in it, so a
 		// ~45-frame sequence played once and then held its final frame for the
 		// rest of the charge: Grandpa slid to the player frozen in the wind-up.
 		bLooping = true;
@@ -2437,7 +2602,7 @@ void AGNThreat::TransitionCheck(float DeltaSeconds)
 	switch (State)
 	{
 	case EGNThreatState::Wander:
-		if (StateTimer > 16.0f)
+		if (StateTimer > WanderForgetTime)
 		{
 			// Nothing heard for a while — Grandpa forgets and drifts.
 			LastKnownNoiseLocation = FVector::ZeroVector;
@@ -2446,13 +2611,13 @@ void AGNThreat::TransitionCheck(float DeltaSeconds)
 		break;
 
 	case EGNThreatState::Stalk:
-		if (StateTimer > 14.0f)
+		if (StateTimer > StalkGiveUpTime)
 		{
 			// Stalking went cold. Give up, return to wandering.
 			SetState(EGNThreatState::Wander);
 		}
-		else if (StateTimer > 2.0f
-			&& GetWorld()->GetTimeSeconds() - LastNoiseTime > 3.0f
+		else if (StateTimer > StalkCommitDelay
+			&& GetWorld()->GetTimeSeconds() - LastNoiseTime > NoiseSilenceWindow
 			&& bHasNoiseLocation
 			// Charge must be earned by LOUDNESS, not by elapsed time. This branch
 			// used to fire on silence alone — he would commit to a charge at a
@@ -2469,7 +2634,7 @@ void AGNThreat::TransitionCheck(float DeltaSeconds)
 		break;
 
 	case EGNThreatState::Charge:
-		if (StateTimer > 12.0f)
+		if (StateTimer > ChargeTimeout)
 		{
 			SetState(EGNThreatState::Wander);
 		}

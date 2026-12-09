@@ -1,0 +1,683 @@
+{
+  "compiled_failures": [],
+  "fixed_materials": 14,
+  "materials_expected": 14,
+  "nodes_changed": 39,
+  "records": [
+    {
+      "changed": 2,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Ceiling",
+      "nodes": 3,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_PaintedPlaster017_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_PaintedPlaster017_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_PaintedPlaster017_Roughness"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_PaintedPlaster017_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_PaintedPlaster017_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_PaintedPlaster017_Roughness"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Ceiling",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Courtyard",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Asphalt033_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Asphalt033_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Asphalt033_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Asphalt033_AmbientOcclusion"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Asphalt033_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Asphalt033_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Asphalt033_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Asphalt033_AmbientOcclusion"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Courtyard",
+      "saved": true
+    },
+    {
+      "changed": 2,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Curtain_Fabric",
+      "nodes": 3,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Fabric031_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Fabric031_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Fabric031_Roughness"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Fabric031_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Fabric031_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Fabric031_Roughness"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Curtain_Fabric",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Floor",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Planks021_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Planks021_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Planks021_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Planks021_AmbientOcclusion"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Planks021_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Planks021_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Planks021_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Planks021_AmbientOcclusion"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Floor",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Floor_Wet",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Planks021_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Planks021_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Planks021_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Planks021_AmbientOcclusion"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Planks021_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Planks021_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Planks021_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Planks021_AmbientOcclusion"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Floor_Wet",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Metal",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Metal",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Metal_Brass",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Metal_Brass",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Metal_Painted",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Metal_Painted",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Roof",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_CorrugatedSteel009_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_CorrugatedSteel009_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_CorrugatedSteel009_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_CorrugatedSteel009_AmbientOcclusion"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_CorrugatedSteel009_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_CorrugatedSteel009_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_CorrugatedSteel009_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_CorrugatedSteel009_AmbientOcclusion"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Roof",
+      "saved": true
+    },
+    {
+      "changed": 2,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Walls",
+      "nodes": 3,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_PaintedPlaster017_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_PaintedPlaster017_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_PaintedPlaster017_Roughness"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_PaintedPlaster017_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_PaintedPlaster017_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_PaintedPlaster017_Roughness"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Walls",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Well",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Bricks097_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Bricks097_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Bricks097_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Bricks097_AmbientOcclusion"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Bricks097_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Bricks097_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Bricks097_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Bricks097_AmbientOcclusion"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Well",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Home_Wood",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Planks021_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Planks021_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Planks021_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Planks021_AmbientOcclusion"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Planks021_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Planks021_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Planks021_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Planks021_AmbientOcclusion"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Home_Wood",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Tower_Concrete",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Plaster007_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Plaster007_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Plaster007_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Plaster007_AmbientOcclusion"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Plaster007_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Plaster007_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Plaster007_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Plaster007_AmbientOcclusion"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Tower_Concrete",
+      "saved": true
+    },
+    {
+      "changed": 3,
+      "compile_errors": [],
+      "compiled_ok": true,
+      "loaded": true,
+      "material": "M_Tower_Metal",
+      "nodes": 4,
+      "nodes_after": [
+        {
+          "sampler_before": "0",
+          "sampler_desired": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "sampler_before": "0",
+          "sampler_desired": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ],
+      "nodes_after_final": [
+        {
+          "sampler": "0",
+          "texture": "T_Rust004_Color"
+        },
+        {
+          "sampler": "3",
+          "texture": "T_Rust004_NormalDX"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Rust004_Roughness"
+        },
+        {
+          "sampler": "6",
+          "texture": "T_Rust004_Metalness"
+        }
+      ],
+      "path": "/Game/Art/LevelMats/M_Tower_Metal",
+      "saved": true
+    }
+  ],
+  "saved": 14,
+  "script": "fix_levelmat_samplers.py"
+}

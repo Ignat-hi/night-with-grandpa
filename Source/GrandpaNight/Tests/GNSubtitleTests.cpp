@@ -17,7 +17,9 @@
 // WHAT THIS FILE PROVES, AND WHAT IT DELIBERATELY DOES NOT
 // ---------------------------------------------------------
 // Outcome #6 claims "all 44 XTTS-v2 lines playable in-engine RU/EN with synced
-// subtitles; language switch". Before this file NOTHING tested any of it, which
+// subtitles; language switch" — the claim and its XTTS naming predate the
+// 2026-09-28 VoxCPM2 swap; the pack these tests exercise is VoxCPM2, see
+// Audio/Voice/PACK_PROVENANCE.md. Before this file NOTHING tested any of it, which
 // is how a subsystem could compute the exact audio length for
 // USoundWaveProcedural::Duration, throw it away, and time the subtitle off a
 // JSON number instead without a single failing test.
@@ -49,7 +51,8 @@
 // `component=1 playing=1` is the part no test here can stand in for. `component=`
 // was renamed from `audible=` in ce1fa9e, and it means "a component exists", not
 // "sound reached a speaker" — the honest signals are `playing=` and
-// `buffered_bytes=` (GNVoiceSubsystem.cpp:662-669, emitted at :670). A PIE run
+// `buffered_bytes=` (GNVoiceSubsystem.cpp:666-673, emitted at :674; re-read
+// 2026-12-09). A PIE run
 // that shows component=0 everywhere means lines are timing and subtitling
 // perfectly while the night is silent — the exact failure the packaged-build
 // staging gap produces.

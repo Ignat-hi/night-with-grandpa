@@ -1,0 +1,39 @@
+Night with Grandpa - clang-tidy lint receipt
+==============================================
+GeneratedUtc:   2026-12-08T13:45:57.7459808Z
+Verdict:        FAIL
+ExitCode:       1
+Findings:       4
+OutOfScope:     0
+Scope:          E:\GNight\Source\GrandpaNight (only findings under this root gate)
+DbPath:         E:\GNight\_staging\lint\compile_commands.json
+DbTimestampUtc: 2026-12-08T13:43:14.3647786Z
+SourceRoot:     E:\GNight\Source\GrandpaNight
+ConfigFile:     E:\GNight\.clang-tidy
+ClangTidy:      C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\Llvm\x64\bin\clang-tidy.exe
+ClangVersion:   LLVM version 19.1.5
+Runner:         run-clang-tidy (python C:\Program Files\Python313\python.exe)
+Jobs:           8
+SourceFiles:    71
+FilesLinted:    71
+ResponseFiles:  0
+RunnerExitCode: 1
+TimedOut:       False
+BrokenDb:       False
+
+## Findings by check
+       3  clang-analyzer-core.CallAndMessage
+       1  clang-diagnostic-deprecated-declarations
+
+## Findings by file
+       3  E:/GNight/Source/GrandpaNight/Tests/GNNarrativeTests.cpp
+       1  E:/GNight/Source/GrandpaNight/GNHudWidget.cpp
+
+## Findings detail (max 200 of 4)
+  E:/GNight/Source/GrandpaNight/Tests/GNNarrativeTests.cpp:575:34: error [clang-analyzer-core.CallAndMessage] Called C++ object pointer is null
+  E:/GNight/Source/GrandpaNight/Tests/GNNarrativeTests.cpp:635:35: error [clang-analyzer-core.CallAndMessage] Called C++ object pointer is null
+  E:/GNight/Source/GrandpaNight/Tests/GNNarrativeTests.cpp:929:35: error [clang-analyzer-core.CallAndMessage] Called C++ object pointer is null
+  E:/GNight/Source/GrandpaNight/GNHudWidget.cpp:332:24: error [clang-diagnostic-deprecated-declarations] 'SetBrushSize' is deprecated: Deprecated. Use SetDesiredSizeOverride instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+
+## Out-of-scope diagnostics - recorded, NOT gating (0)
+  (none)

@@ -827,6 +827,18 @@ void UGNGameUserSettings::QueueUnappliedCVarForTests(const FString& Name)
 
 UGNGameUserSettings* UGNGameUserSettings::GetGNSettings()
 {
+	// ⛔ THE GEngine GUARD IS NEW AND IT IS NOT PADDING. UGameUserSettings::
+	// GetGameUserSettings() dereferences GEngine unconditionally
+	// (GameUserSettings.cpp:1123-1126, `return GEngine->GetGameUserSettings();`),
+	// so a caller that reached this before an engine existed crashed rather than
+	// getting the documented null. The difficulty consumer (AGNThreat::
+	// ApplyDifficultyProfile) is exactly such a caller — it runs from BeginPlay
+	// in every headless fixture — and the function's own contract, quoted at
+	// UGNMenuSystem::ResolveSettings, is "a Cast and CAN return null".
+	if (GEngine == nullptr)
+	{
+		return nullptr;
+	}
 	return Cast<UGNGameUserSettings>(UGameUserSettings::GetGameUserSettings());
 }
 
@@ -3223,6 +3235,12 @@ void UGNGameUserSettings::SetToDefaults()
 	UnresolvedAudioTierPackages.Reset();
 	bLossyTierImportedCacheValid = false;
 
+	// And the difficulty selection, the same "Restore Defaults must re-assert
+	// every Config property it owns" obligation the block above records. Normal
+	// is the UPROPERTY initialiser's value and the shipped night, so a restore
+	// returns the antagonist to the tuning every build before this one ran with.
+	DifficultyPreset = EGNDifficulty::Normal;
+
 	// The last-apply findings described a settings state that no longer exists.
 	// Clearing them here means the menu cannot show a stale "requested but not
 	// applied" list between the restore and the Apply that follows it. They are
@@ -3910,6 +3928,33 @@ float UGNGameUserSettings::GetSubtitleScaleMultiplier(EGN_SubtitleScale Scale)
 	// a subtitle that overflows its band is a defect the widget cannot lay out
 	// around.
 	return 1.0f;
+}
+
+void UGNGameUserSettings::SetDifficultyPreset(EGNDifficulty Difficulty)
+{
+	const int32 Ordinal = static_cast<int32>(Difficulty);
+	const int32 MaxOrdinal = static_cast<int32>(EGNDifficulty::Nightmare);
+
+	// Same clamp as SetSubtitleScale and for the same reason: a config from a
+	// newer build can carry an ordinal this build has no row for, and the
+	// consumer (AGNThreat) must never receive one. Normal is the documented
+	// fallback — it is the shipped night, so an unrecognised value degrades to
+	// "the game as it always was" rather than to Easy or Nightmare.
+	DifficultyPreset = (Ordinal >= 0 && Ordinal <= MaxOrdinal)
+		? Difficulty : EGNDifficulty::Normal;
+
+	// ⛔ NO SaveConfig HERE, deliberately — the SubtitleScale setter above does
+	// not write one either, and this class's persistence rule is that the
+	// ENCLOSING apply owns the file (ApplyNonResolutionSettings' single
+	// SaveConfig in the !bAutoApplyHDROutput arm, and ApplyAndSaveSettings in
+	// the menu). A setter that flushes the ini on every call is exactly the
+	// per-slider-tick write the audio-apply block near the end of this file
+	// exists to avoid ("deliberately share one SaveConfig rather than each
+	// writing the file on every slider tick").
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] difficulty preset=%s ordinal=%d"),
+		*UGNDifficultyProfile::GetPresetId(DifficultyPreset).ToString(),
+		static_cast<int32>(DifficultyPreset));
 }
 
 void UGNGameUserSettings::SetSubtitleScale(EGN_SubtitleScale Scale)

@@ -1,0 +1,153 @@
+{
+ "started": "2026-12-10 02:53:15",
+ "tag": "GNAudioCarousel",
+ "beat": "CarouselTurnsByItself",
+ "clip": "Carousel_Running",
+ "natural_wait_s": 60.0,
+ "fallback_wait_s": 25.0,
+ "evidence": {
+  "beat_final": [
+   "[2026.12.09-21.53.22:451][459]LogGNLog: [GNLog] BEAT name=CarouselTurnsByItself gdd=GDD.md:69 music=none stinger=none sfx=Carousel_Running@0.0dB@(0,0,0) voice=EGNVoiceLineId::Ignat06 played=1"
+  ],
+  "beat_other": [],
+  "refusals": [],
+  "ambiguous": [],
+  "clip_refused": [],
+  "anchor_resolved": [
+   "[2026.12.09-21.53.22:451][459]LogGNLog: [GNLog] BEAT name=CarouselTurnsByItself gdd=GDD.md:69 music=none stinger=none sfx=Carousel_Running@0.0dB@(0,0,0) voice=EGNVoiceLineId::Ignat06 played=1"
+  ],
+  "cue_ok": [
+   "[2026.12.09-21.53.22:451][459]LogGNLog: [GNLog] BEAT name=CarouselTurnsByItself gdd=GDD.md:69 music=none stinger=none sfx=Carousel_Running@0.0dB@(0,0,0) voice=EGNVoiceLineId::Ignat06 played=1"
+  ]
+ },
+ "verdict": "PASS",
+ "identity": {
+  "map": "L_ParkNight",
+  "path": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "started": "2026-12-10 02:53:15",
+  "map_before": "L_ParkNight",
+  "reloaded": false,
+  "load": {
+   "ok": true,
+   "form": "already current -- NOT reloaded",
+   "note": "EditorStartupMap is the park (Config/DefaultEngine.ini:3), so the park check must not reload it."
+  },
+  "load_mark": 507567,
+  "way1_current_level": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+  "way1_short": "L_ParkNight",
+  "way2_get_current_level_name": "L_ParkNight",
+  "way2_short": "L_ParkNight",
+  "world_has_get_map_name": false,
+  "way2b_world_get_map_name": null,
+  "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way 2 is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+  "way3_world_name": "L_ParkNight",
+  "way3_short": "L_ParkNight",
+  "way3_log_count": 0,
+  "way3_log_lines": [],
+  "way3_log_note": "no load was performed (the map was already current), so 0 load lines in the window is expected, not a miss",
+  "actor_count": 314,
+  "actor_classes_top": [
+   [
+    "StaticMeshActor",
+    289
+   ],
+   [
+    "PointLight",
+    11
+   ],
+   [
+    "AudioVolume",
+    3
+   ],
+   [
+    "PlayerStart",
+    2
+   ],
+   [
+    "TargetPoint",
+    1
+   ],
+   [
+    "DirectionalLight",
+    1
+   ],
+   [
+    "SkyAtmosphere",
+    1
+   ],
+   [
+    "SkyLight",
+    1
+   ],
+   [
+    "ExponentialHeightFog",
+    1
+   ],
+   [
+    "NavMeshBoundsVolume",
+    1
+   ]
+  ],
+  "fingerprint_AAA_Treeline": 0,
+  "way1_pass": true,
+  "way2_pass": true,
+  "way3_pass": true,
+  "pass": true,
+  "finished": "2026-12-10 02:53:15"
+ },
+ "editor_census": {
+  "label": "editor",
+  "world": "L_ParkNight",
+  "actor_total": 321,
+  "manual_count": 1,
+  "manual_names": [
+   "StaticMeshActor_9"
+  ],
+  "get_all_count": 1,
+  "get_all_names": [
+   "StaticMeshActor_9"
+  ],
+  "agree": true
+ },
+ "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+ "pie_world": "L_ParkNight",
+ "log_mark": 533325,
+ "autoplay_cmd": "None",
+ "natural_wait_elapsed_s": 1.01,
+ "evidence_route": "natural",
+ "pie_census": {
+  "label": "pie",
+  "world": "L_ParkNight",
+  "actor_total": 335,
+  "manual_count": 1,
+  "manual_names": [
+   "StaticMeshActor_9"
+  ],
+  "get_all_count": 1,
+  "get_all_names": [
+   "StaticMeshActor_9"
+  ],
+  "agree": true
+ },
+ "evidence_counts": {
+  "beat": 1,
+  "refusal": 0,
+  "ambiguous": 0,
+  "clip_refused": 0
+ },
+ "provenance": {
+  "map": "L_ParkNight",
+  "map_short": "L_ParkNight",
+  "camera_source": "none -- this stage captures no frame",
+  "player_loc": [
+   0.0,
+   -1000.0,
+   101.3
+  ],
+  "rhi": "rhi",
+  "recorded": "2026-12-10 02:53:23"
+ },
+ "verdict_reason": "anchor resolved, cue played, exactly one tag holder",
+ "finished": "2026-12-10 02:53:23",
+ "pie_stop": "MCP EditorAppToolset.StopPIE"
+}

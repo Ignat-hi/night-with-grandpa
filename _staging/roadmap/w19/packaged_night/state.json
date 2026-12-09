@@ -1,0 +1,23 @@
+{
+  "launcher_pid": 17900,
+  "game_pid": 26628,
+  "game_hwnd": 143460770,
+  "window_rect": {
+    "left": 0,
+    "top": 0,
+    "right": 1920,
+    "bottom": 1080,
+    "width": 1920,
+    "height": 1080,
+    "hwnd": 143460770
+  },
+  "launch_epoch": 1796839014,
+  "launched_utc": "2026-12-09T17:56:54.0000000+00:00",
+  "deadline_utc": "2026-12-09T18:08:54.0000000+00:00",
+  "max_run_s": 720,
+  "exe": "E:\\GNight\\_ship\\W18\\Windows\\GrandpaNight.exe",
+  "workdir": "E:\\GNight\\_ship\\W18\\Windows",
+  "abslog": "E:\\GNight\\_staging\\roadmap\\w19\\packaged_night\\shipping_abslog.log",
+  "watchdog_pid": 22452,
+  "phase": "launched"
+}

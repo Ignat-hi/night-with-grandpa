@@ -13,6 +13,7 @@
 #include "GNShotDirector.h"
 #include "GNCutsceneEndpoint.h"
 #include "GNHudWidget.h"
+#include "GNLoadingScreen.h"
 #include "Kismet/GameplayStatics.h"
 #include "NavigationSystem.h"
 #include "Camera/PlayerCameraManager.h"
@@ -21,6 +22,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+// UPackage is only forward-declared by Engine/World.h; BeginNightLoadingScreen
+// calls GetOutermost()->GetName() and needs the complete type.
+#include "UObject/Package.h"
 #include "EngineUtils.h"
 #include "Engine/OverlapResult.h"
 #include "Misc/Parse.h"
@@ -728,6 +732,14 @@ void AGrandpaNightGameMode::BeginPlay()
 	// commit rather than after it.
 	PresentMainMenu();
 
+	// The loading screen's seam is armed by the front end above, not by a timer:
+	// PresentMainMenu pauses the world, so this actor does not tick while the menu
+	// is open, and its first tick with the menu gone IS the Play transition (see
+	// TickNightStartLoadingScreen). MenuWidget is set by PresentMainMenu only
+	// after the screen was actually handed over, so a session with no front end
+	// arms nothing and shows no loading screen - there is no Play to wait for.
+	bNightStartLoadingArmed = (MenuWidget != nullptr);
+
 	// Fifth, and last: the cutscene endpoint. Order is after the menu because the
 	// endpoint DEFERS its own cue to the first tick on which the front end is
 	// closed (GNCutsceneEndpoint::Tick), so a cutscene cannot play behind the menu.
@@ -970,6 +982,146 @@ UUserWidget* AGrandpaNightGameMode::PresentMainMenu()
 		Menu->HasNightAlreadyStarted() ? 1 : 0);
 
 	return Widget;
+}
+
+// ===========================================================================
+// THE NIGHT-START LOADING SCREEN (Q7 G1)
+// ===========================================================================
+//
+// The loading-screen audit found the class complete, tested and NEVER SHOWN: no
+// GameMode reference, no Content asset, no Config key. This is the production
+// caller. The seam it uses is the one this product actually has - the front end
+// closing onto the first frame of the night - because Play resumes a night that
+// is already running in this map rather than travelling (see ConfirmPlay and
+// SetNightAlreadyStarted). Everything the screen claims on this path is the
+// truth: the area comes from the level's own clean name, the bar comes from a
+// real FStreamableHandle over the area's real package, and 1.0 can only be
+// reached from HasLoadCompleted. The removal is the class's own predicate; a
+// flow owner that used a timer instead would tear down a bar the engine still
+// reports as streaming, and one that waited without asking would pin the first
+// frame of the night behind a dead screen.
+
+void AGrandpaNightGameMode::TickNightStartLoadingScreen()
+{
+	// THE SEAM, ONCE. The flag armed in BeginPlay is the memory that a front end
+	// came up: the menu pauses the world, so the open state is never observable
+	// from this actor's tick. When the menu is gone the seam has fired - whether
+	// the player pressed Play or Escape from the main menu, both of which start
+	// the night in place.
+	if (bNightStartLoadingArmed)
+	{
+		UGNMenuSystem* const Menu = ResolveMenuSystem();
+		// A missing subsystem consumes the seam too: nothing will ever close a
+		// menu that does not exist, and waiting would silently keep the flag set
+		// for the rest of the night.
+		if (Menu == nullptr || !Menu->IsMenuOpen())
+		{
+			bNightStartLoadingArmed = false;
+			PresentNightStartLoadingScreen();
+		}
+	}
+
+	if (NightStartLoadingScreen == nullptr)
+	{
+		return;
+	}
+
+	// ⛔ THE ONLY TEARDOWN QUESTION, asked of the class that owns it. Both arms
+	// are reachable on this path: a completed load holds for the dwell, and a
+	// refused source (null path / no AssetManager) dismisses through the same
+	// dwell after being asked. Anything else keeps the screen up - that is the
+	// class's contract, not this function's choice.
+	if (NightStartLoadingScreen->CanDismissNow())
+	{
+		NightStartLoadingScreen->RemoveFromParent();
+		NightStartLoadingScreen = nullptr;
+		UE_LOG(LogGNLog, Display,
+			TEXT("[GNLog] loading screen removed dwell_s=%.2f (CanDismissNow true)"),
+			NightStartLoadingDwellSeconds);
+	}
+}
+
+void AGrandpaNightGameMode::PresentNightStartLoadingScreen()
+{
+	if (NightStartLoadingScreen != nullptr)
+	{
+		// One per night. A second call means the seam fired twice, which the
+		// armed flag exists to prevent; say nothing and never replace a live
+		// widget, because the replacement would be an unreported second screen.
+		return;
+	}
+
+	UWorld* const World = GetWorld();
+	if (World == nullptr || World->bIsTearingDown)
+	{
+		return;   // no world, no screen to own one
+	}
+
+	// The same precondition CreateWidget actually checks, and the same one
+	// EnsureHudWidget spells out: a local controller with a valid Player.
+	APlayerController* const PC = World->GetFirstPlayerController();
+	if (PC == nullptr || PC->GetLocalPlayer() == nullptr)
+	{
+		return;
+	}
+
+	// ⛔ THE AREA IS RESOLVED BEFORE THE WIDGET EXISTS. An unknown level must not
+	// produce a screen at all: the hero line is the area, and the class has no
+	// honest way to draw one it cannot name. It would also sit in NoSource with
+	// no load attempted, which CanDismissNow refuses forever - a pinned screen,
+	// not merely a wrong label.
+	EGNLoadingScreenPhase Phase = EGNLoadingScreenPhase::Park;
+	if (!GNLoadingPhaseForLevelName(NightLevelName, Phase))
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] loading screen NOT shown level=%s reason=not-a-night-level (no honest area name)"),
+			*NightLevelName);
+		return;
+	}
+
+	UGNLoadingScreen* const Widget = CreateWidget<UGNLoadingScreen>(
+		PC, UGNLoadingScreen::StaticClass());
+	if (Widget == nullptr)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] loading screen FAILED level=%s reason=CreateWidget-returned-null"),
+			*NightLevelName);
+		return;
+	}
+
+	Widget->SetMinimumDwellSeconds(NightStartLoadingDwellSeconds);
+
+	// ⛔ THE REAL PACKAGE OF THE AREA BEING ENTERED, taken from the world rather
+	// than reassembled from the level's name (one owner for where a map lives).
+	// PIE prefixes a world's package with UEDPIE_<n>_; RemovePIEPrefix is the
+	// engine's own stripper (World.h:4457) and this project already uses it in
+	// GNDifficultyProfile.cpp:292. On this product's Play path the package is the
+	// map the night is ALREADY running in, so it is resident and the handle
+	// completes on the first poll - which is the truth the screen shows. The
+	// return value is logged rather than branched on: a refused source is still a
+	// screen, and it still dismisses through CanDismissNow's refusal arm.
+	const FString PackageName = UWorld::RemovePIEPrefix(World->GetOutermost()->GetName());
+	const bool bLoadStarted = Widget->BeginLoadForArea(Phase, FSoftObjectPath(PackageName));
+
+	// Z 150: over the night (the HUD is 10) and under the pause menu (200). The
+	// main menu (100) is already closed on this path, so there is no conflict.
+	if (!Widget->AddToPlayerScreen(/*ZOrder*/ 150))
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] loading screen FAILED level=%s reason=AddToPlayerScreen-returned-false"),
+			*NightLevelName);
+		return;
+	}
+
+	NightStartLoadingScreen = Widget;
+
+	// THE receipt, with the two fields that matter: load_started=0 is the honest
+	// refused-source arm (the screen is still shown and still dismisses after the
+	// dwell), and the phase is the area the hero line carries.
+	UE_LOG(LogGNLog, Display,
+		TEXT("[GNLog] loading screen shown level=%s phase=%s package=%s load_started=%d dwell_s=%.2f"),
+		*NightLevelName, *UEnum::GetValueAsString(Phase), *PackageName,
+		bLoadStarted ? 1 : 0, Widget->GetMinimumDwellSeconds());
 }
 
 UGNAudioDirector* AGrandpaNightGameMode::ResolveAudioDirector()
@@ -1735,6 +1887,11 @@ void AGrandpaNightGameMode::Tick(float DeltaSeconds)
 	// visible frame of the night already has its clock. Deferred from BeginPlay
 	// because CreateWidget needs a local controller - see EnsureHudWidget().
 	EnsureHudWidget();
+
+	// The loading screen seam and its one teardown question. ABOVE the night-over
+	// early-out below: a night that resolves while the screen is still holding
+	// its dwell must not leave it pinned over the result.
+	TickNightStartLoadingScreen();
 
 	// The scare beat runs FIRST and ABOVE the night-over early-out below.
 	//

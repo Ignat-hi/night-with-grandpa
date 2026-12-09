@@ -165,7 +165,7 @@
 // whoever owns the flow; a widget that took itself down would be guessing. The
 // dwell is a QUERY, and the wiring recipe (which this class does not own, and
 // which is reported as a dependency rather than performed) is to gate the remove
-// on CanDismissNow().
+// on CanDismissNow(), whose doc below states the two arms it now answers with.
 //
 // THE TWO WIDGETS THAT ARE NOT PROGRESS AND WHY THEY ARE COUNTED SEPARATELY
 // =========================================================================
@@ -663,7 +663,17 @@ public:
 
 	/** The one question a teardown owner should ask, and the only supported
 	 *  reason to remove this screen. False while the engine still says "loading",
-	 *  which makes it impossible to dismiss a screen mid-load by accident. */
+	 *  which makes it impossible to dismiss a screen mid-load by accident.
+	 *
+	 *  ⛔ TWO ARMS, AND THE SECOND IS NOT A CONVENIENCE. Complete is refused
+	 *  without a real handle (SetProgressState), so a screen whose
+	 *  BeginLoadForArea() returned false - a null path, or no AssetManager -
+	 *  can never satisfy the completion arm, and that refusal is a REACHABLE,
+	 *  documented outcome. Without the refusal arm this function is false forever
+	 *  in that state, and a flow that follows the recipe at the top of this header
+	 *  soft-locks on it. The refusal arm is the same minimum dwell, measured from
+	 *  the refused attempt. A screen that was never asked for a load returns false
+	 *  through both arms, deliberately: it belongs to no flow. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Loading")
 	bool CanDismissNow() const;
 
@@ -838,6 +848,13 @@ private:
 
 	bool bTreeBuilt = false;
 	bool bReducedMotion = false;
+	/** Whether BeginLoadForArea() has been called since the last phase change.
+	 *  A refused request (null path / no AssetManager, cpp:1530-1534) is a
+	 *  DIFFERENT state from a screen nobody has asked anything: the first may be
+	 *  dismissed once the minimum dwell has been served, the second may not - it
+	 *  belongs to no flow and there is nothing to have waited for. See
+	 *  CanDismissNow, which reads this in its second arm. */
+	bool bLoadAttempted = false;
 };
 
 /** The area name, read from EGNLoadingScreenPhase's own DisplayName. */
@@ -850,6 +867,27 @@ GRANDPANIGHT_API EGNLoadingScreenPhase GNLoadingNextPhase(EGNLoadingScreenPhase 
 /** How many phases there are - the length of the walk, for tests and for the
  *  saturation claim. */
 GRANDPANIGHT_API int32 GNLoadingPhaseCount();
+
+/**
+ * Which night a clean map name belongs to - the flow owner's one mapping step.
+ *
+ * The screen's hero line is the AREA, so whoever wires the screen into a
+ * transition has to know which area it is entering and must not guess. The four
+ * names are the maps' own clean file names, which is what
+ * UGameplayStatics::GetCurrentLevelName(..., bRemovePrefixString=true) returns
+ * and what AGrandpaNightGameMode stores in NightLevelName.
+ *
+ * Returns FALSE and leaves OutPhase untouched when the name is not one of the
+ * four authored nights. That is not an error path to paper over: a level this
+ * build cannot name has no honest hero line, and the caller should show no
+ * screen at all rather than a screen claiming the wrong place. (It would also
+ * sit in NoSource with no load attempted, which CanDismissNow refuses forever -
+ * a pinned screen, not merely a wrong label.)
+ *
+ * Matched case-insensitively: the name arrives from a file path.
+ */
+GRANDPANIGHT_API bool GNLoadingPhaseForLevelName(const FString& CleanLevelName,
+	EGNLoadingScreenPhase& OutPhase);
 
 // ===========================================================================
 // BILINGUAL OVERLOADS - same names, one extra argument

@@ -28,6 +28,7 @@ class UUserWidget;
 class UGNAudioDirector;
 class AGNCutsceneEndpoint;
 class UGNHudWidget;
+class UGNLoadingScreen;
 
 /**
  * Where the night has got to.
@@ -777,6 +778,67 @@ protected:
 	 * cost is bounded to the first ten seconds of a night.
 	 */
 	bool IsCutscenePlaying() const;
+
+	// --- THE NIGHT-START LOADING SCREEN (Q7 G1) -------------------------------
+	//
+	// ⛔ WHY IT IS WIRED HERE, AND WHY THAT IS THE HONEST SEAM. The loading-screen
+	// audit (`_staging/roadmap/loading_screen_audit.md`, G1) measured that the
+	// class was never instantiated anywhere: no GameMode reference, no Content
+	// asset, no Config key. It could not lie or soft-lock only because it never
+	// appeared. This product has NO level travel on the Play path -
+	// PresentMainMenu() marks the night already started and
+	// UGNMenuSystem::ConfirmPlay() resumes it in place - so the seam that exists
+	// is the front end closing onto the first frame of the night. The screen is
+	// shown there, driven by its own NativeTick, and removed HERE when
+	// CanDismissNow() says so; the class deliberately never removes itself.
+
+	/**
+	 * Creates and shows the night-start loading screen, once per night.
+	 *
+	 * A no-op when the level is not one of the four authored nights: the hero
+	 * line is the AREA and an area this build cannot name is a worse screen than
+	 * none (GNLoadingPhaseForLevelName). Also a no-op without a local player,
+	 * because there is nowhere to draw it.
+	 */
+	void PresentNightStartLoadingScreen();
+
+	/**
+	 * The seam, evaluated once per night, plus the one teardown question a flow
+	 * owner is allowed to ask.
+	 *
+	 * Called from Tick ABOVE the night-over early-out, so a night that resolves
+	 * while the screen is still holding its dwell cannot leave it pinned over the
+	 * result.
+	 */
+	void TickNightStartLoadingScreen();
+
+	/**
+	 * The screen, once shown, as a UPROPERTY so the viewport's reference keeps it
+	 * alive. Null for the rest of the night after the removal.
+	 */
+	UPROPERTY(Transient)
+	TObjectPtr<UGNLoadingScreen> NightStartLoadingScreen;
+
+	/**
+	 * How long the night-start screen stays up once its real load has completed -
+	 * or been honestly refused. The class's own default is 0.75 s; this is the
+	 * GameMode's writing of the same number, so the transition's length is tuned
+	 * from the GameMode's data without editing the widget.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Loading")
+	float NightStartLoadingDwellSeconds = 0.75f;
+
+	/**
+	 * Armed in BeginPlay only when a front end actually came up.
+	 *
+	 * ⛔ THE FLAG IS THE MEMORY, NOT A TIMER. PresentMainMenu() pauses the world,
+	 * and a paused world does not tick this actor - so the OPEN state of the menu
+	 * is never observable from in here. The first tick this actor runs with the
+	 * menu gone is therefore the Play transition, and the flag is what tells it
+	 * apart from a later pause-menu close. Cleared the frame it fires, so the
+	 * seam cannot open twice in one night.
+	 */
+	bool bNightStartLoadingArmed = false;
 
 	/**
 	 * WHICH PlayerStart the game spawns at. See the .cpp for the measurement.

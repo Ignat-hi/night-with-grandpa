@@ -15,7 +15,7 @@ Why (b) and not (a):
 
 The XTTS baseline is archived to Audio/Voice_Upgrade/_archive_xttsv2_cpml_20260928/
 — deliberately OUTSIDE Audio/Voice, because packaging stages that whole folder
-and 13 MB of dead audio would ship. Audio/Voice/silero_backup is a DIFFERENT,
+and 13 MB of dead audio would ship. Audio/Archive/silero_backup is a DIFFERENT,
 older pack (verified 0/44 byte-identical) and is left completely untouched.
 """
 import sys, os, shutil, hashlib

@@ -359,7 +359,7 @@ bool UGNVoiceSubsystem::LoadVoiceManifest()
 	//
 	// PACKAGED BUILDS depend on the packaging setting, and it EXISTS: the measured
 	// line is `+DirectoriesToAlwaysStageAsNonUFS=(Path="../Audio/Voice")` at
-	// Config/DefaultGame.ini:70 (re-read 2026-12-06). The `../` is not a typo —
+	// Config/DefaultGame.ini:116 (re-read 2026-12-09). The `../` is not a typo —
 	// UAT resolves these paths relative to Content/, so a bare "Audio/Voice" stages
 	// nothing and fails silently, which is why the earlier comment in this file
 	// described a setting that looked right and did nothing.
@@ -533,7 +533,7 @@ FString UGNVoiceSubsystem::ResolveVoiceFile(EGNVoiceLineId LineId, EGNAudioLangu
 	// packaging setting (below) all name Audio/Voice, so a second root
 	// (Audio/Voice_Upgrade/voxcpm2) would stage the manifest without the
 	// audio and go silent in a packaged build.
-	// Packaged builds get this folder because DefaultGame.ini:70 stages it as
+	// Packaged builds get this folder because DefaultGame.ini:116 stages it as
 	// NonUFS with the correct "../Audio/Voice" form — see LoadVoiceManifest().
 	// Whether a given packaged artifact actually carries the files is still a
 	// per-build question that only a packaged run answers; the setting is not in
@@ -638,19 +638,23 @@ bool UGNVoiceSubsystem::PlayVoiceLine(EGNVoiceLineId LineId)
 	}
 
 	// THE SYNC DECISION. The subtitle window is the length of the samples that
-	// were actually queued, not the manifest's declared dur_ru/dur_en. The two
-	// agree to within 0.5 ms on all 44 files today, which is the signature of
-	// rounding rather than of estimation — a typed or estimated duration would
-	// miss by hundreds of milliseconds. Taking the measured value makes the
-	// window exact by construction and immune to a REAPER re-render, which is
-	// the desync the audio plan warned about. manifest_s and drift_ms are
-	// logged so any future re-render that moves them is visible immediately.
+	// were actually queued, not the manifest's declared dur_ru/dur_en. Since the
+	// Beta 1 conform (_staging/w49_voice_conform.py, 2026-10-26) every file is
+	// exactly round(dur x 48000) frames, and a 3-decimal duration is a whole
+	// number of frames by construction at 48 kHz (1 ms = 48 samples), so the two
+	// agree exactly: re-measured 2026-12-09 by a RIFF walk over 44/44 files,
+	// worst |drift| = 0.000000 s. Taking the measured value makes the window
+	// exact by construction and immune to a REAPER re-render, which is the
+	// desync the audio plan warned about. manifest_s and drift_ms are logged so
+	// any future re-render that moves them is visible immediately.
 	//
-	// Re-measured 2026-09-28 against the pack that actually ships (VoxCPM2, plus
-	// the procedural grandpa_01_ru): worst |drift_ms| = 0.50 (grandma_01_en),
-	// 24 of 44 positive, 10 negative, 10 exactly zero. Before the swap the same
-	// check read a mean of -911 ms and a worst case of -3570 ms, because the
-	// manifest had been retimed to VoxCPM2 while this folder still held XTTS.
+	// History: before the conform the worst split was 0.50 ms (grandma_01_en,
+	// -0.500 ms) — the manifest's 3-decimal rounding of a length that was not a
+	// whole millisecond; _staging/w49_duration_audit_stdout.txt records it as
+	// "|HEAD - manifest| worst 0.500 ms" against "|now - manifest| worst 0.000 ms".
+	// Before the VoxCPM2 swap the same check read a mean of -911 ms and a worst
+	// case of -3570 ms, because the manifest had been retimed to VoxCPM2 while
+	// this folder still held XTTS.
 	ActiveDuration = ActiveWave->Duration;
 	LineTimer = ActiveDuration;
 	// The wall-clock origin for TickVoice. Set at play, not at construction, so

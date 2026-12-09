@@ -1,0 +1,368 @@
+{
+ "started": "2026-12-10 04:30:19",
+ "lane": "w19-pack-pie",
+ "stage": "level_frames",
+ "run_tag": "AFTER",
+ "map": "L_ParkNight",
+ "out_dir": "E:\\GNight\\_staging\\roadmap\\w19\\level_frames",
+ "shot_w": 1280,
+ "shot_h": 720,
+ "eye_cm": 140.0,
+ "verdict": "PASS",
+ "preflight": {
+  "level_known": true,
+  "level": "L_ParkNight",
+  "take_high_res_screenshot": true,
+  "EditorLevelLibrary.set_level_viewport_camera_info": true,
+  "LevelEditorSubsystem.set_level_viewport_camera_info": true,
+  "screenshot_dir_exists": true,
+  "screenshot_dir": "E:\\GNight\\Saved\\Screenshots",
+  "out_dir_ready": true,
+  "ok": true
+ },
+ "identity": {
+  "map": "L_ParkNight",
+  "path": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "started": "2026-12-10 04:30:19",
+  "map_before": "L_ParkNight",
+  "reloaded": false,
+  "load": {
+   "ok": true,
+   "form": "already current -- NOT reloaded",
+   "note": "EditorStartupMap is the park (Config/DefaultEngine.ini:3), so the park check must not reload it."
+  },
+  "load_mark": 502946,
+  "way1_current_level": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+  "way1_short": "L_ParkNight",
+  "way2_get_current_level_name": "L_ParkNight",
+  "way2_short": "L_ParkNight",
+  "world_has_get_map_name": false,
+  "way2b_world_get_map_name": null,
+  "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way 2 is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+  "way3_world_name": "L_ParkNight",
+  "way3_short": "L_ParkNight",
+  "way3_log_count": 0,
+  "way3_log_lines": [],
+  "way3_log_note": "no load was performed (the map was already current), so 0 load lines in the window is expected, not a miss",
+  "actor_count": 314,
+  "actor_classes_top": [
+   [
+    "StaticMeshActor",
+    289
+   ],
+   [
+    "PointLight",
+    11
+   ],
+   [
+    "AudioVolume",
+    3
+   ],
+   [
+    "PlayerStart",
+    2
+   ],
+   [
+    "TargetPoint",
+    1
+   ],
+   [
+    "DirectionalLight",
+    1
+   ],
+   [
+    "SkyAtmosphere",
+    1
+   ],
+   [
+    "SkyLight",
+    1
+   ],
+   [
+    "ExponentialHeightFog",
+    1
+   ],
+   [
+    "NavMeshBoundsVolume",
+    1
+   ]
+  ],
+  "fingerprint_AAA_Treeline": 0,
+  "way1_pass": true,
+  "way2_pass": true,
+  "way3_pass": true,
+  "pass": true,
+  "finished": "2026-12-10 04:30:19"
+ },
+ "triage": {
+  "script": {
+   "mark": 502946,
+   "window": "script",
+   "skipped_bytes": 0,
+   "counts": {
+    "loglevel": 0,
+    "logproperty": 0,
+    "warning": 0,
+    "error": 0,
+    "logpython": 0,
+    "load_corrected": 0,
+    "load_level_probe_regex": 0
+   },
+   "severity": {
+    "Warning": 0,
+    "Error": 0,
+    "Display": 0,
+    "other": 0
+   },
+   "lines": {
+    "loglevel": [],
+    "logproperty": [],
+    "warning": [],
+    "error": [],
+    "logpython": []
+   },
+   "load_lines_corrected": [],
+   "load_lines_level_probe_regex": []
+  },
+  "whole_log": {
+   "mark": 0,
+   "window": "whole_log",
+   "skipped_bytes": 0,
+   "counts": {
+    "loglevel": 0,
+    "logproperty": 0,
+    "warning": 22,
+    "error": 16,
+    "logpython": 91,
+    "load_corrected": 1,
+    "load_level_probe_regex": 0
+   },
+   "severity": {
+    "Warning": 0,
+    "Error": 0,
+    "Display": 0,
+    "other": 0
+   },
+   "lines": {
+    "loglevel": [],
+    "logproperty": [],
+    "warning": [
+     "[2026.12.09-23.29.58:613][  0]LogConfig: Set CVar [[r.PrecomputedVisibilityWarning:0]]",
+     "[2026.12.09-23.30.00:270][  0]LogDerivedDataCache: Warning: InstalledLocal: The FileSystem cache store is deprecated and will be removed in a future release. Migrate to Unreal Zen Storage (Type=Zen).",
+     "[2026.12.09-23.30.04:922][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:607ms:104us]dlss_gEntry.cpp:143[updateEmbeddedJSON] Failed to obtain DLSS-G min spec requirements from NGX, using SL defaults",
+     "[2026.12.09-23.30.04:923][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:607ms:333us]dlss_gEntry.cpp:345[updateEmbeddedJSON] Disabling DLSS-G since it is not supported on current hardware",
+     "[2026.12.09-23.30.04:937][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:622ms:659us]pluginManager.cpp:807[mapPlugins] Ignoring plugin 'sl.common' v2.14.1 ('E:/GNight/Plugins/StreamlineCore/Binaries/ThirdParty/Win64/sl.common.dll') - duplicate of already-loaded v2.14.16 ('C:\\ProgramData\\NVIDIA/NGX/models/sl_common_override_0\\versions\\134672\\files\\170_E658700.dll')",
+     "[2026.12.09-23.30.04:952][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:636ms:916us]pluginManager.cpp:807[mapPlugins] Ignoring plugin 'sl.deepdvc' v2.14.1 ('E:/GNight/Plugins/StreamlineCore/Binaries/ThirdParty/Win64/sl.deepdvc.dll') - duplicate of already-loaded v2.14.16 ('C:\\ProgramData\\NVIDIA/NGX/models/sl_deepdvc_override_0\\versions\\134672\\files\\170_E658700.dll')",
+     "[2026.12.09-23.30.04:970][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:655ms:464us]dlss_gEntry.cpp:143[updateEmbeddedJSON] Failed to obtain DLSS-G min spec requirements from NGX, using SL defaults",
+     "[2026.12.09-23.30.04:970][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:655ms:540us]dlss_gEntry.cpp:345[updateEmbeddedJSON] Disabling DLSS-G since it is not supported on current hardware",
+     "[2026.12.09-23.30.04:970][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:655ms:911us]pluginManager.cpp:807[mapPlugins] Ignoring plugin 'sl.dlss_g' v2.14.1 ('E:/GNight/Plugins/StreamlineCore/Binaries/ThirdParty/Win64/sl.dlss_g.dll') - duplicate of already-loaded v2.14.16 ('C:\\ProgramData\\NVIDIA/NGX/models/sl_dlss_g_override_0\\versions\\134672\\files\\170_E658700.dll')",
+     "[2026.12.09-23.30.04:977][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:662ms:201us]dlss_gEntry.cpp:143[updateEmbeddedJSON] Failed to obtain DLSS-G min spec requirements from NGX, using SL defaults",
+     "[2026.12.09-23.30.04:977][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:662ms:274us]dlss_gEntry.cpp:345[updateEmbeddedJSON] Disabling DLSS-G since it is not supported on current hardware",
+     "[2026.12.09-23.30.04:984][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:669ms:192us]pluginManager.cpp:807[mapPlugins] Ignoring plugin 'sl.pcl' v2.14.1 ('E:/GNight/Plugins/StreamlineCore/Binaries/ThirdParty/Win64/sl.pcl.dll') - duplicate of already-loaded v2.14.16 ('C:\\ProgramData\\NVIDIA/NGX/models/sl_pcl_override_0\\versions\\134672\\files\\170_E658700.dll')",
+     "[2026.12.09-23.30.04:995][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:679ms:959us]pluginManager.cpp:807[mapPlugins] Ignoring plugin 'sl.reflex' v2.14.1 ('E:/GNight/Plugins/StreamlineCore/Binaries/ThirdParty/Win64/sl.reflex.dll') - duplicate of already-loaded v2.14.16 ('C:\\ProgramData\\NVIDIA/NGX/models/sl_reflex_override_0\\versions\\134672\\files\\170_E658700.dll')",
+     "[2026.12.09-23.30.04:999][  0]LogStreamlineAPI: Warning: [04-30-04][streamline][warn][tid:23284][0s:684ms:343us]pluginManager.cpp:1090[loadPlugins] Ignoring plugin 'sl.dlss_g' since it is not supported on this platform",
+     "[2026.12.09-23.30.08:898][  0]LogUdpMessaging: Warning: Failed to join multicast group '230.0.0.1:6666' on detected local interface '26.71.113.198'",
+     "[2026.12.09-23.30.08:898][  0]LogUdpMessaging: Warning: Failed to join multicast group '230.0.0.1:6666' on detected local interface '192.168.0.16'",
+     "[2026.12.09-23.30.08:898][  0]LogUdpMessaging: Warning: Failed to join multicast group '230.0.0.1:6666' on detected local interface '192.168.56.1'",
+     "[2026.12.09-23.30.08:898][  0]LogUdpMessaging: Warning: Failed to join multicast group '230.0.0.1:6666' on detected local interface '127.0.0.1'",
+     "[2026.12.09-23.30.11:517][  0]LogTextureGraph: Warning: serialize Var v-1: NOT FOUND for None",
+     "[2026.12.09-23.30.12:541][  0]LogModelContextProtocol: Warning: Data transmitted via this plugin to your connected LLM service is Licensed Technology under the UE EULA. You are responsible for ensuring your LLM provider does not use it as training input. See Section 6(e) of the UE EULA for full terms.",
+     "[2026.12.09-23.30.13:948][  0]LogRivermax: Warning: Could not find RivermaxSetup registry key. Verify installation and reboot your machine.",
+     "[2026.12.09-23.30.15:009][  0]LogStaticMesh: Warning: Invalid material [M_Tower_Glass_Grime] used on Nanite static mesh [SM_industrial_wall_lamp]. Only opaque or masked blend modes are currently supported, [BLEND_TranslucentGreyTransmittance] blend mode was specified. (NOTE: \"Disallow Nanite\" on static mesh components can be used to suppress this warning and forcibly render the object as non-Nanite.)"
+    ],
+    "error": [
+     "[2026.12.09-23.30.11:542][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:543][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:543][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:543][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:543][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:543][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:543][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:543][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:543][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:543][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:543][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:544][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:544][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:544][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:544][  0]LogAutomationTest: Error: Condition failed",
+     "[2026.12.09-23.30.11:544][  0]LogAutomationTest: Error: Condition failed"
+    ],
+    "logpython": [
+     "[2026.12.09-23.30.08:885][  0]LogPython: Python enabled via IPythonScriptPlugin::ForceEnablePythonAtRuntime: D:\\build\\++UE5\\Sync\\Engine\\Plugins\\Experimental\\PythonScriptPlugin\\Source\\PythonScriptPlugin\\Private\\EditorUtilities\\EditorPythonExecuter.cpp(244:32) void __cdecl FEditorPythonExecuter::OnStartupModule(void)",
+     "[2026.12.09-23.30.12:554][  0]LogPython: Using Python 3.11.8",
+     "[2026.12.09-23.30.12:645][  0]LogPython: Running python command: python -c \"import pkg_resources;dist=pkg_resources.working_set.find(pkg_resources.Requirement.parse('ue-pipinstall-utils'));exit(dist.version!='0.1.5' if dist is not None else 1)\"",
+     "[2026.12.09-23.30.12:873][  0]LogPython: Running python command: python -m ue_parse_plugin_reqs  -vv \"E:/GNight/Intermediate/PipInstall/merged_requirements.in\" \"E:/GNight/Intermediate/PipInstall/merged_requirements.txt\"",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: certifi 2023.7.22 <=> certifi==2023.7.22",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: chardet 3.0.4 <=> chardet==3.0.4",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: charset-normalizer 2.1.1 <=> charset-normalizer==2.1.1",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: filelock 3.13.1 <=> filelock==3.13.1",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: fsspec 2023.10.0 <=> fsspec==2023.10.0",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: idna 2.10 <=> idna==2.10",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: Jinja2 3.1.2 <=> Jinja2==3.1.2",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: MarkupSafe 2.1.3 <=> MarkupSafe==2.1.3",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: mpmath 1.3.0 <=> mpmath==1.3.0",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: networkx 3.2.1 <=> networkx==3.2.1",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: numpy 1.26.4 <=> numpy==1.26.4",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: Pillow 10.1.0 <=> Pillow==10.1.0",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: protobuf 4.24.0 <=> protobuf==4.24.0",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: requests 2.28.1 <=> requests==2.28.1",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: scipy 1.11.4 <=> scipy==1.11.4",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: sympy 1.13.1 <=> sympy==1.13.1",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: typing-extensions 4.12.2 <=> typing-extensions==4.12.2",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: urllib3 1.25.11 <=> urllib3==1.25.11",
+     "[2026.12.09-23.30.13:042][  0]LogPython: DEBUG:root:Found matching installed version: opencv-python 4.5.5.62 <=> opencv-python==4.5.5.62",
+     "[2026.12.09-23.30.18:541][  0]LogPython: Python startup permissions: restrictive=0, dynamic lifecycle compatibility=0",
+     "[2026.12.09-23.30.18:544][  0]LogPython: Display: \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 E:/fortnite/UE_5.9/Engine/Plugins/Experimental/Toolsets/MovieRenderPipelineToolset/Content/Python/init_unreal.py\u2026 started...",
+     "[2026.12.09-23.30.18:544][  0]LogPython: Python Content Module 'MovieRenderPipelineToolset' loading",
+     "[2026.12.09-23.30.18:674][  0]LogPython: Display: \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 E:/fortnite/UE_5.9/Engine/Plugins/Experimental/Toolsets/MovieRenderPipelineToolset/Content/Python/init_unreal.py\u2026 took 130.008 ms",
+     "[2026.12.09-23.30.18:718][  0]LogPython: Display: \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 E:/fortnite/UE_5.9/Engine/Plugins/Experimental/Toolsets/WidgetStaticAnalysisToolset/Content/Python/init_unreal.py\u2026 started...",
+     "[2026.12.09-23.30.18:720][  0]LogPython: Python Content Module 'WidgetStaticAnalysisToolset' loading",
+     "[2026.12.09-23.30.18:721][  0]LogPython: Display: \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 E:/fortnite/UE_5.9/Engine/Plugins/Experimental/Toolsets/WidgetStaticAnalysisToolset/Content/Python/init_unreal.py\u2026 took 3.411 ms",
+     "[2026.12.09-23.30.18:722][  0]LogPython: Display: \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 E:/fortnite/UE_5.9/Engine/Plugins/Experimental/Toolsets/WidgetAnimationToolset/Content/Python/init_unreal.py\u2026 started...",
+     "[2026.12.09-23.30.18:722][  0]LogPython: Python Content Module 'WidgetAnimationToolset' loading",
+     "[2026.12.09-23.30.18:773][  0]LogPython: Registered test runner 'AIAssistant.Toolsets.WidgetAnimationToolset' for 'widget_animation_toolset.tests'",
+     "[2026.12.09-23.30.18:773][  0]LogPython: Display: \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 E:/fortnite/UE_5.9/Engine/Plugins/Experimental/Toolsets/WidgetAnimationToolset/Content/Python/init_unreal.py\u2026 took 51.082 ms",
+     "[2026.12.09-23.30.18:773][  0]LogPython: Display: \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 E:/fortnite/UE_5.9/Engine/Plugins/Experimental/Toolsets/SlateInspectorToolset/Content/Python/init_unreal.py\u2026 started...",
+     "[2026.12.09-23.30.18:773][  0]LogPython: Python Content Module 'SlateInspectorToolset' loading",
+     "[2026.12.09-23.30.18:775][  0]LogPython: Display: \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 E:/fortnite/UE_5.9/Engine/Plugins/Experimental/Toolsets/SlateInspectorToolset/Content/Python/init_unreal.py\u2026 took 2.150 ms",
+     "[2026.12.09-23.30.18:775][  0]LogPython: Display: \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 E:/fortnite/UE_5.9/Engine/Plugins/Experimental/Toolsets/TextureGraphToolset/Content/Python/init_unreal.py\u2026 started...",
+     "[2026.12.09-23.30.18:775][  0]LogPython: Python Content Module 'TextureGraphToolset' loading",
+     "[2026.12.09-23.30.18:777][  0]LogPython: Display: \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 E:/fortnite/UE_5.9/Engine/Plugins/Experimental/Toolsets/TextureGraphToolset/Content/Python/init_unreal.py\u2026 took 1.736 ms"
+    ]
+   },
+   "load_lines_corrected": [
+    "[2026.12.09-23.30.14:107][  0]Cmd: MAP LOAD FILE=\"../../../../../GNight/Content/GrandpaNight/Maps/L_ParkNight.umap\" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4"
+   ],
+   "load_lines_level_probe_regex": []
+  }
+ },
+ "frame": {
+  "ok": true,
+  "path": "E:\\GNight\\_staging\\roadmap\\w19\\level_frames\\AFTER_L_ParkNight_playerstart.png",
+  "source_path": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\AFTER_L_ParkNight_f5.png",
+  "bytes": 1218760,
+  "requests_fired": 6,
+  "pngs_seen": 5,
+  "camera_source": "EditorLevelLibrary.set_level_viewport_camera_info",
+  "camera_loc": [
+   0.0,
+   -1000.0,
+   243.1
+  ],
+  "camera_rot": {
+   "roll": 0.0,
+   "pitch": 0.0,
+   "yaw": 90.0
+  },
+  "playerstart": "PlayerStart_0",
+  "playerstart_loc": [
+   0.0,
+   -1000.0,
+   103.1
+  ],
+  "playerstart_authored_pitch": 0.0,
+  "player_loc": null,
+  "player_note": "no PIE in this stage -- the authored PlayerStart is the stand-in for the player position",
+  "errors": []
+ },
+ "rotations": {
+  "actors_in_map": 314,
+  "scanned": 0,
+  "pitch_nonzero": [],
+  "intent": "pure yaw: ingest_gap_props.py:1245 builds unreal.Rotator(roll=0.0, pitch=0.0, yaw=r['yaw'])",
+  "selected_by": "actor label is one of the park_plan.json placement labels (ingest_gap_props.py:1236-1241)",
+  "plan_labels": 47,
+  "plan_error": null,
+  "missing_plan_labels": [
+   "Bench_E0",
+   "Bench_E1",
+   "Bench_W0",
+   "Bench_W1",
+   "Bin_Entry",
+   "Bin_North",
+   "BusStop_East",
+   "Fence_Post_0",
+   "Fence_Post_1",
+   "Fence_Post_2",
+   "Fence_Post_3",
+   "Fence_Post_4",
+   "Fence_Run_0",
+   "Fence_Run_1",
+   "Fence_Run_2",
+   "Fence_Run_3",
+   "Kiosk_West",
+   "Lamp_Cross_E",
+   "Lamp_Cross_W",
+   "Lamp_Gate_W",
+   "Lamp_Grove_E",
+   "Lamp_Grove_W",
+   "Lamp_NE_corner",
+   "Lamp_NW_corner",
+   "Lamp_Prom_S",
+   "Lamp_Prom_S_E",
+   "Lamp_SE_corner",
+   "Lamp_SW_corner",
+   "Monument_Plinth",
+   "Park_Gate",
+   "Puddle_NE_low",
+   "Puddle_SW_low",
+   "Sign_Direction",
+   "Sign_ParkName",
+   "Sign_Rules",
+   "Tree_Birch_A",
+   "Tree_Birch_B",
+   "Tree_Birch_C",
+   "Tree_Birch_D",
+   "Tree_Poplar_E0",
+   "Tree_Poplar_E1",
+   "Tree_Poplar_E3",
+   "Tree_Poplar_W0",
+   "Tree_Poplar_W1",
+   "Tree_Poplar_W2",
+   "Tree_Poplar_W3",
+   "Yard_CableSpool"
+  ],
+  "pitch_nonzero_count": 0,
+  "tolerance_deg": 0.5
+ },
+ "threat": null,
+ "saved_anything": false,
+ "rhi": "rhi",
+ "playerstarts": [
+  {
+   "name": "PlayerStart_0",
+   "label": "PS_Ignat",
+   "loc": [
+    0.0,
+    -1000.0,
+    103.1
+   ],
+   "rot": {
+    "roll": -0.0,
+    "pitch": 0.0,
+    "yaw": 90.0
+   }
+  },
+  {
+   "name": "PlayerStart_1",
+   "label": "PlayerStart_PIEGate",
+   "loc": [
+    -2500.0,
+    4400.0,
+    124.0
+   ],
+   "rot": {
+    "roll": -0.0,
+    "pitch": 0.0,
+    "yaw": 180.0
+   }
+  }
+ ],
+ "playerstart_census": 314,
+ "playerstart_choice_rule": "exact actor name PlayerStart_0",
+ "provenance_jsonl": "E:\\GNight\\_staging\\roadmap\\w19\\level_frames\\L_ParkNight_provenance.jsonl",
+ "provenance_records": 2,
+ "verdict_reason": "instruments proven and frame written",
+ "finished": "2026-12-10 04:30:28"
+}

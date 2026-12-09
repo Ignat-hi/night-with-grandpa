@@ -1385,6 +1385,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNLoadingHoldsAtCompletion,
 
 bool FGNLoadingHoldsAtCompletion::RunTest(const FString& Parameters)
 {
+	// MakeCheckedScreen is a private-namespace helper; it ASSERTS rather than
+	// returning quietly, which is this file's rule (see its declaration).
+	using namespace GNLoadingScreenTestsPrivate;
+
 	// --- THE PURE POLICY FIRST, because it is total and cannot be got wrong by a
 	// widget that has not been driven. Four cases, each a branch in
 	// GNLoadingDwellRemaining.
@@ -1543,6 +1547,64 @@ bool FGNLoadingHoldsAtCompletion::RunTest(const FString& Parameters)
 	Screen->AdvanceDwell(-10.0f);
 	TestEqual(TEXT("a negative delta cannot run the dwell clock backwards"),
 		Screen->GetCompletionDwellRemaining(), Before);
+
+	// ⛔ G3: THE POSITIVE DIRECTION OF THE GATE. Every CanDismissNow assertion
+	// above - and the one in MakesNoNumberWithoutASource - is TestFalse, so a gate
+	// stuck false forever passed the whole suite and the wiring recipe at
+	// GNLoadingScreen.h:164-168 would have soft-locked on its first real caller.
+	// The screen is in Complete with a live dwell right here (:1543-1546), which is
+	// the only state in which the completion arm can be true, so this is the one
+	// place the positive claim can be PROVED rather than restated.
+	TestFalse(TEXT("a completed screen is not dismissible while its dwell is owed"),
+		Screen->CanDismissNow());
+	const float Owed = Screen->GetCompletionDwellRemaining();
+	Screen->AdvanceDwell(Owed - 0.01f);
+	TestFalse(TEXT("not dismissible one tick before the completion dwell is spent"),
+		Screen->CanDismissNow());
+	Screen->AdvanceDwell(0.02f);
+	TestTrue(TEXT("dismissible exactly when the completion dwell is spent and the "
+				  "engine says Complete"),
+		Screen->CanDismissNow());
+
+	// ⛔ AND THE TRAP THE OLD RECIPE HID, now the product fix's own regression
+	// test. BeginLoadForArea returning false is a real, documented outcome (null
+	// path / no AssetManager, cpp:1530-1534) and Complete is refused without a
+	// handle (cpp:1691-1694), so "gate the remove on CanDismissNow()" used to
+	// soft-lock that screen forever. The rule, both halves:
+	//   never asked        -> never dismissible;
+	//   asked and refused  -> dismissible after the same minimum dwell.
+	UGNLoadingScreen* const Refused = MakeCheckedScreen(*this);
+	if (Refused == nullptr)
+	{
+		return false;
+	}
+	Refused->SetMinimumDwellSeconds(0.75f);
+	Refused->AdvanceDwell(20.0f);
+	TestFalse(TEXT("a screen that was never asked to load anything is not dismissible, "
+				   "even after twenty seconds - it belongs to no flow"),
+		Refused->CanDismissNow());
+	TestFalse(TEXT("a null package path is the honest no-source outcome, not a load"),
+		Refused->BeginLoadForArea(EGNLoadingScreenPhase::Park, FSoftObjectPath()));
+	TestEqual(TEXT("and the refused screen genuinely sits in NoSource, which is what "
+				   "makes the completion arm unreachable for it"),
+		Refused->GetProgressState(), EGNLoadingProgressState::NoSource);
+	TestFalse(TEXT("a load that was just refused is not instantly dismissible"),
+		Refused->CanDismissNow());
+	Refused->AdvanceDwell(0.74f);
+	TestFalse(TEXT("still not dismissible a tick before the minimum dwell is served"),
+		Refused->CanDismissNow());
+	Refused->AdvanceDwell(0.02f);
+	TestTrue(TEXT("a refused load becomes dismissible once the minimum dwell is "
+				  "served, so the documented recipe cannot soft-lock"),
+		Refused->CanDismissNow());
+	// And the refusal does not leak into the next area: AdvancePhase resets the
+	// fact with the clock (cpp:1621-1628), so the new area's screen is not
+	// dismissible before anything has been asked for it.
+	Refused->AdvancePhase();
+	Refused->AdvanceDwell(10.0f);
+	TestFalse(TEXT("advancing to a new area withdraws the dismissal until that area "
+				   "has been attempted"),
+		Refused->CanDismissNow());
 
 	return true;
 }
@@ -2654,6 +2716,295 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 	// their antialias. It is replaced by the direct, rect-scoped (b) assertion
 	// above, which cannot pass without >= 50,000 pool pixels inside the product's
 	// own rect.
+
+	// ⛔ G6: REDUCED MOTION'S POSITIVE CONTROL - A THIRD STATE, NOT A SECOND
+	// NEGATIVE. The check above proves the rain pixels are real by DELETING them.
+	// That leaves the switch the player actually owns unproven: ReducedMotionStops-
+	// TheAtmosphere asserts the flag and the clock, and its own comment says the
+	// collapse "the render gate is the only thing that can see". Without this
+	// block, a SetReducedMotion that stored the flag and collapsed nothing would
+	// stay green everywhere, and the accessibility setting would be a placebo.
+	// The rain must GO and the pool must STAY: reduced motion is not a blank
+	// screen, and it must not dim the lighting decision with the weather.
+	Screen->SetReducedMotion(true);
+	// The widget half of the same claim, counted rather than assumed: the flag is
+	// only real if ApplyAtmosphere actually collapsed the streaks.
+	int32 VisibleStreakBoxes = 0;
+	for (int32 Streak = 0; Streak < HiddenStreakBoxes; ++Streak)
+	{
+		if (UWidget* const StreakBox = Screen->WidgetTree->FindWidget(
+				FName(*FString::Printf(TEXT("GNLoadingRainBox%d"), Streak))))
+		{
+			if (StreakBox->GetVisibility() != ESlateVisibility::Collapsed)
+			{
+				++VisibleStreakBoxes;
+			}
+		}
+	}
+	TArray<FColor> ReducedPixels;
+	const bool bReducedRendered = RenderToPng(
+		Screen, TEXT("gn_loading_screen_reduced_motion.png"), ReducedPixels);
+	FRainDepthPixels RainReduced;
+	if (bReducedRendered)
+	{
+		CountRainDepths(ReducedPixels, RainReduced);
+	}
+	AddInfo(FString::Printf(
+			TEXT("loading: reduced-motion render - far %d px, mid %d, near %d above the "
+				 "pool (need 0 each), %d of %d streak boxes still visible"),
+			RainReduced.Far, RainReduced.Mid, RainReduced.Near,
+			VisibleStreakBoxes, HiddenStreakBoxes));
+	TestTrue(TEXT("the reduced-motion positive control re-rendered the frame"),
+		bReducedRendered);
+	TestTrue(FString::Printf(
+			TEXT("reduced motion actually removes the rain - %d total px above the pool "
+				 "and %d visible streak boxes, need 0 and 0. The flag round-trips and the "
+				 "clock still runs, but this is the only assertion that the SCREEN changed"),
+			RainReduced.Total(), VisibleStreakBoxes),
+		RainReduced.Total() == 0 && VisibleStreakBoxes == 0);
+	// ...and the pool survives it. Not "is unchanged" - a sway zeroed in reduced
+	// motion legitimately moves the wash by up to 0.7% - but DRAWN and still a
+	// wash: present, and still under the slab threshold.
+	int32 ReducedPoolPixels = 0;
+	float ReducedPoolPeak = 0.0f;
+	if (bReducedRendered)
+	{
+		for (int32 Y = 0; Y < DrawH; ++Y)
+		{
+			for (int32 X = 0; X < DrawW; ++X)
+			{
+				if (static_cast<float>(X) < PoolExemptRect.X
+					|| static_cast<float>(X) >= PoolExemptRect.X + PoolExemptRect.SizeX
+					|| static_cast<float>(Y) < PoolExemptRect.Y
+					|| static_cast<float>(Y) >= PoolExemptRect.Y + PoolExemptRect.SizeY)
+				{
+					continue;
+				}
+				const FColor& C = ReducedPixels[Y * DrawW + X];
+				if (C.A <= 8 || C.R < C.G || C.G < C.B)
+				{
+					continue;
+				}
+				const float L = RelativeLuminance(C);
+				if (L <= BackdropLum)
+				{
+					continue;
+				}
+				++ReducedPoolPixels;
+				ReducedPoolPeak = FMath::Max(ReducedPoolPeak,
+					ContrastRatio(L, BackdropLum));
+			}
+		}
+	}
+	TestTrue(FString::Printf(
+			TEXT("reduced motion keeps the light pool - %d px inside GNLoadingPoolRect "
+				 "(need %d), peak %.2f:1 (need >= 2.40:1). A still pool is a lighting "
+				 "decision, not motion"),
+			ReducedPoolPixels, PoolMinimumPixels, ReducedPoolPeak),
+		ReducedPoolPixels >= PoolMinimumPixels && ReducedPoolPeak >= 2.40f);
+	Screen->SetReducedMotion(false);
+
+	return true;
+}
+
+// ===========================================================================
+// THE PRODUCTION SEAM (Q7 G1) - the screen is finally instantiated
+// ===========================================================================
+//
+// The audit (loading_screen_audit.md, G1) measured that UGNLoadingScreen had no
+// production caller anywhere: no GameMode reference, no Content asset, no Config
+// key. It could not lie or soft-lock only because it never appeared. The GameMode
+// now instantiates it at the night-start seam (the front end closing onto the
+// first frame of the night) and removes it on CanDismissNow - the class's own
+// predicate, never a timer.
+//
+// ⛔ WHAT THESE TESTS CAN AND CANNOT PROVE. CreateWidget and AddToPlayerScreen
+// need a local player, so the widget-creation half of the seam is UNVERIFIED
+// headlessly and belongs to the PIE gate; this file's construction note (:95-118)
+// records why NewObject is the real path a commandlet/editor utility uses and the
+// one BuildTree's self-heal exists for. What IS proven here is every claim the
+// seam depends on: the level-name -> phase mapping, that the mapped phase plus a
+// real package builds the real tree, that one tick's worth of work (dwell clock,
+// poll) advances the load to Complete with a real 1.0, that the GameMode's exact
+// removal predicate flips false -> true at the dwell boundary, and that a REFUSED
+// source dismisses through the same predicate instead of hanging (G2).
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNLoadingSeamLevelNameMapsToTheAuthoredArea,
+	"NightWithGrandpa.Loading.Seam.LevelNameMapsToTheAuthoredArea",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNLoadingSeamLevelNameMapsToTheAuthoredArea::RunTest(const FString& Parameters)
+{
+	struct FExpectedRow
+	{
+		const TCHAR* Name;
+		EGNLoadingScreenPhase Phase;
+	};
+	const FExpectedRow Rows[] =
+	{
+		{ TEXT("L_ParkNight"),    EGNLoadingScreenPhase::Park },
+		{ TEXT("L_FactoryNight"), EGNLoadingScreenPhase::Factory },
+		{ TEXT("L_TowerNight"),   EGNLoadingScreenPhase::Tower },
+		{ TEXT("L_HomeDawn"),     EGNLoadingScreenPhase::Home },
+	};
+
+	for (const FExpectedRow& Row : Rows)
+	{
+		// A value that DIFFERS from the expected phase, so a function that
+		// returned true without writing cannot pass on a coincidentally equal
+		// default (GNLoadingNextPhase would seed Home for the Home row).
+		EGNLoadingScreenPhase Out = (Row.Phase == EGNLoadingScreenPhase::Park)
+			? EGNLoadingScreenPhase::Home
+			: EGNLoadingScreenPhase::Park;
+		TestTrue(FString::Printf(TEXT("%s maps to an authored phase"), Row.Name),
+			GNLoadingPhaseForLevelName(Row.Name, Out));
+		TestEqual(FString::Printf(TEXT("%s maps to %s"), Row.Name,
+				*GNLoadingTextForPhase(Row.Phase).ToString()),
+			Out, Row.Phase);
+	}
+
+	// Case-insensitive: the name arrives from a file path, and a screening that
+	// only matched the exact literal would silently drop the screen.
+	EGNLoadingScreenPhase Lower = EGNLoadingScreenPhase::Home;
+	TestTrue(TEXT("a lower-case level name still maps"),
+		GNLoadingPhaseForLevelName(TEXT("l_parknight"), Lower));
+	TestEqual(TEXT("and maps to the same phase"),
+		Lower, EGNLoadingScreenPhase::Park);
+
+	// ⛔ THE REFUSAL, which is the whole reason this is a bool plus an out
+	// parameter rather than a defaulted enum. An unknown level must not become
+	// "Black Pond": the hero line would name a place the player is not entering,
+	// and the GameMode's seam would then show a screen it cannot honestly label.
+	EGNLoadingScreenPhase Untouched = EGNLoadingScreenPhase::Tower;
+	TestFalse(TEXT("an unknown level is refused rather than defaulted to a phase"),
+		GNLoadingPhaseForLevelName(TEXT("L_Nowhere"), Untouched));
+	TestEqual(TEXT("and the caller's output is untouched, so no false area is shown"),
+		Untouched, EGNLoadingScreenPhase::Tower);
+	TestFalse(TEXT("an empty name is refused too"),
+		GNLoadingPhaseForLevelName(FString(), Untouched));
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNLoadingSeamInstantiatesDrivesAndDismisses,
+	"NightWithGrandpa.Loading.Seam.InstantiatesDrivesAndDismisses",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNLoadingSeamInstantiatesDrivesAndDismisses::RunTest(const FString& Parameters)
+{
+	using namespace GNLoadingScreenTestsPrivate;
+
+	UGNLoadingScreen* const Screen = MakeCheckedScreen(*this);
+	if (Screen == nullptr)
+	{
+		return false;
+	}
+
+	// The construction contract, both halves. A NewObject screen honestly reports
+	// no tree; the public self-heal then builds every load-bearing widget. The
+	// GameMode's CreateWidget path reaches the same BuildTree through Initialize()
+	// - that half needs a local player and is the PIE gate's.
+	TestEqual(TEXT("a NewObject screen starts with no tree (the documented "
+				   "construction contract)"),
+		Screen->GetBuiltWidgetCount(), 0);
+	TestTrue(TEXT("the seam's first step builds the widget tree"), Screen->EnsureTree());
+	TestEqual(TEXT("and the tree holds every load-bearing widget the screen cannot "
+				   "work without"),
+		Screen->GetBuiltWidgetCount(), UGNLoadingScreen::LoadBearingWidgetCount);
+
+	// THE PHASE COMES FROM THE LEVEL NAME, not from a literal at the call site -
+	// this is the exact pair of calls PresentNightStartLoadingScreen makes.
+	EGNLoadingScreenPhase Phase = EGNLoadingScreenPhase::Home;
+	if (!TestTrue(TEXT("L_ParkNight maps to a phase"),
+		GNLoadingPhaseForLevelName(TEXT("L_ParkNight"), Phase)))
+	{
+		return false;
+	}
+
+	// A RESIDENT package, forced rather than hoped for, so the completion below is
+	// the engine's own report and not a sleep.
+	const FSoftObjectPath ResidentPath(
+		TEXT("/Engine/EngineMaterials/DefaultMaterial.DefaultMaterial"));
+	if (!TestTrue(TEXT("the engine's default material is loadable, so the seam can be "
+					   "driven to a real completion"),
+		UAssetManager::GetStreamableManager().LoadSynchronous(ResidentPath) != nullptr))
+	{
+		return false;
+	}
+
+	Screen->SetMinimumDwellSeconds(0.75f);
+	TestTrue(TEXT("the seam's load starts against the real package"),
+		Screen->BeginLoadForArea(Phase, ResidentPath));
+	TestEqual(TEXT("the area on screen is the area the level name named"),
+		Screen->GetPhase(), Phase);
+
+	// ONE TICK'S WORTH OF WORK, in NativeTick's own order: the dwell clock, then
+	// the poll (:2133-2134 and :2221). A single poll of a resident load reports
+	// Complete, because HasLoadCompleted is checked before the fraction.
+	Screen->AdvanceDwell(0.016f);
+	Screen->PollProgress();
+	TestEqual(TEXT("the first poll of a resident load reports Complete - the only "
+				   "door into that state"),
+		Screen->GetProgressState(), EGNLoadingProgressState::Complete);
+	TestEqual(TEXT("and the bar renders the completion, a real 1.0"),
+		Screen->GetBarPercent(), 1.0f);
+
+	// THE TEARDOWN PREDICATE, both directions, at the exact boundary. This is the
+	// only question TickNightStartLoadingScreen asks before RemoveFromParent.
+	TestFalse(TEXT("the GameMode keeps the screen up while its dwell is owed"),
+		Screen->CanDismissNow());
+	const float Owed = Screen->GetCompletionDwellRemaining();
+	Screen->AdvanceDwell(Owed - 0.01f);
+	TestFalse(TEXT("still kept one tick before the dwell is spent"),
+		Screen->CanDismissNow());
+	Screen->AdvanceDwell(0.02f);
+	TestTrue(TEXT("the GameMode removes the screen exactly when the dwell is spent "
+				  "and the engine says Complete"),
+		Screen->CanDismissNow());
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNLoadingSeamRefusedSourceStillDismisses,
+	"NightWithGrandpa.Loading.Seam.RefusedSourceStillDismisses",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNLoadingSeamRefusedSourceStillDismisses::RunTest(const FString& Parameters)
+{
+	using namespace GNLoadingScreenTestsPrivate;
+
+	// ⛔ THE G2 ARM, ASSERTED THROUGH THE SEAM'S OWN PREDICATE. The audit's G2 was
+	// that the documented teardown recipe soft-locks a refused flow: Complete is
+	// unreachable without a handle, so "remove when CanDismissNow()" used to wait
+	// forever on a screen whose BeginLoadForArea returned false. The GameMode's
+	// seam deliberately does NOT branch on that return value - it shows the screen
+	// either way and asks the same one question - so the refusal has to dismiss
+	// through that question, after the same minimum dwell.
+	UGNLoadingScreen* const Screen = MakeCheckedScreen(*this);
+	if (Screen == nullptr)
+	{
+		return false;
+	}
+
+	Screen->SetMinimumDwellSeconds(0.75f);
+	TestFalse(TEXT("a null package path is the honest no-source outcome, not a load"),
+		Screen->BeginLoadForArea(EGNLoadingScreenPhase::Park, FSoftObjectPath()));
+	TestEqual(TEXT("and the refused screen genuinely sits in NoSource, which is what "
+				   "makes the completion arm unreachable for it"),
+		Screen->GetProgressState(), EGNLoadingProgressState::NoSource);
+	TestFalse(TEXT("a refused load is not instantly dismissible"),
+		Screen->CanDismissNow());
+
+	// One tick short: still held, exactly as the completion arm holds.
+	Screen->AdvanceDwell(0.74f);
+	TestFalse(TEXT("still kept a tick before the minimum dwell is served"),
+		Screen->CanDismissNow());
+
+	// AND THE SEAM CANNOT HANG ON A REFUSED SOURCE.
+	Screen->AdvanceDwell(0.02f);
+	TestTrue(TEXT("a refused source becomes dismissible after the same minimum "
+				  "dwell, so the GameMode's removal cannot hang on it"),
+		Screen->CanDismissNow());
 
 	return true;
 }

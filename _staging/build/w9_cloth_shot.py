@@ -78,7 +78,10 @@ def setup():
             say("  comp={} asset={}".format(c.get_name(), a.get_name() if a else None))
 
     light = unreal.EditorLevelLibrary.spawn_actor_from_class(
-        unreal.PointLight, unreal.Vector(-2450.0, 1560.0, 280.0), unreal.Rotator(-35, 200, 0))
+        unreal.PointLight, unreal.Vector(-2450.0, 1560.0, 280.0),
+        # Rotator args are (roll,pitch,yaw) positionally; keyword form is the safe idiom (w19 rotator-residue)
+        # INTENT INFERRED: pitch=-35/yaw=200, roll=0, not the positional roll=-35/pitch=200; a PointLight's rotation changes nothing visible, so this is a call-shape fix, not a lighting change.
+        unreal.Rotator(roll=0.0, pitch=-35.0, yaw=200.0))
     if light:
         for comp in light.get_components_by_class(unreal.PointLightComponent):
             comp.set_editor_property("intensity", 120000.0)

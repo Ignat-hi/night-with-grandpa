@@ -17,10 +17,11 @@
 //   LaysOutTheCanvas - the root, the backdrop, the title and the page box
 //       exist. This is the "it renders nothing" tripwire.
 //
-//   MainAndPausePagesHaveTheirRows - the main menu is 3 rows and the pause menu
+//   MainAndPausePagesHaveTheirRows - the main menu is 4 rows and the pause menu
 //       is 3 rows, matching the action set each screen is specified to have
-//       (UI_SPEC.md 5: Play / Settings / Quit, and Resume / Settings / Abandon
-//       Night).
+//       (UI_SPEC.md 5: Play / Settings / Quit, plus Credits as of w19 - the
+//       P1-3 "credits screen or explicit skip" remainder - and Resume / Settings
+//       / Abandon Night).
 //
 //   ⛔ "EGNMenuWidget_EveryRowIsOpaque" WAS NEVER A TEST IN THIS FILE (L6).
 //       This header listed it as one, and no IMPLEMENT_SIMPLE_AUTOMATION_TEST by
@@ -410,8 +411,11 @@ bool FGNMenuWidgetMainAndPausePagesHaveTheirRows::RunTest(const FString& Paramet
 	}
 
 	Widget->ShowPage(EGNMenuPage::MainMenu);
-	TestEqual(TEXT("the main menu has exactly its three specified rows"),
-		Widget->GetRows().Num(), 3);
+	// 4: Play / Open Settings / Credits / Quit. Credits was added by the w19
+	// credits lane (P1-3 remainder) and the count moved with the product - the
+	// assertion is a specific identity here, not a floor, so it had to.
+	TestEqual(TEXT("the main menu has exactly its four specified rows"),
+		Widget->GetRows().Num(), 4);
 
 	Widget->ShowPage(EGNMenuPage::PauseMenu);
 	TestEqual(TEXT("the pause menu has exactly its three specified rows"),
@@ -421,7 +425,7 @@ bool FGNMenuWidgetMainAndPausePagesHaveTheirRows::RunTest(const FString& Paramet
 	// the same "looks right, is wrong" failure as everything else here.
 	Widget->ShowPage(EGNMenuPage::MainMenu);
 	TestEqual(TEXT("re-showing a page rebuilds it instead of appending to it"),
-		Widget->GetRows().Num(), 3);
+		Widget->GetRows().Num(), 4);
 
 	// ⛔ REPLACED, NOT SUPPLEMENTED. This used to be:
 	//
@@ -1210,7 +1214,7 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 	// The menu pages must be UNCHANGED by any of this. A fix that gave every row
 	// a value column would pass the assertion above and ruin both of these.
 	Widget->ShowPage(EGNMenuPage::MainMenu);
-	TestEqual(TEXT("the main menu is still three rows"), Widget->GetRows().Num(), 3);
+	TestEqual(TEXT("the main menu is still four rows"), Widget->GetRows().Num(), 4);
 	for (const TObjectPtr<UGNMenuRowWidget>& RowPtr : Widget->GetRows())
 	{
 		TestEqual(FString::Printf(TEXT("main-menu row '%s' has no value column"),
@@ -2111,15 +2115,21 @@ bool FGNMenuPagesGroupTheDestructiveRow::RunTest(const FString& Parameters)
 	// that keeps them one. The obvious alternative - a band argument written at
 	// each AddRow call - has two lists that drift, and the drift is invisible:
 	// a wrong band is a wrong number of pixels, not a missing widget.
-	EGNMenuRowBand Bands[4] = { EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary,
-		EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary };
-	TestEqual(TEXT("the main page declares three bands"),
-		GNMenuLayout::BandsForPage(EGNMenuPage::MainMenu, Bands, UE_ARRAY_COUNT(Bands)), 3);
+	EGNMenuRowBand Bands[5] = { EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary,
+		EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary };
+	TestEqual(TEXT("the main page declares four bands"),
+		GNMenuLayout::BandsForPage(EGNMenuPage::MainMenu, Bands, UE_ARRAY_COUNT(Bands)), 4);
 	TestEqual(TEXT("whose last is destructive"),
-		Bands[2], EGNMenuRowBand::Destructive);
+		Bands[3], EGNMenuRowBand::Destructive);
+	// The Credits row sits third - between Open Settings and Quit - and it must
+	// stay ordinary: a gap above it would read as a warning about reading.
+	TestEqual(TEXT("and the credits row between them is NOT banded destructive"),
+		Bands[2], EGNMenuRowBand::Secondary);
 	TestEqual(TEXT("and the settings page declares exactly one band, so no setting row "
 		"inherits a gap meant for another page"),
 		GNMenuLayout::BandsForPage(EGNMenuPage::Settings, Bands, UE_ARRAY_COUNT(Bands)), 1);
+	TestEqual(TEXT("and so does the credits page"),
+		GNMenuLayout::BandsForPage(EGNMenuPage::Credits, Bands, UE_ARRAY_COUNT(Bands)), 1);
 
 	return true;
 }
@@ -2461,20 +2471,27 @@ bool FGNMenuSelectionStartsOnAPrimaryRow::RunTest(const FString& Parameters)
 	TestEqual(TEXT("and that row is the primary one"),
 		Widget->GetRowBand(Widget->GetSelectedRowIndex()), EGNMenuRowBand::Primary);
 
-	// Down, down, down - WRAPS, because a menu that stops at the ends needs a
-	// second thought from the player and reads as a list with a bottom.
+	// Down, down, down, down - WRAPS, because a menu that stops at the ends
+	// needs a second thought from the player and reads as a list with a bottom.
+	// Four steps, not three: the main menu gained the Credits row in w19, and
+	// this walk is the assertion that noticed.
 	Widget->MoveSelection(1);
 	TestEqual(TEXT("down moves to the second row"), Widget->GetSelectedRowIndex(), 1);
 	Widget->MoveSelection(1);
 	TestEqual(TEXT("down again reaches the third"), Widget->GetSelectedRowIndex(), 2);
 	Widget->MoveSelection(1);
+	TestEqual(TEXT("down once more reaches the fourth, Credits"),
+		Widget->GetSelectedRowIndex(), 3);
+	Widget->MoveSelection(1);
 	TestEqual(TEXT("down from the last row wraps to the first"),
 		Widget->GetSelectedRowIndex(), 0);
 	Widget->MoveSelection(-1);
 	TestEqual(TEXT("and up from the first wraps to the last"),
-		Widget->GetSelectedRowIndex(), 2);
+		Widget->GetSelectedRowIndex(), 3);
 	Widget->MoveSelection(-1);
-	TestEqual(TEXT("up again reaches the second"), Widget->GetSelectedRowIndex(), 1);
+	TestEqual(TEXT("up again reaches the third"), Widget->GetSelectedRowIndex(), 2);
+	Widget->MoveSelection(-1);
+	TestEqual(TEXT("and once more the second"), Widget->GetSelectedRowIndex(), 1);
 
 	// The pause page gets its own primary row, not a shared index.
 	//
@@ -5768,6 +5785,304 @@ bool FGNMenuControlsPageBuilds::RunTest(const FString& Parameters)
 	Settings->SetSubtitleScale(SavedScale);
 
 	Fixture.Destroy();
+	return bOk;
+}
+
+// ---------------------------------------------------------------------------
+// THE CREDITS PAGE (w19, lane credits-ui).
+//
+// P1-3's remainder was "credits screen or explicit skip still owed": GDD.md
+// §10/§11 end the finale on "Титры" and no screen ever existed. The three tests
+// below are the three claims that make the screen real rather than decorative:
+// a player can reach it and leave it, it speaks both languages, and every line
+// on it traces to the measured provenance register instead of to somebody's
+// memory of who made the game.
+//
+// SABOTAGE RECIPES (recorded, not executed - this lane runs no build):
+//   CreditsPageIsReachable - delete the AddRow(EGNMenuAction::Credits, ...)
+//     line: row 3 stops being Credits and the click never leaves MainMenu.
+//   CreditsPageIsReachable - BackFromCredits calls CloseMenu() instead of
+//     OpenMainMenu(): the destination assertion reads Closed, not MainMenu.
+//   CreditsComeFromTheProvenanceRegister - drop the bRussian select in
+//     AddCreditsSection: the RU body equals the EN body and the per-language
+//     fidelity assertion goes red.
+//   CreditsComeFromTheProvenanceRegister - give any table line NAME_None as
+//     its RegisterRow: "names the register row it derives from" goes red.
+//   CreditsPageIsBilingual - type the body at the widget site instead of
+//     reading GNMenuCreditLines(): the rendered line no longer equals the
+//     table's line, which is the assertion that keeps one list instead of two.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuCreditsPageIsReachable,
+	"NightWithGrandpa.Menu.Widget.CreditsPageIsReachableFromTheMainMenu",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuCreditsPageIsReachable::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	FStandaloneMenuFixture Fixture;
+	if (!Fixture.Create(*this))
+	{
+		return false;
+	}
+
+	UGNMenuSystem* const Menu = Fixture.GetMenu();
+	if (!TestNotNull(TEXT("UGNMenuSystem is live on the standalone game instance"), Menu))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+
+	Menu->OpenMainMenu();
+	bool bOk = TestEqual(TEXT("the front end is up"), Menu->GetActiveScreen(),
+		EGNMenuScreen::MainMenu);
+
+	UGNMenuWidget* const Widget = NewObject<UGNMenuWidget>(Fixture.World);
+	if (!TestNotNull(TEXT("a world-backed menu widget"), Widget))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+
+	// THE ROW EXISTS, and it is the third of four: Play / Open Settings /
+	// Credits / Quit. Position is asserted because a Credits row that landed
+	// between Play and the night would be read on the way in.
+	bOk &= TestEqual(TEXT("the main menu has four rows"), Widget->GetRows().Num(), 4);
+	bOk &= TestEqual(TEXT("the third row is the Credits row"),
+		Widget->GetRows().IsValidIndex(2)
+			? Widget->GetRows()[2]->GetAction() : EGNMenuAction::None,
+		EGNMenuAction::Credits);
+	{
+		FScopedLanguage English(EGNMenuLanguage::English);
+		Widget->ShowPage(EGNMenuPage::MainMenu);
+		bOk &= TestEqual(TEXT("and it is labelled Credits, the destination it opens"),
+			RenderedLabel(Widget->GetRows().IsValidIndex(2)
+				? Widget->GetRows()[2].Get() : nullptr),
+			FString(TEXT("Credits")));
+	}
+
+	// THE CLICK, through the row's own handler - the same path a player takes.
+	if (Widget->GetRows().IsValidIndex(2))
+	{
+		Widget->GetRows()[2]->HandleClickedForAutomation();
+	}
+	bOk &= TestEqual(TEXT("clicking it opens the credits screen"),
+		Menu->GetActiveScreen(), EGNMenuScreen::Credits);
+
+	Widget->ShowPage(EGNMenuPage::Credits);
+	bOk &= TestEqual(TEXT("whose page is exactly one row - Back"),
+		Widget->GetRows().Num(), 1);
+	bOk &= TestEqual(TEXT("and that row is Back"),
+		Widget->GetRows().IsValidIndex(0)
+			? Widget->GetRows()[0]->GetAction() : EGNMenuAction::None,
+		EGNMenuAction::Back);
+
+	// ⛔ THE DESTINATION, NOT "not Credits". A close would report Closed here -
+	// that is the measured w73 defect, where Back from a sub-page unpaused the
+	// night instead of returning to the front end.
+	if (Widget->GetRows().IsValidIndex(0))
+	{
+		Widget->GetRows()[0]->HandleClickedForAutomation();
+	}
+	bOk &= TestEqual(TEXT("Back returns to the main menu, not out of the menu"),
+		Menu->GetActiveScreen(), EGNMenuScreen::MainMenu);
+
+	// AND THE SAME FOR THE KEY. Esc on a sub-page is "go back" on Settings and
+	// Controls; Credits is not allowed to be the exception.
+	Menu->OpenCredits();
+	bOk &= TestEqual(TEXT("credits reopen"), Menu->GetActiveScreen(),
+		EGNMenuScreen::Credits);
+	Menu->ToggleMenuFromEscape();
+	bOk &= TestEqual(TEXT("and Esc also lands on the main menu"),
+		Menu->GetActiveScreen(), EGNMenuScreen::MainMenu);
+
+	// THE ONE-SCREEN RULE, from both sides. Credits open from the main menu and
+	// nowhere else; Back from a page that is not Credits is refused rather than
+	// teleporting.
+	Menu->OpenSettings();
+	bOk &= TestEqual(TEXT("settings is up"), Menu->GetActiveScreen(),
+		EGNMenuScreen::Settings);
+	Menu->TriggerAction(EGNMenuAction::Credits);
+	bOk &= TestEqual(TEXT("the credits action is refused off the main menu"),
+		Menu->GetActiveScreen(), EGNMenuScreen::Settings);
+	Menu->BackFromCredits();
+	bOk &= TestEqual(TEXT("and Back from a page that is not the credits page is refused"),
+		Menu->GetActiveScreen(), EGNMenuScreen::Settings);
+
+	Fixture.Destroy();
+	return bOk;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuCreditsPageIsBilingual,
+	"NightWithGrandpa.Menu.Widget.CreditsPageIsBilingual",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuCreditsPageIsBilingual::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	UGNMenuWidget* const Widget = MakeWidget(nullptr);
+	if (Widget == nullptr)
+	{
+		AddError(TEXT("the menu widget could not be constructed"));
+		return false;
+	}
+
+	const TArray<FGNCreditLine>& Table = GNMenuCreditLines();
+	bool bOk = TestTrue(TEXT("the credits table has lines to translate"), Table.Num() > 0);
+
+	// ? THE ENGLISH PASS. Every rendered line is compared to the table's own
+	// English string, verbatim - not to a copy typed here, and not by substring:
+	// "ambientCG" would satisfy a Contains check for a line that had lost its
+	// licence words.
+	{
+		FScopedLanguage English(EGNMenuLanguage::English);
+		Widget->ShowPage(EGNMenuPage::Credits);
+
+		bOk &= TestEqual(TEXT("the page title is Credits"),
+			Widget->GetRenderedText(TEXT("GNMenuTitle")), FString(TEXT("Credits")));
+		bOk &= TestEqual(TEXT("the section heading is Acknowledgements"),
+			Widget->GetRenderedText(TEXT("GNMenuCreditsHeading")),
+			FString(TEXT("Acknowledgements")));
+
+		TArray<FString> Lines;
+		Widget->GetRenderedText(TEXT("GNMenuCreditsBody")).ParseIntoArray(
+			Lines, TEXT("\n"), /*InCullEmpty*/ false);
+		bOk &= TestEqual(TEXT("one rendered line per table row"), Lines.Num(), Table.Num());
+		for (int32 Index = 0; Index < Table.Num() && Index < Lines.Num(); ++Index)
+		{
+			bOk &= TestEqual(*FString::Printf(
+					TEXT("English line %d is the table's own line, verbatim"), Index),
+				Lines[Index], Table[Index].TextEn);
+		}
+	}
+
+	// ? THE RUSSIAN PASS, and this is what a revert of the language select
+	// cannot survive: copy an English line into TextRu and the first assertion
+	// below still passes while this one fails.
+	{
+		FScopedLanguage Russian(EGNMenuLanguage::Russian);
+		Widget->ShowPage(EGNMenuPage::Credits);
+
+		bOk &= TestEqual(TEXT("the page title is Титры - the GDD's own word for the roll"),
+			Widget->GetRenderedText(TEXT("GNMenuTitle")), FString(TEXT("Титры")));
+		bOk &= TestEqual(TEXT("the section heading is Благодарности"),
+			Widget->GetRenderedText(TEXT("GNMenuCreditsHeading")),
+			FString(TEXT("Благодарности")));
+
+		TArray<FString> Lines;
+		Widget->GetRenderedText(TEXT("GNMenuCreditsBody")).ParseIntoArray(
+			Lines, TEXT("\n"), /*InCullEmpty*/ false);
+		bOk &= TestEqual(TEXT("the Russian block has the same number of lines"),
+			Lines.Num(), Table.Num());
+		for (int32 Index = 0; Index < Table.Num() && Index < Lines.Num(); ++Index)
+		{
+			bOk &= TestEqual(*FString::Printf(
+					TEXT("Russian line %d is the table's own line, verbatim"), Index),
+				Lines[Index], Table[Index].TextRu);
+		}
+		// And the page's TITLE is not the English word - the copy-layer
+		// assertion, independent of the tree.
+		bOk &= TestNotEqual(TEXT("and the Russian title is not the English one"),
+			GNMenuTextForPage(EGNMenuPage::Credits, EGNMenuLanguage::Russian).ToString(),
+			GNMenuTextForPage(EGNMenuPage::Credits, EGNMenuLanguage::English).ToString());
+	}
+
+	return bOk;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuCreditsComeFromTheProvenanceRegister,
+	"NightWithGrandpa.Menu.Widget.CreditsComeFromTheProvenanceRegister",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuCreditsComeFromTheProvenanceRegister::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	const TArray<FGNCreditLine>& Table = GNMenuCreditLines();
+	bool bOk = TestTrue(TEXT("the credits table is not empty"), Table.Num() > 0);
+
+	// ⛔ EVERY LINE TRACES TO A REGISTER ROW. The slug is the traceability half
+	// of the struct - a line with no register row is a line nobody measured, and
+	// two lines sharing a row means one of them is decoration. The slug -> row
+	// mapping lives in _staging/roadmap/w19_credits_receipt.md §2.
+	TSet<FName> Seen;
+	for (int32 Index = 0; Index < Table.Num(); ++Index)
+	{
+		const FGNCreditLine& Line = Table[Index];
+		bOk &= TestFalse(*FString::Printf(
+				TEXT("credit line %d names the register row it derives from"), Index),
+			Line.RegisterRow.IsNone());
+		bOk &= TestFalse(*FString::Printf(TEXT("credit line %d has English copy"), Index),
+			Line.TextEn.IsEmpty());
+		bOk &= TestFalse(*FString::Printf(TEXT("credit line %d has Russian copy"), Index),
+			Line.TextRu.IsEmpty());
+		bOk &= TestFalse(*FString::Printf(
+				TEXT("credit line %d's register row is not shared with another line"), Index),
+			Seen.Contains(Line.RegisterRow));
+		Seen.Add(Line.RegisterRow);
+	}
+	// Pinned count, like the legend's 336 px: a line silently DELETED from the
+	// table would otherwise leave every assertion here green, because the page
+	// and the table would still agree with each other.
+	bOk &= TestEqual(TEXT("the table has its nine register rows"), Table.Num(), 9);
+
+	UGNMenuWidget* const Widget = MakeWidget(nullptr);
+	if (Widget == nullptr)
+	{
+		AddError(TEXT("the menu widget could not be constructed"));
+		return false;
+	}
+	Widget->ShowPage(EGNMenuPage::Credits);
+
+	// The block reached the TREE, not merely the member that fed it.
+	bOk &= TestFalse(TEXT("the credits page built its block"),
+		Widget->GetRenderedText(TEXT("GNMenuCreditsBody")).IsEmpty());
+	bOk &= TestFalse(TEXT("with a heading above it"),
+		Widget->GetRenderedText(TEXT("GNMenuCreditsHeading")).IsEmpty());
+	bOk &= TestEqual(TEXT("and it is a heading plus one line per register row"),
+		Widget->GetCreditsLineCount(), Table.Num() + 1);
+
+	// ⛔ NO NEW FOCUS STOPS. The block is TEXT, not rows: the page is Back and
+	// nothing else. This is the assertion that keeps nine paragraphs from
+	// becoming nine focus stops on the keyboard path.
+	bOk &= TestEqual(TEXT("the credits page has exactly one row - Back"),
+		Widget->GetRows().Num(), 1);
+	bOk &= TestEqual(TEXT("and that row is Back"),
+		Widget->GetRows().IsValidIndex(0)
+			? Widget->GetRows()[0]->GetAction() : EGNMenuAction::None,
+		EGNMenuAction::Back);
+
+	// The block is priced by the ONE section metric, and the page carries no
+	// eyebrow and no subtitle (ShowPage collapses both; GetContentHeight must
+	// not count what is not drawn).
+	const float RowsOnly = GNMenuLayout::PageContentHeight(Widget->GetRows().Num(),
+		nullptr, 0, /*bHasEyebrow*/ false, /*bHasSubtitle*/ false);
+	const float BlockHeight = GNMenuLayout::TextSectionHeight(Widget->GetCreditsLineCount());
+	bOk &= TestTrue(FString::Printf(
+			TEXT("the credits height counts the block (%.1f px, rows alone %.1f)"),
+			Widget->GetContentHeight(), RowsOnly),
+		FMath::IsNearlyEqual(Widget->GetContentHeight(), RowsOnly + BlockHeight, 1.0f));
+	// The shipped metric: 32 above the heading + ten lines of 24 (the heading
+	// plus nine rows) + 8 + 8 = 288. A register line added or removed moves this
+	// number deliberately, which is the point of pinning it.
+	bOk &= TestTrue(FString::Printf(
+			TEXT("the credits block contributes 288 px for ten lines, not %.1f"),
+			BlockHeight),
+		FMath::IsNearlyEqual(BlockHeight, 288.0f, 1.0f));
+
+	// And it belongs to THIS page: a block left behind on the main menu would be
+	// a paragraph under Play.
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+	bOk &= TestTrue(TEXT("the credits block is gone from the TREE when the page is"),
+		Widget->GetRenderedText(TEXT("GNMenuCreditsBody")).IsEmpty());
+	bOk &= TestTrue(TEXT("and its heading went with it"),
+		Widget->GetRenderedText(TEXT("GNMenuCreditsHeading")).IsEmpty());
+	bOk &= TestEqual(TEXT("and its line count went with it"),
+		Widget->GetCreditsLineCount(), 0);
+
 	return bOk;
 }
 

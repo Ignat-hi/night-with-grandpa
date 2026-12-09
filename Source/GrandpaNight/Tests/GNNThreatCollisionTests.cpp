@@ -385,37 +385,46 @@ namespace GNNThreatCollisionTestPrivate
 	 */
 	static void ExpectNarrowedEndoskeletonTable(FAutomationTestBase& Test, const USkeletalMeshComponent* Mesh)
 	{
-		// ⛔ THE PROFILE *NAME* IS NOT THE CONTRACT, AND ASSERTING IT WAS A TEST
-		// BUG. This used to read
+		// ⛔ THE PROFILE *NAME* HAS NOW MOVED TWICE, AND BOTH MOVES ARE THE
+		// ENGINE BEHAVING AS DESIGNED. The history matters because it is how
+		// this assertion was twice written against the product that no longer
+		// exists.
 		//
-		//     TestEqual("profile is PhysicsActor", Mesh->GetCollisionProfileName(),
-		//               UCollisionProfile::PhysicsActor_ProfileName);
+		// (a) It first asserted PhysicsActor and observed Custom. Against the
+		//     OLD product that was correct: ApplyEndoskeletonCollision set the
+		//     PhysicsActor profile and then narrowed five channels by hand, and
+		//     ANY SetResponseToChannel invalidates the name by design —
+		//         BodyInstance.cpp:572  FBodyInstance::SetResponseToChannel
+		//         BodyInstance.cpp:574      if (CollisionResponses.SetResponse(...))
+		//         BodyInstance.cpp:576          InvalidateCollisionProfileName();
+		//         BodyInstance.cpp:565  void FBodyInstance::InvalidateCollisionProfileName()
+		//         BodyInstance.cpp:567      CollisionProfileName = ...CustomCollisionProfileName;
+		// (b) It then asserted Custom, which was right for that hand-narrowing
+		//     product and became wrong in w19, when the table moved into
+		//     Config/DefaultEngine.ini as the named profile "GN_Endoskeleton".
 		//
-		// and it failed with "expected PhysicsActor, got Custom" — correctly,
-		// because Custom is what the engine *intends* at this point. Overriding a
-		// single channel invalidates the profile name, by design:
+		// THE CURRENT PRODUCT, read from the source rather than assumed:
+		// ApplyEndoskeletonCollision (GNThreat.cpp:1022) resolves the named row
+		// through UCollisionProfile::Get()->GetProfileTemplate and applies it in
+		// ONE write, SetCollisionProfileName (GNThreat.cpp:1074-1079). NO
+		// per-channel write runs on that success path, so
+		// InvalidateCollisionProfileName is never reached and the name STAYS
+		// "GN_Endoskeleton". Custom is now the FALLBACK receipt only: when the
+		// ini row is absent (GNThreat.cpp:1080-1141) the function applies
+		// PhysicsActor and re-creates the six-entry table by hand, and that
+		// branch - by design - reads profile=Custom in the BeginPlay line
+		// (GNThreat.cpp:1066-1073). So this assertion now pins WHICH PATH RAN,
+		// and it fails with Custom exactly when the ini row has gone missing.
 		//
-		//     BodyInstance.cpp:572   FBodyInstance::SetResponseToChannel
-		//     BodyInstance.cpp:574       if (CollisionResponses.SetResponse(...))
-		//     BodyInstance.cpp:576           InvalidateCollisionProfileName();
-		//     BodyInstance.cpp:565   void FBodyInstance::InvalidateCollisionProfileName()
-		//     BodyInstance.cpp:567       CollisionProfileName = UCollisionProfile::CustomCollisionProfileName;
-		//
-		// ApplyEndoskeletonCollision (GNThreat.cpp:1019) sets the PhysicsActor
-		// profile and then narrows five individual channels — which is the whole
-		// point of the function. So the name is Custom from the moment the
-		// narrowing lands, and it stays Custom forever after. Asserting
-		// PhysicsActor here asserted something the engine deliberately un-sets,
-		// which is a test that can only ever fail.
-		//
-		// What replaces it is STRICTLY STRONGER: the object type below still
-		// pins the PhysicsActor half of the profile, and the per-channel
-		// assertions pin the other half channel by channel, including the
+		// The per-channel assertions below are still the authority on the TABLE:
+		// the object type pins the PhysicsActor half and the channel list pins
+		// the five narrowed entries and the inherited ones, including the
 		// un-narrowed channels that must still equal what PhysicsActor declares.
-		// The name adds nothing those do not already cover.
-		Test.TestEqual(TEXT("the profile NAME reads Custom after narrowing, because SetResponseToChannel "
-			"invalidates it by design (BodyInstance.cpp:565-570) — and that is the documented outcome, not a defect"),
-			Mesh->GetCollisionProfileName(), UCollisionProfile::CustomCollisionProfileName);
+		static const FName GNEndoskeletonProfileName(TEXT("GN_Endoskeleton"));
+		Test.TestEqual(TEXT("the profile NAME reads GN_Endoskeleton, because the w19 product applies the "
+			"named ini row in ONE write (GNThreat.cpp:1074-1079) and narrows no channel on that path — "
+			"Custom is the FALLBACK receipt for a missing ini row (:1080-1141), not the success state"),
+			Mesh->GetCollisionProfileName(), GNEndoskeletonProfileName);
 
 		// FAutomationTestBase::TestEqual's non-template overloads are
 		// AutomationTest.h:2124-2142 (int32, int64, SIZE_T, float, double, FVector,
@@ -466,17 +475,19 @@ namespace GNNThreatCollisionTestPrivate
 			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_PhysicsBody)),
 			static_cast<int32>(ECR_Ignore));
 
-		// THE REPLACEMENT FOR THE PROFILE-NAME ASSERTION, and it is a superset of
-		// it. Rather than asking "does this component still call itself
-		// PhysicsActor" — a question the engine has already answered "no" on
-		// purpose — this asks the question that actually matters: is every
-		// channel of this table equal to the PhysicsActor template, with the
-		// five documented narrowings applied and NOTHING ELSE moved?
+		// THE PER-CHANNEL AUTHORITY, which the name assertion above cannot
+		// replace. The name says WHICH PATH RAN (the named ini row vs the
+		// hand-written fallback); it says nothing about what the table actually
+		// contains. This asks the question that matters: is every channel equal
+		// to the PhysicsActor template, with the five documented narrowings
+		// applied and NOTHING ELSE moved?
 		//
-		// A named-profile assertion can only ever say the profile was assigned.
-		// This says the resulting table is the one the design intends, and it
-		// fails if a sixth channel is narrowed by accident, which is the failure
-		// a name check cannot see at all. UCollisionProfile::Get() is
+		// The named row is DESIGNED as PhysicsActor's semantics written down -
+		// its own comment says so (GNThreat.cpp:1056-1064: "The profile itself
+		// is PhysicsActor's semantics written down") - so comparing the live
+		// component against the PhysicsActor template is still the independent
+		// statement, and it fails if a sixth channel is narrowed by accident,
+		// which a name check cannot see at all. UCollisionProfile::Get() is
 		// CollisionProfile.h:199 and GetProfileTemplate(FName,
 		// FCollisionResponseTemplate&) is :219; the template struct is
 		// CollisionProfile.h:44-69. This is the same call the world-free base
@@ -863,19 +874,20 @@ bool FGNNThreatCollisionSurvivesReapplyTest::RunTest(const FString& Parameters)
 	//   3. STEP 2's "the simulated Blueprint override took (profile is now
 	//      NoCollision)" — asserted NoCollision, observed Custom.
 	//
-	// (1) and (3) are the same thing, and they are THE SAME RULE AS
-	// ExpectNarrowedEndoskeletonTable: narrowing a single channel renames the
-	// profile to Custom, by design —
+	// (1) and (3) were made against the OLD product, and they are the same
+	// rule: ApplyEndoskeletonCollision used to set PhysicsActor and then narrow
+	// five channels by hand, and ANY SetResponseToChannel renames the profile to
+	// Custom, by design —
 	//     BodyInstance.cpp:572  FBodyInstance::SetResponseToChannel
 	//     BodyInstance.cpp:576      InvalidateCollisionProfileName();
 	//     BodyInstance.cpp:567          CollisionProfileName = ...CustomCollisionProfileName;
-	// AGNThreat's constructor calls ApplyEndoskeletonCollision (GNThreat.cpp:892),
-	// which sets PhysicsActor and then narrows five channels, so the name is
-	// Custom from the moment construction finishes. And (3) is self-defeating as
-	// written: the very next line, SetCollisionResponseToChannel(ECC_Pawn,
-	// ECR_Ignore), is itself a narrowing, so it invalidates the NoCollision name
-	// the assertion two lines above just set. The NAME is not a stable witness
-	// of anything here.
+	// The w19 product no longer narrows on the success path: it applies the
+	// named ini row "GN_Endoskeleton" in ONE write (GNThreat.cpp:1074-1079), so
+	// the name survives as GN_Endoskeleton; Custom is now the FALLBACK receipt
+	// for a missing ini row (:1080-1141). What still holds from that history is
+	// (3): the simulated Blueprint clobber below narrows a channel itself, so it
+	// invalidates the NoCollision name set two lines above it. The NAME is not a
+	// stable witness of a simulated clobber — the CHANNEL assertions are.
 	//
 	// (2) is a different matter, and it is a REPORT rather than a rewrite.
 	// GNThreat.cpp:1299-1315 documents that the constructor's channel table is
@@ -900,9 +912,10 @@ bool FGNNThreatCollisionSurvivesReapplyTest::RunTest(const FString& Parameters)
 		static_cast<int32>(Mesh->GetCollisionObjectType()),
 		static_cast<int32>(ECC_PhysicsBody));
 	AddInfo(FString::Printf(
-		TEXT("pre-BeginPlay state: profile name '%s' (Custom is CORRECT here - narrowing renames it, ")
-		TEXT("BodyInstance.cpp:565-570), WorldStatic=%d, Pawn=%d. GNThreat.cpp:1299-1315 predicts ")
-		TEXT("WorldStatic=Block (0) from a PostInitProperties profile re-read; 5.8.3 observed %d. ")
+		TEXT("pre-BeginPlay state: profile name '%s' (GN_Endoskeleton is the named-profile success ")
+		TEXT("path, GNThreat.cpp:1074-1079; Custom is the fallback receipt for a missing ini row, ")
+		TEXT(":1080-1141), WorldStatic=%d, Pawn=%d. GNThreat.cpp:1299-1315 predicts ")
+		TEXT("WorldStatic=Block (0) from a PostInitProperties profile re-read; this run observed %d. ")
 		TEXT("See the report: production comment and engine disagree, and the observed value is the ")
 		TEXT("narrowed one this design wants."),
 		*Mesh->GetCollisionProfileName().ToString(),

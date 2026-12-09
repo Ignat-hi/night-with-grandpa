@@ -29,6 +29,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameUserSettings.h"
+// The persisted difficulty selection below is typed EGNDifficulty, and the
+// enum lives in GNDifficultyProfile.h. That header is a leaf (CoreMinimal,
+// BlueprintFunctionLibrary, GNGameTypes), so this is not the mutual-include
+// trap EGN_ReflexMode hit - nothing in it includes this file.
+#include "GNDifficultyProfile.h"
 // FKey is a value member of FGNInputRebind below, so this header needs the
 // real type rather than a forward declaration. InputCore is a PUBLIC
 // dependency of GrandpaNight (GrandpaNight.Build.cs), i.e. already on every
@@ -1691,6 +1696,19 @@ protected:
 	UPROPERTY(Config, EditAnywhere, Category = "Interface")
 	EGN_SubtitleScale SubtitleScale = EGN_SubtitleScale::Normal;
 
+	/**
+	 * The player's difficulty choice, persisted like every other row here.
+	 *
+	 * ⛔ IT IS NOT READ BY ANY APPLY PASS, and it must not be: there is no cvar
+	 * and no world, so there is nothing for ApplyNonResolutionSettings to push.
+	 * AGNThreat reads it in BeginPlay — which is after LoadSettings at boot, so
+	 * a persisted choice reaches the threat on the first night. A mid-session
+	 * change takes effect on the next spawned threat, which is the honest
+	 * behaviour for a value the antagonist resolves once.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Gameplay")
+	EGNDifficulty DifficultyPreset = EGNDifficulty::Normal;
+
 	// --- input remaps ---------------------------------------------------------
 	//
 	// The persisted half of the controls rebind screen. One entry per verb the
@@ -1881,6 +1899,33 @@ protected:
 
 	UFUNCTION(BlueprintPure, Category = "Interface")
 	EGN_SubtitleScale GetSubtitleScale() const { return SubtitleScale; }
+
+	// --- difficulty selection (G-4) -------------------------------------------
+	//
+	// ⛔ STORAGE ONLY, the same split SetInputRebind documents: this class owns
+	// the SELECTION and its persistence, and AGNThreat::ApplyDifficultyProfile
+	// is the only CONSUMER. Nothing here writes a threat, a cvar or a world —
+	// this object exists before any of those do, and a setter that reached for
+	// them would need a live pawn the main menu does not have.
+	//
+	// The default is Normal, and it is the shipped night on purpose: a profile
+	// with no difficulty key at all (every profile that exists today) loads
+	// Normal, and Normal writes every tuning member back to the value it
+	// already had — so adding this setting changes nothing until a player
+	// chooses otherwise.
+	//
+	// ⛔ NO UI YET. This is the plumbing the preset table needs in order to be
+	// reachable at all; the settings row is a menu-lane follow-up (it needs a
+	// localized label in two languages and a row band, and both belong to the
+	// menu, not here).
+	UFUNCTION(BlueprintCallable, Category = "Gameplay")
+	void SetDifficultyPreset(EGNDifficulty Difficulty);
+
+	/** The selected preset. An out-of-range ordinal (a config from a newer
+	 *  build) is coerced to Normal by the setter, so a reader never has to
+	 *  defend against one. */
+	UFUNCTION(BlueprintPure, Category = "Gameplay")
+	EGNDifficulty GetDifficultyPreset() const { return DifficultyPreset; }
 
 	/** Font/box multiplier for a scale step. Normal is exactly 1.0 - the
 	 *  shipped 28 px line - so a machine that has never seen this setting

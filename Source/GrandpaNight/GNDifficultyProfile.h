@@ -415,6 +415,18 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Difficulty")
 	static FGNDifficultyPhaseEscalation GetPhaseEscalation(EGNSceneId Scene);
 
+	/**
+	 * Which phase a level is, from its map name. Speaks both the clean form
+	 * ("L_HomeDawn"), the PIE form ("UEDPIE_0_L_HomeDawn") and the package form
+	 * ("/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn").
+	 *
+	 * ONE owner for the mapping. AGNThreat::ResolveSceneFromWorld calls this at
+	 * BeginPlay, and a test can call it directly — so "does Home start in
+	 * Retreat" is answerable without loading a level. Unknown names resolve to
+	 * ParkNight, which is the identity row.
+	 */
+	static EGNSceneId SceneFromMapName(const FString& MapName);
+
 	// ------------------------------------------------------------------
 	// The five scale operations (AI_TUNING.md §D.2) — the ONLY place the
 	// phase multiplication is written, so a consumer cannot invert it.

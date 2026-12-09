@@ -147,7 +147,7 @@ enum class EGNMenuScreen : uint8
 {
 	/** No menu. Input is game-only and the world is running. */
 	Closed			UMETA(DisplayName = "Closed"),
-	/** Title, PLAY, SETTINGS, QUIT. */
+	/** Title, PLAY, SETTINGS, CREDITS, QUIT. */
 	MainMenu		UMETA(DisplayName = "Main Menu"),
 	/** RESUME, SETTINGS, ABANDON NIGHT. */
 	PauseMenu		UMETA(DisplayName = "Pause Menu"),
@@ -174,7 +174,20 @@ enum class EGNMenuScreen : uint8
 	 *  and a capture that swallowed Escape would be a soft-lock. It lives one
 	 *  level under Settings (Settings -> Controls -> Back -> Settings) so the
 	 *  origin menu is preserved without a second settings-origin field. */
-	Controls		UMETA(DisplayName = "Controls")
+	Controls		UMETA(DisplayName = "Controls"),
+	/** APPENDED, ordinal 6. The credits page: what the build is made of, one
+	 *  line per provenance-register row, and one Back row. Reachable from the
+	 *  main menu only.
+	 *
+	 *  It is a SCREEN and not a section of the main menu because the front page
+	 *  is three verbs and the title lockup, and a nine-line credits block under
+	 *  QUIT would be read by every player who never asked for it. It is not a
+	 *  child of Settings because credits are not a setting: nothing on the page
+	 *  changes anything, which is exactly why it needs no origin field and Back
+	 *  can land on the main menu unconditionally (BackFromCredits,
+	 *  GNMenuSystem.cpp - OpenMainMenu, never CloseMenu: the measured w72 rule
+	 *  BackFromSettings documents). */
+	Credits		UMETA(DisplayName = "Credits")
 };
 
 /** How the night ended, as the RESULT SCREEN needs it. Deliberately NOT
@@ -230,7 +243,15 @@ enum class EGNMenuAction : uint8
 	 *  authored defaults. A row on the controls screen, and its own action
 	 *  because it is destructive-ish (it throws away a player's choices) and
 	 *  therefore wants a refusal path and a log line, not an inline lambda. */
-	ResetRebinds		UMETA(DisplayName = "Reset to Defaults")
+	ResetRebinds		UMETA(DisplayName = "Reset to Defaults"),
+	/** APPENDED, ordinal 11. Opens the credits page from the main menu.
+	 *
+	 *  Its own action for the reason OpenControls has one: every row dispatches
+	 *  through TriggerAction, so a refusal is logged in one place. The different
+	 *  part is the guard - credits open ONLY from the main menu, because
+	 *  BackFromCredits lands on the main menu and there is no second origin to
+	 *  record. */
+	Credits				UMETA(DisplayName = "Credits")
 };
 
 /** Why a row cannot be used. A value, not a sentence: the UI owns the words. */
@@ -664,8 +685,8 @@ public:
 	// Screen control
 	// ---------------------------------------------------------------------
 
-	/** Title / PLAY / SETTINGS / QUIT. Idempotent, and safe before any
-	 *  PlayerController exists. */
+	/** Title / PLAY / SETTINGS / CREDITS / QUIT. Idempotent, and safe before
+	 *  any PlayerController exists. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void OpenMainMenu();
 
@@ -686,6 +707,14 @@ public:
 	 *  settings origin to return through. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void OpenControls();
+
+	/** The credits page. Refused unless the MAIN MENU is actually up: its only
+	 *  entry point is a row there, and BackFromCredits returns to the main menu
+	 *  unconditionally - an entry from the pause screen would make Back land on
+	 *  a page the player never opened this one from, which is the stranding
+	 *  OpenControls' guard exists to prevent, arriving from the other side. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void OpenCredits();
 
 	/** THE END-OF-NIGHT SCREEN, and the ONLY screen control here that ignores
 	 *  GetPauseBlocker on purpose.
@@ -746,6 +775,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void BackFromControls();
 
+	/** Back out of the credits page to the main menu - via OpenMainMenu(), NOT
+	 *  CloseMenu(), for the measured w72 reason BackFromSettings documents at
+	 *  length: the front end is layered over the running night, so closing this
+	 *  page would unpause into the night instead of returning to the front end. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void BackFromCredits();
+
 	/**
 	 * THE ESCAPE POLICY, in one place. What the menu key does depends on which
 	 * screen is up, and until this existed the policy was "close whatever is
@@ -760,6 +796,8 @@ public:
 	 *                     settings page is "go back", and closing unpauses into
 	 *                     the night (the measured w72 defect that BackFromSettings
 	 *                     exists for).
+	 *   * Credits       → BackFromCredits(): MainMenu, for the same reason and by
+	 *                     the same call. Credits has one origin by construction.
 	 *   * PauseMenu     → CloseMenu(): resume the night.
 	 *   * MainMenu      → CloseMenu(), documented rather than changed. On this
 	 *                     build the front end is layered OVER the running night
@@ -1183,6 +1221,13 @@ public:
 	 *  draw a scroll box where the capture flow needs a row list. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
 	void OnControlsShown();
+
+	/** The credits page came up. Its own seam for the same reason every screen
+	 *  has one: a Blueprint that showed a settings layout would draw a scroll
+	 *  box and a row list over a page whose content is one block of text and a
+	 *  Back row. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
+	void OnCreditsShown();
 
 	/** The end-of-night screen came up, and which way the night ended. Its own
 	 *  seam rather than a reuse of OnPauseMenuShown: a Blueprint that shows a

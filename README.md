@@ -1,14 +1,97 @@
 # NIGHT WITH GRANDPA (Ночь с Дедом)
 
-> ## ⛔ ГОРИЗОНТ ФАЙЛА: снимок 2026-10-05 + правки 2026-12-07
+> ## ✅ ПРОХОД ПРАВДЫ 2026-12-09 — горизонт поднят с 2026-10-05 до волны w18
+>
+> **Truth pass 2026-12-09 — horizon raised from 2026-10-05 to the w18 wave; receipts in
+> `docs/ROADMAP.md` §7.** Этот проход читал диск и исходники этой сессией; каждое заменённое
+> число ниже имеет свою квитанцию. HEAD на момент прохода — **`820b5bf`** (не `b0cb55e`:
+> после него легли `58cd0f6` → `2df8f86` → `29ec890` → `6950778` → `820b5bf`).
+>
+> **Что измерено заново в этом проходе (и чем):**
+> - **Движок 5.9** — `NightWithGrandpa.uproject:3` `"EngineAssociation": "5.9"`;
+>   `E:\fortnite\UE_5.9\Engine\Build\Build.version` = `MajorVersion 5 / MinorVersion 9 /
+>   PatchVersion 0 / Changelist 60738873 / BranchName "++UE5+Release-5.9"` (прочитан файл).
+> - **Suite — newest measured, НЕ сертифицированный гейт:** `-nullrhi` **356 found / 355
+>   Success / 1 Fail**, RHI **363 / 362 / 1**, обе **MISSING 0**, единственный красный в обеих —
+>   by-design `NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`
+>   (`_staging/w18merged_nullrhi_runner2.log:28-46`, `_staging/w18merged_rhi_runner2.log:43-60` —
+>   VERDICT-блоки прочитаны целиком). Прежние **302/301/1**, **309/308/1** и **287/286/1** —
+>   история, снятая ДО волны w17; они не сертифицируют текущее дерево.
+> - **Shipping-артефакт — `_ship/W18`, не `_ship/Roadmap`:** launcher
+>   `_ship/W18/Windows/GrandpaNight.exe` **174 080 Б**, sha256
+>   `dafbe108be1f8b1f6b1c74ff8f31af0bb9aadac99c53ed9189122a55553e3f25`; staged
+>   `…/NightWithGrandpa/Binaries/Win64/GrandpaNight-Win64-Shipping.exe` **191 000 064 Б**, sha256
+>   `a47b7fe9…2e99f` — **байт-в-байт равен** `Binaries/Win64/GrandpaNight-Win64-Shipping.exe`
+>   (оба хеша пересчитаны этой сессией); все четыре карты — по одному вхождению в
+>   `pakchunk0-Windows.utoc` (проверено байт-сканом). Receipt: `_staging/roadmap/w18/w18_wave_receipt.md`
+>   §"Final Shipping recook — attempt 3".
+> - **Ночь в упакованной сборке `_ship/W18` — СДАНА 2026-12-09 (lane packaged-night):** меню →
+>   реальный клик «Играть» → ночь → часы `06:00` → страница «Ночь пережита» → реальный клик
+>   «В главное меню», без софт-лока, `leftovers=0`. Скорость часов измерена по двум кадрам:
+>   **≈79.5 с/игровой час** (границы 79–80 из ±0.5 мин дискретизации) ⇒ **480 с** ночи, сходится
+>   с cooked `RealSecondsPerGameHour = 80.0f` (`6950778:Source/GrandpaNight/GrandpaNightGameMode.h:516`;
+>   `git diff --stat 6950778 820b5bf -- Source Config Content` пуст). Кадры перечитаны этой
+>   линией нативно: `…_dawn.png` (06:00, победа), `…_aftercutscene.png` (01:16),
+>   `…_chase2evade.png` (03:54), `…_menureturn.png` (меню). ⛔ **Оговорки:** Shipping
+>   компилирует логирование out (`shipping_abslog.log` не создан; `abslog_exists:false` во всех
+>   шести записях `shots.jsonl`), поэтому `elapsed_s` и исходы погонь в этом архиве
+>   **`UNVERIFIED`**; игрок **стоял** в обеих погонах — оба удержания `S` стоят до и после окна
+>   CHASE_2 (погони — игровые часы 1.0 и 3.0, `6950778:…GameMode.cpp:152-166`). Квитанция:
+>   `_staging/roadmap/w19_packaged_night_receipt.md`.
+> - **Деревья:** 153 vegetation-актёра в парке; **70** tree-class мешей по именам (Decid 15 ·
+>   Broad 14 · Fir 14 · Spruce trunk+canopy 7+7 · Pine trunk+canopy 3+3 · dead trunk 4 ·
+>   Broad2 3), берёзы нет — `anything_named_birch: []` (`_staging/park_census.json`, пересчитан
+>   этой сессией по `vegetation`-массиву).
+> - **Ткань:** `CA_GN_Cloak` существует и **закоммичен**: blob HEAD = рабочее дерево =
+>   **1 406 888 Б**, `SimConstraintsAreAuthored` Success и в новейшем RHI-прогоне
+>   (`_staging/testrun_w18merged_rhi.log.copy:4879`).
+> - **v43 используется в рантайме:** `GNThreat.cpp:1173` путь, `:1188` `LoadObject`, `:1192`
+>   `SetSkeletalMesh` (перечитано этой сессией).
+> - **Экран калибровки достижим — указатели перемерены:** вызывающий
+>   `GrandpaNightGameMode.cpp:893`, строка меню `GNMenuWidget.cpp:3049`, диспатч
+>   `GNMenuSystem.cpp:1240-1243` (`case … NitsCalibration:` → `OpenNitsCalibration()`).
+>   Прежние `:862`/`:2780`/`:1149-1152` уехали — это сдвиг, а не исчезновение.
+> - **Cut-треки катсцен существуют и привязаны:** `CameraCutsAreBound` **Success**
+>   (`_staging/testrun_w18merged_rhi.log.copy:6069`); ассерты невакуумны —
+>   `Source/GrandpaNight/Tests/GNCutsceneEndpointTests.cpp:401`/`:408`/`:413`
+>   (`Sections > 0`, `CutTrackCount >= 1`, `bound == sections`).
+> - **Катсцены играют, а не инертны:** все три дошли до конца в PIE —
+>   `_staging/camcut_L_ParkNight_022354.log:3377` `CS_01_Gate mirrored_events=7`,
+>   `_staging/camcut_L_FactoryNight_024843.log:3853` `CS_02_Factory … =7`,
+>   `_staging/camcut_L_HomeDawn_025631.log:3588` `CS_03_Dawn … =7`.
+> - **PhysicsAsset v43 пересобран:** `Content/GN_Character/GN_Grandpa_v43_PhysicsAsset.uasset`
+>   **32 699 Б**, в git (tracked), readback в свежем процессе —
+>   `READBACK PASS bodies=18 constraints=17 qap=18 nc=0 neck=present`
+>   (`_staging/roadmap/w18/logs/w18_e4_readback_20261209-095018Z.log.copy:2833/:2836`).
+> - **Материалы уровней — реальный прогон PASS:** `mode=REAL exit=0 failures=0 unfilled=0`,
+>   `stage 5: 47/47 meshes repointed` (`_staging/roadmap/materials/logs/ingest_real_20261208-091211Z.log.copy:6483/:7232`);
+>   slot dump PASS `mismatch=0 unreadable=0 problems=0` (`…/slot_dump_20261208-091211Z.log.copy:4525`).
+> - **Ночь 480 с** — `GrandpaNightGameMode.h:516` `RealSecondsPerGameHour = 80.0f`, уже **в HEAD**
+>   (`git show HEAD:…` подтверждает).
+> - **Lint:** `_staging/lint/lint_report.txt:3-22`, `GeneratedUtc 2026-12-09T11:44:31Z`
+>   (`DbTimestampUtc 11:41:54Z`), clang-tidy **19.1.5**, **73/73 файлов, 0 находок,
+>   `OutOfScope: 0`, `BrokenDb: False`, exit 0** (прежние «60/60» — история).
+> - **Controls перемерены в исходнике** (`Character/GNCharacter.cpp`, 3 044 строки): **11 actions**
+>   (`:236-247` + `:343`), **15 `BindAction`** (`:996-1023`), **18 mapping-записей**
+>   (8 `MapMoveKey` + 10 `IMC->MapKey`). Прежние «9 / 13 / —» относились к HEAD `b0cb55e`.
+>
+> ⛔ **Что этот проход НЕ делал:** не собирал, не открывал редактор, не гонял suite, не коммитил.
+> Всё, что ниже помечено датой раньше 2026-12-09 и не перекрыто этим блоком, — **история**;
+> действующий статус и открытый реестр — `docs/ROADMAP.md` §2/§4.
+>
+> ---
+>
+> ## ⛔ ГОРИЗОНТ ФАЙЛА (предыдущая редакция): снимок 2026-10-05 + правки 2026-12-07
 >
 > Этот файл — снимок **2026-10-05**; блоки ниже не переписаны, а надстроены правками, и каждая
-> правка датирована. **Действующий статус и план — [`docs/ROADMAP.md`](docs/ROADMAP.md)** (HEAD
-> `b0cb55e`). Проект переведён на **UE 5.9** (`NightWithGrandpa.uproject:3` `"EngineAssociation":
+> правка датирована. **Действующий статус и план — [`docs/ROADMAP.md`](docs/ROADMAP.md)** (на
+> момент этой редакции HEAD `b0cb55e`). Проект переведён на **UE 5.9** (`NightWithGrandpa.uproject:3` `"EngineAssociation":
 > "5.9"`, миграция `ce1fa9e`). ⛔ **ПРАВКА 2026-12-08: «рантайм-проверки на 5.9 ещё не было» —
 > БОЛЬШЕ НЕВЕРНО.** PIE-ночь на 5.9 пройдена до `OnNightSurvived` с авторской пешкой
-> (`_staging/roadmap/w10a/w10a_night2_20261208-053516.log.copy:4607`, 360.010 с); навмеш запечён
-> и измерен 44/196 (парк 441/441, башня 441/441, дом 418/441, islands 1); cook/pak и packaged-run
+> (`_staging/roadmap/w10a/w10a_night2_20261208-053516.log.copy:4607`, 360.010 с — **до retune
+> P1-2**, когда `RealSecondsPerGameHour` был 60; на HEAD он 80, то есть ночь **480 с**);
+> навмеш запечён и измерен 44/196 (парк 441/441, башня 441/441, дом 418/441, islands 1 —
+> `_staging/roadmap/w10a/w10a_editor.log:3696`/`:4199`/`:4231`); cook/pak и packaged-run
 > зелёные (w8b/w8c); кадры меню и настроек сняты и проверены. Поэтому рантайм-квитанции ниже —
 > **история 5.8-эпохи**, а не гипотезы на 5.9; действующий статус — `docs/ROADMAP.md` §2 и §3.
 > Все 5.8-цитаты движка (номера строк исходников, cvar-ы) — **исторические**, пока не перемерены
@@ -18,8 +101,10 @@
 > ещё не прогонялись.** Лейны волны w17: ночь 480 с (P1-2), staged-hold (P1-3), HUD (G-2),
 > нарратив (G-5), данные сложности (G-4), Plan B-C++ для PhysicsAsset (P1-9), закалка cloth-тестов
 > (Q1-Q4), реальный materials-ingest (**PASS 47/47**, P1-7), лицензии (P2-12), ensure-триаж (G-10).
-> ⛔ **Ничто из этого не компилировалось и не запускалось.** Счёт 302/301/1 и 309/308/1 снят
-> гейт-лейном ДО этой волны и **не сертифицирует текущее дерево**. Плюс GDD-правки (G-1 закрыт,
+> ✅ **ПРАВКА 2026-12-09: «ничто из этого не компилировалось и не запускалось» БОЛЬШЕ НЕВЕРНО —
+> волна w18 собрала и прогнала это дерево: `-nullrhi` 356/355/1, RHI 363/362/1, MISSING 0**
+> (строка «Тесты» и верхний баннер). Счёт 302/301/1 и 309/308/1 снят гейт-лейном ДО волны w17 и
+> **не сертифицирует текущее дерево** — он оставлен как история. Плюс GDD-правки (G-1 закрыт,
 > P1-3 HOOD). ✅ **G-3 (controls rebind + subtitle scale) тоже лёг в рабочее дерево 2026-12-08 (лейн
 > w-ui2; не компилировался и не рендерился — merged build+suite pending)** — правки легенды уже на
 > диске (`GNMenuWidgetTests.cpp:4735`, `:5031-5033`). Открыто/не построено: P2-10 MetaSound wiring
@@ -83,8 +168,11 @@
 > (`Audio/Voice_Upgrade/_archive_xttsv2_cpml_20260928/`), и 44 строки §6/§7, называвшие его
 > CPML/non-commercial, описывали уже не тот пакет;
 > **③ материалы уровней появились** — 27 текстур ambientCG CC0 из 7 наборов, 18 материалов +
-> 7 инстансов, **39/39 слотов сняты с `WorldGridMaterial`**
-> (`_staging/build/level_materials_report.txt`, финальная строка);
+> 7 инстансов. ⛔ ~~«39/39 слотов сняты с `WorldGridMaterial`» (`level_materials_report.txt`,
+> финальная строка)~~ — **эта квитанция была `mode=DRY` и слотов не считала** (retraction
+> 2026-09-30, §7.7). ✅ **Настоящий вердикт получен 2026-12-08: `stage 5: 47/47 meshes
+> repointed, 0 left unfilled`, `slots on a /Engine/ material : 0 (none)`, `VERDICT: PASS
+> mode=REAL exit=0`** (`_staging/roadmap/materials/logs/ingest_real_20261208-091211Z.log.copy:6483`/`:6597`/`:7232`);
 > **④ все четыре `.umap` существуют** — §1 больше не говорит «2 из 4»;
 > **⑤ PIE запускался** — §1 больше не говорит «никогда не запускался»;
 > **⑥ провенанс `antag_face_4k`** — на 2026-09-29 он оставался не закрытым и считался блокером
@@ -252,15 +340,30 @@
 > оказалось. **Три из пяти состояний антагониста существуют только в C++.**
 > `known-false-claims.md` §43.
 >
-> **⑧ ⛔ Катсцены ИНЕРТНЫ, измерено.** У `PlayCutscene(FName)` (`GNShotDirector.cpp:139`)
-> **ноль вызывающих** — по всему модулю. `AGNShotDirectorActor` **нигде не спавнится**: 20
-> упоминаний, 19 — его собственные определения, и двадцатое — `TActorIterator` на
-> `GrandpaNightGameMode.cpp:1819-1821` в ветке «остановить любую живу катсцену».
-> `GNCutsceneReceiver.cpp:789` говорит прямым текстом, что полезная нагрузка **ИНЕРТНА**, пока
-> Директор-Блюпринт не привяжет Event Endpoint. ⛔ *Поправка к цитате: строка в **`.cpp`**, а не
-> в `.h`.* **Смена камеры — не катсцена**, и противоречие `bindings=1` / `binding_count 0`
-> теперь **снято с вопроса, а не разрешено**. Для двух погонь не существует **ничего**.
-> `known-false-claims.md` §44.
+> **⑧ ⛔ «Катсцены ИНЕРТНЫ» — ОТОЗВАНО 2026-12-09; катсцены играют, и это измерено.**
+> Прежний вердикт стоял на том, что у `PlayCutscene(FName)` (`GNShotDirector.cpp:139`) **ноль
+> вызывающих** и `AGNShotDirectorActor` нигде не спавнится. **Оба факта верны и оба больше не
+> относятся к делу:** у катсцен **другой** путь. `AGrandpaNightGameMode::SpawnCutsceneEndpoint()`
+> (`GrandpaNightGameMode.cpp:3313`) вызывается из `BeginPlay` на `:739` — после
+> `PresentMainMenu()`, чтобы кий не играл за фронт-эндом, — резолвит ассет, спавнит
+> `ULevelSequencePlayer` и **зеркалит** payload сам, потому что C++ не может привязать
+> Sequencer-endpoint (это editor-работа), разнося каждый ключ в `UGNCutsceneReceiver` ровно один
+> раз через полуоткрытое окно `(From, To]`. **`PlayCutscene(FName)` так и остаётся без
+> вызывающих — и это теперь осознанно:** это отдельная C++ shot-list система со своими
+> камерными битами, и Sequencer-путь её не использует. **Runtime-квитанции, все три катсцены:**
+> `_staging/camcut_L_ParkNight_022354.log:3377` `cutscene endpoint FINISHED cutscene='CS_01_Gate'
+> mirrored_events=7`, `_staging/camcut_L_FactoryNight_024843.log:3853` `cutscene='CS_02_Factory'
+> mirrored_events=7`, `_staging/camcut_L_HomeDawn_025631.log:3588` `cutscene='CS_03_Dawn'
+> mirrored_events=7` (по шесть повторов каждого в парных логах). **Cut-треки существуют и
+> привязаны:** `_staging/testrun_w18merged_rhi.log.copy:6069` `Result={Success}
+> Name={CameraCutsAreBound} Path={NightWithGrandpa.Cutscene.CameraCutsAreBound}` — и ассерты
+> невакуумные (`Source/GrandpaNight/Tests/GNCutsceneEndpointTests.cpp:401` `Sections > 0`, `:408`
+> `CutTrackCount >= 1`, `:413` `bound == sections`), а трек читается через
+> `Scene->GetCameraCutTrack()` (`:337`), **не** через `GetTracks()`. ⛔ **Что остаётся открытым — не привязка, а КАЧЕСТВО КАДРИРОВАНИЯ:**
+> компонует ли каждый кат Деда, требует PIE-кадра (`GDD.md:225-227` задаёт кадрирование прозой для
+> всех трёх; CS_03 eyes-бар поведенчески-чувствителен). Для двух погонь по-прежнему не существует
+> **принудительного** управления ИИ — `StartChaseBeat` объявляет `ExpectedThreatState`, но не
+> тащит AI в него (`Source/GrandpaNight/Tests/GNChaseTests.cpp:91`). `known-false-claims.md` §44.
 >
 > **⑨ ⛔ Числа, которые были неверны и теперь исправлены (пересчитано 01.10):**
 >
@@ -270,9 +373,9 @@
 > | | ⛔ **НЕ ЗЕЛЁНЫЕ, и это правильно — 01.10.** **161 найдено / 156 `Result={Success}` / 5 `Result={Fail}`**, пересчитано построчно из `_staging\testrun_wave_full.log` (5 077 строк, 01-10 00:36:17): **`:913` `Found 161 automation tests based on 'GrandpaNight+NightWithGrandpa'`**. Пять падений — **настоящие дефекты, красные намеренно** (`:3501`, `:3579`, `:4525`, `:4645`, `:5042`; полные пути — блок 01.10, пункт ⑨). Прежние «52», «68/68» и «100/100» — **все retired**. ⚠ **Дельта в 6 рендер-тестов измерена на ДРУГОЙ паре** (`Found 123` под `-nullrhi` / `Found 129` с RHI) и **не смешивается с 161**: RHI-прогона сборки 161 на диске нет. Блок 01.10, пункт ⑨. `known-false-claims.md` §33, §46. ⛔ **ПРАВКА 2026-12-07: и «161/156/5» тоже retired — действующая квитанция 287 найдено / 286 Success / 1 Fail, `-nullrhi`, MISSING 0 (`_staging/testrun_w9_final2_nullrhi.log.copy:2844`, красный `:5287`); RHI на этом HEAD перемерена — 294/291/3, population НЕ зелёная, но оба рендер-красных ДИАГНОСТИРОВАНЫ (меню — ИНСТРУМЕНТ; загрузка — STALE-TEST + ИНСТРУМЕНТ плюс один измеренный недостаток яркости пула 1.72:1 против заявленных 2.44:1 — `_staging\roadmap\render_fail_diagnosis.md`, строка «Тесты» выше); прежние 270/269/1 — `_staging/testrun_w99e1_nullrhi.log.copy:2850`, pre-E1 270/268/2 — `testrun_w99w5_nullrhi.log:2862`** |
 > | **Пять падений** | — | `GameplayFactory.Dilemma.AStalkedGrandpaInsideTheBeamIsAlwaysLethal` (`:3501`) · `GameplayPark.Noise.SprintIsReachableOnlyInsideAChaseBeat` (`:3579`) · `Home.Assets.StairwellSpineIsNotAuthored` (`:4525`) · `Home.Fall.FallDeathResolvesOpenBeatAsCaptured` (`:4645`) · `Tower.Traversal.FlashlightVerticalBoundDoesNotExemptTheDeckAbove` (`:5042`) |
 > | **Размеры уровней** | 216 250 / 263 119 / 156 333 / 145 245 Б | **666 675 / 445 803 / 219 867 / 147 622 Б** — 🚨 **ПРАВКА 2026-10-05, пересчёт с диска.** Прежние `219 482 / 195 999 Б` выведены из обращения. **Парк вырос почти втрое, и ни один документ этого не заметил.** ⛔ **`L_HomeDawn` сейчас грязный в git:** коммит держит 147 520 Б, на диске 147 622 Б — **размер живого `.umap` движущаяся цель, перечитывай, не цитируй.** `known-false-claims.md` §35 |
-> | **Навмеш Tower/Home** | «не пекут вообще» | **Home ПЕЧЁТ** — 418/441 в сетке на z=0.0 (пункт ③). **Tower остаётся `UNVERIFIED` в обе стороны:** записанная полоса запечки (z 280..2210) **противоречит** полу первого этажа (z 0), а живая запечка не измерена. **Не заменяй одну непроверенную претензию другой** |
+> | **Навмеш Tower/Home** | «не пекут вообще» | **Home ПЕЧЁТ** — 418/441 в сетке на z=0.0 (пункт ③). **Tower — ✅ ПЕРЕМЕРЕНО 2026-12-07: тоже печёт, 441/441 на меше, 1 остров** (`_staging/roadmap/w10a/w10a_editor.log:4199`); ⚠ но `z=[-20.0..-20.0]` — одна плоскость, так что вертикальное покрытие объёма башни этим замером не доказано. Прежняя запись «Tower остаётся `UNVERIFIED` в обе стороны» относилась к 2026-10-01 и **superseded**. **Не заменяй одну непроверенную претензию другой** |
 > | **Острова в Home** | `ISLANDS=418` | **Артефакт**, а не измерение — пункт ④ |
-> | **Аудио-раскладка** | «починить `AudioMaxChannels=8`» | **Непонимание, которое надо удалить — и теперь оно удалено.** `AudioMaxChannels` — лимит **одновременных голосов**, не число динамиков. Потолок раскладки — `SPEAKER_Count = 8` (`AudioSpeakers.h:5-16`). Значения `DefaultEngine.ini:26` (`32`) и `:620` (`8`) — оба лимиты голосов; комментарий `:618-619` говорит, что они «согласованы» — **совпадают числом и значат разное**. 🚨 **ПРАВКА 2026-10-01: `Config/**` больше не «не мой» — пункт закрыт.** Значение `:620 MaxChannels=8` **перекрывало** платформенные 32, игра шла на **8** голосах против **20** запланированных, отбрасывание было **без строки в лог** (`AudioDevice.cpp:4286-4287`). Исправлено коммитом `2249ad2`. §6.2 |
+> | **Аудио-раскладка** | «починить `AudioMaxChannels=8`» | **Непонимание, которое надо удалить — и теперь оно удалено.** `AudioMaxChannels` — лимит **одновременных голосов**, не число динамиков. Потолок раскладки — `SPEAKER_Count = 8` (`AudioSpeakers.h:5-15`). 🚨 **ПРАВКА 2026-12-09: оба указателя уехали вниз — файл 979 строк.** `DefaultEngine.ini:` **`:27`** `AudioMaxChannels=32`, и quality-строка **`:680`** `+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=32)` — **оба теперь 32**, и это лимиты **голосов**, а не динамиков; комментарий `:644` говорит прямо: *«MaxChannels here is a SIMULTANEOUS-VOICE cap, NOT a speaker count»*, а `:618-619` (теперь `:640-641`) — что прежние 8 были числом динамиков, вставленным в поле голосов. 🚨 **ПРАВКА 2026-10-01: `Config/**` больше не «не мой» — пункт закрыт.** Прежнее `MaxChannels=8` в quality-секции **перекрывало** платформенные 32, игра шла на **8** голосах против **20** запланированных, отбрасывание было **без строки в лог** (`AudioDevice.cpp:4286-4287`). Исправлено коммитом `2249ad2`. §6.2 |
 > | **Голос** | CPML | **Apache-2.0** — 43 VoxCPM2 + 1 процедурная (`AUDIO_SOURCES.md:35`) |
 > | **LTO** | «полный LTO» | 🚨 **ПРАВКА 2026-10-01: `REFUTED`, а не `UNVERIFIED`.** `_staging\b20.log` `Result: Succeeded`, 0 ошибок, 01-10 06:14:59. Разбор **98** response-файлов: **`/O2` — 0 из 98**, **`/GL` — 26 из 98**, **`/LTCG` — 3 из 98**. Из **1161** объекта линковки Shipping **LTCG-скомпилированы 35**, **1126 — нет**: модуль проекта whole-program, но **LTO не пересекает границу движка**, а флаги — **`/Ox /Ot`**, не `/O2`. ⛔ **И цифра «22 готовых движковых импортных библиотеки» приписана НЕ ТОЙ линковке:** Shipping линкует **123 библиотеки, из них НОЛЬ — модули движка** (код движка приходит теми же **1161** `.obj`); **22** относится к линковке **Editor** (`UnrealEditor-*.lib`) |
 >
@@ -327,7 +430,7 @@
 > | **Меню и HDR-экран** | «❌ Не сделано, ни одного UMG-виджета» | **✅ Собраны в C++**: `GNMenuWidget`, `GNMenuSystem`, `GNMenuPlayerController`, `GNNitCalibration`; 16 тестов `NightWithGrandpa.Menu.*` / `.Calibration.Widget.*`; отрендерены в PNG — `Saved\shots\gn_menu_main.png`, `gn_settings.png`, `gn_calib_screen.png` (двое продублированы в `Research\evidence\`) |
 > | **Катсцены** | «ни одного не существует» | **Три `.uasset` есть**: `Content\GrandpaNight\Cutscenes\CS_01_Gate / CS_02_Factory / CS_03_Dawn`. ⚠ Но `binding_count 0` у всех трёх — последовательности без привязки камеры (`Research/cutscene_binding_rootcause_2026-09-29.md`) |
 > | **Размеры уровней** | 191 663 / 342 988 / 109 063 / 102 542 Б | **216 250 / 263 119 / 156 333 / 145 245 Б**, все четыре перезаписаны 29.09 21:06:52 → ⛔ **и это тоже устарело: 10-05 с диска `666 675 / 445 803 / 219 867 / 147 622 Б`. Парк ×3,08.** См. блок 01.10, пункт ⑨ |
-> | **`Content/`** | 72 `.uasset` | **643** (Art 479 · Audio 78 · `Audio_Lossy` 61 · `GN_Character` 22 · Cutscenes 3) — 🚨 **ПРАВКА 2026-10-05: было указано 306, это неверно.** Пересчёт с диска, `Get-ChildItem -Recurse -Filter *.uasset`. 🚨 **2026-12-08 (w17-licences), с диска: 672** (Art 482 · Audio 78 · `Audio_Lossy` 61 · `GN_Character` 27 · `GrandpaNight` 7 вкл. Cutscenes 3 · `GN_Debug` 6 · `TempW35*` 11); 643 — история |
+> | **`Content/`** | 72 `.uasset` | 🚨 **ПРАВКА 2026-12-09 — пересчитано этой сессией `os.walk`: 684** (Art 482 · Audio **85** · `Audio_Lossy` **64** · `GN_Character` **29** · `GrandpaNight` 7 вкл. Cutscenes 3 · `GN_Debug` 6 · `TempW35{q,k,m,n,p}` 11). Дельта к прошлому замеру **+12** — Audio +7, `Audio_Lossy` +3, `GN_Character` +2 (w18 E5 stingers + carousel-аудио). Цепочка retired: 72 → **306** → **643** (2026-10-05: Art 479 · Audio 78 · `Audio_Lossy` 61 · `GN_Character` 22 · Cutscenes 3) → **672** (2026-12-08) → **684 (текущее)** |
 > | **Краш-бандлы** | 7 | **36** (`CrashType`: 17 `Ensure`, 12 `Crash`, 5 `Assert`, 2 `GPUCrash`). ⛔ **ПЕРЕМЕРЕНО 2026-12-08 (G-10, `_staging/roadmap/ensure_triage_2026-12-08.md`): на диске 84 бандла / 58 процессов / 7 дефектов (81 Ensure · 2 Crash · 1 OutOfMemory · 0 Assert · 0 GPUCrash, все engine 5.8.4), а унаследованные 36 из `Saved\Crashes` ИСЧЕЗЛИ — "pruned, not triaged".** |
 > | **Место фикса навмеша** | `DefaultEngine.ini:797-798` | 🚨 **ПРАВКА 2026-10-05: номера строк были неверны.** **`:895-896`** под заголовком `[/Script/NavigationSystem.NavigationSystemV1]` на **`:850`**. `bForceRebuildOnLoad=True` — **`:848`** (было указано `:814`). `:797-798` — **комментарий** о `bRequiresInitialRebuild` |
 > | **Строки биндов** | `:613`, `:619-628`, 10 `BindAction` | **`:627`, `:633-645`, 11 `BindAction`** — файл вырос на 30.09, добавлено действие `GNIA_Menu` (`Esc`) |
@@ -337,12 +440,12 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
 | | |
 |---|---|
 | Проект | `E:\GNight\NightWithGrandpa.uproject` |
-| Движок | **UE 5.9** — `NightWithGrandpa.uproject:3` `"EngineAssociation": "5.9"`, миграция `ce1fa9e` (измерено 2026-12-07). ⛔ **ПРАВКА 2026-12-07: строка несла «UE 5.8.3, `++UE5+Release-5.8`, CL 58210709» — это история 5.8-эпохи.** Движок 5.9: `E:\fortnite\UE_5.9`, `++UE5+Release-5.9`, CL 60738873 (`Engine/Build/Build.version`). ⚠ Все 5.8-цитаты движка ниже — **исторические, пока не перемерены на 5.9** |
+| Движок | **UE 5.9** — `NightWithGrandpa.uproject:3` `"EngineAssociation": "5.9"`, миграция `ce1fa9e` (измерено 2026-12-07). ⛔ **ПРАВКА 2026-12-07: строка несла «UE 5.8.3, `++UE5+Release-5.8`, CL 58210709» — это история 5.8-эпохи.** Движок 5.9: `E:\fortnite\UE_5.9`, `++UE5+Release-5.9`, CL 60738873 (`Engine/Build/Build.version`, перечитан этой сессией). ✅ **Что уже перемерено на 5.9:** `EAudioSpeakers` — 8 членов + `SPEAKER_Count`, без верхних каналов (`AudioSpeakers.h:5-15`); `BaseHardwareTargeting.ini` отсутствует, `BaseHardware.ini` есть; `RealSecondsPerGameHour` 80.0f (`GrandpaNightGameMode.h:516`). ⚠ **Остальные 5.8-цитаты движка ниже — исторические, пока не перемерены** |
 | Toolchain | MSVC 14.44.35207 (`cl` 19.44.35228), `/Ox /Ot /GL` + `/LTCG` — **единственный рабочий путь** (см. `BUILD_REPORT.md`). ⚠ **`/O2` не встречается НИГДЕ** (0 из 98 response-файлов). ✅ **СЧЁТ ОБЪЕКТОВ УСТАНОВЛЕН 2026-12-07:** persisted-файл линковки Shipping (`Intermediate\Build\Win64\x64\GrandpaNight\Shipping\GrandpaNight-Win64-Shipping.exe.rsp`, 150 427 Б, `659f7709…`, привязан к `_staging\w99_build_shipping_1.log:133/:141`) даёт **1 254** уникальных `.obj`, все на диске; `/LTCG` — один маркер на `:15`; у **74** переживших compile-rsp объектов есть `/GL`, **1 180** движковых — `UNKNOWN`, не «доказано non-LTCG». Старые 1 161/1 162/1 165 — три снимка этого же файла от 04.10; сплит 1126/35 ушёл вместе с 1 161. Модуль проекта whole-program, LTO **не пересекает границу движка**. «Полный LTO» `REFUTED`, §1.1; квитанция `_staging/roadmap/lto_count_receipt.md` |
 | Дизайн-документ | `GDD.md` (сюжет и лор — документ-запись, не трогать) |
 | **Распространение** | **Личный проект для друзей, не коммерческий релиз** (LO, 2026-09-28). ✅ **ПРАВКА 2026-12-08: блокер «права на лицо» СНЯТ — владелец постановил, что `antag.png` сгенерирован (AI), а не является фотографией реального человека** (`_staging/roadmap/owner_rulings_2026-12-08.md` #4); лицо шипится как есть, §7.4. Историческая запись: ~~Права на лицо антагониста не установлены — блокер любого релиза~~ |
 | **Покупки** | **ноль.** Весь аудио-пайплайн сделан существующими на машине инструментами и собственной генерацией, §7.0 |
-| **Бинарники** | ✅ **ПРАВКА 2026-12-07 (w8b, вечер): Shipping пересобран на HEAD+dirty tree — `Binaries\Win64\GrandpaNight-Win64-Shipping.exe` = 190 890 496 Б, mtime 2026-12-07 20:00, sha256 `EF5596A4…4137`** (archived byte-identical; `_staging/w8b_build3.log:33` `Result: Succeeded`). Cook/pak/stage/archive — `BUILD SUCCESSFUL`, exit 0, 123.04 s; `_ship\Roadmap` — 395 файлов / 1 845 358 436 Б, все 4 карты в utoc; packaged smoke — меню и ночь `00:03` → `00:15`. ⛔ **`_ship\Roadmap` — WAYPOINT: w12 снова меняет `GNLoadingScreen.cpp`, финальный recook после всех write-полос** (`_staging\roadmap\w8b_release_receipt.md`, `w8c_packaged_smoke_receipt.md`). Прежняя запись (история): на диске было 190 835 712 Б, mtime 2026-12-06 19:26, старше HEAD. Историческая квитанция 30.09: `_staging\build_shipping9.log` `Result: Succeeded`, 8 действий, 46.23 с; Editor DLL — 2 452 480 Б, 30.09 02:14:46 |
+| **Бинарники** | ✅ **ПРАВКА 2026-12-09 (w18, попытка 3): действующий архив — `_ship/W18`, не `_ship\Roadmap`.** Перемерено этой сессией: launcher `_ship/W18/Windows/GrandpaNight.exe` **174 080 Б, sha256 `dafbe108…3f25`**; staged exe `_ship/W18/Windows/NightWithGrandpa/Binaries/Win64/GrandpaNight-Win64-Shipping.exe` **191 000 064 Б, sha256 `a47b7fe9…e99f`** — и он **побайтово равен** собранному `Binaries/Win64/GrandpaNight-Win64-Shipping.exe` (оба sha256 посчитаны в этой сессии, совпали). Кук — попытка 3 (`_staging/w18_cook_w3.log:122` `cook EXITCODE=0`), `BUILD SUCCESSFUL` (`_staging/roadmap/w18/w18_wave_receipt.md:907`); `.utoc` 507 016 Б, все 4 карты внутри (я пересчитал байт-сканом: `ParkNight`/`FactoryNight`/`TowerNight`/`HomeDawn` — по 1 попаданию), `pak` 12 544 539 Б sha256 `236F06D3…BB7D`. ✅ **Смоук доказывает старт и 60 с жизни** (`alive_after_60s=True`, `menu_lines=0`), а **ночь через `_ship/W18` ПРОГНАНА 2026-12-09** (lane packaged-night): меню → клик «Играть» → часы `06:00` → «Ночь пережита» → клик «В главное меню», без софт-лока, `leftovers=0`. Квитанция `_staging/roadmap/w19_packaged_night_receipt.md`, кадры `_staging/roadmap/w19/packaged_night/frame_*.png`. ⛔ **Логирование в Shipping выключено** (`shipping_abslog.log` не создан), поэтому `elapsed_s` и исходы погонь там не наблюдаемы; игрок стоял в обеих погонах. Попытки 1 и 2 умерли на IPv6-loopback (ZenLocal/ZenServer `[::1]`), лечено `-DDC=(…)` + `-SkipZenStore`. **История:** запись 2026-12-07 (w8b) — 190 890 496 Б, sha256 `EF5596A4…4137`, `_ship\Roadmap` 395 файлов / 1 845 358 436 Б — была **WAYPOINT**, а не релиз, и теперь **superseded** этим recook'ом; до неё на диске было 190 835 712 Б (2026-12-06 19:26, старше HEAD); квитанция 30.09 — `_staging\build_shipping9.log` `Result: Succeeded`, 8 действий, 46.23 с, exe 180 350 976 Б, Editor DLL 2 452 480 Б |
 
 ---
 
@@ -354,12 +457,12 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
 >
 > | | |
 > |---|---|
-> | **Уровни** | ✅ **все четыре `.umap` существуют и открываются** — `L_ParkNight`, `L_FactoryNight`, `L_TowerNight`, `L_HomeDawn` в `Content/GrandpaNight/Maps/`. 🚨 **Размеры пересчитаны 30.09, и все прежние числа неверны:** **`L_ParkNight` 216 250 Б · `L_FactoryNight` 263 119 Б · `L_TowerNight` 156 333 Б · `L_HomeDawn` 145 245 Б**, все четыре с mtime **29.09 21:06:52** (перезаписаны одним проходом). Прежние `191 663 / 342 988 / 109 063 / 102 542` — retired. 🚧 **«39/39 слотов сняты с `WorldGridMaterial`» НЕ подтверждается.** Единственный редакторный `--real` прогон на диске: `build_round4_logpython.txt:906` `FAIL stage 5 had 3 failures`, `:905` `stage 5: 31/34 meshes repointed`, `:941` `REAL RUN COMPLETE -- 19.9 s, 0 warnings, 4 failures`. Три отказа — **отсутствующая геометрия, а не растительность**: `SM_Tower_Ground` `:871`, `SM_Tower_ShaftShell` `:874`, `SM_Home_Ground` `:886`, каждый `no .uasset found in /Game/Art/Tower or /Game/Art/Home`. Новейший артефакт `_staging\build\level_materials_report.txt` (10:38, **693 строки**, не 838 как написано в §7.7) — **`mode=DRY` PASS с собственной оговоркой `no slot verdict (stages 5/5b need the editor)`**, то есть слотов он не считал вовсе. ⚠ **Но геометрия с тех пор доехала:** `Content\Art\Tower` = **18** `.uasset`, `Content\Art\Home` = **20**. Импортируйте оставшееся и перезапустите `--real`, прежде чем считать это сделанным |
+> | **Уровни** | ✅ **все четыре `.umap` существуют и открываются** — `L_ParkNight`, `L_FactoryNight`, `L_TowerNight`, `L_HomeDawn` в `Content/GrandpaNight/Maps/`. ✅ **ПРАВКА 2026-12-09 — размеры перемерены этой сессией и совпадают с HEAD-блобами:** **`L_ParkNight` 597 245 Б** · **`L_FactoryNight` 449 064 Б** · **`L_TowerNight` 246 340 Б** · **`L_HomeDawn` 201 263 Б**. Цепочка retired: `191 663 / 342 988 / 109 063 / 102 542` → `216 250 / 263 119 / 156 333 / 145 245` (30.09) → `666 675 / 445 803 / 219 867 / 147 622` (10-05) → **текущая**. ~~**«39/39 слотов сняты с `WorldGridMaterial`» НЕ подтверждается.**~~ (2026-09-30) ⛔ **ИСТОРИЯ — считать недействительным: 2026-12-08 вердикт получен и он зелёный.** `stage 5: 47/47 meshes repointed, 0 left unfilled`, `slots on a /Engine/ material : 0 (none)`, `VERDICT: PASS mode=REAL exit=0 failures=0 unfilled=0 engine_slots=0` (`_staging/roadmap/materials/logs/ingest_real_20261208-091211Z.log.copy:6483`/`:6597`/`:7232`); slot dump `mismatch=0 unreadable=0 problems=0` (`…/slot_dump_20261208-091211Z.log.copy:4525`). ⚠ Строка **неверна числом** и в старом смысле: `47/47`, а не `39/39` — 39 было из строки, которой в отчёте не было. Детали — §7.7. |
 > | **PIE** | ✅ **запускался, и ночь отыграна целиком — три раза**, и все три раза в выживших файлах. ① 28.09 10:22: `night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.004 elapsed_s=360.214` — `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373` (**перепроверено 30.09, строка на месте, файл 10 424 строки**). ② 29.09 21:18: `night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.003 elapsed_s=360.202 event=OnNightSurvived` — **`NightWithGrandpa-backup-2026.09.29-16.24.46.log:4363`** (**перепроверено 30.09, файл 4 545 строк**). ③ третий прогон README прежде цитировал как «в живом логе, `:3855-3861` / `:3967`» — **эти номера мертвы**: живой `NightWithGrandpa.log` сегодня 3 259 строк и открыт `09/29/26 23:48:34`, то есть это уже **другая сессия**. Текст прогона я сохранил, координату — нет: `UNVERIFIED` по номеру, содержимое известно из строк ①②. ⛔ `NightWithGrandpa_2.log` (3 211 строк, сессия `09/29/26 07:55:53`) не содержит ни одного `[GNLog]` и не содержит `night survived` вовсе |
 > | | ⛔⛔ **ПРАВКА 2026-10-01: ВСЕ ТРИ КВИТАНЦИИ ВЫШЕ ВАЛИДНЫ КАК ТЕКСТ И НЕВАЛИДНЫ КАК ГЕЙМПЛЕЙ.** Победа в них идёт по часам (`GrandpaNightGameMode.cpp:950-961`), а `L_ParkNight` вышел без рабочего `PlayerStart` — игрок стоял в `(0,0,0)`, обе погони закрылись `outcome=Captured elapsed=0.33s contact=0cm`. **Ночь без пешки удовлетворяет условию победы идеально** — 360 с таймера это тест таймера, а не геймплей. **Исправлено:** `PlayerStart_1` на (−2500, 4400, 124); действующая квитанция — `_staging\H_runH_allgn.log` (01-10 07:22, 360 с, `player=(-2500,4400,100)`, `contact=1201cm`, `outcome=Timeout`), плюс `H_runI_allgn.log` (`player=(-1717,1983,101)`). ⚠ **И это НЕ «только парк»:** фабрика не была сломана никогда, у Tower старт **был и был отвергнут GameMode**, а Home спавнится в **фолбэк движка** `(−94,−10,80)`. Блок 01.10, пункты ①②. `known-false-claims.md` §39 |
-> | | ✅ **ПРАВКА 2026-12-08: P0-2 СДАН НА 5.9 — ночь отыграна с авторской пешкой И с уклоняющимся драйвером.** `_staging/roadmap/w10a/w10a_night2_20261208-053516.log.copy:4607` `night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.010 event=OnNightSurvived`; пешка — `:3678` `playerstart SELECTED label=PS_Ignat name=PlayerStart_0 loc=(0.0,-1000.0,103.1)`, не фолбэк; драйвер `move_ticks=28465 walk_ticks=19939 sprint_ticks=8526 idle_ticks=0 min_dist_cm=336.3`; обе погони разрешились против **движущегося** противника (прошёл **4 628.8 см** / **3 124.4 см**), `Stalk` и `Charge` впервые увидены вживую на **82.4 с** / **58.1 с**, `mirrored_events=7`. Готовность навмеша до PIE проверена гейтом: `:3563` `ok=False (point is off the navmesh)` → `:3612` `ok=True` → `:3728` PIE-world `ok=True`. ⛔ Прогон 1 сохранён как история и **не является победой**: строка исхода была, а противник не двигался (60/60 проекций провалились, `idle_ticks=34724`) — вырожденная победа, перекрыта прогоном 2. JSON `_staging/roadmap/w10a/w10a_night2.json`; обёртка `w10a_night2_wrapper_run2.log:150` `driver_finished=True night_ok=True`; квитанция `_staging/roadmap/editor_wave_receipt.md`. ⚠ **Этот прогон — до retune P1-2:** 360 с соответствуют старому `RealSecondsPerGameHour = 60.0f`; с лейна w17 в рабочем дереве `GrandpaNightGameMode.h:516` стоит `80.0f`, то есть ночь — **480 с** (сборка и suite ещё не прогонялись, см. §«Одиннадцать actions…» и ROADMAP P1-2) |
-> | **Сборка** | ✅ **ПРАВКА 2026-12-07 (w8b, вечер): Shipping пересобран на HEAD+dirty tree — `GrandpaNight-Win64-Shipping.exe` = 190 890 496 Б, mtime 2026-12-07 20:00, sha256 `EF5596A4…4137`, archived byte-identical в `_ship\Roadmap` и прогнан packaged-smoke (меню; Play → ночь `00:03` → `00:15`).** ⛔ **`_ship\Roadmap` — WAYPOINT, не релиз: w12 снова меняет `GNLoadingScreen.cpp`, финальный recook после всех write-полос** (`_staging\roadmap\w8b_release_receipt.md`, `w8c_packaged_smoke_receipt.md`). Прежняя запись (история): на диске было 190 835 712 Б, mtime 2026-12-06 19:26, старше HEAD. Ниже — исторический снимок 30.09: ✅ **Shipping собран, `Result: Succeeded`.** `Binaries\Win64\GrandpaNight-Win64-Shipping.exe` **180 350 976 Б, 30.09 02:09:47**; лог `_staging\build_shipping9.log` (38 строк, живой на диске): 8 действий, `Link [x64] GrandpaNight-Win64-Shipping.exe`, `Result: Succeeded`, `Total execution time: 46.23 seconds`. Editor-модуль пересобран следом: `UnrealEditor-GrandpaNight.dll` **2 452 480 Б, 30.09 02:14:46**. 🚨 **Это вытесняет ВСЕ прежние цифры DLL, включая написанную выше «2 075 648 Б (29.09 07:39:25)»:** цепочка retired теперь `700 416` / `701 440` → `1 007 616` → `1 946 624` → `2 075 648` → **`2 452 480` (текущая)**. **Доказательства полного LTO на диске нет** — `/GL` есть в `GrandpaNight.Shared.rsp:24`, `/LTCG` в `…GrandpaNight.dll.rsp:14`, но лог сборки их не печатает, а UBT код возврата в лог не пишет. 🚨 **ПРАВКА 2026-10-01: «доказательства нет» → `UNVERIFIED` → `REFUTED`, измерением.** `/O2` — **0 из 98** response-файлов, `/GL` — **26 из 98**, `/LTCG` — **3 из 98**; из **1161** объекта линковки Shipping LTCG-скомпилированы **35**, **1126** — нет. §1.1 |
-> | **Тесты** | ⛔ **ПРАВКА 2026-12-08 — ДЕЙСТВУЮЩИЕ КВИТАНЦИИ (замеры гейт-лейна ДО волны w17: `Source/` с тех пор изменён, поэтому 302 и 309 НЕ сертифицируют текущее дерево; новый счёт даст только merged build+suite), каждая из собственных строк своего лога: `-nullrhi` 302 found / 301 Success / 1 Fail · RHI 309 / 308 / 1; обе MISSING 0.** Баннеры `_staging/testrun_gate_baseline_nullrhi.log.copy:2833` и `_staging/testrun_gate_final_rhi.log.copy:3587`; единственный красный в каждой — by-design `EscapeAndLoseGatesResolveAgainstRealLevels` (`:5359` / `:6131`). Гейт: 43 sabotage-арма, 41 красный как задумано, **0 недоказанных** (`_staging/roadmap/gate_receipt.md`, `gate_ledger.md`). ⛔ **Populations не смешивать: дельта 7 — render-тесты, которых `-nullrhi` не перечисляет вовсе.** **Ниже — история.** ⛔ **ПРАВКА 2026-12-07 (вечер) — 287 найдено / 286 `Success` / 1 `Fail`, `-nullrhi`, MISSING 0** — `_staging/testrun_w9_final2_nullrhi.log.copy` (финальное дерево DEFEND), пересчитано построчно из его собственных `Test Completed`: баннер `:2844` `Found 287 automation tests based on 'GrandpaNight+NightWithGrandpa'`, **286** `Result={Success}` / **1** `Result={Fail}` / **0** `Result={None}`; единственный красный — `:5287` `EscapeAndLoseGatesResolveAgainstRealLevels` (**by design**). ⚠ Прогон до HUD-лейна `_staging/testrun_w9_final_nullrhi.log.copy` даёт ту же арифметику (баннер `:2891`, красный `:5336`) — это история. **+17 к предыдущей квитанции — все новые `GrandpaNight.Defend.*`** (Breath 5 · Hide 7 · Hud 1 · Puddle 1 · Rain 1 · Threat 2; удалённых 0). ⛔ **RHI на этом же wave: 294 найдено / 291 `Success` / 3 `Fail` — population НЕ зелёная, но ОБА рендер-красных ДИАГНОСТИРОВАНЫ и ни один не является недиагностированной регрессией продукта** (`_staging\roadmap\render_fail_diagnosis.md`, read-only линия; каждое число — из команды, выполненной в той сессии). `Menu.Widget.RendersPixels` = **ИНСТРУМЕНТ**: полоса НАРИСОВАНА в кадре на **x=72..74**, 3 px, `(31,17,18)`, R-B **+13**, против слэба x=75..80 `(12,13,16)` R-B **−4**; меню байт-в-байт совпадает с последним зелёным прогоном (14 419 белых px, те же колонки), а проба читает `AccentWidget->GetCachedGeometry()` = `0.0x0.0`, потому что `SWidget::Paint` — единственный писатель `DesktopGeometry` (`SWidget.cpp:1548-1549`) и cached SWidget этого UWidget никогда не рисовался — чинить пробу, не продукт (§2.6/§2.7). `Loading.Widget.RendersWithMeasuredContrast` = **STALE-TEST + ИНСТРУМЕНТ плюс ОДИН измеренный недостаток продукта**: `:2281` требует `SubFloorClusters == 1`, структурно невыполнимо против семикольцевого alpha-falloff пула, спроектированного 2026-12-06 (три суб-пороговых плато 1.23/1.48/1.72:1; крупнейшее 55 068 px проходит размерную половину), а `:2422` никогда не измерял дождь — камера загрузки применяет gamma-0.5 lift поверх sRGB (`GNLoadingScreenTests.cpp:486` `bUseGammaCorrection=true`; меню-тест документирует и чинит тот же баг на `GNMenuWidgetRenderTests.cpp:355-371`), и зелёный w251 был непрозрачным пулом, давшим ровно 90 440 «верхних» px (340 × 266). Реальный недостаток узкий: центр пула меряется **1.72:1** той же камерой, которая на w251 мерила **2.44:1**, что опровергает claim `GNLoadingScreen.cpp:143-160`, будто центр сохраняет одобренную яркость. Ни один красный не исправлен — это план (§1.8/§2.7), population остаётся 294/291/3 до изменения кода. Обёртка `_staging/w9_suite_final_rhi.log` несёт VERDICT-блок `:36-63` — `found 294 / verdict 294 / missing 0`, `STATE COMPLETE-FAILED`, `EXITCODE 1`; независимый пересчёт тех же 294/291/3 — `_staging/roadmap/suite_rhi_parity.md` §2 и §4, а §7-«UNVERIFIED» теперь ПЕРЕКРЫТ диагностикой. ⛔ **+4 теста существуют в рабочем дереве, но НЕ входят в 287:** `GrandpaNight.Hud.StaminaBar.{VisibleOnlyDuringAChaseOrAHide, ColourBandsFlipExactlyAtTheirEdges, PulsesAtTwoHertzOnlyWhenLowAndHeld, PaletteIsTheClockPairPlusOneDirtyRed}` в `Tests/GNHudWidgetTests.cpp` (434 → 724 строки, edit-only; пять прежних тестов не тронуты, 25 именованных ассертов + 200-точечный sweep; sabotage-рецепты записаны, но НЕ исполнены — edit-only линия не собирает). **Editor-сборки и прогона после них не было (w8b Shipping-сборка не компилирует ни одного `Tests\`-действия — её V8-доказательство), поэтому квитанция 287 не меняется** — `_staging\roadmap\w13_hud_bar_tests_receipt.md`. **Не смешивать 287 и 294: дельта 7 — это render-тесты, которых `-nullrhi` не перечисляет.** **История:** предыдущая квитанция — `_staging/testrun_w99e1_nullrhi.log.copy:2850` (**270/269/1**, `:4942` красный, ткань Success `:3864`), до неё — `_staging/testrun_w99w5_nullrhi.log` (**pre-E1, 270/268/2**, ткань красная `:3876`). ⚠ E1-лог **untracked** и измеряет **рабочее дерево** (ассет ещё не закоммичен). Ниже — исторический снимок 30.09: ✅ **68 `Result={Success}` / 0 `Result={Fail}`**, пересчитано 30.09 построчно из `_staging\testrun_pc.log` (3 772 строки, 30.09 02:05:23, `-nullrhi`). Разбивка: **`GNNit` 21 · `GNFarTools` 12 · `GNChase` 10 · `Menu` 9 · `Calibration` 7 · `GNTerminal` 5 · `GNThreat` 4 = 68.** 🚨 **Рендер-тесты под `-nullrhi` не зелёные, а SKIP:** 2 маркера `SKIPPED: this process cannot render (FApp::CanEverRender() is false)` — `Calibration.Widget.RendersThePatch` и `Menu.Widget.RendersPixels` дают `Result={Success}`, ничего не рисуя. **При поднятом RHI они проходят по-настоящему:** `_staging\testrun_render3.log` (`-RenderOffscreen`) — `RendersThePatch` и `RendersPixels` по 1 `Success`, `**** TEST COMPLETE. EXIT CODE: 0 ****`; `_staging\testrun_settings_render.log` — `SettingsRenders` 1 `Success`, `EXIT CODE: 0`. ⚠ Прежнее «52» — retired, и прежняя формулировка «первый чистый прогон» тоже: она считала SKIP за PASS |
+> | | ✅ **ПРАВКА 2026-12-08: P0-2 СДАН НА 5.9 — ночь отыграна с авторской пешкой И с уклоняющимся драйвером.** `_staging/roadmap/w10a/w10a_night2_20261208-053516.log.copy:4607` `night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.010 event=OnNightSurvived`; пешка — `:3678` `playerstart SELECTED label=PS_Ignat name=PlayerStart_0 loc=(0.0,-1000.0,103.1)`, не фолбэк; драйвер `move_ticks=28465 walk_ticks=19939 sprint_ticks=8526 idle_ticks=0 min_dist_cm=336.3`; обе погони разрешились против **движущегося** противника (прошёл **4 628.8 см** / **3 124.4 см**), `Stalk` и `Charge` впервые увидены вживую на **82.4 с** / **58.1 с**, `mirrored_events=7`. Готовность навмеша до PIE проверена гейтом: `:3563` `ok=False (point is off the navmesh)` → `:3612` `ok=True` → `:3728` PIE-world `ok=True`. ⛔ Прогон 1 сохранён как история и **не является победой**: строка исхода была, а противник не двигался (60/60 проекций провалились, `idle_ticks=34724`) — вырожденная победа, перекрыта прогоном 2. JSON `_staging/roadmap/w10a/w10a_night2.json`; обёртка `w10a_night2_wrapper_run2.log:150` `driver_finished=True night_ok=True`; квитанция `_staging/roadmap/editor_wave_receipt.md`. ⚠ **Этот прогон — до retune P1-2:** 360 с соответствуют старому `RealSecondsPerGameHour = 60.0f`; на HEAD `GrandpaNightGameMode.h:516` стоит `80.0f` (проверено `git show HEAD:` этой сессией), то есть ночь — **480 с**. ✅ **Сборка и suite с тех пор прогонялись:** merged w18 дал 356/355/1 и 363/362/1 (строка «Тесты»); ⛔ **ночной PIE-прогон на 480 с ещё не делался** — это открытый пункт ROADMAP P1-2 |
+> | **Сборка** | ✅ **ПРАВКА 2026-12-09 (w18, попытка 3): действующий архив — `_ship/W18`.** Перемерено этой сессией: `Binaries/Win64/GrandpaNight-Win64-Shipping.exe` **191 000 064 Б** (2026-12-09 16:59), sha256 `a47b7fe91d70…e99f`; staged exe `_ship/W18/Windows/NightWithGrandpa/Binaries/Win64/…` — **тот же sha256**, побайтово; launcher **174 080 Б**, sha256 `dafbe108be1f…3f25`. Кук — `_staging/w18_cook_w3.log:122` `cook EXITCODE=0`, `BUILD SUCCESSFUL` (`_staging/roadmap/w18/w18_wave_receipt.md:907`); `.utoc` 507 016 Б со всеми 4 картами (пересчитал байт-сканом). **Смоук = `alive_after_60s=True`, `menu_lines=0`**; ✅ **ночь через этот архив ПРОГНАНА 2026-12-09** — «Ночь пережита» на `06:00`, часы измерены ≈**79.5 с/игровой час** (границы 79–80) ⇒ **480 с**, сходится с cooked `RealSecondsPerGameHour = 80.0f` (`6950778:…GameMode.h:516`). ⛔ **Оговорки:** Shipping компилирует логирование out (`abslog_exists:false`), поэтому `elapsed_s`/погони — `UNVERIFIED`; игрок стоял в обеих погонах. `_staging/roadmap/w19_packaged_night_receipt.md`. Попытки 1-2 умерли на IPv6-loopback (`[::1]`), вылечено `-DDC=(…)` + `-SkipZenStore` (`w18_wave_receipt.md:886-909`). **История:** запись 2026-12-07 (w8b) — 190 890 496 Б, sha256 `EF5596A4…4137`, `_ship\Roadmap` 395 файлов / 1 845 358 436 Б, packaged-smoke `00:03`→`00:15` — **WAYPOINT**, теперь **superseded** этим recook'ом; до неё 190 835 712 Б (2026-12-06 19:26, старше HEAD). Снимок 30.09: `Result: Succeeded`, exe **180 350 976 Б**, Editor DLL **2 452 480 Б**; цепочка retired DLL `700 416`/`701 440` → `1 007 616` → `1 946 624` → `2 075 648` → `2 452 480`. ✅ **LTO: `/GL` на compile-линии проекта и `/LTCG` на link-линии ЕСТЬ — держать оба.** Мерено 2026-12-07 из persisted Shipping-link rsp (`Intermediate\Build\Win64\x64\GrandpaNight\Shipping\GrandpaNight-Win64-Shipping.exe.rsp`, 150 427 Б, 1 475 строк): **1 254 уникальных `.obj`**, `/LTCG` помечен один раз на `:15`; из них **74 имеют выживший compile-rsp и все 74 несут `/GL`**; **1 180 engine-obj — UNKNOWN, не «доказано без LTCG»**. ⛔ Старое «1 126 NON-LTCG / 35 LTCG» суммируется в отставленные **1 161** (снимок 2026-10-04), чинить арифметикой нельзя. Флаги оптимизации — **`/Ox /Ot`**, `/O2` не встречается нигде. §1.1 |
+> | **Тесты** | ✅ **ПРАВКА 2026-12-09 — NEWEST MEASURED (не сертифицированный гейт), пересчитано из собственных строк каждого лога этой сессией:** `-nullrhi` **356 found / 355 Success / 1 Fail**, RHI **363 / 362 / 1**; обе **MISSING 0**, `no verdict 0`, `crash lines 0`. Единственный красный в обеих — by-design `NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels` (`_staging/w18merged_nullrhi_runner2.log:28,45-46`; `_staging/w18merged_rhi_runner2.log:43,60-61`). Это merged-прогон волны w18 на дереве после w17/w20; **⛔ populations не смешивать — дельта 7 (363−356) это render-ростер, которого `-nullrhi` не перечисляет вовсе.** Ранее: ⛔ **гейт-лейн ДО волны w17 мерил `-nullrhi` 302/301/1 и RHI 309/308/1** — эти числа **больше не сертифицируют дерево** и оставлены как история. ⛔ **ПРАВКА 2026-12-07 (вечер) — 287 найдено / 286 `Success` / 1 `Fail`, `-nullrhi`, MISSING 0** — `_staging/testrun_w9_final2_nullrhi.log.copy` (финальное дерево DEFEND), пересчитано построчно из его собственных `Test Completed`: баннер `:2844` `Found 287 automation tests based on 'GrandpaNight+NightWithGrandpa'`, **286** `Result={Success}` / **1** `Result={Fail}` / **0** `Result={None}`; единственный красный — `:5287` `EscapeAndLoseGatesResolveAgainstRealLevels` (**by design**). ⚠ Прогон до HUD-лейна `_staging/testrun_w9_final_nullrhi.log.copy` даёт ту же арифметику (баннер `:2891`, красный `:5336`) — это история. **+17 к предыдущей квитанции — все новые `GrandpaNight.Defend.*`** (Breath 5 · Hide 7 · Hud 1 · Puddle 1 · Rain 1 · Threat 2; удалённых 0). ⛔ **RHI на этом же wave: 294 найдено / 291 `Success` / 3 `Fail` — population НЕ зелёная, но ОБА рендер-красных ДИАГНОСТИРОВАНЫ и ни один не является недиагностированной регрессией продукта** (`_staging\roadmap\render_fail_diagnosis.md`, read-only линия; каждое число — из команды, выполненной в той сессии). `Menu.Widget.RendersPixels` = **ИНСТРУМЕНТ**: полоса НАРИСОВАНА в кадре на **x=72..74**, 3 px, `(31,17,18)`, R-B **+13**, против слэба x=75..80 `(12,13,16)` R-B **−4**; меню байт-в-байт совпадает с последним зелёным прогоном (14 419 белых px, те же колонки), а проба читает `AccentWidget->GetCachedGeometry()` = `0.0x0.0`, потому что `SWidget::Paint` — единственный писатель `DesktopGeometry` (`SWidget.cpp:1548-1549`) и cached SWidget этого UWidget никогда не рисовался — чинить пробу, не продукт (§2.6/§2.7). `Loading.Widget.RendersWithMeasuredContrast` = **STALE-TEST + ИНСТРУМЕНТ плюс ОДИН измеренный недостаток продукта**: `:2281` требует `SubFloorClusters == 1`, структурно невыполнимо против семикольцевого alpha-falloff пула, спроектированного 2026-12-06 (три суб-пороговых плато 1.23/1.48/1.72:1; крупнейшее 55 068 px проходит размерную половину), а `:2422` никогда не измерял дождь — камера загрузки применяет gamma-0.5 lift поверх sRGB (`GNLoadingScreenTests.cpp:486` `bUseGammaCorrection=true`; меню-тест документирует и чинит тот же баг на `GNMenuWidgetRenderTests.cpp:355-371`), и зелёный w251 был непрозрачным пулом, давшим ровно 90 440 «верхних» px (340 × 266). Реальный недостаток узкий: центр пула меряется **1.72:1** той же камерой, которая на w251 мерила **2.44:1**, что опровергает claim `GNLoadingScreen.cpp:143-160`, будто центр сохраняет одобренную яркость. Ни один красный не исправлен — это план (§1.8/§2.7), population остаётся 294/291/3 до изменения кода. Обёртка `_staging/w9_suite_final_rhi.log` несёт VERDICT-блок `:36-63` — `found 294 / verdict 294 / missing 0`, `STATE COMPLETE-FAILED`, `EXITCODE 1`; независимый пересчёт тех же 294/291/3 — `_staging/roadmap/suite_rhi_parity.md` §2 и §4, а §7-«UNVERIFIED» теперь ПЕРЕКРЫТ диагностикой. ⛔ **+4 теста существуют в рабочем дереве, но НЕ входят в 287:** `GrandpaNight.Hud.StaminaBar.{VisibleOnlyDuringAChaseOrAHide, ColourBandsFlipExactlyAtTheirEdges, PulsesAtTwoHertzOnlyWhenLowAndHeld, PaletteIsTheClockPairPlusOneDirtyRed}` в `Tests/GNHudWidgetTests.cpp` (434 → 724 строки, edit-only; пять прежних тестов не тронуты, 25 именованных ассертов + 200-точечный sweep; sabotage-рецепты записаны, но НЕ исполнены — edit-only линия не собирает). **Editor-сборки и прогона после них не было (w8b Shipping-сборка не компилирует ни одного `Tests\`-действия — её V8-доказательство), поэтому квитанция 287 не меняется** — `_staging\roadmap\w13_hud_bar_tests_receipt.md`. **Не смешивать 287 и 294: дельта 7 — это render-тесты, которых `-nullrhi` не перечисляет.** **История:** предыдущая квитанция — `_staging/testrun_w99e1_nullrhi.log.copy:2850` (**270/269/1**, `:4942` красный, ткань Success `:3864`), до неё — `_staging/testrun_w99w5_nullrhi.log` (**pre-E1, 270/268/2**, ткань красная `:3876`). ⚠ E1-лог **untracked** и измеряет **рабочее дерево** (ассет ещё не закоммичен). Ниже — исторический снимок 30.09: ✅ **68 `Result={Success}` / 0 `Result={Fail}`**, пересчитано 30.09 построчно из `_staging\testrun_pc.log` (3 772 строки, 30.09 02:05:23, `-nullrhi`). Разбивка: **`GNNit` 21 · `GNFarTools` 12 · `GNChase` 10 · `Menu` 9 · `Calibration` 7 · `GNTerminal` 5 · `GNThreat` 4 = 68.** 🚨 **Рендер-тесты под `-nullrhi` не зелёные, а SKIP:** 2 маркера `SKIPPED: this process cannot render (FApp::CanEverRender() is false)` — `Calibration.Widget.RendersThePatch` и `Menu.Widget.RendersPixels` дают `Result={Success}`, ничего не рисуя. **При поднятом RHI они проходят по-настоящему:** `_staging\testrun_render3.log` (`-RenderOffscreen`) — `RendersThePatch` и `RendersPixels` по 1 `Success`, `**** TEST COMPLETE. EXIT CODE: 0 ****`; `_staging\testrun_settings_render.log` — `SettingsRenders` 1 `Success`, `EXIT CODE: 0`. ⚠ Прежнее «52» — retired, и прежняя формулировка «первый чистый прогон» тоже: она считала SKIP за PASS |
 > | **Дефект ИИ** | ⛔ **СТАРЫЙ ВЕРДИКТ ОПРОВЕРГНУТ, и нынешний тоже не «разрыв».** Разбираю по одной строке, потому что прежний был построен на несуществующей строке. **① `cause=both-on-navmesh-but-no-path` не существует ни в одном из 15 логов `Saved\Logs` — 0 совпадений, перепроверено 30.09.** Настоящая строка — **`cause=ok`**, и её 84 вхождения в четырёх бэкапах 29.09. **② Живой прогон, `NightWithGrandpa-backup-2026.09.29-16.24.46.log` (перепроверено 30.09, файл 4 545 строк):** проекция `:3289` `requested=(-2500,1500,115) projected=(-2500,1500,20) standing=(-2500,1500,116) capsule_half_height=96cm moved=1 rung=0 searched_extent=200cm travelled=95cm`; и **30** строк `threat move request … result=RequestSuccessful … threat_nav=on-mesh threat_nav_travel=95cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok` начиная с `:3303` (последняя — `:4354`), с `move=Moving partial=0 walkable=1 floor_normal_z=1.00 capsule_bottom_z=19.3 bottom_vs_mesh=-0.7cm`. **③ Он ХОДИТ:** `_staging\nav_stall_report.txt` — `x range=2197.6cm y range=992.2cm`, `max distance from start=1581cm`, `VERDICT moves_after_lift=YES`. **④ Отчёт, на котором стояло «не двигается», не существует:** файла `_staging\nav_patrol_report.txt` на диске **нет**; реальный `_staging\build\patrol_measurement.txt` **сам объявляет `WORLD DOES NOT TICK` и `INCONCLUSIVE`** — то есть его «0 см» артефакт измерения по его собственному предупреждению. **⑤ Навмеш здоров:** `_staging\nav_island_report.txt` — `on-mesh=10/10` микрохопов, радиальные пробы до 6 000 см `on=Y,path=Y`, `FAILED_DEST … path=Y`. ⚠ ⛔⛔ **ПРАВКА 2026-10-01: ЭТОТ `UNVERIFIED` РАЗДЕЛИЛСЯ НА ДВА, И ЭТА СТРОКА ЛОЖНА ДЛЯ HOME.** **Home ПЕЧЁТ** — 418/441 точек сетки проецируются при z=0.0 (`_staging\homecol_final4.json:10`) с парковым контролем 441/441; прежний `no-floor: 1681` был `query_extent=(0,0,0)`, а **нулевой extent не совпадает ни с чем** (`homecol_final2.json:5`, докстринг движка). Recast не генерирует без коллизионной геометрии, поэтому 418 проекций сами доказывают коллизию. **Tower — `UNVERIFIED` в обе стороны**, и острая формулировка уже другой: записанная полоса запечки (`z 280..2210`) **противоречит** полу первого этажа (`z 0`), а живая запечка не измерена. **Не заменяй одну непроверенную претензию другой.** `known-false-claims.md` §40 — `DefaultEngine.ini:774-778` фиксирует замер: Park bounds z[20,560] 3 строки бейка, Factory z[10,940] 2 строки, **Tower ноль, Home bounds [0,0,0,0,0,0] ноль**; причина названа и есть: `bForceRebuildOnLoad` (`DefaultEngine.ini:848`; 🚨 ПРАВКА 2026-10-05 — было `:814`), а логгируется пропуск на Verbose, то есть **молча**. **Чинить:** применить `bForceRebuildOnLoad=True` к пакетам Tower/Home и перезапечь, затем `showdebug navigation` в PIE. Размер агента **44/196** тут ни при чём — он запечён (см. §1.2); 192 заменено на 196 в `fabf85f` |
 > | **Что читать дальше** | `BUILD_REPORT.md` — подробное состояние по каждому outcome. Здесь оно **намеренно не дублируется** |
 >
@@ -434,8 +537,8 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
 - ✅ **GameMode ночи, ИИ Деда** (`Wander→Stalk→Charge→Attack/Retreat`, слух на AI Perception).
 - ✅ **Дед уже в движке как SkeletalMesh.** `Content/GN_Character/GN_Grandpa.uasset` (77.4 МБ, 14.09 23:04), `GN_Grandpa_Skeleton`, `GN_Grandpa_PhysicsAsset`, 4 AnimSequence (`GN_Idle/Walk/Charge/Grab`), 3 материала (`GN_Face`, `GN_Metal`, `GN_Cloth`), Blueprint `BP_Threat`. **Это НЕ в плане — это уже сделано** (старые доки утверждали обратно). Плюс 27.09 появился `GN_Grandpa_v43.uasset` рядом с ним.
   > ⛔ **ОТОЗВАНО 2026-12-07 — v43 ИСПОЛЬЗУЕТСЯ, и это доказано из C++, а не из редактора.**
-  > `GNThreat.cpp:1172` жёстко задаёт `TEXT("/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43")`,
-  > `:1187` `LoadObject<USkeletalMesh>(nullptr, DesiredMeshPath)`, `:1191`
+  > `GNThreat.cpp:1173` жёстко задаёт `TEXT("/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43")`,
+  > `:1188` `LoadObject<USkeletalMesh>(nullptr, DesiredMeshPath)`, `:1192`
   > `MeshComp->SetSkeletalMesh(V43)` — внутри `AGNThreat::BeginPlay()`. **Ветки выбора между двумя
   > мешами и фолбэка нет:** `:1179-1186` — идемпотентный гард («already v43, not swapping again»),
   > а неудачный `LoadObject` просто оставляет меш как есть. Рантайм-квитанция:
@@ -522,15 +625,19 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
   ⚠ **Что «существует» не означает:** «играбелен» означает здесь «открывается и грузится».
   Полный ночной цикл проигрывался на `L_ParkNight`; Tower и Home **от начала до рассвета
   никто не проходил** — это `UNVERIFIED`.
-  ⚠ **И визуальной подписи у них нет.** Им назначены материалы — но ⛔ **«39/39 слотов сняты с
-  `WorldGridMaterial`» НЕ подтверждается ни одним прогоном на диске.** Единственный
-  редакторный `--real` прогон (`build_round4_logpython.txt:905-906, :941`) закончился
-  `FAIL stage 5 had 3 failures`, и новейший отчёт `_staging\build\level_materials_report.txt`
-  (10:38, **693 строки**) — `mode=DRY` PASS с собственной оговоркой `no slot verdict (stages
-  5/5b need the editor)`, то есть **он и не считал слоты**. Подробности — §1.3, строка
-  «Уровни», и §7.7. ⚠ **Ни один кадр Tower или Home после назначения не снимался глазами.**
-  «Материалы назначены» и «выглядит правильно» — это два разных утверждения, и второе здесь
-  не сделано.
+  ⚠ **И визуальной подписи у них нет — но назначение измерено.** ✅ **ПРАВКА 2026-12-09:
+  материалы назначены по-настоящему, `47/47` мешей, `0` слотов на `/Engine/`-материале**
+  (`_staging/roadmap/materials/logs/ingest_real_20261208-091211Z.log.copy:6483`/`:6597`/`:7232`,
+  `VERDICT: PASS mode=REAL exit=0 failures=0 unfilled=0`), и слот-дамп подтверждает
+  `mismatch=0 unreadable=0 problems=0` (`…/slot_dump_20261208-091211Z.log.copy:4525`).
+  **Retraction, сохранённая как история:** ~~«39/39 слотов сняты с `WorldGridMaterial`» НЕ
+  подтверждается ни одним прогоном на диске~~ — это было верно на 2026-09-30 (тогдашняя
+  «квитанция» была `mode=DRY` с оговоркой `no slot verdict`, а единственный `--real` прогон
+  кончился `FAIL stage 5 had 3 failures`); 2026-12-08 провал был воспроизведён, диагностирован
+  (13 `SM_Tower_*` мешей без строки материала) и закрыт. Подробности — §1.3 «Уровни» и §7.7.
+  ⚠ **Что действительно не сделано: ни один кадр Tower или Home после назначения не снимался
+  глазами** (`affected_mismatch=3` / `affected_engine=6` — актёрские override'ы, ждут
+  render-гейта). «Материалы назначены» доказано; «выглядит правильно» — нет.
   Прежняя запись (2 из 4, `L_TowerNight`/`L_HomeDawn` «не существуют как `.umap` вообще»)
   **больше не верна** — это ретракция, и она сохраняется как ретракция, а не как тишина.
   ⚠ Раньше размеры здесь были помечены `UNVERIFIED` «нет инструмента метаданных ФС». **Это
@@ -544,9 +651,11 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
   > **`Audio` 78** (`SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 ⚠ **все 4 — сироты: вне пути
   > воспроизведения**, ПРАВКА 2026-10-01, §6.8 + `Attenuation` 4) ·
   > **`Audio_Lossy` 61** (зеркало) · **`GN_Character` 22** · **`GrandpaNight/Cutscenes` 3**.
-  > 🚨 **ПЕРЕМЕРЕНО 2026-12-08 (w17-licences): 672** — `Art` 482 · `Audio` 78 ·
-  > `Audio_Lossy` 61 · `GN_Character` 27 · `GrandpaNight` 7 (вкл. Cutscenes 3) ·
-  > `GN_Debug` 6 · `TempW35*` 11. 643 — число 2026-10-05, оставлено как история.
+  > 🚨 **ПЕРЕМЕРЕНО 2026-12-09 этой сессией (`os.walk`): 684** — `Art` 482 · `Audio` **85** ·
+  > `Audio_Lossy` **64** · `GN_Character` **29** · `GrandpaNight` 7 (вкл. Cutscenes 3) ·
+  > `GN_Debug` 6 · `TempW35{q,k,m,n,p}` 11. Дельта +12 к прошлому замеру: Audio +7,
+  > `Audio_Lossy` +3, `GN_Character` +2 (w18 E5 stingers + carousel-аудио).
+  > **История:** 672 — замер 2026-12-08 (w17-licences); 643 — 2026-10-05.
   > ⚠ `Art` детально по подпапкам в этом проходе не разбивался (разбивка 479 — от 10-05).
   > ⚠ **Цифры ниже, где 306 или где `Art/Park` 5 / `PH_Props` 10 / `Tower` 18 / `Home` 20 /
   > `GN_Character` 21, устарели — это числа 30.09.** Утверждение «ноль аудиоассетов» устарело
@@ -691,7 +800,7 @@ tall»*; `Research/park_art_pass_2026-09-26.md:95-96` — *«`SM_Gazebo` | **5.0
 >    NavigationTypes.cpp:26-27` — `FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f`
 >    (параметры по умолчанию `FNavDataConfig`, `NavigationTypes.h:539`).
 > 3. **Правильное авторское значение — 44 / 196**, подобранное под капсулу коллизии `BP_Threat`
->    (`Source/GrandpaNight/GNThreat.cpp:891` `InitCapsuleSize(44.0f, 98.0f)` → 44 r / 196 h;
+>    (`Source/GrandpaNight/GNThreat.cpp:892` `InitCapsuleSize(44.0f, 98.0f)` → 44 r / 196 h;
 >    🚨 **ПРАВКА 2026-12-07: было «44/192, `:850`, `96.0f`, 2 206 строк» — устарело после
 >    `fabf85f` (192→196); файл 2 380 строк**).
 >
@@ -710,14 +819,21 @@ tall»*; `Research/park_art_pass_2026-09-26.md:95-96` — *«`SM_Gazebo` | **5.0
 > `AgentRadius`, **отбрасывается при регистрации в навигационной системе**. То есть старое
 > правило не сработало бы, даже если его исполнили.
 
-| | Живое значение | Правильно | Что это означало |
+| | Живое значение (2026-09-29) | Правильно | Что это означало |
 |---|---|---|---|
-| `L_ParkNight` → `RecastNavMesh-Default` | **144 / 35** (дефолт класса движка — на актёре **ничего не сериализовано**) | **44 / 192** в `NavigationSystemV1 > SupportedAgents` | Recast строит навмеш **под проёмами, сквозь которые игрок физически не пройдёт** |
-| `L_FactoryNight` → `RecastNavMesh-Default` | **144 / 35** | **44 / 192** | то же |
+| `L_ParkNight` → `RecastNavMesh-Default` | **144 / 35** (дефолт класса движка — на актёре **ничего не сериализовано**) | **44 / 196** в `NavigationSystemV1 > SupportedAgents` | Recast строил навмеш **под проёмами, сквозь которые игрок физически не пройдёт** |
+| `L_FactoryNight` → `RecastNavMesh-Default` | **144 / 35** | **44 / 196** | то же |
+
+> ✅ **ПРАВКА 2026-12-09: «правильно» — это `44 / 196`, а не `44 / 192`.** Высота поднята
+> `fabf85f` (192 → 196) под капсулу Деда `InitCapsuleSize(44.0f, 98.0f)` = 44 r / **196** h
+> (`GNThreat.cpp:892`), и в конфиге лежит именно 196 — `Config/DefaultEngine.ini:977`
+> `+SupportedAgents=(…AgentRadius=44.000000,AgentHeight=196.000000…)`, файл **979 строк**.
+> **192 в этой таблице — снимок 2026-09-29 и оставлен как история.** Живые 144/35 в левой колонке —
+> тоже снимок того дня; замер «на актёре ничего не сериализовано» с тех пор не перемерялся.
 
 **Числа, прочитанные из исходников, а не из документа:** капсула игрока **r 34 / h 164** —
 `GNCharacter.cpp:54` `InitCapsuleSize(34.0f, 82.0f)` (worktree; HEAD `:47`; 🚨 **ПРАВКА 2026-12-07: прежние `:43`/`:42` мертвы**); капсула Деда **r 44 / h 196** —
-`GNThreat.cpp:891` `InitCapsuleSize(44.0f, 98.0f)` (worktree = HEAD; 🚨 **ПРАВКА 2026-12-07: было `:850`; до того `:44`**); дефолт `FNavDataConfig` — **radius 35, height 144**
+`GNThreat.cpp:892` `InitCapsuleSize(44.0f, 98.0f)` (worktree = HEAD; 🚨 **ПРАВКА 2026-12-07: было `:850`; до того `:44`**); дефолт `FNavDataConfig` — **radius 35, height 144**
 (`NavigationTypes.cpp:26-27`);
 `_staging/navmesh/NAV_VALIDATION.md:563-566` — экспортный блок `RecastNavMesh-Default` в
 `L_ParkNight.umap` содержит **ровно один float32 в диапазоне 1–1000 (32.0)** и ни одного 34.0,
@@ -907,24 +1023,24 @@ r35/h190, хотя существуют только для Деда, котор
 
 | # | Outcome | Состояние | Блокер, если не завершено |
 |---|---|---|---|
-| 1 | **4 играбельных уровня** | ⛔ **4 из 4 существуют и открываются** (🚨 **ПРАВКА 2026-10-05: `666 675 / 445 803 / 219 867 / 147 622 Б`**, пересчёт с диска; прежние `666 675 / 445 803 / 219 482 / 195 999 Б` выведены из обращения, а `216 250 / 263 119 / 156 333 / 145 245 Б` — retired, **парк ×3,08**; Home грязный в git, перечитывай). ⛔ **«39/39 реальных материалов» НЕ подтверждено ни одним прогоном** (единственный `--real` прогон — `FAIL stage 5 had 3 failures`; новейший отчёт — `mode=DRY`, `no slot verdict`). ⛔ **«Парк — PIE с игроком» больше не опровержимо, но и не является доказательством того, что уровни играбельны.** ⛔ **Пешка: парк был БЕЗ рабочего `PlayerStart` (исправлено, `PlayerStart_1`), фабрика не была сломана, Tower-старт был и был отвергнут GameMode (исправлено), Home спавнится в фолбэк движка `(−94,−10,80)` и это открыто.** ⛔ **«Home не печёт навмеш» — ОТОЗВАНО: 418/441 в сетке на z=0.0**; **Tower остаётся `UNVERIFIED` в обе стороны** — записанная полоса запечки `z 280..2210` противоречит полу первого этажа `z 0`. **Визуально не подписаны** | Не «доделать», а проверить: открыть оба, снять кадры, глазами. ⚠ Остаётся реальный блокер на Tower: **записанная полоса запечки не совпадает с полом первого этажа, а живая запечка не измерена** — это вопрос покрытия объёма, не настройки агента. Геометрия — меньшая половина: дому не хватает зон H1…H7 (`BUILD_TOWER_HOME.md:186`), башне — **61 из 82** проп-актёров из спеки |
+| 1 | **4 играбельных уровня** | ⛔ **4 из 4 существуют и открываются — и размеры перемерены этой сессией 2026-12-09:** **`L_ParkNight` 597 245 Б** (2026-12-09 16:32, после w18-пересохранения) · **`L_FactoryNight` 449 064 Б** · **`L_TowerNight` 246 340 Б** · **`L_HomeDawn` 201 263 Б** (все три — 2026-12-06 19:58); **HEAD-блобы совпадают побайтово с диском** (`git cat-file -s` по всем четырём — те же числа, рабочее дерево чисто по картам). Цепочка retired: `191 663 / 342 988 / 109 063 / 102 542` → `216 250 / 263 119 / 156 333 / 145 245` → `666 675 / 445 803 / 219 867 / 147 622` → **текущая**. ✅ **«39/39 реальных материалов» — ЗАМЕНЕНО измеренным `47/47`:** `stage 5: 47/47 meshes repointed, 0 left unfilled`, `VERDICT: PASS mode=REAL exit=0` (`_staging/roadmap/materials/logs/ingest_real_20261208-091211Z.log.copy:6483`/`:7232`). ⛔ **«Парк — PIE с игроком» не является доказательством того, что уровни играбельны.** ⛔ **Пешка: парк был БЕЗ рабочего `PlayerStart` (исправлено, `PlayerStart_0` — теперь операционный, `PlayerStart_1` — фолбэк), фабрика не была сломана, Tower-старт был и был отвергнут GameMode (исправлено), Home спавнится в фолбэк движка `(−94,−10,80)`, и это открыто.** ⛔ **«Home не печёт навмеш» — ОТОЗВАНО: 418/441 в сетке на z=0.0**; **Tower тоже измерен 2026-12-07: 441/441 на меше, 1 остров** (`_staging/roadmap/w10a/w10a_editor.log:4199`), но `z=[-20.0..-20.0]` — одна плоскость, так что вертикальное покрытие не доказано. **Визуально не подписаны** | Не «доделать», а проверить: открыть оба, снять кадры, глазами. ⚠ Остаётся реальный блокер на Tower: **записанная полоса запечки не совпадает с полом первого этажа, а живая запечка не измерена** — это вопрос покрытия объёма, не настройки агента. Геометрия — меньшая половина: дому не хватает зон H1…H7 (`BUILD_TOWER_HOME.md:186`), башне — **61 из 82** проп-актёров из спеки |
 | 2 | **Парк не грейбокс** | 🚧 **Сильно продвинут, вердикт всё ещё `UNVERIFIED`** | Арт лёг на диск: 5 мешей парка, 20 пропов Poly Haven, 3 набора материалов ambientCG, материал земли наложен, масштаб починен. **Но единственный артефакт, который это доказывал — скриншот `park_native.png` от 26.09 — устарел на 20 часов и предшествует всем этим правкам**, а `Research/.actors_raw.txt` датирован **15.09**, на 12 дней раньше последнего сохранения. Закрыть: `list_actors` через MCP `:8000` после свежего сохранения, либо открыть глазами `park_scale100.png` и `park_D_sky.png`. **До этого ни «грейбокс», ни «не грейбокс» не цитировать** |
 | 3 | **Небо парка** | ⏳ **`UNVERIFIED`** — «чисто чёрное небо» я подтвердить не смог | Ближайшее, что есть, — измерение от 26.09, и оно про экспозицию, а не про небо: ⚠ **ПРАВКА 2026-09-28 — ЭТО АРТЕФАКТ ИЗМЕРЕНИЯ, А НЕ ДЕФЕКТ.** `r.DefaultFeature.AutoExposure` включён, `PostProcessVolume_0` — `bUnbound` и не переопределяет ничего тонального, а `CaptureViewport` рендерит **один кадр ДО того, как глаз адаптируется**. Замерено: авторские 7 люкс после «успокоения» и boosted 15 люкс после «успокоения» **визуально неотличимы** (2 336 564 Б против 2 393 672 Б) — **освещение парка никогда не было сломано**. Правило и таблица A/B: `Research/CAPTURE_EXPOSURE_ARTIFACT.md`. Кадр надо снимать **после** устоявшейся экспозиции (спит ≥10 с или 3+ снимка подряд, читать **последний**). `DAWN_LIGHTING.md:313` показывает, что на доме **отсутствующий `SkyAtmosphere` сам был багом**, который нашли и починили — тот же класс дефекта на парке не исключён |
 | 4 | **Интерьер фабрики** | ⏳ **`UNVERIFIED`** — «~95 % чёрного» я подтвердить не смог. ⚠ **ПРАВКА 2026-09-28: тот же артефакт экспозиции** — `CAPTURE_EXPOSURE_ARTIFACT.md` прямо называет «~95% black» одним из четырёх утверждений, которые он аннулирует. Не переносить это число ни в один документ | Кадр **после** устоявшейся экспозиции. ⚠ **И отдельно — вопрос, который эта правка НЕ закрывает.** Сообщение о «щели пола» **опровергнуто измерением**: пол = `StaticMeshActor_10`, `/Engine/BasicShapes/Plane`, actor scale `(120,120,1)`, базовый меш Plane — **100×100 см, то есть ±50**, а не ±100; 100 × 120 = **12 000 см, пол покрывает ±6 000** и **точно сходится** с четырьмя стенами на `±6 000` (`CLAIMS_LEDGER.md:1891-1906`). **НО запись `BUILD_REPORT.md` §0.8 остаётся на месте и открыта — две записи не были согласованы.** Противоречие зафиксировано, а не угадано: `docs/topic/known-false-claims.md` §13 |
-| 5 | **В парке есть деревья** | ⛔ **ПРАВКА 2026-12-07: «ни одного меша-дерева в `Content/`» ЛОЖНО — деревья есть, и блокер Sketchfab не гейтил ничего.** Измерено на диске: `Content/Art/Park/SM_ParkTree_Decid.uasset` **32 557 163 Б**, `SM_ParkTree_Broad.uasset` 5 481 047 Б, `SM_ParkFir.uasset` 6 287 461 Б; цензус `_staging/park_census.json` — **153 vegetation-актёра**, из них **~67** деревьев по именам мешей (Decid 15 · Broad 14 · Fir 14 · Spruce trunk+canopy 7+7 · Pine trunk+canopy 3+3 · dead trunk 4; +3 `SM_ParkTree_Broad2` даёт 70), **берёзы нет нигде** (`anything_named_birch: []`). Происхождение мешей (Poly Haven / ambientCG, бесплатные) **этой линией не перемерялось** — измерены существование и количество. Ниже — исторический снимок (не действует): ❌ **Ни одного меша-дерева в `Content/`.** Дыра берёзы теперь **закрыта по существованию и лицензии, заблокирована по скачиванию**: пять CC BY берёз есть на Sketchfab, а **анонимная загрузка отдаёт HTTP 401** — нужен токен, то есть аккаунт. Zenodo и Objaverse по берёзе **действительно пусты**: `betula` = 0, `береза` = 0 при рабочем контроле (`дерево` = 5), и **0 берёз в 30 000 сэмплированных** объектов Objaverse | ⛔ **2026-12-07: блокера нет** — берёза не нужна, парк уже одет деревьями (см. состояние), и Sketchfab-аккаунт ничего не гейтит. Историческая (не действует) запись: ~~блокер — один бесплатный аккаунт Sketchfab, решение LO, не агента~~; авторский фолбэк `SM_GapBirchClump` (кремовая кора + чёрные чечевички) есть и корректен, но прост; два варианта мертвы: `10377361` — **груша**, `10355649` — **скульптура кролика** |
+| 5 | **В парке есть деревья** | ⛔ **ПРАВКА 2026-12-07: «ни одного меша-дерева в `Content/`» ЛОЖНО — деревья есть, и блокер Sketchfab не гейтил ничего.** Измерено на диске: `Content/Art/Park/SM_ParkTree_Decid.uasset` **32 557 163 Б**, `SM_ParkTree_Broad.uasset` 5 481 047 Б, `SM_ParkFir.uasset` 6 287 461 Б; цензус `_staging/park_census.json` — **153 vegetation-актёра** (`vegetation_count`, пересчитано этой сессией), из них ровно **67** деревьев по именам мешей (Decid 15 · Broad 14 · Fir 14 · Spruce trunk+canopy 7+7 · Pine trunk+canopy 3+3 · dead trunk 4; **+3 `SM_ParkTree_Broad2` даёт 70** tree-class мешей), **берёзы нет нигде** (`anything_named_birch: []`). Происхождение мешей (Poly Haven / ambientCG, бесплатные) **этой линией не перемерялось** — измерены существование и количество. Ниже — исторический снимок (не действует): ❌ **Ни одного меша-дерева в `Content/`.** Дыра берёзы теперь **закрыта по существованию и лицензии, заблокирована по скачиванию**: пять CC BY берёз есть на Sketchfab, а **анонимная загрузка отдаёт HTTP 401** — нужен токен, то есть аккаунт. Zenodo и Objaverse по берёзе **действительно пусты**: `betula` = 0, `береза` = 0 при рабочем контроле (`дерево` = 5), и **0 берёз в 30 000 сэмплированных** объектов Objaverse | ⛔ **2026-12-07: блокера нет** — берёза не нужна, парк уже одет деревьями (см. состояние), и Sketchfab-аккаунт ничего не гейтит. Историческая (не действует) запись: ~~блокер — один бесплатный аккаунт Sketchfab, решение LO, не агента~~; авторский фолбэк `SM_GapBirchClump` (кремовая кора + чёрные чечевички) есть и корректен, но прост; два варианта мертвы: `10377361` — **груша**, `10355649` — **скульптура кролика** |
 | 6 | **Капюшон драпируется** | ❌ **Капюшон — ЗАМКНУТАЯ ОБОЛОЧКА и не может быть драпирующим паттерном.** Замерено на графе смежности граней: у капюшона **12 744 грани / 6 372 вершины / 0.4066 м² и — 0 граничных рёбер.** У закрытого купола нет свободного края, то есть **вешать нечего**. Он также **не делит вершины с плащом**: все 840 граничных рёбер принадлежат плащу (824) и 14-треугольному сироте (16). ⛔ **ПРАВКА 2026-12-07: «Chaos Cloth НЕ НАЧАТ» ОТОЗВАНО — ассет СУЩЕСТВУЕТ, и sim-ограничения ОТРЕМОНТИРОВАНЫ И ДОКАЗАНЫ.** `Content/GN_Character/CA_GN_Cloak.uasset` — **1 406 888 Б в рабочем дереве**, mtime 2026-12-07 11:52, sha256 `d4dfdbc7…` (**E1-ремонт, ещё не закоммичен**); **blob HEAD 1 401 344 Б — это pre-E1 красное состояние, до коммита**. Байт-скан `ChaosClothAsset` ×5; загружается как cloth-ассет: `AssetIsAClothAssetNotAMaterial` Success (`_staging/testrun_w99w5_nullrhi.log:3818`), `AssetHasSimulationData` Success (`:3811`). ✅ **`GrandpaNight.Cloth.SimConstraintsAreAuthored` — Success** (`_staging/testrun_w99e1_nullrhi.log.copy:3864`; `:3866` `verts=5198 kinematic=1482 dynamic=3716 tethers=3716 untethered=0 bad_anchor=0 max_tether=124.7cm`). История: регресс внёс v4-реимпорт `b7f214f`; pre-E1 прогон `testrun_w99w5_nullrhi.log:3876` читал `tethers=3023 untethered=693 bad_anchor=3023`. Исторический снимок 2026-10-01 (не действует): 🚨 **ПРАВКА 2026-10-01: сверх этого — Chaos Cloth НЕ НАЧАТ вообще.** ~~`UChaosClothAsset` не существует нигде,~~ `Content\GN_Character\GN_Cloth.uasset` — это **`UMaterial`, а не ассет ткани**, стейдженный исходник `_staging\build\GNCloth*` не скомпилирован и имеет **7 задокументированных блокеров**. Любая формулировка «частично начато» **отозвана**. И ⛔ **исходная геометрия — плащ БЕЗ капюшона**, то есть «капюшон/плащ» доставлен максимум наполовину | Геометрию менять, а не настройки: `chaos_cloth_setup_spec` исходит из висящего листа. Плюс `GN_Cloth` всё ещё `BLEND_Opaque` вместо `BLEND_Masked` + Two Sided — а это **делает Masked-проход невозможным по blend mode, то есть структурно**, не «сложно». И плагин `ChaosClothAssetDataflowNodes` отсутствует. ⚠ `HOOD_FIX.md` читал те же 0 граничных рёбер как **хорошую** новость — «это доказало, что вершина не дыра». **Оба прочтения верны и они противоречат друг другу**; шов надо резать до того, как что-то начнёт считаться |
-| 7 | **44 голосовые линии шипятся** | 🟡 **Для друзей — да, с атрибуцией. Для продажи — нет.** ⚠ **ПРАВКА 2026-09-28: владелец объявил проект «для друзей, не коммерческий релиз»** (2026-09-28). **Смена ворот, а не смена лицензии.** | **Голос — CPML, non-commercial**, и CPML **запрещает коммерческое использование**, включая выручку. Фолбэк `silero_backup\` — **CC BY-NC-SA 4.0**: тоже non-commercial, плюс **атрибуция и share-alike** (лицензия требует, чтобы каждый, кто получил копию вывода, получил и эти условия). **Обе лицензии прямо разрешают некоммерческое распространение.** Но **4 трека Sangam остаются `NO`** (коммерческий альбом, правило «покупки запрещены», и **репозиторий общий — в него они не должны попасть**), а `antag.png` — **не лицензионный вопрос вовсе**. Полный разбор: `docs/topic/licensing-and-provenance.md` §0 |
+| 7 | **44 голосовые линии шипятся** | 🟡 **Для друзей — да, с атрибуцией. Для продажи — нет.** ⚠ **ПРАВКА 2026-09-28: владелец объявил проект «для друзей, не коммерческий релиз»** (2026-09-28). **Смена ворот, а не смена лицензии.** | **Голос — CPML, non-commercial**, и CPML **запрещает коммерческое использование**, включая выручку. Фолбэк `Audio\Archive\silero_backup\` — **CC BY-NC-SA 4.0**: тоже non-commercial, плюс **атрибуция и share-alike** (лицензия требует, чтобы каждый, кто получил копию вывода, получил и эти условия). **Обе лицензии прямо разрешают некоммерческое распространение.** Но **4 трека Sangam остаются `NO`** (коммерческий альбом, правило «покупки запрещены», и **репозиторий общий — в него они не должны попасть**), а `antag.png` — **не лицензионный вопрос вовсе**. Полный разбор: `docs/topic/licensing-and-provenance.md` §0 |
 | 8 | **Провенанс `antag.png`** | ✅ **ПРАВКА 2026-12-08 — РЕШЕНО: ассет СГЕНЕРИРОВАН (AI), не фотография реального лица** (owner ruling #4, `_staging/roadmap/owner_rulings_2026-12-08.md`). Лицо шипится как есть; вопрос согласия/прав снят. ⚠ **Статус изменён, история сохранена:** прежняя запись читала «❌ блокер релиза… фотография узнаваемого частного лица без атрибуции» — это был вывод из отсутствия метаданных, а не измерение происхождения; владелец его опроверг. 2026-12-07 измерено, что последним файл писал Topaz Photo 1.6.0, что согласуется с генерацией/апскейлом | **Основание записано; блокер снят.** §7.4 закрыт |
-| 9 | **C++ собирается зелёным** | ✅ **ПРАВКА 2026-12-07 (w8b): Shipping пересобран — `Binaries\Win64\GrandpaNight-Win64-Shipping.exe` 190 890 496 Б, mtime 2026-12-07 20:00, sha256 `EF5596A4C4E22CFD3F4F4CC7B72E85FFCC5D1B58F894B08DAD61EA4384C84137`**; cook/pak/stage/archive — `BUILD SUCCESSFUL`, exit 0, 123.04 s; `_ship\Roadmap` — 395 файлов / 1 845 358 436 Б, exe archived byte-identical, все 4 карты в utoc; packaged smoke — меню и ночь `00:03` → `00:15`. ⛔ **`_ship\Roadmap` — WAYPOINT: w12 снова меняет `GNLoadingScreen.cpp`, финальный recook после всех write-полос** (`_staging\roadmap\w8b_release_receipt.md`, `w8c_packaged_smoke_receipt.md`). ✅ **И линт-гейт укреплён сегодня:** `.buildfix\lint.ps1` sha256 `131adfe5…fda88`, path-scoped + rsp-staleness + BROKEN-DB **exit 5**, финальный прогон на реальном дереве **PASS, 0 находок, `FilesLinted: 60/60`, `BrokenDb: False`, exit 0** (`_staging\roadmap\lint_gate_fix_receipt.md`); 17:43-красный был сломанным инструментом (MSVC перезаписал общие `*.obj.rsp` под устаревшей DB), не кодом. Прежняя запись (история): было 190 835 712 Б, mtime 2026-12-06 19:26, старше HEAD. Действующий Editor-билд на 5.9 зелёный: `_staging/w99_wave5_build3.log:60` `Result: Succeeded`. Ниже — исторический снимок 30.09: ✅ **`Result: Succeeded` и в Development, и в SHIPPING.** Shipping: `Binaries\Win64\GrandpaNight-Win64-Shipping.exe` **180 350 976 Б, 30.09 02:09:47**, лог `_staging\build_shipping9.log` — 8 действий, `Link [x64] GrandpaNight-Win64-Shipping.exe`, 46.23 с. Editor DLL **2 452 480 Б, 30.09 02:14:46** | ⚠ 🚨 **ПРАВКА 2026-10-01: «доказательства полного LTO нет → `UNVERIFIED`» — было не «нет данных», а «данные есть, и они против».** Разбор **98** response-файлов: **`/O2` — 0 из 98**, **`/GL` — 26 из 98**, **`/LTCG` — 3 из 98**; из **1161** объекта линковки Shipping **LTCG-скомпилированы 35**, **1126 — нет**. Итог: модуль проекта whole-program, **LTO не пересекает границу движка**, флаги — **`/Ox /Ot`**. Полный LTO **`REFUTED`**. 🚨 **Все прежние размеры DLL retired:** `700 416` / `701 440` → `1 007 616` → `1 946 624` → `2 075 648` → **`2 452 480`** |
-| 10 | **Управление забиндинено** | ⛔ **ПРАВКА 2026-12-07 — ИЗМЕРЕНО НА HEAD: 9 actions и 13 `BindAction`.** Actions: `GNCharacter.cpp:226-233` — восемь `MakeAction(TEXT("GNIA_...")` вызовов, плюс `:318` `MenuAction = MakeAction(TEXT("GNIA_Menu"), EInputActionValueType::Boolean)` = **9**. Байнды: `grep -c "EIC->BindAction"` = **13**, строки `:861-880` (последний — `:880` `BindAction(MenuAction, … HandleMenuToggle)`); первый — `:861`. Ниже — исторический снимок 30.09 (не действует): 🚧 **Бины есть, но ПРОВЕРЕНО 8 из 11.** 🚨 **ПРАВКА 2026-09-30: `GNCharacter.cpp` вырос 30.09, и все номера строк в §3 сдвинулись.** Сейчас: `InitializeInputBootstrap()` вызывается на **`:131`**, `CreateDefaultSubobject<UInputMappingContext>("GNRuntimeIMC")` на **`:172`**, **8** actions на `:181-187`, раскладка клавиш `:189-215`, `AddMappingContext` в `BeginPlay` на **`:243`**, `SetupPlayerInputComponent` на **`:627`**, **11** `BindAction` на **`:633-645`**. Прежние «7 actions / 10 `BindAction` / `:613` / `:619-628`» — retired | ⛔ **2026-12-07: «строка в таблице отсутствует» снято** — на HEAD 9 actions / 13 `BindAction` (см. состояние), `GNIA_Menu` среди них. **Остаётся непроверенной доставка синтетических клавиш в PIE-вьюпорт.** Историческая запись: ~~появилось 8-е действие `GNIA_Menu` (`Esc`, `MapKey` `:215`, `BindAction` `:645`, `HandleMenuToggle`), которого в §3 не было вообще~~ |
+| 9 | **C++ собирается зелёным** | ✅ **ПРАВКА 2026-12-09 (w18, попытка 3): `Binaries/Win64/GrandpaNight-Win64-Shipping.exe` 191 000 064 Б, sha256 `a47b7fe9…e99f`, staged-копия в `_ship/W18` побайтово та же (оба sha256 посчитаны этой сессией)**; кук `_staging/w18_cook_w3.log:122` `cook EXITCODE=0`, `.utoc` 507 016 Б со всеми 4 картами (байт-скан этой сессии — по 1 попаданию на карту); смок `alive_after_60s=True`, `menu_lines=0`; ✅ **ночь через архив прогнана 2026-12-09** — «Ночь пережита» на `06:00`, ≈79.5 с/час ⇒ 480 с (`_staging/roadmap/w19_packaged_night_receipt.md`); ⛔ логирование Shipping выключено, поэтому `elapsed_s` и исходы погонь не наблюдаемы, и игрок стоял в обеих погонах. ✅ **Линт-гейт (перемерено этой сессией): `_staging/lint/lint_report.txt:3-22` — `GeneratedUtc 2026-12-09T11:44:31Z`, `Verdict: PASS`, `Findings: 0`, `OutOfScope: 0`, `SourceFiles: 73`, `FilesLinted: 73`, `ResponseFiles: 184`, `BrokenDb: False`, `ExitCode: 0`, clang-tidy 19.1.5.** Гейт `.buildfix/lint.ps1` — path-scoped + rsp-staleness + BROKEN-DB **exit 5**; 17:43-красный был сломанным инструментом (MSVC перезаписал общие `*.obj.rsp` под устаревшей DB), не кодом (`_staging/roadmap/lint_gate_fix_receipt.md`). Действующий Editor-билд на 5.9 зелёный: `_staging/w99_wave5_build3.log:60` `Result: Succeeded`. **История:** запись 2026-12-07 — 190 890 496 Б, sha256 `EF5596A4…4137`, `_ship\Roadmap` 395 файлов / 1 845 358 436 Б — WAYPOINT, superseded; до неё 190 835 712 Б (2026-12-06, старше HEAD); снимок 30.09 — `Result: Succeeded`, exe 180 350 976 Б, Editor DLL 2 452 480 Б | ⚠ ✅ **ПРАВКА 2026-12-07: «полный LTO» не просто недоказан — он `REFUTED`, но формулировка уточнена.** `/GL` **есть** на compile-линии проекта, `/LTCG` **есть** на link-линии; из persisted Shipping-link rsp (150 427 Б, 1 475 строк, **1 254 уникальных `.obj`**) `/LTCG` помечен на `:15` без пообъектных меток, и **74 объекта имеют выживший compile-rsp — все 74 несут `/GL`**; **1 180 engine-объектов UNKNOWN, а не «доказано без LTCG»**. Вывод: модуль проекта whole-program, **LTO не пересекает границу движка**, флаги — **`/Ox /Ot`** (`/O2` — 0 вхождений). ⛔ Старое «1 126 NON-LTCG / 35 LTCG» суммируется в отставленные **1 161** — снимок 2026-10-04; арифметикой не чинить (`_staging/roadmap/lto_count_receipt.md`). Все прежние размеры DLL retired: `700 416`/`701 440` → `1 007 616` → `1 946 624` → `2 075 648` → **`2 452 480`** |
+| 10 | **Управление забиндинено** | ✅ **ПРАВКА 2026-12-09 — ПЕРЕМЕРЕНО ЭТОЙ СЕССИЕЙ на рабочем дереве (`Source/GrandpaNight/Character/GNCharacter.cpp`, 3 044 строки): 11 actions · 15 `BindAction` · 18 mapping-записей.** Actions: `MakeAction` на **`:236-247`** (десять — Move, Look, Flashlight, Listen, Peek, Hide, **Interact**, Crouch, Sprint, Jump) плюс `MenuAction` на **`:343`** = **11**. Байнды: **15** `EIC->BindAction`, строки **`:996-1023`**. Раскладка: **8** вызовов `MapMoveKey` (`:288-295`, WASD + стрелки) + **10** прямых `IMC->MapKey` (`:308`, `:309`, `:310`, `:318`, `:323`, `:329`, `:330`, `:333`, `:337`, `:344`) = **18** записей. Легенда управления строится из **той же** таблицы, что и бинды: `AGNCharacter::ControlLegend()` — `:357`, таблица `:379-394`. **История:** запись 2026-12-07 читала «9 actions / 13 `BindAction`» (`:226-233`+`:318`, `:861-880`) — верно для HEAD `b0cb55e`, **устарело после волн w17/w18/w20** (добавлены `Interact`, `Peek`, `Hide`); снимок 30.09 — «8 actions / 11 `BindAction` / `:181-187` / `:633-645`»; ещё раньше — «7 / 10 / `:613` / `:619-628`». **Все три retired.** | ⚠ **Остаётся непроверенной доставка синтетических клавиш в PIE-вьюпорт** — бинды измерены в source, не нажатием. |
 | 11 | **Аудио в `Content/`** | ✅ **`Content/Audio/` = 78 аудиоассетов**, пересчитано 30.09: `SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 + `Attenuation` 4; зеркало `Content/Audio_Lossy/` — 61. Директор в PIE: `registry=61 clips` (это реестр **клипов**, не ассетов). ⚠ **ПРАВКА 2026-10-01: 4 MetaSound — СИРОТЫ:** 0 из 11 параметров контракта, 1 из 6 волн шагов, 0 ссылок из C++, 0 ссылок из уровней | — |
 | 18 | **Голос: 44 линии воспроизводятся** | 🚧 **Пакет на диске и на пути воспроизведения — VoxCPM2, Apache-2.0**; 44/44 совпадают с `subtitles.json`, расхождений длительностей **ноль** | ⚠ **Переключатель языка RU/EN в движке `UNVERIFIED`** — прогон в PIE в логах не зафиксирован |
-| 12 | **PhysicsAsset** | ❌ **Пока 2 тела** (`pelvis`, `spine_03`, оба `KSphylElem`) на 24 кости; ассет 5 183 Б, `PreviewSkeletalMesh` = старый `GN_Grandpa`; секции `[/Script/Engine.CollisionProfile]` в `DefaultEngine.ini` НЕТ (0 `+Profiles`). ✅ **Пересборка СПРОЕКТИРОВАНА и разблокирована на уровне файлов, ждёт editor-полосу:** новый ассет `GN_Grandpa_v43_PhysicsAsset` (не перегенерировать старый — меши больше не одного размера), **17 QAP-тел** в фазе 1 (18 по дизайну; `neck` съедается `MinBoneSize=20`, Plan B — `FPhysicsAssetUtils::CreateNewBody`), таблица `R_asset`/`L_asset` и масштабная цепь **body scale = bone 1.0 × component 1.077722** (`_staging\roadmap\design_physicsasset.md` §2.2/§2.3). **unitsfix FBX проверен на уровне файла:** `Art\GN_Grandpa_v43_unitsfix.fbx` 2 422 588 Б, sha256 `6adc7b5e…3fd0a`, byte-identical rebuild, 0 проваленных проверок, 0.000029 см на костях в bind-позе (`_staging\roadmap\blender_grandpa_unitsfix_receipt.md`); UE-импорт этим лейном `UNVERIFIED`. | И даже 11 идеальных тел не остановят игрока: `CharacterMesh` = `QueryOnly`, `Pawn` игнорирует `Pawn`. Нужен профиль `GN_Endoskeleton` — правка `Config/`. ⛔ Оба артефакта ждут editor-полосу (build/editor слот). |
-| 13 | **Меню: главное и настроек** | 🚧 ~~**ГЛАВНОЕ МЕНЮ И ЭКРАН HDR-КАЛИБРОВКИ СОБРАНЫ В C++ И ОТРЕНДЕРЕНЫ — но игрок не откроет второй.**~~ 🚨 **ПРАВКА 2026-10-01: «собраны и отрендерены» верно, а «доступны игроку» ложно, и это БЛИЖАЙШИЙ блокер.** ⛔ **ОТОЗВАНО 2026-12-07: «ноль вызывающих» и «ни одна строка меню» ЛОЖНЫ — экран ДОСТИЖИМ.** Вызывающий: `Source/GrandpaNight/GrandpaNightGameMode.cpp:862` `Menu->SetCalibrationWidgetClass(UGNNitCalibrationWidget::StaticClass());`; строка меню: `GNMenuWidget.cpp:2780` `AddRow(EGNMenuAction::NitsCalibration, EGNMenuRowBand::Secondary);`; диспатч: `GNMenuSystem.cpp:1149-1152` → `OpenNitsCalibration()`. Историческая (опровергнутая) запись: ~~экран калибровки достижим только из теста~~. 🚨 **ПРАВКА 2026-09-30: «❌ Не сделано, ни одного UMG-виджета» было устаревшим на сутки.** На диске: `GNMenuWidget.cpp/.h` (27 491 Б), `GNMenuSystem.cpp/.h` (61 935 Б), `GNMenuPlayerController.cpp/.h`, `GNNitCalibration.cpp/.h`. Тестов — **16** в группах `NightWithGrandpa.Menu` (9: `LaysOutTheCanvas`, `MainAndPausePagesHaveTheirRows`, `RendersPixels`, `RowCarriesItsOwnAction`, `SettingsRowsCarryValues`, `TextComesFromTheEnums`, `LaysOutTheCanvas`, + `Menu.Gate.*` 3) и `NightWithGrandpa.Calibration.Widget` (7, включая `RendersThePatch`), все `Result={Success}` в `_staging\testrun_pc.log`. **Три PNG получены и лежат на диске:** `Saved\shots\gn_menu_main.png` (27 976 Б), `Saved\shots\gn_settings.png` (21 520 Б), `Saved\shots\gn_calib_screen.png` (56 091 Б); первые двое продублированы в `Research\evidence\` для цитирования. Квитанция из лога: `gn_menu_main: 921600 opaque of 921600 px (100.0%), 4309 white`, `settings: 921600 opaque (100.0%), 3107 light pixels`, `calibration: 921600 opaque of 921600 px (100.0%), 130901 WHITE (14.2%). A 420x300 patch in 1280x720 is 13.7%` | ⚠ **Одна строка класса всё ещё молча отбрасывается, но причина сменилась:** `r.Lumen.HardwareRayTracing.LightingMode` **больше не закреплён в ini** — поиск по всем шести `Config\*.ini` даёт только комментарии, включая пометку об удалении на `DefaultEngine.ini:134`. То есть запись `0x03` от класса теперь должна проходить, и это **не проверено живьём** — `UNVERIFIED`. Итог по тумблерам **14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED** стоит пересчитать заново. ⚠ И `SkipResolutionLevel`-class ловушка остаётся: `r.Shadow.Virtual.ResolutionLevel=2` на `DefaultEngine.ini:408` — мёртвая строка |
+| 12 | **PhysicsAsset** | ✅ **ПРАВКА 2026-12-09 (w18, E4): НОВЫЙ АССЕТ СОЗДАН И ПРОЧИТАН ОБРАТНО — 18 тел / 17 констрейнтов.** `Content/GN_Character/GN_Grandpa_v43_PhysicsAsset.uasset` — **32 699 Б** (2026-12-09 14:48), **в git (tracked)**, HEAD-блоб тоже 32 699 Б (проверено `git cat-file -s` этой сессией). Readback в свежем процессе: `[rebuild_physics_v3] READBACK PASS bodies=18 constraints=17 qap=18 nc=0 neck=present` (`_staging/roadmap/w18/logs/w18_e4_readback_20261209-095018Z.log.copy:2833`/`:2835`), `RESULT rc=0 READBACK-PASS` (`:2836`/`:2838`); применение — `_staging/roadmap/w18/w18_wave_receipt.md` §E4 (`ROSTER bodies=15 … APPLY … shaped=18 … VERIFY PASS bodies=18 constraints=17`). **История (снято):** ~~«Пока 2 тела (`pelvis`, `spine_03`), ассет 5 183 Б, `PreviewSkeletalMesh` = старый `GN_Grandpa`»~~ — это описание **старого** `GN_Grandpa_PhysicsAsset`, который не перегенерировался, и оно остаётся верным **только для него**; плюс ~~«ждёт editor-полосу»~~ — полоса прошла 2026-12-09. **Дизайн, по которому собран:** 18 тел (Plan B-C++, `UGNPhysicsAssetLibrary`, потому что `SkeletalBodySetups` — `UPROPERTY(instanced)` без editor-specifier и Python-канал 5.9 мёртв, `PhysicsAsset.h:212-213`), масштабная цепь **body scale = bone 1.0 × component 1.077722** (`_staging\roadmap\design_physicsasset.md` §2.2/§2.3). **unitsfix FBX:** `Art\GN_Grandpa_v43_unitsfix.fbx` 2 422 588 Б, sha256 `6adc7b5e…3fd0a` — ⛔ **и reimport НЕ нужен: проба опровергла премису** (root local scale = `(1,1,1)`, все 25 костей 1.0, `_staging/unitsfix_probe_before.json`; `_staging/roadmap/editor_wave_receipt.md` §Stage C). | ⛔ **Остаётся:** секции `[/Script/Engine.CollisionProfile]` в `DefaultEngine.ini` по-прежнему НЕТ (0 `+Profiles`) — и даже 18 идеальных тел не остановят игрока, потому что `CharacterMesh` = `QueryOnly` и игнорирует `Pawn`. Нужен профиль `GN_Endoskeleton` — это правка `Config/`, не ассета. |
+| 13 | **Меню: главное и настроек** | 🚧 ~~**ГЛАВНОЕ МЕНЮ И ЭКРАН HDR-КАЛИБРОВКИ СОБРАНЫ В C++ И ОТРЕНДЕРЕНЫ — но игрок не откроет второй.**~~ 🚨 **ПРАВКА 2026-10-01: «собраны и отрендерены» верно, а «доступны игроку» ложно, и это БЛИЖАЙШИЙ блокер.** ⛔ **ОТОЗВАНО 2026-12-07: «ноль вызывающих» и «ни одна строка меню» ЛОЖНЫ — экран ДОСТИЖИМ.** Вызывающий: `Source/GrandpaNight/GrandpaNightGameMode.cpp:893` `Menu->SetCalibrationWidgetClass(UGNNitCalibrationWidget::StaticClass());`; строка меню: `GNMenuWidget.cpp:3049` `AddRow(EGNMenuAction::NitsCalibration, EGNMenuRowBand::Secondary);`; диспатч: `GNMenuSystem.cpp:1240-1243` → `OpenNitsCalibration()`. 🚨 **ПРАВКА 2026-12-09: указатели перемерены этой сессией — прежние `:862`/`:2780`/`:1149-1152` уехали вниз на 30-300 строк после волн w17/w18/w20; это сдвиг, а не исчезновение.** Историческая (опровергнутая) запись: ~~экран калибровки достижим только из теста~~. 🚨 **ПРАВКА 2026-09-30: «❌ Не сделано, ни одного UMG-виджета» было устаревшим на сутки.** На диске: `GNMenuWidget.cpp/.h` (27 491 Б), `GNMenuSystem.cpp/.h` (61 935 Б), `GNMenuPlayerController.cpp/.h`, `GNNitCalibration.cpp/.h`. Тестов — **16** в группах `NightWithGrandpa.Menu` (9: `LaysOutTheCanvas`, `MainAndPausePagesHaveTheirRows`, `RendersPixels`, `RowCarriesItsOwnAction`, `SettingsRowsCarryValues`, `TextComesFromTheEnums`, `LaysOutTheCanvas`, + `Menu.Gate.*` 3) и `NightWithGrandpa.Calibration.Widget` (7, включая `RendersThePatch`), все `Result={Success}` в `_staging\testrun_pc.log`. **Три PNG получены и лежат на диске:** `Saved\shots\gn_menu_main.png` (27 976 Б), `Saved\shots\gn_settings.png` (21 520 Б), `Saved\shots\gn_calib_screen.png` (56 091 Б); первые двое продублированы в `Research\evidence\` для цитирования. Квитанция из лога: `gn_menu_main: 921600 opaque of 921600 px (100.0%), 4309 white`, `settings: 921600 opaque (100.0%), 3107 light pixels`, `calibration: 921600 opaque of 921600 px (100.0%), 130901 WHITE (14.2%). A 420x300 patch in 1280x720 is 13.7%` | ⚠ **Одна строка класса всё ещё молча отбрасывается, но причина сменилась:** `r.Lumen.HardwareRayTracing.LightingMode` **больше не закреплён в ini** — поиск по всем шести `Config\*.ini` даёт только комментарии, включая пометку об удалении на `DefaultEngine.ini:134`. То есть запись `0x03` от класса теперь должна проходить, и это **не проверено живьём** — `UNVERIFIED`. Итог по тумблерам **14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED** стоит пересчитать заново. ⚠ И `SkipResolutionLevel`-class ловушка остаётся: `r.Shadow.Virtual.ResolutionLevel=2` на `DefaultEngine.ini:408` — мёртвая строка |
 | 14 | **RT на RTX 3070** | ✅ **Жив**, но три cvar, которые старые доки называли мёртвыми, **на самом деле выключены на старте по умолчанию**, а не включены: VSM, RT-тени и MegaLights имеют C++-дефолт `0`, и их ini-строки убраны 26.09 | ⚠ **Бокс загружается на `sg.*@3` — пресете High/Ultra, — а не на Reference `@2`**, который заявляет device profile. Значит **ни одно измерение frame time на нём нельзя приписать Reference-тиру** |
 | 15 | **Два GPU-краша диагностированы** | ✅ **ДЕКОДИРОВАНЫ** (`Research/gpu_crash_decode_2026-10-01.md`, измерено 2026-12-07): оба дампа несут **идентичную** сигнатуру (23 минуты разницы, драйвер 616.92) — **`Device state = Error_DMA_PageFault`**, **`Access Type = WRITE`**, **`Fault Type = Failed to translate the virtual address`**, **`GPU virtual address = 0`**, `Client = Graphics Processing Cluster`, **`Adapter = GA104-A`**: нулевая запись по GPU-адресу, то есть **один код-путь, а не железо**. Это **диагноз, а не фикс.** Ниже — исторический снимок (не действует): ⏳ **Всё ещё нет, и теперь это дешевле.** Оба — `GPUCrash`, `GPUCrash.D3DDeviceRemovedReason` = `-2005270522` (= `0x887A0006` как unsigned 32-bit, то есть `DEVICE_HUNG`), сняты **с Aftermath, но без DRED** — `RHI.Aftermath=true`, `RHI.DRED=false`, `RHI.DREDHasBreadcrumbData=false`. ⚠ **ПРАВКА 2026-09-30: прежнее «именно поэтому нет breadcrumbs» НЕВЕРНО — breadcrumbs в обоих контекстах ЕСТЬ, длинные, покадровые.** Отсутствует не разметка пассивки, а **аллокационная история**. Декодер, который считали отсутствующим 11 дней, **установлен** | ✅ **Декодер уже отработал** (`Research/gpu_crash_decode_2026-10-01.md`); запускать нечего. ⛔ `BUILD_REPORT.md` §0.13.9 **был фантомом до 2026-12-07 — восстановлен** (`BUILD_REPORT.md:2349`, двенадцать строк `:2351-2386`; проверено `grep -n "0\.13\.9" BUILD_REPORT.md`). До восстановления файл давал **0** совпадений при девяти ссылках в четырёх документах. ⚠ **И инвентарь крашей вырос: 36 бандлов, а не 7** (17 `Ensure`, 12 `Crash`, 5 `Assert`, 2 `GPUCrash`); самый свежий — `Assert` 29.09 22:19 из `Engine/Private/Leve…` |
 | 16 | **Катсцены / погони** | 🚧 **Три level-sequence СУЩЕСТВУЮТ: `CS_01_Gate`, `CS_02_Factory`, `CS_03_Dawn`** в `Content/GrandpaNight/Cutscenes\` (17 699 / 17 842 / 17 815 Б, 29.09 21:54:51), event-дорожки заведены. ⛔ **ОТОЗВАНО 2026-12-07: камеральные cut-треки СУЩЕСТВУЮТ И ПРИВЯЗАНЫ.** `_staging/testrun_w99w5_nullrhi.log:4483-4485` — у всех трёх `cut_tracks=1 (root-list only=0) event_tracks=1 counted_cuts=1`; `:4486` `camera cuts across the three assets: sections=3 bound=3`; тест `NightWithGrandpa.Cutscene.CameraCutsAreBound` — **Success** на `:4481`. Историческая (опровергнутая) запись: ~~`binding_count 0` у всех трёх — камера не привязана… Погони по-прежнему не существуют~~. ⚠ **Что остаётся:** качество кадрирования (компонует ли кат Деда) — это PIE-вопрос, а не список треков. ⚠ Утверждение «погони не существуют» — снимок 2026-10-01: в `docs/ROADMAP.md` §3 погони-биты описаны как прогнанные в packaged-сборке (w92/w93), но **эта линия их не перемеряла — `UNVERIFIED` здесь** | ⛔ **Привязка больше не блокер** — cut-треки есть и привязаны (см. состояние). Остаётся **кадрирование**: нужен PIE-кадр на каждый кат. Исторический разбор — `Research/cutscene_binding_rootcause_2026-09-29.md` |
-| 17 | **HDR-ниты откалиброваны** | 🚧 **Экран калибровки построен в C++ (`GNNitCalibration`, 7 тестов, `gn_calib_screen.png` отрендерен), но ниты ни разу не откалиброваны.** 🚨 **ПРАВКА 2026-10-01: блокеры выстроены по расстоянию, и ближайший — не дисплеи.** (1) ⛔ **ОТОЗВАНО 2026-12-07 — точка входа ЕСТЬ, и это больше не блокер:** `SetCalibrationWidgetClass` вызывается из `GrandpaNightGameMode.cpp:862`, строка меню — `GNMenuWidget.cpp:2780`, диспатч — `GNMenuSystem.cpp:1149-1152`, поэтому игрок экран откроет. (2) **Дальше — дисплеи:** два, ни один не подтверждён как HDR на уровне EDID, WMI отдал `NO DESCRIPTOR` на обоих (§5). (3) **И поверх того у ветки HDR ноль покрытия:** `r.AllowHDR` — `ECVF_ReadOnly` со значением по умолчанию **0**, значит **HDR-ветка не исполняется в рантайме вообще** | ⛔ **2026-12-07: (1) снят — экран открывается.** Остаются **(2) дисплеи** (EDID не подтверждён) и **(3) `r.AllowHDR` = 0** — HDR-ветка не исполняется |
+| 17 | **HDR-ниты откалиброваны** | 🚧 **Экран калибровки построен в C++ (`GNNitCalibration`, 7 тестов, `gn_calib_screen.png` отрендерен), но ниты ни разу не откалиброваны.** 🚨 **ПРАВКА 2026-10-01: блокеры выстроены по расстоянию, и ближайший — не дисплеи.** (1) ⛔ **ОТОЗВАНО 2026-12-07 — точка входа ЕСТЬ, и это больше не блокер:** `SetCalibrationWidgetClass` вызывается из `GrandpaNightGameMode.cpp:893` (🚨 перемерено 2026-12-09; было `:862`), строка меню — `GNMenuWidget.cpp:3049` (было `:2780`), диспатч — `GNMenuSystem.cpp:1240-1243` (было `:1149-1152`), поэтому игрок экран откроет. (2) ✅ **ПРАВКА 2026-12-09 — дисплеи ПЕРЕМЕРЕНЫ, и WMI-неопределённость снята:** оба EDID **не имеют** CEA-861 HDR Static Metadata Data Block (extended tag `0x06`), а Windows отдаёт `highDynamicRangeSupported=0`, `highDynamicRangeUserEnabled=0`, `activeColorMode=0 (SDR)` на обоих (`_staging/roadmap/hdr_edid_receipt.md:9`, `:150-183`). SDR-фолбэк на этой машине **правильный**. (3) **И поверх того у ветки HDR ноль покрытия:** `r.AllowHDR` — `ECVF_ReadOnly` со значением по умолчанию **0**, значит **HDR-ветка не исполняется в рантайме вообще** | ⛔ **2026-12-07: (1) снят — экран открывается.** Остаются **(2) дисплеи** (EDID не подтверждён) и **(3) `r.AllowHDR` = 0** — HDR-ветка не исполняется |
 
 > ⚠ **Правило Objective-AUDIT, применённое буквально: любой отложенный или непроверенный пункт
 > НЕ считается завершённым.** Реестр на 2026-09-27 — **9 пунктов**; ⛔ **ПРАВКА 2026-12-07: секция
@@ -1128,7 +1244,7 @@ log-ссылками — `BUILD_REPORT.md` §0.13.4.
 & "E:\fortnite\UE_5.9\Engine\Build\BatchFiles\Build.bat" GrandpaNight Win64 Shipping -Project="E:\GNight\NightWithGrandpa.uproject" -WaitMutex -2022
 ```
 
-✅ **ПРАВКА 2026-12-07 (w8b, вечер): Shipping пересобран на HEAD+dirty tree — `Binaries\Win64\GrandpaNight-Win64-Shipping.exe` = 190 890 496 Б, mtime 2026-12-07 20:00, sha256 `EF5596A4…4137`; archived byte-identical в `_ship\Roadmap`, packaged smoke пройден.** ⛔ **`_ship\Roadmap` — WAYPOINT: w12 снова меняет `GNLoadingScreen.cpp`, финальный recook после всех write-полос** (`_staging\roadmap\w8b_release_receipt.md`). Прежняя запись (история): было 190 835 712 Б, mtime 2026-12-06 19:26, старше HEAD. ⚠ Историческая квитанция (30.09) — ниже: этот путь даёт настоящий исполняемый файл, а не только линковку модуля.
+✅ **ПРАВКА 2026-12-09 (w18, попытка 3): `Binaries/Win64/GrandpaNight-Win64-Shipping.exe` = 191 000 064 Б, 2026-12-09 16:59, sha256 `a47b7fe91d702ae732a78e332784c614756a153b71ddfa5090b51d3d7ba2e99f`; staged-копия в `_ship/W18/Windows/NightWithGrandpa/Binaries/Win64/` — тот же sha256 (оба посчитаны этой сессией).** Кук — `_staging/w18_cook_w3.log:122` `cook EXITCODE=0`; обёртка фиксирует `RESULT cook=ok artifacts=ok smoke_alive=True menu_lines=0` (`:136`). **Смоук доказывает старт и 60 с жизни**; ночная проверка с тех пор **сделана** — 2026-12-09 архив прогнан до «Ночь пережита» на `06:00` (`_staging/roadmap/w19_packaged_night_receipt.md`). **История:** запись 2026-12-07 (190 890 496 Б, `_ship\Roadmap`) — WAYPOINT, superseded; до неё 190 835 712 Б (2026-12-06 19:26). ⚠ Историческая квитанция (30.09) — ниже: этот путь даёт настоящий исполняемый файл, а не только линковку модуля.
 `Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 350 976 Б**, mtime **30.09 02:09:47**;
 лог `_staging\build_shipping9.log` (38 строк, живой): `Link [x64]
 GrandpaNight-Win64-Shipping.exe`, `WriteMetadata GrandpaNight-Win64-Shipping.target`, **8
@@ -1213,35 +1329,50 @@ GrandpaNight-Win64-Shipping.exe`, `WriteMetadata GrandpaNight-Win64-Shipping.tar
 > menu mid-night at all.»* ⛔ **Ассоциация `EKeys::Escape` есть, `EscapeAction` в DefaultInput.ini
 > нет, и поведение в PIE не проверено — `UNVERIFIED`.**
 
-### Реальные бинды (каждый проверен по строке 2026-09-30)
+### Реальные бинды (каждый перемерен построчно 2026-12-09)
 
-Все номера строк — `Source/GrandpaNight/Character/GNCharacter.cpp`, файл перечитан 2026-09-30
-(1 687 строк, mtime 30.09 01:48:56).
+Все номера строк — `Source/GrandpaNight/Character/GNCharacter.cpp`, файл перечитан 2026-12-09
+этой сессией: **3 044 строки**, **11 actions** (`:236-247` + `:343`), **15 `BindAction`**
+(`:996-1023`), **18 mapping-записей** (8 `MapMoveKey` `:288-295` + 10 прямых `IMC->MapKey`).
 
 | Клавиша | Действие | Action | `MakeAction` | `MapKey` | Обработчик | `BindAction` | Событие |
 |---|---|---|---|---|---|---|---|
-| **W A S D** + **стрелки** | идти (шум!) | `GNIA_Move` (Axis2D) | `:181` | `:194-195` | `HandleMove` | `:642` | `Triggered` |
-| **Мышь** (2D / X / Y) | смотреть | `GNIA_Look` (Axis2D) | `:182` | `:197-199` | `HandleLook` | `:643` | `Triggered` |
-| **F** | фонарик | `GNIA_Flashlight` (Boolean) | `:183` | `:200` | `HandleFlashlight` | `:644` | `Started` |
-| **Ctrl** (зажать) | слушать: замереть, фонарик принудительно гаснет | `GNIA_Listen` (Boolean) | `:184` | `:201` | `HandleListenStart` / `End` | `:645` / `:646` | `Started` + `Completed` |
-| ✅ **Q** (зажать) | **подглядывать** — наклон, пока горит фонарик; жрёт батарею, **не двигает** | `GNIA_Peek` (Boolean) | `:185` | `:209` | `HandlePeekStart` / `End` | `:652` / `:653` | `Started` + `Completed` |
-| **C** | красться (переключатель) | `GNIA_Crouch` (Boolean) | `:186` | `:210` | `HandleCrouch` | `:654` | `Started` |
-| **Shift** (зажать) | бег — **только в погоне** | `GNIA_Sprint` (Boolean) | `:187` | `:213` | `HandleSprintStart` / `End` | `:655` / `:656` | `Started` + `Completed` |
-| **Space** | прыжок (отпустить раньше — ниже apex) | `GNIA_Jump` (Boolean) | `:188` | `:217` | `HandleJumpStart` / `End` | `:657` / `:658` | `Started` + `Completed` |
-| 🚨 **Esc** | **пауза / главное меню** | **`GNIA_Menu` (Boolean)** | **`:223`** | **`:224`** | **`HandleMenuToggle`** | **`:661`** | **`Started`** |
-| ✅ **E** | **укрыться** (в укрытии **Space** — задержать дыхание; повторное **E** — выйти) | `GNIA_Hide` (Boolean) | `:238` | `:317` | `HandleHideToggle` | `:988` | `Started` |
-| ✅ **R** | **прочитать записку** — подойти к записке и нажать; повторное чтение показывает текст, первый раз помечает её собранной | `GNIA_Interact` (Boolean) | `:244` | `:329` | `HandleInteract` → `TryInteract` | `:1015` | `Started` |
+| **W A S D** + **стрелки** | идти (шум!) | `GNIA_Move` (Axis2D) | `:236` | `:288-295` (`MapMoveKey`) | `HandleMove` | `:996` | `Triggered` |
+| **Мышь** (2D / X / Y) | смотреть | `GNIA_Look` (Axis2D) | `:237` | `:308` | `HandleLook` | `:997` | `Triggered` |
+| **F** | фонарик | `GNIA_Flashlight` (Boolean) | `:238` | `:309` | `HandleFlashlight` | `:998` | `Started` |
+| **Ctrl** (зажать) | слушать: замереть, фонарик принудительно гаснет | `GNIA_Listen` (Boolean) | `:239` | `:310` | `HandleListenStart` / `End` | `:999` / `:1000` | `Started` + `Completed` |
+| ✅ **Q** (зажать) | **подглядывать** — наклон, пока горит фонарик; жрёт батарею, **не двигает** | `GNIA_Peek` (Boolean) | `:240` | `:318` | `HandlePeekStart` / `End` | `:1006` / `:1007` | `Started` + `Completed` |
+| ✅ **E** | **укрыться** (в укрытии **Space** — задержать дыхание; повторное **E** — выйти) | `GNIA_Hide` (Boolean) | `:241` | `:323` | `HandleHideToggle` | `:1012` | `Started` |
+| ✅ **R** | **прочитать записку** — подойти к записке и нажать; повторное чтение показывает текст, первый раз помечает её собранной | `GNIA_Interact` (Boolean) | `:244` | `:329` (`GetInteractKey()` → `R`, `:349`/`:354`) | `HandleInteract` → `TryInteract` | `:1015` | `Started` |
+| **C** | красться (переключатель) | `GNIA_Crouch` (Boolean) | `:245` | `:330` | `HandleCrouch` | `:1016` | `Started` |
+| **Shift** (зажать) | бег — **только в погоне** | `GNIA_Sprint` (Boolean) | `:246` | `:333` | `HandleSprintStart` / `End` | `:1017` / `:1018` | `Started` + `Completed` |
+| **Space** | прыжок (отпустить раньше — ниже apex) | `GNIA_Jump` (Boolean) | `:247` | `:337` | `HandleJumpStart` / `End` | `:1019` / `:1020` | `Started` + `Completed` |
+| 🚨 **Esc** | **пауза / главное меню** | `GNIA_Menu` (Boolean) | `:343` | `:344` | `HandleMenuToggle` | `:1023` | `Started` |
 
-> ✅ **Строка R добавлена 2026-12-08 (лейн w17-narr) и проверена в рабочем дереве; сборка и suite ещё не прогонялись.**
-> `GNCharacter.cpp` — 3 044 строки. `MakeAction("GNIA_Interact")` `:244`, `MapKey(InteractAction, GetInteractKey())`
-> `:329` (комментарий там же называет её **18-й** записью `MapKey`), `GetInteractKey()` `:349` возвращает
-> `EKeys::R` `:354`, строка легенды `:425`, `BindAction … HandleInteract` `:1015`. Сам глагол —
-> `Narrative/GNNoteActor.*` + `UGNNoteSubsystem`; R до этой правки не был занят ничем.
+> 🚨 **ПРАВКА 2026-12-09: ВСЕ `MapKey`/`BindAction`-указатели в этой таблице были устаревшими на две
+> волны.** Прежние `:194-195`/`:642` (Move), `:197-199`/`:643` (Look), `:200`/`:644` (Flashlight),
+> `:201`/`:645-646` (Listen), `:209`/`:652-653` (Peek), `:210`/`:654` (Crouch), `:213`/`:655-656`
+> (Sprint), `:217`/`:657-658` (Jump), `:223-224`/`:661` (Menu), `:317`/`:988` (Hide) — **все мертвы**:
+> файл вырос с 1 687 строк (30.09) до **3 044** (2026-12-09), и строки уехали вниз на 100-330.
+> Номера `MakeAction` тоже были неверны (`:181-188`, `:238`) — теперь `:236-247`, `:343`.
+> **Порядок строк таблицы приведён к порядку исходника**, а `E`/`R` встали перед `C`/`Shift`, потому
+> что в файле `Hide`/`Interact` мапятся раньше (`:323`/`:329` против `:330`/`:333`).
+> Сам глагол `R` — `Narrative/GNNoteActor.*` + `UGNNoteSubsystem`; строка легенды `:425`.
 
-> ✅ **Строка E перепроведена 2026-12-07 (lane W9, DEFEND).** Было: «~~укрытие / задержать
-> дыхание~~, кода нет, бинда нет». Глагол написан и забинжен: 10-е action `GNIA_Hide`,
-> `MakeAction` `:238`, `MapKey(HideAction, EKeys::E)` `:317`, `BindAction … HandleHideToggle`
-> `:988`. `EKeys::E` больше не «0 совпадений» — см. §"Перепроверено 30.09" ниже, помеченный как
+> ✅ **Строка R добавлена 2026-12-08 (лейн w17-narr) и перемерена 2026-12-09.** `GNCharacter.cpp` —
+> 3 044 строки, и **она уже собрана и прогнана**: merged-сюита w18 на этом дереве дала 356/355/1 и
+> 363/362/1 (строка «Тесты»), так что «сборка и suite ещё не прогонялись» относится к моменту
+> правки, а не к сейчас. `MakeAction("GNIA_Interact")` `:244`,
+> `MapKey(InteractAction, GetInteractKey())` `:329` (комментарий там же называет её **18-й** записью
+> `MapKey`), `GetInteractKey()` `:349` возвращает `EKeys::R` `:354`, строка легенды `:425`,
+> `BindAction … HandleInteract` `:1015`. Сам глагол — `Narrative/GNNoteActor.*` +
+> `UGNNoteSubsystem`; R до этой правки не был занят ничем.
+
+> ✅ **Строка E перепроведена 2026-12-07 (lane W9, DEFEND) и перемерена 2026-12-09.** Было:
+> «~~укрытие / задержать дыхание~~, кода нет, бинда нет». Глагол написан и забинжен: action
+> `GNIA_Hide`, `MakeAction` **`:241`** (не `:238` — там теперь `Flashlight`, строки уехали после
+> волн w17/w18/w20), `MapKey(HideAction, EKeys::E)` **`:323`** (не `:317`),
+> `BindAction … HandleHideToggle` **`:1012`** (не `:988`). `EKeys::E` больше не «0 совпадений» — см. §"Перепроверено 30.09" ниже, помеченный как
 > устаревший. Глагол реализован в `Character/GNCharacter.*` + `Hide/GNHideVolume.*` +
 > `Hide/GNPuddleVolume.*`, тесты — `Tests/GNDefendTests.cpp`, `Tests/GNHideThreatTests.cpp`.
 
@@ -1371,7 +1502,7 @@ GTX 1080 — Pascal, compute capability **6.1**, то есть **SM 5.1**, а п
 
 > ⚠ **Уточнение к прошлой формулировке.** Раньше я писал, что Low «целится через HardwareTargeting + Device Profiles». Агент 2 показал точнее: Device Profiles не помогут, потому что **SM6-фильтр не обходится конфигом** — нужен либо SM5-коук (отдельная сборка под 1080), либо смена таргета LO на SM6-совместимую карту. **Это решение за LO, не за мной.** Я фиксирую факт: заявленный Low-таргет **неисполним в текущем билде**. ✅ **Решено 2026-12-08 (owner ruling #5): SM6-only принят, 1080 выведен из поддерживаемых, SM5-кука не будет** — см. заголовок раздела.
 
-> ⚠ **И ещё одна вещь, которую я НЕ смог подтвердить и не выдумал:** инструкция велела искать гейтфичи в `Engine/Config/BaseHardwareTargeting.ini` — **этого файла в UE 5.8.3 нет**. Единственный файл про железо — `Engine/Config/BaseHardware.ini`, и это списки запрета драйверов, а не гейтфичи. Per-GPU раскладка живёт в C++ RHI. Подтверждать — через `FGPUCapabilities` при живом редакторе.
+> ⚠ **И ещё одна вещь, которую я НЕ смог подтвердить и не выдумал:** инструкция велела искать гейтфичи в `Engine/Config/BaseHardwareTargeting.ini` — **этого файла нет**. Проверено этой сессией уже на **5.9**: `E:\fortnite\UE_5.9\Engine\Config\BaseHardwareTargeting.ini` → `No such file or directory`; `BaseHardware.ini` **есть**. Единственный файл про железо — `Engine/Config/BaseHardware.ini`, и это списки запрета драйверов, а не гейтфичи. Per-GPU раскладка живёт в C++ RHI. Подтверждать — через `FGPUCapabilities` при живом редакторе.
 
 ### Что из NVIDIA-стека реально достижимо
 
@@ -1457,15 +1588,40 @@ A 420x300 patch in 1280x720 is 13.7%. PNG at E:/GNight/Saved/shots/gn_calib_scre
 
 **Почему калибровать нечем.** На этой машине **два дисплея**: `\\.\DISPLAY1` (1920×1080, primary, GSM/LG, `WmiMonitorID` → *LG TV*) и `\\.\DISPLAY2` (1920×1080, ACR → *Acer KG271*). Оба сейчас отдают `bUseHDRDisplayOutput=False`.
 
-> 🚨 **ПРАВКА 2026-10-01: это не первый блокер, это третий.** Настоящий порядок:
-> **(1) НЕТ ТОЧКИ ВХОДА** — `SetCalibrationWidgetClass` имеет **ноль вызывающих по всему
-> репозиторию**, ни одна строка меню не отображает на `EGNMenuAction::NitsCalibration`, и экран
-> **недостижим из игры**, а не «показывать нечем». **(2) Дисплеи** — см. ниже. **(3) `r.AllowHDR`
-> — `ECVF_ReadOnly` со значением по умолчанию `0`**, значит **HDR-ветка не исполняется в рантайме
-> вообще** и не имеет ни одного наблюдения. Сначала (1) — одна строка меню или один вызов; (1)
-> не зависит ни от железа, ни от настроек.
+> ⛔ **«НЕТ ТОЧКИ ВХОДА» — ОТОЗВАНО 2026-12-09; экран ДОСТИЖИМ, и все три указателя перемерены этой сессией.**
+> ~~`SetCalibrationWidgetClass` имеет ноль вызывающих по всему репозиторию, ни одна строка меню не
+> отображает на `EGNMenuAction::NitsCalibration`~~ — **ложно.** Вызывающий:
+> `Source/GrandpaNight/GrandpaNightGameMode.cpp:893`
+> `Menu->SetCalibrationWidgetClass(UGNNitCalibrationWidget::StaticClass());`. Строка меню:
+> `GNMenuWidget.cpp:3049` `AddRow(EGNMenuAction::NitsCalibration, EGNMenuRowBand::Secondary);`.
+> Диспатч: `GNMenuSystem.cpp:1240-1243` `case EGNMenuAction::NitsCalibration:` → `OpenNitsCalibration();`.
+> **Как эта «ноль» получилась — и это стоит запомнить:** она была добыта `grep '\.Action ='`,
+> инструментом, который **не может** совпасть с вызовом формы `AddRow(Action, Band)`, и
+> противоречила тесту, зелёному в **обоих** прогонах сюиты той сессии. Нулевой результат без
+> доказанного инструмента — не результат.
+> **Настоящий порядок блокеров теперь такой:** **(1) снят.** **(2) Дисплеи** — ✅ **перемерены
+> 2026-12-07: оба EDID не несут CEA-861 HDR Static Metadata Data Block, Windows DisplayConfig
+> даёт `highDynamicRangeSupported=0` / `activeColorMode=SDR` на обоих** (`_staging/roadmap/hdr_edid_receipt.md:9`,
+> `:150-183`) — HDR-цели на этой машине нет, и SDR-фолбэк корректен. **(3) `r.AllowHDR` —
+> `ECVF_ReadOnly` со значением по умолчанию `0`**, значит **HDR-ветка не исполняется в рантайме
+> вообще** и не имеет ни одного наблюдения. ⚠ **Но это больше ничего не стоит:** раз ни один
+> дисплей не HDR-способен, калибровать в HDR тут нечего, и отсутствие HDR-ветки — не пробел
+> покрытия, а отсутствие цели.
 
-> ⚠ **`UNVERIFIED`:** инструкция утверждала «оба панеля на уровне EDID сообщают HDR unsupported». **Я этого подтвердить не смог.** WMI `WmiMonitorDescriptorMethods.Descriptor` вернул `NO DESCRIPTOR` на обоих — сырой EDID с этой машины через WMI не читается, а `BaseHardwareTargeting.ini` отсутствует. Косвенно: `WmiMonitorListedSupportedSourceModes` не показывает ни одного HDR-режима, `Research/hdr_execution_plan.md` §0 V3 говорит *«1 attached monitor … Its HDR capability is unknown from the log»* (этот бриф тоже устарел — мониторов два). Acer KG271 — модель 2016 года, HDR у неё нет. **Но LG-панель я исключить не могу.** Проверка — 2 минуты в Windows: Параметры → Система → Дисплей → HDR, или читать EDID утилитой с правами. **Пока это не сделано, калибровка нитов непроверяема на этом железе — и это пробел верификации, а не фича.**
+> ✅ **`UNVERIFIED` СНЯТО 2026-12-07 — вопрос закрыт измерением, и ответ «нет».** Три независимых
+> инструмента согласны (`_staging/roadmap/hdr_edid_receipt.md:1-9`): **оба EDID не несут CEA-861
+> HDR Static Metadata Data Block** (extended tag `0x06`, то есть ни ST 2084/PQ, ни HLG), и
+> **Windows DisplayConfig даёт `hdrSupported=0 hdrUserEnabled=0 activeColorMode=0 (SDR)` на обоих
+> путях** (`:150-158`, по строке на `DISPLAY1`/`DISPLAY2`, `SDR_WHITE` = 80.00 нит). Значит
+> `r.AllowHDR=0` / `ECVF_ReadOnly` **на этой машине не стоит ничего**: HDR-цели нет, калибровать
+> в HDR нечего, и SDR-фолбэк правильный.
+> **История провала, сохранённая как retraction:** ~~инструкция утверждала «оба панеля на уровне
+> EDID сообщают HDR unsupported», а я этого подтвердить не смог — WMI
+> `WmiMonitorDescriptorMethods.Descriptor` вернул `NO DESCRIPTOR` на обоих, сырой EDID через WMI
+> не читается… LG-панель я исключить не могу~~ — **это была не «неизвестность», а сломанный
+> инструмент:** WMI не отдаёт EDID, а `DisplayConfigGetDeviceInfo` отдаёт, и отдаёт `0`. Урок
+> тот же, что в §1.2 и §7.7: **нулевой/пустой ответ инструмента — это свойство инструмента, пока
+> обратное не доказано.**
 
 План: `Research/hdr_execution_plan.md` (todo #14).
 
@@ -1477,7 +1633,16 @@ A 420x300 patch in 1280x720 is 13.7%. PNG at E:/GNight/Saved/shots/gn_calib_scre
 > раздела отвечала на вопрос «что настроено?». Правильный вопрос — **«что на этом движке
 > вообще возможно?»** — и он даёт три закрытых ответа, которые больше не нужно переоткрывать.
 
-### 6.1 Три вещи, которых UE 5.8.3 не умеет (закрыто, не TODO)
+### 6.1 Три вещи, которых движок не умеет (закрыто, не TODO)
+
+> 🚨 **ПРАВКА 2026-12-09: заголовок читал «UE 5.8.3» — это эпоха; проект на 5.9
+> (`E:\fortnite\UE_5.9`, CL 60738873).** Три ответа ниже перемерены на **5.9**:
+> `EAudioSpeakers` (`E:\fortnite\UE_5.9\Engine\Source\Runtime\Engine\Public\Audio\AudioSpeakers.h:5-15`)
+> по-прежнему имеет **8** именованных членов + `SPEAKER_Count` и **ни одного верхнего канала** —
+> то есть **7.1 вывод поддерживается и на 5.9**, и вывод «7.1.4 недостижим из-за микшера, а не
+> из-за движка» остаётся в силе. `SafeAudioMaxChannels=32` живёт на
+> **`Config/DefaultEngine.ini:27`** (не `:26` — файл вырос; прежние `:620`/`:654` в других
+> таблицах относились к quality-секции и мертвы).
 
 | Невозможно | Доказательство | Что это значит для нас |
 |---|---|---|
@@ -1492,7 +1657,7 @@ A 420x300 patch in 1280x720 is 13.7%. PNG at E:/GNight/Saved/shots/gn_calib_scre
 
 ### 6.2 `AudioMaxChannels=32` — 🚨 **вывод «RETRACTED, закрыто, не трогать» САМ ОТОЗВАН 2026-10-01**
 
-`DefaultEngine.ini:26` = `AudioMaxChannels=32`, и 32 — правильно. Это **лимит одновременных
+`DefaultEngine.ini:27` = `AudioMaxChannels=32`, и 32 — правильно. Это **лимит одновременных
 голосов**, а не раскладка каналов: `WindowsTargetSettings.h:96-99` — *«The max number of channels
 (**voices**) to limit for this platform»*, `AudioMixerTypes.h:73` — *«(simultaneous voices)»*.
 
@@ -1578,7 +1743,7 @@ Audio требует 2-канального выхода**, а **мультик�
 | Строка | Значение | Проверено |
 |---|---|---|
 | `:23` `AudioSampleRate` | 48000 | ✅ |
-| `:26` `AudioMaxChannels` | **32** — лимит голосов, см. §6.2 | 🚨 **НЕ «✅ в порядке», а ПЕРЕКРЫТО до 2026-10-01.** Пока `:620 MaxChannels=8` перекрывал платформенные 32, живой потолок был **8** голосов против **20**, которые планирует `GNAudioDirector`, а отбрасывание шло **без строки в лог** (`AudioDevice.cpp:4286-4287`). Исправлено коммитом `2249ad2` |
+| `:27` `AudioMaxChannels` (было `:26`) | **32** — лимит голосов, см. §6.2 | 🚨 **НЕ «✅ в порядке», а ПЕРЕКРЫТО до 2026-10-01.** Пока quality-строка (`:680` теперь, `:620` тогда) держала `MaxChannels=8`, живой потолок был **8** голосов против **20**, которые планирует `GNAudioDirector`, а отбрасывание шло **без строки в лог** (`AudioDevice.cpp:4286-4287`). Исправлено коммитом `2249ad2`; теперь `:680` тоже `MaxChannels=32` |
 | `:28` `SpatializationPlugin` | `Resonance Audio` | ✅ |
 | `:30` `ReverbPlugin` | `Resonance Audio` | ✅ |
 | `:31` `OcclusionPlugin` | `Built-in Occlusion` | ✅ |
@@ -1701,9 +1866,12 @@ Adjustment` на −60 dB сдвинул рендер на **−60.21 dB** в п
    в сборку». На пути воспроизведения лежат **VoxCPM2, Apache-2.0**, 43 рендера + одна
    процедурная (`grandpa_01_ru`: шипящий «Тс-с-с» — это не слово, и TTS произносит его словом).
    Источник строк: `Audio/Voice/PACK_PROVENANCE.md`.
-   **Что остаётся в статусе «не чисто»:** `Audio\Voice\silero_backup\` — третий, самый старый
+   **Что остаётся в статусе «не чисто»:** `Audio\Archive\silero_backup\` — третий, самый старый
    пакет, **CC BY-NC-SA 4.0** (атрибуция + share-alike) и ни одного файла, байт-в-байт
    совпадающего с XTTS или VoxCPM2. Он не играет; решение по нему не принято.
+   ⚠ **ПРАВКА 2026-12-09: путь был `Audio\Voice\silero_backup\` — каталог оттуда УБРАН.**
+   Перемерено этой сессией: `Audio\Voice\silero_backup` не существует, `Audio\Archive\silero_backup\`
+   — **44 файла на диске, все 44 tracked, `git status` чист** (`ls` + `git ls-files | wc -l`).
    ⚠ **Переключатель языка RU/EN в движке `UNVERIFIED`** (§6.6).
 3. **Провенанс трёх дождевых FLAC не подтверждён.** В `VORBIS_COMMENT` только строка вендора
    libFLAC. Статус **REPLACE**. Старое перечисление «radio aporee CC BY-NC 3.0 / CC BY-SA 3.0 / PD»
@@ -1767,8 +1935,9 @@ Adjustment` на −60 dB сдвинул рендер на **−60.21 dB** в п
 > **Правка 2026-09-29:** пункт 1 закрыт — голос теперь VoxCPM2/Apache-2.0. История сохранена.
 
 1. ~~**Голос — CPML, non-commercial.**~~ → **§6.7 п.2, закрыто 29.09.** На диске и в движке
-   **VoxCPM2, Apache-2.0, коммерчески чисто**; XTTS архивирован. Оговорка про `silero_backup\`
-   (CC BY-NC-SA 4.0, третий неигровой пакет) остаётся в §6.7 п.2.
+   **VoxCPM2, Apache-2.0, коммерчески чисто**; XTTS архивирован. Оговорка про
+   `Audio\Archive\silero_backup\` (CC BY-NC-SA 4.0, третий неигровой пакет, **44 tracked файла**;
+   путь перемерен 2026-12-09) остаётся в §6.7 п.2.
 2. ~~**Провенанс трёх дождевых FLAC — НЕ подтверждён.**~~ → **§6.7 п.3.** Без изменений.
 3. **Отсутствуют полностью:** ветер, 25 групп шагов, слой шёпота, stingers. Спека закупки —
    `.tools/audio/SFX_SOURCING_PLAN.md`.
@@ -1944,24 +2113,39 @@ Free ≠ redistributable, и в случае Fab ещё и login-gated.
 
 Полный провенанс и реестр UNVERIFIED: `Research/megascans_asset_list.md` §9 и §11.
 
-### 7.7 🚧 Материалы уровней — ambientCG CC0, один честно помеченный плейсхолдер, и **вердикт по слотам не получен**
+### 7.7 ✅ Материалы уровней — ambientCG CC0, один честно помеченный плейсхолдер, и **вердикт по слотам ПОЛУЧЕН (47/47, `mode=REAL`)**
 
-> 🚨 **ПРАВКА 2026-09-30 — ЗАГоловОК БЫЛ НЕВЕРЕН, И ЭТО ВАЖНЕЕ САМОГО РАЗДЕЛА.** Здесь стояло
+> ✅ **ПРАВКА 2026-12-09 — ВЕРДИКТ ПО СЛОТАМ ЕСТЬ, И ОН ЗЕЛЁНЫЙ. Прошлая редакция этого
+> заголовка («вердикт по слотам не получен») была верна для своего горизонта 2026-10-05 и теперь
+> `superseded`.** Реальный редакторный прогон состоялся 2026-12-08 (лейн w17 materials):
+> `_staging/roadmap/materials/logs/ingest_real_20261208-091211Z.log.copy:6483`
+> `stage 5: 47/47 meshes repointed, 0 left unfilled`; `:6597` `slots on a /Engine/ material : 0
+> (none)`; `:7232` `INGEST_LEVEL_MATERIALS VERDICT: PASS mode=REAL exit=0 failures=0 unfilled=0
+> engine_slots=0`. Слот-дамп следом — `…/slot_dump_20261208-091211Z.log.copy:4525`
+> `SLOT_DUMP VERDICT: PASS levels=4/4 mesh_assets=48 pipeline=47/47 actor_slots=762 engine=45
+> null=176 mismatch=0 unreadable=0 problems=0`. **Ни один слот пайплайна не остался на
+> `WorldGridMaterial`.** ⚠ **Два остатка, оба про актёрские override'ы и оба не про пайплайн:**
+> `affected_mismatch=3` (три актёрских override, предшествовавших прогону — это шипящийся вид,
+> `StaticMeshActor_37/55/56`) и `affected_engine=6` (шесть слотов kit-пропов Poly Haven вне
+> инвентаря, всё ещё на `WorldGridMaterial`); из-за них `run_real.ps1` сам выходит 1
+> (`ingest=PASS dump=PASS conformance=NOT-YET`), хотя оба измеряющих гейта зелёные
+> (`_staging/roadmap/w17_materials_receipt.md` §3-§7). ⚠ **V5.5-гейт глазами не прогонялся** —
+> до/после кадров нет.
+>
+> 🚨 **История, сохранённая как retraction (2026-09-30).** Здесь стояло
 > «✅ … 39/39 слотов сняты с `WorldGridMaterial`» со ссылкой на «финальную строку отчёта».
-> **Проверено 30.09: этого подтверждения на диске нет.**
-> ① Сам файл — `_staging\build\level_materials_report.txt` — содержит **693 строки, а не 838**,
-> и mtime у него **29.09 10:38:09**, а не 04:53. ② Его **собственная финальная строка** гласит:
-> `INGEST_LEVEL_MATERIALS VERDICT: PASS  mode=DRY exit=0 failures=0 unfilled=0 engine_slots=0
-> -- dry run: 0 warning(s), 0 failures; no slot verdict (stages 5/5b need the editor)`.
-> То есть это **`mode=DRY`, и он прямо говорит, что вердикта по слотам не даёт** — стадии 5 и 5b
-> требуют редактора. ③ Единственный редакторный `--real` прогон на диске
-> (`build_round4_logpython.txt`, mtime 29.09 07:53:55) закончился
-> **`:906 FAIL stage 5 had 3 failures`** при **`:905 stage 5: 31/34 meshes repointed`** и
-> **`:941 REAL RUN COMPLETE -- 19.9 s, 0 warnings, 4 failures`**; три отказа — отсутствующая
-> геометрия `SM_Tower_Ground` `:871`, `SM_Tower_ShaftShell` `:874`, `SM_Home_Ground` `:886`.
-> **Вывод: «39/39» — цифра из строки, которой в отчёте нет, и она остаётся `UNVERIFIED`.**
-> Всё остальное в этом разделе — **лицензии, наборы, байты, рецепты — остаётся в силе**, потому
-> что это данные, а не вердикт.
+> **На 30.09 этого подтверждения на диске не было:** ① сам файл
+> `_staging\build\level_materials_report.txt` содержал **693 строки, а не 838**, mtime 29.09
+> 10:38:09; ② его финальная строка гласила `mode=DRY … no slot verdict (stages 5/5b need the
+> editor)`; ③ единственный редакторный `--real` прогон на диске (`build_round4_logpython.txt`)
+> кончился `:906 FAIL stage 5 had 3 failures` при `:905 stage 5: 31/34 meshes repointed`.
+> **Тогда «39/39» было `UNVERIFIED`.** ⛔ **А 2026-12-08 провал повторился по другой причине и был
+> закрыт по-настоящему:** dry-preflight нашёл **13 живых `SM_Tower_*` мешей без строки материала**
+> (`dry_preflight_20261208-055534Z.log:155-168`, `:681` `0 warnings, 13 failures`) — их добавили в
+> ASSIGN-таблицы (47 мешей / 69 актёр-слотов), после чего preflight прочитал
+> `47 SM_*.obj on disk, 47 in the tables` (`dry_preflight_20261208-091213Z.log:168`) и прогон
+> прошёл. **Данные о лицензиях, наборах, байтах и рецептах ниже остаются в силе** — это данные,
+> а не тот вердикт.
 
 **Что скачано и откуда.** 7 наборов ambientCG в `E:\GNight\_staging\downloads\ambientcg\materials\`,
 каждый — zip `1K-JPG`, каждый **проверен по размеру и CRC** (`ZipFile.testzip()`):
@@ -2000,7 +2184,12 @@ perform the assets, even for commercial purposes, all without asking permission.
 39 актёр-слотов (21 на башне, 18 на доме), все 31 получили `set_material(0, …)`, «финальная строка
 отчёта: *«39 actor-slots now read a real material, from 31 set_material calls. … No slot was left
 on WorldGridMaterial.»*». 🚨 **Такой строки в отчёте на диске нет** — см. врезку выше: файл
-заканчивается `mode=DRY … no slot verdict`. **Что перепроверяемо на 30.09:** ассеты назначения
+заканчивается `mode=DRY … no slot verdict`. ✅ **ПРАВКА 2026-12-09: вопрос «назначены ли» СНЯТ —
+назначены, `47/47`, `mode=REAL exit=0`** (`_staging/roadmap/materials/logs/ingest_real_20261208-091211Z.log.copy:6483`/`:7232`);
+⚠ **остаётся только (б)** — но ответ на него теперь тоже есть: slot dump читает **и меши, и
+актёров** отдельно (`mesh_assets=48 pipeline=47/47 actor_slots=762 … mismatch=0`), а
+`affected_mismatch=3` — это ровно три **актёрских** override, которые старше прогона.
+**Что перепроверяемо на 30.09:** ассеты назначения
 действительно существуют и импортированы — `Content\Art\LevelMats\` = **26** `.uasset` в корне
 плюс **27** текстур в семи подпапках `T/<набор>/`, то есть **53 файла** вместо «18 материалов +
 7 инстансов + 1 MPC». ⚠ **Что осталось `UNVERIFIED`: (а) назначены ли они именно тем 39 слотам,
@@ -2254,18 +2443,33 @@ AF-mip-смаз. Все четыре — бесплатные настройки
 - ✅ **~~Получить provenance для `antag.png`~~ — ЗАКРЫТО 2026-12-08:** владелец постановил «сгенерирован (AI)», блокер снят (§7.4)
 - ⚠ **Решить, один бесплатный аккаунт Sketchfab давать или нет** — пять CC BY берёз существуют,
   анонимная загрузка отдаёт 401, и это решение **LO**, не агента (§7.6)
-- 🚨 **ПРИОРИТЕТ 1 (новый, 30.09): доделать бейк навмеша на `L_TowerNight` и `L_HomeDawn`.**
-  Это **единственный технический блокер, который мешает этим двум уровням стать играбельными**,
-  и он не виден в логе: `DefaultEngine.ini:774-778` — Park 3 строки бейка, Factory 2,
-  **Tower 0, Home 0**; причина названа (`bForceRebuildOnLoad` отсутствует в их пакетах), фикс в
-  конфиге уже написан (`DefaultEngine.ini:848`; 🚨 ПРАВКА 2026-10-05 — было `:814`), осталось применить к пакетам и перезапечь.
-  **Пока этого нет, «4 уровня» — это четыре файла, а не четыре уровня.**
+- ⛔ **«ПРИОРИТЕТ 1 (30.09): доделать бейк навмеша на `L_TowerNight` и `L_HomeDawn`» — ОТОЗВАНО, оба пекут.**
+  ~~«Park 3 строки бейка, Factory 2, Tower 0, Home 0»~~ — это была картина 2026-09-29, и она
+  опровергнута более поздними квитанциями (retraction в самом конфиге, `Config/DefaultEngine.ini:881-899`).
+  **Tower:** `_staging/pie_L_TowerNight.log:3218` `RebuildAll building NavData:  Name Default class
+  /Script/NavigationSystem.RecastNavMesh agent radius 44.0.`, причём лог регистрирует это мир как
+  `L_TowerNight` на `:3215` (**не** `:2907` — та запечка принадлежит `L_ParkNight`, зарегистрированному
+  на `:2903`). **Home:** `_staging/homecol_final4.json:10` `HOME 21x21@400 tested=441 on_mesh=418
+  … z=[0.0..260.0]` — 418/441 на меше (прогон 5.8-эпохи, о чём сам JSON пишет на `:3`).
+  Фикс `bForceRebuildOnLoad=True` стоит в конфиге и **применён** — `Config/DefaultEngine.ini:929`
+  (файл 979 строк; ⛔ прежние указатели `:848`, `:814` и блок `:774-778`, который теперь занят
+  `HardwareTargeting`, — все три мертвы).
+  ✅ **И 2026-12-07 всё четыре уровня обмерены живой 5.9-сессией** (`_staging/roadmap/w10a/w10a_editor.log`):
+  Park `:3696` `baseline on_mesh=441/441 islands(one_step)=1->441 z=[20.0..290.0]`, **Tower `:4199`
+  `bounds on_mesh=441/441 islands(one_step)=1->441 z=[-20.0..-20.0]`**, Home `:4231`
+  `baseline on_mesh=418/441 islands(one_step)=1->418 z=[0.0..260.0]`; live agent на всех трёх
+  `radius=44.0 height=196.0 (authored 44/196, cfg line 977)` (`:3694`/`:4198`/`:4230`).
+  ⚠ **`z=[-20.0..-20.0]` у Tower — одна плоскость, а не объём:** сетка легла на один z, поэтому
+  **вертикальное покрытие башни этим замером не доказано**, хотя «печёт ли» и «один ли остров» —
+  доказаны. Это честная граница квитанции, а не `UNVERIFIED` на всё.
 - ~~Построить `L_TowerNight` и `L_HomeDawn`~~ → ✅ **карты существуют** (30.09: **156 333 Б** и
   **145 245 Б**, mtime 29.09 21:06:52), геометрия готова и перегенерирована (**13** `.obj` башни +
   **18** дома = 31), и ⚠ **геометрия тем более доехала до `Content/`**: `Content\Art\Tower` = 18
-  `.uasset`, `Content\Art\Home` = 20. ⛔ **«Материалы назначены, 39/39 слотов» — снято, подтверждения
-  нет** (§7.7: отчёт — `mode=DRY`, он сам пишет `no slot verdict`). Осталось: **закрыть слоты
-  реальным прогоном**, **открыть оба, снять кадры, подписать глазами** — и доделать содержимое:
+  `.uasset`, `Content\Art\Home` = 20. ✅ **ПРАВКА 2026-12-09: «материалы назначены» БОЛЬШЕ НЕ
+  ВОПРОС — реальный прогон дал `47/47` и `0` слотов на `/Engine/`, `VERDICT: PASS mode=REAL
+  exit=0`** (`_staging/roadmap/materials/logs/ingest_real_20261208-091211Z.log.copy:6483`/`:7232`).
+  ⛔ ~~«39/39 слотов, подтверждения нет»~~ — снято, это была `mode=DRY`-квитанция. Осталось:
+  **открыть оба, снять кадры, подписать глазами** — и доделать содержимое:
   у башни **нет слоя пропов** (спека просит 82 `StaticMeshActor` из 22 новых мешей, на диске 13
   структурных OBJ — не хватает **61 актора**, `BUILD_TOWER_HOME.md` §5 T6), а дом — это **одна
   комната 1560×800 см с двором и колодцем, а не восемь зон H0…H7** (H1: перегородок, кухни, санузла,
@@ -2292,11 +2496,7 @@ AF-mip-смаз. Все четыре — бесплатные настройки
   (`_staging/testrun_w99e1_nullrhi.log.copy:7120`), но живой RHI-прогон остаётся отдельным.
   ⚠ И рядом осталась мёртвая строка `r.Shadow.Virtual.ResolutionLevel=2`
   (`DefaultEngine.ini:408`) — её убрать.
-- **Пересобрать `GN_Grandpa_PhysicsAsset`:** в ассете **2 тела** (`pelvis`, `spine_03`, оба
-  `KSphylElem`) на 24 кости — нет головы, рук, ног; ткань не на что опираться, конечности не
-  сталкиваются (`_staging/build/PHYSICS_REBUILD.md:40-46`, §5 — порядок запуска). ⚠ И даже 11
-  идеальных тел **не остановят игрока**: `CharacterMesh` = `QueryOnly`, а `Pawn` игнорирует `Pawn`,
-  поэтому нужен отдельный профиль `GN_Endoskeleton` в `Config/` — это правка конфига, не ассета
+- ✅ **СДЕЛАНО 2026-12-09 (w18 E4) — `GN_Grandpa_v43_PhysicsAsset` пересобран: 18 тел / 17 констрейнтов, readback PASS.** `Content/GN_Character/GN_Grandpa_v43_PhysicsAsset.uasset`, **32 699 Б**, в git; `READBACK PASS bodies=18 constraints=17 qap=18 nc=0 neck=present` (`_staging/roadmap/w18/logs/w18_e4_readback_20261209-095018Z.log.copy:2833`), `RESULT rc=0 READBACK-PASS` (`:2836`); цепь `ROSTER bodies=15 → APPLY → shaped=18 → VERIFY PASS` (`_staging/roadmap/w18/w18_wave_receipt.md` §E4). Пересобран **не в старом ассете**: `GN_Grandpa_PhysicsAsset` (5 183 Б, `pelvis` + `spine_03`, `SkeletalBodySetup` ×2 — перемерено этой сессией) остался нетронутым, а `GN_Grandpa_v43.uasset` ссылается именно на **v43**-ассет (байт-скан меша: 4 вхождения `GN_Grandpa_v43_PhysicsAsset`, в т.ч. `PhysicsAsset'/Game/GN_Character/GN_Grandpa_v43_PhysicsAsset.GN_Grandpa_v43_PhysicsAsset'`). **История (снято):** ~~«в ассете 2 тела на 24 кости — нет головы, рук, ног… пересобрать»~~; ~~«даже 11 идеальных тел не остановят игрока»~~ — тел теперь **18**. ⛔ **Что остаётся и это НЕ ассет:** секции `[/Script/Engine.CollisionProfile]` в `DefaultEngine.ini` нет (0 `+Profiles`), `CharacterMesh` = `QueryOnly` и игнорирует `Pawn` — нужен профиль `GN_Endoskeleton` в `Config/`
 - 🚧 **Доделать 3 катсцены и 2 погони** (`GDD.md` §11-12) — ⛔ **ПРАВКА 2026-12-07: привязка камеры БОЛЬШЕ НЕ БЛОКЕР.** Три level-sequence созданы (`CS_01_Gate`, `CS_02_Factory`, `CS_03_Dawn`), event-дорожки заведены, и **cut-треки существуют и привязаны**: `_staging/testrun_w99w5_nullrhi.log:4483-4486` — `cut_tracks=1` у всех трёх, `sections=3 bound=3`; тест `NightWithGrandpa.Cutscene.CameraCutsAreBound` — Success (`:4481`). **Остаётся:** проверить кадрирование в PIE и решить судьбу двух погонь (`docs/ROADMAP.md` §4). Историческая запись (не действует): ~~`binding_count 0` у всех трёх — камера не привязана, `camera_binding_id` требует `FMovieSceneObjectBindingID`; погони не начаты~~.
 - Получить DLSS Frame Generation (нужен Ada/Blackwell; на этом железе недостижимо) и проверить, что строка меню соответствует `r.TemporalAA.Upscaler=1` (обоснование — `DefaultEngine.ini:410-414`)
 - ⚠ **Добавить строку NIS** — плагин установлен, нужен один вызов `UPNISLibrary`; это единственный
@@ -2340,7 +2540,7 @@ AF-mip-смаз. Все четыре — бесплатные настройки
 | **`_staging/build/patrol_measurement.txt`** | ⚠ **Не доказательство дефекта, а его имитация:** 240 сэмплов, все `err_ctrl: "no controller"`, все диапазоны 0.0 — и **сам файл предупреждает** `WORLD DOES NOT TICK` / `INCONCLUSIVE` / `Any 'x range = 0' produced that way is an ARTIFACT of the measurement`. Урок об измерении |
 | **`Config/DefaultEngine.ini:774-778`** | 🚨 **Открытый дефект №1:** Tower и Home не пекут навмеш (0 строк бейка). Причина и фикс названы там же, фикс на `:848` (🚨 **ПРАВКА 2026-10-05: было `:814`**) |
 | `Research/buildreport_gap_2026-09-29.md` | Построчный разбор «что `BUILD_REPORT.md` говорит и что на диске», 12 outcome, план правок |
-| `Research/bpthreat_anim_2026-09-29.md` | ✅ **был верен: он не видел `threat nav projection FAILED` (эта строка не существует), но видел `Timeout … threatState=Wander`.** Прогон 30.09 `NightWithGrandpa-backup-2026.09.29-16.24.46.log` показал `cause=ok`, `move=Moving`, 30 успешных move-request, `nav_stall_report.txt` 1 581 см хода. ⛔⛔ **ПРЕЖНЯЯ ПРИПИСКА «`L_TowerNight` и `L_HomeDawn` не пекут навмеш вообще» РАЗДЕЛИЛАСЬ 2026-10-01, И ДЛЯ HOME ОНА ЛОЖНА:** Home печёт — 418/441 точек сетки на z=0.0 при парковом контроле 441/441 (`homecol_final4.json:10`); прежний `no-polygon-within-max-ladder-extent` был артефактом `query_extent=(0,0,0)` плюс измерения на лестнице, которой в Home нет. **Tower остаётся `UNVERIFIED` в обе стороны:** записанная полоса запечки `z 280..2210` противоречит полу `z 0`. `known-false-claims.md` §40 |
+| `Research/bpthreat_anim_2026-09-29.md` | ✅ **был верен: он не видел `threat nav projection FAILED` (эта строка не существует), но видел `Timeout … threatState=Wander`.** Прогон 30.09 `NightWithGrandpa-backup-2026.09.29-16.24.46.log` показал `cause=ok`, `move=Moving`, 30 успешных move-request, `nav_stall_report.txt` 1 581 см хода. ⛔⛔ **ПРЕЖНЯЯ ПРИПИСКА «`L_TowerNight` и `L_HomeDawn` не пекут навмеш вообще» РАЗДЕЛИЛАСЬ 2026-10-01, И ДЛЯ HOME ОНА ЛОЖНА:** Home печёт — 418/441 точек сетки на z=0.0 при парковом контроле 441/441 (`homecol_final4.json:10`); прежний `no-polygon-within-max-ladder-extent` был артефактом `query_extent=(0,0,0)` плюс измерения на лестнице, которой в Home нет. ✅ **ПРАВКА 2026-12-09: Tower тоже измерен — 441/441 на меше, `islands(one_step)=1->441`, live agent 44/196** (`_staging/roadmap/w10a/w10a_editor.log:4199`; парк `:3696`, дом `:4231`), ⚠ `z=[-20.0..-20.0]` = одна плоскость, вертикальное покрытие не доказано. Прежнее «Tower остаётся `UNVERIFIED` в обе стороны» (записанная полоса `z 280..2210` против пола `z 0`) — **superseded**. `known-false-claims.md` §40 |
 | `Research/citation_sweep_round2_2026-09-29.md` | **Инвентарь 223 неверных цитат в дереве** (110 past-EOF, 52 wrong-by-replacement, 16 wrong-content, 13 phantom, 32 valid) + наблюдение, что живой лог **перезаписывается под своим же именем**. Предшественник этого прохода |
 | **`Research/citation_repair_2026-09-30.md`** | 🚨 **Отчёт этого прохода:** что перепроверено построчно, что помечено `UNVERIFIED`, что оказалось фикцией (`cause=both-on-navmesh-but-no-path` — 0 совпадений в 15 логах) и какие числа README были неверны. **Читать, прежде чем цитировать этот файл** |
 | `Research/cutscene_binding_rootcause_2026-09-29.md` | ⛔ **Устарел на HEAD (2026-12-07): cut-треки существуют и привязаны — см. §1.3 строка 16.** Историческое содержимое: три катсцены существуют, но `binding_count 0`, потому что `MovieSceneObjectBindingID` требует структуру, а скрипт передаёт `Guid`; `.uasset` побайтово не меняются при «успешном» прогоне |

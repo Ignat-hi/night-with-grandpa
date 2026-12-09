@@ -22,7 +22,7 @@ PATHS = {
     "voxcpm2": r"E:\GNight\Audio\Voice_Upgrade\voxcpm2\grandpa_01_ru.wav",
     "chatterbox": r"E:\GNight\Audio\Voice_Upgrade\chatterbox\grandpa_01_ru.wav",
     "procedural (no TTS)": r"E:\GNight\Audio\Voice_Upgrade\procedural\grandpa_01_ru.wav",
-    "silero ref (grandpa_04_ru)": r"E:\GNight\Audio\Voice\silero_backup\grandpa_04_ru.wav",
+    "silero ref (grandpa_04_ru)": r"E:\GNight\Audio\Archive\silero_backup\grandpa_04_ru.wav",
 }
 
 

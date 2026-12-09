@@ -14,6 +14,12 @@
 
 #include "GNDifficultyProfile.h"
 
+// UWorld::RemovePIEPrefix and UWorld::GetMapName, both used by SceneFromMapName.
+// World.h is an Engine header the module already links against; this adds no
+// module dependency, and the include is here rather than in the header so the
+// data table itself stays a leaf.
+#include "Engine/World.h"
+
 namespace GNDifficultyRows
 {
 	/**
@@ -267,6 +273,51 @@ EGNDifficulty UGNDifficultyProfile::GetDefaultDifficulty()
 {
 	// Normal because Normal reproduces the shipped night exactly (header).
 	return EGNDifficulty::Normal;
+}
+
+EGNSceneId UGNDifficultyProfile::SceneFromMapName(const FString& MapName)
+{
+	// Two normalisations, both load-bearing:
+	//
+	//   1. RemovePIEPrefix — in PIE a world's map name is "UEDPIE_0_L_ParkNight"
+	//      (World.h:4457 declares the helper; UWorld::GetMapName at World.h:3014
+	//      returns the streaming-prefixed name). It matches none of the four
+	//      literals below and would silently resolve every PIE run to Park.
+	//   2. The "/Game/.../L_ParkNight.L_ParkNight" package form — a caller that
+	//      passes a package path rather than a clean map name must not fall
+	//      through to the Park default by accident, because that would be the
+	//      right answer for the wrong reason and the wrong one for the other
+	//      three levels. Take the segment after the last '/', then the part
+	//      before the first '.', which is the object name in both forms.
+	const FString Clean = UWorld::RemovePIEPrefix(MapName);
+
+	FString Leaf = Clean;
+	int32 SlashIndex = INDEX_NONE;
+	if (Clean.FindLastChar(TEXT('/'), SlashIndex))
+	{
+		Leaf = Clean.Mid(SlashIndex + 1);
+	}
+	int32 DotIndex = INDEX_NONE;
+	if (Leaf.FindChar(TEXT('.'), DotIndex))
+	{
+		Leaf = Leaf.Left(DotIndex);
+	}
+
+	if (Leaf.Equals(TEXT("L_FactoryNight"), ESearchCase::IgnoreCase))
+	{
+		return EGNSceneId::FactoryNight;
+	}
+	if (Leaf.Equals(TEXT("L_TowerNight"), ESearchCase::IgnoreCase))
+	{
+		return EGNSceneId::TowerNight;
+	}
+	if (Leaf.Equals(TEXT("L_HomeDawn"), ESearchCase::IgnoreCase))
+	{
+		return EGNSceneId::HomeDawn;
+	}
+	// L_ParkNight, and anything unknown, resolves to the Park row — the identity
+	// row, so an unrecognised level is the shipped night rather than a guess.
+	return EGNSceneId::ParkNight;
 }
 
 const FGNDifficultyPhaseEscalation& UGNDifficultyProfile::GetPhaseEscalationRef(EGNSceneId Scene)

@@ -17,7 +17,7 @@ import soundfile as sf
 import librosa
 
 SR = 48000
-BAK = r"E:\GNight\Audio\Voice\silero_backup"
+BAK = r"E:\GNight\Audio\Archive\silero_backup"
 PACKS = {
     "xtts_v2": r"E:\GNight\Audio\Voice",
     "voxcpm2": r"E:\GNight\Audio\Voice_Upgrade\voxcpm2",

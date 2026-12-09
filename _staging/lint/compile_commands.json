@@ -876,16 +876,34 @@
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicsAssetLibraryTests.cpp.obj"
 	},
 	{
+		"file": "E:/GNight/Source/GrandpaNight/Tests/GNPhysicsProfileTests.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicsProfileTests.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNPhysicsProfileTests.cpp.obj"
+	},
+	{
 		"file": "E:/GNight/Source/GrandpaNight/Tests/GNReflexRowTests.cpp",
 		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNReflexRowTests.cpp.obj.rsp\" ",
 		"directory": "E:/fortnite/UE_5.9/Engine/Source",
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNReflexRowTests.cpp.obj"
 	},
 	{
+		"file": "E:/GNight/Source/GrandpaNight/Tests/GNSpatialDownmixTests.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNSpatialDownmixTests.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNSpatialDownmixTests.cpp.obj"
+	},
+	{
 		"file": "E:/GNight/Source/GrandpaNight/Tests/GNSubtitleTests.cpp",
 		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNSubtitleTests.cpp.obj.rsp\" ",
 		"directory": "E:/fortnite/UE_5.9/Engine/Source",
 		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNSubtitleTests.cpp.obj"
+	},
+	{
+		"file": "E:/GNight/Source/GrandpaNight/Tests/GNSubtitleWidgetTests.cpp",
+		"command": "\"C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe\" @\"E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNSubtitleWidgetTests.cpp.obj.rsp\" ",
+		"directory": "E:/fortnite/UE_5.9/Engine/Source",
+		"output": "E:/GNight/Intermediate/Build/Win64/x64/UnrealEditor/Development/GrandpaNight/GNSubtitleWidgetTests.cpp.obj"
 	},
 	{
 		"file": "E:/GNight/Source/GrandpaNight/Tests/GNTerminalStateTests.cpp",

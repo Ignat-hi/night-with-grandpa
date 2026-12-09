@@ -19,10 +19,13 @@
 //     this header, which already retracts the single-lane claim. 61 clips, not 49.
 //
 //   * "imports nothing into Content/" IS NOW FALSE AND MEASURED SO. Content/Audio
-//     holds 74 .uasset: 49 in SFX/ and 12 in Music/ — those 61 are the imported
-//     audio, and 61 is exactly the figure the director's own registry reports at
-//     runtime (NightWithGrandpa_2.log:3252, `registry=61 clips`) — plus 9
-//     UReverbEffect in Reverb/ and 4 USoundAttenuation in Attenuation/.
+//     holds 85 .uasset (directory count, 2026-12-09): 52 in SFX/ (the 49 SFX
+//     plus the 3 carousel cues) and 12 in Music/ — those 61 audio assets are
+//     exactly the figure the director's own registry reports at runtime
+//     (`registry=61 clips`) — plus 9 UReverbEffect in Reverb/, 4
+//     USoundAttenuation in Attenuation/ and 8 MetaSound (the four `MS_GN_*`
+//     families and the four per-stinger assets authored 2026-12-09). The
+//     earlier "74 .uasset" figure predates the carousel and the MetaSounds.
 //
 // The two facts are NOT in tension, and the distinction is the whole point: the
 // imported assets are there for the EDITOR to reference (the reverb zones, the
@@ -32,13 +35,23 @@
 // misstates what is on disk is how a later reader decides a folder is safe to
 // delete.
 //
-// ⛔ "the MetaSound families" WAS ITSELF THE FICTION, and it has been cut rather
-// than corrected, because it invented a consumer that does not exist. Measured
-// 2026-10-04 against the four `MS_GN_*` assets in Content/Audio/MetaSound/:
-// ZERO of the 11 contract parameters bound, 1 of 6 footstep waves bound, ZERO C++
-// references and ZERO level references. They are ORPHANS. Naming them here as
-// something this header's own paragraph had to account for is what told the next
-// reader they sat on the playback path, and they do not.
+// ⛔ "the MetaSound families" WAS ITSELF THE FICTION, and this paragraph used to
+// cut it rather than correct it, because it invented a consumer that did not
+// exist. Measured 2026-10-04 against the four `MS_GN_*` assets in
+// Content/Audio/MetaSound/: ZERO contract parameters bound, 1 of 6 footstep
+// waves bound, ZERO C++ references and ZERO level references.
+// ✅ CORRECTED AND THEN WIRED — 2026-12-09 (w19). Two things changed and both
+// are recorded here rather than in a receipt only:
+//   * "the 11 contract parameters" was wrong in four documents. The plan
+//     (Research/audio_execution_plan.md:63-68) defines 8 SLOTS / 7 DISTINCT
+//     NAMES — `InThreatState` appears on both the footstep and whisper rows.
+//   * The C++ consumer now EXISTS: PlayMetaSoundFamily, the two call sites
+//     (PlaySurfaceStep's footstep tail, PlayOneShot's stinger routes) and the
+//     pair of pre-Play parameter writers are below. Activation is gated on the
+//     loaded graph declaring the family's contract (see EGNMetaSoundFamily), so
+//     a one-wave passthrough still falls back to the loose-WAV path — the graph
+//     authoring remains EDITOR work and the seam starts using it without a C++
+//     change the moment it lands.
 //
 // ⛔ CONSEQUENCE FOR THE MIX, and it is the same defect class as the retracted
 // bIsUISound note in GNAudioDirector.cpp: reverb reaches a mix through the
@@ -185,6 +198,7 @@
 
 class AActor;
 class UAudioComponent;
+class USoundBase;
 class USoundWaveProcedural;
 
 // LogGNLog — the project's single log category — is declared in GNLog.h
@@ -316,6 +330,68 @@ enum class EGNVoiceRole : uint8
 	Endo,
 	/** The player's own footstep. */
 	Footstep
+};
+
+/**
+ * The four `MS_GN_*` MetaSound families this director can play.
+ *
+ * WIRED 2026-12-09 (w19). The header used to say these four assets were
+ * ORPHANS — "ZERO of the 11 contract parameters bound". The 11 was wrong in
+ * four documents; the plan (Research/audio_execution_plan.md:63-68) defines
+ * 8 SLOTS / 7 DISTINCT NAMES — `InThreatState` appears on both the footstep
+ * and the whisper rows. This enum is the C++ half of the wiring:
+ * PlayMetaSoundFamily plays one of the four and sets the contract parameters
+ * BY NAME before Play(); the two shipping call sites are PlaySurfaceStep's
+ * footstep tail and PlayOneShot's stinger routes.
+ *
+ * ⚠ WHAT IS STILL EDITOR WORK, NOT THIS FILE'S: the graphs themselves. Under
+ * the 2026-12-07 measurement (design_metasound.md §1.1) each asset was a
+ * one-input passthrough with 0 graph inputs. The seam therefore PROBES the
+ * loaded asset — USoundBase::IsParameterValid (SoundBase.h:400), overridden by
+ * UMetaSoundSource to look at its own document's input vertices — and refuses
+ * a family whose graph declares none of that family's contract names. So a
+ * passthrough is never wired into the per-footstep path just to make the word
+ * "orphan" untrue: the footstep and ambience families stay on the loose-WAV
+ * path until their chooser/inputs are authored, and they switch over with no
+ * C++ change the moment they are.
+ *
+ * Asset-gated families: Whisper and Stinger are played through whenever their
+ * asset resolves, because their design IS one asset per stinger (design §3.2)
+ * and `InVariant` is an optional override, not a prerequisite. Their contract
+ * names are still sent when the graph declares them.
+ */
+enum class EGNMetaSoundFamily : uint8
+{
+	/** MS_GN_Footstep — InSurface / InThreatState / InIntensity. */
+	Footstep,
+	/** MS_GN_Whisper — InThreatState / InAggression. */
+	Whisper,
+	/** MS_GN_Stinger — InVariant (optional override). */
+	Stinger,
+	/** MS_GN_Ambience — InStormIntensity / InThreatTension. */
+	Ambience
+};
+
+/**
+ * The values the 8-slot / 7-name contract carries, filled per family by the
+ * call site. A field the family does not use is simply never read.
+ */
+struct FGNMetaSoundParams
+{
+	/** InSurface (Int32): static_cast<int32>(EGNSurface) after the puddle substitution. */
+	int32 Surface = 0;
+	/** InThreatState (Int32): mirrors EGNThreatState (compile-pinned below). */
+	int32 ThreatState = 0;
+	/** InIntensity (Float): crouch 0.0 / walk 0.5 / sprint 1.0. */
+	float Intensity = 0.0f;
+	/** InAggression (Float): the whisper's Charge-state intensity. */
+	float Aggression = 0.0f;
+	/** InVariant (Int32): optional override; INDEX_NONE = do not send. */
+	int32 Variant = INDEX_NONE;
+	/** InStormIntensity (Float): ambience bed — not wired yet (design §3.3). */
+	float StormIntensity = 0.0f;
+	/** InThreatTension (Float): ambience bed — not wired yet (design §3.3). */
+	float ThreatTension = 0.0f;
 };
 
 /**
@@ -728,6 +804,75 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Audio|OneShot")
 	bool PlayEndoOneShot(FName ClipId, const FVector& WorldLocation, float VolumeDb = 0.0f, float Pitch = 1.0f);
+
+	// --- MetaSound seam (w19) ---
+	//
+	// WIRED 2026-12-09 per owner ruling #8 (owner_rulings_2026-12-08.md:
+	// "WIRE them per design_metasound.md, not delete"). This is the C++ half;
+	// the graph authoring is an editor lane. See EGNMetaSoundFamily for why the
+	// footstep/ambience families stay on the loose-WAV path until the graphs
+	// declare their contract, and why the stinger families do not.
+
+	/**
+	 * Plays one MetaSound family on the dry/spatial one-shot ring, with the
+	 * contract parameters applied by name BEFORE Play().
+	 *
+	 * @return false when the family has no usable asset or graph — the caller
+	 *         keeps its existing loose-WAV branch. FALSE IS THE CONTRACT: a
+	 *         missing asset or an unauthored graph must never silence a sound.
+	 */
+	bool PlayMetaSoundFamily(EGNMetaSoundFamily Family, const FGNMetaSoundParams& Params,
+		float VolumeDb, float Pitch, bool bDry2D, const FVector& WorldLocation, float FalloffCm,
+		EGNVoiceRole Role);
+
+	/** The asset name a family resolves to, e.g. `MS_GN_Footstep`. Pure. */
+	static FName MetaSoundAssetName(EGNMetaSoundFamily Family);
+
+	/**
+	 * The family's contract names, verbatim from the plan's own table
+	 * (Research/audio_execution_plan.md:63-68). Across the four families this
+	 * is 8 slots and 7 distinct names; the tests assert that arithmetic.
+	 */
+	static const TArray<FName>& MetaSoundContractNames(EGNMetaSoundFamily Family);
+
+	/**
+	 * Splits a DECLARED name list into the family's contract names that are
+	 * present and those that are missing. Pure — the runtime probe
+	 * (USoundBase::IsParameterValid) and the tests call the same splitter.
+	 */
+	static void SplitMetaSoundContract(EGNMetaSoundFamily Family, const TArray<FName>& Declared,
+		TArray<FName>& OutPresent, TArray<FName>& OutMissing);
+
+	/**
+	 * May a family's MetaSound be played at all, given the contract names its
+	 * graph declares? Pure. Contract-gated families need at least one of their
+	 * own names present; asset-gated families (Whisper, Stinger) are one asset
+	 * per stinger by design and pass regardless.
+	 */
+	static bool IsMetaSoundFamilyUsable(EGNMetaSoundFamily Family, const TArray<FName>& PresentContractNames);
+
+	/** InIntensity for a footstep: crouch 0.0 · walk 0.5 · sprint 1.0. Pure. */
+	static float FootstepMetaSoundIntensity(bool bCrouched, bool bSprinting);
+
+	/**
+	 * The stinger clip -> MetaSound route (design_metasound.md §3.2: one asset
+	 * per stinger, plus the family fallback for the two ids that existed at
+	 * HEAD). Pure; a clip with no route keeps its loose-WAV play.
+	 */
+	static bool MetaSoundRouteForClip(FName ClipId, EGNMetaSoundFamily& OutFamily, FName& OutAssetName);
+
+	/** TEST SEAM: behave as if a family's asset were missing (and re-log once). */
+	void ForceMetaSoundMissingForTesting(EGNMetaSoundFamily Family, bool bForceMissing);
+
+	/**
+	 * TEST SEAM over the loose-WAV parser. The parser is a file-local helper of
+	 * ResolveClip and the only caller reads shipped files, so the D6 guards
+	 * (odd-chunk pad, short fmt payload, BlockAlign) are otherwise unassertable:
+	 * a crafted in-memory WAV is the only way to prove them. Freshness is the
+	 * caller's business — this only forwards.
+	 */
+	static bool ParsePcmWavBytes(const TArray<uint8>& Bytes, TArray<uint8>& OutPcm,
+		int32& OutSampleRate, int32& OutChannels, int32& OutSourceBitDepth);
 
 	// --- Carousel (w20) ---
 
@@ -1291,7 +1436,14 @@ private:
 	/** Re-reads `UGNGameUserSettings::GetMusicLoudnessDb()` and, if it moved,
 	 *  re-levels the playing music voices so a slider takes effect without
 	 *  waiting for the next cue. Called from Tick; a no-op when nothing changed,
-	 *  which is every frame the player is not dragging. */
+	 *  which is every frame the player is not dragging.
+	 *
+	 * THE RING IS PART OF IT (D5, fixed w19): the one-shot ring can hold a
+	 * Music-role voice — a cutscene cue (CS_FINALE_Escape_Dawn is 86 s) or a
+	 * music stinger — and that voice used to keep the level it started with
+	 * while the beds moved, because only MusicChannel was walked. Every live
+	 * Music-role ring slot is re-levelled with the same delta now; no other
+	 * role is, because PlayerRoleTrimDb is zero for them. */
 	void RefreshPlayerMusicTrim();
 
 	/** The per-role part of that trim. Music only: this knob exists to move the
@@ -1300,10 +1452,11 @@ private:
 
 	/**
 	 * Re-aims the voices that are already playing when the mode changes: the
-	 * FILTER and the LEVEL. Only the long ones (three beds + the music bus, plus
-	 * the outgoing voice of each during a crossfade) can still be heard long
-	 * enough for this to matter; a one-shot is under 4 s and gets its transform
-	 * at start.
+	 * FILTER and the LEVEL. The long voices (three beds + the music bus, plus
+	 * the outgoing voice of each during a crossfade) are the ones this was
+	 * built for; since w19 the one-shot ring is walked too, because a playing
+	 * stinger (the jumpscare cue is >5 s) is still audible across a toggle and
+	 * used to be the one live voice population neither re-level path reached.
 	 *
 	 * The level half was missing until w99: the filter was re-aimed but the
 	 * gain, which StartClipOnVoice folds into the start gain, was not, so
@@ -1443,6 +1596,67 @@ private:
 	void HandleWorldCleanup(UWorld* World, bool bSessionEnded, bool bCleanupResources);
 
 	APlayerController* ResolveLocalPlayerController() const;
+
+	// --- MetaSound seam (w19) ---
+
+	/**
+	 * Resolves, probes and caches one asset. Logs AT MOST ONE diagnostic line
+	 * per asset per epoch — a per-footstep parameter warning would be log spam
+	 * at 5 plays a second, which is why the state carries its own flag rather
+	 * than relying on the log category's verbosity.
+	 *
+	 * @return the asset only when the family is usable; nullptr means the
+	 *         caller must take its loose-WAV branch, and that is the normal
+	 *         answer for a family whose graph has not been authored yet.
+	 */
+	USoundBase* GetUsableMetaSound(EGNMetaSoundFamily Family, FName AssetName);
+
+	/**
+	 * The StartClipOnVoice tail for a MetaSound source: same component lifecycle,
+	 * same gain carrier (ear-mode offset + player trim folded in), same
+	 * attenuation and role transform — but SetSound(Asset) + named parameters
+	 * BEFORE Play() instead of a procedural wave + QueueAudio. Parameters set
+	 * before Play are stored on the component's InstanceParameters and copied
+	 * into the start request (AudioComponent.cpp:932), so there is no one-frame
+	 * race; the same flow a Blueprint uses.
+	 *
+	 * Voice.Wave is nulled by construction: PumpVoiceLoop guards on
+	 * `!Voice.bLooped || !Voice.Wave`, and a MetaSound voice is never looped
+	 * through the PCM pump.
+	 */
+	bool StartMetaSoundOnVoice(FGNDirectorVoice& Voice, USoundBase* Asset, EGNMetaSoundFamily Family,
+		const FGNMetaSoundParams& Params, float VolumeDb, float Pitch, bool bDry2D,
+		const FVector& WorldLocation, float FalloffCm, EGNVoiceRole Role);
+
+	/**
+	 * Writes only the contract names the graph declared.
+	 *
+	 * Keyed by ASSET NAME, not family: the per-stinger assets (MS_GN_Stinger_*)
+	 * and their family assets (MS_GN_Whisper / MS_GN_Stinger) are probed
+	 * separately and can declare different inputs, so the present-name list of
+	 * the asset actually being played is the one that decides what is written.
+	 */
+	void ApplyMetaSoundParams(UAudioComponent& Component, FName AssetName,
+		const FGNMetaSoundParams& Params);
+
+	/** Cached resolution/probe result for one asset name. Plain struct: names
+	 *  and flags, no UObject, so it needs no UPROPERTY sweep. */
+	struct FGNMetaSoundAssetState
+	{
+		bool bResolved = false;
+		bool bUsable = false;
+		bool bForcedMissing = false;
+		TArray<FName> PresentNames;
+		TArray<FName> MissingNames;
+	};
+
+	/** Kept alive by this UPROPERTY: a LoadObject'd asset referenced only from
+	 *  a plain pointer would be collected on the next GC. */
+	UPROPERTY(Transient)
+	TMap<FName, TObjectPtr<USoundBase>> MetaSoundAssets;
+
+	/** Keyed by asset name, same keys as MetaSoundAssets. */
+	TMap<FName, FGNMetaSoundAssetState> MetaSoundAssetStates;
 
 	// --- State ---
 

@@ -318,3 +318,49 @@ Key receipt lines:
 
 Git state: `git status --porcelain -- Audio/Voice/` is **empty** — the live manifest and all 44
 WAVs are the committed state, not uncommitted work.
+
+---
+
+## 8. Follow-up — 2026-12-09 (subtitle-hygiene lane, w19)
+
+**Statuses after the fixes; every number below was measured this session.**
+The audit above was written at `b0cb55e`; the corrections it asked for in shipped docs landed
+in `58cd0f6`, so several defects below are already closed at HEAD `820b5bf`.
+
+- **SUB-1 — FIXED.** `Audio/Voice/_regen/` (4 tracked files, 17 745 B total) was **deleted**
+  from the staged folder. Re-measured before deleting: **0 of 44** duration fields match the
+  live manifest; worst ratio **2.803×** (`grandpa_03_ru` 4.278 s vs 1.526 s); `_regen` SRT
+  totals **76.253 s RU / 62.203 s EN** vs live **49.193 / 54.547**; `_regen_report.json`
+  matches the archived XTTS WAVs frame-for-frame (`ignat_01_ru` 178 703 frames = 3.722979 s).
+  Deleted rather than regenerated because the staging directive is recursive with no
+  per-subfolder exclusion (`ProjectPackagingSettings.h:591-615`,
+  `CopyBuildToStagingDirectory.Automation.cs:854/:860`), so a regenerated copy would drift
+  again at the next re-render. The files remain recoverable from git history. Receipt:
+  `_staging/roadmap/w19_subtitle_hygiene_receipt.md`.
+- **SUB-2 — already fixed at HEAD `58cd0f6` (verified).** `Audio/Voice/silero_backup/` is
+  absent from disk and git (0 tracked); `Audio/Archive/silero_backup/` holds 44 tracked WAVs.
+  `PACK_PROVENANCE.md:43` and `TTS_REPORT.md:13-14,33-40,161-163` carry the corrections.
+  Remaining stale path claims are outside this lane's ownership and are listed in the receipt
+  (`AUDIO_SOURCES.md:242-285,523`, `README.md:1856`, `GDD.md:173`,
+  `Source/GrandpaNight/GNVoiceSubsystem.h:10`, and the `Audio/Voice_Upgrade/_ab_data/*.py`
+  hard-coded roots).
+- **SUB-3 — already fixed at HEAD `58cd0f6` (verified).** The header now documents
+  `component=1 playing=1 buffered_bytes=` and explains the `ce1fa9e` rename; the rename itself
+  was re-verified from source (parent of `ce1fa9e`: `audible=%d` on the `voice play` line at
+  `GNVoiceSubsystem.cpp:617`; `ce1fa9e`: `component=%d playing=%d buffered_bytes=%d` at
+  `:666`). This lane re-pointed the one remaining stale pointer in that paragraph
+  (`:662-669, emitted at :670` → `:666-673, emitted at :674`).
+- **SUB-4 — already fixed at HEAD `58cd0f6` (verified).** `GNSubtitleTests.cpp:1041-1047`
+  and `:1085-1089` now state grandpa_04 = 2.360/2.771 and grandma_03 2.039/3.706 = 1.667 s;
+  both re-measured from `Audio/Voice/subtitles.json` this session, and
+  `GNSubtitleWidget.h:83-86` matches.
+- **SUB-5 — the shipped doc is fixed at HEAD `58cd0f6` (verified).** `PACK_PROVENANCE.md:56-67`
+  records 0.000000 s, not 0.50 ms. Independent re-measurement this session: 44/44 WAV headers
+  give `|declared − measured| = 0.000000000 s`. ⛔ Residual: `GNVoiceSubsystem.cpp:640-653`
+  still says "agree to within 0.5 ms … worst |drift_ms| = 0.50" (outside this lane's
+  ownership; handed off).
+- **SUB-6 — already fixed at HEAD `58cd0f6` (verified).** `TTS_REPORT.md:146-154` carries the
+  correction. Independent re-measurement: both live SRTs are 22 blocks, no BOM, totals
+  **RU 49.193 s / EN 54.547 s**.
+
+Note: §5's introduction says "All five are non-runtime" but the table has six rows (SUB-1…SUB-6).

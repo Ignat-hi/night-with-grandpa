@@ -522,17 +522,21 @@ int32 GNMenuLayout::BandsForPage(EGNMenuPage Page, EGNMenuRowBand* Out, int32 Ma
 	// about the product rather than a list a test maintains in parallel and lets
 	// drift. The order below is the order RebuildRows adds the rows in; if one
 	// changes the other has to, and there is only one list to change.
-	EGNMenuRowBand Local[4] = { EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary,
-		EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary };
+	EGNMenuRowBand Local[5] = { EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary,
+		EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary };
 	int32 Count = 0;
 
 	switch (Page)
 	{
 	case EGNMenuPage::MainMenu:
-		// Play, Open Settings, Quit. The session-ending row is last and banded.
+		// Play, Open Settings, Credits, Quit. The session-ending row is last and
+		// banded. Credits sits between the two configuration-ish rows and Quit
+		// rather than beside Play: it is read, not done, and a player running
+		// down the list from Play should not pass a page-turner on the way to
+		// the night.
 		Local[0] = EGNMenuRowBand::Primary;
-		Local[2] = EGNMenuRowBand::Destructive;
-		Count = 3;
+		Local[3] = EGNMenuRowBand::Destructive;
+		Count = 4;
 		break;
 	case EGNMenuPage::PauseMenu:
 		// Resume, Open Settings, Abandon Night. Same shape: one way forward, one
@@ -562,6 +566,12 @@ int32 GNMenuLayout::BandsForPage(EGNMenuPage Page, EGNMenuRowBand* Out, int32 Ma
 		// keys at once, and it is NOT banded Destructive because everything it
 		// does is reversible from the same screen - the destructive band is for
 		// a row that throws away a night or closes the game.
+		Count = 1;
+		break;
+	case EGNMenuPage::Credits:
+		// One row - Back - so one band. Nothing on this page changes anything,
+		// and a gap above Back would read as a warning about leaving a page the
+		// player has simply finished reading.
 		Count = 1;
 		break;
 	}
@@ -762,6 +772,18 @@ FText GNMenuTextForPage(EGNMenuPage Page, EGNMenuLanguage Language, EGNMenuResul
 		// controls, and the largest word on screen should be the thing they asked
 		// for.
 		return GNMenuLocPrivate::Translate(English, TEXT("Управление"), Language);
+	case EGNMenuPage::Credits:
+		// Its own name IS its title, and the ENGLISH IS PASSED EXPLICITLY for the
+		// reason the comment above the label tables gives: EnumText reads
+		// UMETA(DisplayName) only #if WITH_EDITOR and the raw entry name
+		// otherwise. Here the two happen to agree ("Credits"), so this line is
+		// the same word either way - but writing it down is what keeps that a
+		// fact rather than a coincidence.
+		//
+		// "Титры" is the word GDD.md §10/§11 uses for the roll (GDD.md:208,
+		// GDD.md:227), and it is the Russian convention for a credits screen.
+		return GNMenuLocPrivate::Translate(
+			FText::AsCultureInvariant(TEXT("Credits")), TEXT("Титры"), Language);
 	default:
 		// An unknown page from a newer build. Settings is the answer it has
 		// always given, and it is still the least wrong one: a page with a
@@ -778,6 +800,85 @@ FText GNMenuTextForPaused(EGNMenuLanguage Language)
 	// UGNMenuWidget::EyebrowTextForPage.
 	return GNMenuLocPrivate::Translate(
 		NSLOCTEXT("GrandpaNight", "Paused", "Paused"), TEXT("Пауза"), Language);
+}
+
+// ===========================================================================
+// THE CREDITS TABLE
+// ===========================================================================
+//
+// ⛔ EVERY LINE HERE IS A MEASURED FACT ABOUT THE SHIPPED TREE, NOT DECORATION.
+// docs/topic/licensing-and-provenance.md §6.1 measured the shipped tree on
+// 2026-12-08: 672 `.uasset`, "0 Fab assets, 0 third-party-seller assets, 0
+// attribution obligations, 0 DO-NOT-SHIP". So there is no attribution debt to
+// pay here - what a credits screen owes in a tree like this is the TRUTH: the
+// engine, the two CC0 sources, the MIT music model, the tools, and the one
+// AI-generated image the owner ruled on. A studio name, an author, a publisher
+// or a "special thanks" would each be the single invented string in the build,
+// and none is written.
+//
+// The RegisterRow slug is the traceability half, not a label: the test asserts
+// every line carries a unique non-empty one, and
+// `_staging/roadmap/w19_credits_receipt.md` §2 maps each slug to the register's
+// own row and its citation. A line with no register row is a line nobody
+// measured, and it fails the suite rather than shipping.
+//
+// The wording is a PROPOSAL. GDD.md §10/§11 name the roll and specify no
+// wording, so every sentence below is written from the register and flagged for
+// owner sign-off in the receipt.
+const TArray<FGNCreditLine>& GNMenuCreditLines()
+{
+	// Function-local static: one instance, initialised on first use, and the
+	// initialiser is constant - so the table cannot be edited by a caller and
+	// cannot drift between the page and the test.
+	static const TArray<FGNCreditLine> Lines = {
+		// The engine. Customary rather than EULA-required; see receipt §2.
+		{ TEXT("Unreal Engine 5.9 — Epic Games"),
+			TEXT("Unreal Engine 5.9 — Epic Games"),
+			FName(TEXT("engine-ue59")) },
+		// The two CC0 sources: surfaces from ambientCG, models and environment
+		// from Poly Haven. Neither licence requires attribution; both are named
+		// because the player is entitled to know what the place is made of.
+		{ TEXT("Surfaces — ambientCG (CC0 1.0)"),
+			TEXT("Текстуры — ambientCG (CC0 1.0)"),
+			FName(TEXT("ambientcg-cc0")) },
+		{ TEXT("Models and environment — Poly Haven (CC0 1.0)"),
+			TEXT("Модели и окружение — Poly Haven (CC0 1.0)"),
+			FName(TEXT("polyhaven-cc0")) },
+		// The music model's licence is MIT, which DOES carry an attribution
+		// term, so this line is doing real work rather than being polite.
+		{ TEXT("Music — ACE-Step 1.5 (MIT licence)"),
+			TEXT("Музыка — ACE-Step 1.5 (лицензия MIT)"),
+			FName(TEXT("acestep-mit")) },
+		// Own work: 49 SFX generated for the project.
+		{ TEXT("Sound effects — created for this game"),
+			TEXT("Звуковые эффекты — созданы для этой игры"),
+			FName(TEXT("own-sfx")) },
+		// Own work: the endoskeleton, the hero props and all four levels.
+		{ TEXT("Character, props and levels — original work"),
+			TEXT("Персонаж, реквизит и уровни — оригинальная работа"),
+			FName(TEXT("own-meshes")) },
+		// The tool is named, the LICENCE IS NOT CLAIMED: the 44 voice lines are
+		// VoxCPM2, and the real VoxCPM2 licence is unread
+		// (licensing-and-provenance.md:18-24 - the coqui/XTTS-v2 CPML verdict
+		// does not apply to this model). Naming the tool is true; calling it
+		// "licensed" would be a claim nobody has checked. The distribution
+		// decision stays where the register put it: the owner's.
+		{ TEXT("Voice — synthesised with VoxCPM2"),
+			TEXT("Голос — синтезирован в VoxCPM2"),
+			FName(TEXT("voxcpm2-voice")) },
+		// Owner ruling #4, 2026-12-08: the face image is AI-generated, not a
+		// photograph of a real person.
+		{ TEXT("Grandpa's face — AI-generated image"),
+			TEXT("Лицо Деда — изображение, созданное ИИ"),
+			FName(TEXT("antag-ai-face")) },
+		// And the negative half of the §6.1 verdict, stated as the register
+		// states it: no asset-store content is in the build. This is the line
+		// that would have to be deleted first if a Megascans asset ever shipped.
+		{ TEXT("No asset-store content is included"),
+			TEXT("Контент из магазинов ассетов не используется"),
+			FName(TEXT("no-store-content")) },
+	};
+	return Lines;
 }
 
 // ===========================================================================
@@ -838,6 +939,10 @@ static FText GNMenuEnglishLabel(EGNMenuAction Action)
 	// "undo everything on this page" including a rebind the player just made and
 	// likes.
 	case EGNMenuAction::ResetRebinds:		return FText::AsCultureInvariant(TEXT("Reset to Defaults"));
+	// The noun the page is called. Not "Acknowledgements": the row opens a page
+	// titled Credits, and a row that named a different thing than the page it
+	// opens would read as a second destination.
+	case EGNMenuAction::Credits:			return FText::AsCultureInvariant(TEXT("Credits"));
 	case EGNMenuAction::None:
 	default:
 		// Not dead copy: None IS rendered, as the label of a row that has not
@@ -946,6 +1051,10 @@ FText GNMenuTextForAction(EGNMenuAction Action, EGNMenuLanguage Language)
 		return GNMenuLocPrivate::Translate(English, TEXT("Управление"), Language);
 	case EGNMenuAction::ResetRebinds:
 		return GNMenuLocPrivate::Translate(English, TEXT("Сбросить клавиши"), Language);
+	case EGNMenuAction::Credits:
+		// The GDD's own word for the roll: GDD.md:208 and :227 end the finale on
+		// "титры".
+		return GNMenuLocPrivate::Translate(English, TEXT("Титры"), Language);
 	case EGNMenuAction::None:
 	default:
 		return GNMenuLocPrivate::Translate(English, TEXT("Нет"), Language);
@@ -2952,6 +3061,8 @@ void UGNMenuWidget::RebuildRows()
 	ControlsLegendLineCount = 0;
 	ObjectiveLine = FText::GetEmpty();
 	ObjectiveLineCount = 0;
+	CreditsBody.Reset();
+	CreditsLineCount = 0;
 	if (PageBox == nullptr)
 	{
 		return;
@@ -2977,8 +3088,8 @@ void UGNMenuWidget::RebuildRows()
 	// read from GNMenuLayout::BandsForPage and the rows are added in that same
 	// order, and MenuPagesGroupTheDestructiveRow asserts the two agree rather than
 	// asserting a copy of either.
-	EGNMenuRowBand Bands[4] = { EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary,
-		EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary };
+	EGNMenuRowBand Bands[5] = { EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary,
+		EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary };
 	const int32 BandCount = GNMenuLayout::BandsForPage(Page, Bands, UE_ARRAY_COUNT(Bands));
 	auto BandAt = [Bands, BandCount](int32 Index) -> EGNMenuRowBand
 	{
@@ -2991,6 +3102,9 @@ void UGNMenuWidget::RebuildRows()
 	case EGNMenuPage::MainMenu:
 		AddRow(EGNMenuAction::Play, BandAt(Index++));
 		AddRow(EGNMenuAction::OpenSettings, BandAt(Index++));
+		// Between the two configuration-ish rows and Quit: it is read, not done,
+		// and it must not sit on the path from Play to the night.
+		AddRow(EGNMenuAction::Credits, BandAt(Index++));
 		AddRow(EGNMenuAction::Quit, BandAt(Index++));
 		break;
 
@@ -3094,6 +3208,21 @@ void UGNMenuWidget::RebuildRows()
 		// Back LAST on this page as on every other. A player who walked onto a
 		// controls screen and found the exit above eleven rows they did not want
 		// would learn the wrong thing about it.
+		AddRow(EGNMenuAction::Back, EGNMenuRowBand::Secondary);
+		break;
+
+	case EGNMenuPage::Credits:
+		// The credits themselves: heading plus one line per table row, as TEXT
+		// BLOCKS. Not rows, and that is the same rule the legend set - a row is
+		// a button with a value column and a click, none of which a credit line
+		// has, and nine non-selectable rows would be nine focus stops on nine
+		// paragraphs. The page's row count stays ONE, and the test asserts it.
+		AddCreditsSection();
+
+		// Back last, and the only row. Outside any model guard: the credits
+		// table is static, so this page builds the same way with or without a
+		// subsystem - and a page with no way out would be the soft-lock the
+		// w73 fix exists for.
 		AddRow(EGNMenuAction::Back, EGNMenuRowBand::Secondary);
 		break;
 	}
@@ -3243,6 +3372,79 @@ void UGNMenuWidget::AddObjectiveSection()
 		// this page's width, and ObjectiveLineCount prices it as one. A wrap would be a
 		// second line the height arithmetic cannot see, and an under-count is the unsafe
 		// direction on the one page whose height is compared against a frame.
+		Block->SetAutoWrapText(false);
+		if (UVerticalBoxSlot* BlockSlot = PageBox->AddChildToVerticalBox(Block))
+		{
+			BlockSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, GNMenuLayout::LegendBlockPad()));
+			BlockSlot->SetHorizontalAlignment(HAlign_Left);
+			BlockSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+		}
+	}
+}
+
+void UGNMenuWidget::AddCreditsSection()
+{
+	if (PageBox == nullptr || WidgetTree == nullptr)
+	{
+		return;
+	}
+
+	const bool bRussian = (ResolveLanguage() == EGNMenuLanguage::Russian);
+
+	// The heading, announced exactly as the controls legend's is: row-sized type
+	// in the label colour, on the same section gap. A section is not a second
+	// title - the page's own 46px title already says "Credits", and a second
+	// left-aligned line at that size would compete with it.
+	UTextBlock* Heading = WidgetTree->ConstructWidget<UTextBlock>(
+		UTextBlock::StaticClass(), TEXT("GNMenuCreditsHeading"));
+	if (Heading != nullptr)
+	{
+		Heading->SetText(FText::FromString(
+			bRussian ? TEXT("Благодарности") : TEXT("Acknowledgements")));
+		Heading->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Row));
+		Heading->SetColorAndOpacity(FSlateColor(Palette.Label));
+		if (UVerticalBoxSlot* HeadingSlot = PageBox->AddChildToVerticalBox(Heading))
+		{
+			HeadingSlot->SetPadding(FMargin(0.0f,
+				GNMenuLayout::LegendSectionGap(), 0.0f, GNMenuLayout::LegendBlockPad()));
+			HeadingSlot->SetHorizontalAlignment(HAlign_Left);
+			HeadingSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+		}
+		++CreditsLineCount;
+	}
+
+	// ⛔ THE LINES COME FROM THE TABLE, NOT FROM THIS LOOP. Writing them here -
+	// or worse, in two places per language - is the "two sources that drift"
+	// defect this file's label tables already rejected. GNMenuCreditLines() is
+	// the one list; the test compares the rendered block back to it line by
+	// line, so a line added to the table appears on screen with no change here
+	// and a line the page invented would fail the comparison.
+	FString Body;
+	for (const FGNCreditLine& Line : GNMenuCreditLines())
+	{
+		Body += bRussian ? Line.TextRu : Line.TextEn;
+		Body += TEXT("\n");
+		// Counted per line rather than from the table's Num(): the counter feeds
+		// GetContentHeight, and an under-count is the unsafe direction on a page
+		// whose height arithmetic is compared against a frame.
+		++CreditsLineCount;
+	}
+	// No trailing newline: the loop appends one after every line, so the block
+	// would end with an empty line nothing counts. Same fix, same reason, as the
+	// controls legend above.
+	Body.RemoveFromEnd(TEXT("\n"));
+	CreditsBody = Body;
+
+	UTextBlock* Block = WidgetTree->ConstructWidget<UTextBlock>(
+		UTextBlock::StaticClass(), TEXT("GNMenuCreditsBody"));
+	if (Block != nullptr)
+	{
+		Block->SetText(FText::FromString(Body));
+		Block->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Value));
+		Block->SetColorAndOpacity(FSlateColor(Palette.Value));
+		// No wrapping: every line is short, and the line count is what prices
+		// the block - a wrapped line would be a second line the height
+		// arithmetic cannot see, and an under-count is the unsafe direction.
 		Block->SetAutoWrapText(false);
 		if (UVerticalBoxSlot* BlockSlot = PageBox->AddChildToVerticalBox(Block))
 		{
@@ -3565,6 +3767,14 @@ FText UGNMenuWidget::EyebrowTextForPage() const
 		// pixel added above their rows is a pixel taken from the scroll area.
 		return FText::GetEmpty();
 	}
+	if (Page == EGNMenuPage::Credits)
+	{
+		// Nothing, and for a different reason: the eyebrow's job on the two pages
+		// that have one is to say which frame this is (1979 / Paused). A credits
+		// page is not a frame of the fiction - "1979" above a list of licences
+		// would read as another credit line, and a wrong one.
+		return FText::GetEmpty();
+	}
 	if (Page == EGNMenuPage::PauseMenu)
 	{
 		// The word a paused game says. On the main menu the eyebrow is the DATE
@@ -3607,6 +3817,15 @@ FText UGNMenuWidget::SubtitleTextForPage() const
 	}
 	if (Page == EGNMenuPage::Settings)
 	{
+		return FText::GetEmpty();
+	}
+	if (Page == EGNMenuPage::Credits)
+	{
+		// The subtitle is the game's name in the other language on the pages that
+		// carry the title lockup. This page's title is its own name, like Settings
+		// and Controls, so there is no lockup to complete - and a credits roll
+		// that opened with the game telling you its own name twice would be the
+		// splash-screen mistake the title comments warn about, one page over.
 		return FText::GetEmpty();
 	}
 	if (Page == EGNMenuPage::NightResult)
@@ -4015,9 +4234,13 @@ float UGNMenuWidget::GetContentHeight() const
 	// sentence above rejects. Its SUBTITLE is real - the "choose a row, then press
 	// the new key" line - so bHasSubtitle stays true for it.
 	const bool bHasEyebrow = !bSettings && Page != EGNMenuPage::NightResult
-		&& Page != EGNMenuPage::Controls;
+		&& Page != EGNMenuPage::Controls && Page != EGNMenuPage::Credits;
+	// Credits joins Settings in having NO subtitle: EyebrowTextForPage and
+	// SubtitleTextForPage both return empty for it, and counting a line that is
+	// not drawn is the over-statement the eyebrow comment above rejects.
+	const bool bHasSubtitle = !bSettings && Page != EGNMenuPage::Credits;
 	const float RowsHeight = GNMenuLayout::PageContentHeight(Rows.Num(), RowBands.GetData(),
-		RowBands.Num(), bHasEyebrow, /*bHasSubtitle*/ !bSettings);
+		RowBands.Num(), bHasEyebrow, bHasSubtitle);
 
 	// ? THE LEGEND IS COUNTED HERE BECAUSE IT IS NOT A ROW. It has no action, no
 	// value column and no slot padding, so Rows.Num() cannot see it and
@@ -4038,7 +4261,15 @@ float UGNMenuWidget::GetContentHeight() const
 		? GNMenuLayout::TextSectionHeight(ObjectiveLineCount)
 		: 0.0f;
 
-	return RowsHeight + LegendHeight + ObjectiveHeight;
+	// The Credits page's block, same shape a third time and the same function -
+	// which is the whole point of TextSectionHeight existing: three sections in
+	// this module and one formula between them. CreditsLineCount includes the
+	// heading.
+	const float CreditsHeight = (CreditsLineCount > 0)
+		? GNMenuLayout::TextSectionHeight(CreditsLineCount)
+		: 0.0f;
+
+	return RowsHeight + LegendHeight + ObjectiveHeight + CreditsHeight;
 }
 
 int32 UGNMenuWidget::GetBuiltWidgetCount() const

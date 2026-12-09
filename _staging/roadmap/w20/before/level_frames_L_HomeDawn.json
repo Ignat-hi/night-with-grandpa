@@ -1,0 +1,275 @@
+{
+ "started": "2026-12-10 02:50:29",
+ "lane": "w19-pack-pie",
+ "stage": "level_frames",
+ "run_tag": "LF1",
+ "map": "L_HomeDawn",
+ "out_dir": "E:\\GNight\\_staging\\roadmap\\w19\\level_frames",
+ "shot_w": 1280,
+ "shot_h": 720,
+ "eye_cm": 140.0,
+ "verdict": "PASS",
+ "preflight": {
+  "level_known": true,
+  "level": "L_HomeDawn",
+  "take_high_res_screenshot": true,
+  "EditorLevelLibrary.set_level_viewport_camera_info": true,
+  "LevelEditorSubsystem.set_level_viewport_camera_info": true,
+  "screenshot_dir_exists": true,
+  "screenshot_dir": "E:\\GNight\\Saved\\Screenshots",
+  "out_dir_ready": true,
+  "ok": true
+ },
+ "identity": {
+  "map": "L_HomeDawn",
+  "path": "/Game/GrandpaNight/Maps/L_HomeDawn",
+  "started": "2026-12-10 02:50:29",
+  "map_before": "L_ParkNight",
+  "reloaded": true,
+  "load": {
+   "ok": true,
+   "form": "load_level(path, LevelEditorUnsavedChangesPolicy.DISCARD)",
+   "want": "L_HomeDawn"
+  },
+  "load_mark": 506540,
+  "way1_current_level": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel",
+  "way1_short": "L_HomeDawn",
+  "way2_get_current_level_name": "L_HomeDawn",
+  "way2_short": "L_HomeDawn",
+  "world_has_get_map_name": false,
+  "way2b_world_get_map_name": null,
+  "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way 2 is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+  "way3_world_name": "L_HomeDawn",
+  "way3_short": "L_HomeDawn",
+  "way3_log_count": 0,
+  "way3_log_lines": [],
+  "actor_count": 51,
+  "actor_classes_top": [
+   [
+    "StaticMeshActor",
+    19
+   ],
+   [
+    "PointLight",
+    8
+   ],
+   [
+    "TargetPoint",
+    8
+   ],
+   [
+    "AudioVolume",
+    5
+   ],
+   [
+    "DirectionalLight",
+    1
+   ],
+   [
+    "SkyAtmosphere",
+    1
+   ],
+   [
+    "SkyLight",
+    1
+   ],
+   [
+    "ExponentialHeightFog",
+    1
+   ],
+   [
+    "PostProcessVolume",
+    1
+   ],
+   [
+    "NavMeshBoundsVolume",
+    1
+   ]
+  ],
+  "fingerprint_TP_Stairwell": 0,
+  "way1_pass": true,
+  "way2_pass": true,
+  "way3_pass": true,
+  "pass": true,
+  "finished": "2026-12-10 02:50:30"
+ },
+ "triage": {
+  "script": {
+   "mark": 506540,
+   "window": "script",
+   "skipped_bytes": 0,
+   "counts": {
+    "loglevel": 0,
+    "logproperty": 0,
+    "warning": 11,
+    "error": 0,
+    "logpython": 1,
+    "load_corrected": 1,
+    "load_level_probe_regex": 0
+   },
+   "severity": {
+    "Warning": 0,
+    "Error": 0,
+    "Display": 0,
+    "other": 0
+   },
+   "lines": {
+    "loglevel": [],
+    "logproperty": [],
+    "warning": [
+     "[2026.12.09-21.50.30:064][  2]LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance",
+     "[2026.12.09-21.50.30:217][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Floor.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:219][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Floor_Wet.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:220][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Metal_Painted.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:221][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Metal_Brass.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:225][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Ceiling.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:226][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Walls.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:226][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Courtyard.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:229][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Curtain_Fabric.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:245][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Roof.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:247][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Well.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game."
+    ],
+    "error": [],
+    "logpython": [
+     "[2026.12.09-21.50.29:994][  2]LogPython: [w10a] === level frames: L_HomeDawn (run LF1) rhi=rhi ==="
+    ]
+   },
+   "load_lines_corrected": [
+    "[2026.12.09-21.50.29:994][  2]Cmd: MAP LOAD FILE=\"../../../../../GNight/Content/GrandpaNight/Maps/L_HomeDawn.umap\" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4"
+   ],
+   "load_lines_level_probe_regex": []
+  },
+  "load": {
+   "mark": 506540,
+   "window": "load",
+   "skipped_bytes": 0,
+   "counts": {
+    "loglevel": 0,
+    "logproperty": 0,
+    "warning": 11,
+    "error": 0,
+    "logpython": 1,
+    "load_corrected": 1,
+    "load_level_probe_regex": 0
+   },
+   "severity": {
+    "Warning": 0,
+    "Error": 0,
+    "Display": 0,
+    "other": 0
+   },
+   "lines": {
+    "loglevel": [],
+    "logproperty": [],
+    "warning": [
+     "[2026.12.09-21.50.30:064][  2]LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance",
+     "[2026.12.09-21.50.30:217][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Floor.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:219][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Floor_Wet.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:220][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Metal_Painted.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:221][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Metal_Brass.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:225][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Ceiling.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:226][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Walls.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:226][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Courtyard.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:229][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Curtain_Fabric.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:245][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Roof.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game.",
+     "[2026.12.09-21.50.30:247][  2]LogMaterial: Warning: [AssetLog] E:\\GNight\\Content\\Art\\LevelMats\\M_Home_Well.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game."
+    ],
+    "error": [],
+    "logpython": [
+     "[2026.12.09-21.50.29:994][  2]LogPython: [w10a] === level frames: L_HomeDawn (run LF1) rhi=rhi ==="
+    ]
+   },
+   "load_lines_corrected": [
+    "[2026.12.09-21.50.29:994][  2]Cmd: MAP LOAD FILE=\"../../../../../GNight/Content/GrandpaNight/Maps/L_HomeDawn.umap\" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4"
+   ],
+   "load_lines_level_probe_regex": []
+  }
+ },
+ "frame": {
+  "ok": true,
+  "path": "E:\\GNight\\_staging\\roadmap\\w19\\level_frames\\LF1_L_HomeDawn_playerstart.png",
+  "source_path": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\LF1_L_HomeDawn_f5.png",
+  "bytes": 687865,
+  "requests_fired": 6,
+  "pngs_seen": 6,
+  "camera_source": "EditorLevelLibrary.set_level_viewport_camera_info",
+  "camera_loc": [
+   700.0,
+   400.0,
+   482.0
+  ],
+  "camera_rot": {
+   "roll": 0.0,
+   "pitch": 0.0,
+   "yaw": -142.1
+  },
+  "playerstart": "PlayerStart_0",
+  "playerstart_loc": [
+   700.0,
+   400.0,
+   342.0
+  ],
+  "playerstart_authored_pitch": 0.0,
+  "player_loc": null,
+  "player_note": "no PIE in this stage -- the authored PlayerStart is the stand-in for the player position",
+  "errors": []
+ },
+ "rotations": {
+  "actors_in_map": 51,
+  "scanned": 0,
+  "pitch_nonzero": [],
+  "intent": null,
+  "selected_by": "no placement table is defined for this map",
+  "pitch_nonzero_count": 0,
+  "tolerance_deg": 0.5
+ },
+ "threat": {
+  "actors_in_map": 51,
+  "found": true,
+  "name": "BP_Threat_C_0",
+  "label": "BP_Threat_C_0",
+  "class": "BP_Threat_C",
+  "rot": {
+   "roll": 180.0,
+   "pitch": 0.0,
+   "yaw": 180.0
+  },
+  "intent_stage_yaw": -50.8,
+  "intent_source": "GrandpaNightGameMode.cpp:1244-1245 (re-read 2026-12-10; :1242-1243 gives the bearing derivation to the lens at (1550,60,415))",
+  "intent_stage_mark": [
+   624.0,
+   1197.0,
+   348.2
+  ],
+  "w6_note": "_staging/w6_home_fix.py:108 re-applies rot0 verbatim -- that file authors NO facing.  The pawn-facing number is DERIVED from its constants :45-47.",
+  "pawn_facing_yaw_derived": -84.55,
+  "delta_vs_stage_yaw_deg": -129.2,
+  "delta_vs_pawn_yaw_deg": -95.45,
+  "tolerance_deg": 10.0,
+  "mis_rotated": true
+ },
+ "saved_anything": false,
+ "rhi": "rhi",
+ "playerstarts": [
+  {
+   "name": "PlayerStart_0",
+   "label": "PlayerStart_Home",
+   "loc": [
+    700.0,
+    400.0,
+    342.0
+   ],
+   "rot": {
+    "roll": 0.0,
+    "pitch": 0.0,
+    "yaw": -142.1
+   }
+  }
+ ],
+ "playerstart_census": 51,
+ "playerstart_choice_rule": "exact actor name PlayerStart_0",
+ "provenance_jsonl": "E:\\GNight\\_staging\\roadmap\\w19\\level_frames\\L_HomeDawn_provenance.jsonl",
+ "provenance_records": 2,
+ "verdict_reason": "instruments proven and frame written",
+ "finished": "2026-12-10 02:50:35"
+}

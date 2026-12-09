@@ -275,6 +275,7 @@ namespace GNMenuPrivate
 		case EGNMenuScreen::PauseMenu:   return EGNMenuPage::PauseMenu;
 		case EGNMenuScreen::Settings:    return EGNMenuPage::Settings;
 		case EGNMenuScreen::Controls:    return EGNMenuPage::Controls;
+		case EGNMenuScreen::Credits:     return EGNMenuPage::Credits;
 		case EGNMenuScreen::NightResult: return EGNMenuPage::NightResult;
 		case EGNMenuScreen::Closed:
 		default:
@@ -504,6 +505,7 @@ const TCHAR* UGNMenuSystem::GNMenuActionName(EGNMenuAction Action)
 	case EGNMenuAction::ReturnToMenu:		return TEXT("ReturnToMenu");
 	case EGNMenuAction::OpenControls:		return TEXT("OpenControls");
 	case EGNMenuAction::ResetRebinds:		return TEXT("ResetRebinds");
+	case EGNMenuAction::Credits:			return TEXT("Credits");
 	case EGNMenuAction::None:
 		// ⛔ None is a KNOWN value of THIS build, not a value from a newer one.
 		// It is what every refusal that is not about a menu action passes
@@ -526,6 +528,7 @@ const TCHAR* UGNMenuSystem::GNMenuScreenName(EGNMenuScreen Screen)
 	case EGNMenuScreen::PauseMenu:	return TEXT("PauseMenu");
 	case EGNMenuScreen::Settings:	return TEXT("Settings");
 	case EGNMenuScreen::Controls:	return TEXT("Controls");
+	case EGNMenuScreen::Credits:	return TEXT("Credits");
 	case EGNMenuScreen::NightResult:	return TEXT("NightResult");
 	}
 	return TEXT("Unknown");
@@ -940,6 +943,23 @@ void UGNMenuSystem::OpenControls()
 	SetScreen(EGNMenuScreen::Controls);
 }
 
+void UGNMenuSystem::OpenCredits()
+{
+	// ONLY from the main menu, and the refusal is not ceremony. BackFromCredits
+	// lands on the main menu unconditionally (there is deliberately no
+	// credits-origin field: credits are not a setting, so there is no second
+	// page they are ever opened from), and an entry from anywhere else would
+	// send Back to a page the player never opened this one from. Same guard
+	// shape as OpenControls', for the same reason, from the other side.
+	if (ActiveScreen != EGNMenuScreen::MainMenu)
+	{
+		LogRefusal(EGNMenuAction::Credits, TEXT("OpenCredits"), TEXT("not-on-main-menu"));
+		return;
+	}
+
+	SetScreen(EGNMenuScreen::Credits);
+}
+
 void UGNMenuSystem::OpenNightResult(EGNMenuResult Result)
 {
 	// A screen with nothing to say is not a screen. None is the value the
@@ -1134,6 +1154,24 @@ void UGNMenuSystem::BackFromControls()
 	SetScreen(EGNMenuScreen::Settings);
 }
 
+void UGNMenuSystem::BackFromCredits()
+{
+	if (ActiveScreen != EGNMenuScreen::Credits)
+	{
+		LogRefusal(EGNMenuAction::Back, TEXT("BackFromCredits"), TEXT("not-on-credits"));
+		return;
+	}
+
+	// ⛔ OpenMainMenu, NOT CloseMenu, and this is the measured w72 rule applied
+	// to a second page. BackFromSettings' main-menu arm carries the receipt: the
+	// front end is presented OVER the running night level, so a close here would
+	// unpause the world and drop the player into the night they were reading the
+	// credits on top of. OpenMainMenu is also the entry point the game mode
+	// presents through, so the pause and the input mode stay derived in one
+	// place.
+	OpenMainMenu();
+}
+
 void UGNMenuSystem::ToggleMenuFromEscape()
 {
 	// ⛔ THE POLICY LIVES HERE AND NOWHERE ELSE. GNCharacter::HandleMenuToggle
@@ -1169,6 +1207,17 @@ void UGNMenuSystem::ToggleMenuFromEscape()
 		UE_LOG(LogGNLog, Display,
 			TEXT("[GNLog] menu escape screen=Controls action=BackFromControls"));
 		BackFromControls();
+		break;
+
+	case EGNMenuScreen::Credits:
+		// Esc is "back" here exactly as it is on Settings and Controls: the page
+		// exists to be read and left, and closing the menu would unpause the
+		// night under it (the w72 defect again). Logged because this is the
+		// second screen whose Esc does NOT mean resume, and a log that only said
+		// "escape" would not tell the two policies apart.
+		UE_LOG(LogGNLog, Display,
+			TEXT("[GNLog] menu escape screen=Credits action=BackFromCredits"));
+		BackFromCredits();
 		break;
 
 	case EGNMenuScreen::PauseMenu:
@@ -1221,6 +1270,10 @@ void UGNMenuSystem::TriggerAction(EGNMenuAction Action)
 		OpenSettings();
 		break;
 
+	case EGNMenuAction::Credits:
+		OpenCredits();
+		break;
+
 	case EGNMenuAction::Quit:
 		ConfirmQuit();
 		break;
@@ -1255,6 +1308,10 @@ void UGNMenuSystem::TriggerAction(EGNMenuAction Action)
 		if (ActiveScreen == EGNMenuScreen::Controls)
 		{
 			BackFromControls();
+		}
+		else if (ActiveScreen == EGNMenuScreen::Credits)
+		{
+			BackFromCredits();
 		}
 		else if (ActiveScreen == EGNMenuScreen::Settings)
 		{
@@ -1404,6 +1461,10 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 
 	case EGNMenuScreen::Controls:
 		OnControlsShown();
+		break;
+
+	case EGNMenuScreen::Credits:
+		OnCreditsShown();
 		break;
 
 	case EGNMenuScreen::NightResult:

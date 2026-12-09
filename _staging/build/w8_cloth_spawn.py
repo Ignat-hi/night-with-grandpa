@@ -68,8 +68,10 @@ def main():
 
     def add_light(cls, comp_classes, loc, rot, intensity, radius=None):
         try:
+            # Rotator args are (roll,pitch,yaw) positionally; keyword form is the safe idiom (w19 rotator-residue)
             a = unreal.EditorLevelLibrary.spawn_actor_from_class(
-                cls, unreal.Vector(*loc), unreal.Rotator(*rot))
+                cls, unreal.Vector(*loc),
+                unreal.Rotator(roll=rot[0], pitch=rot[1], yaw=rot[2]))
             lc = None
             for cc in comp_classes:
                 lc = a.get_component_by_class(cc)

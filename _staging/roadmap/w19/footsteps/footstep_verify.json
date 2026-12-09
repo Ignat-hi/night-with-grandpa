@@ -1,0 +1,1273 @@
+{
+ "started": "2026-12-10 03:01:43",
+ "lane": "w19-pack-pie",
+ "stage": "footstep_import",
+ "phase": "verify",
+ "dest": "/Game/Audio/SFX",
+ "reference": "Footstep_WetConcrete_01",
+ "clips": [
+  "Footstep_StandingWater_01",
+  "Footstep_StandingWater_02",
+  "Footstep_StandingWater_03",
+  "Footstep_StandingWater_04",
+  "Footstep_StandingWater_05",
+  "Footstep_StandingWater_06"
+ ],
+ "verdict": "PASS",
+ "import_verdict": "PASS",
+ "preflight": {
+  "SoundWave": true,
+  "EditorAssetSubsystem": true,
+  "AssetRegistryHelpers": true,
+  "ok": true
+ },
+ "reference_values": {
+  "sound_asset_compression_type": {
+   "ok": true,
+   "value": "<SoundAssetCompressionType.PCM: 2>"
+  },
+  "compression_quality": {
+   "ok": true,
+   "value": "100"
+  },
+  "looping": {
+   "ok": true,
+   "value": "False"
+  },
+  "sound_group": {
+   "ok": true,
+   "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+  },
+  "volume": {
+   "ok": true,
+   "value": "1.0"
+  },
+  "pitch": {
+   "ok": true,
+   "value": "1.0"
+  },
+  "duration": {
+   "ok": true,
+   "value": "0.30929166078567505"
+  },
+  "num_channels": {
+   "ok": true,
+   "value": "1"
+  },
+  "sample_rate": {
+   "ok": true,
+   "value": "48000"
+  },
+  "total_samples": {
+   "ok": true,
+   "value": "14846.0"
+  }
+ },
+ "footsteps_present": [
+  "Footstep_Gravel_01",
+  "Footstep_Gravel_02",
+  "Footstep_Gravel_03",
+  "Footstep_Gravel_04",
+  "Footstep_Gravel_05",
+  "Footstep_Gravel_06",
+  "Footstep_MetalGrate_01",
+  "Footstep_MetalGrate_02",
+  "Footstep_MetalGrate_03",
+  "Footstep_MetalGrate_04",
+  "Footstep_MetalGrate_05",
+  "Footstep_MetalGrate_06",
+  "Footstep_StandingWater_01",
+  "Footstep_StandingWater_02",
+  "Footstep_StandingWater_03",
+  "Footstep_StandingWater_04",
+  "Footstep_StandingWater_05",
+  "Footstep_StandingWater_06",
+  "Footstep_WetConcrete_01",
+  "Footstep_WetConcrete_02",
+  "Footstep_WetConcrete_03",
+  "Footstep_WetConcrete_04",
+  "Footstep_WetConcrete_05",
+  "Footstep_WetConcrete_06"
+ ],
+ "count_present": 24,
+ "standingwater_present": [
+  "Footstep_StandingWater_01",
+  "Footstep_StandingWater_02",
+  "Footstep_StandingWater_03",
+  "Footstep_StandingWater_04",
+  "Footstep_StandingWater_05",
+  "Footstep_StandingWater_06"
+ ],
+ "clips_rows": [
+  {
+   "name": "Footstep_StandingWater_01",
+   "source": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Footstep_StandingWater_01.wav",
+   "errors": [],
+   "wav": {
+    "channels": 1,
+    "rate": 48000,
+    "bits": 16,
+    "data_bytes": 61430,
+    "duration_s": 0.639896
+   },
+   "exists": true,
+   "loads": true,
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.6398958563804626"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "30715.001953125"
+    }
+   }
+  },
+  {
+   "name": "Footstep_StandingWater_02",
+   "source": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Footstep_StandingWater_02.wav",
+   "errors": [],
+   "wav": {
+    "channels": 1,
+    "rate": 48000,
+    "bits": 16,
+    "data_bytes": 64182,
+    "duration_s": 0.668562
+   },
+   "exists": true,
+   "loads": true,
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.6685624718666077"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "32090.998046875"
+    }
+   }
+  },
+  {
+   "name": "Footstep_StandingWater_03",
+   "source": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Footstep_StandingWater_03.wav",
+   "errors": [],
+   "wav": {
+    "channels": 1,
+    "rate": 48000,
+    "bits": 16,
+    "data_bytes": 73352,
+    "duration_s": 0.764083
+   },
+   "exists": true,
+   "loads": true,
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.7640833258628845"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "36676.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_StandingWater_04",
+   "source": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Footstep_StandingWater_04.wav",
+   "errors": [],
+   "wav": {
+    "channels": 1,
+    "rate": 48000,
+    "bits": 16,
+    "data_bytes": 71420,
+    "duration_s": 0.743958
+   },
+   "exists": true,
+   "loads": true,
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.7439583539962769"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "35710.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_StandingWater_05",
+   "source": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Footstep_StandingWater_05.wav",
+   "errors": [],
+   "wav": {
+    "channels": 1,
+    "rate": 48000,
+    "bits": 16,
+    "data_bytes": 63944,
+    "duration_s": 0.666083
+   },
+   "exists": true,
+   "loads": true,
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.6660833358764648"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "31972.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_StandingWater_06",
+   "source": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\SFX_Batch2\\Footstep_StandingWater_06.wav",
+   "errors": [],
+   "wav": {
+    "channels": 1,
+    "rate": 48000,
+    "bits": 16,
+    "data_bytes": 67672,
+    "duration_s": 0.704917
+   },
+   "exists": true,
+   "loads": true,
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.7049166560173035"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "33836.0"
+    }
+   }
+  }
+ ],
+ "pre_existing_rows": [
+  {
+   "name": "Footstep_Gravel_01",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3021041750907898"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "14501.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_Gravel_02",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3034999966621399"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "14568.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_Gravel_03",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3097916543483734"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "14869.9990234375"
+    }
+   }
+  },
+  {
+   "name": "Footstep_Gravel_04",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3178749978542328"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "15258.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_Gravel_05",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.33508333563804626"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "16084.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_Gravel_06",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3070208430290222"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "14737.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_MetalGrate_01",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3167291581630707"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "15203.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_MetalGrate_02",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.34283334016799927"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "16456.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_MetalGrate_03",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.34691667556762695"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "16652.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_MetalGrate_04",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.328249990940094"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "15756.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_MetalGrate_05",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3330000042915344"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "15984.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_MetalGrate_06",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3344374895095825"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "16052.9990234375"
+    }
+   }
+  },
+  {
+   "name": "Footstep_WetConcrete_01",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.30929166078567505"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "14846.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_WetConcrete_02",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3165416717529297"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "15194.0"
+    }
+   }
+  },
+  {
+   "name": "Footstep_WetConcrete_03",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3266666531562805"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "15679.9990234375"
+    }
+   }
+  },
+  {
+   "name": "Footstep_WetConcrete_04",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3238333463668823"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "15544.0009765625"
+    }
+   }
+  },
+  {
+   "name": "Footstep_WetConcrete_05",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3003958463668823"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "14419.0009765625"
+    }
+   }
+  },
+  {
+   "name": "Footstep_WetConcrete_06",
+   "errors": [],
+   "snapshot": {
+    "sound_asset_compression_type": {
+     "ok": true,
+     "value": "<SoundAssetCompressionType.PCM: 2>"
+    },
+    "compression_quality": {
+     "ok": true,
+     "value": "100"
+    },
+    "looping": {
+     "ok": true,
+     "value": "False"
+    },
+    "sound_group": {
+     "ok": true,
+     "value": "<SoundGroup.SOUNDGROUP_EFFECTS: 1>"
+    },
+    "volume": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "pitch": {
+     "ok": true,
+     "value": "1.0"
+    },
+    "duration": {
+     "ok": true,
+     "value": "0.3253749907016754"
+    },
+    "num_channels": {
+     "ok": true,
+     "value": "1"
+    },
+    "sample_rate": {
+     "ok": true,
+     "value": "48000"
+    },
+    "total_samples": {
+     "ok": true,
+     "value": "15618.0"
+    }
+   }
+  }
+ ],
+ "pre_existing_total": 18,
+ "pre_existing_changed": [],
+ "verdict_reason": "fresh process: 6/6 present, headers and settings match, 18/18 pre-existing unchanged",
+ "finished": "2026-12-10 03:01:43"
+}

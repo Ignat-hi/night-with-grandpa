@@ -1,0 +1,2061 @@
+{
+ "started": "2026-12-10 02:55:33",
+ "lane": "w19-pack-pie",
+ "run_tag": "RS1",
+ "cutscene": "CS_03_Dawn",
+ "out_dir": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03",
+ "shot_w": 640,
+ "shot_h": 360,
+ "cs_seconds": 11.0,
+ "stop_at_s": 12.0,
+ "unique_frame_limit": "take_high_res_screenshot is async, so unique-frame detection is impossible in-editor; this is a dense per-tick sample and eyes_count.py de-duplicates by bytes (see module docstring)",
+ "lens_gate": {
+  "focal_mm": 37.225,
+  "tol": 0.05,
+  "fov": 35.4
+ },
+ "verdict": "PASS",
+ "samples": [
+  {
+   "n": 0,
+   "k": 0,
+   "t": 0.048,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g000.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 1,
+   "k": 1,
+   "t": 0.448,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g001.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 2,
+   "k": 2,
+   "t": 0.603,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g002.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 3,
+   "k": 3,
+   "t": 0.826,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g003.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 4,
+   "k": 4,
+   "t": 1.091,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g004.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 5,
+   "k": 5,
+   "t": 1.37,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g005.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 6,
+   "k": 6,
+   "t": 1.64,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g006.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 7,
+   "k": 7,
+   "t": 1.87,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g007.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 8,
+   "k": 8,
+   "t": 2.091,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g008.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 9,
+   "k": 9,
+   "t": 2.334,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g009.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 10,
+   "k": 10,
+   "t": 2.606,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g010.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 11,
+   "k": 11,
+   "t": 2.878,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g011.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 12,
+   "k": 12,
+   "t": 3.113,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g012.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 13,
+   "k": 13,
+   "t": 3.349,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g013.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 14,
+   "k": 14,
+   "t": 3.69,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g014.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 15,
+   "k": 15,
+   "t": 3.934,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g015.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 16,
+   "k": 16,
+   "t": 4.168,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g016.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 17,
+   "k": 17,
+   "t": 4.426,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g017.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 18,
+   "k": 18,
+   "t": 4.703,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g018.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 19,
+   "k": 19,
+   "t": 4.954,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g019.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 20,
+   "k": 20,
+   "t": 5.189,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g020.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 21,
+   "k": 21,
+   "t": 5.427,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g021.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 22,
+   "k": 22,
+   "t": 5.675,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g022.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 23,
+   "k": 23,
+   "t": 5.948,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g023.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 24,
+   "k": 24,
+   "t": 6.204,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g024.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 25,
+   "k": 25,
+   "t": 6.438,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g025.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 26,
+   "k": 26,
+   "t": 6.675,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g026.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 27,
+   "k": 27,
+   "t": 6.927,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g027.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 28,
+   "k": 28,
+   "t": 7.205,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g028.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 29,
+   "k": 29,
+   "t": 7.461,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g029.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 30,
+   "k": 30,
+   "t": 7.697,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g030.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 31,
+   "k": 31,
+   "t": 7.94,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g031.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 32,
+   "k": 32,
+   "t": 8.196,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g032.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 33,
+   "k": 33,
+   "t": 8.467,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g033.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 34,
+   "k": 34,
+   "t": 8.71,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g034.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 35,
+   "k": 35,
+   "t": 8.948,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g035.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 36,
+   "k": 36,
+   "t": 9.182,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g036.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 37,
+   "k": 37,
+   "t": 9.433,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g037.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 38,
+   "k": 38,
+   "t": 9.705,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g038.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 39,
+   "k": 39,
+   "t": 9.962,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g039.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 40,
+   "k": 40,
+   "t": 10.204,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g040.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 41,
+   "k": 41,
+   "t": 10.447,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g041.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 42,
+   "k": 42,
+   "t": 10.689,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g042.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_0"
+  },
+  {
+   "n": 43,
+   "k": 43,
+   "t": 10.955,
+   "shot": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_cs03_g043.png",
+   "vt_after_request": "CS_03_Dawn_Cam_0",
+   "cine_loc": [
+    1550.0,
+    60.0,
+    415.0
+   ],
+   "cine_rot": [
+    -4.19,
+    135.44,
+    -0.0
+   ],
+   "player_loc": [
+    700.0,
+    400.0,
+    334.2
+   ],
+   "lens": {
+    "focal_mm": 37.224998474121094,
+    "fov_prop": 35.39996337890625,
+    "fov_derived": 35.39996337890625
+   },
+   "lens_ok": true,
+   "threat_loc": [
+    624.0,
+    1197.0,
+    348.2
+   ],
+   "threat_staged": true,
+   "threat_screen": {
+    "az_deg": -6.28,
+    "el_deg": 1.58,
+    "dist_cm": 1467.9,
+    "behind_camera": false,
+    "on_screen_est": true
+   },
+   "shot_fired": true,
+   "vt_after_world_tick": "CS_03_Dawn_Cam_1"
+  }
+ ],
+ "identity": {
+  "map": "L_HomeDawn",
+  "path": "/Game/GrandpaNight/Maps/L_HomeDawn",
+  "started": "2026-12-10 02:55:33",
+  "map_before": "L_ParkNight",
+  "reloaded": true,
+  "load": {
+   "ok": true,
+   "form": "load_level(path, LevelEditorUnsavedChangesPolicy.DISCARD)",
+   "want": "L_HomeDawn"
+  },
+  "load_mark": 506290,
+  "way1_current_level": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel",
+  "way1_short": "L_HomeDawn",
+  "way2_get_current_level_name": "L_HomeDawn",
+  "way2_short": "L_HomeDawn",
+  "world_has_get_map_name": false,
+  "way2b_world_get_map_name": null,
+  "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way 2 is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+  "way3_world_name": "L_HomeDawn",
+  "way3_short": "L_HomeDawn",
+  "way3_log_count": 0,
+  "way3_log_lines": [],
+  "actor_count": 51,
+  "actor_classes_top": [
+   [
+    "StaticMeshActor",
+    19
+   ],
+   [
+    "PointLight",
+    8
+   ],
+   [
+    "TargetPoint",
+    8
+   ],
+   [
+    "AudioVolume",
+    5
+   ],
+   [
+    "DirectionalLight",
+    1
+   ],
+   [
+    "SkyAtmosphere",
+    1
+   ],
+   [
+    "SkyLight",
+    1
+   ],
+   [
+    "ExponentialHeightFog",
+    1
+   ],
+   [
+    "PostProcessVolume",
+    1
+   ],
+   [
+    "NavMeshBoundsVolume",
+    1
+   ]
+  ],
+  "fingerprint_TP_Stairwell": 0,
+  "way1_pass": true,
+  "way2_pass": true,
+  "way3_pass": true,
+  "pass": true,
+  "finished": "2026-12-10 02:55:33"
+ },
+ "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+ "pie_world": "L_HomeDawn",
+ "pie_world_short": "L_HomeDawn",
+ "map_ok": true,
+ "rhi": "rhi",
+ "log_mark": 540068,
+ "autoplay_cmd": "None",
+ "autoplay_ok_line": "[2026.12.09-21.55.40:717][597]LogGNLog: Display: [GNLog] autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.",
+ "autoplay_ok_s": 1.42,
+ "cue_route": "auto",
+ "explicit_cue": true,
+ "explicit_cue_at_s": 12.31,
+ "mission_loop_s": 12.31,
+ "endpoint_found": true,
+ "threat_found": true,
+ "frames_requested": 44,
+ "frames_written": 44,
+ "missing_files": [],
+ "log_lines": {
+  "stage": [
+   "[2026.12.09-21.55.40:749][597]LogGNLog: [GNLog] cutscene stage cutscene='CS_03_Dawn' mark=(624.0,1197.0,348.2) yaw=-50.8 applied=1"
+  ],
+  "hold_begin": [
+   "[2026.12.09-21.55.40:748][597]LogGNLog: [GNLog] threat staged hold BEGIN mark=(624.0,1197.0,348.2) yaw=-50.8"
+  ],
+  "hold_release": [
+   "[2026.12.09-21.55.52:786][ 67]LogGNLog: [GNLog] threat staged hold RELEASE applied=1"
+  ],
+  "finished": [
+   "[2026.12.09-21.55.52:786][ 67]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_03_Dawn' mirrored_events=7 engine_bound=0"
+  ],
+  "refused": [],
+  "stopped": [],
+  "stage_release": [
+   "[2026.12.09-21.55.52:786][ 67]LogGNLog: [GNLog] cutscene stage release applied=1 reason=staged"
+  ]
+ },
+ "log_counts": {
+  "stage": 1,
+  "hold_begin": 1,
+  "hold_release": 1,
+  "finished": 1,
+  "refused": 0,
+  "stopped": 0,
+  "stage_release": 1
+ },
+ "validity": {
+  "map_ok": true,
+  "cut_reached": true,
+  "cine_samples": 44,
+  "cine_span_s": 10.91,
+  "frames_requested": 44,
+  "frames_written": 44,
+  "lens_fail_samples": [],
+  "lens_all_ok": true,
+  "staged_fail_samples": [],
+  "staged_all": true,
+  "staged_at_cut_start": true,
+  "containment_max_dev_cm": 0.0,
+  "containment_ok": true,
+  "hold_begin_line": true,
+  "stage_line": true,
+  "hold_release_line": true,
+  "cut_finished_line": true,
+  "cue_refused_line": false
+ },
+ "verdict_reason": "all validity gates met",
+ "cut_playing_at_cleanup": true,
+ "stop_cutscene": true,
+ "staged_at_cleanup": false,
+ "release_by": "already released or never staged -- see staged_at_cut_start=True",
+ "pie_stop": "MCP EditorAppToolset.StopPIE",
+ "cleanup_finished": "2026-12-10 02:55:53",
+ "finished": "2026-12-10 02:55:53",
+ "provenance_jsonl": "E:\\GNight\\_staging\\roadmap\\w19\\shots\\cs03\\RS1_provenance.jsonl",
+ "provenance_records": 45
+}

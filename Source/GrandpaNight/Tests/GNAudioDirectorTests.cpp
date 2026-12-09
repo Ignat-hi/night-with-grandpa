@@ -92,6 +92,10 @@
 
 #include "AudioDevice.h"
 #include "AudioDeviceHandle.h"
+// FAudioParameter, named directly by the w19 MetaSound tests: the component's
+// InstanceParameters are read back to prove the pre-Play write list, and the
+// type must not arrive only transitively through IAudioParameterTransmitter.h.
+#include "AudioParameter.h"
 #include "Components/AudioComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -646,6 +650,45 @@ namespace GNAudioTestPrivate
 			|| ClipId == TEXT("Wind_Bed_Gusty")
 			|| ClipId == TEXT("Factory_RoomTone")
 			|| ClipId == TEXT("Carousel_Running");
+	}
+
+	/**
+	 * The four stinger ids the director routes to a per-stinger MetaSound asset
+	 * instead of the loose WAV (GNAudioDirector.cpp:553-559, consumed by
+	 * PlayOneShot at :2277-2302). On that path NO WAV is loaded, so the
+	 * `loaded <path>.wav:` line LoadClip emits is never printed for them; the
+	 * play is proven instead by the asset-probe line
+	 *   `[GNLog] metasound family=... asset='MS_GN_Stinger_X' ... usable=1`
+	 * (GNAudioDirector.cpp:2067-2070). ClipInventory therefore proves these
+	 * four by that line and everything else by its `loaded` line. None of the
+	 * four is looped (GNAudioDirector.cpp:368-371), so the looped-set
+	 * assertions are unaffected by this split.
+	 */
+	struct FGNMetaSoundMappedClip
+	{
+		const TCHAR* ClipId;
+		const TCHAR* AssetName;
+	};
+
+	inline const FGNMetaSoundMappedClip GMetaSoundMappedClips[] =
+	{
+		{ TEXT("Stinger_Approach"),  TEXT("MS_GN_Stinger_Approach") },   // GNAudioDirector.cpp:555
+		{ TEXT("Stinger_Death"),     TEXT("MS_GN_Stinger_Death") },      // :556
+		{ TEXT("Stinger_Jumpscare"), TEXT("MS_GN_Stinger_Jumpscare") },  // :557
+		{ TEXT("Stinger_Whisper"),   TEXT("MS_GN_Stinger_Whisper") },    // :558
+	};
+
+	/** The MetaSound asset a clip id is routed to, or nullptr for the WAV path. */
+	inline const TCHAR* MetaSoundAssetForClip(const FString& ClipId)
+	{
+		for (const FGNMetaSoundMappedClip& Mapped : GMetaSoundMappedClips)
+		{
+			if (ClipId == Mapped.ClipId)
+			{
+				return Mapped.AssetName;
+			}
+		}
+		return nullptr;
 	}
 
 	// =====================================================================
@@ -2094,20 +2137,24 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 		TArray<FString> LoopedLiveRegistry;
 		TArray<FString> UnreadableIds;
 
-		// Wait for THIS clip's `loaded` line, bounded, and require the literal
-		// "loaded " marker rather than the bare id.
+		// Bounded wait for a captured line that carries every NON-EMPTY needle.
 		//
-		// Why not LastLineContaining(Id) directly: a bare id is not a unique
-		// needle. `Distant_Thunder` is a substring of `Distant_Thunder_Close`, and
-		// a play emits more than one line mentioning the clip, so "the last line
-		// containing the id" can be a queueing line with no `.wav:` in it -
-		// which LoadedClipBaseName reads as an empty name and reports as a
-		// mismatch on a clip that loaded perfectly. Requiring "loaded " picks the
-		// one line that carries the flag.
+		// Why the WAV path requires the literal "loaded " marker rather than the
+		// bare id: a bare id is not a unique needle. `Distant_Thunder` is a
+		// substring of `Distant_Thunder_Close`, and a play emits more than one
+		// line mentioning the clip, so "the last line containing the id" can be
+		// a queueing line with no `.wav:` in it - which LoadedClipBaseName reads
+		// as an empty name and reports as a mismatch on a clip that loaded
+		// perfectly. Requiring "loaded " picks the one line that carries the flag.
+		//
+		// The MetaSound path needs THREE needles for the same reason: "metasound"
+		// alone would accept the "metasound missing ... the loose-WAV path stays"
+		// line, so the mapped asset name and `usable=1` are both required.
 		//
 		// Reads go through Num() and LineAt(), which take the capture's Mutex -
 		// the same discipline as FGNScopedLogCapture, and for the same reason.
-		auto FindLoadedLineFor = [&LiveCapture](const FString& ClipId) -> FString
+		auto FindLineFor = [&LiveCapture](const FString& NeedleA, const FString& NeedleB,
+			const FString& NeedleC) -> FString
 		{
 			const double Deadline = FPlatformTime::Seconds() + 5.0;
 			for (;;)
@@ -2116,7 +2163,9 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 				for (int32 Index = 0; Index < Count; ++Index)
 				{
 					const FString Candidate = LiveCapture.Capture.LineAt(Index);
-					if (Candidate.Contains(TEXT("loaded ")) && Candidate.Contains(ClipId))
+					if (Candidate.Contains(NeedleA)
+						&& (NeedleB.IsEmpty() || Candidate.Contains(NeedleB))
+						&& (NeedleC.IsEmpty() || Candidate.Contains(NeedleC)))
 					{
 						return Candidate;
 					}
@@ -2135,7 +2184,34 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 			LiveCapture.Capture.Reset();
 			LiveDirector->PlayOneShot(FName(*Id));
 
-			const FString LoadLine = FindLoadedLineFor(Id);
+			// THE FOUR STINGERS ARE PROVEN BY THEIR METASOUND LINE, NOT A WAV
+			// LOAD. PlayOneShot routes them to per-stinger MetaSound assets
+			// (GNAudioDirector.cpp:553-559 via :2277-2302), a path that loads no
+			// WAV at all - so waiting for the `loaded ... .wav:` line can only
+			// time out, which is exactly the stale assumption this branch
+			// replaces. The probe line (:2067-2070) is the live receipt that the
+			// play resolved an asset and found it usable. The loop flag does not
+			// apply to them: none of the four is looped (:368-371), so the looped
+			// assertions below are untouched by the split.
+			if (const TCHAR* const MetaAsset = MetaSoundAssetForClip(Id))
+			{
+				const FString MetaLine = FindLineFor(TEXT("metasound"), MetaAsset, TEXT("usable=1"));
+
+				// TestFalse returns TRUE when the assertion PASSES, so the guard
+				// follows the failure path (see the same trap documented at
+				// FGNAudioMixerStateDumpTest).
+				if (!TestFalse(FString::Printf(
+						TEXT("'%s' plays through its MetaSound route '%s' and reports itself: %s"),
+						*Id, MetaAsset,
+						MetaLine.IsEmpty() ? TEXT("no 'usable=1' metasound line was captured") : *MetaLine),
+						MetaLine.IsEmpty()))
+				{
+					UnreadableIds.Add(Id);
+				}
+				continue;
+			}
+
+			const FString LoadLine = FindLineFor(TEXT("loaded "), Id, FString());
 
 			// TestFalse returns TRUE when the assertion PASSES, so the guard
 			// follows the failure path (see the same trap documented at
@@ -2160,7 +2236,8 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 		}
 
 		TestEqual(FString::Printf(
-				TEXT("every registered clip reported its own live loop flag - unreadable: %s"),
+				TEXT("every registered clip proved itself live - WAV clips by their own 'loaded' line, "
+					 "the four MetaSound-mapped stingers by their own 'usable=1' line - unreadable: %s"),
 				*JoinNames(UnreadableIds, TEXT(", "))),
 			UnreadableIds.Num(), 0);
 
@@ -2528,7 +2605,6 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 		// assertion below only when it was MISSING: the test then failed on the
 		// one honest assertion while checking nothing it claimed to check. The
 		// guard must follow the failure path, not the success path.
-		const bool bFoundMixerLine = !Line.IsEmpty();
 		if (!TestFalse(FString::Printf(TEXT("%s emits one MIXER line (captured %d line(s) this iteration)"),
 				*StateToken, ScopedCapture.Capture.Num()),
 				Line.IsEmpty()))
@@ -3923,6 +3999,750 @@ bool FGNAudioMusicTrimRetiringTest::RunTest(const FString& Parameters)
 
 	// Leave the shared settings object where the rest of the suite expects it.
 	Settings->SetMusicLoudnessDb(0.0f);
+	return true;
+}
+
+// =========================================================================
+// w19 — the MetaSound seam and the three director-side audit defects
+// =========================================================================
+//
+// Owner ruling #8 (owner_rulings_2026-12-08.md): the four MetaSound families
+// are WIRED, not deleted. The C++ half is UGNAudioDirector::PlayMetaSoundFamily
+// plus the two shipping call sites (PlaySurfaceStep, PlayOneShot); the graphs
+// stay editor work. What these tests can pin without a graph, an asset edit or
+// an audio device:
+//
+//   * the contract itself — 8 slots / 7 distinct names, the exact per-family
+//     name sets, the activation policy, the gait mapping, and the stinger
+//     route table (all pure functions, no world needed);
+//   * the safe degradation — a family forced "missing" falls back to the
+//     loose-WAV path and logs ONCE, not per footstep;
+//   * the one asset family that is playable against today's zero-input graphs
+//     (Stinger, asset-gated by design) actually reaches a component;
+//   * D5 — a playing music one-shot follows the player trim, and the one-shot
+//     ring is re-aimed on a listen toggle;
+//   * D6 — the three parser guards the director copied from the voice parser;
+//   * D7 — PlayMusicOneShot/PlayEndoOneShot synchronise the mix world.
+//
+// NOT testable here, and deliberately not faked: that the graph AUDIBLY does
+// something with InSurface/InIntensity. That needs the W11 graph authoring and
+// a PIE listen (design_metasound.md §5.2 gate).
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioMetaSoundContractTest,
+	"GrandpaNight.MetaSound.ContractMapping",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioMetaSoundContractTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+
+	// SABOTAGE: delete the InThreatState row from GWhisperContract -> the slot
+	// total drops to 7 and the distinct-name count to 6, and the arithmetic
+	// assertions below go red.
+
+	// --- the plan's own arithmetic, from Research/audio_execution_plan.md:63-68
+	int32 SlotTotal = 0;
+	TSet<FName> DistinctNames;
+	for (const EGNMetaSoundFamily Family : { EGNMetaSoundFamily::Footstep, EGNMetaSoundFamily::Whisper,
+			EGNMetaSoundFamily::Stinger, EGNMetaSoundFamily::Ambience })
+	{
+		const TArray<FName>& Names = UGNAudioDirector::MetaSoundContractNames(Family);
+		SlotTotal += Names.Num();
+		for (const FName& Name : Names)
+		{
+			DistinctNames.Add(Name);
+		}
+	}
+	TestEqual(TEXT("the contract is 8 parameter SLOTS"), SlotTotal, 8);
+	TestEqual(TEXT("the contract is 7 DISTINCT NAMES - InThreatState appears on the footstep and whisper rows"),
+		DistinctNames.Num(), 7);
+
+	// --- the exact per-family sets, so a rename cannot pass silently --------
+	struct FGNExpectedFamily
+	{
+		EGNMetaSoundFamily Family;
+		const TCHAR* AssetName;
+		TArray<const TCHAR*> Names;
+	};
+	const FGNExpectedFamily Expected[] =
+	{
+		{ EGNMetaSoundFamily::Footstep, TEXT("MS_GN_Footstep"),
+			{ TEXT("InSurface"), TEXT("InThreatState"), TEXT("InIntensity") } },
+		{ EGNMetaSoundFamily::Whisper, TEXT("MS_GN_Whisper"),
+			{ TEXT("InThreatState"), TEXT("InAggression") } },
+		{ EGNMetaSoundFamily::Stinger, TEXT("MS_GN_Stinger"),
+			{ TEXT("InVariant") } },
+		{ EGNMetaSoundFamily::Ambience, TEXT("MS_GN_Ambience"),
+			{ TEXT("InStormIntensity"), TEXT("InThreatTension") } },
+	};
+	for (const FGNExpectedFamily& Row : Expected)
+	{
+		const FName ResolvedName = UGNAudioDirector::MetaSoundAssetName(Row.Family);
+		TestTrue(FString::Printf(TEXT("%s resolves to its shipped asset name (got '%s')"),
+				Row.AssetName, *ResolvedName.ToString()),
+			ResolvedName == FName(Row.AssetName));
+
+		const TArray<FName>& Actual = UGNAudioDirector::MetaSoundContractNames(Row.Family);
+		TestEqual(FString::Printf(TEXT("%s declares %d contract slots"), Row.AssetName, Row.Names.Num()),
+			Actual.Num(), Row.Names.Num());
+		for (const TCHAR* Name : Row.Names)
+		{
+			TestTrue(FString::Printf(TEXT("%s names %s"), Row.AssetName, Name),
+				Actual.Contains(FName(Name)));
+		}
+	}
+
+	// --- the splitter --------------------------------------------------------
+	TArray<FName> Present;
+	TArray<FName> Missing;
+	UGNAudioDirector::SplitMetaSoundContract(EGNMetaSoundFamily::Footstep,
+		{ FName(TEXT("InSurface")) }, Present, Missing);
+	TestEqual(TEXT("one declared name is the one present slot"), Present.Num(), 1);
+	TestEqual(TEXT("and the other two are missing"), Missing.Num(), 2);
+	TestTrue(TEXT("the present name is the one declared, not merely the first in the table"),
+		Present.Num() == 1 && Present[0] == FName(TEXT("InSurface")));
+
+	// --- the activation policy ----------------------------------------------
+	TestFalse(TEXT("a footstep graph that declares NONE of its contract is refused - the one-wave "
+		"passthrough must not be wired into the per-step path (design section 5.4)"),
+		UGNAudioDirector::IsMetaSoundFamilyUsable(EGNMetaSoundFamily::Footstep, {}));
+	TestTrue(TEXT("but ONE declared name is enough - a graph mid-authoring still consumes an input"),
+		UGNAudioDirector::IsMetaSoundFamilyUsable(EGNMetaSoundFamily::Footstep,
+			{ FName(TEXT("InIntensity")) }));
+	TestFalse(TEXT("ambience is contract-gated too - it is a bed REPLACEMENT, deferred by design section 3.3"),
+		UGNAudioDirector::IsMetaSoundFamilyUsable(EGNMetaSoundFamily::Ambience, {}));
+	TestTrue(TEXT("a stinger graph that declares nothing is the DESIGNED shape - one asset per stinger "
+		"(design section 3.2): the wave IS the identity"),
+		UGNAudioDirector::IsMetaSoundFamilyUsable(EGNMetaSoundFamily::Stinger, {}));
+	TestTrue(TEXT("the whisper repurposed as a Charge stinger is asset-gated the same way"),
+		UGNAudioDirector::IsMetaSoundFamilyUsable(EGNMetaSoundFamily::Whisper, {}));
+
+	// --- the gait mapping ----------------------------------------------------
+	TestEqual(TEXT("crouch -> InIntensity 0.0"), UGNAudioDirector::FootstepMetaSoundIntensity(true, false), 0.0f);
+	TestEqual(TEXT("walk -> InIntensity 0.5"), UGNAudioDirector::FootstepMetaSoundIntensity(false, false), 0.5f);
+	TestEqual(TEXT("sprint -> InIntensity 1.0"), UGNAudioDirector::FootstepMetaSoundIntensity(false, true), 1.0f);
+	TestEqual(TEXT("sprint wins if a caller ever reports both - under-reporting a sprint would make the "
+		"graph quiet exactly when the player is loudest"),
+		UGNAudioDirector::FootstepMetaSoundIntensity(true, true), 1.0f);
+
+	// --- the stinger route table --------------------------------------------
+	struct FGNExpectedRoute
+	{
+		const TCHAR* ClipId;
+		const TCHAR* AssetName;
+		EGNMetaSoundFamily Family;
+	};
+	const FGNExpectedRoute Routes[] =
+	{
+		{ TEXT("Stinger_Approach"),  TEXT("MS_GN_Stinger_Approach"),  EGNMetaSoundFamily::Stinger },
+		{ TEXT("Stinger_Death"),     TEXT("MS_GN_Stinger_Death"),     EGNMetaSoundFamily::Stinger },
+		{ TEXT("Stinger_Jumpscare"), TEXT("MS_GN_Stinger_Jumpscare"), EGNMetaSoundFamily::Stinger },
+		{ TEXT("Stinger_Whisper"),   TEXT("MS_GN_Stinger_Whisper"),   EGNMetaSoundFamily::Whisper },
+	};
+	for (const FGNExpectedRoute& Route : Routes)
+	{
+		EGNMetaSoundFamily Family = EGNMetaSoundFamily::Ambience;
+		FName AssetName = NAME_None;
+		const bool bRouted = UGNAudioDirector::MetaSoundRouteForClip(FName(Route.ClipId), Family, AssetName);
+		TestTrue(FString::Printf(TEXT("%s is routed to a MetaSound"), Route.ClipId), bRouted);
+		TestTrue(FString::Printf(TEXT("%s routes to %s (got '%s')"), Route.ClipId, Route.AssetName,
+				*AssetName.ToString()),
+			AssetName == FName(Route.AssetName));
+		TestEqual(FString::Printf(TEXT("%s routes on the %s family"), Route.ClipId, Route.AssetName),
+			static_cast<int32>(Family), static_cast<int32>(Route.Family));
+	}
+
+	{
+		EGNMetaSoundFamily Family = EGNMetaSoundFamily::Ambience;
+		FName AssetName = FName(TEXT("Untouched"));
+		TestFalse(TEXT("an ordinary prop has no MetaSound route and keeps its loose-WAV play"),
+			UGNAudioDirector::MetaSoundRouteForClip(FName(TEXT("Metal_Creak_01")), Family, AssetName));
+		TestEqual(TEXT("a refused route writes neither out-parameter"),
+			AssetName, FName(TEXT("Untouched")));
+	}
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioMetaSoundPlaysTest,
+	"GrandpaNight.MetaSound.StingerPlaysThroughTheSeam",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioMetaSoundPlaysTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+
+	// SABOTAGE: make PlayMetaSoundFamily return false without probing -> the
+	// play assertion goes red. (It does not depend on the graph's contents:
+	// the Stinger family is asset-gated by design.)
+
+	FGNScopedLogCapture ScopedCapture;
+
+	FGNTestWorld TestWorld;
+	if (!TestWorld.Create(*this))
+	{
+		return false;
+	}
+	UGNAudioDirector* Director = TestWorld.GetDirector();
+	if (!TestNotNull(TEXT("UGNAudioDirector"), Director))
+	{
+		return false;
+	}
+
+	// The Stinger family is the one playable against today's zero-input graphs:
+	// it is asset-gated, so a graph that binds its wave and declares nothing is
+	// a correct stinger (design section 3.2). This is also the call the
+	// PlayOneShot stinger route makes.
+	FGNMetaSoundParams Params;
+	Params.ThreatState = static_cast<int32>(EGNThreatAudioState::Attack);
+	const bool bPlayed = Director->PlayMetaSoundFamily(EGNMetaSoundFamily::Stinger, Params,
+		/*VolumeDb*/ 0.0f, /*Pitch*/ 1.0f, /*bDry2D*/ true, FVector::ZeroVector,
+		/*FalloffCm*/ 0.0f, EGNVoiceRole::Prop);
+	TestTrue(TEXT("PlayMetaSoundFamily(Stinger) plays: MS_GN_Stinger is a MetaSoundSource on disk and the "
+		"family is asset-gated"), bPlayed);
+
+	// The probe's own record, and it is the line the W11 graph lane will read:
+	// present=[InVariant] missing=[] once the graph declares the input, and
+	// present=[] today.
+	const FString ProbeLine = ScopedCapture.WaitForLineContaining(
+		TEXT("metasound family=Stinger asset='MS_GN_Stinger'"));
+	TestFalse(TEXT("the probe logs one family line (its present/missing split is the whole diagnostic)"),
+		ProbeLine.IsEmpty());
+	if (!ProbeLine.IsEmpty())
+	{
+		AddInfo(FString::Printf(TEXT("probe line: %s"), *ProbeLine));
+		TestEqual(TEXT("today's zero-input graph reports usable=1 - unusable would mean the play lied"),
+			ReadIntAfter(ProbeLine, TEXT("usable="), -1), 1);
+	}
+
+	// The component really holds the asset: a seam that returned true without
+	// calling SetSound would leave no component referencing it.
+	const FName AssetName = UGNAudioDirector::MetaSoundAssetName(EGNMetaSoundFamily::Stinger);
+	UAudioComponent* Found = nullptr;
+	for (TObjectIterator<UAudioComponent> It; It; ++It)
+	{
+		if (It->GetWorld() == TestWorld.World && It->Sound && It->Sound->GetFName() == AssetName)
+		{
+			Found = *It;
+			break;
+		}
+	}
+	TestNotNull(TEXT("a component in the test world is playing MS_GN_Stinger"), Found);
+
+	// THE SAFE HALF: the graph declares none of its contract, so NOTHING may be
+	// written to it. A write to an undeclared name is silently dropped by the
+	// engine, but a seam that wrote anyway would put stale parameters on a
+	// pooled component for the next play to inherit.
+	if (Found)
+	{
+		const TArray<FAudioParameter>& InstanceParams = Found->GetInstanceParameters();
+		TestEqual(TEXT("a graph declaring none of its contract receives no parameter writes"),
+			InstanceParams.Num(), 0);
+		// SABOTAGE for that assertion: move ApplyMetaSoundParams outside the
+		// present-name loop in the product and the count above becomes non-zero.
+	}
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioMetaSoundMissingTest,
+	"GrandpaNight.MetaSound.MissingAssetFallsBackAndLogsOnce",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioMetaSoundMissingTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+
+	// SABOTAGE: drop the `if (!State.bResolved)` guard around the forced-missing
+	// log -> the second play logs a second line and the ==1 assertion goes red.
+
+	FGNScopedLogCapture ScopedCapture;
+
+	FGNTestWorld TestWorld;
+	if (!TestWorld.Create(*this))
+	{
+		return false;
+	}
+	UGNAudioDirector* Director = TestWorld.GetDirector();
+	if (!TestNotNull(TEXT("UGNAudioDirector"), Director))
+	{
+		return false;
+	}
+
+	Director->ForceMetaSoundMissingForTesting(EGNMetaSoundFamily::Stinger, true);
+	FGNMetaSoundParams Params;
+
+	ScopedCapture.Capture.Reset();
+	TestFalse(TEXT("a forced-missing family refuses to play - the caller keeps its loose-WAV branch"),
+		Director->PlayMetaSoundFamily(EGNMetaSoundFamily::Stinger, Params, 0.0f, 1.0f,
+			/*bDry2D*/ true, FVector::ZeroVector, 0.0f, EGNVoiceRole::Prop));
+	TestFalse(TEXT("and the second call refuses too"),
+		Director->PlayMetaSoundFamily(EGNMetaSoundFamily::Stinger, Params, 0.0f, 1.0f,
+			/*bDry2D*/ true, FVector::ZeroVector, 0.0f, EGNVoiceRole::Prop));
+
+	// Drain the asynchronous sink before counting: a line not yet delivered is
+	// not a line not emitted, and the bound is what makes this a measurement.
+	ScopedCapture.WaitForStableCount();
+	int32 MissingLines = 0;
+	for (int32 Index = 0; Index < ScopedCapture.Capture.Num(); ++Index)
+	{
+		const FString& Line = ScopedCapture.Capture.LineAt(Index);
+		if (Line.Contains(TEXT("metasound missing")) && Line.Contains(TEXT("forced-for-test")))
+		{
+			++MissingLines;
+		}
+	}
+	TestEqual(TEXT("TWO plays against a missing asset log ONCE - a per-footstep diagnostic would spam "
+		"at 5 lines a second"), MissingLines, 1);
+
+	// Clearing the flag re-probes, and the asset is there after all.
+	Director->ForceMetaSoundMissingForTesting(EGNMetaSoundFamily::Stinger, false);
+	TestTrue(TEXT("clearing the force restores the play"),
+		Director->PlayMetaSoundFamily(EGNMetaSoundFamily::Stinger, Params, 0.0f, 1.0f,
+			/*bDry2D*/ true, FVector::ZeroVector, 0.0f, EGNVoiceRole::Prop));
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioMetaSoundFootstepFallbackTest,
+	"GrandpaNight.MetaSound.FootstepKeepsTheLoosePath",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioMetaSoundFootstepFallbackTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+
+	// SABOTAGE: make PlaySurfaceStep's MetaSound branch `return false` instead
+	// of falling through to the loose path -> the step assertion goes red.
+
+	FGNScopedLogCapture ScopedCapture;
+
+	FGNTestWorld TestWorld;
+	if (!TestWorld.Create(*this))
+	{
+		return false;
+	}
+	UGNAudioDirector* Director = TestWorld.GetDirector();
+	if (!TestNotNull(TEXT("UGNAudioDirector"), Director))
+	{
+		return false;
+	}
+
+	// TODAY'S REAL STATE, simulated: MS_GN_Footstep is a zero-input passthrough,
+	// so the family probe refuses it. Forcing the missing flag proves the
+	// REFUSAL behaviour (the loose WAV must play), not merely that an asset
+	// happens to be absent.
+	Director->ForceMetaSoundMissingForTesting(EGNMetaSoundFamily::Footstep, true);
+
+	FGNStepContext Context;
+	Context.Surface = EGNSurface::WetConcrete;
+	Context.bCrouched = false;
+	Context.bSprinting = false;
+
+	ScopedCapture.Capture.Reset();
+	const bool bStepped = Director->PlaySurfaceStep(Context);
+	TestTrue(TEXT("a fresh world's first footstep plays even with the MetaSound family refused - a missing "
+		"asset must never silence a step"), bStepped);
+
+	// The loose path is what played, and it is identifiable: its component
+	// holds a USoundWaveProcedural, not a MetaSoundSource.
+	int32 ProceduralComponents = 0;
+	for (TObjectIterator<UAudioComponent> It; It; ++It)
+	{
+		if (It->GetWorld() == TestWorld.World && It->Sound
+			&& It->Sound->GetClass()->GetName() == TEXT("SoundWaveProcedural"))
+		{
+			++ProceduralComponents;
+		}
+	}
+	TestEqual(TEXT("the step played through the loose-WAV path (one procedural wave component)"),
+		ProceduralComponents, 1);
+
+	ScopedCapture.WaitForStableCount();
+	int32 MissingLines = 0;
+	for (int32 Index = 0; Index < ScopedCapture.Capture.Num(); ++Index)
+	{
+		const FString& Line = ScopedCapture.Capture.LineAt(Index);
+		if (Line.Contains(TEXT("metasound missing")) && Line.Contains(TEXT("family=Footstep")))
+		{
+			++MissingLines;
+		}
+	}
+	TestEqual(TEXT("the footstep family's refusal is logged once, not once per step"), MissingLines, 1);
+
+	Director->ForceMetaSoundMissingForTesting(EGNMetaSoundFamily::Footstep, false);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioPcmParserGuardsTest,
+	"GrandpaNight.Audio.PcmParser.MalformedChunkTables",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioPcmParserGuardsTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+
+	// SABOTAGE, one per guard, each named at its assertion below.
+	//  * delete `if (ChunkSize < 16)` -> the short-fmt case parses: the bytes
+	//    past its declaration are crafted as a zero-size unknown chunk, so the
+	//    guard-less walk reads the full six fields and lands exactly on "data".
+	//  * delete the odd-chunk pad skip -> the JUNK case cannot find "data".
+	//  * delete the BlockAlign check -> the lying-block-align case parses.
+
+	// --- the crafted-file builder -------------------------------------------
+	// Minimal canonical PCM: RIFF/WAVE, optional odd JUNK, fmt, data. Every
+	// field the parser reads is under this test's control ON PURPOSE — these
+	// are the only inputs that can make the three malformed cases exist.
+	auto AppendU16 = [](TArray<uint8>& Out, uint16 Value)
+	{
+		Out.Add(static_cast<uint8>(Value & 0xFF));
+		Out.Add(static_cast<uint8>((Value >> 8) & 0xFF));
+	};
+	auto AppendU32 = [](TArray<uint8>& Out, uint32 Value)
+	{
+		Out.Add(static_cast<uint8>(Value & 0xFF));
+		Out.Add(static_cast<uint8>((Value >> 8) & 0xFF));
+		Out.Add(static_cast<uint8>((Value >> 16) & 0xFF));
+		Out.Add(static_cast<uint8>((Value >> 24) & 0xFF));
+	};
+	auto AppendId = [](TArray<uint8>& Out, const ANSICHAR* Id)
+	{
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			Out.Add(static_cast<uint8>(Id[Index]));
+		}
+	};
+
+	struct FGNBuildOptions
+	{
+		int32 Channels = 1;
+		int32 BitsPerSample = 16;
+		int32 BlockAlign = 2;          // the truth: Channels * Bits/8
+		int32 FmtChunkSize = 16;       // smaller = the short-fmt defect
+		int32 DataBytes = 16;
+		bool bOddJunkBeforeFmt = false;
+	};
+
+	auto BuildWav = [&](const FGNBuildOptions& Options)
+	{
+		TArray<uint8> Bytes;
+		AppendId(Bytes, "RIFF");
+		AppendU32(Bytes, 0);                 // size: the parser ignores it
+		AppendId(Bytes, "WAVE");
+
+		if (Options.bOddJunkBeforeFmt)
+		{
+			// An odd-sized chunk forces the RIFF word-alignment pad byte. A
+			// parser that does not skip it reads the next chunk id one byte
+			// late and misses "data" entirely.
+			AppendId(Bytes, "JUNK");
+			AppendU32(Bytes, 3);
+			AppendU16(Bytes, 0xBEEF);
+			Bytes.Add(static_cast<uint8>(0xAA));
+			Bytes.Add(static_cast<uint8>(0x00)); // the pad byte
+		}
+
+		// The six fmt fields are built once, then the chunk declares (and
+		// emits) only FmtChunkSize of them. The undelivered tail is NOT
+		// silently dropped when the declaration is short: it is re-emitted
+		// followed by a zero u32, so the bytes past the declaration read as a
+		// zero-size unknown chunk. That is what makes the short-fmt case
+		// load-bearing — a guard-less parser reads the full 16 bytes (they are
+		// the field bytes themselves), accepts the fields, skips the fake
+		// unknown chunk, and lands exactly on "data". WITH the guard,
+		// the declaration alone refuses it.
+		TArray<uint8> Fields;
+		AppendU16(Fields, 1);                                       // PCM
+		AppendU16(Fields, static_cast<uint16>(Options.Channels));
+		AppendU32(Fields, 48000);
+		AppendU32(Fields, 48000u * static_cast<uint32>(Options.BlockAlign));
+		AppendU16(Fields, static_cast<uint16>(Options.BlockAlign));
+		AppendU16(Fields, static_cast<uint16>(Options.BitsPerSample));
+
+		AppendId(Bytes, "fmt ");
+		AppendU32(Bytes, static_cast<uint32>(Options.FmtChunkSize));
+		const int32 DeclaredFields = FMath::Clamp(Options.FmtChunkSize, 0, 16);
+		for (int32 Index = 0; Index < DeclaredFields; ++Index)
+		{
+			Bytes.Add(Fields[Index]);
+		}
+		if (DeclaredFields < 16)
+		{
+			for (int32 Index = DeclaredFields; Index < 16; ++Index)
+			{
+				Bytes.Add(Fields[Index]);
+			}
+			AppendU32(Bytes, 0);        // the fake unknown chunk's size
+		}
+
+		AppendId(Bytes, "data");
+		AppendU32(Bytes, static_cast<uint32>(Options.DataBytes));
+		for (int32 Index = 0; Index < Options.DataBytes; ++Index)
+		{
+			Bytes.Add(static_cast<uint8>(0x11 + Index));
+		}
+		return Bytes;
+	};
+
+	TArray<uint8> Pcm;
+	int32 SampleRate = 0;
+	int32 Channels = 0;
+	int32 SourceBitDepth = 0;
+
+	// --- positive control ----------------------------------------------------
+	// Without this the three refusals below prove nothing: they could all be
+	// passing because the builder emits garbage.
+	{
+		FGNBuildOptions Options;
+		Options.Channels = 2;
+		Options.BlockAlign = 4;
+		Options.DataBytes = 32;
+		const bool bParsed = UGNAudioDirector::ParsePcmWavBytes(BuildWav(Options), Pcm, SampleRate,
+			Channels, SourceBitDepth);
+		TestTrue(TEXT("positive control: a canonical 48 kHz / 16-bit / stereo file parses"), bParsed);
+		TestEqual(TEXT("positive control: sample rate is read"), SampleRate, 48000);
+		TestEqual(TEXT("positive control: channel count is read"), Channels, 2);
+		TestEqual(TEXT("positive control: source depth is read"), SourceBitDepth, 16);
+		TestEqual(TEXT("positive control: the 16-bit payload is copied byte for byte"), Pcm.Num(), 32);
+	}
+
+	// --- guard 1: BlockAlign must agree with Channels * BytesPerSample -------
+	{
+		FGNBuildOptions Options;
+		Options.Channels = 1;
+		Options.BitsPerSample = 16;
+		Options.BlockAlign = 4;              // THE LIE: mono 16-bit is 2
+		Options.DataBytes = 16;
+		TestFalse(TEXT("a header whose BlockAlign disagrees with its channel/depth pair is refused - "
+			"every downstream frame split assumes the true frame size (SABOTAGE: delete the BlockAlign check)"),
+			UGNAudioDirector::ParsePcmWavBytes(BuildWav(Options), Pcm, SampleRate, Channels, SourceBitDepth));
+	}
+
+	// --- guard 2: a fmt chunk shorter than 16 bytes --------------------------
+	// 12, not 10: the trailer above is a zero-size unknown chunk only when the
+	// undelivered tail is exactly the BlockAlign/BitsPerSample pair (fields
+	// 12..15). A 10-byte declaration would leave those two values inside the
+	// fake chunk's size field, and then even the guard-less parser refuses on
+	// the lying-size check — the assertion would pass for the wrong reason.
+	{
+		FGNBuildOptions Options;
+		Options.FmtChunkSize = 12;           // cannot hold the six fields read
+		Options.DataBytes = 16;
+		TestFalse(TEXT("a truncated fmt chunk is refused instead of read past its own end - the bytes "
+			"after the declaration are a valid zero-size chunk, so only the declaration itself is malformed "
+			"(SABOTAGE: delete the ChunkSize < 16 check, and this file parses)"),
+			UGNAudioDirector::ParsePcmWavBytes(BuildWav(Options), Pcm, SampleRate, Channels, SourceBitDepth));
+	}
+
+	// --- guard 3: the RIFF odd-chunk pad byte --------------------------------
+	{
+		FGNBuildOptions Options;
+		Options.bOddJunkBeforeFmt = true;
+		Options.Channels = 1;
+		Options.BlockAlign = 2;
+		Options.DataBytes = 16;
+		const bool bParsed = UGNAudioDirector::ParsePcmWavBytes(BuildWav(Options), Pcm, SampleRate,
+			Channels, SourceBitDepth);
+		TestTrue(TEXT("an odd-sized chunk before fmt is walked correctly, pad byte included - the file is "
+			"VALID and must parse (SABOTAGE: delete the pad skip, and the walk misses data and refuses)"),
+			bParsed);
+		TestEqual(TEXT("and the data chunk is the one found after the padded chunk"), Pcm.Num(), 16);
+	}
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioMusicOneShotTrimTest,
+	"GrandpaNight.Audio.MusicOneShotFollowsTheTrim",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioMusicOneShotTrimTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+
+	// SABOTAGE: delete the one-shot-ring loop from RefreshPlayerMusicTrim ->
+	// the trim re-levels 0 voices and the ==1 assertion goes red.
+
+	FGNScopedLogCapture ScopedCapture;
+
+	FGNTestWorld TestWorld;
+	if (!TestWorld.Create(*this))
+	{
+		return false;
+	}
+	UGNAudioDirector* Director = TestWorld.GetDirector();
+	if (!TestNotNull(TEXT("UGNAudioDirector"), Director))
+	{
+		return false;
+	}
+
+	UGNGameUserSettings* const Settings =
+		GEngine ? Cast<UGNGameUserSettings>(GEngine->GetGameUserSettings()) : nullptr;
+	if (!TestNotNull(TEXT("the engine's game user settings are UGNGameUserSettings"), Settings))
+	{
+		return false;
+	}
+
+	// Settle the trim before the voice exists, so the delta below is the -6
+	// this test asked for. The tick also brings the Wander beds up; they are
+	// NOT walked by the music trim (PlayerRoleTrimDb is music-only), which is
+	// why the expected count below is exactly the one ring voice.
+	Settings->SetMusicLoudnessDb(0.0f);
+	Director->Tick(0.016f);
+
+	// D5's concrete case: an 86 s cutscene cue or a 14 s win sting played on
+	// the one-shot ring, still audible when the player moves the slider.
+	if (!TestTrue(TEXT("a music one-shot starts on the ring (STG_Win_Dawn)"),
+			Director->PlayMusicOneShot(FName(TEXT("STG_Win_Dawn")), 0.0f, 1.0f)))
+	{
+		Settings->SetMusicLoudnessDb(0.0f);
+		return false;
+	}
+
+	Settings->SetMusicLoudnessDb(-6.0f);
+	ScopedCapture.Capture.Reset();
+	Director->Tick(0.016f);
+
+	const FString TrimLine = ScopedCapture.WaitForLineContaining(TEXT("music trim applied"));
+	TestFalse(TEXT("the trim emits its record"), TrimLine.IsEmpty());
+	if (!TrimLine.IsEmpty())
+	{
+		AddInfo(FString::Printf(TEXT("trim line: %s"), *TrimLine));
+		TestEqual(TEXT("the PLAYING music one-shot follows the slider - it used to keep its start gain until "
+			"the next cue"), ReadIntAfter(TrimLine, TEXT("releveled="), -1), 1);
+		TestEqual(TEXT("and no retiring slot was involved in this path"),
+			ReadIntAfter(TrimLine, TEXT("retiring_skipped="), -1), 0);
+	}
+
+	Settings->SetMusicLoudnessDb(0.0f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioEarModeRingTest,
+	"GrandpaNight.Audio.EarModeReaimsTheOneShotRing",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioEarModeRingTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+
+	// SABOTAGE: delete the `for (FGNDirectorVoice& Voice : OneShots)` loop from
+	// ReapplyEarModeToLiveVoices -> the flip re-aims no ring voice and the
+	// +1 assertion goes red.
+
+	FGNScopedLogCapture ScopedCapture;
+
+	FGNTestWorld TestWorld;
+	if (!TestWorld.Create(*this))
+	{
+		return false;
+	}
+	UGNAudioDirector* Director = TestWorld.GetDirector();
+	if (!TestNotNull(TEXT("UGNAudioDirector"), Director))
+	{
+		return false;
+	}
+
+	// Baseline flip with no ring voices yet. The number is read, never assumed:
+	// a future Wander mix change must not break this test for an unrelated reason.
+	ScopedCapture.Capture.Reset();
+	Director->SetEarMode(true);
+	const FString BaselineLine = ScopedCapture.WaitForLineContaining(TEXT("EAR live re-level"));
+	if (!TestFalse(TEXT("the baseline ear-mode flip emits its record"), BaselineLine.IsEmpty()))
+	{
+		return false;
+	}
+	const int32 BaselineVoices = ReadIntAfter(BaselineLine, TEXT("voices="), -1);
+
+	// A long-ish one-shot: Distant_Thunder_Close is a loose prop with no
+	// MetaSound route, so this exercises the ring walk itself rather than the
+	// seam. It is played WHILE listening, so its start gain carries the -4 dB
+	// world duck and the flip back must add +4 to it.
+	if (!TestTrue(TEXT("a prop one-shot starts on the ring while listening"),
+			Director->PlayOneShot(FName(TEXT("Distant_Thunder_Close")), 0.0f, 1.0f)))
+	{
+		return false;
+	}
+
+	ScopedCapture.Capture.Reset();
+	Director->SetEarMode(false);
+	const FString FlipLine = ScopedCapture.WaitForLineContaining(TEXT("EAR live re-level"));
+	TestFalse(TEXT("the flip-back emits its record"), FlipLine.IsEmpty());
+	if (!FlipLine.IsEmpty())
+	{
+		AddInfo(FString::Printf(TEXT("baseline: %s"), *BaselineLine));
+		AddInfo(FString::Printf(TEXT("flip:     %s"), *FlipLine));
+		TestEqual(TEXT("the playing one-shot is re-aimed on the flip - the ring used to be the ear-mode "
+			"blind spot, so a >5 s stinger kept the listening filter and gain after the toggle"),
+			ReadIntAfter(FlipLine, TEXT("voices="), -1), BaselineVoices + 1);
+		TestEqual(TEXT("no ring slot is a retiring one, so nothing is skipped"),
+			ReadIntAfter(FlipLine, TEXT("retiring_skipped="), -1), 0);
+	}
+
+	// The ear-mode state is per-director and dies with the test world, so no
+	// cleanup is owed to the rest of the suite.
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioOneShotSyncsMixWorldTest,
+	"GrandpaNight.Audio.OneShotEntryPointsSyncTheMixWorld",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioOneShotSyncsMixWorldTest::RunTest(const FString& Parameters)
+{
+	// The test helpers live in GNAudioTestPrivate; every other test in this file
+	// pulls them in the same way. (Added 2026-12-10 by the gate prep: this test
+	// was authored without it and did not compile.)
+	using namespace GNAudioTestPrivate;
+
+	// SABOTAGE: revert PlayMusicOneShot (or PlayEndoOneShot) from SyncMixWorld()
+	// to ResolveWorld() -> the first play in a fresh world emits no
+	// "mix world changed (level travel)" line and this test goes red.
+
+	// D7. A fresh director's MixWorld is null, so the FIRST play through an
+	// entry point that synchronises logs the travel line; one that only
+	// resolves the world does not. Two separate worlds, because the first play
+	// in each is what is being measured.
+	{
+		FGNScopedLogCapture ScopedCapture;
+		FGNTestWorld TestWorld;
+		if (!TestWorld.Create(*this))
+		{
+			return false;
+		}
+		UGNAudioDirector* Director = TestWorld.GetDirector();
+		if (!TestNotNull(TEXT("UGNAudioDirector (music one-shot world)"), Director))
+		{
+			return false;
+		}
+
+		TestTrue(TEXT("PlayMusicOneShot succeeds in a fresh world"),
+			Director->PlayMusicOneShot(FName(TEXT("STG_Win_Dawn")), 0.0f, 1.0f));
+		TestFalse(TEXT("PlayMusicOneShot SYNCHRONISES the mix world: the first play in a new world logs the "
+			"travel, so the voice starts into the mix it belongs to"),
+			ScopedCapture.WaitForLineContaining(TEXT("mix world changed (level travel)")).IsEmpty());
+	}
+
+	{
+		FGNScopedLogCapture ScopedCapture;
+		FGNTestWorld TestWorld;
+		if (!TestWorld.Create(*this))
+		{
+			return false;
+		}
+		UGNAudioDirector* Director = TestWorld.GetDirector();
+		if (!TestNotNull(TEXT("UGNAudioDirector (endo one-shot world)"), Director))
+		{
+			return false;
+		}
+
+		TestTrue(TEXT("PlayEndoOneShot succeeds in a fresh world"),
+			Director->PlayEndoOneShot(FName(TEXT("Endo_Step_Metal_01")), FVector(1000.0, 0.0, 0.0)));
+		TestFalse(TEXT("PlayEndoOneShot SYNCHRONISES the mix world too - it was the one spatial entry point "
+			"that used ResolveWorld"),
+			ScopedCapture.WaitForLineContaining(TEXT("mix world changed (level travel)")).IsEmpty());
+	}
+
 	return true;
 }
 

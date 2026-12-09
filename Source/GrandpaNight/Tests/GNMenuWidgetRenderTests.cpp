@@ -904,7 +904,7 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 			BarDelta, BarX, SlabDelta, SlabX),
 		BarDelta > SlabDelta && BarDelta > 0);
 
-	// ⛔ THE MAIN MENU'S THREE ROWS FIT - AND THE HONEST WAY TO ASK IS ARITHMETIC,
+	// ⛔ THE MAIN MENU'S FOUR ROWS FIT - AND THE HONEST WAY TO ASK IS ARITHMETIC,
 	// NOT PIXEL COUNTING.
 	//
 	// This used to be:
@@ -936,11 +936,12 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 
 	// The rows are genuinely on screen, read from the widgets rather than from
 	// the framebuffer - which is the same correction as the count above, applied
-	// to the row count itself. Three rows that built widgets are not the same
-	// claim as three rows that drew pixels, so BOTH are asked, and the pixel half
-	// is the RowRunCount report printed just above.
-	TestEqual(TEXT("and all three of them are built and opaque at capture time"),
-		Widget->GetRows().Num(), 3);
+	// to the row count itself. Four rows that built widgets are not the same
+	// claim as four rows that drew pixels, so BOTH are asked, and the pixel half
+	// is the RowRunCount report printed just above. (Four since the Credits row
+	// landed, 2026-12-09: Play / Open Settings / Credits / Quit.)
+	TestEqual(TEXT("and all four of them are built and opaque at capture time"),
+		Widget->GetRows().Num(), 4);
 	int32 ArrivedRows = 0;
 	for (const TObjectPtr<UGNMenuRowWidget>& RowPtr : Widget->GetRows())
 	{
@@ -950,7 +951,7 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 		}
 	}
 	TestEqual(TEXT("every row has finished arriving, so none is a transparent line"),
-		ArrivedRows, 3);
+		ArrivedRows, 4);
 
 	// The palette's own values, reported next to the measurement, so a future
 	// reader can see the two without turning to this file. Written as one
@@ -1505,9 +1506,18 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 				  "box is load-bearing rather than decorative"),
 		SettingsHeight > static_cast<float>(DrawH));
 
-	// And the one that must NOT overflow: the main and pause pages. A three-row
-	// page that needed a scroll box would be a page whose title block had eaten
-	// the frame, and this is the assertion that catches the title block growing.
+	// And the one that must NOT overflow: the main and pause pages. The main menu
+	// is FOUR rows (Play / Open Settings / Credits / Quit); a four-row page that
+	// needed a scroll box would be a page whose title block had eaten the frame,
+	// and this is the assertion that catches the title block growing.
+	//
+	// The arithmetic, at the shipped layout defaults, so it does not have to be
+	// re-derived: title block 139 px (46 title + 4 + 24 + 21 eyebrow + 43 subtitle
+	// + 1 rule) + four 43 px rows + 12 px of band gaps (2 + 2 between the like
+	// rows, GroupGap 8 above the destructive one) = 323 px against a 720 px
+	// frame. No literal is pinned BELOW on purpose: the assertion reads
+	// GetContentHeight(), so a restyle that overflows turns this red instead of
+	// silently passing against a number someone forgot to move.
 	Widget->ShowPage(EGNMenuPage::MainMenu);
 	Widget->AdvanceReveal(0.9f, 45);
 	const float MainHeight = Widget->GetContentHeight();

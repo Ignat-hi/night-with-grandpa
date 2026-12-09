@@ -12,7 +12,7 @@ import torch
 import soundfile as sf
 
 SR = 48000
-BAK = r"E:\GNight\Audio\Voice\silero_backup"
+BAK = r"E:\GNight\Audio\Archive\silero_backup"
 MODEL = r"E:\GNight\.tools\tts\models\VoxCPM2"
 
 # texts: identical to gen_xtts.py LINES

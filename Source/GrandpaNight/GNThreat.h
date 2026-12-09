@@ -11,9 +11,15 @@
 #include "GameFramework/Character.h"
 #include "Perception/AIPerceptionComponent.h"
 #include "GNGameTypes.h"
+// EGNDifficulty is the type of GetAppliedDifficulty() and of the member the
+// resolution writes; the profile header is a leaf (it includes GNGameTypes.h
+// and Kismet/BlueprintFunctionLibrary.h and nothing of ours), so this creates
+// no cycle and costs UHT nothing.
+#include "GNDifficultyProfile.h"
 #include "GNThreat.generated.h"
 
 class AGrandpaNightGameMode;
+class UGNGameUserSettings;
 class UAIPerceptionComponent;
 class UAISenseConfig_Hearing;
 class UAIPerceptionStimuliSourceComponent;
@@ -76,8 +82,8 @@ public:
 
 	/** Half the hearing model, promoted from a hard-coded literal in the
 	 *  constructor (the single-source assignment is `HearingConfig->HearingRange =
-	 *  HearingRange;` at GNThreat.cpp:907, re-applied in BeginPlay at :1474) so a
-	 *  level can actually reach it.
+	 *  HearingRange;` in the constructor, re-applied in BeginPlay) so a level
+	 *  can actually reach it.
 	 *
 	 *  The engine's model is LINEAR in loudness, not a falloff curve —
 	 *  AISense_Hearing.cpp:147 tests
@@ -131,19 +137,65 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
 	float RetreatDuration = 8.0f;
 
+	// --- the six promoted state-machine timers (AI_TUNING.md §A.3 H2-H7) -----
+	//
+	// These were literals inside AGNThreat::TransitionCheck and the constructor
+	// (`SetMaxAge(4.0f)`, `StateTimer > 16.0f`, `:14.0f`, `:2.0f`, `:3.0f`,
+	// `:12.0f`), which is why GNDifficultyTests could only RESTATE them. The
+	// difficulty table cannot drive a literal, so the promotion AI_TUNING §F.1
+	// item 10 asked for is the precondition of consumption, and it is done here.
+	//
+	// ⚠ A Blueprint's value now wins over the preset, exactly as it does for the
+	// other tuning members: the preset is written in BeginPlay, after all
+	// property initialisation (the hearing re-apply in BeginPlay documents the
+	// same precedence).
+
+	/** Perception refresh window — the literal that used to be `SetMaxAge(4.0f)`. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
+	float HearingMaxAge = 4.0f;
+
+	/** Wander forget time — was `StateTimer > 16.0f`. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
+	float WanderForgetTime = 16.0f;
+
+	/** Stalk give-up time — was `StateTimer > 14.0f`. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
+	float StalkGiveUpTime = 14.0f;
+
+	/** Stalk -> Charge commit delay — was `StateTimer > 2.0f`. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
+	float StalkCommitDelay = 2.0f;
+
+	/** Silence window that makes a spot cold — was `> 3.0f`. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
+	float NoiseSilenceWindow = 3.0f;
+
+	/** How long a Charge runs before giving up — was `StateTimer > 12.0f`. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
+	float ChargeTimeout = 12.0f;
+
 	/** How far he tries to put between himself and the beam when blinded. */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
 	float RetreatDistance = 2400.0f;
 
-	/** Navmesh snap radius (cm) when hunting for a retreat spot. Deliberately
-	 *  tight so a projection grabs the floor of the deck he is standing on and
-	 *  not the deck above. */
-	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
-	float RetreatNavSnapRadius = 200.0f;
-
 	/** Wander speed (m/s of terror: slow). */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
 	float WanderSpeed = 170.0f;
+
+	/** Navmesh snap radius (cm) when hunting for a retreat spot. Deliberately
+	 *  tight so a projection grabs the floor of the deck he is standing on and
+	 *  not the deck above.
+	 *
+	 *  ⛔ IT KEEPS ITS SPECIFIER, AND IT IS THE ONE `EditAnywhere` FLOAT ON THIS
+	 *  CLASS THAT IS NOT A DIFFICULTY KNOB. It is nav geometry, not balance: no
+	 *  preset field maps to it, so the difficulty table neither owns it nor
+	 *  writes it. The "Normal changes nothing" sweep skips it BY NAME for that
+	 *  reason (GNDifficultyTests.cpp, SnapshotTunables), rather than by removing
+	 *  the specifier — deleting a UPROPERTY from a shipped actor class would
+	 *  silently drop any override a Blueprint child carries, and this lane
+	 *  cannot open the editor to prove BP_Threat carries none. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
+	float RetreatNavSnapRadius = 200.0f;
 
 	/** How long the path following component must report MOVING before Wander
 	 *  switches to the walk cycle, in seconds. A leg of travel is shorter than
@@ -169,6 +221,91 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
 	float ChargeSpeed = 520.0f;
 
+	// --- Difficulty consumption (G-4, the follow-up to the data layer) --------
+	//
+	// The preset table lives in GNDifficultyProfile.h and the ACTIVE SELECTION is
+	// owned by UGNGameUserSettings (DifficultyPreset, persisted in
+	// GameUserSettings.ini). This class is the CONSUMER: it reads the selected
+	// preset and the current phase row ONCE, in BeginPlay, into the tuning
+	// members above, so there is exactly one owner of each number.
+	//
+	// ⛔ WHY APPLY-ONCE-INTO-THE-MEMBERS AND NOT A GETTER ON EVERY READ.
+	// Every read site in GNThreat.cpp then keeps reading the member it always
+	// read, which means:
+	//   * the NORMAL preset writes the values those members already had, so the
+	//     whole thing is a no-op under Normal (asserted by
+	//     `GrandpaNight.Difficulty.NormalWritesTheShippedValues`);
+	//   * a Blueprint (BP_Threat) or a level can still override a member AFTER
+	//     BeginPlay and be believed, the same precedence the hearing re-apply
+	//     in BeginPlay already documents;
+	//   * the six state-machine timer literals are promoted to UPROPERTYs in the
+	//     same act, because a preset row that cannot be reached by the state
+	//     machine is a table with no consumer.
+	//
+	// ⛔ AND WHY THE PHASE ROW IS APPLIED HERE TOO. There is no GameMode at
+	// runtime on this project (`GetAuthGameMode` is null in PIE and in the
+	// packaged game), so the scene identity comes from the loaded level's own
+	// map name — the same signal AGNCutsceneEndpoint::CutsceneForLevel already
+	// keys off (GNCutsceneEndpoint.cpp:164-185). The settings read is
+	// null-guarded at the source: a headless fixture with no GameUserSettings
+	// simply keeps the CDO defaults, which ARE the Normal preset.
+
+	/** The difficulty preset this instance resolved in BeginPlay. Read-only;
+	 *  exists so a test and a log line can say which row was applied. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Difficulty")
+	EGNDifficulty GetAppliedDifficulty() const { return AppliedDifficulty; }
+
+	/** The narrative phase this instance resolved in BeginPlay, from the loaded
+	 *  level's map name. ParkNight is the fallback, and it is the identity row. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Difficulty")
+	EGNSceneId GetAppliedScene() const { return AppliedScene; }
+
+	/** The state the phase row names as its start state. BeginPlay enters it
+	 *  instead of a literal Wander, so AI_TUNING §D.3's "Phase 4 starts in
+	 *  Retreat" is a row a test can read rather than a comment. Wander for the
+	 *  first three phases, which is the shipped behaviour. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Difficulty")
+	EGNThreatState GetAppliedStartState() const { return AppliedStartState; }
+
+	/**
+	 * Resolve the active difficulty preset and the phase row, and write them into
+	 * the tuning members. Called from BeginPlay; public so a test can drive the
+	 * resolution without a world (there is no other way to reach it headlessly —
+	 * UHT only scans headers, so a private member cannot be reached from Tests/).
+	 *
+	 * Idempotent in the sense that matters: it always recomputes from the preset
+	 * table, never from the members it wrote, so applying twice cannot compound a
+	 * multiplier.
+	 */
+	void ApplyDifficultyProfile();
+
+	/**
+	 * The same resolution with the settings object supplied, so "which selection
+	 * does the consumer read" is a deterministic question instead of a read of
+	 * whatever the running process has in its ini.
+	 *
+	 * `nullptr` means NO settings object exists (a commandlet, a dedicated server,
+	 * a headless fixture) and resolves the documented default — which is Normal,
+	 * the shipped night, never Easy or Nightmare. BeginPlay calls the no-argument
+	 * overload, which simply passes GetGNSettings(); this overload is the seam
+	 * that makes both branches reachable from a test.
+	 */
+	void ApplyDifficultyProfile(const UGNGameUserSettings* Settings);
+
+	/**
+	 * The PURE half: write a preset row and a phase row into the tuning members.
+	 *
+	 * Split from ApplyDifficultyProfile() so the arithmetic is reachable without
+	 * a UWorld and without the live GameUserSettings object — the two inputs
+	 * ApplyDifficultyProfile() resolves from ambient state. That is also what
+	 * makes "each phase multiplier actually flows to the consumer" assertable
+	 * headlessly instead of by inspecting a PIE run.
+	 *
+	 * Every value is read from the TABLE, never from the member it writes, so
+	 * calling this twice cannot compound a multiplier.
+	 */
+	void ApplyDifficultyValues(EGNDifficulty Difficulty, EGNSceneId Scene);
+
 	// --- State access ---
 
 	UFUNCTION(BlueprintPure, Category = "Grandpa|State")
@@ -191,13 +328,13 @@ public:
 	// the re-shoot measures something the game really does.
 	//
 	// PAUSE, DON'T HIDE. SetThreatEnabled(false) is the night-over contract: it
-	// hides the actor and stops its tick (GNThreat.cpp:1519-1522), which would
+	// hides the actor and stops its tick (see its definition), which would
 	// also stop the cloth and anim. Staging keeps bEnabled = true and instead
 	// deactivates perception, pauses the move, stops dead, teleports to the mark
 	// and replays the standstill sequence.
 	//
 	// NOT SetState(Wander), deliberately. SetState early-outs on a no-op change
-	// once bHasEnteredState is set (GNThreat.cpp:1690-1693), so it would not
+	// once bHasEnteredState is set (see its definition), so it would not
 	// replay the idle on the common case - and the pose is the whole point.
 	// PlayAnim(AnimWander, true) is called directly instead; the state machine is
 	// left untouched and the tick guard stops it running (see Tick).
@@ -369,6 +506,11 @@ private:
 	void UpdateMovement(float DeltaSeconds);
 	void TransitionCheck(float DeltaSeconds);
 
+	/** The narrative phase this instance is in, from the loaded level's map
+	 *  name (PIE prefix stripped). Pure but for GetWorld(); see the definition
+	 *  for why the level name is the only signal available at runtime. */
+	EGNSceneId ResolveSceneFromWorld() const;
+
 	/** Puts the endoskeleton's own collision bodies on the Pawn channel, and on
 	 *  nothing else. Called from the constructor AND from BeginPlay; see the
 	 *  definition in GNThreat.cpp for why the second call is mechanical
@@ -433,6 +575,18 @@ private:
 	float StateTimer = 0.0f;
 	float FlashlightExposureTimer = 0.0f;
 	bool bEnabled = true;
+
+	/** What ApplyDifficultyProfile() resolved and stamped into the tuning
+	 *  members. Wander/ParkNight is what an instance that never reached the
+	 *  resolution reports, and it is the identity row, not a silent extra
+	 *  difficulty tier. */
+	EGNDifficulty AppliedDifficulty = EGNDifficulty::Normal;
+	EGNSceneId AppliedScene = EGNSceneId::ParkNight;
+
+	/** The phase row's StartState, written by ApplyDifficultyValues and entered
+	 *  by BeginPlay. Wander is both the member initialiser and the shipped
+	 *  start, so an instance that never resolved reports the shipped state. */
+	EGNThreatState AppliedStartState = EGNThreatState::Wander;
 
 	/** True between BeginStagedHold and EndStagedHold. Read by Tick (re-pin and
 	 *  early-out) and by OnPerceptionUpdated (ignore stimuli). */

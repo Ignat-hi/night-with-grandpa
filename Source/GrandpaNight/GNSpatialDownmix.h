@@ -1,5 +1,32 @@
 // Night with Grandpa — channel-count-aware submix fold.
 //
+// ⛔ STATUS ON THIS PROJECT (2026-12-09) — THIS STAGE NEVER PROCESSES A SAMPLE.
+// The engine slaves every submix's width to the endpoint's
+// (FMixerSubmix::NumChannels = MixerDevice->GetNumDeviceChannels(),
+// AudioMixerSubmix.cpp:473/:487/:1347-1350), and fills each block from that same
+// value (InputData.NumChannels = NumChannels; InputData.NumDeviceChannels =
+// GetNumDeviceChannels(), :1589-1590; OutputData.NumChannels = NumChannels,
+// :1938). So SubmixChannels == DeviceChannels on every block and the channel
+// crossover below resolves to a bit-exact copy — the ILD/ITD model, the LFE
+// low-pass and the centre correction never execute. This module says that out
+// loud instead of implying otherwise: FGNDownmixMatrix::GetStageStatus() names
+// the state, DescribeGNSpatialOutputState() prints stage=inert(engine-width),
+// and Tests/GNSpatialDownmixTests.cpp pins the predicate over every width.
+//
+// THE PROJECT'S BINAURAL LAYER IS RESONANCE AUDIO, NOT THIS FILE.
+// Config/DefaultEngine.ini:29 sets SpatializationPlugin=Resonance Audio (the
+// text here said :24 until 2026-12-10; the ini section shifted and :24 now lands
+// on an unrelated line — re-measured, §2.4's pointer rule). The plugin's own
+// default is HRTF (ResonanceAudioSpatializationSourceSettings.cpp:22)
+// with BINAURAL_HIGH quality (ResonanceAudioSettings.cpp:10), and a packaged log
+// confirms it as the live spatializer (_staging/w93_lure_run1.log:1564). Its
+// EFFECTIVE quality mode is UNVERIFIED — no log line prints it (audio-chain
+// audit V2). This module neither enforces nor violates the 2-channel contract:
+// it is a dormant second implementation plus a diagnostic seam, kept because the
+// width crossover is the only code in the project that would fold a genuinely
+// wider submix, and silently deleting a working seam to make a report quieter is
+// not a fix.
+//
 // WHY THIS FILE EXISTS INSTEAD OF A SubmixEffect
 // The task brief specified USubmixEffect + FSubmixEffectKernel with an IsBypass
 // and a ProcessAudio override. NONE of those exist in UE 5.9 — re-read against
@@ -107,7 +134,15 @@ enum class EGNOutputMode : uint8
 	/** Copy input to output untouched. Also what a device at least as wide as the submix gets. */
 	BypassPassthrough	UMETA(DisplayName = "Bypass / passthrough"),
 
-	/** Two-point head model: ILD gains + ITD delay + a head-shadow low-pass on the far ear. */
+	/**
+	 * Two-point head model: ILD gains + ITD delay + a head-shadow low-pass on the far ear.
+	 *
+	 * Selecting this on a stereo endpoint changes nothing audible today: the engine
+	 * hands the kernel a submix buffer that is already the device width, so the
+	 * crossover bypasses before any DSP runs (see the status block at the top). The
+	 * mode is kept because the fold is real for a submix that is genuinely wider
+	 * than the endpoint.
+	 */
 	HeadphonesBinaural	UMETA(DisplayName = "Headphones (binaural)"),
 
 	/** Fold to 2 speakers. Surrounds at -3 dB, centre at 0 dB, LFE at LfeGainDb. */
@@ -118,6 +153,84 @@ enum class EGNOutputMode : uint8
 
 	/** 7.1 target. The 8-slot layout has no height channels, so this is identity. */
 	Surround71			UMETA(DisplayName = "7.1 surround")
+};
+
+/**
+ * Why the kernel's DSP branch can or cannot execute for one block. Computed by
+ * FGNDownmixMatrix::GetStageStatus and printed by DescribeGNSpatialOutputState
+ * as the `stage=` field.
+ *
+ * This exists because "bypass=YES" was ambiguous: it reads like a mode decision,
+ * while the truth on every device this project has measured is that the engine's
+ * width contract makes the fold unreachable. The status names the reason.
+ */
+enum class EGNStageStatus : uint8
+{
+	/** DeviceChannels < SubmixChannels: the fold actually runs and the DSP advances. */
+	Active,
+
+	/** DeviceChannels == SubmixChannels — the engine's own buffer contract (see header). The state on every measured device. */
+	InertEngineWidth,
+
+	/** DeviceChannels > SubmixChannels — a wider endpoint than the submix, so the copy is bit-exact by design. */
+	InertDeviceWider,
+
+	/** EGNOutputMode::BypassPassthrough — forced copy, whatever the widths are. */
+	InertForcedBypass
+};
+
+/**
+ * What the most recent AttachToMasterSubmix call actually did. Recorded in a
+ * static so DescribeGNSpatialOutputState can print the real cause on the
+ * caller's own log line.
+ *
+ * The D3 defect this replaces: AttachToMasterSubmix returned true whenever a
+ * world existed, while the engine's AddMasterSubmixEffect / AddSubmixEffect
+ * silently no-op when there is no mixer device (AudioMixerBlueprintLibrary.cpp:
+ * 125-145 / :174-205). Every PIE log on disk shows the false positive on the
+ * same line as `device=2 (fallback)`.
+ */
+enum class EGNSpatialAttachOutcome : uint8
+{
+	/** Nothing has called AttachToMasterSubmix in this process. */
+	NotAttempted,
+
+	/** The engine accepted the preset: named submix = synchronous chain count > 0; master = queued onto a live mixer device. */
+	Attached,
+
+	/** DetachFromMasterSubmix ran last. */
+	Detached,
+
+	/** No Game/PIE world could be resolved, so no audio device lookup was possible. */
+	RefusedNoWorld,
+
+	/** A world resolved, but no mixer device: the exact case in which the engine's Add* calls do nothing. */
+	RefusedNoMixerDevice,
+
+	/** A named submix was given and AddSubmixEffect returned 0 (invalid submix, not running, or no mixer). */
+	RefusedNoSubmix
+};
+
+/**
+ * What the live effect-chain query says, given the last attach outcome and
+ * whether a preset of this module is currently on the chain.
+ *
+ * Pending exists because the master-submix add is QUEUED to the audio render
+ * thread (FMixerDevice::AudioRenderThreadCommand, AudioMixerDevice.cpp:2497-2500)
+ * and cannot be observed synchronously. Immediately after a successful attach
+ * the chain legitimately reads empty for a block or two; reporting that as
+ * absent would repeat D3 in the opposite direction.
+ */
+enum class EGNSpatialChainState : uint8
+{
+	/** A live preset of this module is on the main submix chain. */
+	Present,
+
+	/** The last attach was issued but the queued add has not landed yet. */
+	Pending,
+
+	/** No attach was issued, the last one was refused/detached, or it is gone from the chain. */
+	Absent
 };
 
 /**
@@ -193,6 +306,18 @@ struct FGNDownmixMatrix
 	 * BypassPassthrough forces true regardless of width.
 	 */
 	static bool IsBypass(EGNOutputMode Mode, int32 SubmixChannels, int32 DeviceChannels);
+
+	/**
+	 * Why the kernel will or will not process: the structured form of IsBypass,
+	 * so one rule feeds both the decision and the diagnostic. Pure; no engine state.
+	 *
+	 * IsBypass(...) == (GetStageStatus(...) != EGNStageStatus::Active) holds for
+	 * every input, and Tests/GNSpatialDownmixTests.cpp asserts exactly that.
+	 */
+	static EGNStageStatus GetStageStatus(EGNOutputMode Mode, int32 SubmixChannels, int32 DeviceChannels);
+
+	/** Greppable name for the status: `active`, `inert(engine-width)`, `inert(device-wider)`, `inert(forced-bypass)`. */
+	static const TCHAR* GetStageStatusName(EGNStageStatus Status);
 
 	/**
 	 * Builds the output-major gain matrix for InChannels -> OutChannels.
@@ -535,8 +660,16 @@ public:
 	 * here would be a parameter that does nothing. The real 5.9 API is a pair of
 	 * UAudioMixerBlueprintLibrary functions, AddMasterSubmixEffect
 	 * (AudioMixerBlueprintLibrary.h:228) and AddSubmixEffect (:240), which take a
-	 * USoundSubmix, and that is what this takes. Returns false when there is no
-	 * audio device to attach to.
+	 * USoundSubmix, and that is what this takes.
+	 *
+	 * THE RETURN VALUE IS A MEASURED CLAIM, NOT AN INTENT (D3). It is true only
+	 * when the engine accepted the preset: for a named submix that is
+	 * AddSubmixEffect's synchronous chain count > 0, for the master submix it
+	 * means the add was queued onto a LIVE mixer device — the exact lookup
+	 * (FAudioDeviceManager::GetAudioMixerDeviceFromWorldContext) that the
+	 * engine's own Add* calls use as their only gate, and without which they
+	 * silently do nothing. False comes with a recorded cause
+	 * (GetLastAttachOutcome) that DescribeGNSpatialOutputState prints.
 	 *
 	 * Idempotent in the sense that matters: attaching twice puts two identical
 	 * kernels on the chain, so the intended call is once at startup.
@@ -549,9 +682,56 @@ public:
 	static void DetachFromMasterSubmix(USoundSubmix* Submix);
 
 	/**
+	 * The attach verdict as a pure function, so the headless suite can drive every
+	 * branch the engine can present without an audio device.
+	 *
+	 * Rules, in order: no world -> RefusedNoWorld; world but no mixer device ->
+	 * RefusedNoMixerDevice; a named submix whose AddSubmixEffect returned <= 0 ->
+	 * RefusedNoSubmix; otherwise Attached. The master path passes
+	 * bNamedSubmix=false and its return count is ignored.
+	 */
+	static EGNSpatialAttachOutcome ResolveAttachOutcome(bool bWorldResolved, bool bMixerDevicePresent, bool bNamedSubmix, int32 AddSubmixReturnCount);
+
+	/** Greppable name: `attached`, `detached`, `not-attempted`, `refused(no-world)`, `refused(no-mixer-device)`, `refused(no-submix)`. */
+	static const TCHAR* AttachOutcomeName(EGNSpatialAttachOutcome Outcome);
+
+	/** The chain-state rule as a pure function: present wins; else a queued attach is pending; else absent. */
+	static EGNSpatialChainState ResolveChainState(EGNSpatialAttachOutcome LastOutcome, bool bPresentInChain);
+
+	/** Greppable name: `present`, `pending`, `absent`. */
+	static const TCHAR* ChainStateName(EGNSpatialChainState State);
+
+	/** What the last attach attempt did. Never throws; safe before any attach. */
+	static EGNSpatialAttachOutcome GetLastAttachOutcome();
+
+	/**
+	 * Live effect-chain query: is a preset of this module currently on the main
+	 * submix chain?
+	 *
+	 * It asks the engine for the chain it is actually playing
+	 * (FMixerSubmix::GetCurrentEffectChainPresets, AudioMixerSubmix.cpp:2228)
+	 * rather than trusting this module's own bookkeeping. Game thread only; the
+	 * engine checks that and this returns false off it.
+	 *
+	 * ⚠ A master-submix add is queued to the audio render thread, so immediately
+	 * after a successful AttachToMasterSubmix this can read false for a block or
+	 * two. False at that instant means "not landed yet", not "refused" — the
+	 * refusal cause is GetLastAttachOutcome, and DescribeGNSpatialOutputState
+	 * reports the difference as `chain=pending`.
+	 */
+	static bool IsGNSpatialStageAttached();
+
+	/**
 	 * One greppable line for the on-screen debug overlay, containing the mode, the
 	 * resolved mode, the real device width, the fold target, the bypass verdict,
-	 * and the two trims. Written so a screenshot of it is the whole diagnosis.
+	 * the STAGE STATUS (`stage=inert(engine-width)` on this project's hardware),
+	 * the last attach verdict and why (`attach=refused(no-mixer-device)`), the
+	 * live chain state (`chain=present|pending|absent`) and the owner of the
+	 * binaural layer (`hrtf=ResonanceAudio(config)`). Written so a screenshot of
+	 * it is the whole diagnosis.
+	 *
+	 * Game thread preferred: the chain field uses the engine's game-thread chain
+	 * query and degrades to `absent` if called elsewhere.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Audio|GNSpatialDownmix")
 	static FString DescribeGNSpatialOutputState();

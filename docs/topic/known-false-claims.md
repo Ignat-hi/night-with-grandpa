@@ -106,6 +106,32 @@ log said otherwise.
 > 27-actor zeroing is `UNEXPLAINED`** — do not cite this mechanism as its cause. **The
 > operational rule is unchanged and still sound: always send the complete transform.**
 
+> ⛔ **INCIDENT EVIDENCE PASS — 2026-10-07, committed `a2c685c` (2026-10-08). The `UNEXPLAINED`
+> above is superseded, and in the direction that is easy to miss: there is ZERO evidence that any
+> zeroing happened.** The earliest record of the number is `2857d31` (2026-09-28 03:36,
+> `BUILD_REPORT.md` §0.13.2) and it reads **"27 factory actors set to scale 1"** — marked
+> `UNVERIFIED` **at birth** by the very sentence that recorded it, because every MCP dispatch went
+> through `ProgrammaticToolset.execute_tool_script`, whose arguments are never written to the log.
+> Scale 1 is this project's own **correct** factory value (`docs/topic/levels-and-art.md:45`,
+> re-read this session; the investigation's `:39` is now a stale pointer), so as written the
+> sentence describes the rule being **applied**, not violated. **"Zeroed" and its mechanism
+> entered six hours later in `b010e56`** (09:23 the same day), and the two texts contradict each
+> other about *which* field was affected — `tooling-contracts.md` §2.1 says "locations and
+> rotations", `AGENTS.md` implies scale — which is impossible under their own definition of
+> identity (scale's identity is **1**). The investigation's corpus-wide scale-zero search returns
+> **0 hits** with controls of **19** and **47**; no census of the 27 actors exists, and the only
+> factory census carrying per-actor scale predates the report by three weeks and contains **0**
+> zero scales. No log from the incident day survives, and even one that had would carry no MCP
+> arguments. **Disposition: `UNEXPLAINED` and unrecoverable from what survives — do not supply a
+> cause.** The surviving half is unchanged: omitted fields are **not** identity (an omitted field
+> is seeded from the **declared C++ default**, per the correction above), and
+> **`set_actor_transform` is refuted as the cause** — its signature is `(actor, xform, worldspace)`
+> and it has no per-component field to omit. ⚠ The rule itself must not be deleted: its
+> engine-confirmed form is about an omitted **argument**, not an omitted transform field —
+> `SetActorScale3D(FVector NewScale3D)` has no C++ default (`Actor.h:1706`, re-read in UE 5.9 this
+> session). Full derivation: `Research/investigate_27_actor_zeroing_2026-10-07.md` §1-§3, §5-§6;
+> commit `a2c685c`.
+
 **Rule: always send the complete transform.** Read the current transform, change the one field
 you mean, send all of it back. Detail: [`tooling-contracts.md`](tooling-contracts.md) §2.1.
 
@@ -2362,3 +2388,176 @@ the caption.
     cited line, verbatim — inside `Engine\Plugins`, not `Engine\Source` (§50). **A citation
     "unfound" in the wrong subtree is not a phantom; and a phantom-looking citation is not
     evidence of absence.**
+
+---
+
+## Append 2026-12-09 — retractions folded from the 2026-10 → 2026-12 truth passes
+
+> **Preamble.** This section was folded by the docs-known-false lane from the documents of record
+> (`AGENTS.md` §4, `docs/ROADMAP.md`, and the w17/w18 receipts). **Every entry's evidence was
+> re-opened in this session** — the files, lines and the render below were read, counted or viewed
+> here, not inherited from the brief that named them. Numbering continues from §61. Two candidates
+> were already in the register, so they are recorded in §60's **CONFIRMED, NOT ADDED** form
+> (§66, §67) rather than duplicated — a duplicate retraction is how this file grows a second
+> version of the truth. Engine pointers were re-read under `E:\fortnite\UE_5.9` this session.
+> The one `UNVERIFIED` item is a fact about the world (what removed a scale), not a pointer.
+
+### 62. 🦴 "The 100× bone scale is the live cloth fault, and the unitsfix reimport is owed" — REFUTED 2026-12-08
+
+~~"The Grandpa bind chain carries a 100× bone scale (metre→cm baked as bone scale at FBX import;
+composed rows 100/100/100 both meshes, runtime `spine02 s=(100,100,100)`, `ClothGeometryScale=1.0`),
+which freezes the 128 infinite-mass pins 100× off-seat and drags the sheet apart 216→5934 cm.
+**FIX = reimport `Art/GN_Grandpa_v43.fbx` with correct units + re-bind the cloak.**"~~
+
+**→ REFUTED 2026-12-08 at the reimport run's own positive control — nothing was imported, and
+nothing was owed.**
+
+- `_staging\unitsfix_probe_before.json:6` `"mesh_height_cm": 181.8651`; `:20` `"bone_count": 25`;
+  `:49-175` every one of the 25 `local_scale` entries reads `[1.0, 1.0, 1.0]`. The file lists all
+  25 bones and **not one differs**.
+- The runtime gate agrees, from the same tree's RHI suite:
+  `_staging\testrun_gate_final_rhi.log.copy:4755`
+  `refbone scale gate: max_abs_scale_minus_one=2.384e-07 bones_not_one=0 of 25`;
+  `:4832` `threat mesh scale 1.0777: mesh 181.9 cm -> capsule 196.0 cm, origin_z 90.93 -> rel_z -98.00`.
+- `_staging\roadmap\editor_wave_receipt.md:409` — Stage C heading: "**STOPPED at §3.1's positive
+  control; nothing imported**". `:430` the table's positive-control row reads expectation
+  `≈ (100,100,100)` against **measured `(1,1,1)`**; `:431` "**1.0 on all 25** ⇒ composed = 1.0 for
+  any parent chain"; `:433` the runbook's own stop condition fires; `:469` "**Nothing more is owed
+  on Stage C**".
+
+**What replaced it:** the live asset's bones are 1.0 and the mesh measures **181.8651 cm**, so the
+196 cm capsule is reached by a **1.0777 component scale** (`GNThreat.cpp` derives it from the two
+bounds), not by repairing a 100× chain. Importing the candidate would re-import the same
+181.8651 cm geometry and delete and recreate the four working animations (`:463-466`).
+⛔ **What removed the 100×, and when, stays `UNVERIFIED`** — `:456-459` records that the runtime
+line reads 1.00 in every suite log back to 2026-11-07 and that `w116` is not the explanation.
+**Do not invent a cause**; the register keeps the hole open rather than filling it.
+
+### 63. 👁 "There is no hood geometry" — FALSE at HEAD, 2026-12-08
+
+~~"The authored geometry is a CLOAK only — there is no hood geometry — so the hood/cloak beat is
+half-delivered at most."~~
+
+**→ REFUTED.** The hood is not a separate asset; it is geometry inside the joined character mesh,
+in `GN_Grandpa_v43`'s `GN_Cloth` material slot.
+
+- `_staging\roadmap\p1_3_cap_ruling_brief.md:16` — §0's heading: "Premise check — the **'no hood
+  geometry'** constraint is stale". `:25` the row itself: "There is **no hood geometry** on the
+  character | ⛔ **FALSE at HEAD** | The hood is part of `GN_Grandpa_v43`'s `GN_Cloth` material
+  slot: **32,449 faces, z 12.73–181.87 cm**", described by the v4 import receipt as *"the garment,
+  **hood included**"* (`w299_cloak_budget_2026-11-22.md:24-28`), bottom edge **z 147.4** against
+  the cape rim at z 144.0 (`w167_grandpa_cape_2026-11-10.md:182`).
+- `Research\evidence\w300_ship_front_196cm.png` — **viewed with the `read` tool this session**:
+  the shipped frame shows the pointed black hood over the face. The claim is refuted by the
+  product's own render, not only by a document.
+
+**What survives, and it is narrower:** `:24` the cloth **asset** simulates a cape only (5,198
+verts / 9,258 tris, z 12.728–144.002); `:40` *"What is genuinely absent is a **hood bone**, and a
+**hood in the simulation** — not the hood."* **Replacement wording: the garment is delivered;
+cape-only is a limitation of the simulation, not an absence of geometry.** Any sentence that says
+"there is no hood" is now a false claim about a shipped asset.
+
+### 64. 🧵 "`bShouldTick` gates Chaos Cloth ticking in UE 5.9" — the name does not exist
+
+~~"`bShouldTick` is the Chaos Cloth tick gate; set it to stop the simulation."~~
+
+**→ REFUTED — 0 hits, proven against a live control in the same tree.** `bShouldTick` returns
+**0 matches** across `E:\fortnite\UE_5.9\Engine\Plugins\ChaosClothAsset`, while the control term
+`SimulationDataCheckFinite` returns **10 matches** in that same tree — so the zero is an absence of
+the name, not a dead search path (standing rule 15).
+
+- **The real tick gate is a CVar:** `p.ClothPhysics`, default `1`, declared
+  `...\Engine\Source\Runtime\Engine\Private\SkeletalMeshComponentPhysics.cpp:59`
+  (`TAutoConsoleVariable<int32> CVarEnableClothPhysics(TEXT("p.ClothPhysics"), 1, … ECVF_Scalability)`);
+  `p.ClothPhysics.LODThreshold` sits at `:60`.
+- **The finite check is a bool + CVar:** `bSimulationDataCheckFinite = true` at
+  `...\Plugins\ChaosClothAsset\Source\ChaosClothAssetEngine\Private\ChaosClothAsset\ClothSimulationProxy.cpp:55`,
+  its CVar `p.ChaosClothAsset.SimulationDataCheckFinite` at `:56`, and the
+  `if (bSimulationDataCheckFinite)` sites at `:959`, `:981`, `:1003`.
+
+**Replacement:** gate ticking with `p.ClothPhysics 0`; keep
+`p.ChaosClothAsset.SimulationDataCheckFinite` **on** or the non-finite warning and its `ensure`
+are both compiled out of the branch and the failure goes silent. **A property name that does not
+exist cannot be a switch** — probe the name at the engine source before believing a config line.
+
+### 65. 🔊 "44 of 61 audio assets breach −4 dBTP, and 5 clip" — the 44 is a different asset class
+
+~~"44 of 61 breach −4 dBTP and 5 clip."~~ **→ REFUTED, from the receipt that did the import.**
+
+- `_staging\W6_RECEIPT.md:75` — the originals measure "**7 OVER_CEILING** (worst
+  `MUS_Ambient_Factory` at **−0.08 dBTP**, i.e. at full scale) and **1 NO_DC**"; `:76` the shipped
+  tree is **61/61 PASS**.
+- `:78` — the receipt's own correction, verbatim: *"it says '44 breach −4 dBTP and 5 clip'. On
+  **my 61** it is **7 and 0**. '44' is the *voice-line* count — a different asset class (the
+  archive-only 12-channel WAVs, not in `Content/Audio/`). No clipping anywhere."*
+- **Honest limit, stated in the same receipt** (`:82-83`): the attempt to decode the
+  uasset-embedded PCM was **inconclusive 0/61**, and it says so. The chain that holds is: the
+  engine's own recorded source path (61/61) + the payload actually changed (61/61) + those files
+  verify 61/61 — **not** a sample-level read of the asset.
+
+**Replacement:** over the 61 non-voice assets, **7 were over the ceiling and 0 clipped**; the
+figure **44** belongs to the 44 voice lines and must never be quoted against the music/SFX set.
+**Two asset classes, two counts, one number reused across them** — this is standing rule 18's
+shape (a count with no stated source channel).
+
+### 66. 🔌 "`set_actor_transform` treats omitted fields as identity / it zeroed the 27 factory actors" — CONFIRMED, NOT ADDED
+
+**Already the register's §4**, including its 2026-12-07 mechanism correction. Re-checked this
+session, not re-added:
+
+- §4 still quotes `PyWrapperStruct.cpp:641` `PyGenUtil::ApplyParamDefaults(...)` and
+  `MakeTransform`'s `Scale` default `FVector(1,1,1)`.
+- Re-verified at the engine source this session:
+  `E:\fortnite\UE_5.9\Engine\Source\Runtime\Engine\Classes\Kismet\KismetMathLibrary.h:3945` reads
+  exactly `static UE_INL_API FTransform MakeTransform(FVector Location, FRotator Rotation, FVector Scale = FVector(1,1,1));`.
+- Corroboration, same conclusion from a different lane:
+  `Research\standing_rule_corrections_2026-10-07.md:43` the signature is
+  `(actor, xform, worldspace)`; `:46` *"There is no `location`/`rotation`/`scale`"* to omit;
+  `:71` the 27-zeroed-actors incident is **`UNEXPLAINED`**.
+  ⚠ *(Superseded — §4's 2026-10-07 evidence block, committed `a2c685c`, records that the incident
+  is `UNEXPLAINED` and unrecoverable and that there is ZERO evidence of any zeroing. The `:71`
+  pointer is kept here as history.)*
+
+**No second copy was added.** §4 carries it; §4's operational rule — *always send the complete
+transform* — is unchanged and still sound.
+
+### 67. 🧪 "The suite is 178/178" (or any suite count quoted without a receipt) — CONFIRMED, NOT ADDED
+
+**The rule is already in the register three times** — §33 ("68 of 68 tests pass" read as "the
+suite is green"), §46 ("100 tests, 100 pass, 0 fail") and standing rule 17 ("a count taken from a
+log is a count of what was found, never of what exists"). What this entry records is the current
+receipt that supersedes the old pair:
+
+- `docs\ROADMAP.md:219` — the suite of record on the merged w18 tree, 2026-12-09: **356 found /
+  355 Success / 1 Fail** (`-nullrhi`) and **363 / 362 / 1** (RHI), both MISSING 0; the one red is
+  the documented by-design chase-geometry test. **Never pair the two populations** — the 7-test
+  gap is the render roster, which `-nullrhi` never lists.
+- `docs\ROADMAP.md:186-188` states the rule in its own words: *"no new count exists until the
+  merged build+suite lane runs and counts its own `Test Completed` lines."*
+
+**178/178 and 184/184 were a 2026-10-01 receipt and were true of that day; quoting them as current
+is the error, not a retraction of the run.** ⚠ This lane did **not** re-run the suite — the counts
+above are quoted from the document of record, not measured here. **Count only from the current
+run's own `Test Completed` lines, and date every count you quote.**
+
+### 68. 🦴 "`GN_Grandpa_v43` is unused, and `BP_Threat` chooses the mesh" — REFUTED
+
+~~"v43 is not the operative mesh; the Blueprint's editor reference decides which mesh runs."~~
+
+**→ REFUTED from C++, worktree read this session** (`Source\GrandpaNight\GNThreat.cpp`, 2 624
+lines):
+
+- `:1172-1173` hard-codes the path:
+  `DesiredMeshPath = TEXT("/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43")`.
+- `:1188` `LoadObject<USkeletalMesh>(nullptr, DesiredMeshPath)`; `:1192`
+  `MeshComp->SetSkeletalMesh(V43)`.
+- `:1180-1187` is an **idempotency guard, not a choice** — its own comment reads *"Already v43 --
+  either the Blueprint set it, or BeginPlay ran twice"* — and a failed `LoadObject` leaves the mesh
+  as-is (`:1188` is an `else if` with no fallback arm). **There is no branch choosing between two
+  meshes and no fallback.**
+
+**Replacement:** the mesh on screen is v43 **by C++ construction**. The `BP_Threat` editor
+reference is irrelevant to what runs, and "v43 is unused" is a claim about the editor, not about
+the game. The two defects v43 addressed (the jaw rod bisecting the face; the mask reading as a
+flat photo card) are therefore in the shipped path — whether they *look* right remains a
+render-gate question, not a code one.

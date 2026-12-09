@@ -17,7 +17,7 @@ import numpy as np
 VOICE_DIR = r"E:\GNight\Audio\Voice"
 VOXCPM2 = r"E:\GNight\Audio\Voice_Upgrade\voxcpm2"
 PROCEDURAL = r"E:\GNight\Audio\Voice_Upgrade\procedural"
-SILERO = r"E:\GNight\Audio\Voice\silero_backup"
+SILERO = r"E:\GNight\Audio\Archive\silero_backup"
 MANIFEST = os.path.join(VOICE_DIR, "subtitles.json")
 
 SR_REQ = 48000

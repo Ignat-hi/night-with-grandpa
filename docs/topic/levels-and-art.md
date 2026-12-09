@@ -2,6 +2,13 @@
 
 > Moved out of `AGENTS.md` 2026-09-28. Evidence preserved; nothing deleted.
 > Related: [`known-false-claims.md`](known-false-claims.md) · [`licensing-and-provenance.md`](licensing-and-provenance.md)
+>
+> 🗓 **Truth pass 2026-12-09.** Every current-state number below was re-measured this session:
+> the `.uasset` count and per-folder split from `Get-ChildItem`, the four `.umap` sizes from
+> `Get-Item`, the tree census from `_staging/park_census.json`, the materials verdict from
+> `_staging/roadmap/w17_materials_receipt.md`, and the carousel anchor from
+> `_staging/roadmap/w18/w18_e9_carousel_tag.json`. `docs/ROADMAP.md` is the status of record;
+> where this file and the ROADMAP disagree, the ROADMAP wins.
 
 ## 1. 📏 The mesh scale defect, and the rule written because of it
 
@@ -54,47 +61,56 @@ call went through `ProgrammaticToolset.execute_tool_script`, whose arguments are
 (`log:3196`, `:3214`, `:3255`, `:3289` … `:4214`). Close it by enumerating `get_actor_scale3d()`
 over the actors in the editor — the command is `BUILD_REPORT.md` §0.13.2.
 
-## 2. `Content/` inventory — 669 `.uasset` at HEAD (643 on 10-05)
+*The paragraph above is the 27.09 receipt, not a current measurement. What is current is the
+rule: the retraction it cites was re-read this session at
+`Research/ground_checkerboard_root_cause.md:9-12` — `get_actor_bounds` returns X/Y in
+centimetres but Z in metres, the ground read "120" was taken as 120 m, and the "fix" to scale 1
+shrank it to 1.2 m.*
 
-**Recounted 2026-10-05: `Content/` holds 643 `.uasset`** (`Get-ChildItem -Recurse -Filter *.uasset`).
-⛔ **Re-measured 2026-12-07 at HEAD: 669 `.uasset` + 4 `.umap` = 673 packages** — the 5.9
-migration re-saved the whole content set, so the 643 total (and the per-folder counts below)
-are a 10-05 snapshot. The provenance facts in the table still hold; the counts do not.
-⛔ **The previous figure of 306 is RETRACTED — it was inherited, not measured.** The figures below
-are the 27.09/30.09 breakdown and are kept only because the *provenance* facts in it (which
-folders exist, which meshes were imported) still hold — the **total and every per-folder count are
-both dead.**
+## 2. `Content/` inventory — **684 `.uasset` measured 2026-12-09**
 
-Breakdown as measured on 10-05 (top-level / second-level):
+**Measured this session** (`Get-ChildItem E:\GNight\Content -Recurse -Filter *.uasset`):
+**684 `.uasset` + 4 `.umap` = 688 packages.** Top-level / second-level counts:
 
-| Folder | Count (10-05) |
+| Folder | `.uasset` (2026-12-09) | Composition measured this session |
+|---|---:|---|
+| `Art/` | **482** | `Park` 260 · `LevelMats` 76 · `PH_Props` 61 · `Tower` 29 · `Home` 19 · `Factory` 11 · `PH_Industrial` 10 · `AC_{Asphalt002,Concrete002,MetalPlates006}` 5+5+5 · `Foliage` 1 |
+| `Audio/` | **85** | `SFX` 52 · `Music` 12 · `Reverb` 9 · `MetaSound` 8 · `Attenuation` 4 |
+| `Audio_Lossy/` | **64** | `SFX` 52 + `Music` 12 (lossy mirror) |
+| `GN_Character/` | **29** | |
+| `GN_Debug/` | **6** | |
+| `GrandpaNight/` | **7** | `Cutscenes` 3 · `PhysicalMaterials` 4 |
+| `TempW35{k,m,n,p,q}/` | **11** | 2+1+1+1+6 temporary packages, counted |
+| **Total** | **684** | |
+
+**Reconciled against the previous readings.** The 2026-12-08 w17-licences reading was
+**672** — `Art` 482 · `Audio` 78 · `Audio_Lossy` 61 · `GN_Character` 27 · `GrandpaNight` 7 ·
+`GN_Debug` 6 · `TempW35*` 11. The **+12 measured delta** is fully accounted for:
+
+- **`Audio` 78 → 85**: `SFX` 49 → **52** (`Carousel_SpinUp`, `Carousel_Running`,
+  `Carousel_Stop`, mtime 2026-12-09 16:00) and `MetaSound` 4 → **8**
+  (`MS_GN_Stinger_{Approach,Whisper,Jumpscare,Death}`, 14:55).
+- **`Audio_Lossy` 61 → 64**: the three carousel SFX mirrors.
+- **`GN_Character` 27 → 29**: `GN_TurnHeadBack` (2026-12-09 13:31) and
+  `GN_Grandpa_v43_PhysicsAsset` (14:48) — the w18 E3/E4 deliverables.
+- **`Art` unchanged at 482.**
+
+⛔ **The figure of 306 is RETRACTED — it was inherited, not measured.** So are the older
+**643 (10-05)** and **669 (12-07)** totals: the 5.9 migration and the w17/w18 waves moved the
+content set, and only the count measured today certifies today. The two historical breakdowns
+that used to fill this section are kept below for provenance, with their counts explicitly dead.
+
+| Folder | Count (10-05, dead) |
 |---|---:|
-| `Art/` | **479** |
-| `Art/Park` | 260 |
-| `Art/LevelMats` | 73 |
-| `Art/PH_Props` | 61 |
-| `Art/Tower` | 29 |
-| `Art/Home` | 19 |
-| `Art/Factory` | 11 |
-| `Art/PH_Industrial` | 10 |
-| `Art/AC_{Concrete002,MetalPlates006,Asphalt002}` | 5 + 5 + 5 |
-| `Art/Foliage` | 1 |
-| `Audio/` | **78** — `SFX` 49 · `Music` 12 · `Reverb` 9 · `MetaSound` 4 · `Attenuation` 4 |
-| `Audio_Lossy/` | **61** — `SFX` 49 + `Music` 12 (lossy mirror) |
-| `GN_Character/` | **22** |
-| `GrandpaNight/Cutscenes/` | **3** |
+| `Art/` | 479 |
+| `Audio/` | 78 |
+| `Audio_Lossy/` | 61 |
+| `GN_Character/` | 22 |
+| `GrandpaNight/Cutscenes/` | 3 |
 | **Total** | **643** |
 
-⛔ **"72 `.uasset`" and "Zero audio assets" are both RETRACTED, twice over.** The 72 was true on
-27.09. Audio was imported on 29.09: `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12 = **61
-imported clips**, mirrored under `Content\Audio_Lossy\`, which brings the Audio line to **78** once
-`Reverb`, `Attenuation` and the 4 MetaSounds are counted.
-
-Folder breakdown **as of 27.09** (`BUILD_REPORT.md` §0.13.1), retained for provenance only — the
-counts are superseded, the *existence* of the folders is not:
-
-| Folder | Count (27.09) |
-|---|---|
+| Folder | Count (27.09, dead) |
+|---|---:|
 | `GN_Character/` | 21 |
 | `Content/Art/Factory/` | 10 + `defaultMat` |
 | `Art/PH_Props/` | 10 |
@@ -103,56 +119,91 @@ counts are superseded, the *existence* of the folders is not:
 | `Art/AC_MetalPlates006/` | 5 |
 | `Art/AC_Concrete002/` | 5 |
 | `Art/AC_Asphalt002/` | 5 |
-| **Total** | **72** ⛔ superseded by **643** |
+| **Total** | **72** ⛔ |
 
-**`Content/Art/Factory/` EXISTS** and holds **10** factory meshes
-(`SM_Factory{Wall,Shelf,Machine,Floor,Column}` in base and `_v2` form). **This closes the
-top blocker from §0.11.5**, which had said the meshes existed only in
+⛔ **"72 `.uasset`" and "Zero audio assets" are both RETRACTED, twice over.** The 72 was true on
+27.09. Audio was imported on 29.09: `Content\Audio\SFX\` (49 then) + `Content\Audio\Music\` (12)
+= **61 imported clips**, mirrored under `Content\Audio_Lossy\`. The current counts are 52 + 12
+after the later import waves (§ above), not 61.
+
+**`Content/Art/Factory/` EXISTS** and holds **11** assets — **10** factory meshes
+(`SM_Factory{Wall,Shelf,Machine,Floor,Column}` in base and `_v2` form) plus `defaultMat`. **This
+closes the top blocker from §0.11.5**, which had said the meshes existed only in
 `Saved/Autosaves/Game/Art/Factory/`.
 
-⚠ **Still open:** which form the map's actors point at (base or `_v2`), and whether any
-missing-package references remain — `UNVERIFIED`, command in `BUILD_REPORT.md` §0.13.9 item 2.
-A raw string scan of the `.umap` is only an upper bound: `INGEST.md:428-436` found 11 raw
-`SM_Factory*` and 10 `_v2` occurrences.
+✅ **The base-vs-`_v2` slot question is now measured, not open.** The 2026-12-08 read-only slot
+dump read `mesh_assets=48 pipeline=47/47 actor_slots=762 mismatch=0 unreadable=0 problems=0`,
+with one extra mesh outside the pipeline identified as `SM_Tower_ShaftShell_V2`
+(`_staging/roadmap/w17_materials_receipt.md` §5, `:4525`). The 2026-09-29 raw-string count
+(11 `SM_Factory*` + 10 `_v2` occurrences, `INGEST.md:428-436`) remains only an upper bound and
+is no longer the live question.
 
 ## 3. Which levels exist — 4 of 4
 
-⛔ **"2 of 4" is RETRACTED. All four `.umap` files exist.** Re-measured 2026-09-30 from disk
-(full paths under `Content\GrandpaNight\Maps\`), replacing the self-reported 27.09 figures:
+**Measured 2026-12-09 from disk** (`Get-ChildItem E:\GNight\Content -Recurse -Filter *.umap -File`
+— all four live at `Content\GrandpaNight\Maps\`), replacing every earlier size:
 
-| File | Size (30.09) | Size (27.09, retired) | Status |
-|---|---:|---:|---|
-| `L_ParkNight.umap` | **216 250 B** | 103 678 B ⛔ | working map, target of `GameDefaultMap` |
-| `L_FactoryNight.umap` | **263 119 B** | 75 180 B ⛔ | working map |
-| `L_TowerNight.umap` | **156 333 B** | did not exist ⛔ | **bakes** (`_staging/pie_L_TowerNight.log:3218`; coverage `UNVERIFIED`) |
-| `L_HomeDawn.umap` | **145 245 B** | did not exist ⛔ | **bakes** (418/441 on-mesh, `homecol_final4.json:10`; 5.8-era) |
+| File | On disk 2026-12-09 | mtime (+05:00) | 12-07 ROADMAP | 30.09 | 27.09 retired |
+|---|---:|---|---:|---:|---:|
+| `L_ParkNight.umap` | **597 245 B** | **2026-12-09 16:32:11** | 674 835 B | 216 250 B | 103 678 B ⛔ |
+| `L_FactoryNight.umap` | **449 064 B** | 2026-12-06 19:58:14 | 449 064 B | 263 119 B | 75 180 B ⛔ |
+| `L_TowerNight.umap` | **246 340 B** | 2026-12-06 19:58:16 | 246 340 B | 156 333 B | did not exist ⛔ |
+| `L_HomeDawn.umap` | **201 263 B** | 2026-12-06 19:58:15 | 201 263 B | 145 245 B | did not exist ⛔ |
+
+All four are committed at HEAD; `git status --short -- Content/GrandpaNight/Maps/` is empty.
+The park's last change is **`6950778`** (2026-12-09 16:39:37 +0500), whose own stat reads
+`Content/GrandpaNight/Maps/L_ParkNight.umap | Bin 674835 -> 597245 bytes` — the w18 E9
+carousel-anchor save re-serialised the map. **The byte delta is measured; no content change is
+claimed from it.** `git cat-file -s HEAD:` returns exactly the four on-disk sizes above.
 
 > ⚠ **The 27.09 sizes were marked `UNVERIFIED` — "self-reported, no filesystem-metadata tool" —
 > and they were also simply wrong**, by 2× on the park. A figure you could not measure is not a
-> figure you may quote. The 30.09 column above is real.
+> figure you may quote.
 
 **What "exists" does not mean.** `L_TowerNight` and `L_HomeDawn` were written from the
 `_staging/geo/out/` OBJ set — **13** `.obj` for the tower + **18** for the house = **31 files** —
-and both still **lack an enclosing shell** (see §6). ⛔ **"Neither bakes a navmesh" is
-RETRACTED at HEAD:** the tower's bake line is `_staging/pie_L_TowerNight.log:3218` (⚠ `:2907`
-is the park's, logged for world `L_ParkNight`), and Home measures 418/441 on-mesh with a 441/441
-park control (`known-false-claims.md` §40). Coverage fraction and island count remain
-`UNVERIFIED` for both. Close future sizes with
-`Get-Item E:\GNight\Content\GrandpaNight\Maps\*.umap | Select Name,Length,LastWriteTime`.
+and both still **lack an enclosing shell** (see §6). Navmesh state, corrected:
 
-**Geometry is measured, not self-reported** (`_staging/build/GEOMETRY_GAPS.md:33-51`): tower
-**12 186 → 13 110** triangles after regeneration, house **1 672 → 4 752** quads. The import
-contract holds across all 31 files: exactly **1 `usemtl` per file**, **3 real `vt` per face**
-(4 for the house), **0** degenerate triangles, **0** duplicate vertices (`:24-30`).
-⚠ An earlier pass wrote "12 tower files, not 13" — that was wrong; 13 is correct, and the
-thirteenth is `SM_WindowGlowPlane`, which has no `SM_Tower*` prefix, so the glob never saw it.
-⚠ `BUILD_TOWER_HOME.md` §2 **contradicts itself** (the table reconciles to 36 558 verts /
+- **`L_TowerNight`** — a Recast bake line exists (`_staging/pie_L_TowerNight.log:3218`
+  `RebuildAll building NavData … agent radius 44.0`), and **two real surveys disagree because
+  they sample different z bands. Record it as a conflict, not a closure:**
+  - 2026-12-09 w18 E7: `nav grid tested=441 on_mesh=0 box={… 'z': 1050.0}` with an explicit
+    `query_extent=300` (`_staging/roadmap/w18/logs/w18_e7_probes_20261209-112931Z.log.copy:2843`,
+    `:2889` `tower_grid=0/441`), measured twice.
+  - 2026-12-07/08 w10a survey: `bounds on_mesh=441/441 islands(one_step)=1->441
+    z=[-20.0..-20.0]` (`_staging/roadmap/w10a/w10a_editor_20261208-034657.log.copy:4199`), with
+    `adjacency=840 agent=[44.0, 196.0]` in the summary (`:4236`). Note the band is a **single
+    plane at the level-bounds bottom**, not the tower body.
+  **Both measurements stand.** The honest statement is z-dependent and unresolved: full
+  on-mesh at z=-20, empty at z=1050. **Do not write "the tower bakes a usable navmesh" and do
+  not write "coverage is zero" without the band** — a w19 nav probe has to reconcile the two.
+- **`L_HomeDawn`** — **418/441 on-mesh over `z=[0.0..260.0]`, islands(one_step)=1->418,
+  adjacency=792**, re-measured on 5.9 by the w10a survey
+  (`_staging/roadmap/w10a/w10a_editor_20261208-034657.log.copy:4231`, summary `:4237`). The
+  original 418/441 at z=0.0 is `_staging/homecol_final4.json:10` (5.8-era); the two agree on the
+  count and differ only in band. ⚠ Island count remains `UNVERIFIED` in the older register
+  (`known-false-claims.md` §40) because the pathfinder it used was broken; the one-step survey
+  above is stronger but still not a full path test. The stairwell/corridor reality is settled
+  separately in §6.
+- **`L_ParkNight` control** — `on_mesh=441/441`, `islands(one_step)=1->441`,
+  `adjacency=840/840`, `z=[20.0..290.0]`, same w10a survey
+  (`_staging/roadmap/w10a/w10a_editor_20261208-034657.log.copy:3696`, summary `:4235`). This is
+  the positive control that licenses the other two surveys' instruments.
+
+**Geometry is measured, not self-reported** (`_staging/build/GEOMETRY_GAPS.md:33-51`, 30.09
+measurement): tower **12 186 → 13 110** triangles after regeneration, house **1 672 → 4 752**
+quads. The import contract holds across all 31 files: exactly **1 `usemtl` per file**, **3 real
+`vt` per face** (4 for the house), **0** degenerate triangles, **0** duplicate vertices
+(`:24-30`). ⚠ An earlier pass wrote "12 tower files, not 13" — that was wrong; 13 is correct,
+and the thirteenth is `SM_WindowGlowPlane`, which has no `SM_Tower*` prefix, so the glob never
+saw it. ⚠ `BUILD_TOWER_HOME.md` §2 **contradicts itself** (the table reconciles to 36 558 verts /
 12 186 tris; the summary line says 15 668 / 8 656 — and 8 656 is the house). For the tower
 total, take `GEOMETRY_GAPS.md:51`.
 
 ### 3.1 "Greybox or not" is `UNVERIFIED` in both directions
 
-> **Do not cite either verdict as fact.** The supporting evidence has decayed:
+> **Do not cite either verdict as fact.** `docs/ROADMAP.md` §6.4 still carries the **park art
+> verdict (both directions)** as `UNVERIFIED` on 2026-12-09. The supporting evidence has decayed:
 >
 > - `Research/.actors_raw.txt` is dated **15.09** — twelve days older than the last map save.
 >   `Research/RESEARCH_INDEX.md:120` independently marks it "Wrong".
@@ -181,13 +232,19 @@ total, take `GEOMETRY_GAPS.md:51`.
 > **The art pass is needed regardless of this verdict.**
 
 **What is definitely not done and will not happen by itself:** ⛔ **"the park has no tree at
-all" is REFUTED (measured 2026-10-01):** the census records **153 vegetation actors, 67 trees**
-over 8 mesh names (+3 for `SM_ParkTree_Broad2` = 70) and **no birch** —
-`_staging/park_census.json`, `anything_named_birch: []`. Tree assets exist on disk, e.g.
-`Content/Art/Park/SM_ParkTree_Decid.uasset` **32 557 163 B**. Placement and art quality remain
-open; existence does not. The factory has **no closed floor gap**:
-walls sit at `x/y = ±6000` while the ground plane covers only `±3000`, a **~30 m uncovered
-perimeter** (`BUILD_REPORT.md` §0.8).
+all" is REFUTED.** The 2026-10-01 census records **314 actors, 153 vegetation actors and 70 tree
+actors over 9 mesh names** — the evidence file counts **67 "tree actors alone"** over the eight
+non-`Broad2` names, with the 3 `SM_ParkTree_Broad2` as the ninth — and **zero birch**:
+`_staging/park_census.json` (`vegetation_count: 153`, `anything_named_birch: []`) and
+`Research/evidence/park_census_2026-10-01.md:36-51`.
+
+Measured tree breakdown: `SM_ParkTree_Decid` **15** · `SM_ParkTree_Broad` **14** ·
+`SM_ParkFir` **14** · `SM_ParkSpruce_Trunk`/`_Canopy` **7+7** · `PH_dead_tree_trunk` **4** ·
+`SM_ParkTree_Broad2` **3** · `SM_ParkPine_Trunk`/`_Canopy` **3+3** = **70 actors** (67 without
+`Broad2`). Tree assets exist on disk; `Content/Art/Park/SM_ParkTree_Decid.uasset` measures
+**32 557 163 B** (re-measured 2026-12-09). Placement and art quality remain open; existence
+does not. The factory has **no closed floor gap**: walls sit at `x/y = ±6000` while the ground
+plane covers only `±3000`, a **~30 m uncovered perimeter** (`BUILD_REPORT.md` §0.8).
 
 > ⚠ **⚠ A "defect" that is not a defect, recorded because acting on it would create one.**
 > A level-hygiene agent reported a "roughly 30 m missing perimeter band" in `L_FactoryNight`.
@@ -202,12 +259,30 @@ perimeter** (`BUILD_REPORT.md` §0.8).
 > `BUILD_REPORT.md` §0.8 gap cited above — the two entries were never reconciled, and that
 > contradiction is reported, not resolved.)
 
+### 3.2 Carousel audio anchor — level data, measured 2026-12-09
+
+**One actor in `L_ParkNight` carries the `GNAudioCarousel` tag: `StaticMeshActor_9`, the only
+`SM_Carousel` among 314 actors.** The w18 E9 receipt
+`_staging/roadmap/w18/w18_e9_carousel_tag.json` records `actor_count=314`, `carousel_count=1`,
+`tag_present_after=true`, `tag_holders=["StaticMeshActor_9"]`; the fresh-process re-read at
+16:33:21 +05:00 returned `save_returned="not needed (tag already present)"`, so the earlier save
+persisted. The park map's 16:32:11 mtime and the `6950778` size delta are that save.
+
+⚠ **Two scope limits, both intentional:** the tag was written to **`L_ParkNight` only** — whether
+`L_FactoryNight` / `L_TowerNight` / `L_HomeDawn` carry a carousel prop or the tag is
+`UNVERIFIED` (`docs/ROADMAP.md` §6.4) — and **no PIE night has yet played `Carousel_Running`
+with the anchor resolved**; the level-data refusal is closed, the runtime cue is the next PIE
+run's receipt (`docs/ROADMAP.md` P1-12).
+
 ## 4. Sky and interior brightness — do not measure in one frame
 
-`r.DefaultFeature.AutoExposure` is **ON** by default. Both levels' `PostProcessVolume_0` is
-`bUnbound: true` but overrides nothing tonal — every `bOverride_*` in its `Settings` is `false`.
-The eye therefore adapts at runtime, and `CaptureViewport` renders **one instantaneous frame**
-before it converges.
+`r.DefaultFeature.AutoExposure` is **ON**. Measured again 2026-12-09:
+`Config/DefaultEngine.ini:276` `r.DefaultFeature.AutoExposure=True` (with
+`Method=0`, `Bias=1.000000`, `ExtendDefaultLuminanceRange=False` at `:277-279`), so the
+follow-up queued at the end of this section is **still not applied**. Both levels'
+`PostProcessVolume_0` is `bUnbound: true` but overrides nothing tonal — every `bOverride_*` in
+its `Settings` is `false`. The eye therefore adapts at runtime, and `CaptureViewport` renders
+**one instantaneous frame** before it converges.
 
 **Consequence: a dark scene captures as pure black and a dim scene as if floodlit. The reading
 reflects the eye's history, not the scene.**
@@ -243,11 +318,11 @@ they differ materially, exposure is still moving.
 default anyway — the player's view brightening as they walk into a dark corner is both a
 genre and a gameplay defect. `r.DefaultFeature.AutoExposure=False` in `DefaultEngine.ini`
 (applied at startup, so it needs a restart window) would make every future capture
-deterministic. Queued for the next build/restart window.
+deterministic. **Still queued** — the config measured today still reads `True` at `:276`.
 
 ## 5. Art pipeline and asset ingest
 
-### 5.1 What was imported
+### 5.1 What was imported (27.09 provenance snapshot — not re-measured 2026-12-09)
 
 | Family | Files | Bytes | Where |
 |---|---:|---:|---|
@@ -275,10 +350,9 @@ space (0.15% of 43.83 GB free) — because **the evidence says resolution is not
 
 Real **scanned surfaces** for anything a camera suits (cobblestone, asphalt, rusted metal, wet
 ground) → **ambientCG CC0**. CC0 **prop meshes** → **Poly Haven**. Soviet silhouettes → **author
-them**. ambientCG serves
-`https://ambientcg.com/get?file=<ID>_1K-JPG.zip` anonymously; sizes and md5 come from
-`api/v3/assets`. First batch ≈ 274 MB on disk, ≈ 133 MB VRAM at 1K. Full byte-exact plan:
-`Research/scan_props_shortlist_2026-09-27.md` §5.
+them**. ambientCG serves `https://ambientcg.com/get?file=<ID>_1K-JPG.zip` anonymously; sizes and
+md5 come from `api/v3/assets`. First batch ≈ 274 MB on disk, ≈ 133 MB VRAM at 1K. Full byte-exact
+plan: `Research/scan_props_shortlist_2026-09-27.md` §5.
 
 **Coverage of 46 prop classes: 22 COVERED · 15 PARTIAL · 9 NONE.** The nine gaps are all
 authored work: puddle · bus stop · Soviet kiosk · **birch/poplar foliage** · park sign ·
@@ -295,14 +369,15 @@ Three caveats that matter more than the table:
 - **Nothing has been downloaded and opened.** Coverage is **verified by catalogue, not by eye.**
   The first purchase must go through a screenshot gate in PIE.
 
-### 5.4 Trees — closed on existence, blocked on retrieval
+### 5.4 Trees — closed on existence, and the retrieval story is moot
 
-> ⛔ **SUPERSEDED 2026-10-01 — there is no birch in the game, and the park does not depend on
-> one.** The census records **153 vegetation actors, 67 trees, `anything_named_birch: []`**
-> (`_staging/park_census.json`), and the tree assets are Poly Haven + ambientCG. **No asset, no
-> actor, no missing dependency** — so the Sketchfab `HTTP 401` below never gated anything and
-> the login decision is moot. The search history is kept because the licences it refused are
-> still refused.
+> ⛔ **SUPERSEDED 2026-10-01, re-verified 2026-12-09 — there is no birch in the game, and the
+> park does not depend on one.** The census records **153 vegetation actors and 70 tree actors
+> over 9 mesh names, zero birch** (`_staging/park_census.json`,
+> `anything_named_birch: []`; `Research/evidence/park_census_2026-10-01.md:36-51`), and the
+> tree assets are Poly Haven + ambientCG. **No asset, no actor, no missing dependency** — so
+> the Sketchfab `HTTP 401` below never gated anything and the login decision is moot. The
+> search history is kept because the licences it refused are still refused.
 
 > **Do not search Zenodo or Objaverse for birch again.** `betula` = 0, `береза` = 0 **with a
 > working Cyrillic control** (`дерево` = 5), and **0 birch in 30 000 sampled** Objaverse entries.
@@ -311,7 +386,7 @@ Three caveats that matter more than the table:
 
 On Sketchfab there are five CC BY birches, and **anonymous download returns `HTTP 401`** — it
 needs a token, i.e. an account. **One free account would unblock this, and that is LO's
-decision, not an agent's.**
+decision, not an agent's.** *(Moot for this project: there is no birch to retrieve.)*
 
 > **The trap that nearly made this an error:** the best match in existence is
 > `e8f076ff115349e5a5bfcecb7d921efd` — *"Swedish Birch Trunk — Scan / PBR / 8k"*, `Betula pendula
@@ -367,31 +442,109 @@ the same conclusion independently via procedural baking.
   ⚠ **No OBJ import ran in that session, so this is doubt, not closure.** Write `s 1` anyway as
   insurance; the success criterion is **"5 meshes reimported and actors point at `_v3`"**, not
   "fewer warnings".
+- **ambientCG zip members are named `<Set>_1K-JPG_<Map>.jpg` — the separator before the
+  resolution block is an UNDERSCORE, not a hyphen.** Matching `-1K-JPG_` finds nothing in any
+  archive; the ingest now matches `_1k-jpg_<map>.` explicitly
+  (`_staging/build/ingest_level_materials.py:2141-2146`). Re-read this session.
+- **`TextureSampleParameter2D`'s coordinate input is `UVs` on this build, not the 4.x/5.0
+  `Coordinates`.** Measured, not assumed: `connect(out='', in='Coordinates')` returns `False`
+  and `in='UVs'` returns `True` (`ingest_level_materials.py:1928-1932`). The script reads the
+  node's pin list once and tries `Coordinates`, `UVs`, `coords`, `Tex`, keeping `UVs` as the
+  measured default (`:1858`, `:1932`, `:2257`). A bare `False` from
+  `connect_material_expressions` names no pin — probe the names, print them, then use them.
+- **`AssetTools.create_asset` wants a factory INSTANCE, not the class.** Passing
+  `unreal.MaterialFactoryNew` raises `Cannot nativize 'MaterialFactoryNew' as 'Factory'
+  (ObjectProperty)`; passing `unreal.MaterialFactoryNew()` works
+  (`ingest_level_materials.py:2538-2539`). Re-read this session.
 
-### 5.7 Two URL corrections
+### 5.7 Level materials — the real ingest ran PASS, with two open look decisions
 
-1. **ambientCG per-asset URL is `https://ambientcg.com/view?id=<ID>`**, not `/a/<ID>` — the
-   latter only 301-redirects.
-2. **`opendatacommons.org/licenses/odc-by/1-0/` returns 404**, as does `/odc-by/`. Only
-   `https://opendatacommons.org/` is live. **Cite the licence id, not a dead deed-URL.** And do
-   not confuse `odc-by` with CC BY: `allenai/objaverse` declares `odc-by`, which governs the
-   **metadata index**, not the 3D objects; each object has its own CC licence.
+**Measured 2026-12-08 (w17 materials lane; receipt
+`_staging/roadmap/w17_materials_receipt.md` §4-§7).** The 13 previously untabled
+`SM_Tower_*` service props were added to the ASSIGN tables, taking the pipeline to
+**47 meshes / 69 actor-slots** with the denominators derived, not hard-coded. Then:
+
+| Gate | Result |
+|---|---|
+| Dry preflight | `47 SM_*.obj on disk, 47 in the tables above`; `actor-slots covered: 69 of 69`; `VERDICT: PASS mode=DRY exit=0 failures=0` (`dry_preflight_20261208-091213Z.log:168`/`:715`) |
+| Real ingest | `stage 5: 47/47 meshes repointed, 0 left unfilled`; `slots on a /Engine/ material : 0 (none)`; `VERDICT: PASS mode=REAL exit=0 failures=0 unfilled=0 engine_slots=0` (`ingest_real_20261208-091211Z.log.copy:6483`/`:6597`/`:7232`) |
+| Fresh-process slot dump | `SLOT_DUMP VERDICT: PASS levels=4/4 mesh_assets=48 pipeline=47/47 actor_slots=762 mismatch=0 unreadable=0 problems=0` (`slot_dump_20261208-091211Z.log.copy:4525`) |
+| Physmat half (w18 E6, 2026-12-09) | `PHYSMAT_TOTAL targets=4/4 ok=4 fail=0 unreadable=0`; full dump `physmat=4/4 problems=0` — every floor slot 0 resolving `PM_GN_WetConcrete` (`ordinal=1`), Home curtain `OK` on mesh and actor (`docs/ROADMAP.md` P1-7, w18 E6) |
+
+⚠ **`CONFORMANCE: NOT-YET`, and both residuals are look decisions reserved to the owner:**
+
+- **`affected_mismatch=3`** — three **actor-level** overrides that predate the run and are the
+  shipped look, not mesh-slot defects: `StaticMeshActor_37` (Tower_Plinth, override
+  `M_Tower_Metal` vs table `M_Tower_Concrete`) and `StaticMeshActor_55/56`
+  (Tower_Drum_Z2/Z3, override `M_Tower_Concrete` vs table `M_Tower_Metal`). The run itself
+  reduced this from 9 to 3.
+- **`affected_engine=6`** — six Tower kit-prop slots on Poly Haven meshes **not in the ingest
+  inventory**, still reading `WorldGridMaterial` before and after:
+  `SM_FacAAA_old_military_compressor` (glass), `SM_FacAAA_modular_electric_cables` ×2 (boxes),
+  `SM_FacAAA_modular_fire_escape`, `SM_FacAAA_industrial_pipe_lamp` (glass),
+  `SM_FacAAA_hanging_industrial_lamp` (glass).
+
+Consequently `run_real.ps1` exits 1 with `ingest=PASS dump=PASS conformance=NOT-YET` while both
+measured gates are green. **The V5.5 eyes gate was not run** — no pre/post captures of Tower.
+(`w17_materials_receipt.md` §5, §7.)
+
+### 5.8 AAA art detail — 1 of 27, and two gates are structurally unreachable
+
+Measured status carried by `docs/ROADMAP.md` P1-5 (2026-12-09): **1 of 27 checklist items;
+0 of 4 acceptance gates have ever run.** Two of the four are **not merely undone but impossible
+in the current assets**:
+
+- **`GN_Face` has no Normal input** and is `MSM_DefaultLit`, so the pore and subsurface gates
+  cannot run.
+- **`GN_Cloth` is `BLEND_Opaque`**, so the masked tatter pass is impossible by blend mode.
+
+Either change the materials or rewrite those two gates. **Do not read the checklist as a
+progress bar** — one item landed and not one of the four gates has run.
 
 ## 6. House and tower — not "dodge this up", design this
 
-- `Content/Art/Factory/` — 10 meshes exist. ⚠ Still `UNVERIFIED` which form the actors point at
-  and whether a missing-package reference survives (§2).
-- `L_TowerNight` — **`.umap` now exists (156 333 B)**, but it is a shell: the spec wants 82
-  `StaticMeshActor` from 22 newly authored prop meshes; **13 structural OBJs exist on disk.**
-  ⛔ It **does bake a navmesh** — `_staging/pie_L_TowerNight.log:3218` `RebuildAll building
-  NavData … agent radius 44.0`; coverage and islands are `UNVERIFIED`.
-  8 of the meshes the spec's actor table points at **do not exist on disk** — fix the actor
-  table before building.
-- `L_HomeDawn` — **`.umap` now exists (145 245 B)**, and it **bakes** too (418/441 on-mesh,
-  `known-false-claims.md` §40). The
-  spec wants eight zones H0…H7; the geometry is **one room 1560 × 800 cm** plus a yard and a
-  well, with no partitions, kitchen, bathroom, bedroom, or stairwell at all.
-  `BUILD_TOWER_HOME.md:186` calls it *"**BLOCKER for spec fidelity.**"*
+- `Content/Art/Factory/` — **11** assets exist (10 meshes + `defaultMat`; §2). ✅ Their live
+  slots are verified: the 2026-12-08 slot dump reads `pipeline=47/47 mismatch=0`
+  (`docs/ROADMAP.md` P1-7).
+- `L_TowerNight` — **`.umap` 246 340 B (2026-12-09)**, but it is still a shell against the
+  spec's 82-actor plan. ⛔ **"8 of the spec's meshes do not exist" is stale as written:** 13
+  `SM_Tower_*` service props now exist on disk and were tabled on 2026-12-08
+  (`w17_materials_receipt.md` §1: AntennaMast, CableDrum, CableTray, ConduitRun, Gauge,
+  Insulator, Plinth, ServicesBracket, SignPlate, ValveWheel, VentCap, VentLouvre, Winch). A
+  fresh spec-vs-disk reconciliation is still owed — `docs/ROADMAP.md` P1-8, "Art pass with
+  fresh census after save".
+  ⛔ **Navmesh: the bake line exists, and the coverage surveys disagree by z band — unresolved,
+  not closed.** `_staging/pie_L_TowerNight.log:3218` shows `RebuildAll building NavData …
+  agent radius 44.0`. Two real measurements then split: w10a read `on_mesh=441/441` at
+  `z=[-20.0..-20.0]` with `adjacency=840` (`_staging/roadmap/w10a/w10a_editor_20261208-034657.log.copy:4199`,
+  `:4236`), while w18 E7 read `tested=441 on_mesh=0` at z=1050 with explicit
+  `query_extent=300` (`_staging/roadmap/w18/logs/w18_e7_probes_20261209-112931Z.log.copy:2843`,
+  `:2889`), twice. **Record the z-dependence as a conflict for the w19 nav probe; neither
+  "bakes everywhere" nor "coverage is zero" is the honest quote.**
+- `L_HomeDawn` — **`.umap` 201 263 B (2026-12-09)**, and it **bakes**: 418/441 on-mesh over
+  `z=[0.0..260.0]`, islands(one_step)=1->418, adjacency=792, re-measured on 5.9 by the w10a
+  survey (`_staging/roadmap/w10a/w10a_editor_20261208-034657.log.copy:4231`, `:4237`); the
+  original 5.8-era count is `_staging/homecol_final4.json:10`. ⛔ **"One room, no partitions, no
+  stairwell at all" is RETRACTED — the stairwell and the eight spec zones are real.** Measured
+  from the authored geometry and re-verified this session in source and in the suite:
+  - the flight is inside `SM_Home_Floor`, not a separate mesh — **160 vertices** inside the
+    shaft footprint x 8..116, y 116..252, spanning **30 distinct Z heights** 105.86–220.0 cm;
+    steps are **17.857 cm rise / 20.571 cm going = 40.9°**, inside the 44° `agent_max_slope`,
+    so a 44/196 agent can walk it (`GameplayHomeTests.cpp:1465-1473`);
+  - the corridor is real too: **593 vertices** of `SM_Home_Walls` inside the H2 rect
+    x 320..1020, y 0..180, with soffit and floor (`:1475-1477`);
+  - **all eight spec zones are authored** — `gen_home.py:261-274` defines V0 courtyard,
+    V1 vestibule, V2 corridor, V3 kitchen, V4 main room, V5 bedroom, V6 alcove, V7 bathroom;
+  - **`TP_Stairwell` exists at (140, 200, 0)**, inside the H1 vestibule and clear of the door
+    swing; the corridor reverb zone was **never missing** — it is `HZ_H2_Corridor`, named to
+    the spec's own zone ids alongside its four siblings (`:1479-1491`);
+  - the test is now `NightWithGrandpa.Home.Assets.StairwellSpineIsAuthored` (renamed from
+    `StairwellSpineIsNotAuthored`, "which is now false") and it is **Success** in the merged
+    w18 suite: `_staging/testrun_w18merged_nullrhi.log.copy:7453`
+    `Test Completed. Result={Success} Name={StairwellSpineIsAuthored}`.
+  ⚠ What remains unasserted is the **flight's vertex data** in the test itself — that
+  measurement came from the authored `.obj` and needs an editor-backed test
+  (`GameplayHomeTests.cpp:1502-1508`).
 - ⚠ **The tower's service-niche arithmetic is broken:** 190 cm of clearance to the deck below
   needs **an LO decision** (`BUILD_TOWER_HOME.md` §5 T5).
 - `DAWN_LIGHTING.md:313` shows that **a genuinely missing `SkyAtmosphere` on the house was itself
@@ -400,3 +553,4 @@ the same conclusion independently via procedural baking.
 Specs: `Research/LEVEL_BUILD_MASTER.md` (broadest, read first),
 `Research/LEVELS_TOWER_HOMEDAWN_SPEC.md` (zone detail; its Phase 1 is already done in source),
 `Research/level_tower_spec_2026-09-27.md`, `_staging/build/BUILD_TOWER_HOME.md`.
+Status of record: `docs/ROADMAP.md` (P1-5, P1-7, P1-8, P1-12, §6.4).
