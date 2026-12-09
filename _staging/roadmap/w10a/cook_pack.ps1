@@ -78,6 +78,31 @@ $argv = @(
     '-unattended'
     '-utf8output'
     '-nocompileeditor'
+    # ⛔ -AdditionalCookerOptions: two switches the cooker needs on THIS host, both
+    # measured 2026-12-09 (UAT exits 25 = Error_UnknownCookFailure, artifacts missing):
+    #
+    # 1. -DDC=(...): without it the cook's UnrealEditor-Cmd fatals at
+    #    DerivedDataCacheFactory.cpp:357 ("cache graph 'Installed' has no writable
+    #    nodes") because ZenLocal cannot be reached at [::1]. The value is the SAME
+    #    graph list proven by every editor run today (run_suite.ps1, w18_run.ps1).
+    #
+    # 2. -SkipZenStore: with the DDC fixed, the full cook then fatals at
+    #    ZenStoreWriter.cpp:497 "Failed to delete oplog on the ZenServer" -- the
+    #    cooker's IoStore writer talks to the auto-launched ZenServer at [::1]:8558,
+    #    and the IPv6 LOOPBACK STACK IS DOWN on this host (measured: `ping -6 ::1` ->
+    #    "General failure", 100% loss; nothing listens on 8558; zenserver launch log
+    #    `Unable to reach ... http://[::1]:8558`). The cooker honours -SkipZenStore
+    #    (E:\fortnite\UE_5.9\Engine\Source\Editor\UnrealEd\Private\Commandlets\
+    #    CookCommandlet.cpp:474 `!Switches.Contains(TEXT("SkipZenStore")) && ...`),
+    #    which drops ECookByTheBookOptions::ZenStore and cooks IoStore locally --
+    #    the engine's own supported legacy path (CopyBuildToStagingDirectory.
+    #    Automation.cs:6565 names "legacy cooking with ZenStore disabled").
+    #
+    # These reach the cooker because UAT appends AdditionalCookerOptions verbatim to
+    # the -run=cook command line (CookCommand.Automation.cs:102-108; parameter
+    # declared in ProjectParams.cs:26). Verified in the UAT log: the cooker line
+    # carried `-DDC=(...)` on 2026-12-09 17:11.
+    '-AdditionalCookerOptions=-DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -SkipZenStore'
 )
 
 Say ''

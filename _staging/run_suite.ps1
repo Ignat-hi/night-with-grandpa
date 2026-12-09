@@ -516,6 +516,16 @@ $argList = @(
   "`"$proj`"",
   '-unattended', '-nopause', '-nosplash', '-log', '-NoLiveCoding'
 )
+# ⛔ -DDC=: the DEFAULT cache graph needs the ZenServer at [::1], and the IPv6
+# loopback stack is DOWN on this host (measured 2026-12-09; w18_run.ps1:68-82).
+# Without this the editor FATALS at DerivedDataCacheFactory.cpp:357 -- "ZenLocal:
+# Unable to reach ZenServer HTTP service at [::1]" -- during boot, before any
+# automation banner, so the detector reads state EMPTY with 0 tests found.
+# Measured cost: both merged runs of 2026-12-09 11:48-11:50Z exited 3 with
+# `engine used: (no banner, so no filter was resolved)` and 4 crash lines.
+# Same inline -DDC= value the w18 runner passes every day (BaseEngine.ini:2756-2869);
+# the PAK nodes still serve the prebuilt engine shader cache, so no Zen is needed.
+$argList += '-DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal)'
 if (-not $Rhi) { $argList += '-nullrhi' }
 # $exec is already a single quoted string; Start-Process passes it through intact.
 $argList += $exec

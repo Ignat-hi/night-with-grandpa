@@ -799,3 +799,129 @@ history — this wave re-saved the map, and the size delta is recorded, not expl
 ⚠ Not yet re-observed: an actual PIE night playing `Carousel_Running` with the anchor
 resolved. The E2 refusal is closed at the level-data level; the runtime cue resolution is
 the next PIE run's receipt.
+
+### Checkpoint commit (owner ruling #1)
+
+The wave's stage-verified work is committed and pushed: `6950778` `w18 wave: carousel
+audio + anchor tag, physmat slot-dump repair, stages E1-E9 verified` (`29ec890..6950778
+main -> main`), 225 files. Included: the 128-file audio re-import (64 clips × 2 tier
+roots), the six carousel assets, the four stinger MetaSounds, `GN_TurnHeadBack`,
+`GN_Grandpa_v43_PhysicsAsset`, the `GNMenuWidget.h` `GetPageScroller` seam (+14), the
+saved `L_ParkNight.umap` (597 245 B), the repaired `CA_GN_Cloak` and re-serialized
+`GN_Grandpa_v43`, and `_staging/roadmap/w18/` with every log copy this receipt cites.
+Left untracked on purpose: w17/w20 transient `.bak`/`.patch`/status files and the
+`_staging/geo/*.w17batch_backup` pin JSON — workbench artifacts, not receipts.
+
+Lint gate on the committed tree: PASS (`_staging/lint/lint_report.txt`,
+generated 2026-12-09T00:41Z, clang-tidy 19.1.5, 73/73 files, 0 findings) — it ran
+after the `GetPageScroller` seam landed.
+
+**Next gate, in flight:** merged Editor build + suite lane (this is what certifies
+`Source/`; the suite counts of record remain HEAD `29ec890`'s 356/355/1 and
+363/362/1 until the merged run prints its own).
+
+### Merged build+suite lane — attempt 1: both populations EMPTY (exit 3), an environment fatal, not a test result
+
+Editor build: `Result: Succeeded` (`_staging/w18_build_editor_w1.log:178`,
+`BUILD_EXIT=0`), DLL `UnrealEditor-GrandpaNight.dll` 6 339 072 B, mtime 2026-12-09
+16:47 local. Lint gate re-ran inside the same script: **PASS, 0 findings, 73 TUs**
+(`_staging/lint/lint_report.txt`, GeneratedUtc 2026-12-09T11:44:31Z).
+
+Suite attempt 1 (`run_suite.ps1 -Tag w18merged` then `-Rhi`, runners
+`_staging/w18merged_nullrhi_runner.log` / `_staging/w18merged_rhi_runner.log`):
+both exited **3 = EMPTY**, and the detector's own `engine used : (no banner, so no
+filter was resolved)` plus `crash lines : 4` point at the real cause, read from the
+engine log (`_staging/testrun_w18merged_nullrhi_ddcfatal.log.copy:1419-1430`):
+
+    LogDerivedDataCache: Display: ZenLocal: Unable to reach ZenServer HTTP service
+      at [::1] with namespace ue.ddc. ErrorCode: Connect
+    LogWindows: Error: appError called: Fatal error:
+      [...DerivedDataCacheFactory.cpp] [Line: 357]
+
+The editor dies during DDC init, ~35 s after start, BEFORE the automation banner —
+so the zero is a boot failure, not a filter or quoting defect (the `engine saw` line
+in the runner carries the correctly quoted `-ExecCmds`). Root cause measured and
+written down this morning in `w18_run.ps1:68-82`: the IPv6 loopback stack is down
+on this host, and the engine's Zen endpoint is hardcoded to `[::1]`
+(`ZenServerInterface.cpp:1784/3830/4371`), so the DEFAULT cache graph needs a
+server that cannot be reached. Every w18 stage boot today passed
+`-DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal)`,
+which needs no Zen and still serves the prebuilt engine shader cache from the PAK
+nodes; **`run_suite.ps1` did not pass it** — the gap this failed run exposed.
+
+Fix: the same inline `-DDC=` element added to `run_suite.ps1`'s `$argList`
+(unconditional, with the measured comment). Crash logs preserved verbatim as
+`_staging/testrun_w18merged_nullrhi_ddcfatal.log.copy` and
+`_staging/testrun_w18merged_rhi_ddcfatal.log.copy`. Attempt 2 in flight.
+
+### Merged build+suite lane — attempt 2: both populations COMPLETE, one by-design red, MISSING 0
+
+With `run_suite.ps1` passing `-DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,
+EnterprisePak,InstalledLocal)`, both runs completed and the detector read them from their own
+`Test Completed` lines (`_staging/w18merged_nullrhi_runner2.log`,
+`_staging/w18merged_rhi_runner2.log`):
+
+| Population | Found | Verdicts | Success | Fail | No verdict | MISSING | Crash lines |
+|---|---|---|---|---|---|---|---|
+| `-nullrhi` | **356** | 356 | **355** | **1** | 0 | 0 | 0 |
+| RHI | **363** | 363 | **362** | **1** | 0 | 0 | 0 |
+
+The single red in BOTH is the by-design
+`NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`
+(`EscapeAndLoseGatesResolveAgainstRealLevels`, `STATE COMPLETE-FAILED`, `EXITCODE 1` —
+the same red every receipt of record carries on purpose). No new reds from this wave:
+the audio re-import, the six carousel assets, the four stinger MetaSounds,
+`GN_TurnHeadBack`, `GN_Grandpa_v43_PhysicsAsset`, the `GetPageScroller` seam and the
+re-saved `L_ParkNight` are all suite-neutral — the counts equal HEAD `29ec890`'s
+356/355/1 and 363/362/1 exactly, and the 7-test gap between populations is the
+render roster (363-356), as always. `engine used : 'GrandpaNight+NightWithGrandpa'`
+in both runs — the filter was received, not truncated.
+
+---
+
+## Final Shipping recook — attempt 3: BUILD SUCCESSFUL, artifacts verified
+
+Appended 2026-12-09 ~18:15. Breadcrumb chain, all measured from the logs named:
+
+**Attempt 1 (16:57-17:00, `_staging/w18_cook_w1.log`)** — UAT's own `-build` stage SUCCEEDED
+(the Shipping exe mtime moved to 16:59, `Binaries/Win64/GrandpaNight-Win64-Shipping.exe`), then
+the cook's `UnrealEditor-Cmd` died at boot: `DerivedDataCacheFactory.cpp:357` "Unable to use cache
+graph 'Installed' because it has no writable nodes available" — ZenLocal unreachable at `[::1]`,
+the same IPv6-loopback host defect the editor lanes hit. UAT exit **25**
+(`Error_UnknownCookFailure`), both artifacts MISSING.
+
+**Attempt 2 (17:11-17:12, `_staging/w18_cook_w2.log`)** — with
+`-AdditionalCookerOptions=-DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal)`
+(reaches the cooker verbatim per `CookCommand.Automation.cs:102-108`; confirmed on the cooker line,
+UAT log `:35`), the DDC fatal is gone; the FULL COOK then died in the pak stage at
+`ZenStoreWriter.cpp:497` `Failed to delete oplog on the ZenServer` — the IoStore writer talks to
+the auto-launched ZenServer at `[::1]:8558`, and the host's IPv6 **loopback stack is down**
+(measured: `ping -6 ::1` → `General failure`, 100 % loss; nothing listening on 8558; zenserver
+launch args at UAT log `:614`). Exit **25**.
+
+**Attempt 3 (17:29:04-18:08:54, `_staging/w18_cook_w3.log`)** — added `-SkipZenStore` to the same
+`-AdditionalCookerOptions` (cooker switch: `E:\fortnite\UE_5.9\Engine\Source\Editor\UnrealEd\
+Private\Commandlets\CookCommandlet.cpp:474` `!Switches.Contains(TEXT("SkipZenStore")) && (...)`;
+drops `ECookByTheBookOptions::ZenStore`, the engine's supported legacy path named at
+`CopyBuildToStagingDirectory.Automation.cs:6565`). Cooker line carries BOTH switches (UAT log
+`:36`). Result: `BUILD SUCCESSFUL`, `EXITCODE=0` (UAT log `:2722`/`:2725`), 2 570 s wall.
+
+| Artifact | Measured |
+|---|---|
+| launcher `_ship/W18/Windows/GrandpaNight.exe` | 174 080 B, sha256 `DAFBE108…E3F25`, PE subsystem 2 (GUI) — a forwarder, as designed |
+| staged binary `_ship/W18/…/Binaries/Win64/GrandpaNight-Win64-Shipping.exe` | **191 000 064 B, sha256 `a47b7fe9…2e99f` — byte-identical to the built `Binaries/Win64/…-Shipping.exe`** (both hashes re-run this session) |
+| `pakchunk0-Windows.pak` | 12 544 539 B, sha256 `236F06D3…9BB7D` |
+| IoStore | `pakchunk0-Windows.ucas` 737 215 904 B, `.utoc` 507 016 B; binary grep of the utoc: all four maps present (`L_ParkNight`, `L_FactoryNight`, `L_TowerNight`, `L_HomeDawn`, 1 hit each) |
+| packaged smoke | `alive_after_60s=True`; window title `''`; abslog absent (Shipping compiles logging out — UNVERIFIED marker, not a failure); `menu_lines=0` |
+
+⛔ **What this cook does NOT prove, stated plainly:** the smoke only proves the launcher starts,
+survives 60 s and owns a GUI subsystem. The launcher forwards to the staged shipped exe, so a
+real menu/night observation through this archive needs the desktop-use input automation of the
+w92 pattern (`_staging/w92_runB.log`) — that night-run over `_ship/W18` remains **owed**. The
+leftover smoke child (`GrandpaNight-Win64-Shippi` PID 30552, 2.6 GB) was killed after the check;
+no crash bundle was created by this cook (newest `Saved/Crashes` bundles are 15:46-15:48, before
+attempt 1).
+
+Tree identity: the cook was launched from the working tree with **no `Source/` or `Content/`
+modifications** (git status at launch: only `_staging/` files modified) — i.e. the archive is a
+recook of HEAD `6950778`'s game content, superseding the `_ship/Roadmap` waypoint for this tree.
