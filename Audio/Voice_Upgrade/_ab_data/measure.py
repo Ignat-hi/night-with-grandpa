@@ -3,7 +3,7 @@
 
 The difflib metric is deliberately identical to the shipped baseline
 (E:\\GNight\\.tts\\asr_audit.py) so VoxCPM/Kokoro numbers are comparable with
-Audio\\Voice\\_asr_audit.json. True Levenshtein WER is added on top because
+Audio\\Archive\\legacy_voice_audits\\_asr_audit.json. True Levenshtein WER is added on top because
 SequenceMatcher inflates similarity for short strings.
 
 Usage:

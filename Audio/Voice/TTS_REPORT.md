@@ -28,7 +28,8 @@
      `torchaudio.functional.pitch_shift`.
    - EN: package `v3_en` (119 speakers `en_0..en_117`; **`v4_en` no longer
      exists** in the official models.yml). Voices picked by objective F0 sweep
-     over 48 candidates (`_sweep.json`): Grandpa=`en_46` (101 Hz),
+     over 48 candidates (`_sweep.json`, now archived at
+     `Audio\Archive\legacy_voice_audits\`): Grandpa=`en_46` (101 Hz),
      Ignat=`en_21` (265 Hz), Grandma=`en_11` (259 Hz).
    All 44 Silero renders are preserved in `silero_backup\` as the full
    fallback set. ⛔ **CORRECTED 2026-12-07:** the set now lives at
@@ -153,11 +154,27 @@ in `E:\GNight\Audio\Voice` and run both scripts in order.
   note is stale too. Receipt: `_staging\roadmap\subtitle_audit.md` §1,
   re-measured 2026-12-07.
 
-## QA artifacts (kept in the folder)
-- `_asr_audit.json` - whisper-small transcripts + similarity per file.
-- `_xtts_log.json` - per-file XTTS attempt/provenance.
-- `_durations.json` - final measured durations. `_sweep.json` - Silero EN
-  voice F0 sweep used for voice selection.
+## QA artifacts (XTTS era — ARCHIVED 2026-12-10)
+⛔ **CORRECTED 2026-12-10:** these files used to sit in `Audio\Voice\` and were
+staged into every packaged build, because the packaging directive
+`+DirectoriesToAlwaysStageAsNonUFS=(Path="../Audio/Voice")`
+(`Config\DefaultGame.ini:116` at this HEAD) copies that folder recursively.
+They were moved (git renames, history kept) to
+`Audio\Archive\legacy_voice_audits\` — **8 files, 25 994 B** — so the staged
+folder now holds only the 44 WAVs, the live manifest and its two SRTs.
+- `_asr_audit.json` - XTTS-era whisper-small transcripts + similarity per file.
+- `_xtts_log.json` - XTTS-era per-file attempt/provenance.
+- `_durations.json` - ⛔ **NOT "final measured durations"** (the pre-2026-12-10
+  label). They are XTTS-era durations, superseded 2026-09-28: **0 of 44 values
+  match the live VoxCPM2 manifest within 5 ms** (e.g. `ignat_01_ru` 3.72 s here
+  vs 1.838 s live); they equal the archived XTTS WAVs rounded to 2 dp. Use
+  `subtitles.json` (`dur_ru`/`dur_en`) for live durations.
+  `_sweep.json` - Silero EN voice F0 sweep used for voice selection.
+- Four pre-retime snapshots are archived with them:
+  `subtitles.json.bak-20260925-213738`,
+  `subtitles.json.bak-pre-retime-20260928`,
+  `subtitles.srt.bak-20260925-213738`,
+  `subtitles_en.srt.bak-20260925-213738`.
 - `silero_backup\` - complete 44-file Silero fallback set. ⛔ **CORRECTED
   2026-12-07:** now archived at `Audio\Archive\silero_backup\` (44/44 tracked);
   `Audio\Voice\silero_backup\` does not exist on disk or in git.
