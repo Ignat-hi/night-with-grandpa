@@ -363,9 +363,11 @@ Specs: `Research/CUTSCENE_SPECS.md`, `Research/SEQUENCER_BUILD_SPEC.md`.
   runtime applies the engine's `PhysicsActor` profile and **blocks `ECC_Pawn`** on the threat
   mesh (`GNThreat.cpp:1056`, `:1108` at HEAD; the worktree `:1057`/`:1109` are the same two
   writes one line lower) — the old "2 bodies on 24 bones, `QueryOnly`, ignores
-  Pawn" state is history. The named `GN_Endoskeleton` profile was never added to `Config/`
-  (0 matches in `Config/DefaultEngine.ini`) and the shipped path does not need it: the C++
-  narrows the engine base instead (`GNThreat.cpp:1020-1114`, `ApplyEndoskeletonCollision()`).
+  Pawn" state is history. ✅ **The named `GN_Endoskeleton` profile IS declared as of 2026-12-10**
+  (`Config/DefaultEngine.ini:980-984`, `7203739`); `ApplyEndoskeletonCollision`
+  (`GNThreat.cpp:1022-1114`) uses it and keeps the hand-narrowed `PhysicsActor` table only as the
+  name-not-found fallback. The earlier "never added / does not need it" wording was true on
+  2026-12-09 and is kept as history.
   ⚠ **Whether a limb body actually
   stops the player mid-charge is unmeasured in PIE** — no night has been run against the rebuilt
   asset. (ROADMAP P1-9's trailing "profile-name flip still open" is stale against the source

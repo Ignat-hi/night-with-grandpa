@@ -12,7 +12,7 @@
 
 | Area | State | Evidence |
 |---|---|---|
-| Navmesh agent | ✅ authored **44 / 196** in `NavigationSystemV1 > SupportedAgents`; a 5.9 bake is logged. Surveyed per level with its sampling band: park **441/441** (`z=[20.0..290.0]`), home **418/441** (`z=[0.0..260.0]`), tower **441/441 on ONE sampled plane `z=[-20.0..-20.0]`** — tower is **z-dependent and open** (0/441 at z=1050) | `Config/DefaultEngine.ini` (979 lines, re-read this session) `:931` header / `:976-977` entries / `:929` force-rebuild / Recast pair `:872-874`; bake `_staging/roadmap/w10a/w10a_night2_20261208-053516.log.copy:3288`; survey `_staging/roadmap/w10a/w10a_editor_20261208-034657.log.copy:3696` / `:4199` / `:4231` (summaries `:4235-4237`); E7 z=1050 `_staging/roadmap/w18/logs/w18_e7_probes_20261209-112931Z.log.copy:2843` |
+| Navmesh agent | ✅ authored **44 / 196** in `NavigationSystemV1 > SupportedAgents`; a 5.9 bake is logged. Surveyed per level with its sampling band: park **441/441** (`z=[20.0..290.0]`), home **418/441** (`z=[0.0..260.0]`), tower **441/441 on each ground plane z=0/100/200/280** — the w19 tower nav probe (2026-12-10) reads `PASS`, `on_mesh=441/441`, `islands=1`, and the upper planes are **sparse by measurement** (z=400/600 → 6, z=800 → 2, z=1200 → 1, z=1600 → 9, z=1960 → 10, z=2200 → 10), so E7's `0/441 at z=1050` is sparse upper geometry, not a broken bake (`_staging/roadmap/w19/tower_nav_probe.json`) | `Config/DefaultEngine.ini` (979 lines, re-read this session) `:931` header / `:976-977` entries / `:929` force-rebuild / Recast pair `:872-874`; bake `_staging/roadmap/w10a/w10a_night2_20261208-053516.log.copy:3288`; survey `_staging/roadmap/w10a/w10a_editor_20261208-034657.log.copy:3696` / `:4199` / `:4231` (summaries `:4235-4237`); E7 z=1050 `_staging/roadmap/w18/logs/w18_e7_probes_20261209-112931Z.log.copy:2843` |
 | Escalation ladder | ✅ **observed** — Charge at **58.1 s**, Stalk at **82.4 s** in the 5.9 PIE night; Charge also driven by one real sprint footstep in the packaged build | `_staging/roadmap/w10a/w10a_night2_20261208-053516.log.copy:3885`, `:3965`; `_staging/w92_runC.log:2055` → `:2059` |
 | Hearing pipeline | 🚧 Charge-from-footsteps is proven; **Stalk in a real run and the distance/occlusion maths are UNVERIFIED** | `_staging/w92_runC.log:2025` (a walk step at 0.5500 did not promote; the line carries no distance, so *why* is unmeasured) |
 | Cloth | ✅ `CA_GN_Cloak` exists, is bound and simulates; E1 repaired the constraints 2026-12-07 and a **fresh process** re-opened them green | asset **1 406 888 B**, mtime 2026-12-07 11:52 (measured); `_staging/roadmap/e1_cloth_receipt.md`; `_staging/testrun_w99e1_nullrhi.log.copy:3864`/`:3866` |
@@ -435,16 +435,15 @@ MeshKeepsCollisionBodies, PhysicsActorIsTheRightBase, ProfileSurvivesBeginPlayRe
 (`_staging/testrun_w18merged_nullrhi.log.copy:6925`/`:6932`/`:6955`/`:6976`/`:6986`/`:7004`).
 `MeshBlocksPawnOnly` is the one that proves the player is no longer ignored.
 
-⛔ **`GN_Endoskeleton` is still absent from `Config/`, and it is no longer required.**
-`Config/DefaultEngine.ini` contains **no `[/Script/Engine.CollisionProfile]` section and no
-`+Profiles` line** (grep, this session; the unrelated `+Profiles` in `Config/DefaultEditor.ini` is
-the asset-viewer's `Epic Headquarters` environment and has nothing to do with collision). The code
-route deliberately uses the engine's `PhysicsActor` base instead of authoring a project profile —
-the reasoning is written at `GNThreat.cpp:1039-1055`: this project has no collision-profile
-section, and `PhysicsActor` is `QueryAndPhysics` + `PhysicsBody` + block-by-default, exactly the
-base the narrowing wants. **Do not "finish the design" by adding a `GN_Endoskeleton` line; the
-implemented route replaced it.** If a project-named profile is ever wanted, it is a behaviour
-change to be measured, not a missing piece.
+✅ **`GN_Endoskeleton` IS NOW DECLARED (2026-12-10, `7203739`).** `Config/DefaultEngine.ini:980-984`
+carries a `[/Script/Engine.CollisionProfile]` section and `+Profiles=(Name="GN_Endoskeleton", …)` —
+`QueryAndPhysics`, `PhysicsBody`, `Pawn → ECR_Block`, the other five channels `ECR_Ignore`, exactly
+the table the code used to write by hand. `ApplyEndoskeletonCollision` (`GNThreat.cpp:1022-1114`)
+tries the named profile first (`:1074-1082`) and keeps the hand-narrowed `PhysicsActor` table only
+as the name-not-found fallback — which is why the w10a `profile=Custom` receipt is the fallback
+branch, not the shipped path. ⛔ **History, true when written 2026-12-09:** ~~`GN_Endoskeleton` is
+still absent from `Config/` … the code route deliberately uses the engine's `PhysicsActor` base …
+Do not "finish the design" by adding a `GN_Endoskeleton` line.~~
 
 ## 5. The cloth — ✅ exists, bound, simulating; constraints repaired by E1
 
