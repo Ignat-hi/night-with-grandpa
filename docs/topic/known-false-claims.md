@@ -1431,7 +1431,17 @@ Charge" reads a column header as data.
 
 **Lesson:** *"unproven" and *"unreachable"* are different words and the project paid for the
 confusion. A runtime observation is evidence about a gate; only a reading of the gate tells you
-the observation was always going to come out that way.*
+the observation was always going to come out that way.
+
+> ✅ **Half-closed 2026-12-10, and the rest is a certification task, not a defect.** The
+> noise → **Charge** leg is now observed with real input in a packaged build (one sprint
+> footstep → `threat state -> Charge` on the same tick, w92; ROADMAP §4). **Stalk** on real
+> input is still unobserved, and the hearing *boundaries* (range/attenuation) were never a
+> sense feature to begin with: `UAISense_Hearing` implements no occlusion, no falloff and no
+> line trace. **GAP-19 was ruled R-A on 2026-12-10 — keep the binary gate by design** — and the
+> M1–M7 experiment matrix in `_staging/roadmap/w22/gap19_hearing_occlusion_design.md` §4-§5 is
+> what converts the remaining `UNVERIFIED` boundaries into measured facts. This section's gate
+> analysis above remains true; what is retracted is only the reading of "unproven" as a defect.*
 
 ## 44. ⛔ "The cutscenes exist with `bindings=1`" — the assets exist, the system is INERT — 10-01
 
