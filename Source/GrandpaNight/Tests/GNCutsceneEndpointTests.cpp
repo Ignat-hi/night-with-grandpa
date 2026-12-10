@@ -97,24 +97,6 @@ namespace GNCutsceneEndpointTestsPrivate
 			*FString::Printf(TEXT("/Game/GrandpaNight/Cutscenes/%s"), *AssetName));
 	}
 
-	/** A game world to play in, or nullptr - which is reported, not hidden. */
-	static UWorld* FindGameWorld()
-	{
-		if (GEngine == nullptr)
-		{
-			return nullptr;
-		}
-		for (const FWorldContext& Context : GEngine->GetWorldContexts())
-		{
-			UWorld* const World = Context.World();
-			if (World != nullptr && World->IsGameWorld())
-			{
-				return World;
-			}
-		}
-		return nullptr;
-	}
-
 	/** "grandpa_01_ru.wav" -> "grandpa_01".
 	 *
 	 *  EQUALITY, NOT `Contains`. A substring test asks "does the file name

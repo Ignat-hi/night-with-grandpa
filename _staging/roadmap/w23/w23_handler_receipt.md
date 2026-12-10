@@ -1,8 +1,11 @@
 # w23 handler receipt — the fourth cutscene action, PlayAnim
 
-Lane: **w23-handler** (SOURCE-ONLY). Base: the source tree of `475c8bf`; HEAD at write
-time is `32eca1a` (docs/ROADMAP + `_staging` hash files only — `git show --stat
-32eca1a` re-read this session: 3 files, no `Source/`). Nothing was committed by this lane.
+Lane: **w23-handler** (SOURCE-ONLY). Base: the source tree of `475c8bf`; at first write
+HEAD was `32eca1a` (docs + `_staging` only). **HEAD has since moved to `2340989`
+("w23 head-turn both halves: receiver PlayAnim + baked CS_03 beat (8 keys) in one
+change")** — the orchestrator committed this lane's PlayAnim work together with the
+editor lane's baked asset. The "61"-text fix (§7) and the dead-helper removal (§2) are
+the only unstaged changes on top. Nothing was committed by this lane.
 
 Ownership honoured exactly: only these were written —
 
@@ -106,16 +109,16 @@ console command's tokenisation are untouched apart from the action list strings.
 ## 2. Tests
 
 All in `Source/GrandpaNight/Tests/GNCutsceneEndpointTests.cpp`, section 13
-(`:2378-2737`), flags `EditorContext | ProductFilter`, driving the SHIPPING
+(`:2360-2719`), flags `EditorContext | ProductFilter`, driving the SHIPPING
 `HandleCutsceneEvent` (no copies of the dispatch). The observable is the `LogGNLog`
 line — the function returns a bare bool — captured by a scoped `FOutputDevice` on
-`FOutputDeviceRedirector` (`:2419-2488`), copied from
+`FOutputDeviceRedirector` (`:2401-2470`), copied from
 `GNAudioMetaSoundTests.cpp:276-395` / `GNAudioDirectorTests.cpp:1170-1318`; reads are
 bounded waits because that sink is asynchronous.
 
 The no-game-mode test needs "a world WITH a game instance and WITHOUT an authority game
-mode": `FScopedGameInstanceWorld` (`:2515-2592`), transcribed from
-`FGNCutsceneActuallyPlays`' inline fixture (`:1566-1653`) — `UWorld::CreateWorld` +
+mode": `FScopedGameInstanceWorld` (`:2497-2574`), transcribed from
+`FGNCutsceneActuallyPlays`' inline fixture (`:1548-1635`) — `UWorld::CreateWorld` +
 `UGameInstance` + `CreateNewWorldContext`/`SetCurrentWorld` + `SetGameInstance`, then
 `InitializeActorsForPlay`/`SetBegunPlay`, with the same teardown order. It cannot install
 a game mode because `UWorld` exposes only the getter (`World.h:3879-3889`); the fixture
@@ -126,26 +129,45 @@ lines 87/89 of the function body) — it does not create one.
 
 ### Modified
 
-`FGNCutscenePayloadUsesTheContract` (`:508` test, list at `:599-605`): known-action set
+`FGNCutscenePayloadUsesTheContract` (`:505` macro, list at `:584-587`): known-action set
 now includes `"PlayAnim"`. Without this, the editor lane's CS_03_Dawn bake would put an
 `Action="PlayAnim"` key into the asset and this test would go red on the merged tree —
 the exact failure the brief predicted.
 
 Citations in this file that my receiver edit shifted were re-pointed in the same pass
 (every one re-measured with grep this session):
-`:123` `147-179 → 151-183`; `:149-150` `495/:508 → 519/:532`; `:156` `131 → 135`;
-`:546`, `:612` `395-406 → 419-428`; `:1062` `495-505/:503 → 519-529/:527`;
-`:1253`, `:1266` `508-514 → 532-538`; `:560` `GNCutsceneReceiver.h:103-105 → 105-109`.
+`:105` `147-179 → 151-183`; `:131-132` `495/:508 → 519/:532`; `:138` `131 → 135`;
+`:528`, `:594` `395-406 → 419-428`; `:1044` `495-505/:503 → 519-529/:527`;
+`:1235`, `:1248` `508-514 → 532-538`; `:542` `GNCutsceneReceiver.h:103-105 → 105-109`.
 
 ### Added — 3 tests
 
 | # | Test name | What it asserts |
 |---|---|---|
-| 1 | `NightWithGrandpa.Cutscene.PlayAnimRefusesAnEmptyLineId` (`:2595-2630`) | `HandleCutsceneEvent("PlayAnim", "", …)` returns false; a `LogGNLog` line containing `reason=empty-LineId` arrives within 5 s and names `action=PlayAnim`. Catches an implementation that treats an empty LineId as a no-op success (mirror would log `accepted=1` for an unnamed animation). |
-| 2 | `NightWithGrandpa.Cutscene.PlayAnimRefusesAMissingAsset` (`:2632-2672`) | `LineId="GN_NoSuchAnimAsset"` returns false; the captured line contains `reason=no-such-anim-asset`, `action=PlayAnim`, and the exact derived path `/Game/GN_Character/GN_NoSuchAnimAsset`. Catches a null `PlayAnim` being credited as a beat *and* a drift in the folder contract. Runs with no world at all, which is what pins the check order. |
-| 3 | `NightWithGrandpa.Cutscene.PlayAnimNeedsAGameMode` (`:2674-2737`) | Precondition asserted first: `/Game/GN_Character/GN_TurnHeadBack` loads as a `UAnimSequence` (reported with `GetPlayLength()`). Then a world+game-instance/no-game-mode fixture is built, `GetAuthGameMode()==nullptr` is asserted, and `HandleCutsceneEvent("PlayAnim", "GN_TurnHeadBack", …)` returns false with a captured `reason=no-game-mode` line naming the action and the LineId. Catches a crash or a success when the threat's owner cannot be found. |
+| 1 | `NightWithGrandpa.Cutscene.PlayAnimRefusesAnEmptyLineId` (`:2577-2612`) | `HandleCutsceneEvent("PlayAnim", "", …)` returns false; a `LogGNLog` line containing `reason=empty-LineId` arrives within 5 s and names `action=PlayAnim`. Catches an implementation that treats an empty LineId as a no-op success (mirror would log `accepted=1` for an unnamed animation). |
+| 2 | `NightWithGrandpa.Cutscene.PlayAnimRefusesAMissingAsset` (`:2614-2654`) | `LineId="GN_NoSuchAnimAsset"` returns false; the captured line contains `reason=no-such-anim-asset`, `action=PlayAnim`, and the exact derived path `/Game/GN_Character/GN_NoSuchAnimAsset`. Catches a null `PlayAnim` being credited as a beat *and* a drift in the folder contract. Runs with no world at all, which is what pins the check order. |
+| 3 | `NightWithGrandpa.Cutscene.PlayAnimNeedsAGameMode` (`:2656-2719`) | Precondition asserted first: `/Game/GN_Character/GN_TurnHeadBack` loads as a `UAnimSequence` (reported with `GetPlayLength()`). Then a world+game-instance/no-game-mode fixture is built, `GetAuthGameMode()==nullptr` is asserted, and `HandleCutsceneEvent("PlayAnim", "GN_TurnHeadBack", …)` returns false with a captured `reason=no-game-mode` line naming the action and the LineId. Catches a crash or a success when the threat's owner cannot be found. |
 
 The stub-free positive path is deliberately NOT asserted here; see §5.
+
+### Dead-helper removal (post-receipt, at the team lead's request)
+
+`FindGameWorld` — a static `UWorld*` finder with a doc comment, **lines `:100-117`,
+18 lines including the trailing blank** — was deleted from the shared test namespace.
+It had exactly ONE occurrence in the file (the definition; `grep -rn FindGameWorld
+Source/` = 1 hit), so clang's `-Wunused-function` was correct. It **pre-dates this
+lane**: present at the parent `32eca1a:86`, moved to `:101` by this lane's include
+block, so the brief's "dead code from this lane's fixture work" is not where it came
+from. `git diff` for the file is now **0/18** against `HEAD 2340989`.
+
+Every other static helper in this file has real references beyond its definition
+(`grep -c "\bname\b"`): `LoadCutscene` 8, `KeyOf` 5, `VoiceIdsForKey` 6,
+`StagingSpawnParams` 6, `TickWorld` 5, `MakeReceiver` 4 (definition + the three
+tests). Nothing else was unused.
+
+**Line drift: every test-file line reference in this receipt shifted by −18** (all were
+at or below `:123`), and the ranges above were re-measured after the deletion, not
+subtracted on faith. Receiver-file lines (`GNCutsceneReceiver.*`) did not move.
 
 ---
 
@@ -209,7 +231,7 @@ add to these.
    fixture; unverified at runtime.
 4. **`reason=no-world`** — implemented, not directly tested; the test that would pin it
    would be asserting the process environment (no world with a game instance) rather
-   than the product, which is the same limit this file already records at `:1813-1821`.
+   than the product, which is the same limit this file already records at `:1795-1803`.
 5. **The new world fixture itself.** `FScopedGameInstanceWorld` is transcribed from a
    green fixture but is new code; whether `UGameInstance::Init()`/`Shutdown()` in this
    exact shape is side-effect-free in the automation process is unverified until the
@@ -255,7 +277,8 @@ add to these.
     `AuthorityGameMode` is already non-null (grep of the function body, hits at relative
     lines 87/89) — it does not create a game mode.
   - `World.h:3879-3889` cited by the test file's staging comment; that comment's current
-    line range re-measured at `:1813-1821`.
+    line range re-measured at `:1795-1803` (was `:1813-1821`, −18 by the dead-helper
+    removal). No `SetAuthGameMode` exists there.
 - `Animation/AnimSequence.h` exists at `Engine/Source/Runtime/Engine/Classes/Animation/
   AnimSequence.h`; `GetPlayLength` is `AnimSequenceBase.h:86`.
 - `GetCurrentAnimSequence` implementation re-read (`GNThreat.cpp:2098-2118`): returns
@@ -300,9 +323,23 @@ The receiver's "61" is stale, and so is the table pointer in the same comment.
 - Suite safety: `director-refused` has 0 hits under `Source/GrandpaNight/Tests`, and
   no test matches the "61" text, so a text-only fix reddens nothing.
 
-**Held for the orchestrator's routing**, per the editor lane's message; not applied in
-this lane. Correct fix is three same-line text edits (no line-number drift), and it
-must say **64** or cite `UE_ARRAY_COUNT`, never 61 and never the retracted 44.
+**APPLIED 2026-12-10 on the team lead's routing** — same-line text only, no build, no
+commit. `git diff` on the two files is exactly **3/3 + 1/1** lines, and the PlayAnim
+anchors did not move (`:328` constant, `:414-417` dispatch, `:660` handler re-grepped
+after the edit):
+
+- `GNCutsceneReceiver.cpp:584` → `// The registry is the 64 literal rows of GClipTable`
+- `GNCutsceneReceiver.cpp:585` → `// (GNAudioDirector.cpp:340-436; the count is
+  UE_ARRAY_COUNT, :438) and KnownClips is PRIVATE`
+- `GNCutsceneReceiver.cpp:627` → the refusal string now reads `not one of the 64 rows`
+- `GNCutsceneReceiver.h:99` → `a clip id in UGNAudioDirector's 64-row registry (count
+  derived: GNAudioDirector.cpp:438)`
+
+`grep -w '61'` over both files now returns zero hits. `GNAudioDirector.cpp:3622` and
+`:3688` still say "61" and stay untouched — noted here for a future audio/docs pass.
+Runtime needs nothing (`UE_ARRAY_COUNT` already read 64). Expected suite counts for
+the orchestrator's next merged gate are unchanged by a text-only change: 404/403/1
+(`-nullrhi`) and 411/410/1 (RHI) per the team lead.
 
 ---
 

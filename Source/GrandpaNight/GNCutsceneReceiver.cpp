@@ -581,8 +581,8 @@ bool UGNCutsceneReceiver::PlayCueById(const FString& CueId, const FString& Site)
 		return false;
 	}
 
-	// The registry is the 61 literal rows of GClipTable
-	// (GNAudioDirector.cpp:252-332) and KnownClips is PRIVATE
+	// The registry is the 64 literal rows of GClipTable
+	// (GNAudioDirector.cpp:340-436; the count is UE_ARRAY_COUNT, :438) and KnownClips is PRIVATE
 	// (GNAudioDirector.h:1043) with no public "is this id known" query, so the
 	// LANE is chosen from the id's prefix. A heuristic, and a wrong guess is not
 	// silent, which is the property that matters here:
@@ -624,7 +624,7 @@ bool UGNCutsceneReceiver::PlayCueById(const FString& CueId, const FString& Site)
 	// the registry: the stingers are Stinger_* and the cutscene cues are CS_*, so
 	// those three keys WILL land here at runtime.
 	UE_LOG(LogGNLog, Warning,
-		TEXT("[GNLog] cutscene REFUSED at %s action=PlaySting cue_id='%s' reason=director-refused — read the director's line above; `unknown clip` means the id is not one of the 61 rows, which are under Audio/Generated (Park_Ambience, Rain_Bed_Heavy, Wind_Bed_Gusty, Factory_RoomTone, Footstep_*, Metal_Creak_*, Door_Swing, Chain_Rattle, Glass_Break, Stinger_Approach, Stinger_Whisper, Stinger_Jumpscare, Stinger_Death, Endo_*, Distant_Thunder*) and Audio/Music (MUS_Ambient_Park, MUS_Ambient_Factory, MUS_Chase_1, MUS_Chase_2, MUS_Menu_Title, CS_INTRO_Arrival, CS_MIDPOINT_Discovery, CS_FINALE_Escape_Dawn, STG_Jumpscare, STG_Death, STG_Lose, STG_Win_Dawn); a voice id is deliberately not routable here"),
+		TEXT("[GNLog] cutscene REFUSED at %s action=PlaySting cue_id='%s' reason=director-refused — read the director's line above; `unknown clip` means the id is not one of the 64 rows, which are under Audio/Generated (Park_Ambience, Rain_Bed_Heavy, Wind_Bed_Gusty, Factory_RoomTone, Footstep_*, Metal_Creak_*, Door_Swing, Chain_Rattle, Glass_Break, Stinger_Approach, Stinger_Whisper, Stinger_Jumpscare, Stinger_Death, Endo_*, Distant_Thunder*) and Audio/Music (MUS_Ambient_Park, MUS_Ambient_Factory, MUS_Chase_1, MUS_Chase_2, MUS_Menu_Title, CS_INTRO_Arrival, CS_MIDPOINT_Discovery, CS_FINALE_Escape_Dawn, STG_Jumpscare, STG_Death, STG_Lose, STG_Win_Dawn); a voice id is deliberately not routable here"),
 		*Site, *Id);
 	return false;
 }

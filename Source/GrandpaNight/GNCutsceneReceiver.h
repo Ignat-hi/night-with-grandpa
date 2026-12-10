@@ -96,7 +96,7 @@ class APlayerController;
  *   LineId  | a key in Audio/Voice/subtitles.json, e.g. "grandpa_02" —
  *           | or, for PlayAnim, an animation sequence's SHORT NAME under
  *           | /Game/GN_Character, e.g. "GN_TurnHeadBack"
- *   CueId   | a clip id in UGNAudioDirector's 61-row registry
+ *   CueId   | a clip id in UGNAudioDirector's 64-row registry (count derived: GNAudioDirector.cpp:438)
  *   Flag    | GN_InputLocked | GN_InputFree | GN_CarouselTurning |
  *            | GN_ChaseArmed | GN_ScareArmed | GN_Dawn
  *   Value   | a float, decimal string, e.g. "0.75"
