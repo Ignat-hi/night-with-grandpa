@@ -1,0 +1,183 @@
+
+=== clang-tidy lint gate ===
+LINT: generating compile database (compile database stale: E:\GNight\Source\GrandpaNight\Tests\GNCutsceneEndpointTests.cpp is newer)
+LINT: UBT -Mode=GenerateClangDatabase GrandpaNightEditor Win64 Development -Compiler=Clang
+LINT: clang-tidy = C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\Llvm\x64\bin\clang-tidy.exe (LLVM version 19.1.5)
+LINT: 77 project translation units, all present in the compile database.
+LINT: running clang-tidy in parallel (jobs=8) ...
+
+LINT: PASS - 0 findings across 77 translation units.
+LINT: receipt = E:\GNight\_staging\lint\lint_report.txt
+
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" GrandpaNightEditor Win64 Development -Project=E:\GNight\NightWithGrandpa.uproject -WaitMutex -2022
+Log file: C:\Users\Ignat\AppData\Local\UnrealBuildTool\Log.txt
+Determining max actions to execute in parallel (12 physical cores, 20 logical cores)
+  Executing up to 12 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build (E:\GNight).
+UbaServer - Listening on 0.0.0.0:1345
+Invalidating makefile for GrandpaNightEditor (DLSSUtility.Shared.rsp modified)
+NGX Using Lib Dir x64 Platform Dir Win64
+Warning: Plugin 'Fab' does not list plugin 'ToolsetRegistry' as a dependency, but module 'FabToolset' depends on module 'ToolsetRegistry'.
+Building GrandpaNightEditor...
+===== Toolchain Information =====
+Using ISPC compiler (E:\fortnite\UE_5.9\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 2022 14.44.35230 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+[Adaptive Build] Excluded from GrandpaNight unity file: GNCutsceneReceiver.cpp, GNCutsceneEndpointTests.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 93 action(s)
+  CPU 12 physical cores, 20 logical cores
+  Memory 31.74 GB physical, 51.69 GB/62.66 GB committed
+  UBA Storage capacity 40 GB
+[1/93] Compile [x64] Module.StreamlineRHI.cpp
+[2/93] Link [x64] UnrealEditor-StreamlineRHI.lib
+[3/93] Compile [x64] Module.NGXRHI.cpp
+[4/93] Link [x64] UnrealEditor-NGXRHI.lib
+[5/93] Compile [x64] Module.StreamlineCore.cpp
+[6/93] Link [x64] UnrealEditor-StreamlineCore.lib
+[7/93] Compile [x64] Module.DLSS.cpp
+[8/93] Link [x64] UnrealEditor-DLSS.lib
+[9/93] Compile [x64] Module.StreamlineBlueprint.cpp
+[10/93] Link [x64] UnrealEditor-StreamlineBlueprint.lib
+[11/93] Compile [x64] Module.StreamlineDXGIRHI.cpp
+[12/93] Link [x64] UnrealEditor-StreamlineDXGIRHI.lib
+[13/93] Link [x64] UnrealEditor-StreamlineDXGIRHI.dll
+Generating code
+Finished generating code
+[14/93] Compile [x64] Module.StreamlineExtension.cpp
+[15/93] Link [x64] UnrealEditor-StreamlineExtension.lib
+[16/93] Link [x64] UnrealEditor-StreamlineExtension.dll
+Generating code
+Finished generating code
+[17/93] Link [x64] UnrealEditor-StreamlineBlueprint.dll
+Generating code
+Finished generating code
+[18/93] Compile [x64] Module.StreamlineNGXCommon.cpp
+[19/93] Link [x64] UnrealEditor-StreamlineNGXCommon.lib
+[20/93] Link [x64] UnrealEditor-StreamlineNGXCommon.dll
+Generating code
+Finished generating code
+[21/93] Link [x64] UnrealEditor-NGXRHI.dll
+Generating code
+Finished generating code
+[22/93] Link [x64] UnrealEditor-StreamlineRHI.dll
+Generating code
+Finished generating code
+[23/93] Compile [x64] Module.NISShaders.cpp
+[24/93] Link [x64] UnrealEditor-NISShaders.lib
+[25/93] Link [x64] UnrealEditor-NISShaders.dll
+Generating code
+Finished generating code
+[26/93] Compile [x64] Module.DLSSBlueprint.cpp
+[27/93] Link [x64] UnrealEditor-DLSSBlueprint.lib
+[28/93] Link [x64] UnrealEditor-DLSSBlueprint.dll
+Generating code
+Finished generating code
+[29/93] Compile [x64] Module.DLSSUtility.cpp
+[30/93] Link [x64] UnrealEditor-DLSSUtility.lib
+[31/93] Link [x64] UnrealEditor-DLSSUtility.dll
+Generating code
+Finished generating code
+[32/93] Link [x64] UnrealEditor-DLSS.dll
+Generating code
+Finished generating code
+[33/93] Compile [x64] Module.StreamlineShaders.cpp
+[34/93] Link [x64] UnrealEditor-StreamlineShaders.lib
+[35/93] Link [x64] UnrealEditor-StreamlineShaders.dll
+Generating code
+Finished generating code
+[36/93] Link [x64] UnrealEditor-StreamlineCore.dll
+Generating code
+Finished generating code
+[37/93] Compile [x64] Module.StreamlineDLSSGBlueprint.cpp
+[38/93] Link [x64] UnrealEditor-StreamlineDLSSGBlueprint.lib
+[39/93] Link [x64] UnrealEditor-StreamlineDLSSGBlueprint.dll
+Generating code
+Finished generating code
+[40/93] Compile [x64] Module.StreamlineReflexBlueprint.cpp
+[41/93] Link [x64] UnrealEditor-StreamlineReflexBlueprint.lib
+[42/93] Link [x64] UnrealEditor-StreamlineReflexBlueprint.dll
+Generating code
+Finished generating code
+[43/93] Compile [x64] GNCutsceneEndpointTests.cpp
+[44/93] Compile [x64] GNCutsceneReceiver.cpp
+[45/93] Compile [x64] Module.GrandpaNight.1.cpp
+[46/93] Compile [x64] Module.GrandpaNight.10.cpp
+[47/93] Compile [x64] Module.GrandpaNight.11.cpp
+[48/93] Compile [x64] Module.GrandpaNight.12.cpp
+[49/93] Compile [x64] Module.GrandpaNight.13.cpp
+[50/93] Compile [x64] Module.GrandpaNight.2.cpp
+[51/93] Compile [x64] Module.GrandpaNight.3.cpp
+[52/93] Compile [x64] Module.GrandpaNight.4.cpp
+[53/93] Compile [x64] Module.GrandpaNight.5.cpp
+[54/93] Compile [x64] Module.GrandpaNight.6.cpp
+[55/93] Compile [x64] Module.GrandpaNight.7.cpp
+[56/93] Compile [x64] Module.GrandpaNight.8.cpp
+[57/93] Compile [x64] Module.GrandpaNight.9.cpp
+[58/93] Link [x64] UnrealEditor-GrandpaNight.lib
+[59/93] Link [x64] UnrealEditor-GrandpaNight.dll
+Generating code
+Finished generating code
+[60/93] Compile [x64] Module.DLSSMPS.cpp
+[61/93] Link [x64] UnrealEditor-DLSSMoviePipelineSupport.lib
+[62/93] Link [x64] UnrealEditor-DLSSMoviePipelineSupport.dll
+Generating code
+Finished generating code
+[63/93] Compile [x64] Module.DLSSEditor.cpp
+[64/93] Link [x64] UnrealEditor-DLSSEditor.lib
+[65/93] Link [x64] UnrealEditor-DLSSEditor.dll
+Generating code
+Finished generating code
+[66/93] Compile [x64] Module.NGXD3D11RHI.cpp
+[67/93] Link [x64] UnrealEditor-NGXD3D11RHI.lib
+[68/93] Link [x64] UnrealEditor-NGXD3D11RHI.dll
+Generating code
+Finished generating code
+[69/93] Compile [x64] Module.NGXD3D12RHI.cpp
+[70/93] Link [x64] UnrealEditor-NGXD3D12RHI.lib
+[71/93] Link [x64] UnrealEditor-NGXD3D12RHI.dll
+Generating code
+Finished generating code
+[72/93] Compile [x64] Module.NGXVulkanRHIPreInit.cpp
+[73/93] Link [x64] UnrealEditor-NGXVulkanRHIPreInit.lib
+[74/93] Link [x64] UnrealEditor-NGXVulkanRHIPreInit.dll
+Generating code
+Finished generating code
+[75/93] Compile [x64] Module.NGXVulkanRHI.cpp
+[76/93] Link [x64] UnrealEditor-NGXVulkanRHI.lib
+[77/93] Link [x64] UnrealEditor-NGXVulkanRHI.dll
+Generating code
+Finished generating code
+[78/93] Compile [x64] Module.NISBlueprint.cpp
+[79/93] Link [x64] UnrealEditor-NISBlueprint.lib
+[80/93] Link [x64] UnrealEditor-NISBlueprint.dll
+Generating code
+Finished generating code
+[81/93] Compile [x64] Module.NISCore.cpp
+[82/93] Link [x64] UnrealEditor-NISCore.lib
+[83/93] Link [x64] UnrealEditor-NISCore.dll
+Generating code
+Finished generating code
+[84/93] Compile [x64] Module.StreamlineD3D11RHI.cpp
+[85/93] Link [x64] UnrealEditor-StreamlineD3D11RHI.lib
+[86/93] Link [x64] UnrealEditor-StreamlineD3D11RHI.dll
+Generating code
+Finished generating code
+[87/93] Compile [x64] Module.StreamlineD3D12RHI.cpp
+[88/93] Link [x64] UnrealEditor-StreamlineD3D12RHI.lib
+[89/93] Link [x64] UnrealEditor-StreamlineD3D12RHI.dll
+Generating code
+Finished generating code
+[90/93] Compile [x64] Module.StreamlineDeepDVCBlueprint.cpp
+[91/93] Link [x64] UnrealEditor-StreamlineDeepDVCBlueprint.lib
+[92/93] Link [x64] UnrealEditor-StreamlineDeepDVCBlueprint.dll
+Generating code
+Finished generating code
+[93/93] WriteMetadata GrandpaNightEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 276.53 seconds
+Output binary: E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 66.2kb

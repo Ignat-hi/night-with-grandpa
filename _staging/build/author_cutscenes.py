@@ -218,6 +218,10 @@ TICK_RESOLUTION = 24000.0
 
 ACTION_PLAY_VOICE = "PlayVoiceLine"
 ACTION_PLAY_STING = "PlaySting"
+# w23: a PlayAnim key names a UAnimSequence, not a voice line -- LineId is the SHORT NAME
+# under /Game/GN_Character (GNCutsceneReceiver.cpp PlayAnimById). It dispatches through the
+# same Action string mechanism, so it is a fourth action here and nothing else changes.
+ACTION_PLAY_ANIM = "PlayAnim"
 ACTION_SET_FLAG = "SetGameplayFlag"
 
 # Gameplay flag names.  These are NAMES, not paths: the receiver resolves them.  They are
@@ -694,6 +698,16 @@ C = {
              "'corrected' into an id that does not exist"),
             (140, ACTION_SET_FLAG, {"Flag": FLAG_DAWN},
              "terminal mirror. receiver: GetNightOutcome() -> Survived"),
+            (142, ACTION_PLAY_ANIM, {"LineId": "GN_TurnHeadBack"},
+             "the last thing he does before the light: a head-turn past the camera. FRAME 142, "
+             "NOT the 140 this beat was first planned at -- 140 already carries the GN_Dawn "
+             "mirror, and two keys on one frame collapse to one (this file's own [4] preflight "
+             "forbids it, so 140 would have failed the whole run). 142 is still inside the "
+             "100..170 window the plan names, and at the 30 fps display rate it lands 67 ms "
+             "after the mirror: he turns as the light arrives. LineId is the SHORT NAME of a "
+             "UAnimSequence under /Game/GN_Character (Content/GN_Character/GN_TurnHeadBack."
+             "uasset, authored and played on the real mesh path by the w18 E3 stage); the "
+             "receiver refuses an unknown name LOUDLY at runtime rather than silently"),
             (170, ACTION_SET_FLAG, {"Flag": FLAG_SCARE_ARMED, "Value": "0.75"},
              "armed but NOT fired. the scare is reachable here and deliberately left to the "
              "player; Value is its duration in seconds if the receiver chooses to take it"),
@@ -1377,16 +1391,17 @@ _PIN_RE = r'const\s+FString\s*&\s*(\w+)'
 def read_cue_registry():
     """GClipTable (GNAudioDirector.cpp) -> {id: {"lane": "Generated"|"Music", "looped": bool}}.
 
-    The literal 61 rows, parsed out of the table itself.  This is the same move as
+    The literal 64 rows, parsed out of the table itself.  This is the same move as
     read_manifest() -- validation against the file that decides at runtime rather than against a
     copy of it -- and it is the closest a standalone python gets to a real "is this id known"
     query, because KnownClips is private with no public accessor (GNCutsceneReceiver.cpp:488-491).
 
     The parse is scoped to the GClipTable block so a TEXT("...") row elsewhere in a 2600-line
     file cannot inflate the set, and a row that does not match the expected shape is a silent
-    miss.  So the count is reported against the 61 the receiver's own refusal message names, and
-    a mismatch is a FAIL: a registry that parsed to 57 rows would otherwise validate 57 ids and
-    call it clean.
+    miss.  So the count is reported against the measured 64-row table (re-derived 2026-12-10:
+    52 Generated + 12 Music; the receiver's own "61" message is the stale side), and a mismatch
+    is a FAIL: a registry that parsed to 57 rows would otherwise validate 57 ids and call it
+    clean.
     """
     out = {}
     if not os.path.isfile(AUDIO_DIRECTOR_SRC):
@@ -1480,6 +1495,14 @@ def preflight():
             lid = extra.get("LineId")
             if not lid:
                 continue
+            # LineId means a DIFFERENT namespace per action: PlayVoiceLine resolves it
+            # against Audio/Voice/subtitles.json (the manifest this section validates
+            # against), while PlayAnim resolves it as a UAnimSequence name under
+            # /Game/GN_Character (GNCutsceneReceiver.cpp PlayAnimById). Checking an anim name
+            # against the voice manifest would FAIL a correct beat, so the manifest check is
+            # voice-only -- and only voice ids are listed below.
+            if action != ACTION_PLAY_VOICE:
+                continue
             if lid not in used:
                 used.append(lid)
             if lid not in man:
@@ -1526,17 +1549,27 @@ def preflight():
             "table is the only statement of what exists."
             % (len(reg), os.path.basename(AUDIO_DIRECTOR_SRC),
                ", ".join("%d %s" % (n, k) for k, n in sorted(lanes.items()))))
-        # The receiver's own refusal message names 61 rows (GNCutsceneReceiver.cpp:525).  A parse
-        # that quietly found fewer would validate a SUBSET and report clean, so the count is
-        # checked against the number the other side quotes.
-        if len(reg) != 61:
-            fail("parsed %d rows out of GClipTable but the receiver's refusal message names 61 "
-                 "(GNCutsceneReceiver.cpp:525).  A short parse silently shrinks the valid id set, "
-                 "so this is a FAIL until the regex and the table agree" % len(reg))
+        # The guard's purpose is a SHORT PARSE, not the number itself: a parse that quietly
+        # found fewer rows would validate a SUBSET and report clean.  It used to be pinned to
+        # the literal 61 because the receiver's refusal message said "61 rows".
+        #
+        # ⛔ MEASURED 2026-12-10 (w23): the table now carries 64 rows -- 52 Generated +
+        # 12 Music -- and the three over 61 are Carousel_SpinUp / Carousel_Running /
+        # Carousel_Stop, added by the w18 carousel audio stage (2026-12-09).  The receiver's
+        # message and its "61 literal rows" comment are now the stale side (GNCutsceneReceiver
+        # .cpp ~:585, ~:620); they are Log TEXT only, not the runtime check, and they are not
+        # this file's to edit.  The count below is the measured one; it will need re-deriving
+        # the next time a clip is added, which is the drift this guard cannot avoid while a
+        # constant is the other side of the comparison.
+        if len(reg) != 64:
+            fail("parsed %d rows out of GClipTable, but the measured count is 64 (52 Generated "
+                 "+ 12 Music, re-derived 2026-12-10 after the w18 Carousel_* rows landed).  A "
+                 "short parse silently shrinks the valid id set, so this is a FAIL until the "
+                 "regex and the table agree" % len(reg))
             healthy = False
         else:
-            say("  row count 61 matches the 61 the receiver names in its own refusal message, so "
-                "the parse did not miss a row shape.")
+            say("  row count 64 matches the measured table (52 Generated + 12 Music), so the "
+                "parse did not miss a row shape.")
 
         cused, cbad, cseen = [], [], []
         for cs in CUTSCENES:
@@ -2031,10 +2064,16 @@ def preflight():
 
         # every beat must actually say or do something
         for frame, action, extra, _why in beats:
-            if action not in (ACTION_PLAY_VOICE, ACTION_PLAY_STING, ACTION_SET_FLAG):
+            if action not in (ACTION_PLAY_VOICE, ACTION_PLAY_STING, ACTION_PLAY_ANIM,
+                              ACTION_SET_FLAG):
                 fail("%s frame %d: unknown Action %r" % (name, frame, action))
             if action == ACTION_PLAY_VOICE and "LineId" not in extra:
                 fail("%s frame %d: Action %s with no LineId" % (name, frame, action))
+            if action == ACTION_PLAY_ANIM and "LineId" not in extra:
+                # PlayAnimById refuses an empty LineId with a Warning and no animation, so a
+                # key without one is authored silence -- fail it here instead.
+                fail("%s frame %d: Action %s with no LineId (the anim-sequence name)"
+                     % (name, frame, action))
             if action == ACTION_PLAY_STING and "CueId" not in extra:
                 fail("%s frame %d: Action %s with no CueId" % (name, frame, action))
             if action == ACTION_SET_FLAG and "Flag" not in extra:

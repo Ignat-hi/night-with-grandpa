@@ -1,0 +1,766 @@
+{
+  "errors": {},
+  "finished": "2026-12-10 19:18:07",
+  "frames_dir": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames",
+  "log_path": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\logs\\w23_skip_pie_20261210-141711Z.log",
+  "log_source": "env W10A_ABSLOG",
+  "map_assert": {
+    "current_level": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+    "load_return_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+    "map_short": "L_ParkNight",
+    "pre_pie_ok": true,
+    "tag": "editor boot",
+    "world_path_literal": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight"
+  },
+  "mcp_connected": true,
+  "session_a": {
+    "autoplay": {
+      "arm": {
+        "attempts": [
+          {
+            "return": "None",
+            "world": "PIE game world"
+          }
+        ]
+      },
+      "line": "[2026.12.10-14.17.50:055][222]LogGNLog: [GNLog] autoplay armed on the core ticker",
+      "line_seen": true
+    },
+    "captures": [
+      {
+        "at_voice": "[2026.12.10-14.17.50:471][242]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+        "bytes": 72373,
+        "grab_errors": [],
+        "grab_ok": true,
+        "line_bound_after": 2,
+        "line_bound_last": "[2026.12.10-14.17.50:475][242]LogTemp: [GNSubtitle] line bound: bound=1 chars=9 text='\u0422\u0441-\u0441-\u0441...'",
+        "line_bound_seen": 2,
+        "metrics": {
+          "b64": 96500,
+          "bytes": 72373,
+          "ch": 4,
+          "crush_frac": 0.618,
+          "decode_s": 0.39,
+          "grid": [
+            [
+              40,
+              34,
+              31,
+              33,
+              28,
+              26,
+              26,
+              28,
+              31,
+              30,
+              30,
+              27
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              15,
+              40,
+              35
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              20,
+              40,
+              35
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              13,
+              29,
+              36,
+              35
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12,
+              26,
+              36,
+              35
+            ],
+            [
+              27,
+              28,
+              13,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              21,
+              53,
+              47
+            ],
+            [
+              13,
+              13,
+              11,
+              9,
+              8,
+              9,
+              10,
+              12,
+              11,
+              29,
+              59,
+              53
+            ]
+          ],
+          "h": 688,
+          "mean": 14.64,
+          "w": 1280
+        },
+        "path": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\w23_subtitle_1.png",
+        "route_used": "MCP CaptureEditorImage",
+        "t_after_grab": 0.32,
+        "t_since_plan": 0.21
+      },
+      {
+        "at_voice": "[2026.12.10-14.17.53:288][427]LogGNLog: [GNLog] voice play id=ignat_02 line=EGNVoiceLineId::Ignat02 ordinal=2 lang=ru file=ignat_02_ru.wav audio_s=2.2390 manifest_s=2.239 drift_ms=+0.00 subtitle_s=2.2390 component=1 playing=1 buffered_bytes=214944 chars=34",
+        "bytes": 634479,
+        "grab_errors": [],
+        "grab_ok": true,
+        "line_bound_after": 3,
+        "line_bound_last": "[2026.12.10-14.17.53:292][427]LogTemp: [GNSubtitle] line bound: bound=1 chars=34 text='\u0422\u043e\u043b\u044c\u043a\u043e \u043d\u0435 \u0448\u0443\u043c\u0438... \u043e\u043d \u0438\u0434\u0451\u0442 \u043d\u0430 \u0437\u0432\u0443\u043a.'",
+        "line_bound_seen": 3,
+        "metrics": {
+          "b64": 845972,
+          "bytes": 634479,
+          "ch": 4,
+          "crush_frac": 0.0821,
+          "decode_s": 0.56,
+          "grid": [
+            [
+              40,
+              34,
+              32,
+              34,
+              29,
+              27,
+              27,
+              29,
+              31,
+              31,
+              30,
+              27
+            ],
+            [
+              6,
+              7,
+              8,
+              14,
+              23,
+              28,
+              28,
+              22,
+              19,
+              23,
+              40,
+              35
+            ],
+            [
+              16,
+              25,
+              27,
+              26,
+              30,
+              36,
+              34,
+              19,
+              21,
+              26,
+              40,
+              35
+            ],
+            [
+              17,
+              28,
+              39,
+              39,
+              44,
+              46,
+              43,
+              32,
+              30,
+              28,
+              36,
+              35
+            ],
+            [
+              12,
+              28,
+              40,
+              49,
+              55,
+              57,
+              58,
+              54,
+              46,
+              37,
+              36,
+              35
+            ],
+            [
+              12,
+              30,
+              48,
+              54,
+              56,
+              54,
+              47,
+              39,
+              32,
+              35,
+              53,
+              47
+            ],
+            [
+              21,
+              32,
+              43,
+              47,
+              49,
+              53,
+              48,
+              43,
+              38,
+              42,
+              59,
+              53
+            ]
+          ],
+          "h": 688,
+          "mean": 35.23,
+          "w": 1280
+        },
+        "path": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\w23_subtitle_2.png",
+        "route_used": "MCP CaptureEditorImage",
+        "t_after_grab": 3.26,
+        "t_since_plan": 3.1
+      },
+      {
+        "at_voice": "[2026.12.10-14.17.55:240][528]LogGNLog: [GNLog] voice play id=ignat_03 line=EGNVoiceLineId::Ignat03 ordinal=3 lang=ru file=ignat_03_ru.wav audio_s=2.7960 manifest_s=2.796 drift_ms=+0.00 subtitle_s=2.7960 component=1 playing=1 buffered_bytes=268416 chars=35",
+        "bytes": 692829,
+        "grab_errors": [],
+        "grab_ok": true,
+        "line_bound_after": 4,
+        "line_bound_last": "[2026.12.10-14.17.55:244][528]LogTemp: [GNSubtitle] line bound: bound=1 chars=35 text='\u0414\u043e \u0448\u0435\u0441\u0442\u0438 \u0443\u0442\u0440\u0430... \u0432\u0441\u0435\u0433\u043e \u0448\u0435\u0441\u0442\u044c \u0447\u0430\u0441\u043e\u0432.'",
+        "line_bound_seen": 4,
+        "metrics": {
+          "b64": 923772,
+          "bytes": 692829,
+          "ch": 4,
+          "crush_frac": 0.0785,
+          "decode_s": 0.56,
+          "grid": [
+            [
+              40,
+              34,
+              32,
+              34,
+              29,
+              31,
+              33,
+              34,
+              35,
+              32,
+              30,
+              27
+            ],
+            [
+              14,
+              22,
+              26,
+              30,
+              44,
+              41,
+              37,
+              28,
+              19,
+              27,
+              40,
+              35
+            ],
+            [
+              15,
+              18,
+              23,
+              22,
+              33,
+              28,
+              29,
+              26,
+              20,
+              31,
+              40,
+              35
+            ],
+            [
+              22,
+              33,
+              36,
+              41,
+              47,
+              42,
+              40,
+              36,
+              30,
+              31,
+              36,
+              35
+            ],
+            [
+              25,
+              38,
+              34,
+              54,
+              65,
+              65,
+              62,
+              57,
+              50,
+              38,
+              36,
+              35
+            ],
+            [
+              19,
+              28,
+              33,
+              36,
+              37,
+              35,
+              37,
+              37,
+              36,
+              38,
+              53,
+              47
+            ],
+            [
+              28,
+              41,
+              42,
+              49,
+              51,
+              54,
+              44,
+              35,
+              27,
+              35,
+              59,
+              53
+            ]
+          ],
+          "h": 688,
+          "mean": 36.38,
+          "w": 1280
+        },
+        "path": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\w23_subtitle_3.png",
+        "route_used": "MCP CaptureEditorImage",
+        "t_after_grab": 5.27,
+        "t_since_plan": 5.11
+      }
+    ],
+    "counts": {
+      "autoplay": 4,
+      "begin": 1,
+      "chase": 0,
+      "clock": 7,
+      "finished": 1,
+      "line_bound": 5,
+      "lock": 1,
+      "map": 6,
+      "night": 0,
+      "plan": 2,
+      "refused": 0,
+      "release": 1,
+      "skipped": 0,
+      "threat_state": 1,
+      "voice_play": 5
+    },
+    "finished": true,
+    "finished_line": "[2026.12.10-14.17.59:421][810]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0",
+    "line_bound_lines": [
+      "[2026.12.10-14.17.50:110][223]LogTemp: [GNSubtitle] line bound: bound=1 chars=34 text='\u041a\u0430\u0440\u0443\u0441\u0435\u043b\u044c \u043a\u0440\u0443\u0442\u0438\u0442\u0441\u044f... \u0441\u0430\u043c\u0430 \u043f\u043e \u0441\u0435\u0431\u0435.'",
+      "[2026.12.10-14.17.50:475][242]LogTemp: [GNSubtitle] line bound: bound=1 chars=9 text='\u0422\u0441-\u0441-\u0441...'",
+      "[2026.12.10-14.17.53:292][427]LogTemp: [GNSubtitle] line bound: bound=1 chars=34 text='\u0422\u043e\u043b\u044c\u043a\u043e \u043d\u0435 \u0448\u0443\u043c\u0438... \u043e\u043d \u0438\u0434\u0451\u0442 \u043d\u0430 \u0437\u0432\u0443\u043a.'",
+      "[2026.12.10-14.17.55:244][528]LogTemp: [GNSubtitle] line bound: bound=1 chars=35 text='\u0414\u043e \u0448\u0435\u0441\u0442\u0438 \u0443\u0442\u0440\u0430... \u0432\u0441\u0435\u0433\u043e \u0448\u0435\u0441\u0442\u044c \u0447\u0430\u0441\u043e\u0432.'",
+      "[2026.12.10-14.17.57:416][647]LogTemp: [GNSubtitle] line bound: bound=1 chars=12 text='\u0418\u0433\u043d\u0430\u0442\u043e\u0447\u043a\u0430...'"
+    ],
+    "lock_line": "[2026.12.10-14.17.50:097][223]LogGNLog: [GNLog] cutscene input LOCKED controller=GNMenuPlayerController_0",
+    "map_witness": {
+      "line": "[2026.12.10-14.17.46:713][  6]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+      "ok": true
+    },
+    "pawn": {
+      "at_origin": false,
+      "class": "GNCharacter",
+      "dist_xy_from_playerstart": 0.0,
+      "dz_from_playerstart": -1.8,
+      "exists": true,
+      "loc": [
+        0.0,
+        -1000.0,
+        101.3
+      ],
+      "name": "GNCharacter_0"
+    },
+    "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+    "pie_stop": "MCP EditorAppToolset.StopPIE",
+    "plan_line": "[2026.12.10-14.17.50:084][223]LogGNLog: [GNLog] cutscene endpoint PLAN cutscene='CS_01_Gate' path='/Game/GrandpaNight/Cutscenes/CS_01_Gate' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1",
+    "skip_count": 0,
+    "umg_probe": {
+      "capture_game_viewport": {
+        "b64_len": 0,
+        "enumerated_as": "SceneCaptureToolset.SceneCaptureToolset.CaptureGameViewport",
+        "has_image": false,
+        "ok": true
+      },
+      "capture_viewport": {
+        "b64_len": 0,
+        "has_image": false,
+        "ok": true
+      },
+      "catalog": [
+        "SequencerAnimTools.SequencerAnimToolsEditorLibrary",
+        "PCGEditor.PCGEditorSubsystem",
+        "UMGEditor.UMGDebuggerSubsystem",
+        "UMGEditor.WidgetBlueprintEditorSubsystem",
+        "WidgetFinder.WidgetFinderSubsystem",
+        "SequencerScriptingEditor.SequencerToolsFunctionLibrary",
+        "SequencerScripting.MovieSceneConditionExtensions",
+        "SequencerScripting.MovieSceneEventTrackExtensions",
+        "SequencerScripting.MovieSceneFolderExtensions",
+        "SequencerScripting.MovieSceneTrackExtensions",
+        "SequencerScripting.MovieScenePropertyTrackExtensions",
+        "SequencerScripting.MovieSceneBindingTagExtensions",
+        "SequencerScripting.MovieSceneSectionExtensions",
+        "SequencerScripting.MovieSceneSectionEasingExtensions",
+        "SequencerScripting.MovieSceneSequenceExtensions",
+        "SequencerScripting.MovieSceneBindingExtensions",
+        "SequencerScripting.MovieSceneFloatVectorTrackExtensions",
+        "SequencerScripting.MovieSceneDoubleVectorTrackExtensions",
+        "SequencerScripting.MovieSceneTimeWarpExtensions",
+        "BlueprintToolsets.BlueprintToolset",
+        "BlueprintToolsets.BlueprintDslToolset",
+        "FabToolset.FabToolset",
+        "DataflowEditor.DataflowScriptingSubsystem",
+        "Graph",
+        "Node",
+        "Pin",
+        "ToolsetRegistry.AgentSkillToolset",
+        "AIAssistantEditor.AIAssistantToolset",
+        "SourceControl.SourceControlHelpers",
+        "fully qualified path",
+        "relative path",
+        "long package name",
+        "asset path",
+        "export text path (often stored on clipboard)",
+        "D",
+        "Content\\Mannequin\\Animations\\ThirdPersonIdle.uasset",
+        "/Game/Mannequin/Animations/ThirdPersonIdle",
+        "/Game/Mannequin/Animations/ThirdPersonIdle.ThirdPersonIdle",
+        "AnimSequence'/Game/Mannequin/Animations/ThirdPersonIdle.ThirdPersonIdle'",
+        "SlateDebugger.SlateDebuggerSubsystem"
+      ],
+      "catalog_source": "list_toolsets",
+      "mcp": true,
+      "mcp_error": null,
+      "tools_list": [
+        "call_tool",
+        "describe_tools",
+        "describe_toolsets",
+        "list_toolsets"
+      ],
+      "toolsets": {
+        "EditorToolset.EditorAppToolset": [
+          "EditorToolset.EditorAppToolset.WorldPosToScreenCoords",
+          "EditorToolset.EditorAppToolset.StopPIE",
+          "EditorToolset.EditorAppToolset.StartPIE",
+          "EditorToolset.EditorAppToolset.ShowNotification",
+          "EditorToolset.EditorAppToolset.SetViewportViewMode",
+          "EditorToolset.EditorAppToolset.SetShowFlag",
+          "EditorToolset.EditorAppToolset.SetPivotLocation",
+          "EditorToolset.EditorAppToolset.SetEditorMode",
+          "EditorToolset.EditorAppToolset.SetContentBrowserPath",
+          "EditorToolset.EditorAppToolset.SetCameraTransform",
+          "EditorToolset.EditorAppToolset.SelectOutlinerFolders",
+          "EditorToolset.EditorAppToolset.SelectAssets",
+          "EditorToolset.EditorAppToolset.SelectAssetEditorObjects",
+          "EditorToolset.EditorAppToolset.SelectActors",
+          "EditorToolset.EditorAppToolset.ScreenCoordsToWorld",
+          "EditorToolset.EditorAppToolset.RemoveAssetsFromCollection",
+          "EditorToolset.EditorAppToolset.OpenEditorForAsset",
+          "EditorToolset.EditorAppToolset.ListShowFlags",
+          "EditorToolset.EditorAppToolset.ListEditorModes",
+          "EditorToolset.EditorAppToolset.ListCollections",
+          "EditorToolset.EditorAppToolset.IsPIERunning",
+          "EditorToolset.EditorAppToolset.GetVisibleActors",
+          "EditorToolset.EditorAppToolset.GetShowFlag",
+          "EditorToolset.EditorAppToolset.GetSelectedOutlinerFolders",
+          "EditorToolset.EditorAppToolset.GetSelectedAssets",
+          "EditorToolset.EditorAppToolset.GetSelectedActors",
+          "EditorToolset.EditorAppToolset.GetPivotLocation",
+          "EditorToolset.EditorAppToolset.GetOpenAssets",
+          "EditorToolset.EditorAppToolset.GetContentBrowserPath",
+          "EditorToolset.EditorAppToolset.GetCollectionAssets",
+          "EditorToolset.EditorAppToolset.GetCameraTransform",
+          "EditorToolset.EditorAppToolset.GetAssetThumbnails",
+          "EditorToolset.EditorAppToolset.GetAssetEditorSelection",
+          "EditorToolset.EditorAppToolset.GetActiveEditorModes",
+          "EditorToolset.EditorAppToolset.FocusOnActors",
+          "EditorToolset.EditorAppToolset.ExitEditor",
+          "EditorToolset.EditorAppToolset.DestroyCollection",
+          "EditorToolset.EditorAppToolset.CreateCollection",
+          "EditorToolset.EditorAppToolset.CloseEditorForAsset",
+          "EditorToolset.EditorAppToolset.CaptureEditorImage",
+          "EditorToolset.EditorAppToolset.CaptureAssetImage",
+          "EditorToolset.EditorAppToolset.AddAssetsToCollection"
+        ],
+        "SceneCaptureToolset.SceneCaptureToolset": [
+          "SceneCaptureToolset.SceneCaptureToolset.StopViewportRecording",
+          "SceneCaptureToolset.SceneCaptureToolset.StartViewportRecording",
+          "SceneCaptureToolset.SceneCaptureToolset.RecordViewport",
+          "SceneCaptureToolset.SceneCaptureToolset.ListWorlds",
+          "SceneCaptureToolset.SceneCaptureToolset.ListViews",
+          "SceneCaptureToolset.SceneCaptureToolset.ListViewportRecordings",
+          "SceneCaptureToolset.SceneCaptureToolset.ListModes",
+          "SceneCaptureToolset.SceneCaptureToolset.ListEditorViewports",
+          "SceneCaptureToolset.SceneCaptureToolset.GetActiveEditorView",
+          "SceneCaptureToolset.SceneCaptureToolset.DescribeMode",
+          "SceneCaptureToolset.SceneCaptureToolset.CaptureGameViewport",
+          "SceneCaptureToolset.SceneCaptureToolset.CaptureEditorViewport",
+          "SceneCaptureToolset.SceneCaptureToolset.CaptureActiveEditorView",
+          "SceneCaptureToolset.SceneCaptureToolset.Capture"
+        ]
+      },
+      "umg_route": null,
+      "verdict": "UMG_ROUTE_UNAVAILABLE"
+    },
+    "umg_route": null,
+    "voice_lines": [
+      "[2026.12.10-14.17.50:070][223]LogGNLog: [GNLog] voice play id=ignat_06 line=EGNVoiceLineId::Ignat06 ordinal=6 lang=ru file=ignat_06_ru.wav audio_s=2.2510 manifest_s=2.251 drift_ms=+0.00 subtitle_s=2.2510 component=1 playing=1 buffered_bytes=216096 chars=34",
+      "[2026.12.10-14.17.50:471][242]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+      "[2026.12.10-14.17.53:288][427]LogGNLog: [GNLog] voice play id=ignat_02 line=EGNVoiceLineId::Ignat02 ordinal=2 lang=ru file=ignat_02_ru.wav audio_s=2.2390 manifest_s=2.239 drift_ms=+0.00 subtitle_s=2.2390 component=1 playing=1 buffered_bytes=214944 chars=34",
+      "[2026.12.10-14.17.55:240][528]LogGNLog: [GNLog] voice play id=ignat_03 line=EGNVoiceLineId::Ignat03 ordinal=3 lang=ru file=ignat_03_ru.wav audio_s=2.7960 manifest_s=2.796 drift_ms=+0.00 subtitle_s=2.7960 component=1 playing=1 buffered_bytes=268416 chars=35",
+      "[2026.12.10-14.17.57:411][647]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 component=1 playing=1 buffered_bytes=100800 chars=12"
+    ],
+    "voices": [
+      "[2026.12.10-14.17.50:471][242]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 component=1 playing=1 buffered_bytes=83520 chars=9",
+      "[2026.12.10-14.17.53:288][427]LogGNLog: [GNLog] voice play id=ignat_02 line=EGNVoiceLineId::Ignat02 ordinal=2 lang=ru file=ignat_02_ru.wav audio_s=2.2390 manifest_s=2.239 drift_ms=+0.00 subtitle_s=2.2390 component=1 playing=1 buffered_bytes=214944 chars=34",
+      "[2026.12.10-14.17.55:240][528]LogGNLog: [GNLog] voice play id=ignat_03 line=EGNVoiceLineId::Ignat03 ordinal=3 lang=ru file=ignat_03_ru.wav audio_s=2.7960 manifest_s=2.796 drift_ms=+0.00 subtitle_s=2.7960 component=1 playing=1 buffered_bytes=268416 chars=35"
+    ]
+  },
+  "session_b": {
+    "autoplay": {
+      "arm": {
+        "attempts": [
+          {
+            "return": "None",
+            "world": "PIE game world"
+          }
+        ]
+      },
+      "line": "[2026.12.10-14.18.03:126][ 76]LogGNLog: [GNLog] autoplay armed on the core ticker",
+      "line_seen": true
+    },
+    "chase_lines": [],
+    "clock_lines": [
+      "[2026.12.10-14.18.03:135][ 77]LogTemp: [GNHud] clock 00:00",
+      "[2026.12.10-14.18.04:465][183]LogTemp: [GNHud] clock 00:01",
+      "[2026.12.10-14.18.05:796][307]LogTemp: [GNHud] clock 00:02",
+      "[2026.12.10-14.18.07:128][431]LogTemp: [GNHud] clock 00:03"
+    ],
+    "counts": {
+      "autoplay": 4,
+      "begin": 1,
+      "chase": 0,
+      "clock": 4,
+      "finished": 0,
+      "line_bound": 2,
+      "lock": 1,
+      "map": 6,
+      "night": 0,
+      "plan": 2,
+      "refused": 0,
+      "release": 1,
+      "skipped": 2,
+      "threat_state": 1,
+      "voice_play": 2
+    },
+    "finished_count": 0,
+    "finished_lines": [],
+    "inject_1": {
+      "api": "user32.keybd_event + mouse_event + SetForegroundWindow/AttachThreadInput",
+      "attached": false,
+      "attempts": [],
+      "click_at": [
+        1452,
+        528
+      ],
+      "foreground_after": 60427346,
+      "foreground_at_end": 60427346,
+      "foreground_before": 60427346,
+      "foreground_is_target": true,
+      "key_down_at": "2026-12-10 19:18:04",
+      "key_up_at": "2026-12-10 19:18:04",
+      "ok": true,
+      "set_foreground_ret": 1,
+      "tag": "first",
+      "target_hwnd": 60427346,
+      "windows": [
+        {
+          "area": 1981440,
+          "h": 1032,
+          "hwnd": 60427346,
+          "w": 1920
+        },
+        {
+          "area": 614400,
+          "h": 480,
+          "hwnd": 183175852,
+          "w": 1280
+        },
+        {
+          "area": 21824,
+          "h": 62,
+          "hwnd": 171772362,
+          "w": 352
+        }
+      ]
+    },
+    "map_witness": {
+      "line": "[2026.12.10-14.17.59:964][837]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+      "ok": true
+    },
+    "night_lines": [],
+    "pawn": {
+      "at_origin": false,
+      "class": "GNCharacter",
+      "dist_xy_from_playerstart": 0.0,
+      "dz_from_playerstart": -1.8,
+      "exists": true,
+      "loc": [
+        0.0,
+        -1000.0,
+        101.3
+      ],
+      "name": "GNCharacter_0"
+    },
+    "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+    "pie_stop": "MCP EditorAppToolset.StopPIE",
+    "plan_line": "[2026.12.10-14.18.03:138][ 77]LogGNLog: [GNLog] cutscene endpoint PLAN cutscene='CS_01_Gate' path='/Game/GrandpaNight/Cutscenes/CS_01_Gate' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1",
+    "release_lines": [
+      "[2026.12.10-14.18.04:142][158]LogGNLog: Warning: [GNLog] cutscene input released controller=GNMenuPlayerController_0"
+    ],
+    "skip_line": "[2026.12.10-14.18.04:479][185]LogGNLog: [GNLog] cutscene endpoint SKIPPED cutscene='CS_01_Gate' at=1.343s mirrored_events=3 input_locked_after=0 stopped=1 key=Enter",
+    "skipped": true,
+    "skipped_at_s": 1.3,
+    "threat_lines": [
+      "[2026.12.10-14.18.00:090][837]LogGNLog: [GNLog] threat state -> Wander"
+    ]
+  },
+  "skip": {
+    "attempts": [
+      {
+        "api": "user32.keybd_event + mouse_event + SetForegroundWindow/AttachThreadInput",
+        "attached": false,
+        "attempts": [],
+        "click_at": [
+          1452,
+          528
+        ],
+        "foreground_after": 60427346,
+        "foreground_at_end": 60427346,
+        "foreground_before": 60427346,
+        "foreground_is_target": true,
+        "key_down_at": "2026-12-10 19:18:04",
+        "key_up_at": "2026-12-10 19:18:04",
+        "ok": true,
+        "set_foreground_ret": 1,
+        "tag": "first",
+        "target_hwnd": 60427346,
+        "windows": [
+          {
+            "area": 1981440,
+            "h": 1032,
+            "hwnd": 60427346,
+            "w": 1920
+          },
+          {
+            "area": 614400,
+            "h": 480,
+            "hwnd": 183175852,
+            "w": 1280
+          },
+          {
+            "area": 21824,
+            "h": 62,
+            "hwnd": 171772362,
+            "w": 352
+          }
+        ]
+      },
+      null
+    ],
+    "finished_after_skip": 0,
+    "input_locked_after_0": true,
+    "key_enter": true,
+    "release_seen": true,
+    "skipped": true,
+    "skipped_line": "[2026.12.10-14.18.04:479][185]LogGNLog: [GNLog] cutscene endpoint SKIPPED cutscene='CS_01_Gate' at=1.343s mirrored_events=3 input_locked_after=0 stopped=1 key=Enter",
+    "stopped_1": true
+  },
+  "stage": "skip_subtitle_pie",
+  "started": "2026-12-10 19:17:45",
+  "subtitle": {
+    "candidate_frames": [
+      "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\w23_subtitle_1.png",
+      "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\w23_subtitle_2.png",
+      "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\w23_subtitle_3.png"
+    ],
+    "line_bound_seen_during_capture": [
+      2,
+      3,
+      4
+    ],
+    "note": "A frame is only a candidate. Contrast/size/position is judged by the orchestrator's native Read of the PNG.",
+    "verdict": "FRAME_CAPTURED_PENDING_NATIVE_READ"
+  }
+}

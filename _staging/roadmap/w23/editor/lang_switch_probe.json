@@ -1,0 +1,115 @@
+{
+ "probe": "lang_switch_probe",
+ "prepared": "2026-12-07",
+ "finished_reason": "phase_failed:clamp_xx",
+ "phase_reached": "clamp_xx",
+ "log_file": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\logs\\w23_lang_switch_20261210-135837Z.log",
+ "log_instrument": "proven",
+ "log_errors": [],
+ "pie": {
+  "editor_world": null,
+  "game_world": "L_ParkNight",
+  "game_map": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+  "pie1_start_attempts": 1,
+  "pie2_start_attempts": 0
+ },
+ "initial": {
+  "ini": "absent",
+  "subsystem_lang": "ru",
+  "opposite": "en",
+  "boot_menu": {
+   "page": "EGNMenuPage::MainMenu",
+   "lang": 1,
+   "title": "Ночь с Дедом",
+   "rows": 4
+  },
+  "boot_menu_mismatch": false
+ },
+ "widget_api": "WidgetBlueprintLibrary-absent",
+ "states": [
+  {
+   "id": "world_assert",
+   "in_pie": true,
+   "game_world": "L_ParkNight",
+   "game_map": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+   "editor_world": "",
+   "name_has_uedpie": true,
+   "logplay_has_uedpie": true,
+   "logplay": "[2026.12.10-13.59.17:914][  3]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight"
+  },
+  {
+   "id": "initial_setting",
+   "ini": "absent",
+   "subsystem_lang": "ru",
+   "opposite": "en",
+   "ini_bytes": 0
+  },
+  {
+   "id": "widget_probe",
+   "widget": "unreachable",
+   "detail": "WidgetBlueprintLibrary-absent"
+  },
+  {
+   "id": "boot1",
+   "menu": "line",
+   "menulang": "ru",
+   "title": "Ночь с Дедом",
+   "rows": 4,
+   "subsystem_lang": "ru",
+   "mismatch": false
+  },
+  {
+   "id": "s1_set_en",
+   "token": "en",
+   "expect": "flip",
+   "observed": "en",
+   "voice_line": "yes",
+   "live": 0,
+   "key": "none"
+  },
+  {
+   "id": "v1",
+   "widget": "unreachable",
+   "detail": "WidgetBlueprintLibrary-absent",
+   "note": "log_and_ini_routes_unaffected"
+  },
+  {
+   "id": "s2_out_of_range",
+   "token": "xx",
+   "observed": "ru",
+   "voice_line": "yes",
+   "live": 0,
+   "ini": "absent",
+   "verdict": "clamped_not_rejected"
+  },
+  {
+   "id": "restore_file_final",
+   "ok": true,
+   "detail": "state=absent"
+  }
+ ],
+ "negative_control": {
+  "token": "xx",
+  "outcome": "clamped_to_ru"
+ },
+ "substring_control": {
+  "token": "enigma"
+ },
+ "idempotence": {
+  "token": "ru",
+  "outcome": null
+ },
+ "restart": {
+  "language_left": "en",
+  "boot_menu": null,
+  "match": null
+ },
+ "restore": {
+  "ini_before": "absent"
+ },
+ "verdict": "FAIL",
+ "fail_reasons": [
+  "s2_ini_after=absent"
+ ],
+ "unverified": []
+}

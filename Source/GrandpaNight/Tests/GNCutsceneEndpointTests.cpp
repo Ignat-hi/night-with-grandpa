@@ -22,7 +22,9 @@
 
 #include "Misc/AutomationTest.h"
 
+#include "Animation/AnimSequence.h"
 #include "GNCutsceneEndpoint.h"
+#include "GNCutsceneReceiver.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
@@ -63,6 +65,19 @@
 #include "UObject/Package.h"
 #include "UObject/StrongObjectPtr.h"
 #include "UObject/UObjectGlobals.h"
+
+// Log capture for the PlayAnim refusal tests (section 13): a scoped
+// FOutputDevice on FOutputDeviceRedirector, copied from
+// GNAudioMetaSoundTests.cpp:276-395 (which itself came from
+// GNAudioDirectorTests.cpp:1170-1318) because that helper lives in another
+// file's private namespace and this lane may not promote it - the same reason
+// that copy records. The redirector is an ASYNCHRONOUS sink, so the reads are
+// bounded waits, not one-shot reads.
+#include "HAL/PlatformProcess.h"
+#include "HAL/PlatformTime.h"
+#include "Misc/OutputDevice.h"
+#include "Misc/OutputDeviceRedirector.h"
+#include "Misc/ScopeLock.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -105,7 +120,7 @@ namespace GNCutsceneEndpointTestsPrivate
 	 *  EQUALITY, NOT `Contains`. A substring test asks "does the file name
 	 *  contain the key", and "ignat_1" is contained in "ignat_10", so a
 	 *  prefix would masquerade as a hit. That is the same species as the
-	 *  UENUM _MAX sentinel documented at GNCutsceneReceiver.cpp:147-179: an
+	 *  UENUM _MAX sentinel documented at GNCutsceneReceiver.cpp:151-183: an
 	 *  instrument that matches too much reports a green for a line that does
 	 *  not exist. */
 	static FString KeyOf(const FString& WavName)
@@ -131,14 +146,14 @@ namespace GNCutsceneEndpointTestsPrivate
 	 * Every EGNVoiceLineId whose manifest row resolves to `Key` in `Lang`.
 	 *
 	 * WHY THIS IS THE ORACLE, because the obvious one is unreachable. The receiver
-	 * validates a cutscene's LineId in two steps (GNCutsceneReceiver.cpp:495, then
-	 * :508):
+	 * validates a cutscene's LineId in two steps (GNCutsceneReceiver.cpp:519, then
+	 * :532):
 	 *
 	 *   1. `VoiceKeyToId().Find(Key.ToLower())`  -> refuses reason=not-a-voice-line-id
 	 *   2. `ResolveVoiceFile(*Found, Lang).IsEmpty()`
 	 *                                      -> refuses reason=not-in-Audio/Voice/subtitles.json
 	 *
-	 * Step 1's map is defined at GNCutsceneReceiver.cpp:131 inside the .cpp's own
+	 * Step 1's map is defined at GNCutsceneReceiver.cpp:135 inside the .cpp's own
 	 * `GNCutscenePrivate` namespace and is NOT declared in GNCutsceneReceiver.h
 	 * (checked: the only two occurrences of `VoiceKeyToId` in the whole module are
 	 * its definition and that one call). So a test cannot call it and cannot widen
@@ -528,7 +543,7 @@ bool FGNCutscenePayloadUsesTheContract::RunTest(const FString& Parameters)
 	//
 	// It DOES require that each key with a non-empty Action names a known action,
 	// because an unknown action is refused by HandleCutsceneEvent
-	// (GNCutsceneReceiver.cpp:395-406) and a refused payload is a silent beat.
+	// (GNCutsceneReceiver.cpp:419-428) and a refused payload is a silent beat.
 	//
 	// ⛔ THE OUTER `continue` ON A NULL SEQUENCE WAS A VACUOUS PATH - the same
 	// defect, fixed in CameraCutsAreBound and EventKeysExist, in a third place.
@@ -542,7 +557,7 @@ bool FGNCutscenePayloadUsesTheContract::RunTest(const FString& Parameters)
 	//   * :539 an unreadable payload already called AddError, so the skip does
 	//     not hide the failure - it keeps a null Payload out of the counters.
 	//   * :544 an empty Action is the AUTHORED form of "this beat does not use
-	//     this key" (GNCutsceneReceiver.h:103-105), not a failure, and
+	//     this key" (GNCutsceneReceiver.h:105-109), not a failure, and
 	//     `WithAction > 0` is what holds the line on it.
 	int32 FailedLoads = 0;
 	int32 AssetsWithAnAction = 0;
@@ -581,8 +596,12 @@ bool FGNCutscenePayloadUsesTheContract::RunTest(const FString& Parameters)
 			}
 			++WithAction;
 
+			// The receiver's four dispatch arms. PlayAnim joined the contract
+			// with the w23 CS_03_Dawn bake; a PlayAnim key authored into an
+			// asset while this list lacks it is the red this line exists for.
 			if (Payload.Action == TEXT("PlayVoiceLine")
 				|| Payload.Action == TEXT("PlaySting")
+				|| Payload.Action == TEXT("PlayAnim")
 				|| Payload.Action == TEXT("SetGameplayFlag"))
 			{
 				++KnownAction;
@@ -590,7 +609,7 @@ bool FGNCutscenePayloadUsesTheContract::RunTest(const FString& Parameters)
 			else
 			{
 				AddError(FString::Printf(
-					TEXT("%s[%d] unknown Action '%s' - HandleCutsceneEvent refuses it (GNCutsceneReceiver.cpp:395-406)"),
+					TEXT("%s[%d] unknown Action '%s' - HandleCutsceneEvent refuses it (GNCutsceneReceiver.cpp:419-428)"),
 					AssetName, Index, *Payload.Action));
 			}
 
@@ -1040,7 +1059,7 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 
 	// CATCHES: a sequence naming a voice id that subtitles.json does not carry.
 	// PlayVoiceLineById refuses it with reason=not-a-voice-line-id
-	// (GNCutsceneReceiver.cpp:495-505, the refusal log at :503) and the cutscene
+	// (GNCutsceneReceiver.cpp:519-529, the refusal log at :527) and the cutscene
 	// plays on without the line - a beat whose dialogue was authored and then
 	// silently dropped.
 	//
@@ -1231,7 +1250,7 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 			// THE PER-KEY CONTRACT, and it is an EQUALITY on purpose.
 			//
 			//   0 ids  -> the receiver refuses with reason=not-in-Audio/Voice/subtitles.json
-			//             (GNCutsceneReceiver.cpp:508-514): the key is not a line the
+			//             (GNCutsceneReceiver.cpp:532-538): the key is not a line the
 			//             pack ships, so the cutscene plays on without its dialogue.
 			//   2+ ids -> two different ids both point at this key's file. Nothing in
 			//             the receiver can express that; one of the two is playing the
@@ -1244,7 +1263,7 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 			// says WHICH line broke rather than that "a line" did.
 			TestEqual(FString::Printf(
 					TEXT("the manifest carries exactly one line for key '%s' in %s (found %d) - "
-						 "0 is reason=not-in-Audio/Voice/subtitles.json at GNCutsceneReceiver.cpp:508-514, "
+						 "0 is reason=not-in-Audio/Voice/subtitles.json at GNCutsceneReceiver.cpp:532-538, "
 						 "and 2 or more means two ids share this file and one of them is playing "
 						 "the wrong line's audio"),
 					*Key, *UEnum::GetValueAsString(Lang), Ids.Num()),
@@ -2352,6 +2371,368 @@ bool FGNCutsceneSkipStopsPlayback::RunTest(const FString& Parameters)
 		GNCutsceneSkipTestsPrivate::SkipLogToken,
 		GNCutsceneSkipTestsPrivate::SkipLogToken));
 
+	return true;
+}
+
+// ===========================================================================
+// 13. PlayAnim - THE FOURTH ACTION'S REFUSALS  (w23)
+// ===========================================================================
+//
+// The fourth action plays one animation sequence on the night's antagonist:
+// LineId is the SHORT NAME of a UAnimSequence under /Game/GN_Character, and
+// CS_03_Dawn's bake names "GN_TurnHeadBack" (Content/GN_Character/
+// GN_TurnHeadBack.uasset, a 1.0 s head tilt on GN_Grandpa_Skeleton). The
+// receiver resolves it, finds the world's authority game mode, reads its
+// Threat, and calls AGNThreat::PlayAnim(Anim, /*bLooping=*/false).
+//
+// WHAT IS PINNED HERE: the refusal paths that are reachable without a night.
+// Each test drives the SHIPPING dispatch (HandleCutsceneEvent), not a copy of
+// it, and asserts the reason string the implementation emits - the log line is
+// the only observable, because the function returns a bare bool.
+//
+// ⛔ WHAT IS NOT PINNED HERE, so a green run is not read as more:
+//
+//   1. THE SUCCESS PATH. A synthesized world cannot install an authority game
+//      mode - UWorld exposes the getter only (World.h:3879-3889) and this
+//      file's staging fixture records the same limit at :1813-1821 - so "a
+//      real threat plays the clip" is a PIE receipt, not an assertion here.
+//      The lines to grep, in order:
+//        [GNLog] threat anim play 'GN_TurnHeadBack' ... live='GN_TurnHeadBack'
+//        [GNLog] cutscene anim at ... line_id='GN_TurnHeadBack' ... looping=0
+//      UNVERIFIED until a PIE run produces them.
+//   2. `reason=no-threat` and `reason=play-not-applied` - both need a live
+//      game mode, and neither can be reached from this fixture.
+//   3. `reason=no-world` - reachable only when NO world in the process has a
+//      game instance, which is the editor-automation state but not a state a
+//      test can pin without asserting the environment rather than the
+//      product. The no-game-mode test below covers the world-present half.
+namespace GNCutscenePlayAnimTestsPrivate
+{
+	/**
+	 * FOutputDevice::Serialize is pure virtual in its 3-argument form
+	 * (OutputDevice.h:150); FOutputDeviceRedirector::Get() is the 5.9 singleton
+	 * (OutputDeviceRedirector.h:62). Copied from GNAudioMetaSoundTests.cpp:
+	 * 276-398, including the Mutex: the redirector delivers on its own thread
+	 * and an unsynchronised TArray read is a data race that reads like a
+	 * missing line.
+	 */
+	class FGNLogCapture final : public FOutputDevice
+	{
+	public:
+		mutable FCriticalSection Mutex;
+		TArray<FString> Lines;
+
+		virtual void Serialize(const TCHAR* V, ELogVerbosity::Type /*Verbosity*/, const FName& Category) override
+		{
+			if (Category == LogGNLog.GetCategoryName())
+			{
+				UE::TScopeLock<FCriticalSection> Lock(Mutex);
+				Lines.Emplace(V);
+			}
+		}
+
+		/** The most recent captured line containing Needle, or empty. */
+		FString LastLineContaining(const FString& Needle) const
+		{
+			UE::TScopeLock<FCriticalSection> Lock(Mutex);
+			for (int32 Index = Lines.Num() - 1; Index >= 0; --Index)
+			{
+				if (Lines[Index].Contains(Needle))
+				{
+					return Lines[Index];
+				}
+			}
+			return FString();
+		}
+
+		/** Bounded wait for a line - the redirector is ASYNCHRONOUS, so a line
+		 *  emitted synchronously is not yet in Lines when the call returns. */
+		FString WaitForLineContaining(const FString& Needle, double TimeoutSeconds = 5.0) const
+		{
+			const double Deadline = FPlatformTime::Seconds() + TimeoutSeconds;
+			for (;;)
+			{
+				const FString Found = LastLineContaining(Needle);
+				if (!Found.IsEmpty())
+				{
+					return Found;
+				}
+				if (FPlatformTime::Seconds() >= Deadline)
+				{
+					return FString();
+				}
+				FPlatformProcess::Sleep(0.005f);
+			}
+		}
+	};
+
+	/** Scoped Add/Remove on the redirector. */
+	struct FGNScopedLogCapture
+	{
+		FGNLogCapture Capture;
+
+		FGNScopedLogCapture()
+		{
+			FOutputDeviceRedirector::Get()->AddOutputDevice(&Capture);
+		}
+
+		~FGNScopedLogCapture()
+		{
+			FOutputDeviceRedirector::Get()->RemoveOutputDevice(&Capture);
+		}
+
+		FString WaitForLineContaining(const FString& Needle, double TimeoutSeconds = 5.0) const
+		{
+			return Capture.WaitForLineContaining(Needle, TimeoutSeconds);
+		}
+	};
+
+	/** A receiver needs no owner and no world to dispatch a payload: everything
+	 *  it resolves is looked up lazily, and DescribeSite copes with a null
+	 *  sequence player by reporting frame=?. */
+	static UGNCutsceneReceiver* MakeReceiver()
+	{
+		return NewObject<UGNCutsceneReceiver>(GetTransientPackage());
+	}
+
+	/**
+	 * A begun game world WITH a game instance and WITHOUT an authority game
+	 * mode.
+	 *
+	 * WHY THIS EXACT SHAPE. GNCutscenePrivate::ResolveWorld()
+	 * (GNCutsceneReceiver.cpp:68-83) accepts a world only if it has a game
+	 * instance, so the editor world is not one; and UWorld exposes the
+	 * game-mode getter only - there is no SetAuthGameMode (World.h:3879-3889),
+	 * the same limit this file records at :1813-1821. A synthesized world can
+	 * therefore build exactly one of the two facts: the world, not its game
+	 * mode. That is the state the no-game-mode refusal must name, and it is
+	 * what this fixture exists for.
+	 *
+	 * THE SHAPE IS TRANSCRIBED from FGNCutsceneActuallyPlays' inline fixture
+	 * (:1566-1653), the project's proven world+game-instance setup in this
+	 * suite; the actor half is dropped because nothing is spawned here.
+	 */
+	struct FScopedGameInstanceWorld
+	{
+		FScopedGameInstanceWorld()
+		{
+			if (GEngine == nullptr)
+			{
+				return;
+			}
+
+			const FName WorldName = MakeUniqueObjectName(
+				nullptr, UWorld::StaticClass(), NAME_None,
+				EUniqueObjectNameOptions::GloballyUnique);
+			World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld=*/false,
+				WorldName, GetTransientPackage());
+			if (World == nullptr)
+			{
+				return;
+			}
+			World->AddToRoot();
+
+			WorldContext = &GEngine->CreateNewWorldContext(EWorldType::Game);
+			WorldContext->SetCurrentWorld(World);
+
+			GameInstance = NewObject<UGameInstance>(GEngine);
+			if (GameInstance == nullptr)
+			{
+				return;
+			}
+			GameInstance->AddToRoot();
+			GameInstance->Init();
+			WorldContext->OwningGameInstance = GameInstance;
+			World->SetGameInstance(GameInstance);
+
+			World->InitializeActorsForPlay(FURL());
+			World->SetBegunPlay(true);
+		}
+
+		~FScopedGameInstanceWorld()
+		{
+			if (World == nullptr)
+			{
+				return;
+			}
+			// The same teardown order as FGNCutsceneActuallyPlays: subsystems
+			// down, then the world, then the context.
+			if (GameInstance != nullptr)
+			{
+				GameInstance->Shutdown();
+			}
+			if (World->AreActorsInitialized())
+			{
+				World->EndPlay(EEndPlayReason::LevelTransition);
+			}
+			if (GEngine != nullptr)
+			{
+				GEngine->ShutdownWorldNetDriver(World);
+			}
+			World->DestroyWorld(/*bInformEngineOfWorld=*/false);
+			World->SetPhysicsScene(nullptr);
+			if (GEngine != nullptr)
+			{
+				GEngine->DestroyWorldContext(World);
+			}
+			World->RemoveFromRoot();
+			if (GameInstance != nullptr)
+			{
+				GameInstance->RemoveFromRoot();
+			}
+			World = nullptr;
+		}
+
+		FScopedGameInstanceWorld(const FScopedGameInstanceWorld&) = delete;
+		FScopedGameInstanceWorld& operator=(const FScopedGameInstanceWorld&) = delete;
+
+		UWorld* World = nullptr;
+		FWorldContext* WorldContext = nullptr;
+		UGameInstance* GameInstance = nullptr;
+	};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNPlayAnimRefusesAnEmptyLineIdTest,
+	"NightWithGrandpa.Cutscene.PlayAnimRefusesAnEmptyLineId",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNPlayAnimRefusesAnEmptyLineIdTest::RunTest(const FString& Parameters)
+{
+	using namespace GNCutscenePlayAnimTestsPrivate;
+
+	FGNScopedLogCapture Log;
+
+	TStrongObjectPtr<UGNCutsceneReceiver> Receiver(MakeReceiver());
+	if (!TestNotNull(TEXT("a cutscene receiver can be constructed with no world"), Receiver.Get()))
+	{
+		return false;
+	}
+
+	// CATCHES: an implementation that treats an empty LineId as "nothing to do"
+	// and returns a success - the beat would then be mirrored as accepted=1
+	// while no animation was ever named. The refusal is the product's contract:
+	// PlayAnim's LineId is required, exactly as PlayVoiceLine's is.
+	TestFalse(TEXT("PlayAnim with an empty LineId is refused"),
+		Receiver->HandleCutsceneEvent(TEXT("PlayAnim"), FString(), FString(), FString(),
+			FString(), FString()));
+
+	const FString Line = Log.WaitForLineContaining(TEXT("reason=empty-LineId"));
+	if (Line.IsEmpty())
+	{
+		AddError(TEXT("no `reason=empty-LineId` line reached LogGNLog within 5 s - every "
+					 "refusal in this receiver must log its reason (GNCutsceneReceiver.cpp:665-671)"));
+		return false;
+	}
+	TestTrue(FString::Printf(TEXT("the refusal names the action (captured: '%s')"), *Line),
+		Line.Contains(TEXT("action=PlayAnim")));
+	AddInfo(FString::Printf(TEXT("captured: %s"), *Line));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNPlayAnimRefusesAMissingAssetTest,
+	"NightWithGrandpa.Cutscene.PlayAnimRefusesAMissingAsset",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNPlayAnimRefusesAMissingAssetTest::RunTest(const FString& Parameters)
+{
+	using namespace GNCutscenePlayAnimTestsPrivate;
+
+	FGNScopedLogCapture Log;
+
+	TStrongObjectPtr<UGNCutsceneReceiver> Receiver(MakeReceiver());
+	if (!TestNotNull(TEXT("a cutscene receiver can be constructed with no world"), Receiver.Get()))
+	{
+		return false;
+	}
+
+	// CATCHES: a LineId that resolves to nothing being played anyway (a null
+	// PlayAnim is a silent no-op - see AGNThreat.cpp:2024-2030) or, worse, the
+	// handler crashing on a failed LoadObject. The refused PATH is asserted
+	// too, because it is the whole contract: /Game/GN_Character/<LineId>.
+	const FString MissingName(TEXT("GN_NoSuchAnimAsset"));
+	TestFalse(TEXT("PlayAnim naming an asset that does not exist is refused"),
+		Receiver->HandleCutsceneEvent(TEXT("PlayAnim"), MissingName, FString(), FString(),
+			FString(), FString()));
+
+	const FString Line = Log.WaitForLineContaining(TEXT("reason=no-such-anim-asset"));
+	if (Line.IsEmpty())
+	{
+		AddError(TEXT("no `reason=no-such-anim-asset` line reached LogGNLog within 5 s - the "
+					 "failed load must be refused loudly (GNCutsceneReceiver.cpp:675-681)"));
+		return false;
+	}
+	TestTrue(FString::Printf(TEXT("the refusal names the action (captured: '%s')"), *Line),
+		Line.Contains(TEXT("action=PlayAnim")));
+	TestTrue(FString::Printf(
+			TEXT("the refused path is the contract's own derivation, "
+				 "/Game/GN_Character/%s (captured: '%s')"), *MissingName, *Line),
+		Line.Contains(FString::Printf(TEXT("/Game/GN_Character/%s"), *MissingName)));
+	AddInfo(FString::Printf(TEXT("captured: %s"), *Line));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNPlayAnimNeedsAGameModeTest,
+	"NightWithGrandpa.Cutscene.PlayAnimNeedsAGameMode",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNPlayAnimNeedsAGameModeTest::RunTest(const FString& Parameters)
+{
+	using namespace GNCutscenePlayAnimTestsPrivate;
+
+	// THE PRECONDITION IS ASSERTED, NOT ASSUMED. The refusal below is only the
+	// handler's if the asset itself loads; without this, a renamed .uasset
+	// would make the test report a handler defect for a content change.
+	UAnimSequence* const Anim = LoadObject<UAnimSequence>(nullptr,
+		TEXT("/Game/GN_Character/GN_TurnHeadBack"));
+	if (!TestNotNull(TEXT("the contract's PlayAnim asset, /Game/GN_Character/GN_TurnHeadBack, "
+						  "loads as a UAnimSequence"), Anim))
+	{
+		return false;
+	}
+	AddInfo(FString::Printf(TEXT("precondition: '%s' loads, %.2f s"),
+		*Anim->GetPathName(), Anim->GetPlayLength()));
+
+	FScopedGameInstanceWorld Fixture;
+	if (!TestNotNull(TEXT("a game world with a game instance exists, so ResolveWorld has an "
+						  "answer"), Fixture.World))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("and that world has NO authority game mode, which is the state under "
+					   "test (a synthesized world cannot install one - World.h:3879-3889)"),
+			Fixture.World->GetAuthGameMode() == nullptr))
+	{
+		return false;
+	}
+
+	FGNScopedLogCapture Log;
+
+	TStrongObjectPtr<UGNCutsceneReceiver> Receiver(MakeReceiver());
+	if (!TestNotNull(TEXT("a cutscene receiver can be constructed with no owner"), Receiver.Get()))
+	{
+		return false;
+	}
+
+	// CATCHES: the handler reporting success - or crashing - when it cannot
+	// find the game mode that owns the night's threat. The asset load has
+	// already succeeded, so this is the world half, not the content half.
+	TestFalse(TEXT("PlayAnim with a real asset but no authority game mode is refused"),
+		Receiver->HandleCutsceneEvent(TEXT("PlayAnim"), TEXT("GN_TurnHeadBack"), FString(),
+			FString(), FString(), FString()));
+
+	const FString Line = Log.WaitForLineContaining(TEXT("reason=no-game-mode"));
+	if (Line.IsEmpty())
+	{
+		AddError(TEXT("no `reason=no-game-mode` line reached LogGNLog within 5 s - the missing "
+					 "owner must be refused loudly (GNCutsceneReceiver.cpp:693-704). If the "
+					 "captured log instead carries `reason=no-such-anim-asset`, the content "
+					 "precondition above and the handler disagree"));
+		return false;
+	}
+	TestTrue(FString::Printf(TEXT("the refusal names the action and the LineId (captured: '%s')"),
+			*Line),
+		Line.Contains(TEXT("action=PlayAnim")) && Line.Contains(TEXT("GN_TurnHeadBack")));
+	AddInfo(FString::Printf(TEXT("captured: %s"), *Line));
 	return true;
 }
 

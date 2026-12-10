@@ -1,0 +1,134 @@
+{
+ "ts": "20261210_184530",
+ "map": "L_ParkNight",
+ "reason": "complete",
+ "probe": {
+  "AutomationLibrary": true,
+  "take_high_res_screenshot": true,
+  "register_slate_post_tick_callback": true,
+  "EditorPythonScripting": true,
+  "UnrealEditorSubsystem": true,
+  "set_level_viewport_camera_info": true,
+  "get_level_viewport_camera_info": true,
+  "all_required": true
+ },
+ "stations": [
+  {
+   "slug": "carousel_near",
+   "loc": {
+    "x": 700.0,
+    "y": -700.0,
+    "z": 230.0
+   },
+   "rot": {
+    "pitch": -4.0,
+    "yaw": 135.0,
+    "roll": 0.0
+   },
+   "basis": "SE quarter, 990 cm from the gazebo/carousel at the origin -- judges the carousel horses and the gazebo roof/trim the bird frame sees as one disc",
+   "status": "FRAME-SAVED",
+   "inside_walled_park": true,
+   "camera_readback": {
+    "loc": {
+     "x": 700.0,
+     "y": -700.0,
+     "z": 230.0
+    },
+    "rot": {
+     "pitch": -4.0,
+     "yaw": 135.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "requests": [
+    "park_art_20261210_184530_carousel_near_f8",
+    "park_art_20261210_184530_carousel_near_f9",
+    "park_art_20261210_184530_carousel_near_f10"
+   ],
+   "give_up_at": 1796910337.7373862,
+   "png": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\park_art_20261210_184530_carousel_near.png",
+   "error": null
+  },
+  {
+   "slug": "plaza_diag",
+   "loc": {
+    "x": -1500.0,
+    "y": 1200.0,
+    "z": 220.0
+   },
+   "rot": {
+    "pitch": -2.0,
+    "yaw": -45.0,
+    "roll": 0.0
+   },
+   "basis": "NW corner, diagonal across the walled park -- judges the lamp row, wall, benches and the park floor at mid distance",
+   "status": "FRAME-SAVED",
+   "inside_walled_park": true,
+   "camera_readback": {
+    "loc": {
+     "x": -1500.0,
+     "y": 1200.0,
+     "z": 220.0
+    },
+    "rot": {
+     "pitch": -2.0,
+     "yaw": -45.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "requests": [
+    "park_art_20261210_184530_plaza_diag_f0",
+    "park_art_20261210_184530_plaza_diag_f1",
+    "park_art_20261210_184530_plaza_diag_f2"
+   ],
+   "give_up_at": 1796910338.855078,
+   "png": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\park_art_20261210_184530_plaza_diag.png",
+   "error": null
+  },
+  {
+   "slug": "gate_south",
+   "loc": {
+    "x": 300.0,
+    "y": -400.0,
+    "z": 200.0
+   },
+   "rot": {
+    "pitch": -5.0,
+    "yaw": -116.5,
+    "roll": 0.0
+   },
+   "basis": "aimed at ParkGate (-147.5,-1297.5) across the south wall -- judges the entrance, the wall sconces and the south approach",
+   "status": "FRAME-SAVED",
+   "inside_walled_park": true,
+   "camera_readback": {
+    "loc": {
+     "x": 300.0,
+     "y": -400.0,
+     "z": 200.0
+    },
+    "rot": {
+     "pitch": -5.0,
+     "yaw": -116.5,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "requests": [
+    "park_art_20261210_184530_gate_south_f0",
+    "park_art_20261210_184530_gate_south_f1",
+    "park_art_20261210_184530_gate_south_f2"
+   ],
+   "give_up_at": 1796910339.7014284,
+   "png": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\park_art_20261210_184530_gate_south.png",
+   "error": null
+  }
+ ],
+ "shots": [
+  "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\park_art_20261210_184530_carousel_near.png",
+  "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\park_art_20261210_184530_plaza_diag.png",
+  "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\park_art_20261210_184530_gate_south.png"
+ ],
+ "elapsed_s": 5.16
+}

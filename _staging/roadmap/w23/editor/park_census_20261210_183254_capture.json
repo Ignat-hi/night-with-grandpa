@@ -1,0 +1,96 @@
+{
+ "ts": "20261210_183254",
+ "map": "/Game/GrandpaNight/Maps/L_ParkNight",
+ "reason": "complete",
+ "probe": {
+  "AutomationLibrary": true,
+  "take_high_res_screenshot": true,
+  "register_slate_post_tick_callback": true,
+  "EditorPythonScripting": true,
+  "UnrealEditorSubsystem": true,
+  "set_level_viewport_camera_info": true,
+  "get_level_viewport_camera_info": true,
+  "all_required": true
+ },
+ "stations": [
+  {
+   "slug": "bird",
+   "kind": "bird_eye",
+   "basis": "largest ground slab 'SM_Ground_Park' (SM_Ground_Park_Geo)",
+   "loc": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 9340.9
+   },
+   "rot": {
+    "pitch": -89.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "status": "FRAME-SAVED",
+   "camera_readback": {
+    "loc": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 9340.9
+    },
+    "rot": {
+     "pitch": -89.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "requests": [
+    "park_census_20261210_183254_bird_f8",
+    "park_census_20261210_183254_bird_f9",
+    "park_census_20261210_183254_bird_f10"
+   ],
+   "give_up_at": 1796909581.3713052,
+   "png": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\park_census_20261210_183254_bird.png",
+   "error": null
+  },
+  {
+   "slug": "eye",
+   "kind": "player_eye",
+   "basis": "PlayerStart 'PlayerStart_0' at (0.0, -1000.0); ground slab top",
+   "loc": {
+    "x": 0.0,
+    "y": -1000.0,
+    "z": 172.1
+   },
+   "rot": {
+    "pitch": 0.0,
+    "yaw": 90.0,
+    "roll": 0.0
+   },
+   "status": "FRAME-SAVED",
+   "camera_readback": {
+    "loc": {
+     "x": 0.0,
+     "y": -1000.0,
+     "z": 172.1
+    },
+    "rot": {
+     "pitch": 0.0,
+     "yaw": 90.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "requests": [
+    "park_census_20261210_183254_eye_f0",
+    "park_census_20261210_183254_eye_f1",
+    "park_census_20261210_183254_eye_f2"
+   ],
+   "give_up_at": 1796909582.4683106,
+   "png": "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\park_census_20261210_183254_eye.png",
+   "error": null
+  }
+ ],
+ "shots": [
+  "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\park_census_20261210_183254_bird.png",
+  "E:\\GNight\\_staging\\roadmap\\w23\\editor\\frames\\park_census_20261210_183254_eye.png"
+ ],
+ "elapsed_s": 3.99
+}

@@ -1,0 +1,104 @@
+{
+  "agree": true,
+  "asset": "/Game/GrandpaNight/Cutscenes/CS_03_Dawn",
+  "channels": 1,
+  "count_event_keys_direct": 7,
+  "count_mirror": 7,
+  "count_route": "unreal.GNCutsceneEndpoint.count_event_keys",
+  "display_rate": [
+    30,
+    1
+  ],
+  "events": [
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_InputLocked",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame_display": 0,
+      "frame_tick": 0,
+      "index": 0,
+      "seconds": 0.0
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "grandma_03",
+      "Value": "",
+      "frame_display": 24,
+      "frame_tick": 19200,
+      "index": 1,
+      "seconds": 0.8
+    },
+    {
+      "Action": "PlaySting",
+      "CueId": "CS_FINALE_Escape_Dawn",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame_display": 100,
+      "frame_tick": 80000,
+      "index": 2,
+      "seconds": 3.333333
+    },
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_Dawn",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame_display": 140,
+      "frame_tick": 112000,
+      "index": 3,
+      "seconds": 4.666667
+    },
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_ScareArmed",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "0.75",
+      "frame_display": 170,
+      "frame_tick": 136000,
+      "index": 4,
+      "seconds": 5.666667
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "grandpa_08",
+      "Value": "",
+      "frame_display": 205,
+      "frame_tick": 164000,
+      "index": 5,
+      "seconds": 6.833333
+    },
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_InputFree",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame_display": 280,
+      "frame_tick": 224000,
+      "index": 6,
+      "seconds": 9.333333
+    }
+  ],
+  "stage": "probe_cs03_keys",
+  "tag": "before",
+  "tick_resolution": [
+    24000,
+    1
+  ]
+}

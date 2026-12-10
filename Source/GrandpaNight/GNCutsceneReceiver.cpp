@@ -4,15 +4,19 @@
 
 #include "GNCutsceneReceiver.h"
 
+#include "Animation/AnimSequence.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GNAudioDirector.h"
+#include "GNThreat.h"
 #include "GNVoiceSubsystem.h"
+#include "GrandpaNightGameMode.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/FrameTime.h"
 #include "MovieSceneSequencePlayer.h"
+#include "UObject/UObjectGlobals.h"
 #include "UObject/UObjectIterator.h"
 
 namespace GNCutscenePrivate
@@ -311,15 +315,30 @@ namespace GNCutscenePrivate
 	// The six payload keys, as literals
 	// =========================================================================
 
-	// Exactly the ACTION_/FLAG_ constants in _staging/build/author_cutscenes.py
-	// (actions at :188-190, flags at :197-202, PAYLOAD_KEYS at :204). They are
-	// duplicated rather than shared because that script is a STANDALONE python
-	// that must not import `unreal` and runs outside the editor; a shared header
-	// is not an option, and a mismatch is caught by the unknown-action and
-	// no-such-flag warnings below rather than by a compile.
+	// The first three are the ACTION_ constants in
+	// _staging/build/author_cutscenes.py (actions at :188-190, flags at
+	// :197-202, PAYLOAD_KEYS at :204); ActionPlayAnim is the w23 fourth key,
+	// authored into CS_03_Dawn by the editor lane. They are duplicated rather
+	// than shared because that script is a STANDALONE python that must not
+	// import `unreal` and runs outside the editor; a shared header is not an
+	// option, and a mismatch is caught by the unknown-action and no-such-flag
+	// warnings below rather than by a compile.
 	const TCHAR* const ActionPlayVoiceLine = TEXT("PlayVoiceLine");
 	const TCHAR* const ActionPlaySting = TEXT("PlaySting");
+	const TCHAR* const ActionPlayAnim = TEXT("PlayAnim");
 	const TCHAR* const ActionSetGameplayFlag = TEXT("SetGameplayFlag");
+
+	/**
+	 * Where PlayAnim's LineId resolves: /Game/GN_Character/<LineId>.
+	 *
+	 * The ShortName contract is deliberate. A payload that could carry a full
+	 * package path would let a sequence asset choose what plays on the
+	 * antagonist, and the LineId key is already a short identifier on the other
+	 * action that uses it (a subtitles.json voice key). The one authored value
+	 * today is "GN_TurnHeadBack" (Content/GN_Character/GN_TurnHeadBack.uasset,
+	 * a 1.0 s head tilt on GN_Grandpa_Skeleton).
+	 */
+	const TCHAR* const AnimAssetFolder = TEXT("/Game/GN_Character");
 
 	const TCHAR* const FlagInputLocked = TEXT("GN_InputLocked");
 	const TCHAR* const FlagInputFree = TEXT("GN_InputFree");
@@ -377,8 +396,8 @@ bool UGNCutsceneReceiver::HandleCutsceneEvent(const FString& Action, const FStri
 	if (ActionKey.IsEmpty())
 	{
 		UE_LOG(LogGNLog, Warning,
-			TEXT("[GNLog] cutscene REFUSED at %s reason=empty-action (known: %s / %s / %s)"),
-			*Site, ActionPlayVoiceLine, ActionPlaySting, ActionSetGameplayFlag);
+			TEXT("[GNLog] cutscene REFUSED at %s reason=empty-action (known: %s / %s / %s / %s)"),
+			*Site, ActionPlayVoiceLine, ActionPlaySting, ActionPlayAnim, ActionSetGameplayFlag);
 		return false;
 	}
 
@@ -392,6 +411,11 @@ bool UGNCutsceneReceiver::HandleCutsceneEvent(const FString& Action, const FStri
 		return PlayCueById(CueId, Site);
 	}
 
+	if (ActionKey == ActionPlayAnim)
+	{
+		return PlayAnimById(LineId, Site);
+	}
+
 	if (ActionKey != ActionSetGameplayFlag)
 	{
 		// Two things can be wrong here and neither is loud at runtime. A
@@ -400,8 +424,8 @@ bool UGNCutsceneReceiver::HandleCutsceneEvent(const FString& Action, const FStri
 		// payload at Blueprint compile with only a Message Log Note
 		// (MovieSceneDirectorBlueprintUtils.cpp:337-347).
 		UE_LOG(LogGNLog, Warning,
-			TEXT("[GNLog] cutscene REFUSED at %s reason=unknown-action action='%s' (known: %s / %s / %s)"),
-			*Site, *ActionKey, ActionPlayVoiceLine, ActionPlaySting, ActionSetGameplayFlag);
+			TEXT("[GNLog] cutscene REFUSED at %s reason=unknown-action action='%s' (known: %s / %s / %s / %s)"),
+			*Site, *ActionKey, ActionPlayVoiceLine, ActionPlaySting, ActionPlayAnim, ActionSetGameplayFlag);
 		return false;
 	}
 
@@ -603,6 +627,110 @@ bool UGNCutsceneReceiver::PlayCueById(const FString& CueId, const FString& Site)
 		TEXT("[GNLog] cutscene REFUSED at %s action=PlaySting cue_id='%s' reason=director-refused — read the director's line above; `unknown clip` means the id is not one of the 61 rows, which are under Audio/Generated (Park_Ambience, Rain_Bed_Heavy, Wind_Bed_Gusty, Factory_RoomTone, Footstep_*, Metal_Creak_*, Door_Swing, Chain_Rattle, Glass_Break, Stinger_Approach, Stinger_Whisper, Stinger_Jumpscare, Stinger_Death, Endo_*, Distant_Thunder*) and Audio/Music (MUS_Ambient_Park, MUS_Ambient_Factory, MUS_Chase_1, MUS_Chase_2, MUS_Menu_Title, CS_INTRO_Arrival, CS_MIDPOINT_Discovery, CS_FINALE_Escape_Dawn, STG_Jumpscare, STG_Death, STG_Lose, STG_Win_Dawn); a voice id is deliberately not routable here"),
 		*Site, *Id);
 	return false;
+}
+
+// =========================================================================
+// Action: PlayAnim
+// =========================================================================
+
+/**
+ * PlayAnim: put one animation sequence on the night's antagonist.
+ *
+ * THE ORDER OF THE CHECKS IS DELIBERATE, and it differs from the two actions
+ * above. The asset is resolved BEFORE the world, because the two steps know
+ * different things:
+ *
+ *   - LineId -> /Game/GN_Character/<LineId> is a pure CONTENT lookup.
+ *     LoadObject needs no world, so a typo'd name is refusable in the editor
+ *     world - which is exactly where `gn.cutscene.event` is typed. Resolving
+ *     the world first would make the payload's own validity depend on where
+ *     it was fired.
+ *   - it keeps the refusal observable: `reason=no-such-anim-asset` is pinned
+ *     by a headless test (GNCutsceneEndpointTests.cpp section 13), while the
+ *     world-dependent refusals below stay the ones a PIE receipt owns.
+ *
+ * THE READBACK IS THE HONESTY. AGNThreat::PlayAnim is void (GNThreat.h:409-410)
+ * and returns silently when the mesh is null (GNThreat.cpp:2012-2016), so
+ * returning true on the call alone would credit a beat that did nothing -
+ * the same defect RV12-F8 fixed for the input-lock flag. GetCurrentAnimSequence
+ * (GNThreat.h:482-483) reads the single-node instance's CurrentAsset, which
+ * PlayAnimation writes synchronously (GNThreat.cpp:2044-2045); a mismatch
+ * means the asset never reached the mesh and is reported as a refusal.
+ */
+bool UGNCutsceneReceiver::PlayAnimById(const FString& LineId, const FString& Site)
+{
+	using namespace GNCutscenePrivate;
+
+	const FString Key = LineId.TrimStartAndEnd();
+	if (Key.IsEmpty())
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene REFUSED at %s action=PlayAnim reason=empty-LineId (expected an animation sequence name under %s, e.g. \"GN_TurnHeadBack\")"),
+			*Site, AnimAssetFolder);
+		return false;
+	}
+
+	const FString PackagePath = FString::Printf(TEXT("%s/%s"), AnimAssetFolder, *Key);
+	UAnimSequence* const Anim = LoadObject<UAnimSequence>(nullptr, *PackagePath);
+	if (!Anim)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene REFUSED at %s action=PlayAnim line_id='%s' reason=no-such-anim-asset path='%s' — LineId must be the SHORT NAME of a UAnimSequence under %s"),
+			*Site, *Key, *PackagePath, AnimAssetFolder);
+		return false;
+	}
+
+	UWorld* const World = ResolveWorld();
+	if (!World)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene REFUSED at %s action=PlayAnim line_id='%s' reason=no-world — the world-context loop found no world with a game instance (this is the editor-world bug, not a missing asset)"),
+			*Site, *Key);
+		return false;
+	}
+
+	AGrandpaNightGameMode* const GameMode = World->GetAuthGameMode<AGrandpaNightGameMode>();
+	if (!GameMode)
+	{
+		// A synthesized or editor world has no authority game mode - UWorld
+		// exposes the getter only (World.h:3879-3889) and the game mode is
+		// created by the game instance's load path, so only a real PIE,
+		// commandlet or packaged world has one. That is the state
+		// PlayAnimNeedsAGameMode pins.
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene REFUSED at %s action=PlayAnim line_id='%s' reason=no-game-mode — the world's authority game mode is not an AGrandpaNightGameMode, so there is no owner to find the night's threat through"),
+			*Site, *Key);
+		return false;
+	}
+
+	AGNThreat* const Threat = GameMode->Threat;
+	if (!Threat)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene REFUSED at %s action=PlayAnim line_id='%s' reason=no-threat — the game mode has not spawned or adopted an AGNThreat, so there is nothing to animate"),
+			*Site, *Key);
+		return false;
+	}
+
+	Threat->PlayAnim(Anim, /*bLooping=*/false);
+
+	// Report what happened, not what was asked for. PlayAnim's own line
+	// (`threat anim play ... live='...'`) is already in the log; this reads the
+	// same live accessor and turns a silent no-op into an accepted=0 for the
+	// endpoint's mirror.
+	const UAnimSequence* const Live = Threat->GetCurrentAnimSequence();
+	if (Live != Anim)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene REFUSED at %s action=PlayAnim line_id='%s' reason=play-not-applied wanted='%s' live='%s' — AGNThreat::PlayAnim returned without the asset reaching the mesh"),
+			*Site, *Key, *Anim->GetName(), Live ? *Live->GetName() : TEXT("None"));
+		return false;
+	}
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] cutscene anim at %s line_id='%s' path='%s' threat='%s' live='%s' looping=0"),
+		*Site, *Key, *Anim->GetPathName(), *Threat->GetName(), *Live->GetName());
+	return true;
 }
 
 // =========================================================================
@@ -840,6 +968,7 @@ FString UGNCutsceneReceiver::DescribeSite() const
 //
 //   gn.cutscene.event PlayVoiceLine grandpa_02
 //   gn.cutscene.event PlaySting Stinger_Whisper
+//   gn.cutscene.event PlayAnim GN_TurnHeadBack
 //   gn.cutscene.event Action=SetGameplayFlag Flag=GN_InputLocked
 //   gn.cutscene.event Action=SetGameplayFlag Flag=GN_ScareArmed Value=0.75
 //
@@ -857,7 +986,7 @@ static FAutoConsoleCommand GNCutsceneEventCmd(
 	TEXT("Fire one cutscene payload exactly as a Sequencer event key would.\n")
 	TEXT("  positional: gn.cutscene.event <Action> <LineId> <CueId> <Flag> <Value> <IntArg>\n")
 	TEXT("  named:      gn.cutscene.event Action=SetGameplayFlag Flag=GN_InputLocked\n")
-	TEXT("  Action is PlayVoiceLine | PlaySting | SetGameplayFlag. An EMPTY \"\" argument\n")
+	TEXT("  Action is PlayVoiceLine | PlaySting | PlayAnim | SetGameplayFlag. An EMPTY \"\" argument\n")
 	TEXT("  cannot skip a position - the tokenizer stops at an empty token, so the argument\n")
 	TEXT("  list is truncated there. Use the named form whenever a middle argument is unused."),
 	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)

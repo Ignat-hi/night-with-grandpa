@@ -92,8 +92,10 @@ class APlayerController;
  * cannot travel in a payload on this build. Everything therefore travels as an
  * IDENTIFIER and is resolved against a real runtime object here.
  *
- *   Action  | PlayVoiceLine | PlaySting | SetGameplayFlag
- *   LineId  | a key in Audio/Voice/subtitles.json, e.g. "grandpa_02"
+ *   Action  | PlayVoiceLine | PlaySting | SetGameplayFlag | PlayAnim
+ *   LineId  | a key in Audio/Voice/subtitles.json, e.g. "grandpa_02" —
+ *           | or, for PlayAnim, an animation sequence's SHORT NAME under
+ *           | /Game/GN_Character, e.g. "GN_TurnHeadBack"
  *   CueId   | a clip id in UGNAudioDirector's 61-row registry
  *   Flag    | GN_InputLocked | GN_InputFree | GN_CarouselTurning |
  *            | GN_ChaseArmed | GN_ScareArmed | GN_Dawn
@@ -101,17 +103,20 @@ class APlayerController;
  *   IntArg  | an int, decimal string, e.g. "1"
  *
  * An empty string is the authored form of "this beat does not use that key" and
- * is accepted for all six. A NON-empty string that does not parse is a refusal
- * with a log line, never a silent zero.
+ * is accepted for all six. The key an action ITSELF needs is the exception:
+ * PlayVoiceLine and PlayAnim refuse an empty LineId, and PlaySting an empty
+ * CueId. A NON-empty string that does not parse, or a name that resolves to
+ * nothing, is a refusal with a log line, never a silent zero.
  */
 
 /** A flag reached the receiver that has no C++ target. See ApplyGameplayFlag. */
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FGNCutsceneGameplayFlag, FName, Flag, float, Value, int32, IntArg);
 
 /**
- * Turns one Sequencer event payload into a voice line, a sting, or a gameplay
- * flag. Attach to a Director Blueprint and bind the sequence's event track to
- * OnCutsceneEvent; nothing else is required for the three shipped cutscenes.
+ * Turns one Sequencer event payload into a voice line, a sting, a gameplay
+ * flag, or one animation on the night's antagonist. Attach to a Director
+ * Blueprint and bind the sequence's event track to OnCutsceneEvent; nothing
+ * else is required for the three shipped cutscenes.
  */
 UCLASS(ClassGroup = (Grandpa), meta = (BlueprintSpawnableComponent))
 class GRANDPANIGHT_API UGNCutsceneReceiver : public UActorComponent
@@ -209,6 +214,14 @@ private:
 	/** Action -> subsystem. Each logs its own refusal and returns false. */
 	bool PlayVoiceLineById(const FString& LineId, const FString& Site);
 	bool PlayCueById(const FString& CueId, const FString& Site);
+
+	/**
+	 * Action -> the night's antagonist. Resolves /Game/GN_Character/<LineId>,
+	 * finds the authority game mode and its Threat, and plays the sequence
+	 * once through AGNThreat::PlayAnim. Same contract as the two above: every
+	 * refusal logs its own reason and returns false.
+	 */
+	bool PlayAnimById(const FString& LineId, const FString& Site);
 	bool ApplyGameplayFlag(const FString& Flag, float Value, int32 IntArg,
 		bool bValueGiven, bool bIntArgGiven, const FString& Site);
 

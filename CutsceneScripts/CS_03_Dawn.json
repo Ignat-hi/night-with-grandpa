@@ -4,7 +4,7 @@
     "denominator": 1,
     "numerator": 30
   },
-  "event_keys": 7,
+  "event_keys": 8,
   "events": [
     {
       "Action": "SetGameplayFlag",
@@ -51,6 +51,17 @@
       "time_seconds": 4.666667
     },
     {
+      "Action": "PlayAnim",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "GN_TurnHeadBack",
+      "Value": "",
+      "frame": 113600,
+      "index": 4,
+      "time_seconds": 4.733333
+    },
+    {
       "Action": "SetGameplayFlag",
       "CueId": "",
       "Flag": "GN_ScareArmed",
@@ -58,7 +69,7 @@
       "LineId": "",
       "Value": "0.75",
       "frame": 136000,
-      "index": 4,
+      "index": 5,
       "time_seconds": 5.666667
     },
     {
@@ -69,7 +80,7 @@
       "LineId": "grandpa_08",
       "Value": "",
       "frame": 164000,
-      "index": 5,
+      "index": 6,
       "time_seconds": 6.833333
     },
     {
@@ -80,7 +91,7 @@
       "LineId": "",
       "Value": "",
       "frame": 224000,
-      "index": 6,
+      "index": 7,
       "time_seconds": 9.333333
     }
   ],
