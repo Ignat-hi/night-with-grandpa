@@ -163,9 +163,11 @@
 > `EYES_COUNT VERDICT: PASS eyes_clearly=43 eyes_incl_slivers=43 N_unique=44`, W19 block below);
 > and the `GN_Endoskeleton` profile line (landed in `Config/DefaultEngine.ini`, checkpoint
 > `7203739`).
+> ✅ **CLOSED after this wave:** the native-`Read` verdict on `loading_screen_win.png`
+> (2026-12-10: PASS on the three §4.1 questions — title/status/percent legible, no clipping,
+> no light-on-light — E2 addendum in `_staging/roadmap/w18/w18_wave_receipt.md`).
 > ⛔ **Still owed (ROADMAP §5/§6.4, each with the measurement that would close it):** the
-> MetaSound **footstep input contract** (recorded NOT delivered); a native-`Read` verdict on
-> `loading_screen_win.png`; a human listen.
+> MetaSound **footstep input contract** (recorded NOT delivered); a human listen.
 >
 > ### W19 — DELIVERED 2026-12-10: the tree below is now compiled, suite-green, lint-clean and committed
 >

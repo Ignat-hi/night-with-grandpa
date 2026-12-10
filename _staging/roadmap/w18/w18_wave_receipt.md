@@ -147,6 +147,24 @@ Run log: `logs/w18_e2_frames_20261209-004806Z.log.copy`. Runner:
   Выход); `menu_settings_bottom_win.png` shows the settings rows plus the RU controls legend
   block (WASD/мышь/F/Ctrl/C/Shift/Q/E/R/Space/Esc, nine verbs) with «Назад» on screen at the
   scrolled bottom. Both pass the three §4.1 questions (renders, leaveable, readable).
+- **Native Read gate, loading screen — ADDENDUM 2026-12-10 (closes the owed item; the frame was
+  captured but unjudged when this receipt was written).** `loading_screen_win.png` was re-opened
+  with the `Read` tool this session. **PASS on the three §4.1 questions.** (1) *Renders:* the
+  synthetic loading screen is drawn — title «ВОДОКАЧКА» in bold white, the small «Ночь с
+  Дедом · 1979» line above it, the status line «Область готова», and the progress bar with the
+  «100 %» label right-aligned beneath it; the darkest-capture concern is measured, not eyeballed
+  (`RENDER loading_screen window … 1280x688 mean=16.20 crush<8/255=62.0%`, the window route's
+  number, consistent with the designed near-black backdrop). (2) *Readable:* all four text
+  elements are crisp white on black with comfortable margins — no light-grey-on-light-grey, no
+  edge clipping (text starts ~34 px in); the 2026-10-01 loading-screen legibility defects do not
+  reappear. (3) *Leaveable:* the screen at 100 % is at its own hand-off state and holds no input
+  trap (the synthetic capture exercises the terminal state only). ⚠ Scope: the capture is the
+  **100 % state**, so this verdict does **not** re-exercise the 0..100 % intermediate tick-strip
+  labels that b57cef6 fixed — that half stays covered by `GNLoadingScreen.RendersWithMeasuredContrast`
+  (green at the w19 gate: 391/390/1 and 398/397/1, MISSING 0) and by that test's own sabotage
+  receipt, not by this frame. The 1920×1080 `loading_screen_native.png` shows the composite
+  backdrop (the park's carousel and lamps at night, mean 28.24, crush 32.2 %) and is background
+  evidence only — the judgeable frame is the window capture, per the note above.
 
 Note: the script stops PIE right after the listen beat (~124 s into the night), so this run does
 NOT reach `OnNightSurvived` — that outcome is proven separately by the w10a night-acceptance
