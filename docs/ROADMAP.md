@@ -600,7 +600,7 @@ z=2200 → 10), which explains E7's `0/441 at z=1050` as sparse upper geometry r
 broken bake (`_staging/roadmap/w19/tower_nav_probe.json`); z=1050 itself still unsampled ·
 ~~Home pawn z-vs-marker offset~~ ✅ **CLOSED:** 81.0 was a probe constant, never a map value;
 the 253.2 cm decomposition is exact (`_staging/roadmap/home_pawn_z_analysis.md:12-19`) ·
-post-w98 cloth write-backs · RU/EN
+✅ **CLOSED 2026-12-10: post-w98 cloth write-backs are committed** — the E1-repaired `CA_GN_Cloak.uasset` (1 406 888 B, sha256 `d4dfdbc7b629…`) is the HEAD blob and equals the working tree, so the `tethers=3716 untethered=0 bad_anchor=0` constraint set survives in git (commit 58cd0f6), nothing owed · RU/EN
 switch in PIE · **and, above all, everything runtime on UE 5.9** — until the W10
 pack exists, every runtime claim in §3 is a 5.8-era receipt.
 
@@ -621,8 +621,7 @@ verdict on `loading_screen_win.png` (captured, not judged)~~ ✅ **CLOSED 2026-1
 three §4.1 questions — title/status/percent legible, no clipping, no light-on-light; scope: the
 100 % state only, intermediate tick labels stay covered by the render test
 (`_staging/roadmap/w18/w18_wave_receipt.md` E2 addendum) · what removed the 100× bone scale
-between 2026-10-16 and 2026-11-07 · which of `_ship\W18`'s 398 files are byte-identical to the
-2026-12-07 waypoint archive (not compared) · **whether a loading-screen streamable handle can stall** — `CanDismissNow` has no timeout arm, and a valid handle that never completes and is never cancelled would keep `ProgressState=Streaming` forever; the engine permits the state (`StreamableManager.cpp:1299-1339` sets `bLoadCompleted` even on error, `HasLoadCompleted` is only that flag) and project reachability is `UNVERIFIED` (`w22_engine_verify.md` §2.7) · **whether the shipped credits page sets `bIsFocusable` and re-applies the input mode on close** — the UMG recipe that requires both is in `w22_engine_verify.md` §2.6 (the page was verified mouse-reachable in w19/w73, keyboard focus not re-read).
+between 2026-10-16 and 2026-11-07 · ✅ **CLOSED 2026-12-10: the `_ship\W18` vs 2026-12-07-waypoint comparison is measured** — 385 of the 395 common files are byte-identical; the 10 that differ are exactly the Shipping exe + PDB, the three `Manifest_*` files and the pak/ucas/utoc payload (rebuilt/cooked), and `_ship\W18` additionally carries three `Audio/Generated/Carousel_*.wav` files the waypoint archive does not have. Per-file sha256 tables: `_staging/w23_W18_hashes.txt` / `_staging/w23_Roadmap_hashes.txt` · **whether a loading-screen streamable handle can stall** — `CanDismissNow` has no timeout arm, and a valid handle that never completes and is never cancelled would keep `ProgressState=Streaming` forever; the engine permits the state (`StreamableManager.cpp:1299-1339` sets `bLoadCompleted` even on error, `HasLoadCompleted` is only that flag) and project reachability is `UNVERIFIED` (`w22_engine_verify.md` §2.7) · **whether the shipped credits page sets `bIsFocusable` and re-applies the input mode on close** — the UMG recipe that requires both is in `w22_engine_verify.md` §2.6 (the page was verified mouse-reachable in w19/w73, keyboard focus not re-read).
 
 ✅ **The packaged night LEFT this list on 2026-12-09 — delivered and screen-proven.** The
 packaged-night lane drove `_ship\W18` through the full loop — menu → «Играть» → night → clock
