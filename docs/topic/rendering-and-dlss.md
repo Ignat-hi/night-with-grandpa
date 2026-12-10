@@ -416,9 +416,11 @@ bug and the probe fails loudly with `cached SWidget NULL`. **No product menu cod
   … chase_active=True battery=0.857`; `hud_listen` on `label=listen … listening=True
   flashlight_on=False` (the listen verb forces the torch off — the frame shows it).
 - Frames live under `_staging/shots/w18/`.
-- ⚠ **The loading screen was captured, not judged.** `loading_screen_win.png` exists (the
-  `new_object` route works after both documented 5.9 routes proved dead), but **no native-`Read`
-  verdict is recorded for it** — `docs/ROADMAP.md` §2 lists it as owed. Do not call it passed.
+- ✅ **The loading screen was captured and judged — CLOSED 2026-12-10.** `loading_screen_win.png`
+  exists (the `new_object` route works after both documented 5.9 routes proved dead) and now
+  holds a native-`Read` **PASS** on the three §4.1 questions: title/status/percent legible, no
+  clipping, no light-on-light — scope: the 100 % state only, intermediate tick labels stay
+  covered by the render test (`_staging/roadmap/w18/w18_wave_receipt.md` E2 addendum).
 - ⚠ The capture route is the **window** frame (`CaptureViewport: returned no image payload` per
   frame; the UMG/`CaptureGameViewport` route answers nothing on this build). That is a recorded
   instrument limitation, not a gate failure — the window frame is what `Read` judges.
