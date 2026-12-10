@@ -65,10 +65,14 @@
 > (`2743916a…` / `e03a4930…`) with no code path; the `_LEGACY_w21` in-editor rename artefact
 > removed (it was not the original — the original is the HEAD blob `b32782b2…`, preserved in git
 > and in `_staging/roadmap/w21/backup/`).
-> ⛔ **Owed:** a human listen (null device; audible verification UNVERIFIED); the cook —
-> `Config/DefaultGame.ini:190` still excludes `/Game/Audio/MetaSound` from the cook (W12); packaged
-> proof of both branches (design §5.2). Receipts: `_staging/roadmap/w21/w21_wave_receipt.md`,
-> `w21_metasound_receipt.md`, `w21_metasound_seam_receipt.md`.
+> ✅ **DELIVERED by W12 (2026-12-10):** the cook inclusion (`Config/DefaultGame.ini:209`), the fresh
+> Shipping archive **`_ship\W21`** whose pak carries **8** `/Game/Audio/MetaSound` + **46**
+> `/Game/Audio/SFX` entries (W18: 0/0; +7 616 146 B total), and **both seam branches proven in
+> packaged Development builds** — A `usable=1` + 4 `metasound play` vs 4 real footsteps, B one-shot
+> `metasound missing … falling back` + WAV `surface step` (design §5.2 closed). ⛔ **Still owed:** a
+> human listen (null device; audible verification UNVERIFIED). Receipts:
+> `_staging/roadmap/w21/w21_wave_receipt.md`, `w21_metasound_receipt.md`,
+> `w21_metasound_seam_receipt.md`, `_staging/roadmap/w12/w12_release_receipt.md`.
 >
 > ---
 >
@@ -82,9 +86,11 @@
 > copies, the parent commit's counts, and the `_ship\W18` artefact sizes — were re-read or
 > re-measured in this session, and each row says so.
 >
-> ### The release — `_ship\W18` is the current archive (recook attempt 3)
+> ### The release at this date — `_ship\W18` was the current archive (recook attempt 3; superseded
+> 2026-12-10 by `_ship\W21` — see the top block and `_staging/roadmap/w12/w12_release_receipt.md`)
 >
-> ROADMAP §2's own words: **"THE RECOOK LANDED 2026-12-09 — `_ship\W18` is the current archive.
+> ROADMAP §2's own words at this date (kept as the quote it was — the W12 fold replaced that text):
+> **"THE RECOOK LANDED 2026-12-09 — `_ship\W18` is the current archive.
 > `BUILD SUCCESSFUL`, `EXITCODE=0`, attempt 3 ran 17:30:34→18:08:54 local (`BuildCookRun time:
 > 2299.17 s` …)"**. Re-read this session: `_staging/roadmap/w10a/cook_w10a_Shipping.log:2722`
 > `BUILD SUCCESSFUL`, `:2725` `EXITCODE=0 at 2026-12-09T18:08:54.8683732+05:00`; `:36` is the
@@ -238,8 +244,10 @@
 > ✅ **CLOSED after this wave:** the native-`Read` verdict on `loading_screen_win.png`
 > (2026-12-10: PASS on the three §4.1 questions — title/status/percent legible, no clipping,
 > no light-on-light — E2 addendum in `_staging/roadmap/w18/w18_wave_receipt.md`).
-> ⛔ **Still owed (ROADMAP §5/§6.4, each with the measurement that would close it):** the
-> MetaSound **footstep input contract** (recorded NOT delivered); a human listen.
+> ✅ **CLOSED after this wave:** the MetaSound **footstep input contract** — w21 authored the
+> 3-input graph and W12 proved it in a packaged build (`declared_by_graph=3
+> present=[InSurface InThreatState InIntensity ] usable=1`, `_staging/roadmap/w12/w12_release_receipt.md`).
+> ⛔ **Still owed (ROADMAP §5/§6.4):** a human listen.
 >
 > ### W19 — DELIVERED 2026-12-10: the tree below is now compiled, suite-green, lint-clean and committed
 >

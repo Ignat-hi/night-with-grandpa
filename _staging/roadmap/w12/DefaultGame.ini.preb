@@ -1,0 +1,230 @@
+[/Script/Engine.AssetManagerSettings]
+; Give the asset manager a scan rule for GameFeatureData so the GameFeatures
+; system stops raising its missing-rule Error. The 5.9 message is
+;   GameFeaturesSubsystem.cpp:795 "Asset manager settings do not include a rule
+;   for assets of type %ls, which is required for game feature plugins to
+;   function"
+; (the AllToolsets plugin pulls the GameFeatures module in at engine level).
+;
+; REWRITTEN 2026-12-07 for 5.9. The old entry used Directory=, RecursivePaths=
+; and SpecificRules=, and NONE of the three exists in 5.9's
+; FPrimaryAssetTypeInfo (Runtime/Engine/Classes/Engine/AssetManagerTypes.h):
+;   :184  TArray<FDirectoryPath> Directories;   <- not "Directory"
+;   :188  TArray<FSoftObjectPath> SpecificAssets;
+;   :193  FPrimaryAssetRules Rules;             <- not "SpecificRules"
+; Recursion lives inside Rules: FPrimaryAssetRules::bApplyRecursively
+; (AssetManagerTypes.h:80). Unknown struct keys are dropped with only a
+; Verbose-suppressed warning (Property.cpp:1672-1676, UE_SUPPRESS(LogExec,...)),
+; so the old line registered the type with an EMPTY directory list and scanned
+; nothing. Syntax mirrors the engine's own BaseGame.ini:254.
++PrimaryAssetTypesToScan=(PrimaryAssetType="GameFeatureData",AssetBaseClass="/Script/GameFeatures.GameFeatureData",bHasBlueprintClasses=True,bIsEditorOnly=False,Directories=((Path="/Game")),SpecificAssets=,Rules=(Priority=-1,ChunkId=-1,bApplyRecursively=True,CookRule=Unknown))
+
+
+[/Script/EngineSettings.GeneralProjectSettings]
+; DASHED GUIDs DO NOT IMPORT, in 5.9 or here - proven by the 5.9 boot log:
+;   _staging/testrun_w99e1_nullrhi.log:1362
+;   ImportText (ProjectID): Missing opening parenthesis: 63f6fd9b-29b7-42ca-96ea-489cf0f17e44
+;   :1363 LogObj: Error: LoadConfig (/Script/EngineSettings.Default__GeneralProjectSettings):
+;   import failed for ProjectID
+; WHY. FGuid IS a native-text struct: TStructOpsTypeTraits<FGuid> sets
+; WithImportTextItem/WithExportTextItem (Property.cpp:469-483), so
+; UScriptStruct::ImportText calls FGuid::ImportTextItem FIRST
+; (Class.cpp:3492-3500). That parser requires exactly 32 chars in
+; EGuidFormats::Digits - "32 digits", no hyphens (Guid.cpp:37-54, :39-49) -
+; and FGuid::ExportTextItem writes the same form (Guid.cpp:29-34). A dashed
+; 36-char value fails it and falls through to the generic USTRUCT text path,
+; which requires an opening parenthesis (Class.cpp:3506) - the exact logged
+; error. Case-insensitive hex is accepted (FChar::IsHexDigit, Guid.cpp:621);
+; the engine writes uppercase (%08X, Guid.cpp:213). Same 128-bit value:
+; 63F6FD9B-29B7-42CA-96EA-489CF0F17E44.
+ProjectID=63F6FD9B29B742CA96EA489CF0F17E44
+
+[/Script/UnrealEd.ProjectPackagingSettings]
+bGenerateChunks=True
+FullRebuild=True
+; Moved from DefaultEngine.ini 2026-12-06: UProjectPackagingSettings is
+; config=Game (ProjectPackagingSettings.h:178), so the copies there were never read.
+BuildConfiguration=PPBC_Development
+UsePakFile=True
+
+; --- VOICE: the 44 RU/EN lines are loose files, NOT assets --------------------
+; THE SHIPPED GAME IS MUTE WITHOUT THIS LINE. UGNVoiceSubsystem::ResolveVoiceFile
+; (GNVoiceSubsystem.cpp:491-492) resolves every line to
+;     <FPaths::ProjectDir()>\Audio\Voice\<file_ru.wav|file_en.wav>
+; and LoadVoiceManifest (:327-328) reads <FPaths::ProjectDir()>\Audio\Voice\subtitles.json
+; via FFileHelper::LoadFileToArray / LoadFileToString. Audio\Voice\ is a SIBLING of
+; Content\, not a child, so no cook stages it and a packaged game resolves nothing:
+; all 44 lines are silent. The subsystem says so in its own comment at :321-326.
+;
+; WHY THIS FILE AND NOT DefaultEngine.ini. UProjectPackagingSettings is declared
+;     ProjectPackagingSettings.h:178  UCLASS(MinimalAPI, config=Game, defaultconfig)
+; so its keys are read from the GAME config category, i.e. DefaultGame.ini.
+; The identically-named section already sitting in DefaultEngine.ini:6-8 is NOT read
+; by this class - its two keys there are inert. Do not move this line there.
+;
+; WHY THE LEADING "..", which is NOT a typo and is the whole subtlety here.
+; ProjectPackagingSettings.h:598 tags the property meta=(RelativeToGameContentDir),
+; and UAT resolves it against the CONTENT dir, not the project root:
+;     CopyBuildToStagingDirectory.Automation.cs:1835
+;       ProjectContentRoot = DirectoryReference.Combine(SC.ProjectRoot, "Content");
+;     CopyBuildToStagingDirectory.Automation.cs:2051  "...these dirs are relative to
+;       the game content directory"
+;     CopyBuildToStagingDirectory.Automation.cs:837
+;       InputDir = DirectoryReference.Combine(ProjectContentRoot, RelativePath)
+;     CopyBuildToStagingDirectory.Automation.cs:843
+;       OutputDir = StagedDirectoryReference.Combine(StageContentRoot, RelativePath)
+; So a bare Path="Audio/Voice" - what the three source comments used to say, now
+;     corrected (re-read 2026-12-07: GNVoiceSubsystem.cpp:352-357/:528-529, GNSubtitleWidget.h:26-32) -
+; resolves to <Project>\Content\Audio\Voice, which DOES NOT EXIST, and
+; CopyBuildToStagingDirectory.Automation.cs:838-842 then logs only
+;     Logger.LogWarning("Unable to find directory ... for staging ...")
+; and `continue`s. That is a silent no-op that reads like a fix.
+; "../Audio/Voice" resolves the input to <Project>\Audio\Voice (the real folder) and
+; the output to <Stage>\NightWithGrandpa\Content\..\Audio\Voice, which the OS
+; resolves to <Stage>\NightWithGrandpa\Audio\Voice - exactly where
+; FPaths::ProjectDir() points in a staged build, because StageContentRoot is
+; built from ShortProjectName (DeploymentContext.cs:531).
+;
+; WHY AsNonUFS and not plain DirectoriesToAlwaysStage: the loader reads these with
+; FFileHelper::LoadFileToArray off the real filesystem, never through the pak
+; reader. Staging is recursive (StageFilesSearch.AllDirectories,
+; CopyBuildToStagingDirectory.Automation.cs:854/:860, re-read 2026-12-09 in
+; E:\fortnite\UE_5.9), which is precisely why the CC BY-NC-SA 4.0 pack had to
+; leave this folder first.
+;
+; ⛔ THIS FOLDER MUST CONTAIN ONLY THE 44 WAVs AND subtitles.json.
+; Audio\Voice\silero_backup\ (44 files, 10,747,144 B, CC BY-NC-SA 4.0, no licence
+; text anywhere under Audio\) was MOVED to Audio\Archive\silero_backup\ on 2026-10-04
+; for exactly this reason. Per CC BY-NC-SA 4.0 §1(a) a sound recording "synched in
+; timed relation with a moving image" is ALWAYS Adapted Material, so staging it as
+; playable audio would attach §3(b) ShareAlike to the whole game. DO NOT PUT IT BACK.
+; See Research\voice_staging_fix_2026-10-04.md and
+; Research\voice_staging_defect_2026-10-04.md §3.
+;
+; 2026-12-09 (w19 subtitle-hygiene lane, audit SUB-1): Audio\Voice\_regen\ was
+; DELETED for the same reason. It was a complete pre-VoxCPM2 (XTTS-era) snapshot:
+; a subtitles.json whose durations differ from the live manifest on 44/44 fields
+; (worst 2.803x — grandpa_03_ru 4.278 s vs the live 1.526 s), two stale SRTs
+; (RU total 76.253 s / EN 62.203 s vs the live 49.193 / 54.547 s), and
+; _regen_report.json. Regenerating the copy would only give it a fresh chance to
+; drift at the next re-render; removing it from this folder is the fix that
+; cannot drift again, and it is the ONLY one available: UProjectPackagingSettings
+; has DirectoriesToAlwaysStageAs{UFS,NonUFS}[Server] and no per-subfolder
+; exclusion (ProjectPackagingSettings.h:591-615), and the copy is recursive
+; (StageFilesSearch.AllDirectories). Do not re-create it here.
+; Receipt: _staging\roadmap\w19_subtitle_hygiene_receipt.md.
++DirectoriesToAlwaysStageAsNonUFS=(Path="../Audio/Voice")
+
+; --- GENERATED SFX + BEDS: same defect class, and it shipped dead ------------
+; GNAudioDirector resolves the Generated lane to
+;     <FPaths::ProjectDir()>\Audio\Generated\<clip>.wav
+; (GNAudioDirector.cpp:2291 `case EGNClipLane::Generated: Folder = TEXT("Audio/Generated")`),
+; a SIBLING of Content\, so no cook stages it and a packaged night begins with
+; every bed silent. Measured in a packaged DEVELOPMENT archive, whose own log
+; says so: _staging\w45_devpackaged.log:1915
+;     Failed to read file '...\Audio\Generated/Park_Ambience.wav' error.
+; :1917 "bed channel 0 could not start 'Park_Ambience'", :1918/:1920 the same
+; for Wind_Bed_Low, and :1922 "beds=[rain:silent][wind:silent][room:silent]".
+; Staging is recursive with no filename filter (CopyBuildToStagingDirectory
+; .Automation.cs:852 StageFilesSearch.AllDirectories), so this ships the 87
+; WAVs (26.8 MB) AND their .reapeaks peak caches (0.32 MB) AND the manifest
+; docs. The peaks are 0.3 % of the payload and carrying them is deliberate:
+; the setting cannot exclude them, and pruning them out of the owner's audio
+; working folder to save 0.3 MB is not a trade worth making in a beta.
++DirectoriesToAlwaysStageAsNonUFS=(Path="../Audio/Generated")
+
+; --- THE MUSIC LANE: same defect class, found in the packaged beta ------------
+; GNAudioDirector resolves the Music lane to
+;     <FPaths::ProjectDir()>\Audio\Music\<clip>.wav
+; (GNAudioDirector.cpp:2292 `case EGNClipLane::Music: Folder = TEXT("Audio/Music")`),
+; a SIBLING of Content\, so nothing staged it. Consequence measured in the
+; DEVELOPMENT archive built from the fix for the two lanes above:
+;     _staging\w46_dev_cutscene2.log:1888
+;     LogStreaming: Warning: Failed to read file
+;       'E:/GNight/_ship/Beta0Dev/Windows/NightWithGrandpa/Audio/Music/CS_INTRO_Arrival.wav' error.
+;     :1889 [GNLog] cannot read E:/GNight/_ship/Beta0Dev/.../Audio/Music/CS_INTRO_Arrival.wav
+;     :1890 [GNLog] music one-shot clip='CS_INTRO_Arrival' gain_db=0.00 pitch=1.00 played=0
+;     :1891 [GNLog] cutscene REFUSED ... action=PlaySting cue_id='CS_INTRO_Arrival'
+;       reason=director-refused
+; So ALL 12 music cues were silent in the beta - the menu title, both chase beds
+; and all three cutscene stings - while every one of them was correctly cooked
+; into the pak as a USoundWave, because the director does not read the asset.
+; Cooking /Game/Audio/Music (below) was necessary and NOT sufficient: it puts the
+; asset in the pak, and the runtime opens a loose WAV.
+; Staging is recursive with no filename filter, so this ships the owner's whole
+; working folder (286.8 MB: 12 mastered WAVs 163.7 MB + PCM16/ 110.6 MB +
+; LOSSY_TIER_OGG/ 10.9 MB + peaks/ 1.5 MB). That is 123 MB of material the
+; runtime never opens, and it is the price of one playback path instead of two:
+; the alternative was a second, cooked-asset code path in the director, which
+; would mean the editor and the package exercise different audio code.
++DirectoriesToAlwaysStageAsNonUFS=(Path="../Audio/Music")
+
+; --- ASSETS ONLY C++ CAN SEE HAVE TO BE NAMED HERE ---------------------------
+; A cook follows hard references from the cooked maps plus the list below. It
+; does NOT follow a path that exists only as a string literal in C++, and this
+; project loads five families that way. Consequence, measured on the SHIPPING
+; pak with _staging\w45_pakdiff.py (UnrealPak -List against the 658 authored
+; .uasset files): the archive carried 265 and was missing 393. Nothing errored
+; at boot; the game silently substituted:
+;   /Game/GN_Character   GNThreat.cpp:1131
+;                        LoadObject<USkeletalMesh>("/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43")
+;                        -> _staging\w45_devpackaged.log:1905 SkipPackage, :1906
+;                        "Failed to find object", :1907 "staying on GN_Grandpa".
+;                        The OLD mesh was in the pak only because BP_Threat
+;                        hard-references it, so the beta rendered v43's
+;                        predecessor without a single visible error.
+;                        Same directory also supplies the missing Idle sequence
+;                        (:1910/:1911) and CA_GN_Cloak.
+;   /Game/GrandpaNight/Cutscenes   GNCutsceneEndpoint.cpp:33 CutsceneRoot=
+;                        "/Game/GrandpaNight/Cutscenes/". All three sequences
+;                        were absent from the pak, so the intro cue has nothing
+;                        to load: no cutscene, no cutscene voice line, no
+;                        subtitle. This is the packaged subtitle defect.
+;   /Game/Audio/Music    the 12 cues of the Music lane (GNAudioDirector lane
+;                        EGNClipLane::Music). Zero were cooked; :1922 reads
+;                        [music:silent].
+;   /Game/GrandpaNight/PhysicalMaterials   GNPhysicalMaterialAuthor.cpp:266
+;                        and :273 name PM_GN_Gravel and PM_GN_MetalGrate.
+;   /Game/Audio/MetaSound   GNAudioDirector.cpp:523-529 and :554-560 name the four
+;                        family assets and the four per-stinger assets only as
+;                        C++ string paths (ResolveMetaSoundAsset). The footstep
+;                        family carries the authored 18-wave/3-input graph (w21,
+;                        2026-12-10). A MetaSoundSource hard-references its Wave
+;                        Player assets, and those live under /Game/Audio/SFX, so
+;                        the cook pulls exactly the copies a graph binds - that
+;                        is expected and bounded (design_metasound.md 5.3), not
+;                        a regression. NOTE (w21): the old text here said "four
+;                        orphans with zero C++ references" - false since w21;
+;                        this line is W12's fix.
+; NOT added on purpose: /Game/Audio_Lossy (61 duplicated assets, the lossy
+; A/B tier of the settings toggle, not on the playback path - the director
+; reads loose WAVs for SFX); /Game/TempW35* (import scratch, and shipping it
+; would be worse than not); /Game/Audio/SFX (49 imported USoundWave copies; the
+; Generated lane does not use them - it reads the WAVs staged above - though the
+; MetaSound graphs above pull the specific copies they bind).
++DirectoriesToAlwaysCook=(Path="/Game/Audio/Music")
++DirectoriesToAlwaysCook=(Path="/Game/GrandpaNight/Cutscenes")
++DirectoriesToAlwaysCook=(Path="/Game/GN_Character")
++DirectoriesToAlwaysCook=(Path="/Game/GrandpaNight/PhysicalMaterials")
++DirectoriesToAlwaysCook=(Path="/Game/Audio/MetaSound")
+
+; --- THE CUTSCENE SCRIPT, IN A FORM A COOK CANNOT EAT -------------------------
+; The three sequences keep their script in FMovieSceneEvent::PayloadVariables,
+; which is inside `#if WITH_EDITORONLY_DATA`
+; (Engine\Plugins\MovieScene\MovieSceneTracks\Public\Channels\MovieSceneEvent.h:80-84,
+; read 2026-10-26). A cook keeps the event TIMES and strips every STRING, so the
+; packaged beta refused in its own words:
+;     _staging\w45_devpost.log:1868
+;     [GNLog] cutscene endpoint REFUSED reason=payloads-editor-only-data
+;         cutscene='CS_01_Gate' event_keys=7 engine_bound=0
+; The player-visible consequence was no intro voice line and no subtitle, while
+; the editor mirrored 6 events per cutscene.
+; _staging\build\bake_cutscene_scripts.py reads the keys back out of the sequences
+; and writes one JSON table per cutscene here. Staged as UFS, so it travels INSIDE
+; the pak and is read by AGNCutsceneEndpoint::LoadScriptTable through the ordinary
+; file manager - identical in editor, loose stage and archive.
+; The path is relative to Content\, exactly like the two NonUFS entries above, so
+; "../CutsceneScripts" lands at <ProjectDir>\CutsceneScripts in the staged build,
+; which is what AGNCutsceneEndpoint::ScriptTablePath builds.
++DirectoriesToAlwaysStageAsUFS=(Path="../CutsceneScripts")
+

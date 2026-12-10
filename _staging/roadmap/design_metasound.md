@@ -376,6 +376,9 @@ A byte scan is not sufficient for instance counts.
    `DirectoriesToAlwaysCook`; the cook list (`:150-153`) has Music, Cutscenes, GN_Character,
    PhysicalMaterials only. A C++ string path is **not** a cook reference. W12 must add
    `+DirectoriesToAlwaysCook=(Path="/Game/Audio/MetaSound")` (a Config write; not this lane's).
+✅ **DELIVERED 2026-12-10 (W12):** the line is `Config/DefaultGame.ini:209`, both seam branches
+were proven in packaged Development archives, and `_ship\W21` carries the 8 graphs + 46
+graph-bound SFX entries — `_staging/roadmap/w12/w12_release_receipt.md`.
 3. **The module does not link MetaSound** (`GrandpaNight.Build.cs` — no `Metasound*` entry), so
    no C++ code can name `UMetaSoundSource` today. The design avoids needing it (§3.0), but that
    is a deliberate choice, not evidence the plugin is wired.
