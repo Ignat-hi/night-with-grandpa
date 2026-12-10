@@ -1,0 +1,56 @@
+EYES_COUNT METRIC: eyes_clearly = count(clearly); eyes_incl_slivers = count(clearly) + count(clipped) + count(sliver); empty counts nowhere; eyes_incl_clipped = count(clearly) + count(clipped) is reported as an intermediate only and is NOT read by the bar (design_cs03.md s2.1/s2.2, w22_count.py:76-78)
+EYES_COUNT AMBIGUITY: clipped is counted in eyes_incl_slivers per w22_count.py:76-78; the design's intermediate eyes_incl_clipped column is NOT read by the bar. This reading is UNVERIFIED against the spec author's intent and is stated, not hidden.
+EYES_COUNT VALIDITY: OK (sidecar validity gates met)
+EYES_COUNT FRAMES: found=44 unique=44 duplicates=0
+
+| # | unique frame | label | reason (author) | t_s | threat az/el deg | on_screen_est | luma_mean |
+|---|---|---|---|---|---|---|---|
+| 0 | RS1_cs03_g000.png | clearly | hooded figure on the ledge, full body, hood + cloak silhouette readable against the dawn sky | 0.048 | -6.3/+1.6 | yes | 54.9 |
+| 1 | RS1_cs03_g001.png | clearly | same staged hold; figure fully readable | 0.448 | -6.3/+1.6 | yes | 54.8 |
+| 2 | RS1_cs03_g002.png | clearly | figure readable; pose near-identical to g001 | 0.603 | -6.3/+1.6 | yes | 54.8 |
+| 3 | RS1_cs03_g003.png | clearly | figure readable, hood and cloak distinct from the roof plane | 0.826 | -6.3/+1.6 | yes | 54.8 |
+| 4 | RS1_cs03_g004.png | clearly | figure readable; slight pose drift only | 1.091 | -6.3/+1.6 | yes | 54.8 |
+| 5 | RS1_cs03_g005.png | clearly | figure readable | 1.37 | -6.3/+1.6 | yes | 54.7 |
+| 6 | RS1_cs03_g006.png | clearly | figure readable | 1.64 | -6.3/+1.6 | yes | 54.7 |
+| 7 | RS1_cs03_g007.png | clearly | figure readable | 1.87 | -6.3/+1.6 | yes | 54.7 |
+| 8 | RS1_cs03_g008.png | clearly | figure readable; hood angle drifting | 2.091 | -6.3/+1.6 | yes | 54.7 |
+| 9 | RS1_cs03_g009.png | clearly | figure readable | 2.334 | -6.3/+1.6 | yes | 54.7 |
+| 10 | RS1_cs03_g010.png | clearly | figure readable | 2.606 | -6.3/+1.6 | yes | 54.7 |
+| 11 | RS1_cs03_g011.png | clearly | figure readable; more frontal | 2.878 | -6.3/+1.6 | yes | 54.7 |
+| 12 | RS1_cs03_g012.png | clearly | figure readable; face catches the dawn light under the hood | 3.113 | -6.3/+1.6 | yes | 54.7 |
+| 13 | RS1_cs03_g013.png | clearly | figure readable | 3.349 | -6.3/+1.6 | yes | 54.7 |
+| 14 | RS1_cs03_g014.png | clearly | figure readable | 3.69 | -6.3/+1.6 | yes | 54.7 |
+| 15 | RS1_cs03_g015.png | clearly | figure readable | 3.934 | -6.3/+1.6 | yes | 54.7 |
+| 16 | RS1_cs03_g016.png | clearly | figure readable; rotated slightly toward camera | 4.168 | -6.3/+1.6 | yes | 54.7 |
+| 17 | RS1_cs03_g017.png | clearly | figure readable | 4.426 | -6.3/+1.6 | yes | 54.7 |
+| 18 | RS1_cs03_g018.png | clearly | figure readable | 4.703 | -6.3/+1.6 | yes | 54.7 |
+| 19 | RS1_cs03_g019.png | clearly | figure readable; frontal, glow-lit face under the hood | 4.954 | -6.3/+1.6 | yes | 54.7 |
+| 20 | RS1_cs03_g020.png | clearly | figure readable | 5.189 | -6.3/+1.6 | yes | 54.7 |
+| 21 | RS1_cs03_g021.png | clearly | figure readable | 5.427 | -6.3/+1.6 | yes | 54.7 |
+| 22 | RS1_cs03_g022.png | clearly | figure readable | 5.675 | -6.3/+1.6 | yes | 54.7 |
+| 23 | RS1_cs03_g023.png | clearly | figure readable | 5.948 | -6.3/+1.6 | yes | 54.7 |
+| 24 | RS1_cs03_g024.png | clearly | figure readable; front pose with the face visible under the hood | 6.204 | -6.3/+1.6 | yes | 54.7 |
+| 25 | RS1_cs03_g025.png | clearly | figure readable | 6.438 | -6.3/+1.6 | yes | 54.7 |
+| 26 | RS1_cs03_g026.png | clearly | figure readable | 6.675 | -6.3/+1.6 | yes | 54.7 |
+| 27 | RS1_cs03_g027.png | clearly | figure readable | 6.927 | -6.3/+1.6 | yes | 54.7 |
+| 28 | RS1_cs03_g028.png | clearly | figure readable | 7.205 | -6.3/+1.6 | yes | 54.7 |
+| 29 | RS1_cs03_g029.png | clearly | figure readable | 7.461 | -6.3/+1.6 | yes | 54.7 |
+| 30 | RS1_cs03_g030.png | clearly | figure readable | 7.697 | -6.3/+1.6 | yes | 54.7 |
+| 31 | RS1_cs03_g031.png | clearly | figure readable; front pose, face visible | 7.94 | -6.3/+1.6 | yes | 54.7 |
+| 32 | RS1_cs03_g032.png | clearly | figure readable | 8.196 | -6.3/+1.6 | yes | 54.7 |
+| 33 | RS1_cs03_g033.png | clearly | figure readable | 8.467 | -6.3/+1.6 | yes | 54.7 |
+| 34 | RS1_cs03_g034.png | clearly | figure readable | 8.71 | -6.3/+1.6 | yes | 54.7 |
+| 35 | RS1_cs03_g035.png | clearly | figure readable | 8.948 | -6.3/+1.6 | yes | 54.7 |
+| 36 | RS1_cs03_g036.png | clearly | figure readable | 9.182 | -6.3/+1.6 | yes | 54.7 |
+| 37 | RS1_cs03_g037.png | clearly | figure readable | 9.433 | -6.3/+1.6 | yes | 54.7 |
+| 38 | RS1_cs03_g038.png | clearly | figure readable | 9.705 | -6.3/+1.6 | yes | 54.7 |
+| 39 | RS1_cs03_g039.png | clearly | figure readable | 9.962 | -6.3/+1.6 | yes | 54.7 |
+| 40 | RS1_cs03_g040.png | clearly | figure readable | 10.204 | -6.3/+1.6 | yes | 54.7 |
+| 41 | RS1_cs03_g041.png | clearly | figure readable; front pose, face visible | 10.447 | -6.3/+1.6 | yes | 54.7 |
+| 42 | RS1_cs03_g042.png | clearly | figure readable | 10.689 | -6.3/+1.6 | yes | 54.7 |
+| 43 | RS1_cs03_g043.png | empty | cut over: dawn rooftop with a window well, no part of the figure in frame | 10.955 | -6.3/+1.6 | yes | 47.3 |
+
+EYES_COUNT TOTALS: clearly=43 clipped=0 sliver=0 empty=1 eyes_clearly=43 eyes_incl_clipped=43 eyes_incl_slivers=43 N_unique=44
+EYES_COUNT FRACTIONS: eyes_clearly=43/44 (98%) eyes_incl_slivers=43/44 (98%)
+EYES_COUNT PROJECTION-SHADOW: 1 frame(s) labelled empty whose recorded threat_loc projects ON SCREEN -- each needs an occlusion reason in the receipt (design_cs03.md s2.4 guard 2): RS1_cs03_g043.png
+EYES_COUNT VERDICT: PASS eyes_clearly=43 eyes_incl_slivers=43 N_unique=44 bar=17/20 validity=OK reason=eyes_clearly 43 >= 17 and eyes_incl_slivers 43 >= 20

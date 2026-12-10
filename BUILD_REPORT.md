@@ -157,30 +157,55 @@
 > `StaticMeshActor_9`, saved and re-read in a new process (`changed=False save=not needed`).
 > Receipt `_staging/roadmap/w18/w18_wave_receipt.md`.
 >
-> ⛔ **Still owed after the wave (ROADMAP §5/§6.4, each with the measurement that would close
-> it):** a packaged **night** over `_ship\W18`; a PIE night resolving `Carousel_Running` with the
-> anchor live; the CS_03 **eyes count** (E3P shot one frame per attempt, not every unique frame of
-> the 11 s cut); the MetaSound **footstep input contract**; a native-`Read` verdict on
-> `loading_screen_win.png`; the `GN_Endoskeleton` profile line; a human listen.
+> ✅ **CLOSED after this wave:** the packaged **night** over `_ship\W18` (2026-12-09,
+> packaged-night lane, §4 release row); the PIE night resolving `Carousel_Running` with the
+> anchor live (w19 editor pack `pie_carousel` PASS); the CS_03 **eyes count** (2026-12-10:
+> `EYES_COUNT VERDICT: PASS eyes_clearly=43 eyes_incl_slivers=43 N_unique=44`, W19 block below);
+> and the `GN_Endoskeleton` profile line (landed in `Config/DefaultEngine.ini`, checkpoint
+> `7203739`).
+> ⛔ **Still owed (ROADMAP §5/§6.4, each with the measurement that would close it):** the
+> MetaSound **footstep input contract** (recorded NOT delivered); a native-`Read` verdict on
+> `loading_screen_win.png`; a human listen.
 >
-> ### W19 open state — the counts above do NOT certify the current working tree
+> ### W19 — DELIVERED 2026-12-10: the tree below is now compiled, suite-green, lint-clean and committed
 >
-> Measured in this session by `git status --short`, at HEAD `820b5bf` (2026-12-09 19:09:19 +0500,
-> "w18 follow-up: final Shipping recook lands (attempt 3, SkipZenStore+DDC), merged suite
-> receipts"): the working tree carries uncommitted edits under `Source/` —
-> `GNLoadingScreen.{h,cpp}` + `Tests/GNLoadingScreenTests.cpp` (loading-hardening),
-> `GNDifficultyProfile.{h,cpp}` + `Tests/GNDifficultyTests.cpp` (difficulty), the new
-> `Tests/GNSubtitleWidgetTests.cpp` (subtitle-widget tests), plus `GNThreat.{h,cpp}` and
-> `GNGameUserSettings.{h,cpp}`. ⛔ **The W19 build and suite are pending: no build or suite receipt
-> for this working tree exists, and the merged run measured the `820b5bf` tree.** So
-> **356/355/1 and 363/362/1 certify the merged w18 tree, not this working tree** — the next
-> merged build+suite lane must re-count from its own logs' `Test Completed` lines. This is the
-> same scope rule the W17 block
-> below states for itself. Also uncommitted outside `Source/`, as measured: `README.md`,
-> `docs/ROADMAP.md` and `_staging/lint/lint_report.*` — docs/lint files, not a source claim.
+> The 2026-12-09 "W19 open" note above is **superseded** (kept as history): the working tree that
+> carried the uncommitted w17/w19 source lanes has since been through the merged gate and
+> **committed as `7203739`**. Receipts: `_staging/roadmap/w19_gate_receipt.md`.
 >
-> **Done criteria for this block:** every number traces to a `file:line` re-read in this session
-> or to a receipt ROADMAP cites; no suite count is quoted from memory; the W17 block below is left
+> - **Editor build:** `Result: Succeeded`, fully gated (no `-SkipLint`) —
+>   `_staging/roadmap/w19_gate_build3.log:201`; lint inside the build at `:9`.
+> - **Lint gate:** **PASS, 0 findings, 76/76 TUs, exit 0** — `_staging/lint/lint_report.txt`
+>   (`GeneratedUtc 2026-12-09T21:23:28Z`), `-RefreshDb` run `_staging/lint/w19_lint_refresh.log:9-12`.
+>   ⚠ An earlier lint run exited 3 while printing PASS: 66/76 clang-tidy jobs died OOM behind a
+>   stray clangd indexer — instrument failure, resolved by `-RefreshDb` at Jobs 8.
+> - **Merged suite, each counted from its own `Test Completed.` lines:** `-nullrhi`
+>   **391 found / 390 Success / 1 Fail** (`_staging/testrun_w19gate2_nullrhi.log.copy`, banner
+>   `:2835`, only red `:6125`) and RHI **398 / 397 / 1** (`_staging/testrun_w19gate2_rhi_rhi.log.copy`,
+>   banner `:3605`, red `:6929`) — both **MISSING 0**; wrappers
+>   `_staging/w19gate2_suite_{nullrhi,rhi}.log`. Roster vs the w18 baseline: **+35 added /
+>   0 removed, all 35 green** (`_staging/roadmap/w19_gate_roster_*.txt`). Never pair the two
+>   populations; the 7-test gap is the render roster.
+> - **W19 editor pack** (`_staging/roadmap/w19_editor_receipt.md`): 10 bounded stages, one editor
+>   process each — **9 PASS / 1 UNVERIFIED** (`credits_capture`: page reached and Back returns to
+>   MainMenu, but the MCP UMG route returned no image payload, so no `menu_credits.png` exists).
+>   `pie_carousel` PASS (`Carousel_Running` played at the anchor); `cs03_reshoot` PASS (44/44
+>   frames, span 10.91 s); footstep import+verify PASS (18→24 clips, 6 `StandingWater`).
+> - **CS_03 eyes count — PASS** (`_staging/roadmap/w19_cs03_eyes_receipt.md`): every one of the
+>   44 unique frames labelled by the lead with `Read`; `EYES_COUNT VERDICT: PASS eyes_clearly=43
+>   eyes_incl_slivers=43 N_unique=44 bar=17/20`.
+> - **The pack found and the w20 lane fixed a real product defect:** 14 LevelMats failed
+>   `PCD3D_SM6` compile (Color sampler type on every `TextureSampleParameter2D` → Default
+>   Material). Generator root cause fixed (+21 lines), 14 assets repaired live
+>   (`W20 LMATS VERDICT: PASS fixed_materials=14 nodes_changed=39 saved=14 compiled_failures=0`),
+>   fresh-process verify `nodes=53 bad=0`, after-fix compile failures **0/0/0/0** vs
+>   **15/23/29/73**, checkerboard gone on Home/Tower in the `AFTER_*` frames. Receipt
+>   `_staging/roadmap/w20/w20_levelmats_receipt.md`.
+> - **Checkpoint:** `7203739` — 289 files, pushed to `origin/main` (verified
+>   `820b5bf..7203739 main -> main`).
+>
+> **Done criteria for this block:** every number traces to a `file:line` or receipt re-read in
+> the session that wrote it; no suite count is quoted from memory; the W17 block below is left
 > untouched as history.
 
 > ## W17 IMPLEMENTATION WAVE — 2026-12-08 (working tree, **no build, no suite, no editor for the source lanes**)

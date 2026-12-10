@@ -54,13 +54,22 @@
 > **15/23/29/73**), and the lead's eyes gate now shows planks/plaster on Home and
 > concrete/metal on Tower — the checkerboard is gone. Receipts
 > `_staging/roadmap/w19_editor_receipt.md`, `_staging/roadmap/w20/w20_levelmats_receipt.md`.
+> The same pack closed two other open items: its `pie_carousel` stage PASSed with
+> `Carousel_Running` played at the anchor, and its `cs03_reshoot` frames plus the lead's
+> by-eye labels over all **44 unique frames** give **`EYES_COUNT VERDICT: PASS
+> eyes_clearly=43 eyes_incl_slivers=43 N_unique=44`** against the unchanged 17/20 bar —
+> P1-4's CS_03 verdict exists (`_staging/roadmap/w19_cs03_eyes_receipt.md`).
 >
 > ✅ **Release recook landed — `_ship\W18` is the current archive.** `_staging/w18_cook_w3.log`
 > tail: `cook EXITCODE=0`, artifacts `PRESENT` (launcher 174 080 B, sha256 `DAFBE108…`;
 > `pakchunk0-Windows.pak` 12 544 539 B, sha256 `236F06D3…`), `RESULT cook=ok artifacts=ok
 > smoke_alive=True menu_lines=0`; ROADMAP §2 records the staged exe byte-identical to the built
-> binary. ⛔ **A packaged NIGHT over `_ship\W18` is still owed** — the smoke proves start + 60 s
-> survival only, and its own log says "A NIGHT IN THE PACKAGED BUILD IS NOT DRIVEN HERE".
+> binary. ✅ **The packaged NIGHT over `_ship\W18` was DELIVERED after the recook (2026-12-09,
+> packaged-night lane):** full loop menu → «Играть» → night → clock 06:00 on the «Ночь
+> пережита» page → «В главное меню», pacing ≈79.5 s/game-hour, artifacts re-hashed before
+> launch — **screen-proven only** (Shipping compiles logging out), player stood still through
+> both chase windows, so evasive play is not proven. Receipt
+> `_staging/roadmap/w19_packaged_night_receipt.md`; ROADMAP §2/§6.4.
 > The 2026-12-07 waypoint `_ship\Roadmap` must not ship.
 
 > ---
