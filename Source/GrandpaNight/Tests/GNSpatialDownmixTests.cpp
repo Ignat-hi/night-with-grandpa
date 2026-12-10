@@ -26,10 +26,12 @@
 // WHAT IS EXECUTED AND WHAT IS CITED
 // ==================================
 // The engine half of D2 (submix width == device width) is CITED — a headless test
-// cannot instantiate the mixer. What is executed here is the module's half: that
-// the predicate resolves to bypass on every block the engine's contract permits,
-// and that the fold still computes correctly at the widths where it is defined.
-// The module's state string and the attach verdict rule are executed outright.
+// cannot instantiate the mixer. What is executed here is the module's half: the
+// predicate resolves to bypass on every block the engine's contract permits, the
+// KERNEL ITSELF is driven on real audio buffers (a bit-exact copy at the engine's
+// width, and the documented fold at a genuinely narrower device), and the fold
+// computes correctly at the widths where it is defined. The module's state string
+// and the attach verdict rule are executed outright.
 //
 // D3's engine calls are not runnable headlessly either, so its decision rule was
 // extracted into UGNSpatialDownmixLibrary::ResolveAttachOutcome — a pure function
@@ -390,6 +392,142 @@ bool FGNSpatialTestMatrixCorrections::RunTest(const FString& Parameters)
 	TestTrue(TEXT("the right-side source is the exact mirror"),
 		FMath::IsNearlyEqual(Gains[1][FGNDownmixMatrix::ChR], Gains[0][FGNDownmixMatrix::ChL], 1.0e-5f)
 		&& FMath::IsNearlyEqual(Gains[0][FGNDownmixMatrix::ChR], Gains[1][FGNDownmixMatrix::ChL], 1.0e-5f));
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// D2 — the kernel itself, driven on real audio blocks.
+// ---------------------------------------------------------------------------
+
+// EXECUTED: FGNSpatialDownmixKernel::OnProcessAudio on the block shape the
+// engine actually produces (NumChannels == NumDeviceChannels). The output must
+// be a bit-exact copy of the input AND the pre-filled output must be
+// overwritten — that is what "the DSP never executes" means at block level,
+// not only in the predicate above.
+//
+// Sabotage: in GetStageStatus, replace the `DeviceChannels == SubmixChannels`
+// arm with `return EGNStageStatus::Active;` -> the kernel takes the DSP branch,
+// the centre/LFE terms change the samples and the memcmp assertion goes red.
+// Or delete PassThrough's memcpy -> the output keeps the prefill -> red.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNSpatialTestKernelBypassesAtEngineWidth,
+	"GrandpaNight.SpatialDownmix.KernelCopiesBitExactAtEngineWidth",
+	GNSpatialTestFlags)
+
+bool FGNSpatialTestKernelBypassesAtEngineWidth::RunTest(const FString& Parameters)
+{
+	for (const int32 Channels : { 2, 8 })
+	{
+		FGNSpatialDownmixKernel Kernel;
+		FSoundEffectSubmixInitData InitData;
+		InitData.SampleRate = 48000.0f;
+		Kernel.Setup(InitData);
+
+		const int32 Frames = 8;
+		const int32 NumSamples = Frames * Channels;
+
+		Audio::FAlignedFloatBuffer In;
+		In.SetNumZeroed(NumSamples);
+		for (int32 Index = 0; Index < NumSamples; ++Index)
+		{
+			// A pattern whose every channel differs, so a fold or a filter cannot
+			// reproduce it by coincidence.
+			In[Index] = 0.01f * static_cast<float>(Index + 1) * ((Index & 1) ? -1.0f : 1.0f);
+		}
+
+		Audio::FAlignedFloatBuffer Out;
+		Out.SetNumZeroed(NumSamples);
+		for (int32 Index = 0; Index < NumSamples; ++Index)
+		{
+			Out[Index] = 123.0f; // the prefill: proves the kernel wrote the output
+		}
+
+		FSoundEffectSubmixInputData InData;
+		InData.NumFrames = Frames;
+		InData.NumChannels = Channels;
+		InData.NumDeviceChannels = Channels; // the engine's only shape (D2)
+		InData.AudioBuffer = &In;
+
+		FSoundEffectSubmixOutputData OutData;
+		OutData.AudioBuffer = &Out;
+		OutData.NumChannels = Channels;
+
+		Kernel.OnProcessAudio(InData, OutData);
+
+		TestEqual(TEXT("a block at the engine's width is copied bit-exact - the DSP branch never runs"),
+			FMemory::Memcmp(In.GetData(), Out.GetData(), sizeof(float) * NumSamples), 0);
+		TestFalse(TEXT("and the copy is real work, not a leftover buffer"),
+			FMath::IsNearlyEqual(Out[0], 123.0f));
+	}
+
+	return true;
+}
+
+// EXECUTED: the fold path itself, at a width where it is defined. 4 input
+// channels take BuildMatrix's documented identity fallback (the engine map's
+// generic path is excluded for 1 and 4), so the arithmetic is deterministic and
+// needs no audio device: with L=1, R=2, C=0.5, LFE=0 the stereo fold is
+// Out[0] = L + C = 1.5 and Out[1] = R + C = 2.5, and the two retired channels
+// are silenced.
+//
+// Sabotage: make IsBypass return true unconditionally -> the output is a copy
+// (Out[0] = 1) and both fold assertions go red. Or delete the centre correction
+// in BuildMatrix -> Out[0] = 1, Out[1] = 2 -> red. Or stop zeroing the full
+// buffer width in the frame loop -> Out[2] keeps the prefill -> red.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNSpatialTestKernelFoldsWhenDeviceIsNarrower,
+	"GrandpaNight.SpatialDownmix.KernelFoldsWhenTheDeviceIsNarrower",
+	GNSpatialTestFlags)
+
+bool FGNSpatialTestKernelFoldsWhenDeviceIsNarrower::RunTest(const FString& Parameters)
+{
+	FGNSpatialDownmixKernel Kernel;
+	FSoundEffectSubmixInitData InitData;
+	InitData.SampleRate = 48000.0f;
+	Kernel.Setup(InitData);
+
+	const int32 Frames = 4;
+	const int32 NumChannels = 4; // L, R, C, LFE
+	const int32 NumSamples = Frames * NumChannels;
+
+	Audio::FAlignedFloatBuffer In;
+	In.SetNumZeroed(NumSamples);
+	for (int32 Frame = 0; Frame < Frames; ++Frame)
+	{
+		In[Frame * NumChannels + 0] = 1.0f; // L
+		In[Frame * NumChannels + 1] = 2.0f; // R
+		In[Frame * NumChannels + 2] = 0.5f; // C
+		In[Frame * NumChannels + 3] = 0.0f; // LFE
+	}
+
+	Audio::FAlignedFloatBuffer Out;
+	Out.SetNumZeroed(NumSamples);
+	for (int32 Index = 0; Index < NumSamples; ++Index)
+	{
+		Out[Index] = 123.0f;
+	}
+
+	FSoundEffectSubmixInputData InData;
+	InData.NumFrames = Frames;
+	InData.NumChannels = NumChannels;
+	InData.NumDeviceChannels = 2; // narrower than the submix: the fold is defined
+	InData.AudioBuffer = &In;
+
+	FSoundEffectSubmixOutputData OutData;
+	OutData.AudioBuffer = &Out;
+	OutData.NumChannels = 2;
+
+	Kernel.OnProcessAudio(InData, OutData);
+
+	for (int32 Frame = 0; Frame < Frames; ++Frame)
+	{
+		TestTrue(TEXT("left output = L + C (the centre is at the documented unity gain)"),
+			FMath::IsNearlyEqual(Out[Frame * NumChannels + 0], 1.5f, 1.0e-5f));
+		TestTrue(TEXT("right output = R + C"),
+			FMath::IsNearlyEqual(Out[Frame * NumChannels + 1], 2.5f, 1.0e-5f));
+		TestTrue(TEXT("the channels the fold retired are silenced, not left holding the prefill"),
+			FMath::IsNearlyZero(Out[Frame * NumChannels + 2])
+			&& FMath::IsNearlyZero(Out[Frame * NumChannels + 3]));
+	}
 
 	return true;
 }
