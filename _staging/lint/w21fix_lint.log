@@ -1,0 +1,11 @@
+
+=== clang-tidy lint gate ===
+LINT: generating compile database (-RefreshDb given)
+LINT: UBT -Mode=GenerateClangDatabase GrandpaNightEditor Win64 Development -Compiler=Clang
+LINT: clang-tidy = C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\Llvm\x64\bin\clang-tidy.exe (LLVM version 19.1.5)
+LINT: 77 project translation units, all present in the compile database.
+LINT: running clang-tidy in parallel (jobs=8) ...
+
+LINT: PASS - 0 findings across 77 translation units.
+LINT: receipt = E:\GNight\_staging\lint\lint_report.txt
+

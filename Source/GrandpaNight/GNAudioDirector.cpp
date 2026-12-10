@@ -523,8 +523,8 @@ namespace GNDirectorPrivate
 	const FGNMetaSoundFamilyDef GMetaSoundFamilyDefs[] =
 	{
 		{ TEXT("Footstep"), TEXT("MS_GN_Footstep"), GFootstepContract, UE_ARRAY_COUNT(GFootstepContract), true  },
-		{ TEXT("Whisper"),  TEXT("MS_GN_Whisper"),  GWhisperContract,  UE_ARRAY_COUNT(GWhisperContract),  false },
-		{ TEXT("Stinger"),  TEXT("MS_GN_Stinger"),  GStingerContract,  UE_ARRAY_COUNT(GStingerContract),  false },
+		{ TEXT("Whisper"),  TEXT("MS_GN_Stinger_Whisper"),  GWhisperContract,  UE_ARRAY_COUNT(GWhisperContract),  false },
+		{ TEXT("Stinger"),  TEXT("MS_GN_Stinger_Jumpscare"), GStingerContract,  UE_ARRAY_COUNT(GStingerContract),  false },
 		{ TEXT("Ambience"), TEXT("MS_GN_Ambience"), GAmbienceContract, UE_ARRAY_COUNT(GAmbienceContract), true  },
 	};
 
@@ -535,10 +535,11 @@ namespace GNDirectorPrivate
 	 *
 	 * The four MS_GN_Stinger_* assets were authored 2026-12-09 by the editor
 	 * lane, each binding its own Stinger_* wave with no InVariant input. They
-	 * are what design_metasound.md §3.2 calls "one asset per stinger"; the two
-	 * family assets (MS_GN_Stinger, MS_GN_Whisper) remain playable through
-	 * PlayMetaSoundFamily and MS_GN_Stinger stays as the family fallback
-	 * identity, kept rather than deleted.
+	 * are what design_metasound.md §3.2 calls "one asset per stinger", and a
+	 * routed clip whose own asset is missing plays the loose WAV — never a
+	 * second stinger's family asset (the w19 second chance was removed in w21).
+	 * The two legacy family assets are retired: the Whisper/Stinger family rows
+	 * above resolve to the per-stinger replacements, so NO code path loads them.
 	 *
 	 * A clip with no row here is not an error — PlayOneShot's loose path is
 	 * the shipped behaviour and stays the default for every other clip.
@@ -573,6 +574,27 @@ namespace GNDirectorPrivate
 		// out, and a bad enum value must not index past the table.
 		const int32 Index = FMath::Clamp(static_cast<int32>(Family), 0, GMetaSoundFamilyCount - 1);
 		return GMetaSoundFamilyDefs[Index];
+	}
+
+	/**
+	 * The display name for a log line keyed by ASSET name (w21).
+	 *
+	 * ResolveMetaSoundAsset works on asset names, not on the enum — a per-stinger
+	 * asset (`MS_GN_Stinger_Approach`) is not a family row at all. The miss line
+	 * still has to read `family=Footstep` for the footstep asset (the w19 tests
+	 * grep that), so the four family assets report their family name and every
+	 * other asset reports its own name.
+	 */
+	FString MetaSoundFamilyNameForAsset(const FName& AssetName)
+	{
+		for (int32 Index = 0; Index < GMetaSoundFamilyCount; ++Index)
+		{
+			if (AssetName == FName(GMetaSoundFamilyDefs[Index].AssetName))
+			{
+				return FString(GMetaSoundFamilyDefs[Index].FamilyName);
+			}
+		}
+		return AssetName.ToString();
 	}
 }
 
@@ -1341,6 +1363,30 @@ bool UGNAudioDirector::PlayFootstep(EGNSurface Surface)
 		}
 	}
 
+	// METASOUND CALL SITE 3 (w21) — the console/test footstep path. Same
+	// treatment as PlaySurfaceStep, and deliberately so: the two entry points
+	// share one rate gate and one mix contract, so a path that stayed WAV-only
+	// would be a second sound for the same event the moment the graph lands.
+	// This path carries no gait flags (it is `gn.audio.step <surface>`), so the
+	// context is default: walk intensity 0.5, no puddle.
+	if (USoundBase* const FootstepMetaSound = GetUsableMetaSound(EGNMetaSoundFamily::Footstep, NAME_None))
+	{
+		FGNStepContext MetaContext;
+		MetaContext.Surface = Surface;
+		const FGNMetaSoundParams Params = MakeFootstepMetaSoundParams(MetaContext, Surface, ThreatState);
+		if (FGNDirectorVoice* MetaVoice = AcquireOneShotVoice())
+		{
+			const FName AssetName = FootstepMetaSound->GetFName();
+			return StartMetaSoundOnVoice(*MetaVoice, FootstepMetaSound, VolumeDb, Pitch,
+				/*bDry2D*/ false, StepLocation, FootstepFalloffCm, EGNVoiceRole::Footstep,
+				[this, AssetName, Params](UAudioComponent& Component)
+				{
+					ApplyMetaSoundParams(Component, AssetName, Params);
+				});
+		}
+		return false;
+	}
+
 	FGNDirectorVoice* Voice = AcquireOneShotVoice();
 	if (!Voice)
 	{
@@ -1469,32 +1515,36 @@ bool UGNAudioDirector::PlaySurfaceStep(const FGNStepContext& Context)
 		}
 	}
 
-	// METASOUND CALL SITE 1 OF 2 (w19) — the SHIPPING footstep path. The same
-	// context that picks the WAV variant above fills the contract: InSurface is
-	// the POST-PUDDLE surface (a puddle step is a WetConcrete step, so the
-	// graph must not be told the caller's un-substituted surface), InThreatState
-	// is the director's own pinned threat-audio ordinal, and InIntensity is the
-	// gait (crouch 0.0 / walk 0.5 / sprint 1.0). Gain and pitch deliberately
-	// stay on the component — the graph chooses the WAVE, the director owns the
-	// mix.
+	// METASOUND CALL SITE 1 OF 2 (w19; reshaped w21) — the SHIPPING footstep
+	// path. The same context that picks the WAV variant above fills the
+	// contract through the pure seam: InSurface is the POST-PUDDLE surface (a
+	// puddle step is a WetConcrete step, so the graph must not be told the
+	// caller's un-substituted surface — MakeFootstepMetaSoundParams enforces
+	// that even if this call site ever stops doing it), InThreatState is the
+	// director's own pinned threat-audio ordinal, and InIntensity is the gait
+	// (crouch 0.0 / walk 0.5 / sprint 1.0). Gain and pitch deliberately stay on
+	// the component — the graph chooses the WAVE, the director owns the mix.
 	//
-	// THE GATE IS THE POINT. GetUsableMetaSound refuses a contract-gated family
-	// whose graph declares none of its names, which is the measured state of
-	// MS_GN_Footstep on disk today (design_metasound.md §1.1: zero inputs). So
-	// this branch is not taken, and the loose WAV below plays exactly as
-	// shipped. It switches on with NO C++ change the moment the graph grows a
-	// chooser — and a missing graph can never silence a footstep.
+	// THE GATE IS THE POINT, AND IT IS NOW OPEN. The authored graph declares the
+	// whole contract — the suite's own probe line reads `metasound family=Footstep
+	// ... declared_by_graph=3 present=[InSurface InThreatState InIntensity ]
+	// missing=[] usable=1` — so a footstep takes THIS branch. The gate still
+	// guards it: GetUsableMetaSound refuses a contract-gated family whose graph
+	// loses any declared name, and that refusal falls through to the loose WAV
+	// below with no C++ change. A missing or degraded graph can never silence a
+	// footstep; it only steps back to the shipped WAV behaviour.
 	if (USoundBase* const FootstepMetaSound = GetUsableMetaSound(EGNMetaSoundFamily::Footstep, NAME_None))
 	{
-		FGNMetaSoundParams Params;
-		Params.Surface = static_cast<int32>(Surface);
-		Params.ThreatState = static_cast<int32>(ThreatState);
-		Params.Intensity = FootstepMetaSoundIntensity(Context.bCrouched, Context.bSprinting);
+		const FGNMetaSoundParams Params = MakeFootstepMetaSoundParams(Context, Surface, ThreatState);
 		if (FGNDirectorVoice* MetaVoice = AcquireOneShotVoice())
 		{
-			return StartMetaSoundOnVoice(*MetaVoice, FootstepMetaSound, EGNMetaSoundFamily::Footstep,
-				Params, VolumeDb, Pitch, /*bDry2D*/ false, StepLocation, FootstepFalloffCm,
-				EGNVoiceRole::Footstep);
+			const FName AssetName = FootstepMetaSound->GetFName();
+			return StartMetaSoundOnVoice(*MetaVoice, FootstepMetaSound, VolumeDb, Pitch,
+				/*bDry2D*/ false, StepLocation, FootstepFalloffCm, EGNVoiceRole::Footstep,
+				[this, AssetName, Params](UAudioComponent& Component)
+				{
+					ApplyMetaSoundParams(Component, AssetName, Params);
+				});
 		}
 		return false;
 	}
@@ -1934,6 +1984,31 @@ float UGNAudioDirector::FootstepMetaSoundIntensity(bool bCrouched, bool bSprinti
 	return bCrouched ? 0.0f : 0.5f;
 }
 
+FGNMetaSoundParams UGNAudioDirector::MakeFootstepMetaSoundParams(const FGNStepContext& Context,
+	EGNSurface Surface, EGNThreatAudioState InThreatState)
+{
+	FGNMetaSoundParams Params;
+
+	// THE PUDDLE SUBSTITUTION, APPLIED HERE AS WELL AS AT THE CALL SITE. The
+	// graph selects its wave set from InSurface, and no StandingWater set exists
+	// (MANIFEST.md §7), so a puddle step IS a WetConcrete step — the same
+	// substitution PlaySurfaceStep applies for its gain and pool. Doing it in
+	// this pure function means a future caller cannot tell the graph "Gravel"
+	// while the mix plays concrete, and it makes the rule assertable without a
+	// world (design §4.1 test 2). Idempotent: PlaySurfaceStep passes the
+	// already-substituted surface.
+	Params.Surface = static_cast<int32>(
+		(Context.bInPuddle && Context.PuddleStrength > 0.0f)
+			? EGNSurface::WetConcrete
+			: Surface);
+
+	// The mirror is compile-pinned to EGNThreatState by the static_asserts in
+	// the header, so the cast is a no-op by construction.
+	Params.ThreatState = static_cast<int32>(InThreatState);
+	Params.Intensity = FootstepMetaSoundIntensity(Context.bCrouched, Context.bSprinting);
+	return Params;
+}
+
 bool UGNAudioDirector::MetaSoundRouteForClip(FName ClipId, EGNMetaSoundFamily& OutFamily, FName& OutAssetName)
 {
 	for (int32 Index = 0; Index < GNDirectorPrivate::GMetaSoundClipRouteCount; ++Index)
@@ -1954,11 +2029,12 @@ void UGNAudioDirector::ForceMetaSoundMissingForTesting(EGNMetaSoundFamily Family
 	const FName Name = MetaSoundAssetName(Family);
 	FGNMetaSoundAssetState& State = MetaSoundAssetStates.FindOrAdd(Name);
 	State.bForcedMissing = bForceMissing;
-	// Un-resolve so the next GetUsableMetaSound takes its branch again and
-	// emits exactly ONE fresh line: forced -> "missing (forced)", cleared ->
-	// the normal probe line. That is what makes "log once, do not spam"
-	// assertable from the log instead of inferred.
-	State.bResolved = false;
+	// Un-resolve so the next resolve takes its branch again and emits exactly
+	// ONE fresh line: forced -> "missing (forced)", cleared -> the normal probe
+	// line. That is what makes "log once, do not spam" assertable from the log
+	// instead of inferred.
+	State.bResolveAttempted = false;
+	State.bProbed = false;
 	State.bUsable = false;
 	State.PresentNames.Reset();
 	State.MissingNames.Reset();
@@ -1971,45 +2047,53 @@ bool UGNAudioDirector::ParsePcmWavBytes(const TArray<uint8>& Bytes, TArray<uint8
 	return GNDirectorPrivate::ParsePcmWav(Bytes, OutPcm, OutSampleRate, OutChannels, OutSourceBitDepth);
 }
 
-USoundBase* UGNAudioDirector::GetUsableMetaSound(EGNMetaSoundFamily Family, FName AssetName)
+USoundBase* UGNAudioDirector::ResolveMetaSoundAsset(FName Family)
 {
-	const FName Name = AssetName.IsNone() ? MetaSoundAssetName(Family) : AssetName;
-	FGNMetaSoundAssetState& State = MetaSoundAssetStates.FindOrAdd(Name);
+	if (Family.IsNone())
+	{
+		return nullptr;
+	}
+
+	FGNMetaSoundAssetState& State = MetaSoundAssetStates.FindOrAdd(Family);
 
 	if (State.bForcedMissing)
 	{
-		if (!State.bResolved)
+		if (!State.bResolveAttempted)
 		{
-			State.bResolved = true;
+			State.bResolveAttempted = true;
 			UE_LOG(LogGNLog, Log,
-				TEXT("[GNLog] metasound missing family=%s asset='%s' reason=forced-for-test — the loose-WAV path stays"),
-				GNDirectorPrivate::MetaSoundDef(Family).FamilyName, *Name.ToString());
+				TEXT("[GNLog] metasound missing family=%s asset='%s' reason=forced-for-test — falling back to Audio/Generated"),
+				*GNDirectorPrivate::MetaSoundFamilyNameForAsset(Family), *Family.ToString());
 		}
 		return nullptr;
 	}
 
-	if (State.bResolved)
+	if (State.bResolveAttempted)
 	{
-		// Cached answer, including the negative one. The probe runs ONCE per
-		// asset, not once per footstep: UMetaSoundSource::IsParameterValid
-		// reads the document on every call and footsteps fire up to 5/s.
-		return State.bUsable ? MetaSoundAssets.FindRef(Name) : nullptr;
+		// Cached answer, including the negative one: this runs up to 5 times a
+		// second on the footstep path, and a per-call LoadObject + a per-call
+		// miss line would both be wrong.
+		return MetaSoundAssets.FindRef(Family);
 	}
-	State.bResolved = true;
+	State.bResolveAttempted = true;
 
 	// The path is the shipped layout of Content/Audio/MetaSound (re-measured
-	// 2026-12-09: 8 .uasset — the four families plus the four per-stinger
-	// assets). A missing asset is the NORMAL answer for a build whose cook
-	// excludes this directory (Config/DefaultGame.ini:144-146 does, and that
-	// config is not this lane's file), so it is a Log line, not a Warning.
+	// 2026-12-09/2026-12-10: 8 .uasset — the four families plus the four
+	// per-stinger assets). A missing asset is the NORMAL answer for a build
+	// whose cook excludes this directory (Config/DefaultGame.ini:190 —
+	// `/Game/Audio/MetaSound (four orphans with zero C++ references)` — still
+	// excludes it at this HEAD; W12 owns that cook change), so it is a Log
+	// line, not a Warning. The tail names the fallback explicitly: design §3.0 requires a
+	// missing asset to never silence a sound, and the caller that reads this
+	// line needs to know which path played instead.
 	const FString Path = FString::Printf(TEXT("/Game/Audio/MetaSound/%s.%s"),
-		*Name.ToString(), *Name.ToString());
+		*Family.ToString(), *Family.ToString());
 	USoundBase* const Asset = LoadObject<USoundBase>(nullptr, *Path);
 	if (!Asset)
 	{
 		UE_LOG(LogGNLog, Log,
-			TEXT("[GNLog] metasound missing family=%s asset='%s' path='%s' — the loose-WAV path stays"),
-			GNDirectorPrivate::MetaSoundDef(Family).FamilyName, *Name.ToString(), *Path);
+			TEXT("[GNLog] metasound missing family=%s asset='%s' path='%s' — falling back to Audio/Generated"),
+			*GNDirectorPrivate::MetaSoundFamilyNameForAsset(Family), *Family.ToString(), *Path);
 		return nullptr;
 	}
 
@@ -2021,10 +2105,33 @@ USoundBase* UGNAudioDirector::GetUsableMetaSound(EGNMetaSoundFamily Family, FNam
 	if (ClassName != TEXT("MetaSoundSource"))
 	{
 		UE_LOG(LogGNLog, Warning,
-			TEXT("[GNLog] metasound refused family=%s asset='%s' class='%s' reason=not-a-MetaSoundSource — the loose-WAV path stays"),
-			GNDirectorPrivate::MetaSoundDef(Family).FamilyName, *Name.ToString(), *ClassName);
+			TEXT("[GNLog] metasound refused family=%s asset='%s' class='%s' reason=not-a-MetaSoundSource — falling back to Audio/Generated"),
+			*GNDirectorPrivate::MetaSoundFamilyNameForAsset(Family), *Family.ToString(), *ClassName);
 		return nullptr;
 	}
+
+	MetaSoundAssets.Add(Family, Asset);
+	return Asset;
+}
+
+USoundBase* UGNAudioDirector::GetUsableMetaSound(EGNMetaSoundFamily Family, FName AssetName)
+{
+	const FName Name = AssetName.IsNone() ? MetaSoundAssetName(Family) : AssetName;
+	USoundBase* const Asset = ResolveMetaSoundAsset(Name);
+	if (!Asset)
+	{
+		return nullptr;
+	}
+
+	FGNMetaSoundAssetState& State = MetaSoundAssetStates.FindOrAdd(Name);
+	if (State.bProbed)
+	{
+		// Cached answer, including the negative one. The probe runs ONCE per
+		// asset, not once per footstep: UMetaSoundSource::IsParameterValid
+		// reads the document on every call and footsteps fire up to 5/s.
+		return State.bUsable ? Asset : nullptr;
+	}
+	State.bProbed = true;
 
 	// THE PROBE. One typed FAudioParameter per contract slot, through the
 	// engine-level virtual. A name the graph does not declare comes back
@@ -2047,7 +2154,6 @@ USoundBase* UGNAudioDirector::GetUsableMetaSound(EGNMetaSoundFamily Family, FNam
 	}
 	SplitMetaSoundContract(Family, DeclaredNames, State.PresentNames, State.MissingNames);
 	State.bUsable = IsMetaSoundFamilyUsable(Family, State.PresentNames);
-	MetaSoundAssets.Add(Name, Asset);
 
 	// ONE line per asset per epoch — the present/missing split is the whole
 	// diagnostic, and it is what the W11 graph-authoring lane will read back
@@ -2124,8 +2230,8 @@ void UGNAudioDirector::ApplyMetaSoundParams(UAudioComponent& Component, FName As
 }
 
 bool UGNAudioDirector::StartMetaSoundOnVoice(FGNDirectorVoice& Voice, USoundBase* Asset,
-	EGNMetaSoundFamily Family, const FGNMetaSoundParams& Params, float VolumeDb, float Pitch,
-	bool bDry2D, const FVector& WorldLocation, float FalloffCm, EGNVoiceRole Role)
+	float VolumeDb, float Pitch, bool bDry2D, const FVector& WorldLocation, float FalloffCm,
+	EGNVoiceRole Role, TFunctionRef<void(UAudioComponent&)> SetParams)
 {
 	UWorld* const World = ResolveWorld();
 	if (!World || !Asset)
@@ -2175,7 +2281,12 @@ bool UGNAudioDirector::StartMetaSoundOnVoice(FGNDirectorVoice& Voice, USoundBase
 	// PlayInternal copies into the start request (AudioComponent.cpp:932) —
 	// so the graph's first evaluation already has the values. Writing after
 	// Play works too but needs an active sound to command.
-	ApplyMetaSoundParams(Component, Asset->GetFName(), Params);
+	//
+	// SetParams is the CALL SITE's writer (w21): the family decides which
+	// parameter block it has, and the writer only writes the names the probe
+	// found the graph declaring. That is the design's §3.0 shape — the seam
+	// owns lifecycle and gain, and knows nothing about any contract row.
+	SetParams(Component);
 
 	Component.SetVolumeMultiplier(GNDirectorPrivate::DbToLinear(VolumeDb));
 	Component.Play(0.0f);
@@ -2191,8 +2302,8 @@ bool UGNAudioDirector::StartMetaSoundOnVoice(FGNDirectorVoice& Voice, USoundBase
 
 	UE_LOG(LogGNLog, Verbose,
 		TEXT("[GNLog] metasound play family=%s asset='%s' gain_db=%.2f pitch=%.2f dry2d=%d"),
-		GNDirectorPrivate::MetaSoundDef(Family).FamilyName, *Asset->GetFName().ToString(),
-		VolumeDb, Pitch, bDry2D ? 1 : 0);
+		*GNDirectorPrivate::MetaSoundFamilyNameForAsset(Asset->GetFName()),
+		*Asset->GetFName().ToString(), VolumeDb, Pitch, bDry2D ? 1 : 0);
 	return true;
 }
 
@@ -2220,8 +2331,12 @@ bool UGNAudioDirector::PlayMetaSoundFamily(EGNMetaSoundFamily Family, const FGNM
 	{
 		return false;
 	}
-	return StartMetaSoundOnVoice(*Voice, Asset, Family, Params, VolumeDb, Pitch, bDry2D,
-		WorldLocation, FalloffCm, Role);
+	const FName AssetName = Asset->GetFName();
+	return StartMetaSoundOnVoice(*Voice, Asset, VolumeDb, Pitch, bDry2D, WorldLocation, FalloffCm, Role,
+		[this, AssetName, Params](UAudioComponent& Component)
+		{
+			ApplyMetaSoundParams(Component, AssetName, Params);
+		});
 }
 
 // =========================================================================
@@ -2261,27 +2376,27 @@ bool UGNAudioDirector::PlayOneShot(FName ClipId, float VolumeDb, float Pitch)
 		return false;
 	}
 
-	// METASOUND CALL SITE 2 OF 2 (w19) — the STINGER route. SetThreatState
-	// fires Stinger_Approach / Stinger_Whisper / Stinger_Jumpscare through this
-	// function, and design_metasound.md §3.2/§7 gives each its own asset; the
-	// four MS_GN_Stinger_* assets exist on disk (authored 2026-12-09). The
-	// family fallback is the two assets that existed at HEAD (MS_GN_Whisper,
-	// MS_GN_Stinger), used only if the dedicated asset fails to resolve.
+	// METASOUND CALL SITE 2 OF 2 (w19; tightened w21) — the STINGER route.
+	// SetThreatState fires Stinger_Approach / Stinger_Whisper /
+	// Stinger_Jumpscare through this function, and design_metasound.md
+	// §3.2/§7 gives each its own asset; the four MS_GN_Stinger_* assets are on
+	// disk (authored 2026-12-09, one per stinger). There is deliberately NO
+	// second-chance family fallback: §3.2 says one asset per stinger and "do
+	// not keep a duplicated competing asset", and a miss must play the loose
+	// WAV below rather than a different stinger's identity.
 	//
 	// Asset-gated on purpose: a per-stinger graph that binds its wave and
-	// declares nothing is the DESIGNED shape, so it plays. A clip with no row
-	// in the route table (every other one-shot in the registry) skips this
-	// branch entirely and keeps the loose-WAV play it shipped with.
+	// declares nothing is the DESIGNED shape, so it plays. The parameter block
+	// is still filled (InThreatState, and InAggression at full for the whisper)
+	// because the writer only sends names the graph declares — on today's
+	// zero-input graphs that is zero writes, which the w19 test pins. A clip
+	// with no row in the route table (every other one-shot in the registry)
+	// skips this branch entirely and keeps the loose-WAV play it shipped with.
 	EGNMetaSoundFamily MetaFamily = EGNMetaSoundFamily::Stinger;
 	FName MetaAssetName;
 	if (MetaSoundRouteForClip(ClipId, MetaFamily, MetaAssetName))
 	{
-		USoundBase* MetaAsset = GetUsableMetaSound(MetaFamily, MetaAssetName);
-		if (!MetaAsset)
-		{
-			MetaAsset = GetUsableMetaSound(MetaFamily, NAME_None);
-		}
-		if (MetaAsset)
+		if (USoundBase* const MetaAsset = GetUsableMetaSound(MetaFamily, MetaAssetName))
 		{
 			FGNMetaSoundParams Params;
 			Params.ThreatState = static_cast<int32>(ThreatState);
@@ -2293,9 +2408,13 @@ bool UGNAudioDirector::PlayOneShot(FName ClipId, float VolumeDb, float Pitch)
 			}
 			if (FGNDirectorVoice* MetaVoice = AcquireOneShotVoice())
 			{
-				return StartMetaSoundOnVoice(*MetaVoice, MetaAsset, MetaFamily, Params,
-					VolumeDb, Pitch, /*bDry2D*/ true, FVector::ZeroVector, /*FalloffCm*/ 0.0f,
-					EGNVoiceRole::Prop);
+				const FName AssetName = MetaAsset->GetFName();
+				return StartMetaSoundOnVoice(*MetaVoice, MetaAsset, VolumeDb, Pitch,
+					/*bDry2D*/ true, FVector::ZeroVector, /*FalloffCm*/ 0.0f, EGNVoiceRole::Prop,
+					[this, AssetName, Params](UAudioComponent& Component)
+					{
+						ApplyMetaSoundParams(Component, AssetName, Params);
+					});
 			}
 			return false;
 		}

@@ -1,6 +1,78 @@
 # BUILD REPORT — NightWithGrandpa (UE **5.8.3** historical · **5.9** at HEAD since `ce1fa9e`)
 
-> ## SESSION RECORD OF 2026-12-09 (w18 wave · release · merged build+suite; W19 open) — ⛔ **CURRENT: supersedes the W17 block below on status and on every count. The W17 block is kept in full, untouched, as the state it described.**
+> ## SESSION RECORD OF 2026-12-10 (w21 MetaSound wiring wave) — ⛔ **CURRENT: supersedes the w18 block below on status and on every count. The w18 block is kept in full, untouched, as the state it described.**
+>
+> **Nature of this pass.** Orchestrator fold of the w21 wave; every number below was produced by
+> this wave's own runs in this session and re-read/counted here.
+>
+> ### The w21 gate (pre-review — 4 tests)
+> - **Editor build** `Result: Succeeded` — `_staging/w21gate_build3.log:53` (adaptive non-unity:
+>   the three changed TUs compiled individually — `_staging/w21gate_build.log:24-26`
+>   `[1/18] GNAudioDirector.cpp`, `[2/18] GNAudioDirectorTests.cpp`,
+>   `[3/18] GNAudioMetaSoundTests.cpp`, module linked, `:48` `Result: Succeeded`; UTF-16LE, read
+>   with `rg -a`). Build2 failed with
+>   `LNK1104` on `UnrealEditor-DLSS.dll` / `StreamlineCore` / `NIS` while the editor lane held the
+>   DLLs — **a harness exit code of 0 masked `Result: Failed (OtherCompilationError)`; always read
+>   `Result:`** (`_staging/w21gate_build2.log`).
+> - **Lint** PASS, 0 findings, 77/77 TUs, exit 0 — `_staging/lint/lint_report.txt:3-4`
+>   (`GeneratedUtc: 2026-12-10T04:49:20.3314616Z`, `Verdict: PASS`, `ExitCode: 0`), log
+>   `_staging/lint/w21gate3_lint.log` (`LINT: PASS - 0 findings across 77 translation units.`).
+>   ⛔ Two earlier `-RefreshDb` runs FAILED CLOSED on a *successful* DB generation because
+>   Windows PowerShell 5.1 reads a null `ExitCode` from `Start-Process` on a `.bat` — reproduced
+>   with a fast batch (5.1 → empty, pwsh 7.6 → 7). The gate is correct under pwsh; the "editor
+>   alive" diagnosis is retracted (wave receipt §5).
+> - **Suite `-nullrhi`** 395 found / 394 Success / 1 Fail, MISSING 0 — runner
+>   `_staging/w21gate2_suite_nullrhi.log:13-16`; copy `_staging/testrun_w21gate2_nullrhi.log.copy`
+>   banner `:2830`, only red `:6175`. **RHI** 402 / 401 / 1, MISSING 0 — runner
+>   `_staging/w21gate2_suite_rhi.log:13-16`; copy `_staging/testrun_w21gate2_rhi.log.copy` banner
+>   `:3609`, only red `:6975`. The red in each is the by-design chase-geometry test. Roster vs
+>   w19: **+4 added / 0 removed**, exactly the four `GrandpaNight.MetaSound.*` tests
+>   (`_staging/roadmap/w21_gate_roster_nullrhi.txt` vs `w19_gate_roster_w19_nullrhi.txt`).
+>   First run 395/392/3 kept as history (`_staging/testrun_w21gate_nullrhi.log.copy`): both
+>   extra reds were test-side preconditions, fixed in the tests (fallback-forcing; explicit
+>   `Stop()` because the null audio device never advances a MetaSound clock).
+>
+> ### Post-review re-gate (CURRENT — 5 tests)
+> The w21-review pass found 7 findings (a stale `PlaySurfaceStep` comment saying the branch is
+> dead; the `DefaultGame.ini:144-146` pointer regressed in six docs; no positive-path test;
+> stale config/test comments; a sabotage recipe that could not bite; a line count). All 7 were
+> fixed and the tree re-gated:
+> - **Build** `Result: Succeeded` — `_staging/w21fix_final_build.log` (whole module recompiled +
+>   LTCG link, 763 s; the first attempt `_staging/w21fix_build.log` failed because bash ate the
+>   backslashes in the `-Project=` path, giving `E:GNightNightWithGrandpa.uproject` — UBT
+>   flagged it itself: "looks mangled by the shell").
+> - **Suite `-nullrhi`** **396 / 395 / 1, MISSING 0** — runner `_staging/w21fix2_suite_nullrhi.log:10-13`;
+>   copy `_staging/testrun_w21fix2_nullrhi.log.copy` banner `:2830`, only red `:6197`. **RHI**
+>   **403 / 402 / 1, MISSING 0** — runner `_staging/w21fix2_suite_rhi.log:10-13`; copy banner
+>   `:3590`, only red `:6975`. Roster vs w19: **+5 / 0**, exactly the five
+>   `GrandpaNight.MetaSound.*` tests (`_staging/roadmap/w21fix_roster_nullrhi.txt`).
+> - **Sabotage arm** — nulling the `GetUsableMetaSound` branch in `PlaySurfaceStep` turns
+>   `FootstepPlaysThroughTheSeam` red (with `FootstepFallsBackWhenAssetMissing`,
+>   `FootstepKeepsTheLoosePath` and the by-design chase test): **396 / 392 / 4**,
+>   `_staging/w21fix_sab_build.log` + `_staging/w21fix_sab_suite_nullrhi.log:10-13`; reverting
+>   restores 396/395/1. The new test is proven non-vacuous in the direction that matters.
+> - **Lint** PASS, 0 findings, 77/77 TUs, exit 0 — `_staging/lint/w21fix_lint.log`
+>   (`GeneratedUtc: 2026-12-10T06:34:26.4211158Z`), run under pwsh with `-RefreshDb`.
+>
+> ### What the wave delivered
+> `MS_GN_Footstep` authored in place — `UE.Source.OnPlay` + 3 user inputs (InSurface Int32,
+> InThreatState Int32, InIntensity Float), 18 waves (6 per surface), 52 nodes, 234 902 B, sha256
+> `459851a7…`; four `MS_GN_Stinger_*` assets verified (5 nodes, 1 wave, zero user inputs); the
+> C++ seam (family table `GNAudioDirector.cpp:523-529`, route table `:554-560`,
+> `ResolveMetaSoundAsset` / `GetUsableMetaSound` / `StartMetaSoundOnVoice`, documented fallback
+> policy) + 5 tests (the review pass added the positive-path `FootstepPlaysThroughTheSeam`,
+> sabotage-proven); legacy `MS_GN_Stinger` / `MS_GN_Whisper` restored byte-identical to HEAD
+> (`2743916a…` / `e03a4930…`) with no code path; the `_LEGACY_w21` in-editor rename artefact
+> removed (it was not the original — the original is the HEAD blob `b32782b2…`, preserved in git
+> and in `_staging/roadmap/w21/backup/`).
+> ⛔ **Owed:** a human listen (null device; audible verification UNVERIFIED); the cook —
+> `Config/DefaultGame.ini:190` still excludes `/Game/Audio/MetaSound` from the cook (W12); packaged
+> proof of both branches (design §5.2). Receipts: `_staging/roadmap/w21/w21_wave_receipt.md`,
+> `w21_metasound_receipt.md`, `w21_metasound_seam_receipt.md`.
+>
+> ---
+>
+> ## SESSION RECORD OF 2026-12-09 (w18 wave · release · merged build+suite; W19 open) — **History: superseded on status and counts by the 2026-12-10 w21 block above.** It supersedes the W17 block below on status and on every count; the W17 block is kept in full, untouched, as the state it described.
 >
 > **Nature of this pass.** Docs lane `docs-build-report`: read-only except this file and its own
 > receipt (`_staging/roadmap/w19_build_report_receipt.md`). No compiler, no UBT, no editor and no

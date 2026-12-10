@@ -371,7 +371,7 @@ A byte scan is not sufficient for instance counts.
    graph inputs requires the MetaSound builder, which is an editor subsystem
    (`MetasoundBuilderSubsystem.h:167`, `CreateSourceBuilder` `:184-193`) — scriptable, but it
    must run inside an editor process.
-2. **Packaged builds cannot even load them.** `Config/DefaultGame.ini:144-146` says
+2. **Packaged builds cannot even load them.** `Config/DefaultGame.ini:190` (was `:144-146` when this design was written) says
    *"/Game/Audio/MetaSound (four orphans with zero C++ references)"* is **NOT** in
    `DirectoriesToAlwaysCook`; the cook list (`:150-153`) has Music, Cutscenes, GN_Character,
    PhysicalMaterials only. A C++ string path is **not** a cook reference. W12 must add

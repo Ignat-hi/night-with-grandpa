@@ -1,0 +1,23 @@
+
+=== clang-tidy lint gate ===
+LINT: generating compile database (-RefreshDb given)
+LINT: UBT -Mode=GenerateClangDatabase GrandpaNightEditor Win64 Development -Compiler=Clang
+LINT GATE: compile database generation failed (exit ) - FAIL CLOSED.
+           Log: E:\GNight\_staging\lint\db_generate.log
+           Using bundled DotNet SDK version: 10.0 win-x64
+           Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" -Mode=GenerateClangDatabase GrandpaNightEditor Win64 Development -Project=E:\GNight\NightWithGrandpa.uproject -OutputDir=E:\GNight\_staging\lint -Compiler=Clang
+           Creating target...
+           NGX Using Lib Dir x64 Platform Dir Win64
+           Warning: Plugin 'Fab' does not list plugin 'ToolsetRegistry' as a dependency, but module 'FabToolset' depends on module 'ToolsetRegistry'.
+           Enabling Link-time optimization. Linking will take a while.
+           Filtering compile actions...
+           Writing database...
+           ClangDatabase written to E:\GNight\_staging\lint\compile_commands.json
+           
+           Result: Succeeded
+           Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 3.2kb
+
+LINT GATE: the compile database is unavailable, so the code cannot be linted.
+  * If the Unreal editor is open, UBT cannot run: close it and retry.
+  * This gate fails CLOSED. The build is blocked.
+  * Emergency bypass: rerun .buildfix\build-msvc.ps1 with -SkipLint.

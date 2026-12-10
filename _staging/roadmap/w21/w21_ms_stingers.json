@@ -1,0 +1,335 @@
+{
+ "started": "2026-12-10 08:29:55",
+ "stage": "w21_ms_stingers",
+ "pid": 28156,
+ "probe": {
+  "has_MetaSoundBuilderSubsystem": true,
+  "has_MetaSoundEditorSubsystem": true,
+  "has_MetaSoundSource": true,
+  "has_MetaSoundBuilderResult": true,
+  "has_MetaSoundNodeHandle": true,
+  "has_MetaSoundBuilderNodeOutputHandle": true,
+  "has_MetaSoundBuilderNodeInputHandle": true,
+  "has_MetasoundFrontendClassName": true,
+  "has_MetaSoundFrontendLiteral": false,
+  "subsys_create_source_builder": true,
+  "subsys_create_int_meta_sound_literal": true,
+  "subsys_create_float_meta_sound_literal": true,
+  "subsys_create_object_meta_sound_literal": true,
+  "subsys_find_source_builder": true,
+  "subsys_connect_graph_input_node": false,
+  "editor_build_to_asset": true,
+  "editor_find_or_begin_building": true,
+  "editor_find_or_create_graph_input_metadata": true,
+  "editor_connect_graph_input_node": false
+ },
+ "targets": {
+  "MS_GN_Stinger_Approach": {
+   "record": {
+    "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Approach",
+    "file": {
+     "exists": true,
+     "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger_Approach.uasset",
+     "bytes": 54122,
+     "mtime": "2026-12-09 14:55:44",
+     "sha256": "1a306a0623d8cdc068ddf783b29496f5e2dcd0170c44c3206193c2735468c096"
+    },
+    "scan": {
+     "Stinger_Approach": 7,
+     "Stinger_Death": 0,
+     "Stinger_Jumpscare": 0,
+     "Stinger_Whisper": 0,
+     "Wave Player": 1,
+     "On Play": 1,
+     "UE.Source.OnPlay": 2,
+     "MetaSoundSource": 3,
+     "Trigger Select": 0,
+     "RandomInt32": 0,
+     "InSurface": 0,
+     "InThreatState": 0,
+     "InIntensity": 0,
+     "InVariant": 0,
+     "InAggression": 0
+    },
+    "scan_error": null,
+    "builder_detail": "raw=(<Object '/Engine/Transient.MS_GN_Stinger_Approach_Builder_0' (0x00000001200B8980) Class 'MetaSoundSourceBuilder'>, <MetaSoundBuilderResult.SUCCEEDED: 0>) result=<MetaSoundBuilderResult.SUCCEEDED: 0>",
+    "inputs": [
+     "UE.Source.OnPlay"
+    ],
+    "inputs_detail": "raw=(<Array object at 0x00000000F86FFF50>, <MetaSoundBuilderResult.SUCCEEDED: 0>)",
+    "input_types": {
+     "UE.Source.OnPlay": "Trigger"
+    },
+    "node_count": 5,
+    "node_count_detail": "PagedGraphs[0] of 1 page(s); nodes via nodes"
+   },
+   "ok": true,
+   "reason": "one wave, no user inputs (inputs=['UE.Source.OnPlay'])",
+   "bound_wave": "Stinger_Approach",
+   "bound_wave_refs": 7,
+   "other_wave_refs": {
+    "Stinger_Death": 0,
+    "Stinger_Jumpscare": 0,
+    "Stinger_Whisper": 0
+   },
+   "node_count": 5
+  },
+  "MS_GN_Stinger_Whisper": {
+   "record": {
+    "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Whisper",
+    "file": {
+     "exists": true,
+     "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger_Whisper.uasset",
+     "bytes": 54115,
+     "mtime": "2026-12-09 14:55:44",
+     "sha256": "dd14a7c2f070dff3f4ce955d2a9956b55fc99e7a6197d336fc36b3d3e369e71d"
+    },
+    "scan": {
+     "Stinger_Whisper": 7,
+     "Stinger_Approach": 0,
+     "Stinger_Death": 0,
+     "Stinger_Jumpscare": 0,
+     "Wave Player": 1,
+     "On Play": 1,
+     "UE.Source.OnPlay": 2,
+     "MetaSoundSource": 3,
+     "Trigger Select": 0,
+     "RandomInt32": 0,
+     "InSurface": 0,
+     "InThreatState": 0,
+     "InIntensity": 0,
+     "InVariant": 0,
+     "InAggression": 0
+    },
+    "scan_error": null,
+    "builder_detail": "raw=(<Object '/Engine/Transient.MS_GN_Stinger_Whisper_Builder_1' (0x00000001200BAA00) Class 'MetaSoundSourceBuilder'>, <MetaSoundBuilderResult.SUCCEEDED: 0>) result=<MetaSoundBuilderResult.SUCCEEDED: 0>",
+    "inputs": [
+     "UE.Source.OnPlay"
+    ],
+    "inputs_detail": "raw=(<Array object at 0x00000000F86FFDC0>, <MetaSoundBuilderResult.SUCCEEDED: 0>)",
+    "input_types": {
+     "UE.Source.OnPlay": "Trigger"
+    },
+    "node_count": 5,
+    "node_count_detail": "PagedGraphs[0] of 1 page(s); nodes via nodes"
+   },
+   "ok": true,
+   "reason": "one wave, no user inputs (inputs=['UE.Source.OnPlay'])",
+   "bound_wave": "Stinger_Whisper",
+   "bound_wave_refs": 7,
+   "other_wave_refs": {
+    "Stinger_Approach": 0,
+    "Stinger_Death": 0,
+    "Stinger_Jumpscare": 0
+   },
+   "node_count": 5
+  },
+  "MS_GN_Stinger_Jumpscare": {
+   "record": {
+    "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Jumpscare",
+    "file": {
+     "exists": true,
+     "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger_Jumpscare.uasset",
+     "bytes": 54129,
+     "mtime": "2026-12-09 14:55:44",
+     "sha256": "da4f179d9d08bd09e7bae1716a0f445522c28d458513f865772a8b8a7f52e10b"
+    },
+    "scan": {
+     "Stinger_Jumpscare": 7,
+     "Stinger_Approach": 0,
+     "Stinger_Death": 0,
+     "Stinger_Whisper": 0,
+     "Wave Player": 1,
+     "On Play": 1,
+     "UE.Source.OnPlay": 2,
+     "MetaSoundSource": 3,
+     "Trigger Select": 0,
+     "RandomInt32": 0,
+     "InSurface": 0,
+     "InThreatState": 0,
+     "InIntensity": 0,
+     "InVariant": 0,
+     "InAggression": 0
+    },
+    "scan_error": null,
+    "builder_detail": "raw=(<Object '/Engine/Transient.MS_GN_Stinger_Jumpscare_Builder_2' (0x00000001200BBB80) Class 'MetaSoundSourceBuilder'>, <MetaSoundBuilderResult.SUCCEEDED: 0>) result=<MetaSoundBuilderResult.SUCCEEDED: 0>",
+    "inputs": [
+     "UE.Source.OnPlay"
+    ],
+    "inputs_detail": "raw=(<Array object at 0x00000000F86FFF50>, <MetaSoundBuilderResult.SUCCEEDED: 0>)",
+    "input_types": {
+     "UE.Source.OnPlay": "Trigger"
+    },
+    "node_count": 5,
+    "node_count_detail": "PagedGraphs[0] of 1 page(s); nodes via nodes"
+   },
+   "ok": true,
+   "reason": "one wave, no user inputs (inputs=['UE.Source.OnPlay'])",
+   "bound_wave": "Stinger_Jumpscare",
+   "bound_wave_refs": 7,
+   "other_wave_refs": {
+    "Stinger_Approach": 0,
+    "Stinger_Death": 0,
+    "Stinger_Whisper": 0
+   },
+   "node_count": 5
+  },
+  "MS_GN_Stinger_Death": {
+   "record": {
+    "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Death",
+    "file": {
+     "exists": true,
+     "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger_Death.uasset",
+     "bytes": 54101,
+     "mtime": "2026-12-09 14:55:44",
+     "sha256": "1abf049d844c02f77de0b7690febc7f4f71448a87c19abe4f95f0842583bf69b"
+    },
+    "scan": {
+     "Stinger_Death": 7,
+     "Stinger_Approach": 0,
+     "Stinger_Jumpscare": 0,
+     "Stinger_Whisper": 0,
+     "Wave Player": 1,
+     "On Play": 1,
+     "UE.Source.OnPlay": 2,
+     "MetaSoundSource": 3,
+     "Trigger Select": 0,
+     "RandomInt32": 0,
+     "InSurface": 0,
+     "InThreatState": 0,
+     "InIntensity": 0,
+     "InVariant": 0,
+     "InAggression": 0
+    },
+    "scan_error": null,
+    "builder_detail": "raw=(<Object '/Engine/Transient.MS_GN_Stinger_Death_Builder_3' (0x00000001200BB7C0) Class 'MetaSoundSourceBuilder'>, <MetaSoundBuilderResult.SUCCEEDED: 0>) result=<MetaSoundBuilderResult.SUCCEEDED: 0>",
+    "inputs": [
+     "UE.Source.OnPlay"
+    ],
+    "inputs_detail": "raw=(<Array object at 0x00000000F86FFDC0>, <MetaSoundBuilderResult.SUCCEEDED: 0>)",
+    "input_types": {
+     "UE.Source.OnPlay": "Trigger"
+    },
+    "node_count": 5,
+    "node_count_detail": "PagedGraphs[0] of 1 page(s); nodes via nodes"
+   },
+   "ok": true,
+   "reason": "one wave, no user inputs (inputs=['UE.Source.OnPlay'])",
+   "bound_wave": "Stinger_Death",
+   "bound_wave_refs": 7,
+   "other_wave_refs": {
+    "Stinger_Approach": 0,
+    "Stinger_Jumpscare": 0,
+    "Stinger_Whisper": 0
+   },
+   "node_count": 5
+  }
+ },
+ "orphans": {
+  "MS_GN_Stinger": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Stinger",
+   "file": {
+    "exists": true,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger.uasset",
+    "bytes": 54069,
+    "mtime": "2026-12-06 19:58:08",
+    "sha256": "9f4e304d387b5572cc967f0b5165d89c334a96b38593b861b0b6b9758823eebe"
+   },
+   "legacy_name_exists": false,
+   "expected_sha256": "9f4e304d387b5572cc967f0b5165d89c334a96b38593b861b0b6b9758823eebe",
+   "sha_untouched_vs_backup": true,
+   "wave_refs": {
+    "Stinger_Approach": 0,
+    "Stinger_Death": 0,
+    "Stinger_Jumpscare": 2,
+    "Stinger_Whisper": 0,
+    "Wave Player": 1,
+    "Trigger Select": 0,
+    "RandomInt32": 0,
+    "On Play": 1,
+    "UE.Source.OnPlay": 2,
+    "MetaSoundSource": 2,
+    "InSurface": 0,
+    "InThreatState": 0,
+    "InIntensity": 0,
+    "InVariant": 0,
+    "InAggression": 0
+   },
+   "scan_error": null,
+   "ok": true
+  },
+  "MS_GN_Whisper": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Whisper",
+   "file": {
+    "exists": true,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Whisper.uasset",
+    "bytes": 54065,
+    "mtime": "2026-12-06 19:58:08",
+    "sha256": "9ea4228e6abab50581fe64cba9eb408315458d47048fd2d865fc6e52f06c95db"
+   },
+   "legacy_name_exists": false,
+   "expected_sha256": "9ea4228e6abab50581fe64cba9eb408315458d47048fd2d865fc6e52f06c95db",
+   "sha_untouched_vs_backup": true,
+   "wave_refs": {
+    "Stinger_Approach": 0,
+    "Stinger_Death": 0,
+    "Stinger_Jumpscare": 0,
+    "Stinger_Whisper": 2,
+    "Wave Player": 1,
+    "Trigger Select": 0,
+    "RandomInt32": 0,
+    "On Play": 1,
+    "UE.Source.OnPlay": 2,
+    "MetaSoundSource": 2,
+    "InSurface": 0,
+    "InThreatState": 0,
+    "InIntensity": 0,
+    "InVariant": 0,
+    "InAggression": 0
+   },
+   "scan_error": null,
+   "ok": true
+  }
+ },
+ "problems": [],
+ "mode": "READ-ONLY: reopen and record; no create, rename or delete",
+ "premise": "lead correction 2026-12-10: the four MS_GN_Stinger_* assets already exist (w18 E5); the two original orphans stay untouched; their duplication is a recorded finding, left for the lead; design 3.2's rename text is stale",
+ "waves": {
+  "Stinger_Approach": {
+   "path": "/Game/Audio/SFX/Stinger_Approach",
+   "exists": true
+  },
+  "Stinger_Whisper": {
+   "path": "/Game/Audio/SFX/Stinger_Whisper",
+   "exists": true
+  },
+  "Stinger_Jumpscare": {
+   "path": "/Game/Audio/SFX/Stinger_Jumpscare",
+   "exists": true
+  },
+  "Stinger_Death": {
+   "path": "/Game/Audio/SFX/Stinger_Death",
+   "exists": true
+  }
+ },
+ "finding_duplication": {
+  "summary": "two ORIGINAL orphan assets (MS_GN_Stinger -> Stinger_Jumpscare, MS_GN_Whisper -> Stinger_Whisper) coexist with the four w18-E5 per-stinger assets; nothing loads the two orphans today",
+  "evidence": "design_metasound.md 1.1 measured zero C++ and zero level references; re-verified 2026-12-10: every Source/ literal that names a MetaSound stinger uses the new MS_GN_Stinger_* names, and the family table (GNAudioDirector.cpp GMetaSoundFamilyDefs) resolves Whisper/Stinger to the per-stinger replacements",
+  "recommendation": "leave them on disk untouched until the owner decides; when the decision is 'retire', remove them in an editor lane after the seam is compiled and proven, not before",
+  "decision": "left for the lead (this stage touched nothing)"
+ },
+ "ambience": {
+  "exists": true,
+  "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Ambience.uasset",
+  "bytes": 48394,
+  "mtime": "2026-12-06 19:58:08",
+  "sha256": "4ac30650bc9da5b2806889bb5ab3ff4f258fe3c01e0bcc056a092b1777625d80"
+ },
+ "verdict": {
+  "targets_ok": 4,
+  "targets": 4,
+  "orphans_ok": 2,
+  "orphans": 2,
+  "problems": 0
+ }
+}

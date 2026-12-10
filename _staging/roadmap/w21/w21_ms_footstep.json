@@ -1,0 +1,227 @@
+{
+ "started": "2026-12-10 07:22:59",
+ "stage": "w21_ms_footstep",
+ "pid": 13700,
+ "probe": {
+  "has_MetaSoundBuilderSubsystem": true,
+  "has_MetaSoundEditorSubsystem": true,
+  "has_MetaSoundSource": true,
+  "has_MetaSoundBuilderResult": true,
+  "has_MetaSoundNodeHandle": true,
+  "has_MetaSoundBuilderNodeOutputHandle": true,
+  "has_MetaSoundBuilderNodeInputHandle": true,
+  "has_MetasoundFrontendClassName": true,
+  "has_MetaSoundFrontendLiteral": false,
+  "subsys_create_source_builder": true,
+  "subsys_create_int_meta_sound_literal": true,
+  "subsys_create_float_meta_sound_literal": true,
+  "subsys_create_object_meta_sound_literal": true,
+  "subsys_find_source_builder": true,
+  "subsys_connect_graph_input_node": false,
+  "editor_build_to_asset": true,
+  "editor_find_or_begin_building": true,
+  "editor_find_or_create_graph_input_metadata": true,
+  "editor_connect_graph_input_node": false
+ },
+ "roster": {
+  "banks": {
+   "WetConcrete": [
+    "Footstep_WetConcrete_01",
+    "Footstep_WetConcrete_02",
+    "Footstep_WetConcrete_03",
+    "Footstep_WetConcrete_04",
+    "Footstep_WetConcrete_05",
+    "Footstep_WetConcrete_06"
+   ],
+   "Gravel": [
+    "Footstep_Gravel_01",
+    "Footstep_Gravel_02",
+    "Footstep_Gravel_03",
+    "Footstep_Gravel_04",
+    "Footstep_Gravel_05",
+    "Footstep_Gravel_06"
+   ],
+   "MetalGrate": [
+    "Footstep_MetalGrate_01",
+    "Footstep_MetalGrate_02",
+    "Footstep_MetalGrate_03",
+    "Footstep_MetalGrate_04",
+    "Footstep_MetalGrate_05",
+    "Footstep_MetalGrate_06"
+   ]
+  },
+  "ok": true,
+  "detail": "total=18 banks={'WetConcrete': 6, 'Gravel': 6, 'MetalGrate': 6} other Footstep_* ignored=['Footstep_StandingWater_01', 'Footstep_StandingWater_02', 'Footstep_StandingWater_03', 'Footstep_StandingWater_04', 'Footstep_StandingWater_05', 'Footstep_StandingWater_06']"
+ },
+ "problems": [],
+ "deviation": null,
+ "before": {
+  "exists": true,
+  "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Footstep.uasset",
+  "bytes": 54144,
+  "mtime": "2026-12-10 07:01:33",
+  "sha256": "90d773fec616e33f4d7b0ac57dd6a52c116b67000f3c0bbd30d0c8df775ee7df"
+ },
+ "backup": {
+  "path": "E:\\GNight\\_staging\\roadmap\\w21\\backup\\MS_GN_Footstep.uasset.bak",
+  "sha256_matches": true
+ },
+ "renamed_aside": true,
+ "output_format_route": {
+  "value": null,
+  "explicit": false,
+  "note": "not resolved yet"
+ },
+ "create_returns": {
+  "n": 4,
+  "builder": "MetaSoundSourceBuilder",
+  "on_play": "MetaSoundBuilderNodeOutputHandle",
+  "audio_out_inputs": 1,
+  "result": "None"
+ },
+ "builder_methods": {
+  "contains_node_output": true
+ },
+ "inputs": {
+  "names": [
+   "UE.Source.OnPlay",
+   "InSurface",
+   "InThreatState",
+   "InIntensity"
+  ],
+  "expected": [
+   "InIntensity",
+   "InSurface",
+   "InThreatState",
+   "UE.Source.OnPlay"
+  ],
+  "contract": [
+   "InSurface",
+   "InThreatState",
+   "InIntensity"
+  ],
+  "engine_template": [
+   "UE.Source.OnPlay"
+  ],
+  "types": {
+   "InSurface": "Int32",
+   "InThreatState": "Int32",
+   "InIntensity": "Float"
+  },
+  "measured_types": {
+   "UE.Source.OnPlay": "Trigger",
+   "InSurface": "Int32",
+   "InThreatState": "Int32",
+   "InIntensity": "Float"
+  }
+ },
+ "banks": {
+  "WetConcrete": {
+   "select": "Trigger Select (6)",
+   "waves": [
+    "Footstep_WetConcrete_01",
+    "Footstep_WetConcrete_02",
+    "Footstep_WetConcrete_03",
+    "Footstep_WetConcrete_04",
+    "Footstep_WetConcrete_05",
+    "Footstep_WetConcrete_06"
+   ],
+   "waves_bound": 6
+  },
+  "Gravel": {
+   "select": "Trigger Select (6)",
+   "waves": [
+    "Footstep_Gravel_01",
+    "Footstep_Gravel_02",
+    "Footstep_Gravel_03",
+    "Footstep_Gravel_04",
+    "Footstep_Gravel_05",
+    "Footstep_Gravel_06"
+   ],
+   "waves_bound": 6
+  },
+  "MetalGrate": {
+   "select": "Trigger Select (6)",
+   "waves": [
+    "Footstep_MetalGrate_01",
+    "Footstep_MetalGrate_02",
+    "Footstep_MetalGrate_03",
+    "Footstep_MetalGrate_04",
+    "Footstep_MetalGrate_05",
+    "Footstep_MetalGrate_06"
+   ],
+   "waves_bound": 6
+  }
+ },
+ "nodes_added": 42,
+ "connects": 64,
+ "saved": "built-and-saved:/Game/Audio/MetaSound/MS_GN_Footstep",
+ "after": {
+  "exists": true,
+  "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Footstep.uasset",
+  "bytes": 234902,
+  "mtime": "2026-12-10 07:22:59",
+  "sha256": "459851a710c3c65fa3db859e80de3a0e72f94b6cffe314225d14b5955d24f2b9"
+ },
+ "readback": {
+  "builder": "raw=(<Object '/Engine/Transient.MS_GN_Footstep_Builder_0' (0x00000000F8BAE100) Class 'MetaSoundSourceBuilder'>, <MetaSoundBuilderResult.SUCCEEDED: 0>) result=<MetaSoundBuilderResult.SUCCEEDED: 0>",
+  "inputs": [
+   "UE.Source.OnPlay",
+   "InSurface",
+   "InThreatState",
+   "InIntensity"
+  ],
+  "inputs_detail": "raw=(<Array object at 0x00000000F8740D50>, <MetaSoundBuilderResult.SUCCEEDED: 0>)",
+  "types": {
+   "UE.Source.OnPlay": "Trigger",
+   "InSurface": "Int32",
+   "InThreatState": "Int32",
+   "InIntensity": "Float"
+  },
+  "node_count": 52,
+  "node_count_detail": "PagedGraphs[0] of 1 page(s); nodes via nodes"
+ },
+ "scan": {
+  "counts": {
+   "Footstep_WetConcrete_01": 2,
+   "Footstep_WetConcrete_02": 2,
+   "Footstep_WetConcrete_03": 2,
+   "Footstep_WetConcrete_04": 2,
+   "Footstep_WetConcrete_05": 2,
+   "Footstep_WetConcrete_06": 2,
+   "Footstep_Gravel_01": 2,
+   "Footstep_Gravel_02": 2,
+   "Footstep_Gravel_03": 2,
+   "Footstep_Gravel_04": 2,
+   "Footstep_Gravel_05": 2,
+   "Footstep_Gravel_06": 2,
+   "Footstep_MetalGrate_01": 2,
+   "Footstep_MetalGrate_02": 2,
+   "Footstep_MetalGrate_03": 2,
+   "Footstep_MetalGrate_04": 2,
+   "Footstep_MetalGrate_05": 2,
+   "Footstep_MetalGrate_06": 2,
+   "Trigger Select (3)": 1,
+   "Trigger Select (6)": 1,
+   "RandomInt32": 1,
+   "Wave Player": 1,
+   "On Play": 1,
+   "InSurface": 2,
+   "InThreatState": 2,
+   "InIntensity": 2
+  },
+  "error": null
+ },
+ "verdict": {
+  "inputs_ok": true,
+  "readback_ok": true,
+  "waves_ok": true,
+  "chooser_ok": true,
+  "input_names_ok": true,
+  "saved": true
+ },
+ "deviations": [
+  "MetaSound graphs cannot emit a game log line.  InSurface 3-4 is refused IN-GRAPH as silence: the Trigger Select (3) range guard (MetasoundTriggerSelectNode.cpp:106) drops any index outside 0..2, so no bank fires.  The design's 'mandatory log line' half belongs to the C++ caller (design 3.0/3.1) and is NOT delivered here.",
+  "The graph carries FOUR graph inputs, not three: the three contract inputs plus UE.Source.OnPlay, which the engine's Source template owns and CreateSourceBuilder requires (MetasoundBuilderSubsystem.cpp:1153-1170).  Measured 2026-12-10; the input gates compare against contract | SOURCE_TEMPLATE_INPUTS."
+ ]
+}

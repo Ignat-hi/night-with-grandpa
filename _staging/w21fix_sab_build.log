@@ -1,0 +1,32 @@
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" GrandpaNightEditor Win64 Development -Project=E:/GNight/NightWithGrandpa.uproject -WaitMutex
+Log file: C:\Users\Ignat\AppData\Local\UnrealBuildTool\Log.txt
+Determining max actions to execute in parallel (12 physical cores, 20 logical cores)
+  Executing up to 12 processes, one per physical core
+  Requested 1.5 GB memory per action, 12.06 GB available: limiting max parallel actions to 8
+Using 'git status' to determine working set for adaptive non-unity build (E:\GNight).
+UbaServer - Listening on 0.0.0.0:1345
+Warning: Plugin 'Fab' does not list plugin 'ToolsetRegistry' as a dependency, but module 'FabToolset' depends on module 'ToolsetRegistry'.
+Building GrandpaNightEditor...
+===== Toolchain Information =====
+Using ISPC compiler (E:\fortnite\UE_5.9\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.44.35230 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+[Adaptive Build] Excluded from GrandpaNight unity file: GNAudioDirector.cpp, GNAudioDirectorTests.cpp, GNAudioMetaSoundTests.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 4 action(s)
+  CPU 12 physical cores, 20 logical cores
+  Memory 31.74 GB physical, 48.16 GB/57.88 GB committed
+  UBA Storage capacity 40 GB
+[1/4] Compile [x64] GNAudioDirector.cpp
+[2/4] Link [x64] UnrealEditor-GrandpaNight.lib
+[3/4] Link [x64] UnrealEditor-GrandpaNight.dll
+Generating code
+Finished generating code
+[4/4] WriteMetadata GrandpaNightEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 37.84 seconds
+Output binary: E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 12.3kb

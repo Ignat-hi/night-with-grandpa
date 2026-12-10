@@ -1,0 +1,555 @@
+{
+ "started": "2026-12-10 08:49:43",
+ "stage": "w21_ms_verify",
+ "pid": 18388,
+ "assets": {
+  "MS_GN_Footstep": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Footstep",
+   "file": {
+    "exists": true,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Footstep.uasset",
+    "bytes": 234902,
+    "mtime": "2026-12-10 07:22:59",
+    "sha256": "459851a710c3c65fa3db859e80de3a0e72f94b6cffe314225d14b5955d24f2b9"
+   },
+   "scan": {
+    "Footstep_WetConcrete_01": 2,
+    "Footstep_WetConcrete_02": 2,
+    "Footstep_WetConcrete_03": 2,
+    "Footstep_WetConcrete_04": 2,
+    "Footstep_WetConcrete_05": 2,
+    "Footstep_WetConcrete_06": 2,
+    "Footstep_Gravel_01": 2,
+    "Footstep_Gravel_02": 2,
+    "Footstep_Gravel_03": 2,
+    "Footstep_Gravel_04": 2,
+    "Footstep_Gravel_05": 2,
+    "Footstep_Gravel_06": 2,
+    "Footstep_MetalGrate_01": 2,
+    "Footstep_MetalGrate_02": 2,
+    "Footstep_MetalGrate_03": 2,
+    "Footstep_MetalGrate_04": 2,
+    "Footstep_MetalGrate_05": 2,
+    "Footstep_MetalGrate_06": 2,
+    "Wave Player": 1,
+    "Trigger Select (3)": 1,
+    "Trigger Select (6)": 1,
+    "RandomInt32": 1,
+    "InSurface": 2,
+    "InThreatState": 2,
+    "InIntensity": 2,
+    "On Play": 1,
+    "UE.Source.OnPlay": 2,
+    "MetaSoundSource": 3
+   },
+   "scan_error": null,
+   "builder_detail": "raw=(<Object '/Engine/Transient.MS_GN_Footstep_Builder_0' (0x00000000EEA71040) Class 'MetaSoundSourceBuilder'>, <MetaSoundBuilderResult.SUCCEEDED: 0>) result=<MetaSoundBuilderResult.SUCCEEDED: 0>",
+   "inputs": [
+    "UE.Source.OnPlay",
+    "InSurface",
+    "InThreatState",
+    "InIntensity"
+   ],
+   "inputs_detail": "raw=(<Array object at 0x0000000102CE3B90>, <MetaSoundBuilderResult.SUCCEEDED: 0>)",
+   "input_types": {
+    "UE.Source.OnPlay": "Trigger",
+    "InSurface": "Int32",
+    "InThreatState": "Int32",
+    "InIntensity": "Float"
+   },
+   "node_count": 52,
+   "node_count_detail": "PagedGraphs[0] of 1 page(s); nodes via nodes",
+   "document_api": {
+    "asset_loaded": true,
+    "has_get_document_const_access_ptr": false,
+    "dir_document_names": []
+   },
+   "census": {
+    "UE.Source.OnPlay": 1,
+    "UE.Source.OneShot.OnFinished": 1,
+    "UE.OutputFormat.Mono.Audio:0": 1,
+    "InSurface": 1,
+    "InThreatState": 1,
+    "InIntensity": 1,
+    "Trigger Select (3)": 1,
+    "RandomInt32": 3,
+    "Trigger Select (6)": 3,
+    "Wave Player": 18,
+    "Add": 17,
+    "Input": 4
+   },
+   "census_total": 52,
+   "census_detail": {
+    "route": "paged_graphs[1]",
+    "pages": [
+     {
+      "page": 0,
+      "total": 52,
+      "parsed": 52,
+      "failures": 0,
+      "first_failure": null,
+      "counts": {
+       "UE.Source.OnPlay": 1,
+       "UE.Source.OneShot.OnFinished": 1,
+       "UE.OutputFormat.Mono.Audio:0": 1,
+       "InSurface": 1,
+       "InThreatState": 1,
+       "InIntensity": 1,
+       "Trigger Select (3)": 1,
+       "RandomInt32": 3,
+       "Trigger Select (6)": 3,
+       "Wave Player": 18,
+       "Add": 17,
+       "Input": 4
+      }
+     }
+    ],
+    "sample_export": "(ID=BAD6BEA0412633028DE4D08CC4FB446B,ClassID=5117A45044813D3B6CCEA990403789F3,Name=\"UE.Source.OnPlay\",Interface=(Inputs=((Name=\"UE.Source.OnPlay\",TypeName=\"Trigger\",VertexID=DC13176B76D7263C9A5AC6AF2436C9B4)),Outputs=((Name=\"UE.Source.OnPlay\",TypeName=\"Trigger\",VertexID=CC02F2799674D5DA72ABBEB51D1DC820)),Environment=),InputLiterals=,Configuration=None,ClassInterfaceOverride=None,Style=(Display=(Visibility=Visible,Locations=((8363475A46B73CBC555D32BF69CB390C, (X=0.000000,Y=0.000000))),Comment=\"\","
+   },
+   "census_trustworthy": true,
+   "failures": [],
+   "node_check": "CENSUS exact (42 content nodes + allowed extras)",
+   "sha_matches_stage1": true,
+   "ok": true
+  },
+  "MS_GN_Stinger_Approach": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Approach",
+   "file": {
+    "exists": true,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger_Approach.uasset",
+    "bytes": 54122,
+    "mtime": "2026-12-09 14:55:44",
+    "sha256": "1a306a0623d8cdc068ddf783b29496f5e2dcd0170c44c3206193c2735468c096"
+   },
+   "scan": {
+    "Stinger_Approach": 7,
+    "Stinger_Whisper": 0,
+    "Stinger_Jumpscare": 0,
+    "Stinger_Death": 0,
+    "Wave Player": 1,
+    "Trigger Select (3)": 0,
+    "Trigger Select (6)": 0,
+    "RandomInt32": 0,
+    "On Play": 1,
+    "UE.Source.OnPlay": 2,
+    "MetaSoundSource": 3,
+    "InSurface": 0,
+    "InThreatState": 0,
+    "InIntensity": 0
+   },
+   "scan_error": null,
+   "builder_detail": "raw=(<Object '/Engine/Transient.MS_GN_Stinger_Approach_Builder_1' (0x00000000EEA71B80) Class 'MetaSoundSourceBuilder'>, <MetaSoundBuilderResult.SUCCEEDED: 0>) result=<MetaSoundBuilderResult.SUCCEEDED: 0>",
+   "inputs": [
+    "UE.Source.OnPlay"
+   ],
+   "inputs_detail": "raw=(<Array object at 0x0000000102CE2AB0>, <MetaSoundBuilderResult.SUCCEEDED: 0>)",
+   "input_types": {
+    "UE.Source.OnPlay": "Trigger"
+   },
+   "node_count": 5,
+   "node_count_detail": "PagedGraphs[0] of 1 page(s); nodes via nodes",
+   "document_api": {
+    "asset_loaded": true,
+    "has_get_document_const_access_ptr": false,
+    "dir_document_names": []
+   },
+   "census": {
+    "UE.Source.OnPlay": 1,
+    "UE.Source.OneShot.OnFinished": 1,
+    "UE.OutputFormat.Mono.Audio:0": 1,
+    "Wave Player": 1,
+    "Input": 1
+   },
+   "census_total": 5,
+   "census_detail": {
+    "route": "paged_graphs[1]",
+    "pages": [
+     {
+      "page": 0,
+      "total": 5,
+      "parsed": 5,
+      "failures": 0,
+      "first_failure": null,
+      "counts": {
+       "UE.Source.OnPlay": 1,
+       "UE.Source.OneShot.OnFinished": 1,
+       "UE.OutputFormat.Mono.Audio:0": 1,
+       "Wave Player": 1,
+       "Input": 1
+      }
+     }
+    ],
+    "sample_export": "(ID=4DC9D12949CB9A749B4279A2C61464E0,ClassID=79FD926848EC8C6AE66266934EDCC25A,Name=\"UE.Source.OnPlay\",Interface=(Inputs=((Name=\"UE.Source.OnPlay\",TypeName=\"Trigger\",VertexID=DC13176B76D7263C9A5AC6AF2436C9B4)),Outputs=((Name=\"UE.Source.OnPlay\",TypeName=\"Trigger\",VertexID=CC02F2799674D5DA72ABBEB51D1DC820)),Environment=),InputLiterals=,Configuration=None,ClassInterfaceOverride=None,Style=(Display=(Visibility=Visible,Locations=((BB4FD0C34A373B9BC88B28B5C6C4E8FB, (X=0.000000,Y=0.000000))),Comment=\"\","
+   },
+   "census_trustworthy": true,
+   "failures": [],
+   "node_check": "CENSUS exact (1 content nodes + allowed extras)",
+   "sha_matches_stage2": true,
+   "ok": true
+  },
+  "MS_GN_Stinger_Whisper": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Whisper",
+   "file": {
+    "exists": true,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger_Whisper.uasset",
+    "bytes": 54115,
+    "mtime": "2026-12-09 14:55:44",
+    "sha256": "dd14a7c2f070dff3f4ce955d2a9956b55fc99e7a6197d336fc36b3d3e369e71d"
+   },
+   "scan": {
+    "Stinger_Approach": 0,
+    "Stinger_Whisper": 7,
+    "Stinger_Jumpscare": 0,
+    "Stinger_Death": 0,
+    "Wave Player": 1,
+    "Trigger Select (3)": 0,
+    "Trigger Select (6)": 0,
+    "RandomInt32": 0,
+    "On Play": 1,
+    "UE.Source.OnPlay": 2,
+    "MetaSoundSource": 3,
+    "InSurface": 0,
+    "InThreatState": 0,
+    "InIntensity": 0
+   },
+   "scan_error": null,
+   "builder_detail": "raw=(<Object '/Engine/Transient.MS_GN_Stinger_Whisper_Builder_2' (0x00000000EEA72E40) Class 'MetaSoundSourceBuilder'>, <MetaSoundBuilderResult.SUCCEEDED: 0>) result=<MetaSoundBuilderResult.SUCCEEDED: 0>",
+   "inputs": [
+    "UE.Source.OnPlay"
+   ],
+   "inputs_detail": "raw=(<Array object at 0x0000000102CE2AB0>, <MetaSoundBuilderResult.SUCCEEDED: 0>)",
+   "input_types": {
+    "UE.Source.OnPlay": "Trigger"
+   },
+   "node_count": 5,
+   "node_count_detail": "PagedGraphs[0] of 1 page(s); nodes via nodes",
+   "document_api": {
+    "asset_loaded": true,
+    "has_get_document_const_access_ptr": false,
+    "dir_document_names": []
+   },
+   "census": {
+    "UE.Source.OnPlay": 1,
+    "UE.Source.OneShot.OnFinished": 1,
+    "UE.OutputFormat.Mono.Audio:0": 1,
+    "Wave Player": 1,
+    "Input": 1
+   },
+   "census_total": 5,
+   "census_detail": {
+    "route": "paged_graphs[1]",
+    "pages": [
+     {
+      "page": 0,
+      "total": 5,
+      "parsed": 5,
+      "failures": 0,
+      "first_failure": null,
+      "counts": {
+       "UE.Source.OnPlay": 1,
+       "UE.Source.OneShot.OnFinished": 1,
+       "UE.OutputFormat.Mono.Audio:0": 1,
+       "Wave Player": 1,
+       "Input": 1
+      }
+     }
+    ],
+    "sample_export": "(ID=D02200B841B390930C17F7942BDEC6B3,ClassID=EE44B269402402C27009D7BFF40CC7E5,Name=\"UE.Source.OnPlay\",Interface=(Inputs=((Name=\"UE.Source.OnPlay\",TypeName=\"Trigger\",VertexID=DC13176B76D7263C9A5AC6AF2436C9B4)),Outputs=((Name=\"UE.Source.OnPlay\",TypeName=\"Trigger\",VertexID=CC02F2799674D5DA72ABBEB51D1DC820)),Environment=),InputLiterals=,Configuration=None,ClassInterfaceOverride=None,Style=(Display=(Visibility=Visible,Locations=((EE41E87B4E21B53B2563C1B1FEC19058, (X=0.000000,Y=0.000000))),Comment=\"\","
+   },
+   "census_trustworthy": true,
+   "failures": [],
+   "node_check": "CENSUS exact (1 content nodes + allowed extras)",
+   "sha_matches_stage2": true,
+   "ok": true
+  },
+  "MS_GN_Stinger_Jumpscare": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Jumpscare",
+   "file": {
+    "exists": true,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger_Jumpscare.uasset",
+    "bytes": 54129,
+    "mtime": "2026-12-09 14:55:44",
+    "sha256": "da4f179d9d08bd09e7bae1716a0f445522c28d458513f865772a8b8a7f52e10b"
+   },
+   "scan": {
+    "Stinger_Approach": 0,
+    "Stinger_Whisper": 0,
+    "Stinger_Jumpscare": 7,
+    "Stinger_Death": 0,
+    "Wave Player": 1,
+    "Trigger Select (3)": 0,
+    "Trigger Select (6)": 0,
+    "RandomInt32": 0,
+    "On Play": 1,
+    "UE.Source.OnPlay": 2,
+    "MetaSoundSource": 3,
+    "InSurface": 0,
+    "InThreatState": 0,
+    "InIntensity": 0
+   },
+   "scan_error": null,
+   "builder_detail": "raw=(<Object '/Engine/Transient.MS_GN_Stinger_Jumpscare_Builder_3' (0x00000000EEA749C0) Class 'MetaSoundSourceBuilder'>, <MetaSoundBuilderResult.SUCCEEDED: 0>) result=<MetaSoundBuilderResult.SUCCEEDED: 0>",
+   "inputs": [
+    "UE.Source.OnPlay"
+   ],
+   "inputs_detail": "raw=(<Array object at 0x0000000102CE2AB0>, <MetaSoundBuilderResult.SUCCEEDED: 0>)",
+   "input_types": {
+    "UE.Source.OnPlay": "Trigger"
+   },
+   "node_count": 5,
+   "node_count_detail": "PagedGraphs[0] of 1 page(s); nodes via nodes",
+   "document_api": {
+    "asset_loaded": true,
+    "has_get_document_const_access_ptr": false,
+    "dir_document_names": []
+   },
+   "census": {
+    "UE.Source.OnPlay": 1,
+    "UE.Source.OneShot.OnFinished": 1,
+    "UE.OutputFormat.Mono.Audio:0": 1,
+    "Wave Player": 1,
+    "Input": 1
+   },
+   "census_total": 5,
+   "census_detail": {
+    "route": "paged_graphs[1]",
+    "pages": [
+     {
+      "page": 0,
+      "total": 5,
+      "parsed": 5,
+      "failures": 0,
+      "first_failure": null,
+      "counts": {
+       "UE.Source.OnPlay": 1,
+       "UE.Source.OneShot.OnFinished": 1,
+       "UE.OutputFormat.Mono.Audio:0": 1,
+       "Wave Player": 1,
+       "Input": 1
+      }
+     }
+    ],
+    "sample_export": "(ID=1EB5493341F584B8387DDF864D3F2BFE,ClassID=E29E4EA149EC432D8096D1A408EB5452,Name=\"UE.Source.OnPlay\",Interface=(Inputs=((Name=\"UE.Source.OnPlay\",TypeName=\"Trigger\",VertexID=DC13176B76D7263C9A5AC6AF2436C9B4)),Outputs=((Name=\"UE.Source.OnPlay\",TypeName=\"Trigger\",VertexID=CC02F2799674D5DA72ABBEB51D1DC820)),Environment=),InputLiterals=,Configuration=None,ClassInterfaceOverride=None,Style=(Display=(Visibility=Visible,Locations=((A0C998CE4EE0D778863DD8A6407093B2, (X=0.000000,Y=0.000000))),Comment=\"\","
+   },
+   "census_trustworthy": true,
+   "failures": [],
+   "node_check": "CENSUS exact (1 content nodes + allowed extras)",
+   "sha_matches_stage2": true,
+   "ok": true
+  },
+  "MS_GN_Stinger_Death": {
+   "path": "/Game/Audio/MetaSound/MS_GN_Stinger_Death",
+   "file": {
+    "exists": true,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger_Death.uasset",
+    "bytes": 54101,
+    "mtime": "2026-12-09 14:55:44",
+    "sha256": "1abf049d844c02f77de0b7690febc7f4f71448a87c19abe4f95f0842583bf69b"
+   },
+   "scan": {
+    "Stinger_Approach": 0,
+    "Stinger_Whisper": 0,
+    "Stinger_Jumpscare": 0,
+    "Stinger_Death": 7,
+    "Wave Player": 1,
+    "Trigger Select (3)": 0,
+    "Trigger Select (6)": 0,
+    "RandomInt32": 0,
+    "On Play": 1,
+    "UE.Source.OnPlay": 2,
+    "MetaSoundSource": 3,
+    "InSurface": 0,
+    "InThreatState": 0,
+    "InIntensity": 0
+   },
+   "scan_error": null,
+   "builder_detail": "raw=(<Object '/Engine/Transient.MS_GN_Stinger_Death_Builder_4' (0x00000000EEA73480) Class 'MetaSoundSourceBuilder'>, <MetaSoundBuilderResult.SUCCEEDED: 0>) result=<MetaSoundBuilderResult.SUCCEEDED: 0>",
+   "inputs": [
+    "UE.Source.OnPlay"
+   ],
+   "inputs_detail": "raw=(<Array object at 0x0000000102CE2AB0>, <MetaSoundBuilderResult.SUCCEEDED: 0>)",
+   "input_types": {
+    "UE.Source.OnPlay": "Trigger"
+   },
+   "node_count": 5,
+   "node_count_detail": "PagedGraphs[0] of 1 page(s); nodes via nodes",
+   "document_api": {
+    "asset_loaded": true,
+    "has_get_document_const_access_ptr": false,
+    "dir_document_names": []
+   },
+   "census": {
+    "UE.Source.OnPlay": 1,
+    "UE.Source.OneShot.OnFinished": 1,
+    "UE.OutputFormat.Mono.Audio:0": 1,
+    "Wave Player": 1,
+    "Input": 1
+   },
+   "census_total": 5,
+   "census_detail": {
+    "route": "paged_graphs[1]",
+    "pages": [
+     {
+      "page": 0,
+      "total": 5,
+      "parsed": 5,
+      "failures": 0,
+      "first_failure": null,
+      "counts": {
+       "UE.Source.OnPlay": 1,
+       "UE.Source.OneShot.OnFinished": 1,
+       "UE.OutputFormat.Mono.Audio:0": 1,
+       "Wave Player": 1,
+       "Input": 1
+      }
+     }
+    ],
+    "sample_export": "(ID=336C423D416D0BDDEED2AA95D7814AF2,ClassID=165B94EE4C17920A36B00998AC20B345,Name=\"UE.Source.OnPlay\",Interface=(Inputs=((Name=\"UE.Source.OnPlay\",TypeName=\"Trigger\",VertexID=DC13176B76D7263C9A5AC6AF2436C9B4)),Outputs=((Name=\"UE.Source.OnPlay\",TypeName=\"Trigger\",VertexID=CC02F2799674D5DA72ABBEB51D1DC820)),Environment=),InputLiterals=,Configuration=None,ClassInterfaceOverride=None,Style=(Display=(Visibility=Visible,Locations=((C7AB7E444606F81D206733AFB283B960, (X=0.000000,Y=0.000000))),Comment=\"\","
+   },
+   "census_trustworthy": true,
+   "failures": [],
+   "node_check": "CENSUS exact (1 content nodes + allowed extras)",
+   "sha_matches_stage2": true,
+   "ok": true
+  }
+ },
+ "legacy": {
+  "MS_GN_Stinger": {
+   "old": "MS_GN_Stinger",
+   "file": {
+    "exists": true,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger.uasset",
+    "bytes": 54069,
+    "mtime": "2026-12-06 19:58:08",
+    "sha256": "9f4e304d387b5572cc967f0b5165d89c334a96b38593b861b0b6b9758823eebe"
+   },
+   "legacy_name_file": {
+    "exists": false,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Stinger_LEGACY_w21.uasset"
+   },
+   "expected_sha256": "9f4e304d387b5572cc967f0b5165d89c334a96b38593b861b0b6b9758823eebe",
+   "sha_untouched": true,
+   "ok": true
+  },
+  "MS_GN_Whisper": {
+   "old": "MS_GN_Whisper",
+   "file": {
+    "exists": true,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Whisper.uasset",
+    "bytes": 54065,
+    "mtime": "2026-12-06 19:58:08",
+    "sha256": "9ea4228e6abab50581fe64cba9eb408315458d47048fd2d865fc6e52f06c95db"
+   },
+   "legacy_name_file": {
+    "exists": false,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Whisper_LEGACY_w21.uasset"
+   },
+   "expected_sha256": "9ea4228e6abab50581fe64cba9eb408315458d47048fd2d865fc6e52f06c95db",
+   "sha_untouched": true,
+   "ok": true
+  },
+  "MS_GN_Footstep_LEGACY_w21": {
+   "old": "MS_GN_Footstep",
+   "new": "MS_GN_Footstep_LEGACY_w21",
+   "new_file": {
+    "exists": true,
+    "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Footstep_LEGACY_w21.uasset",
+    "bytes": 54199,
+    "mtime": "2026-12-10 07:22:59",
+    "sha256": "a289779a4fafabddeb9965deb534ed46d0f3d13663923ce7598182a511e74922"
+   },
+   "ok": null,
+   "note": "recorded only: the old path carries the rebuilt live asset by design"
+  }
+ },
+ "problems": [],
+ "checks": [],
+ "probe": {
+  "has_MetaSoundBuilderSubsystem": true,
+  "has_MetaSoundEditorSubsystem": true,
+  "has_MetaSoundSource": true,
+  "has_MetaSoundBuilderResult": true,
+  "has_MetaSoundNodeHandle": true,
+  "has_MetaSoundBuilderNodeOutputHandle": true,
+  "has_MetaSoundBuilderNodeInputHandle": true,
+  "has_MetasoundFrontendClassName": true,
+  "has_MetaSoundFrontendLiteral": false,
+  "subsys_create_source_builder": true,
+  "subsys_create_int_meta_sound_literal": true,
+  "subsys_create_float_meta_sound_literal": true,
+  "subsys_create_object_meta_sound_literal": true,
+  "subsys_find_source_builder": true,
+  "subsys_connect_graph_input_node": false,
+  "editor_build_to_asset": true,
+  "editor_find_or_begin_building": true,
+  "editor_find_or_create_graph_input_metadata": true,
+  "editor_connect_graph_input_node": false
+ },
+ "stage_json": {
+  "stage1": "E:\\GNight\\_staging\\roadmap\\w21\\w21_ms_footstep.json",
+  "stage2": "E:\\GNight\\_staging\\roadmap\\w21\\w21_ms_stingers.json"
+ },
+ "roster": {
+  "ok": true,
+  "detail": "total=18 banks={'WetConcrete': 6, 'Gravel': 6, 'MetalGrate': 6} other Footstep_* ignored=['Footstep_StandingWater_01', 'Footstep_StandingWater_02', 'Footstep_StandingWater_03', 'Footstep_StandingWater_04', 'Footstep_StandingWater_05', 'Footstep_StandingWater_06']",
+  "waves": [
+   "Footstep_WetConcrete_01",
+   "Footstep_WetConcrete_02",
+   "Footstep_WetConcrete_03",
+   "Footstep_WetConcrete_04",
+   "Footstep_WetConcrete_05",
+   "Footstep_WetConcrete_06",
+   "Footstep_Gravel_01",
+   "Footstep_Gravel_02",
+   "Footstep_Gravel_03",
+   "Footstep_Gravel_04",
+   "Footstep_Gravel_05",
+   "Footstep_Gravel_06",
+   "Footstep_MetalGrate_01",
+   "Footstep_MetalGrate_02",
+   "Footstep_MetalGrate_03",
+   "Footstep_MetalGrate_04",
+   "Footstep_MetalGrate_05",
+   "Footstep_MetalGrate_06"
+  ]
+ },
+ "live": {
+  "MS_GN_Footstep": true,
+  "MS_GN_Stinger_Approach": true,
+  "MS_GN_Stinger_Whisper": true,
+  "MS_GN_Stinger_Jumpscare": true,
+  "MS_GN_Stinger_Death": true
+ },
+ "ambience": {
+  "now": {
+   "exists": true,
+   "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Ambience.uasset",
+   "bytes": 48394,
+   "mtime": "2026-12-06 19:58:08",
+   "sha256": "4ac30650bc9da5b2806889bb5ab3ff4f258fe3c01e0bcc056a092b1777625d80"
+  },
+  "stage2": {
+   "exists": true,
+   "path": "E:\\GNight\\Content\\Audio\\MetaSound\\MS_GN_Ambience.uasset",
+   "bytes": 48394,
+   "mtime": "2026-12-06 19:58:08",
+   "sha256": "4ac30650bc9da5b2806889bb5ab3ff4f258fe3c01e0bcc056a092b1777625d80"
+  },
+  "sha_unchanged": true
+ },
+ "verdict": {
+  "footstep_ok": true,
+  "stingers_ok": 4,
+  "legacy_ok": 2,
+  "problems": 0,
+  "ambience_sha_unchanged": true,
+  "node_checks": {
+   "MS_GN_Footstep": "CENSUS exact (42 content nodes + allowed extras)",
+   "MS_GN_Stinger_Approach": "CENSUS exact (1 content nodes + allowed extras)",
+   "MS_GN_Stinger_Whisper": "CENSUS exact (1 content nodes + allowed extras)",
+   "MS_GN_Stinger_Jumpscare": "CENSUS exact (1 content nodes + allowed extras)",
+   "MS_GN_Stinger_Death": "CENSUS exact (1 content nodes + allowed extras)"
+  },
+  "unverified_nodes": []
+ }
+}

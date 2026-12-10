@@ -1,0 +1,28 @@
+analyze: _staging/testrun_w21fix2_rhi.log.copy
+
+=== VERDICT (analyze) ===
+  file          : testrun_w21fix2_rhi.log.copy
+  lines         : 9903   [2026.12.10-06.29.44:784 .. 2026.12.10-06.30.42:671]
+  --- filter, as the engine received it ---
+    engine saw  : -unattended -nopause -nosplash -log -NoLiveCoding -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -ExecCmds="Automation RunTests GrandpaNight+NightWithG ...
+    engine used : 'GrandpaNight+NightWithGrandpa'
+  --- arithmetic (authoritative) ---
+    found       : 403
+    verdict     : 403   (Success 402 + Fail 1)
+    no verdict  : 0   (a 'Result={None}' line is a MISSING verdict)
+    MISSING     : 0
+    render      : 10   (0 under -nullrhi means ABSENT from the roster, not skipped)
+    roster      : 403 paths enumerated under the banner
+    found=N completed=403 missing=0
+  --- corroboration only (a marker can be flushed by a crash) ---
+    TEST COMPLETE: 1
+    Queue Empty  : 0
+    crash lines  : 0
+  STATE          : COMPLETE-FAILED
+
+  FAIL[1] COMPLETE but 1 test(s) FAILED. This is a real, finished, red run.
+  The failing test paths are listed by the caller, from the same copy.
+
+  FAILED TESTS:
+    [2026.12.10-06.30.36:931][618]LogAutomationController: Error: Test Completed. Result={Fail} Name={EscapeAndLoseGatesResolveAgainstRealLevels} Path={NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels}
+  EXITCODE 1

@@ -194,6 +194,11 @@
 // Chaos headers directly; PhysicalMaterial.h already does exactly that, so
 // there is no incremental cost here.)
 #include "PhysicalMaterials/PhysicalMaterial.h"
+// TFunctionRef, for the MetaSound start seam's per-call parameter writer (w21).
+// The parameter block differs per family, so the writer is a call-site lambda
+// rather than a struct on the signature — the design's StartMetaSoundOnVoice
+// shape (design_metasound.md §3.0).
+#include "Templates/Function.h"
 #include "GNAudioDirector.generated.h"
 
 class AActor;
@@ -364,9 +369,9 @@ enum class EGNMetaSoundFamily : uint8
 {
 	/** MS_GN_Footstep — InSurface / InThreatState / InIntensity. */
 	Footstep,
-	/** MS_GN_Whisper — InThreatState / InAggression. */
+	/** MS_GN_Stinger_Whisper — InThreatState / InAggression. */
 	Whisper,
-	/** MS_GN_Stinger — InVariant (optional override). */
+	/** MS_GN_Stinger_Jumpscare — InVariant (optional override). */
 	Stinger,
 	/** MS_GN_Ambience — InStormIntensity / InThreatTension. */
 	Ambience
@@ -855,9 +860,28 @@ public:
 	static float FootstepMetaSoundIntensity(bool bCrouched, bool bSprinting);
 
 	/**
-	 * The stinger clip -> MetaSound route (design_metasound.md §3.2: one asset
-	 * per stinger, plus the family fallback for the two ids that existed at
-	 * HEAD). Pure; a clip with no route keeps its loose-WAV play.
+	 * The footstep family's whole parameter block, from ONE step context and the
+	 * POST-PUDDLE surface. Pure, so the mapping has a test that needs no world,
+	 * no asset and no audio device (design_metasound.md §4.1 test 2).
+	 *
+	 * InSurface is the surface the graph selects its wave set from, so the puddle
+	 * substitution is applied HERE as well as in PlaySurfaceStep's gain/pool
+	 * path: a caller can pass the post-puddle surface (as PlaySurfaceStep does)
+	 * or the raw context surface, and either way a puddle step tells the graph
+	 * WetConcrete. That is what keeps a future caller from wiring a splash to the
+	 * gravel wave set, and it makes the substitution itself assertable instead of
+	 * something a test would have to repeat.
+	 */
+	static FGNMetaSoundParams MakeFootstepMetaSoundParams(const FGNStepContext& Context,
+		EGNSurface Surface, EGNThreatAudioState InThreatState);
+
+	/**
+	 * The stinger clip -> MetaSound route (design_metasound.md §3.2: ONE asset
+	 * per stinger). Pure; a clip with no route keeps its loose-WAV play, and a
+	 * ROUTED clip whose asset is missing falls through to that same loose-WAV
+	 * play rather than to a different stinger's family asset — w21 removed the
+	 * family second chance because §3.2 says not to keep a duplicated competing
+	 * asset, and a miss must not play another stinger's identity.
 	 */
 	static bool MetaSoundRouteForClip(FName ClipId, EGNMetaSoundFamily& OutFamily, FName& OutAssetName);
 
@@ -1597,53 +1621,86 @@ private:
 
 	APlayerController* ResolveLocalPlayerController() const;
 
-	// --- MetaSound seam (w19) ---
+	// --- MetaSound seam (w19; reshaped w21) ---
 
 	/**
-	 * Resolves, probes and caches one asset. Logs AT MOST ONE diagnostic line
-	 * per asset per epoch — a per-footstep parameter warning would be log spam
-	 * at 5 plays a second, which is why the state carries its own flag rather
-	 * than relying on the log category's verbosity.
+	 * LoadObject<USoundBase> on "/Game/Audio/MetaSound/<Family>.<Family>", cached
+	 * for the lifetime of the subsystem. Logs AT MOST ONE miss line per family —
+	 * this runs up to 5 times a second on the footstep path, and a per-call
+	 * diagnostic would be log spam rather than evidence (design_metasound.md
+	 * §3.0).
 	 *
-	 * @return the asset only when the family is usable; nullptr means the
-	 *         caller must take its loose-WAV branch, and that is the normal
-	 *         answer for a family whose graph has not been authored yet.
+	 * The class gate lives here too: anything under that path that is not a
+	 * MetaSoundSource (a SoundWave, a SoundCue, a redirector) is refused and
+	 * logged once, rather than handed parameter writes it has no graph for.
+	 *
+	 * @param Family the ASSET NAME, e.g. `MS_GN_Footstep`. The miss line reports
+	 *        the family display name when the asset belongs to one (so a footstep
+	 *        miss reads `family=Footstep`), and the asset name otherwise.
+	 * @return the asset, or nullptr when it is missing/forced-missing — and
+	 *         nullptr is the normal answer for a build whose cook excludes this
+	 *         directory (Config/DefaultGame.ini:190 at this HEAD), never an
+	 *         error.
+	 */
+	USoundBase* ResolveMetaSoundAsset(FName Family);
+
+	/**
+	 * Resolves the asset, then probes the graph's declared input names and
+	 * caches the answer. Logs at most one probe line per asset per epoch — the
+	 * present/missing split is the diagnostic the graph-authoring lane reads
+	 * back, and it must not repeat per footstep.
+	 *
+	 * @return the asset only when the family is usable; nullptr means the caller
+	 *         must take its loose-WAV branch, and that is the normal answer for
+	 *         a family whose graph has not been authored yet.
 	 */
 	USoundBase* GetUsableMetaSound(EGNMetaSoundFamily Family, FName AssetName);
 
 	/**
 	 * The StartClipOnVoice tail for a MetaSound source: same component lifecycle,
 	 * same gain carrier (ear-mode offset + player trim folded in), same
-	 * attenuation and role transform — but SetSound(Asset) + named parameters
-	 * BEFORE Play() instead of a procedural wave + QueueAudio. Parameters set
-	 * before Play are stored on the component's InstanceParameters and copied
-	 * into the start request (AudioComponent.cpp:932), so there is no one-frame
-	 * race; the same flow a Blueprint uses.
+	 * attenuation and role transform — but SetSound(Asset) + SetParams BEFORE
+	 * Play() instead of a procedural wave + QueueAudio. Parameters set before
+	 * Play are stored on the component's InstanceParameters and copied into the
+	 * start request (AudioComponent.cpp:932), so there is no one-frame race; the
+	 * same flow a Blueprint uses.
+	 *
+	 * SetParams is the call site's own writer (w21): the family decides which
+	 * names it sends, and the writer only writes the names the probe found the
+	 * graph declaring. Pitch is carried because §3.1 keeps FootstepPitchJitter on
+	 * the component — the design's signature block omits it while its own prose
+	 * requires SetPitchMultiplier.
 	 *
 	 * Voice.Wave is nulled by construction: PumpVoiceLoop guards on
 	 * `!Voice.bLooped || !Voice.Wave`, and a MetaSound voice is never looped
 	 * through the PCM pump.
 	 */
-	bool StartMetaSoundOnVoice(FGNDirectorVoice& Voice, USoundBase* Asset, EGNMetaSoundFamily Family,
-		const FGNMetaSoundParams& Params, float VolumeDb, float Pitch, bool bDry2D,
-		const FVector& WorldLocation, float FalloffCm, EGNVoiceRole Role);
+	bool StartMetaSoundOnVoice(FGNDirectorVoice& Voice, USoundBase* Asset, float VolumeDb, float Pitch,
+		bool bDry2D, const FVector& WorldLocation, float FalloffCm, EGNVoiceRole Role,
+		TFunctionRef<void(UAudioComponent&)> SetParams);
 
 	/**
 	 * Writes only the contract names the graph declared.
 	 *
-	 * Keyed by ASSET NAME, not family: the per-stinger assets (MS_GN_Stinger_*)
-	 * and their family assets (MS_GN_Whisper / MS_GN_Stinger) are probed
-	 * separately and can declare different inputs, so the present-name list of
-	 * the asset actually being played is the one that decides what is written.
+	 * Keyed by ASSET NAME, not family: the four per-stinger assets (and the
+	 * Footstep/Ambience family assets) are probed separately and can declare
+	 * different inputs, so the present-name list of the asset actually being
+	 * played is the one that decides what is written.
 	 */
 	void ApplyMetaSoundParams(UAudioComponent& Component, FName AssetName,
 		const FGNMetaSoundParams& Params);
 
 	/** Cached resolution/probe result for one asset name. Plain struct: names
-	 *  and flags, no UObject, so it needs no UPROPERTY sweep. */
+	 *  and flags, no UObject, so it needs no UPROPERTY sweep.
+	 *
+	 *  bResolveAttempted and bProbed are SEPARATE latches (w21): the load can
+	 *  succeed while the probe has not run yet, and a cached negative from either
+	 *  step must not re-log. They replace the single w19 bResolved flag, which
+	 *  could not express "loaded, not probed". */
 	struct FGNMetaSoundAssetState
 	{
-		bool bResolved = false;
+		bool bResolveAttempted = false;
+		bool bProbed = false;
 		bool bUsable = false;
 		bool bForcedMissing = false;
 		TArray<FName> PresentNames;

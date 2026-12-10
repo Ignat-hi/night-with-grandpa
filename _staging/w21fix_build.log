@@ -1,0 +1,9 @@
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" GrandpaNightEditor Win64 Development -Project=E:GNightNightWithGrandpa.uproject -WaitMutex
+Argument -Project=E:GNightNightWithGrandpa.uproject looks mangled by the shell: a drive path without separators (C:Foo...): the shell ate the backslashes; quote the path or use forward slashes
+Unhandled exception: Exception: Unable to find project file based on argument E:GNightNightWithGrandpa.uproject
+   at UnrealBuildTool.Utils.TryParseProjectFileArgument(CommandLineArguments Arguments, ILogger Logger, FileReference& ProjectFile, Boolean MarkArgumentAsUsed)
+   at UnrealBuildTool.UnrealBuildTool.Main(String[] ArgumentsArray)
+
+Result: Failed (OtherCompilationError)
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 387b

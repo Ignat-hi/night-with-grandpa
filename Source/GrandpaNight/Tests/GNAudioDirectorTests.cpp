@@ -1798,6 +1798,14 @@ bool FGNAudioSurfaceVariantTest::RunTest(const FString& Parameters)
 		const float SavedGate = Director->MinFootstepIntervalSeconds;
 		Director->MinFootstepIntervalSeconds = 0.0f;
 
+		// w21: the footstep MetaSound graph is authored and the graph is the
+		// shipping path (design section 3.1), so PlayFootstep queues no PCM and
+		// every size assertion below would read an empty set. This test's claim
+		// is about the seam's documented FALLBACK — the loose-WAV variant pools
+		// must still rotate six ways per surface — so force the family missing
+		// for the measurement and clear it at the end.
+		Director->ForceMetaSoundMissingForTesting(EGNMetaSoundFamily::Footstep, true);
+
 		TSet<int32> ObservedSizes;
 		int32 ForeignSizeObservations = 0;
 		int32 UnidentifiedObservations = 0;
@@ -1834,6 +1842,7 @@ bool FGNAudioSurfaceVariantTest::RunTest(const FString& Parameters)
 		}
 
 		Director->MinFootstepIntervalSeconds = SavedGate;
+		Director->ForceMetaSoundMissingForTesting(EGNMetaSoundFamily::Footstep, false);
 
 		TestEqual(FString::Printf(
 			TEXT("%s never queues a footstep clip belonging to another surface"), Entry.Prefix),
@@ -2148,8 +2157,9 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 		// perfectly. Requiring "loaded " picks the one line that carries the flag.
 		//
 		// The MetaSound path needs THREE needles for the same reason: "metasound"
-		// alone would accept the "metasound missing ... the loose-WAV path stays"
-		// line, so the mapped asset name and `usable=1` are both required.
+		// alone would accept the resolve-miss line (its tail reads "— falling
+		// back to Audio/Generated"), so the mapped asset name and `usable=1`
+		// are both required.
 		//
 		// Reads go through Num() and LineAt(), which take the capture's Mutex -
 		// the same discipline as FGNScopedLogCapture, and for the same reason.
@@ -4068,9 +4078,9 @@ bool FGNAudioMetaSoundContractTest::RunTest(const FString& Parameters)
 	{
 		{ EGNMetaSoundFamily::Footstep, TEXT("MS_GN_Footstep"),
 			{ TEXT("InSurface"), TEXT("InThreatState"), TEXT("InIntensity") } },
-		{ EGNMetaSoundFamily::Whisper, TEXT("MS_GN_Whisper"),
+		{ EGNMetaSoundFamily::Whisper, TEXT("MS_GN_Stinger_Whisper"),
 			{ TEXT("InThreatState"), TEXT("InAggression") } },
-		{ EGNMetaSoundFamily::Stinger, TEXT("MS_GN_Stinger"),
+		{ EGNMetaSoundFamily::Stinger, TEXT("MS_GN_Stinger_Jumpscare"),
 			{ TEXT("InVariant") } },
 		{ EGNMetaSoundFamily::Ambience, TEXT("MS_GN_Ambience"),
 			{ TEXT("InStormIntensity"), TEXT("InThreatTension") } },
@@ -4198,14 +4208,14 @@ bool FGNAudioMetaSoundPlaysTest::RunTest(const FString& Parameters)
 	const bool bPlayed = Director->PlayMetaSoundFamily(EGNMetaSoundFamily::Stinger, Params,
 		/*VolumeDb*/ 0.0f, /*Pitch*/ 1.0f, /*bDry2D*/ true, FVector::ZeroVector,
 		/*FalloffCm*/ 0.0f, EGNVoiceRole::Prop);
-	TestTrue(TEXT("PlayMetaSoundFamily(Stinger) plays: MS_GN_Stinger is a MetaSoundSource on disk and the "
-		"family is asset-gated"), bPlayed);
+	TestTrue(TEXT("PlayMetaSoundFamily(Stinger) plays: MS_GN_Stinger_Jumpscare is a MetaSoundSource on disk "
+		"and the family is asset-gated"), bPlayed);
 
 	// The probe's own record, and it is the line the W11 graph lane will read:
 	// present=[InVariant] missing=[] once the graph declares the input, and
 	// present=[] today.
 	const FString ProbeLine = ScopedCapture.WaitForLineContaining(
-		TEXT("metasound family=Stinger asset='MS_GN_Stinger'"));
+		TEXT("metasound family=Stinger asset='MS_GN_Stinger_Jumpscare'"));
 	TestFalse(TEXT("the probe logs one family line (its present/missing split is the whole diagnostic)"),
 		ProbeLine.IsEmpty());
 	if (!ProbeLine.IsEmpty())
@@ -4227,7 +4237,7 @@ bool FGNAudioMetaSoundPlaysTest::RunTest(const FString& Parameters)
 			break;
 		}
 	}
-	TestNotNull(TEXT("a component in the test world is playing MS_GN_Stinger"), Found);
+	TestNotNull(TEXT("a component in the test world is playing MS_GN_Stinger_Jumpscare"), Found);
 
 	// THE SAFE HALF: the graph declares none of its contract, so NOTHING may be
 	// written to it. A write to an undeclared name is silently dropped by the
@@ -4328,10 +4338,11 @@ bool FGNAudioMetaSoundFootstepFallbackTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// TODAY'S REAL STATE, simulated: MS_GN_Footstep is a zero-input passthrough,
-	// so the family probe refuses it. Forcing the missing flag proves the
-	// REFUSAL behaviour (the loose WAV must play), not merely that an asset
-	// happens to be absent.
+	// The refusal is FORCED here, not inherited: the authored MS_GN_Footstep
+	// declares the full contract (probe line `declared_by_graph=3 ... usable=1`),
+	// so the shipping path would take the MetaSound branch and queue no PCM.
+	// This test's claim is the FALLBACK, so it creates the refusal condition
+	// itself and proves the loose WAV plays when the family is refused.
 	Director->ForceMetaSoundMissingForTesting(EGNMetaSoundFamily::Footstep, true);
 
 	FGNStepContext Context;

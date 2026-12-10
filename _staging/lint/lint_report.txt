@@ -1,22 +1,22 @@
 Night with Grandpa - clang-tidy lint receipt
 ==============================================
-GeneratedUtc:   2026-12-09T21:23:28.3112297Z
+GeneratedUtc:   2026-12-10T06:34:26.4211158Z
 Verdict:        PASS
 ExitCode:       0
 Findings:       0
 OutOfScope:     0
 Scope:          E:\GNight\Source\GrandpaNight (only findings under this root gate)
 DbPath:         E:\GNight\_staging\lint\compile_commands.json
-DbTimestampUtc: 2026-12-09T21:20:47.8046158Z
+DbTimestampUtc: 2026-12-10T06:31:26.0978026Z
 SourceRoot:     E:\GNight\Source\GrandpaNight
 ConfigFile:     E:\GNight\.clang-tidy
 ClangTidy:      C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\Llvm\x64\bin\clang-tidy.exe
 ClangVersion:   LLVM version 19.1.5
 Runner:         run-clang-tidy (python C:\Program Files\Python313\python.exe)
 Jobs:           8
-SourceFiles:    76
-FilesLinted:    76
-ResponseFiles:  187
+SourceFiles:    77
+FilesLinted:    77
+ResponseFiles:  0
 RunnerExitCode: 0
 TimedOut:       False
 BrokenDb:       False
