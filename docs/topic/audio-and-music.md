@@ -636,19 +636,22 @@ long-music-one-shot ring stealing (V6). No new evidence for any of them was prod
    now registers **64 clips** (52 generated + 12 music), and `Content/Audio` holds **85**
    `.uasset` (52 SFX + 12 Music + 8 MetaSound + 9 Reverb + 4 Attenuation), measured 2026-12-09.
    The **MetaSound** four are no longer slated for deletion: **owner ruling #8 (2026-12-08) is
-   WIRE them per `_staging/roadmap/design_metasound.md`, not delete.** Measured state:
-   **8 assets** — the four original `MS_GN_{Footstep,Whisper,Stinger,Ambience}` are
-   **one-wave passthroughs with 0 graph inputs**, plus the four per-stinger graphs authored
-   2026-12-09 (`MS_GN_Stinger_{Approach,Whisper,Jumpscare,Death}`, E5 receipt:
-   `_staging/roadmap/w18/w18_wave_receipt.md:508-550`; the **footstep input contract was NOT
-   delivered**). The **C++ seam to play them is being written**: the working-tree
-   `GNAudioDirector.h` declares `PlayMetaSoundFamily`, the enum, the 8-slot/7-name contract and
-   the graph-declared-inputs gate — but at 18:38Z the `.cpp` still had **no
-   `PlayMetaSoundFamily` definition**, only a comment. **In flight, uncompiled.** ⛔ The
-   `DefaultGame.ini:173-178` cook exclusion (`/Game/Audio/MetaSound` deliberately not cooked)
-   stays until the graphs are wired. ⛔ And the "11 contract parameters" this file used to quote
-   was never in the plan: the plan defines **8 slots / 7 distinct names**
-   (`Research/audio_execution_plan.md:63-68`; `InThreatState` appears on two rows).
+   WIRE them per `_staging/roadmap/design_metasound.md`, not delete.** ✅ **DELIVERED
+   2026-12-10 (w21 + W12):** `MS_GN_Footstep` is a real graph (`UE.Source.OnPlay` + 3 user
+   inputs + 18 waves / 52 nodes, fresh-process verified); the C++ seam + 5
+   `GrandpaNight.MetaSound.*` tests are in and green (396/395/1 and 403/402/1); the cook
+   inclusion is `Config/DefaultGame.ini:209`; and both seam branches are proven in packaged
+   Development builds — A `usable=1` + 4 `metasound play`; B one-shot `missing … falling back`
+   + WAV `surface step` (`_staging/roadmap/w12/w12_release_receipt.md`). ⛔ Still owed: a human
+   listen. **Pre-delivery state, kept as history:** 8 assets — the four originals
+   `MS_GN_{Footstep,Whisper,Stinger,Ambience}` were **one-wave passthroughs with 0 graph
+   inputs**, plus the four per-stinger graphs authored 2026-12-09
+   (`MS_GN_Stinger_{Approach,Whisper,Jumpscare,Death}`, E5 receipt:
+   `_staging/roadmap/w18/w18_wave_receipt.md:508-550`). The C++ seam was in flight and
+   uncompiled at that reading, and the `DefaultGame.ini:173-178` cook exclusion stood until
+   W12. ⛔ And the "11 contract parameters" this file used to quote was never in the plan: the
+   plan defines **8 slots / 7 distinct names** (`Research/audio_execution_plan.md:63-68`;
+   `InThreatState` appears on two rows).
 2. ✅ ~~**Wire playback.**~~ **DONE — see §0.1.** The wiring exists and the engine emits beds,
    stingers and voice lines. **Nobody has listened**, so musical quality remains §3.2's open
    question and not a wiring one.

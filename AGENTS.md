@@ -228,7 +228,12 @@
 > `_ship\W18` (needs the w92 desktop-use automation); a PIE night resolving `Carousel_Running`
 > with the anchor live; the CS_03 eyes count (E3P shot one frame, not the 11 s cut); the
 > footstep MetaSound input contract (recorded NOT delivered); the loading-screen `Read` verdict
-> (captured, not judged). Receipts: `_staging/roadmap/w18/w18_wave_receipt.md` (927 lines,
+> (captured, not judged). ✅ **Since CLOSED, each measured elsewhere:** the packaged night (w19,
+> `_staging/roadmap/w19_packaged_night_receipt.md`); the carousel PIE night (w19,
+> `pie_carousel_result.json`); the CS_03 eyes count (w19, 43/43/44); the loading-screen `Read`
+> verdict (2026-12-10, PASS); the footstep MetaSound input contract (w21 graph + W12 packaged
+> branch A `declared_by_graph=3 present=[InSurface InThreatState InIntensity ] usable=1`).
+> Receipts: `_staging/roadmap/w18/w18_wave_receipt.md` (927 lines,
 > measured this session), ROADMAP §7.
 >
 > ---

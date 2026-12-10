@@ -107,8 +107,10 @@
 > **не сертифицирует текущее дерево** — он оставлен как история. Плюс GDD-правки (G-1 закрыт,
 > P1-3 HOOD). ✅ **G-3 (controls rebind + subtitle scale) тоже лёг в рабочее дерево 2026-12-08 (лейн
 > w-ui2; не компилировался и не рендерился — merged build+suite pending)** — правки легенды уже на
-> диске (`GNMenuWidgetTests.cpp:4735`, `:5031-5033`). Открыто/не построено: P2-10 MetaSound wiring
-> (ruled WIRE), V5.5 render gates и пересъёмка CS_03 (работа в редакторе).
+> диске (`GNMenuWidgetTests.cpp:4735`, `:5031-5033`). ✅ **ПРАВКА 2026-12-10: P2-10 MetaSound wiring
+> ЗАКРЫТ** — w21 (граф + seam + 5 тестов) и W12 (cook inclusion `Config/DefaultGame.ini:209`, обе
+> ветки seam доказаны в packaged Development-сборках, `_ship\W21` — текущий архив; CS_03 eyes
+> закрыт ещё w19: 43/43/44). Открыто: V5.5 render gates (HUD/CS_FINALE) и human listen.
 > Действующий статус — `docs/ROADMAP.md` §0/§2.
 >
 > **Документ переписан 2026-09-25 после полного аудита правдивости** (`Research/DOCS_TRUTH_AUDIT.md`).
@@ -593,7 +595,8 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
   из этого не импортировано ничего, в проекте ноль аудиоассетов» — устарело окончательно.**
   Пересчёт 30.09: `Content\Audio\` = **78** `.uasset` (`SFX` 49 + `Music` 12 + `Reverb` 9 +
   `MetaSound` 4 ⚠ **эти 4 — ОТРЫВАНЫ ОТ ПУТИ ВОСПРОИЗВЕДЕНИЯ: 0 из 11 параметров контракта, 1 из 6
-  волн шагов, 0 ссылок из C++, 0 ссылок из уровней** (ПРАВКА 2026-10-01, §6.8) + `Attenuation` 4),
+  волн шагов, 0 ссылок из C++, 0 ссылок из уровней** (ПРАВКА 2026-10-01, §6.8; ✅ **ПРАВКА
+  2026-12-10: больше не сироты — w21 подключил, W12 доказал в packaged-сборках**) + `Attenuation` 4),
   плюс зеркало `Content\Audio_Lossy\` = 61. Подробности — **§6**.
 - ✅ **44 голосовые линии на диске** (`Audio/Voice/*.wav`, `subtitles.json`) — RU+EN, стримятся
   с диска в `GNVoiceSubsystem` как 48 кГц/16-бит/моно PCM, **файлы никогда не импортируются
@@ -649,7 +652,7 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
   > **`Art` 479** — `Art/Park` 260 · `Art/LevelMats` 73 · `Art/PH_Props` 61 · `Art/Tower` 29 ·
   > `Art/Home` 19 · `Art/Factory` 11 · `Art/PH_Industrial` 10 · `Art/AC_*` 15 · `Art/Foliage` 1 ·
   > **`Audio` 78** (`SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 ⚠ **все 4 — сироты: вне пути
-  > воспроизведения**, ПРАВКА 2026-10-01, §6.8 + `Attenuation` 4) ·
+  > воспроизведения**, ПРАВКА 2026-10-01, §6.8; ✅ **2026-12-10: подключены** + `Attenuation` 4) ·
   > **`Audio_Lossy` 61** (зеркало) · **`GN_Character` 22** · **`GrandpaNight/Cutscenes` 3**.
   > 🚨 **ПЕРЕМЕРЕНО 2026-12-09 этой сессией (`os.walk`): 684** — `Art` 482 · `Audio` **85** ·
   > `Audio_Lossy` **64** · `GN_Character` **29** · `GrandpaNight` 7 (вкл. Cutscenes 3) ·
@@ -1033,7 +1036,7 @@ r35/h190, хотя существуют только для Деда, котор
 | 8 | **Провенанс `antag.png`** | ✅ **ПРАВКА 2026-12-08 — РЕШЕНО: ассет СГЕНЕРИРОВАН (AI), не фотография реального лица** (owner ruling #4, `_staging/roadmap/owner_rulings_2026-12-08.md`). Лицо шипится как есть; вопрос согласия/прав снят. ⚠ **Статус изменён, история сохранена:** прежняя запись читала «❌ блокер релиза… фотография узнаваемого частного лица без атрибуции» — это был вывод из отсутствия метаданных, а не измерение происхождения; владелец его опроверг. 2026-12-07 измерено, что последним файл писал Topaz Photo 1.6.0, что согласуется с генерацией/апскейлом | **Основание записано; блокер снят.** §7.4 закрыт |
 | 9 | **C++ собирается зелёным** | ✅ **ПРАВКА 2026-12-09 (w18, попытка 3): `Binaries/Win64/GrandpaNight-Win64-Shipping.exe` 191 000 064 Б, sha256 `a47b7fe9…e99f`, staged-копия в `_ship/W18` побайтово та же (оба sha256 посчитаны этой сессией)**; кук `_staging/w18_cook_w3.log:122` `cook EXITCODE=0`, `.utoc` 507 016 Б со всеми 4 картами (байт-скан этой сессии — по 1 попаданию на карту); смок `alive_after_60s=True`, `menu_lines=0`; ✅ **ночь через архив прогнана 2026-12-09** — «Ночь пережита» на `06:00`, ≈79.5 с/час ⇒ 480 с (`_staging/roadmap/w19_packaged_night_receipt.md`); ⛔ логирование Shipping выключено, поэтому `elapsed_s` и исходы погонь не наблюдаемы, и игрок стоял в обеих погонах. ✅ **Линт-гейт (перемерено этой сессией): `_staging/lint/lint_report.txt:3-22` — `GeneratedUtc 2026-12-09T11:44:31Z`, `Verdict: PASS`, `Findings: 0`, `OutOfScope: 0`, `SourceFiles: 73`, `FilesLinted: 73`, `ResponseFiles: 184`, `BrokenDb: False`, `ExitCode: 0`, clang-tidy 19.1.5.** Гейт `.buildfix/lint.ps1` — path-scoped + rsp-staleness + BROKEN-DB **exit 5**; 17:43-красный был сломанным инструментом (MSVC перезаписал общие `*.obj.rsp` под устаревшей DB), не кодом (`_staging/roadmap/lint_gate_fix_receipt.md`). Действующий Editor-билд на 5.9 зелёный: `_staging/w99_wave5_build3.log:60` `Result: Succeeded`. **История:** запись 2026-12-07 — 190 890 496 Б, sha256 `EF5596A4…4137`, `_ship\Roadmap` 395 файлов / 1 845 358 436 Б — WAYPOINT, superseded; до неё 190 835 712 Б (2026-12-06, старше HEAD); снимок 30.09 — `Result: Succeeded`, exe 180 350 976 Б, Editor DLL 2 452 480 Б | ⚠ ✅ **ПРАВКА 2026-12-07: «полный LTO» не просто недоказан — он `REFUTED`, но формулировка уточнена.** `/GL` **есть** на compile-линии проекта, `/LTCG` **есть** на link-линии; из persisted Shipping-link rsp (150 427 Б, 1 475 строк, **1 254 уникальных `.obj`**) `/LTCG` помечен на `:15` без пообъектных меток, и **74 объекта имеют выживший compile-rsp — все 74 несут `/GL`**; **1 180 engine-объектов UNKNOWN, а не «доказано без LTCG»**. Вывод: модуль проекта whole-program, **LTO не пересекает границу движка**, флаги — **`/Ox /Ot`** (`/O2` — 0 вхождений). ⛔ Старое «1 126 NON-LTCG / 35 LTCG» суммируется в отставленные **1 161** — снимок 2026-10-04; арифметикой не чинить (`_staging/roadmap/lto_count_receipt.md`). Все прежние размеры DLL retired: `700 416`/`701 440` → `1 007 616` → `1 946 624` → `2 075 648` → **`2 452 480`** |
 | 10 | **Управление забиндинено** | ✅ **ПРАВКА 2026-12-09 — ПЕРЕМЕРЕНО ЭТОЙ СЕССИЕЙ на рабочем дереве (`Source/GrandpaNight/Character/GNCharacter.cpp`, 3 044 строки): 11 actions · 15 `BindAction` · 18 mapping-записей.** Actions: `MakeAction` на **`:236-247`** (десять — Move, Look, Flashlight, Listen, Peek, Hide, **Interact**, Crouch, Sprint, Jump) плюс `MenuAction` на **`:343`** = **11**. Байнды: **15** `EIC->BindAction`, строки **`:996-1023`**. Раскладка: **8** вызовов `MapMoveKey` (`:288-295`, WASD + стрелки) + **10** прямых `IMC->MapKey` (`:308`, `:309`, `:310`, `:318`, `:323`, `:329`, `:330`, `:333`, `:337`, `:344`) = **18** записей. Легенда управления строится из **той же** таблицы, что и бинды: `AGNCharacter::ControlLegend()` — `:357`, таблица `:379-394`. **История:** запись 2026-12-07 читала «9 actions / 13 `BindAction`» (`:226-233`+`:318`, `:861-880`) — верно для HEAD `b0cb55e`, **устарело после волн w17/w18/w20** (добавлены `Interact`, `Peek`, `Hide`); снимок 30.09 — «8 actions / 11 `BindAction` / `:181-187` / `:633-645`»; ещё раньше — «7 / 10 / `:613` / `:619-628`». **Все три retired.** | ⚠ **Остаётся непроверенной доставка синтетических клавиш в PIE-вьюпорт** — бинды измерены в source, не нажатием. |
-| 11 | **Аудио в `Content/`** | ✅ **`Content/Audio/` = 78 аудиоассетов**, пересчитано 30.09: `SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 + `Attenuation` 4; зеркало `Content/Audio_Lossy/` — 61. Директор в PIE: `registry=61 clips` (это реестр **клипов**, не ассетов). ⚠ **ПРАВКА 2026-10-01: 4 MetaSound — СИРОТЫ:** 0 из 11 параметров контракта, 1 из 6 волн шагов, 0 ссылок из C++, 0 ссылок из уровней | — |
+| 11 | **Аудио в `Content/`** | ✅ **`Content/Audio/` = 78 аудиоассетов**, пересчитано 30.09: `SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 + `Attenuation` 4; зеркало `Content/Audio_Lossy/` — 61. Директор в PIE: `registry=61 clips` (это реестр **клипов**, не ассетов). ⚠ **ПРАВКА 2026-10-01 (история — ✅ 2026-12-10 подключены, §6.8): 4 MetaSound были СИРОТАМИ:** 0 из 11 параметров контракта, 1 из 6 волн шагов, 0 ссылок из C++, 0 ссылок из уровней | — |
 | 18 | **Голос: 44 линии воспроизводятся** | 🚧 **Пакет на диске и на пути воспроизведения — VoxCPM2, Apache-2.0**; 44/44 совпадают с `subtitles.json`, расхождений длительностей **ноль** | ⚠ **Переключатель языка RU/EN в движке `UNVERIFIED`** — прогон в PIE в логах не зафиксирован |
 | 12 | **PhysicsAsset** | ✅ **ПРАВКА 2026-12-09 (w18, E4): НОВЫЙ АССЕТ СОЗДАН И ПРОЧИТАН ОБРАТНО — 18 тел / 17 констрейнтов.** `Content/GN_Character/GN_Grandpa_v43_PhysicsAsset.uasset` — **32 699 Б** (2026-12-09 14:48), **в git (tracked)**, HEAD-блоб тоже 32 699 Б (проверено `git cat-file -s` этой сессией). Readback в свежем процессе: `[rebuild_physics_v3] READBACK PASS bodies=18 constraints=17 qap=18 nc=0 neck=present` (`_staging/roadmap/w18/logs/w18_e4_readback_20261209-095018Z.log.copy:2833`/`:2835`), `RESULT rc=0 READBACK-PASS` (`:2836`/`:2838`); применение — `_staging/roadmap/w18/w18_wave_receipt.md` §E4 (`ROSTER bodies=15 … APPLY … shaped=18 … VERIFY PASS bodies=18 constraints=17`). **История (снято):** ~~«Пока 2 тела (`pelvis`, `spine_03`), ассет 5 183 Б, `PreviewSkeletalMesh` = старый `GN_Grandpa`»~~ — это описание **старого** `GN_Grandpa_PhysicsAsset`, который не перегенерировался, и оно остаётся верным **только для него**; плюс ~~«ждёт editor-полосу»~~ — полоса прошла 2026-12-09. **Дизайн, по которому собран:** 18 тел (Plan B-C++, `UGNPhysicsAssetLibrary`, потому что `SkeletalBodySetups` — `UPROPERTY(instanced)` без editor-specifier и Python-канал 5.9 мёртв, `PhysicsAsset.h:212-213`), масштабная цепь **body scale = bone 1.0 × component 1.077722** (`_staging\roadmap\design_physicsasset.md` §2.2/§2.3). **unitsfix FBX:** `Art\GN_Grandpa_v43_unitsfix.fbx` 2 422 588 Б, sha256 `6adc7b5e…3fd0a` — ⛔ **и reimport НЕ нужен: проба опровергла премису** (root local scale = `(1,1,1)`, все 25 костей 1.0, `_staging/unitsfix_probe_before.json`; `_staging/roadmap/editor_wave_receipt.md` §Stage C). | ⛔ **Остаётся:** секции `[/Script/Engine.CollisionProfile]` в `DefaultEngine.ini` по-прежнему НЕТ (0 `+Profiles`) — и даже 18 идеальных тел не остановят игрока, потому что `CharacterMesh` = `QueryOnly` и игнорирует `Pawn`. Нужен профиль `GN_Endoskeleton` — это правка `Config/`, не ассета. |
 | 13 | **Меню: главное и настроек** | 🚧 ~~**ГЛАВНОЕ МЕНЮ И ЭКРАН HDR-КАЛИБРОВКИ СОБРАНЫ В C++ И ОТРЕНДЕРЕНЫ — но игрок не откроет второй.**~~ 🚨 **ПРАВКА 2026-10-01: «собраны и отрендерены» верно, а «доступны игроку» ложно, и это БЛИЖАЙШИЙ блокер.** ⛔ **ОТОЗВАНО 2026-12-07: «ноль вызывающих» и «ни одна строка меню» ЛОЖНЫ — экран ДОСТИЖИМ.** Вызывающий: `Source/GrandpaNight/GrandpaNightGameMode.cpp:893` `Menu->SetCalibrationWidgetClass(UGNNitCalibrationWidget::StaticClass());`; строка меню: `GNMenuWidget.cpp:3049` `AddRow(EGNMenuAction::NitsCalibration, EGNMenuRowBand::Secondary);`; диспатч: `GNMenuSystem.cpp:1240-1243` → `OpenNitsCalibration()`. 🚨 **ПРАВКА 2026-12-09: указатели перемерены этой сессией — прежние `:862`/`:2780`/`:1149-1152` уехали вниз на 30-300 строк после волн w17/w18/w20; это сдвиг, а не исчезновение.** Историческая (опровергнутая) запись: ~~экран калибровки достижим только из теста~~. 🚨 **ПРАВКА 2026-09-30: «❌ Не сделано, ни одного UMG-виджета» было устаревшим на сутки.** На диске: `GNMenuWidget.cpp/.h` (27 491 Б), `GNMenuSystem.cpp/.h` (61 935 Б), `GNMenuPlayerController.cpp/.h`, `GNNitCalibration.cpp/.h`. Тестов — **16** в группах `NightWithGrandpa.Menu` (9: `LaysOutTheCanvas`, `MainAndPausePagesHaveTheirRows`, `RendersPixels`, `RowCarriesItsOwnAction`, `SettingsRowsCarryValues`, `TextComesFromTheEnums`, `LaysOutTheCanvas`, + `Menu.Gate.*` 3) и `NightWithGrandpa.Calibration.Widget` (7, включая `RendersThePatch`), все `Result={Success}` в `_staging\testrun_pc.log`. **Три PNG получены и лежат на диске:** `Saved\shots\gn_menu_main.png` (27 976 Б), `Saved\shots\gn_settings.png` (21 520 Б), `Saved\shots\gn_calib_screen.png` (56 091 Б); первые двое продублированы в `Research\evidence\` для цитирования. Квитанция из лога: `gn_menu_main: 921600 opaque of 921600 px (100.0%), 4309 white`, `settings: 921600 opaque (100.0%), 3107 light pixels`, `calibration: 921600 opaque of 921600 px (100.0%), 130901 WHITE (14.2%). A 420x300 patch in 1280x720 is 13.7%` | ⚠ **Одна строка класса всё ещё молча отбрасывается, но причина сменилась:** `r.Lumen.HardwareRayTracing.LightingMode` **больше не закреплён в ini** — поиск по всем шести `Config\*.ini` даёт только комментарии, включая пометку об удалении на `DefaultEngine.ini:134`. То есть запись `0x03` от класса теперь должна проходить, и это **не проверено живьём** — `UNVERIFIED`. Итог по тумблерам **14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED** стоит пересчитать заново. ⚠ И `SkipResolutionLevel`-class ловушка остаётся: `r.Shadow.Virtual.ResolutionLevel=2` на `DefaultEngine.ini:408` — мёртвая строка |
@@ -1777,7 +1780,7 @@ Audio требует 2-канального выхода**, а **мультик�
 | **Музыка + stingers** | **12** мастеров ACE-Step 1.5 (MIT) | 48 кГц, **24 бит**, стерео | `Audio\Music\` |
 | **REAPER-мастера** | **4** фолда: 7.1 (8 ch), 5.1 (6 ch), 2.0 (2 ch), binaural (2 ch) — **все −4.00 dBTP** | 48 кГц, 16 бит | `Audio\Rendered\` |
 | Голос | **44 VoxCPM2 RU+EN** (43 рендера + 1 процедурный), стримятся с диска, в UE не импортируются | моно, 48 кГц, 16 бит | `Audio/Voice\` |
-| **В `Content/`** | 🚨 **78 аудиоассетов** — `SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 + `Attenuation` 4, плюс зеркало `Content\Audio_Lossy\` (ещё 61). Прежнее «61» считало только клипы, и это совпадало с `registry=61 clips`, из-за чего ассеты и клипы выглядели одним и тем же. ⚠ **ПРАВКА 2026-10-01: эти 4 MetaSound — СИРОТЫ:** 0 из 11 параметров контракта, 1 из 6 волн шагов, 0 ссылок из C++, 0 ссылок из уровней (§6.8) | — | `Content\Audio\` |
+| **В `Content/`** | 🚨 **78 аудиоассетов** — `SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 + `Attenuation` 4, плюс зеркало `Content\Audio_Lossy\` (ещё 61). Прежнее «61» считало только клипы, и это совпадало с `registry=61 clips`, из-за чего ассеты и клипы выглядели одним и тем же. ⚠ **ПРАВКА 2026-10-01 (история — ✅ 2026-12-10 подключены, §6.8): эти 4 MetaSound были СИРОТАМИ:** 0 из 11 параметров контракта, 1 из 6 волн шагов, 0 ссылок из C++, 0 ссылок из уровней (§6.8) | — | `Content\Audio\` |
 
 > ✅ **ПРАВКА 2026-09-29: две строки этого блока были неверны, обе в сторону «хуже, чем есть».**
 > 1. **«В `Content/` — 0» неверно.** Пересчёт каталога: `Content/Audio/SFX/` **49**,
@@ -1907,7 +1910,7 @@ Adjustment` на −60 dB сдвинул рендер на **−60.21 dB** в п
 > (`SFX_SOURCING_PLAN.md` §6). Основание — MIT-реестр в
 `music_generation_2026-09-28.md` §5.
 
-### 6.8 🚨 4 MetaSound существуют — и все четыре ОТРЫВАНЫ ОТ ПУТИ ВОСПРОИЗВЕДЕНИЯ
+### 6.8 🚨 4 MetaSound существуют — и все четыре ОТРЫВАНЫ ОТ ПУТИ ВОСПРОИЗВЕДЕНИЯ (✅ 2026-12-10: ПОДКЛЮЧЕНЫ — см. правку ниже)
 
 > **ПРАВКА 2026-10-01. Это опровергает прежнюю запись «ноль MetaSoundSource в проекте, Метасаунды
 > по плану не написаны» — она была неверна, а не устарела.**
@@ -1922,11 +1925,20 @@ Adjustment` на −60 dB сдвинул рендер на **−60.21 dB** в п
 | Ссылки из C++ | **ноль** |
 | Ссылки из уровней | **ноль** |
 
-⚠ **Почему это хуже, чем «файлов нет».** Отсутствующий файл не создаёт ложного впечатления, что
-работа идёт. Лежащий в `Content` ассет — создаёт. И `GNAudioDirector.h:29` **уже называет их
-«семействами MetaSound»**, что уводит следующего читателя ровно туда, куда надо увести: они не
-сидят на пути воспроизведения. **Формулировка «не написаны» неверна; верная — «написаны, не
-подключены».** `docs/topic/audio-and-music.md`, `known-false-claims.md`.
+✅ **ПРАВКА 2026-12-10 — таблица выше это замер 2026-10-01; с тех пор состояние изменилось.**
+w21 связал четыре семейства (`MS_GN_Footstep` = `UE.Source.OnPlay` + 3 входа + 18 волн / 52
+ноды, C++ seam + 5 `GrandpaNight.MetaSound.*` тестов); W12 добавил cook
+(`Config/DefaultGame.ini:209`) и доказал обе ветки в packaged Development-сборках — A
+`usable=1` + 4 `metasound play`, B `missing … falling back` + WAV `surface step`
+(`_staging/roadmap/w12/w12_release_receipt.md`). ⛔ Остаётся: human listen.
+
+⚠ **Почему это было хуже, чем «файлов нет» (на момент замера 2026-10-01).** Отсутствующий файл не
+создаёт ложного впечатления, что работа идёт; лежащий в `Content` ассет — создаёт. И
+`GNAudioDirector.h:29` **уже называл их «семействами MetaSound»**, что уводило читателя туда,
+куда надо увести: они не сидели на пути воспроизведения. **Формулировка «не написаны» была
+неверна; верная для того замера — «написаны, не подключены».** ✅ **С 2026-12-10 они подключены
+(w21 + W12, правка выше); этот абзац — история.** `docs/topic/audio-and-music.md`,
+`known-false-claims.md`.
 
 ### ⛔ Остатки, которые реестр открыл (и что с ними стало)
 
