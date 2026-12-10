@@ -2,6 +2,7 @@
 
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
+#include "GameFramework/PlayerController.h"   // WasInputKeyJustPressed, GetFirstPlayerController
 #include "Kismet/GameplayStatics.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -598,6 +599,22 @@ void AGNCutsceneEndpoint::Tick(float DeltaSeconds)
 		return;
 	}
 
+	// THE EXPLICIT SKIP'S INPUT PATH. Polled BEFORE the mirror so a keypress is
+	// honoured on the frame it arrives rather than after one more event window.
+	// The grace is measured on the WORLD clock (see PlaybackStartWorldSeconds):
+	// the same Enter that activated the focused PLAY row can still be "just
+	// pressed" on the tick the auto-cue starts the cutscene, and the sequence
+	// clock is not a substitute because it can sit at zero.
+	const UWorld* const TickWorld = GetWorld();
+	const double SecondsSinceStart = TickWorld
+		? TickWorld->GetTimeSeconds() - PlaybackStartWorldSeconds
+		: 0.0;
+	if (IsSkipInputLive(SecondsSinceStart) && IsSkipKeyJustPressed())
+	{
+		SkipCutscene();
+		return;
+	}
+
 	ULevelSequencePlayer* const Player = Cast<ULevelSequencePlayer>(SequencePlayer);
 	if (Player == nullptr)
 	{
@@ -926,6 +943,9 @@ bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
 		GM->StageThreatForCutscene(CutsceneName);
 	}
 
+	// The skip grace starts when playback was CONFIRMED, not when it was
+	// requested - a refused play must not arm a skip for the next one.
+	PlaybackStartWorldSeconds = World->GetTimeSeconds();
 	bPlaying = true;
 	return true;
 }
@@ -958,6 +978,81 @@ bool AGNCutsceneEndpoint::StopCutscene()
 	DestroySequenceActor();
 	bPlaying = false;
 	return true;
+}
+
+FKey AGNCutsceneEndpoint::SkipKey()
+{
+	// Enter, and the header states why: unbound in the pawn's mapping context
+	// (GNCharacter.cpp:288-344), so the skip cannot double as a gameplay verb.
+	return EKeys::Enter;
+}
+
+bool AGNCutsceneEndpoint::IsSkipInputLive(double SecondsSincePlaybackStart)
+{
+	// >=, so the exact boundary is live and a test can pin one side of it. A
+	// negative value (teardown, a stale clock) is not live.
+	return SecondsSincePlaybackStart >= static_cast<double>(SkipInputGraceSeconds);
+}
+
+bool AGNCutsceneEndpoint::IsSkipKeyJustPressed() const
+{
+	// The FIRST local controller: this is a single-player game, and the receiver
+	// locks move/look on the same one (GNCutsceneReceiver.cpp:697-718).
+	const UWorld* const World = GetWorld();
+	const APlayerController* const PC = World ? World->GetFirstPlayerController() : nullptr;
+	return PC != nullptr && PC->WasInputKeyJustPressed(SkipKey());
+}
+
+bool AGNCutsceneEndpoint::SkipCutscene()
+{
+	// Refused, not silent: a caller that asked to skip nothing gets an answer
+	// and a line a log can show. Verbose because a player holding Enter after a
+	// cutscene has already ended would otherwise write a Warning every frame.
+	if (!bPlaying)
+	{
+		UE_LOG(LogGNLog, Verbose,
+			TEXT("[GNLog] cutscene endpoint SKIP skipped=0 reason=not-playing"));
+		return false;
+	}
+
+	// MEASURE BEFORE STOPPING. Player->Stop() resets the sequence clock, so a
+	// skip line that read the time afterwards would report 0.000 for every skip.
+	double AtSeconds = 0.0;
+	if (const ULevelSequencePlayer* const Player = Cast<ULevelSequencePlayer>(SequencePlayer))
+	{
+		AtSeconds = Player->GetCurrentTime().AsSeconds();
+	}
+	const int32 MirroredBefore = MirroredEventCount;
+
+	// THE INPUT LOCK FIRST, through the receiver's own idempotent path. This is
+	// the call the authored GN_InputFree key reaches; without it a skip before
+	// the last key leaves SetIgnoreMoveInput/SetIgnoreLookInput stacked and the
+	// player cannot move for the rest of the night - the soft-lock this method's
+	// contract exists to make impossible. The guard in SetPlayerInputLocked makes
+	// the already-free case a no-op.
+	int32 InputLockedAfter = -1;   // -1 = no receiver, so nothing to report
+	if (UGNCutsceneReceiver* const CutsceneReceiver = Cast<UGNCutsceneReceiver>(Receiver))
+	{
+		CutsceneReceiver->SetPlayerInputLocked(false);
+		InputLockedAfter = CutsceneReceiver->IsPlayerInputLocked() ? 1 : 0;
+	}
+
+	// THE ENDPOINT'S OWN FINISH PATH, in one call. StopCutscene() releases the
+	// staged hold (the CS_03 containment must not outlive the cut), stops the
+	// player, destroys the engine-spawned ALevelSequenceActor and clears
+	// bPlaying - the same four things the natural FINISHED branch does in Tick.
+	const bool bStopped = StopCutscene();
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] cutscene endpoint SKIPPED cutscene='%s' at=%.3fs mirrored_events=%d input_locked_after=%d stopped=%d key=%s"),
+		*ActiveCutsceneName.ToString(), AtSeconds, MirroredBefore,
+		InputLockedAfter, bStopped ? 1 : 0, *SkipKey().ToString());
+
+	if (bStopped)
+	{
+		++SkipCount;
+	}
+	return bStopped;
 }
 
 void AGNCutsceneEndpoint::LogPlaybackPlan(const FString& Path, int32 EventKeys, int32 EngineBound) const

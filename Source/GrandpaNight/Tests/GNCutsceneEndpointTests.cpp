@@ -2078,4 +2078,281 @@ bool FGNReleasingRestoresWanderTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// ===========================================================================
+// 12. THE EXPLICIT SKIP  (ROADMAP P1-3's second half)
+// ===========================================================================
+//
+// The skip has to be a REAL way out of a playing cutscene that cannot soft-lock
+// the night. Three properties are pinned here, in the order they can go wrong:
+//
+//   1. the key is Enter and NOT one the pawn binds - a skip on Space would make
+//      the player jump on the way out, and a skip on Esc would open the menu;
+//   2. the input has a grace window - the same Enter that activates the focused
+//      PLAY button is still "just pressed" on the tick the auto-cue starts the
+//      cutscene (SButton's Slate "Accept" action), so an ungraced skip would
+//      throw away the intro the player just asked to see;
+//   3. SkipCutscene() stops a LIVE playback through the endpoint's own stop
+//      path, counts once, refuses a second time, and leaves the identity of the
+//      skipped cutscene on the endpoint.
+//
+// ⛔ WHAT IS NOT COVERED HERE, stated so a green run is not read as more: the
+// key -> Tick link. A synthesized world has no key state, so "pressing Enter
+// during a cutscene writes the SKIPPED line" is a PIE receipt. The exact line
+// to grep is `cutscene endpoint SKIPPED ... key=Enter` with `at=` strictly
+// between 0.5 and the cutscene's length, and `listened` by a human, not by an
+// assertion.
+//
+// SABOTAGE RECIPES - RECORDED, NOT EXECUTED. This lane ran no build, so none of
+// these has been carried out; each names the one edit that must turn exactly one
+// test red, and the expected red text.
+//
+//   S1  GNCutsceneEndpoint.cpp, SkipKey(): `return EKeys::Enter;` -> `return
+//       EKeys::SpaceBar;`
+//       Expected: SkipKeyIsNotAGameplayVerb red on "the skip key is Enter" AND
+//       on "the skip key is not 'SpaceBar', which GNIA_Jump (jump) binds" -
+//       the second is the conflict check doing its job, because Space IS a
+//       gameplay verb. GraceWindow must stay GREEN (it never reads the key).
+//
+//   S2  GNCutsceneEndpoint.cpp, IsSkipInputLive(): body -> `return true;`
+//       Expected: SkipInputHasAGraceWindow red on the three "not live" cases
+//       (0.0, 1/60, grace - 0.001, negative). The two "live" cases still pass,
+//       which is why the test asserts BOTH sides.
+//
+//   S3a GNCutsceneEndpoint.cpp, SkipCutscene(): insert `return false;` as the
+//       first statement.
+//       Expected: SkipStopsThePlaybackAndCannotSkipTwice red on "SkipCutscene
+//       reports that it stopped a playing cutscene" and on
+//       "the skip is counted exactly once" (SkipCount stays 0). The
+//       IsPlaying()==false assertion still passes here - which is exactly why
+//       the return value and the counter are asserted, not only the state.
+//
+//   S3b GNCutsceneEndpoint.cpp, SkipCutscene(): replace the `StopCutscene()`
+//       call with `Cast<ULevelSequencePlayer>(SequencePlayer)->Stop();` and
+//       return true unconditionally.
+//       Expected: "the endpoint no longer reports itself playing" red
+//       (bPlaying is still true), and the second skip's "a second skip refuses"
+//       red - it returns true again. This is the soft-lock-adjacent sabotage:
+//       it proves the test reads the ENDPOINT's state, not just the player's.
+//
+//   S3c GNCutsceneEndpoint.cpp, SkipCutscene(): delete `++SkipCount;`.
+//       Expected: only "the skip is counted exactly once" red (0 vs 1). Every
+//       other assertion stays green - the counter is the sole witness that a
+//       skip happened, which is why a receipt may not quote SkipCount without
+//       this recipe.
+namespace GNCutsceneSkipTestsPrivate
+{
+	/** The skip's measured line, for the receipt. */
+	static const TCHAR* SkipLogToken = TEXT("cutscene endpoint SKIPPED");
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCutsceneSkipKeyIsSafe,
+	"NightWithGrandpa.Cutscene.SkipKeyIsNotAGameplayVerb",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNCutsceneSkipKeyIsSafe::RunTest(const FString& Parameters)
+{
+	const FKey Key = AGNCutsceneEndpoint::SkipKey();
+	TestTrue(TEXT("the skip key is a real key"), Key.IsValid());
+	TestTrue(TEXT("the skip key is Enter - the conventional 'continue', and unbound in the pawn"),
+		Key == EKeys::Enter);
+
+	// THE CONFLICT CHECK, over the pawn's real binding table. AGNCharacter::
+	// ControlLegend() is the table the MapKey calls in the constructor are
+	// written beside and the controls-legend test already compares it against
+	// the mapping context, so this reads the keys the player actually has.
+	const TArray<FGNControlLegendRow>& Legend = AGNCharacter::ControlLegend();
+	TestTrue(FString::Printf(
+			TEXT("the pawn's binding table is present to compare against (found %d rows) - "
+				 "an empty table would make the loop below vacuous"), Legend.Num()),
+		Legend.Num() > 0);
+
+	int32 Compared = 0;
+	for (const FGNControlLegendRow& Row : Legend)
+	{
+		for (const FKey& Bound : Row.MappedKeys)
+		{
+			++Compared;
+			TestFalse(FString::Printf(
+					TEXT("the skip key is not '%s', which %s (%s) binds"),
+					*Bound.ToString(), *Row.ActionName.ToString(), *Row.VerbEn),
+				Key == Bound);
+		}
+	}
+	TestTrue(FString::Printf(
+			TEXT("the conflict check actually ran over real keys (compared %d)"), Compared),
+		Compared >= 10);
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCutsceneSkipGrace,
+	"NightWithGrandpa.Cutscene.SkipInputHasAGraceWindow",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNCutsceneSkipGrace::RunTest(const FString& Parameters)
+{
+	using Endpoint = AGNCutsceneEndpoint;
+
+	TestTrue(TEXT("the grace is a positive duration - zero would be the no-grace build"),
+		Endpoint::SkipInputGraceSeconds > 0.0f);
+
+	const double Grace = static_cast<double>(Endpoint::SkipInputGraceSeconds);
+	TestFalse(TEXT("the skip key is not live at the instant playback starts"),
+		Endpoint::IsSkipInputLive(0.0));
+	TestFalse(TEXT("nor one 60 Hz frame in"),
+		Endpoint::IsSkipInputLive(1.0 / 60.0));
+	TestFalse(TEXT("nor just under the grace"),
+		Endpoint::IsSkipInputLive(Grace - 0.001));
+	TestTrue(TEXT("it is live exactly at the grace"),
+		Endpoint::IsSkipInputLive(Grace));
+	TestTrue(TEXT("and live well past it"),
+		Endpoint::IsSkipInputLive(4.0));
+	TestFalse(TEXT("a negative elapsed time (stale clock, teardown) is not live"),
+		Endpoint::IsSkipInputLive(-1.0));
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCutsceneSkipStopsPlayback,
+	"NightWithGrandpa.Cutscene.SkipStopsThePlaybackAndCannotSkipTwice",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNCutsceneSkipStopsPlayback::RunTest(const FString& Parameters)
+{
+	if (GEngine == nullptr)
+	{
+		AddError(TEXT("no GEngine, so no world can be created and this proves nothing"));
+		return false;
+	}
+
+	const FName WorldName = MakeUniqueObjectName(
+		nullptr, UWorld::StaticClass(), NAME_None, EUniqueObjectNameOptions::GloballyUnique);
+	UWorld* const World = UWorld::CreateWorld(EWorldType::Game, false, WorldName,
+		GetTransientPackage());
+	if (World == nullptr)
+	{
+		AddError(TEXT("UWorld::CreateWorld refused"));
+		return false;
+	}
+	World->AddToRoot();
+	FWorldContext* const Context = &GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context->SetCurrentWorld(World);
+
+	// The same GameInstance + begun-play fixture FGNCutsceneActuallyPlays proved
+	// necessary: without a GameInstance Play() succeeds but the player never
+	// advances (Actor.cpp PostActorConstruction / the sequence player's world
+	// tick). Transcribed rather than shared so an edit to that test cannot
+	// silently weaken this one.
+	UGameInstance* const GameInstance = NewObject<UGameInstance>(GEngine);
+	if (!TestNotNull(TEXT("a game instance exists for the world to route ticks through"),
+			GameInstance))
+	{
+		World->DestroyWorld(false);
+		GEngine->DestroyWorldContext(World);
+		World->RemoveFromRoot();
+		return false;
+	}
+	GameInstance->AddToRoot();
+	GameInstance->Init();
+	Context->OwningGameInstance = GameInstance;
+	World->SetGameInstance(GameInstance);
+
+	World->InitializeActorsForPlay(FURL());
+	World->SetBegunPlay(true);
+
+	struct FWorldCleanup
+	{
+		UWorld* World = nullptr;
+		UGameInstance* OwningGameInstance = nullptr;
+		~FWorldCleanup()
+		{
+			if (World == nullptr)
+			{
+				return;
+			}
+			if (OwningGameInstance != nullptr)
+			{
+				OwningGameInstance->Shutdown();
+			}
+			if (World->AreActorsInitialized())
+			{
+				World->EndPlay(EEndPlayReason::LevelTransition);
+			}
+			if (GEngine != nullptr)
+			{
+				GEngine->ShutdownWorldNetDriver(World);
+			}
+			World->DestroyWorld(false);
+			World->SetPhysicsScene(nullptr);
+			if (GEngine != nullptr)
+			{
+				GEngine->DestroyWorldContext(World);
+			}
+			World->RemoveFromRoot();
+			if (OwningGameInstance != nullptr)
+			{
+				OwningGameInstance->RemoveFromRoot();
+			}
+		}
+	} Cleanup;
+	Cleanup.World = World;
+	Cleanup.OwningGameInstance = GameInstance;
+
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride =
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AGNCutsceneEndpoint* const Endpoint =
+		World->SpawnActor<AGNCutsceneEndpoint>(AGNCutsceneEndpoint::StaticClass(),
+			FTransform::Identity);
+	if (!TestNotNull(TEXT("the endpoint spawns"), Endpoint))
+	{
+		return false;
+	}
+
+	// The product gate is a menu state a headless run never reaches - the same
+	// switch FGNCutsceneActuallyPlays flips.
+	Endpoint->bAutoCueOnMenuClose = false;
+
+	const FName Cutscene(TEXT("CS_01_Gate"));
+	const bool bStarted = Endpoint->PlayCutsceneByName(Cutscene);
+	if (!bStarted)
+	{
+		AddError(FString::Printf(
+			TEXT("PlayCutsceneByName('CS_01_Gate') refused, reason='%s'"),
+			Endpoint->LastRefusalReason.IsEmpty()
+				? TEXT("<empty>") : *Endpoint->LastRefusalReason));
+		return false;
+	}
+
+	TestTrue(TEXT("the cutscene is playing before the skip"), Endpoint->IsPlaying());
+	TestEqual(TEXT("nothing has been skipped yet"), Endpoint->SkipCount, 0);
+
+	// THE SKIP, on a LIVE playback. This is the load-bearing assertion: the
+	// method has to stop the real sequence player AND clear the endpoint's own
+	// state, not merely report success.
+	TestTrue(TEXT("SkipCutscene reports that it stopped a playing cutscene"),
+		Endpoint->SkipCutscene());
+	TestFalse(TEXT("and the endpoint no longer reports itself playing"),
+		Endpoint->IsPlaying());
+	TestEqual(TEXT("the skip is counted exactly once"), Endpoint->SkipCount, 1);
+	TestEqual(TEXT("the skipped cutscene's name is still the one that was playing"),
+		Endpoint->ActiveCutsceneName, Cutscene);
+
+	// A SECOND skip has nothing to stop. It must refuse AND not move the
+	// counter - a counter that incremented on a refusal would make every receipt
+	// that quotes it a lie.
+	TestFalse(TEXT("a second skip refuses because nothing is playing"),
+		Endpoint->SkipCutscene());
+	TestEqual(TEXT("a refused skip does not increment the counter"), Endpoint->SkipCount, 1);
+
+	AddInfo(FString::Printf(
+		TEXT("skip: skip_count=%d playing_after=%d log_token='%s' (grep the PIE log for "
+			 "`%s ... key=Enter` to close the key -> Tick link this fixture cannot reach)"),
+		Endpoint->SkipCount, Endpoint->IsPlaying() ? 1 : 0,
+		GNCutsceneSkipTestsPrivate::SkipLogToken,
+		GNCutsceneSkipTestsPrivate::SkipLogToken));
+
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

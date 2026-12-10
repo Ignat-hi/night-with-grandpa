@@ -63,6 +63,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InputCoreTypes.h"   // FKey, for SkipKey() - InputCore is a PUBLIC dep (Build.cs:17)
 #include "GameFramework/Actor.h"
 #include "GNCutsceneEndpoint.generated.h"
 
@@ -176,9 +177,92 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Cutscene|Endpoint")
 	bool StopCutscene();
 
+	/**
+	 * Ends a PLAYING cutscene early, through the endpoint's own stop path.
+	 *
+	 * ⛔ WHY THE STOP PATH AND NOT A RAW Player->Stop() - this is the soft-lock
+	 * question the skip exists inside. A cutscene's only C++ night state is
+	 * (a) the input lock its frame-0 GN_InputLocked key takes and (b) the CS_03
+	 * staged hold. Stopping the player alone would leave both: the player unable
+	 * to move for the rest of the night and the antagonist pinned at the mark.
+	 * So this calls SetPlayerInputLocked(false) on the receiver - the SAME call
+	 * the authored GN_InputFree key reaches (GNCutsceneReceiver.cpp:626-643) -
+	 * and then StopCutscene(), which releases the staged hold, stops the player,
+	 * destroys the engine-spawned sequence actor and clears bPlaying
+	 * (GNCutsceneEndpoint.cpp:933-961).
+	 *
+	 * The Blueprint-only flags (GN_Dawn / GN_ScareArmed / GN_ChaseArmed /
+	 * GN_CarouselTurning) have no C++ target (GNCutsceneReceiver.cpp:646-668),
+	 * so a skip that passes over one changes no C++ state; the voice lines and
+	 * stingers it passes over are audio, not state. That is why stopping here is
+	 * safe and a raw Stop() would not be.
+	 *
+	 * Refuses (false, one Verbose line) when nothing is playing, so a caller
+	 * never has to ask first - the same contract StopCutscene has.
+	 *
+	 * Logs ONE measured Log line carrying the playback second the skip happened
+	 * at, the mirrored-event count, the key that asked and the input-lock state
+	 * AFTER the release.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Cutscene|Endpoint")
+	bool SkipCutscene();
+
 	/** True between a successful PlayCutsceneByName and the player's OnFinished. */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Cutscene|Endpoint")
 	bool IsPlaying() const { return bPlaying; }
+
+	/**
+	 * The key that asks a playing cutscene to end: ENTER.
+	 *
+	 * A SEAM, not a convenience. The test asserts BOTH that it is Enter and that
+	 * it is not one of the pawn's bound keys (AGNCharacter::ControlLegend()), so
+	 * a skip can never fire a gameplay verb on its way out. Enter is unbound in
+	 * the pawn's mapping context (GNCharacter.cpp:288-344), so the skip costs no
+	 * InputAction asset and no mapping-context edit - which is the reason the key
+	 * is read here instead of added as an action: the mapping context belongs to
+	 * the pawn, not to this class.
+	 *
+	 * ⛔ IT IS POLLED, NOT AN INPUT ACTION, and the poll is the engine's own:
+	 * APlayerController::WasInputKeyJustPressed (PlayerController.h:1606) reads
+	 * the same key state the action system consumes, consumes nothing, and keeps
+	 * working while the receiver holds SetIgnoreMoveInput / SetIgnoreLookInput
+	 * (Controller.h:360/:375) - those ignore MOVE and LOOK input, not key events.
+	 */
+	static FKey SkipKey();
+
+	/**
+	 * How long a playback must be live before the skip KEY is accepted.
+	 *
+	 * ⛔ NOT POLITENESS. The main menu's rows are SButtons, and SButton treats
+	 * Slate's "Accept" navigation action - Enter - as a click
+	 * (Slate/Private/Widgets/Input/SButton.cpp:293-296, via
+	 * FSlateApplication::GetNavigationActionFromKey). A player who starts the
+	 * night by pressing Enter on the focused PLAY row can therefore still have
+	 * that key "just pressed" on the tick the auto-cue starts the cutscene, and a
+	 * skip with no grace would throw away the intro the player just asked to see.
+	 * 0.5 s is many frames at any frame rate this game runs at and short enough
+	 * that a deliberate skip is not felt as a delay.
+	 *
+	 * The grace gates the INPUT only. SkipCutscene() itself has no grace, so the
+	 * Blueprint/console route and a test are not subject to a wall clock.
+	 */
+	static constexpr float SkipInputGraceSeconds = 0.5f;
+
+	/**
+	 * The grace predicate: is the skip key live this far into a playback?
+	 *
+	 * A static seam for the same reason KeyFallsInMirrorWindow is one - the tick
+	 * that reads a real key cannot be driven headlessly (a synthesized world has
+	 * no key state), but this expression can, and Tick and the test therefore
+	 * evaluate ONE owner rather than two copies of the rule.
+	 */
+	static bool IsSkipInputLive(double SecondsSincePlaybackStart);
+
+	/** Times a PLAYING cutscene was ended by SkipCutscene(). Never reset, so a
+	 *  receipt can say a skip happened. A refused skip (nothing playing) does not
+	 *  increment it. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene|Endpoint")
+	int32 SkipCount = 0;
 
 	/**
 	 * Mirrors the authored payloads into the receiver. Default TRUE because all
@@ -378,6 +462,18 @@ protected:
 private:
 	/** Fires every event key crossed since the previous tick. Returns how many. */
 	int32 MirrorEventsInWindow(double FromSeconds, double ToSeconds);
+
+	/** True on the frame SkipKey() was pressed on the first local player
+	 *  controller. False when there is no controller, which is every headless
+	 *  context and is reported as "no input", never as a skip. */
+	bool IsSkipKeyJustPressed() const;
+
+	/** World time at which the current playback was CONFIRMED started. The skip
+	 *  grace is measured from here and not from the sequence clock: a sequence
+	 *  that has not advanced yet (the headless fixture, a stalled player) still
+	 *  must not accept a stale keypress, and the world clock is the one that
+	 *  always moves. */
+	double PlaybackStartWorldSeconds = 0.0;
 
 	/** Logs the one-line plan for the current playback. Never silent. */
 	void LogPlaybackPlan(const FString& Path, int32 EventKeys, int32 EngineBound) const;
