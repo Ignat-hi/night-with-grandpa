@@ -335,7 +335,13 @@ def nav_project(world, x, y, z, extent):
     except Exception as exc:                              # noqa: BLE001
         return None, "%s: %s" % (type(exc).__name__, str(exc)[:160])
     if r is None:
-        return None, "None"
+        # W24 change 21: was the literal string "None", which printed
+        # `placement: None` / `w1_placement: None` and read like a Python
+        # None from a missing attribute. A null return from
+        # ProjectPointToNavigation means "no polygon in the extent" (attempt
+        # 11: the Recast bake was still building, gap19_pie_20261210-233009
+        # .log.copy:3899, :4003). Say what happened.
+        return None, "projection returned None (no nav polygon)"
     if isinstance(r, (tuple, list)):
         r = r[1] if len(r) > 1 else (r[0] if r else None)
     if r is None:
@@ -394,7 +400,11 @@ def floor_point_scan(ctx, dist, bearings=(0.0, 20.0, -20.0, 40.0, -40.0,
         yield
 
 
-def wait_navmesh_ready(world, threat, timeout=360.0):
+NAV_BUILD_DONE = "ProcessTileTasksAndGetUpdatedTiles build time"
+NAV_BUILD_START = "RebuildAll building NavData"
+
+
+def wait_navmesh_ready(world, threat, timeout=720.0):
     """W24 change 19: a bounded NAVMESH-READINESS gate, run BEFORE autoplay.
 
     The first PIE session of the process runs while the Recast build is still
@@ -416,34 +426,94 @@ def wait_navmesh_ready(world, threat, timeout=360.0):
     gate waits for the mesh, and it runs before `gn.night.autoplay` so the
     night clock does not advance and no chase beat can fire during the wait.
     A probe that never lands leaves the arms to VOID exactly as before.
+
+    W24 change 21: the 360 s bound was shorter than the measured bake of the
+    very attempt that added it -- attempt 11 logged
+    "FRecastNavMeshGenerator::ProcessTileTasksAndGetUpdatedTiles build time:
+    637.46s" at 18:28:19 (gap19_pie_20261210-233009.log.copy:5153), while the
+    360 s gate expired at 18:23:51 (:3722). Bound -> 720 s. AND a single
+    successful projection is NOT readiness: at 18:26:54, ~100 s before the
+    build line, the pawn's 200 cm floor probe still read
+    "nav snap refused reason=no-polygon-in-slab desired_z=118.0" (:4304) and
+    the M5 walk step never fired (:4306). So the primary signal is now the
+    full-bake completion line in the engine log (LogNavigationDataBuild);
+    a projection is accepted early only when the log tail announces no
+    pending `RebuildAll building NavData` bake at all.
     """
     t0 = time.time()
     t_last = -1e9
     last_err = None
     probe = {"world": world}
-    while True:
+    tail = C.LogTail()
+    mark = tail.mark()
+    pre = tail.since(max(0, mark - 1024 * 1024))
+    build_done = NAV_BUILD_DONE in pre
+    bake_pending = (not build_done) and (NAV_BUILD_START in pre)
+    if build_done:
+        out("NAVREADY build-time line already present before the session")
+    buf = ""
+    first_ok = None
+
+    def nav_probe():
         eye, _h, _e = eye_of(threat)
+        last = None
         for dist in (1000.0, 700.0):
             for deg in (0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0):
                 a = math.radians(deg)
                 p, err = floor_point(probe, eye[0] + math.sin(a) * dist,
                                      eye[1] + math.cos(a) * dist)
                 if p is not None:
-                    waited = time.time() - t0
-                    if waited >= 1.0:
-                        out("NAVREADY navmesh placed a %.0f cm point after "
-                            "%.1fs" % (dist, waited))
-                    return True
-                last_err = err
+                    return dist, last
+                last = err
+        return None, last
+
+    while True:
+        txt, end, skipped = tail.read_from(mark)
+        mark = end
+        if skipped:
+            buf = ""
+        if txt:
+            buf += txt
+            cut = buf.rfind("\n")
+            if cut >= 0:
+                head, buf = buf[:cut], buf[cut + 1:]
+            else:
+                head = ""
+            if (not build_done) and (NAV_BUILD_DONE in head):
+                build_done = True
+                line = [ln for ln in head.splitlines() if NAV_BUILD_DONE in ln][-1]
+                out("NAVREADY navmesh build COMPLETE after %.1fs: %s"
+                    % (time.time() - t0, line.strip()[:160]))
         waited = time.time() - t0
+        if build_done:
+            dist, last = nav_probe()
+            if last is not None:
+                last_err = last
+            if dist is not None:
+                if waited >= 1.0:
+                    out("NAVREADY navmesh placed a %.0f cm point after "
+                        "%.1fs (build complete)" % (dist, waited))
+                return True
+        elif not bake_pending:
+            dist, last = nav_probe()
+            if last is not None:
+                last_err = last
+            if dist is not None:
+                if first_ok is None:
+                    first_ok = waited
+                elif waited - first_ok >= 5.0:
+                    out("NAVREADY navmesh placed a %.0f cm point after %.1fs "
+                        "(no bake announced)" % (dist, waited))
+                    return True
         if waited >= timeout:
-            out("NAVREADY navmesh NOT ready after %.0fs (last_err=%s) -- arms "
-                "that need a projected floor will VOID" % (waited, last_err))
+            out("NAVREADY navmesh NOT ready after %.0fs (last_err=%s "
+                "build_done=%s bake_pending=%s) -- arms that need a projected "
+                "floor will VOID" % (waited, last_err, build_done, bake_pending))
             return False
         if waited - t_last >= 15.0:
             t_last = waited
-            out("NAVREADY waiting %.0fs for the navmesh build (last_err=%s)"
-                % (waited, last_err))
+            out("NAVREADY waiting %.0fs for the navmesh build (build_done=%s "
+                "last_err=%s)" % (waited, build_done, last_err))
         yield from C.wait(0.5)
 
 
@@ -949,7 +1019,8 @@ def real_walk_sample(ctx, arm, start_dist, timeout=2.0):
     row = {"arm": arm, "start_dist": start_dist, "state_before": "wander",
            "live": live_v, "live_errors": live_err, "line": None, "line_loudness": None,
            "read_at": None, "meas_d": None, "state_after": None, "heard": None,
-           "eye_h": h}
+           "eye_h": h, "moved_cm": None}
+    pl0 = xyz(pawn.get_actor_location())
     ok, err = move_input(pawn, (0.0, 0.0))
     if not ok:
         res["why"] = "move_input: " + err
@@ -1008,6 +1079,26 @@ def real_walk_sample(ctx, arm, start_dist, timeout=2.0):
         row["line_loudness"] = float(line_hit[1].group(2))
         row["gait"] = line_hit[1].group(1)
         row["meas_d"] = d3(eye2, xyz(pawn.get_actor_location()))
+    # W24 change 21: a walk step that never happened is an ENVIRONMENT
+    # precondition failure, not a hearing verdict. Attempt 11's session A2 ran
+    # on a partially-built mesh (full bake landed 18:28:19, :5153): the placement
+    # projection succeeded (meas_d=1145.2) but the pawn's 200 cm floor probe
+    # read "nav snap refused reason=no-polygon-in-slab desired_z=118.0"
+    # (gap19_pie_20261210-233009.log.copy:4304) and the pawn did not move, so no
+    # chase-noise line was ever produced (:4306 line_loudness=None, heard=0,
+    # read_at=timeout) and M5 returned FAIL walk_not_stalk (:4307). Discriminate
+    # by measured displacement: pawn did NOT move -> VOID (precondition absent);
+    # pawn DID move but no line -> the row is kept and the arm FAILs as before.
+    pl1 = xyz(pawn.get_actor_location())
+    row["moved_cm"] = dxy(pl0, pl1)
+    if (line_hit is None and row["state_after"] not in ("stalk", "charge")
+            and row["moved_cm"] < 20.0):
+        res["ok"] = False
+        res["why"] = ("no_walk_step (pawn moved %.1f cm, line=none, heard=0, "
+                      "read_at=%s -- movement gated by navmesh/floor probe, "
+                      "not a hearing verdict)" % (row["moved_cm"], row["read_at"]))
+        res["sample"] = row
+        return res
     # Leave the neighbourhood at once: a Stalk walks to the stale noise point.
     corner, cdist, cerr = safe_corner(ctx, 4500.0)
     if corner is not None:
@@ -1051,9 +1142,9 @@ def arm_m1(ctx):
                and abs(row["line_loudness"] - row["live"]["walk"]) <= 1e-4)
     d_ok = row["meas_d"] is not None and 300.0 <= row["meas_d"] <= 0.75 * reach
     verdict = "PASS" if (loud_ok and d_ok and row["heard"] == 1) else "FAIL"
-    out("M1 sample=0 start_d=%.0f meas_d=%.1f reach=%.1f line_loudness=%s "
+    out("M1 sample=0 start_d=%.0f meas_d=%.1f moved=%.1f reach=%.1f line_loudness=%s "
         "live_loudness=%s state_before=%s state_after=%s heard=%d read_at=%s -> %s"
-        % (row["start_dist"], row["meas_d"], reach, fmt4(row["line_loudness"]),
+        % (row["start_dist"], row["meas_d"], row["moved_cm"], reach, fmt4(row["line_loudness"]),
            fmt4(row["live"]["walk"]), row["state_before"], row["state_after"],
            row["heard"], row["read_at"], verdict))
     res["summary"] = {"reach": reach, "loudness_ok": loud_ok, "dist_ok": d_ok,
@@ -1083,15 +1174,20 @@ def arm_m5(ctx):
     d_ok = row["meas_d"] is not None and 300.0 <= row["meas_d"] <= reach - 100.0
     no_charge = row["state_after"] in ("stalk", None)
     verdict = "PASS" if (loud_ok and d_ok and row["heard"] == 1 and no_charge) else "FAIL"
-    out("M5 sample=0 start_d=%.0f meas_d=%.1f reach=%.1f line_loudness=%s "
+    out("M5 sample=0 start_d=%.0f meas_d=%.1f moved=%.1f reach=%.1f line_loudness=%s "
         "live_loudness=%s state_before=%s state_after=%s heard=%d read_at=%s -> %s"
-        % (row["start_dist"], row["meas_d"], reach, fmt4(row["line_loudness"]),
+        % (row["start_dist"], row["meas_d"], row["moved_cm"], reach, fmt4(row["line_loudness"]),
            fmt4(row["live"]["walk"]), row["state_before"], row["state_after"],
            row["heard"], row["read_at"], verdict))
     res["summary"] = {"reach": reach, "loudness_ok": loud_ok, "dist_ok": d_ok,
                       "line_present": row["line_loudness"] is not None,
-                      "hear": row["heard"], "no_charge": no_charge}
-    return finish(res, verdict, "" if verdict == "PASS" else "walk_not_stalk")
+                      "hear": row["heard"], "no_charge": no_charge,
+                      "moved_cm": row["moved_cm"]}
+    if verdict == "PASS":
+        return finish(res, "PASS", "")
+    if row["line_loudness"] is None:
+        return finish(res, "FAIL", "no_chase_noise_line")
+    return finish(res, "FAIL", "walk_not_stalk")
 
 
 # ------------------------------------------------------- arm: M2 / M3 boundary
@@ -1222,45 +1318,86 @@ def arm_m3(ctx):
 def trace(world, a, b, ignore):
     """-> (hit|None, actor_name, error).
 
-    W24 change 9: `unreal.SystemLibrary.line_trace_single` is documented broken
-    in this project's park -- AGENTS.md section 2.5 records "line_trace_single
-    returns null at 0/5 points in the PARK ... It is broken" -- and it returned
-    None for all 36 bearings in the M4 session (gap19_pie_20261210-214105.log
-    .copy:4871 "trace_error: unexpected return shape None"). The fallback below
-    is the Blueprint binding of the SAME world trace: visibility channel
-    (TRACE_TYPE_QUERY1), complex=true, the same actor ignore list, ignore_self.
-    It changes no semantics; it only reaches the engine through the other
-    Python binding. If both bindings fail, the arm is VOID as before.
+    W24 change 21 (supersedes change 9). Attempts 10/11 VOIDed M4 on the first
+    bearing with "line_trace_single None; kismet: AttributeError: module
+    'unreal' has no attribute 'KismetSystemLibrary'"
+    (gap19_pie_20261210-230310.log.copy:5104,
+    gap19_pie_20261210-233009.log.copy:5133). Two driver mistakes, both proven:
+
+      1. `unreal.KismetSystemLibrary` does not exist in Python. The engine
+         class is UKismetSystemLibrary but `UCLASS(meta=(ScriptName=
+         "SystemLibrary"))` (KismetSystemLibrary.h:101-102) renames its Python
+         binding to `unreal.SystemLibrary` -- the SAME object called on the
+         line above; `LineTraceSingle` is its UFUNCTION at :1270.
+      2. `unreal.SystemLibrary.line_trace_single` returns a BARE FHitResult on
+         a hit and None on a miss in this build -- measured in this repo:
+         `_staging/build/art_pass_factory_v2.py:2157-2192` ("returns a bare
+         HitResult on a hit and None on a miss -- NOT a (bool, HitResult)
+         tuple") and `_staging/build/levelL_fix.py:27,86-100`. Change 9
+         required a tuple, so the very first clear bearing (None = miss)
+         became a trace_error that VOIDed the arm.
+
+    The channel is `ECC_VISIBILITY`, the non-deprecated name of the same
+    value as TRACE_TYPE_QUERY1 (attempt 8 logged the deprecation:
+    "Use 'TraceTypeQuery.ECC_VISIBILITY'"). Return shapes handled: None ->
+    miss; bare FHitResult -> hit iff blocking_hit, actor from `hit_actor`
+    (property) or get_actor(); (bool, FHitResult) -> legacy tuple shape.
     """
+    try:
+        chan = getattr(unreal.TraceTypeQuery, "ECC_VISIBILITY")
+    except AttributeError:
+        chan = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1
     args = (world, unreal.Vector(float(a[0]), float(a[1]), float(a[2])),
             unreal.Vector(float(b[0]), float(b[1]), float(b[2])),
-            unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, list(ignore),
-            unreal.DrawDebugTrace.NONE, True)
+            chan, True, list(ignore), unreal.DrawDebugTrace.NONE, True)
     try:
         res = unreal.SystemLibrary.line_trace_single(*args)
     except Exception as exc:                              # noqa: BLE001
-        return None, None, "%s: %s" % (type(exc).__name__, str(exc)[:200])
-    if not isinstance(res, (tuple, list)) or len(res) < 1:
+        return None, None, "SystemLibrary.line_trace_single: %s: %s" % (
+            type(exc).__name__, str(exc)[:200])
+    if res is None:
+        return False, None, None
+    hit = False
+    hr = None
+    if isinstance(res, (tuple, list)):
+        if len(res) < 1:
+            return False, None, None
+        hit = bool(res[0])
+        hr = res[1] if len(res) > 1 else None
+    else:
+        hr = res
         try:
-            # KismetSystemLibrary.h:1270 `LineTraceSingle` -- same 8-argument
-            # shape, same visibility channel; the Python name is
-            # KismetSystemLibrary.line_trace_single (a DIFFERENT class from
-            # SystemLibrary, hence a different binding of the same trace).
-            res = unreal.KismetSystemLibrary.line_trace_single(*args)
-        except Exception as exc:                          # noqa: BLE001
-            return None, None, ("line_trace_single %r; kismet: %s: %s"
-                                % (res, type(exc).__name__, str(exc)[:160]))
-        if not isinstance(res, (tuple, list)) or len(res) < 1:
-            return None, None, "unexpected return shape %r (both bindings)" % (res,)
-    hit = bool(res[0])
-    actor = None
-    if hit and len(res) > 1:
-        hr = res[1]
-        try:
-            act = hr.get_actor() if hasattr(hr, "get_actor") else None
-            actor = str(act.get_name()) if act is not None else "hit_no_actor"
+            hit = bool(hr.blocking_hit)
         except Exception:                                 # noqa: BLE001
-            actor = "hit_unreadable"
+            try:
+                hit = bool(hr.get_editor_property("blocking_hit"))
+            except Exception:                             # noqa: BLE001
+                hit = True
+    actor = None
+    if hit:
+        if hr is None:
+            actor = "hit_no_actor"
+        else:
+            act = None
+            try:
+                if hasattr(hr, "get_actor"):
+                    act = hr.get_actor()
+            except Exception:                             # noqa: BLE001
+                act = None
+            if act is None:
+                try:
+                    act = hr.hit_actor
+                except Exception:                         # noqa: BLE001
+                    act = None
+            if act is None:
+                try:
+                    act = hr.get_editor_property("hit_actor")
+                except Exception:                         # noqa: BLE001
+                    act = None
+            try:
+                actor = str(act.get_name()) if act is not None else "hit_no_actor"
+            except Exception:                             # noqa: BLE001
+                actor = "hit_unreadable"
     return hit, actor, None
 
 
@@ -1561,6 +1698,58 @@ def arm_m6b(ctx):
 
 
 # ----------------------------------------------------------------- arm: M7a
+def latest_wander_leg_dist():
+    """Distance of the latest logged move request if it is a Wander leg."""
+    cur = len(LIVE.lines) - 1
+    while cur >= 0:
+        m = RX_MOVE_REQ.search(LIVE.lines[cur])
+        if m is not None:
+            if m.group(1).lower() == "wander":
+                return float(m.group(6)), cur
+            return None, cur
+        cur -= 1
+    return None, None
+
+
+def wait_short_wander_leg(limit_cm=2000.0, timeout=120.0):
+    """Yield until the threat is on a Wander leg short enough to finish inside
+    StalkGiveUpTime once promoted.
+
+    W24 change 21. GNThreat.cpp:2328 issues the Stalk move request only while
+    `bMoveIdle` (path status Idle, GNThreat.cpp:2254-2255); until then the path
+    the threat is already following runs on. StalkGiveUpTime is 14.0 s at
+    Normal (GNDifficultyProfile.cpp:117, logged `giveup=14.0`) and StalkSpeed
+    260 cm/s (:99), so a remaining path longer than ~3640 cm (less with turns)
+    never goes idle before the give-up. Attempt 11's M7A ran right after M6B in
+    the same session: M6B's Charge had committed to the far corner at 7858 cm
+    (gap19_pie_20261210-233009.log.copy:5364 "threat move request state=Charge
+    ... dist=7858cm") and timed out at 18:28:47.155 with the path still running
+    (:5376); M7A's Stalk ran 18:28:47.173 (:5383) to 18:29:01.173 (:5404,
+    exactly 14.0 s) with ZERO `state=Stalk` request, and the stale path only
+    ended at 18:29:10.652 (:5418, a fresh Wander request). Attempt 10 measured
+    the same (:5351 Stalk -> :5372 Wander, :5377-:5378): Stalk 18:01:52.118 ->
+    Wander 18:02:06.119. For
+    contrast, a Stalk request DOES appear when the path ends in time -- attempt
+    10 :4519/:4543 logged `state=Stalk` requests 0.44 s / 0.75 s after M2's
+    promotions. A Wander request's `dist` is the straight-line threat->dest at
+    request time (GNLogNavRequest), and the latest move request in a settled
+    Wander state IS the current leg, so requiring dist <= limit_cm guarantees
+    the leg ends well inside the 14 s Stalk window. Returns the dist, or None
+    on timeout (the arm then proceeds exactly as before).
+    """
+    t0 = time.time()
+    while True:
+        LIVE.pump()
+        dist, _i = latest_wander_leg_dist()
+        if dist is not None and dist <= limit_cm:
+            return dist
+        if time.time() - t0 >= timeout:
+            out("M7A WARN no short Wander leg within %.0fs (last=%s); proceeding"
+                % (timeout, dist))
+            return None
+        yield
+
+
 def arm_m7a(ctx):
     res = new_res("M7A")
     if not session_alive(ctx):
@@ -1577,6 +1766,12 @@ def arm_m7a(ctx):
         return finish(res, "VOID", "pre_state=%s" % st)
     if mode == "sense":
         yield from wait_heard_clear(ctx, 7.0)
+    # W24 change 21: wait for a Wander leg short enough that the threat goes
+    # idle (and issues the Stalk move request) inside the 14 s give-up window
+    # (see wait_short_wander_leg). M7A now runs FIRST in session E (run()).
+    leg = yield from wait_short_wander_leg(2000.0, 120.0)
+    if leg is not None:
+        out("M7A Wander leg dist=%.0f cm (<= 2000) ready for the promotion" % leg)
     # W24 change 18: bounded placement retry (see floor_point_scan). This call
     # succeeded in every attempt so far, but it is the same projection that
     # VOIDed M7C in session A, and the retry costs nothing when it lands first.
@@ -2038,7 +2233,9 @@ def run_session(R, tag, arm_names):
                 break
             yield from C.wait(0.25)
         if len(threats0) == 1:
-            yield from wait_navmesh_ready(world, threats0[0], 360.0)
+            # W24 change 21: 360 -> 720 s; attempt 11's bake measured 637.46 s
+            # (gap19_pie_20261210-233009.log.copy:5153, 18:28:19).
+            yield from wait_navmesh_ready(world, threats0[0], 720.0)
         else:
             out("NAVREADY skipped: expected 1 GNThreat before autoplay, found %d"
                 % len(threats0))
@@ -2320,7 +2517,18 @@ def run():
         for i in range(reps):
             yield from run_session(R, "C%d" % (i + 1), ["M3"])
         yield from run_session(R, "D", ["M4"])
-        yield from run_session(R, "E", ["M6B", "M7A", "M7B"])
+        # W24 change 21: group membership is unchanged (matrix section 15:
+        # Group E = M6b, M7a, M7b in one fresh PIE), only the order inside the
+        # fresh PIE moves, as change 17 did for group A. Attempts 10 and 11 ran
+        # M6B first; its Charge commits to the far corner at 7858 cm
+        # (gap19_pie_20261210-233009.log.copy:5364) and outlives ChargeTimeout,
+        # so M7A's Stalk started on that stale path, never saw PathFollowing
+        # idle, and VOIDed without a single Stalk request for two attempts
+        # (:5383-:5410; attempt 10 :5377-:5378). M7A first runs on the fresh
+        # session's short Wander legs; M7B ends in Charge, and M6B's own
+        # settle_wander(18 s) lets that Charge time out (ChargeTimeout 12 s)
+        # back to Wander before it emits its sprint.
+        yield from run_session(R, "E", ["M7A", "M7B", "M6B"])
     except Exception as exc:                              # noqa: BLE001
         R["error"] = "%s: %s" % (type(exc).__name__, exc)
         R["traceback"] = traceback.format_exc()

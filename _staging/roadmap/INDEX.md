@@ -485,3 +485,61 @@ lane). All unaudited by the pointer lane.
    supersede older text.
 4. `oc_3_signals.md` and `docs_4_spec.md` for the long-tail open list, with the caveat that
    oc_3's DB ends 2026-10-23 and its ~60-row table is a sweep, not a verified register.
+
+---
+
+## 6. Post-snapshot waves w20–w24 (appended 2026-12-17, measured from receipts on disk)
+
+> The snapshot in §1–§5 covers the 35 markdown files present 2026-12-07 ~15:45 and is **not edited**.
+> This section adds the receipts that landed after it (w20 → w24). Every count below is quoted from
+> the receipt/log named beside it (all read this session). **Truth of record stays `docs/ROADMAP.md`**:
+> its banner was re-read at lane open (`docs/ROADMAP.md:3-15`, folded 2026-12-10, w23 tree **404 /
+> 403 / 1** and **411 / 410 / 1**) and **again at lane close, when it had moved to 2026-12-16 and
+> folded the w24 wave** (§6.2; commit `9c01e6f` "w24 merged gate: build Succeeded, lint PASS 0/77,
+> suites 405/404/1 and 412/411/1 (MISSING 0)" measured via `git log -1`): `docs/ROADMAP.md:3-20` now reads **405 / 404 / 1** (`-nullrhi`) and
+> **412 / 411 / 1** (RHI), both MISSING 0, roster +1/0 (`GrandpaNight.Voice.LanguagePersistsToAnIniFile`),
+> lint PASS 0/77, build `Result: Succeeded`, with w23 404/403/1 and 411/410/1, w22 401/400/1 and
+> 408/407/1, w21 396/395/1 and 403/402/1, w18 356/355/1 and 363/362/1 as history; the one by-design
+> red in every population is `NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`;
+> current release archive `_ship\W21` (W12, 2026-12-10).
+
+### 6.1 Lane receipt table
+
+| Wave | Receipt / log | Date | Verdict / one-line outcome | Measured counts (quoted, with pointer) |
+|---|---|---|---|---|
+| w20 | `w20/w20_levelmats_receipt.md` | 2026-12-10 | PASS — 14 `LevelMats` repaired by `sampler_type_for()` (`_staging/build/ingest_level_materials.py`); 4 after-fix level frames PASS | `W20 LMATS VERDICT: PASS fixed_materials=14 nodes_changed=39 saved=14 compiled_failures=0` (`:144`); fresh verify `W20 VERIFY VERDICT: PASS nodes=53 bad=0 missing_texture=0 load_failures=0` (`:218`); no frame compile failures (`:254-256`) |
+| w20 | `w20_wave3_receipt.md` | 2026-12-10 | wave 3: carousel cues + D2 world-cleanup fix; final gate | `-nullrhi: 356 found / 355 Success / 1 Fail, MISSING 0` (`:150-156`; banner `:2875`, red `:5825`); RHI `363 / 362 / 1, MISSING 0` (`:158-163`; banner `:3636`, red `:6626`); lint PASS 0/73 (`:140`, build log `:9`), build `Result: Succeeded` (`:142-144`); pre-wave 354/2 kept as history |
+| W12 | `w12/w12_release_receipt.md` | 2026-12-10 | release recook: MetaSound cook inclusion configured; Shipping built and archived to `_ship\W21`; packaged branch A/B proven | `+DirectoriesToAlwaysCook=(Path="/Game/Audio/MetaSound")` at `Config/DefaultGame.ini:209` (`:23`); cook `BUILD SUCCESSFUL`, `EXITCODE=0` (`:39-41`); Shipping exe 191 028 224 B sha256 `93e4cf7a…` (`:58`), pak 12 565 019 B sha256 `17ac4833…` (`:59`); utoc W18→W21: MetaSound 0→8, `/Game/Audio/SFX` 0→46 (`:81-82`), +7 616 146 B (`:96-99`); Dev recook `EXITCODE=0` (`:112`); branch A `usable=1` (`:144`), branch B `missing … falling back` (`:182-185`). No human listen |
+| w21 | `w21/w21_metasound_receipt.md` | 2026-12-10 | editor lane 3/3 stages PASS: footstep graph authored in place; 4 stingers read-only; fresh-process verify | footstep 3 user inputs / 18 waves / 52 nodes; stingers 4/4; legacy orphans 2/2 untouched; verify PASS, CENSUS exact (`:27-29`) |
+| w21 | `w21/w21_metasound_seam_receipt.md` | 2026-12-10 | C++ seam in `GNAudioDirector.{h,cpp}` (family table `cpp:523-529`, route table `:554-560`, `ResolveMetaSoundAsset` / `GetUsableMetaSound` / `StartMetaSoundOnVoice`, `MakeFootstepMetaSoundParams` `h:875-876`); source-only, compiled in merged gate | 5 `GrandpaNight.MetaSound.*` tests in `Tests/GNAudioMetaSoundTests.cpp` (946 lines at final) |
+| w21 | `w21/w21_wave_receipt.md` | 2026-12-10 | merged gate + post-review fixes — build Succeeded, lint PASS 0/77 | post-review CURRENT: `-nullrhi 396 / 395 / 1, MISSING 0` (`:90-91`, `:181`; copy banner `:2830`, red `:6197`); RHI `403 / 402 / 1, MISSING 0` (`:92-93`, `:183`; banner `:3590`, red `:6975`); lint PASS 0/77 exit 0, `_staging/lint/w21fix_lint.log` GeneratedUtc 2026-12-10T06:34:26Z (`:89-90`, `:184-185`); build `_staging/w21fix_final_build.log` Result: Succeeded (`:88`); roster +5/0 (`:187`); sabotage 396/392/4 (`:185`). Pre-review 395/394/1 and 402/401/1 kept as history. No human listen (UNVERIFIED) |
+| w22 | `w22/w22_status_audit.md` | 2026-12-10 | read-only status audit Q1–Q11 + P1-1..P1-12 at HEAD `5198563` | Q rows `:19-34`, P1 rows `:37-46`; many rows already closed/stale; doc rows needing fold listed at the end |
+| w22 | `w22/w22_audio_chain_receipt.md` | 2026-12-10 | audio chain D2–D7 verified already implemented (`7203739`); only change is +2 kernel tests (`Tests/GNSpatialDownmixTests.cpp`, +142/−4) | per-defect verdict table `:60-70`; tests added `:149-165`; sabotage recipes recorded, not executed `:197` |
+| w22 | `w22/w22_credits_receipt.md` | 2026-12-10 | P1-3 halves: cutscene skip DELIVERED working tree (Enter, 0.5 s grace, 3 tests, 5 sabotage recipes); credits already shipped by w19 (0 files touched); `GN_TurnHeadBack` not yet wired | status table `:8-13`; skip design `:16-124`; tests `:155-171` |
+| w22 | `w22/w22_engine_verify.md` | 2026-12-10 | 8 engine claims verified against local UE 5.9 source | verdict table `:23-34` (CONFIRMED / PARTIAL; caveats on claim 1, correction on claim 4) |
+| w22 | `w22/w22_voice_hygiene_receipt.md` | 2026-12-10 | handoff residuals already closed at HEAD (`7203739`); one edit: `Audio/Voice/TTS_REPORT.md` | verdicts `:8-20`; edit `:95-130` |
+| w22 | `w22/gap19_hearing_occlusion_design.md` | 2026-12-10 | GAP-19 design only (hearing path, model, instrumentation, ruling options, matrix) — not a result | live loudness table `:30-75`; instrumentation `:175-181`; ruling R-A keep binary gate is recorded in `w23_gap19_matrix.md:3-4` |
+| w22 | `_staging/w22merged_suite_nullrhi_runner.log` + `_staging/w22merged_suite_rhi_runner.log` | 2026-12-10 | w22 merged runner wrappers (ROADMAP banner `:3-15` quotes the same counts) | `found 401 / Success 400 + Fail 1 / MISSING 0` (nullrhi `:28-34`); `found 408 / Success 407 + Fail 1 / MISSING 0` (RHI `:43-50`); build `_staging/w22_build.log` `:9` LINT PASS 0/77, `:179` Result: Succeeded |
+| w23 | `w23/w23_handler_receipt.md` | 2026-12-10 | fourth cutscene action `PlayAnim` (`GNCutsceneReceiver.cpp:414-417`), +3 tests; committed with editor bake in `2340989` | tests `:143-152`; roster delta `:205`; sabotage recipes recorded `:174`; UNVERIFIED list `:219` |
+| w23 | `w23/w23_editor_receipt.md` | 2026-12-10 | editor pack: 5 stages — **4 PASS / 1 FAIL** | stage table `:16-25`: bake P1-3 head-turn PASS (CS_03_Dawn keys 7→8, `:76`); census+art frames PASS (314 actors / 289 StaticMeshActors); tower navmesh z=1050 PASS (`z=1050: 2/441`, band 690–1150, ground controls 441/441); RU/EN switch FAIL (`GNVoice.ini` never created — fixed in w24); skip+subtitles PIE PASS (`SKIPPED … key=Enter`) |
+| w23 | `w23/w23_gap19_matrix.md` | 2026-12-10 | executable GAP-19 certification matrix; status of record R-A keep binary gate by design | `:3-4` ruling; VOID vs FAIL rule `:155-157`; driver `_staging/roadmap/w23/gap19_pie_driver.py`; campaign ran in `w24/gap19/` |
+| w23 | `w23/w23_p1_8_plan.md` | 2026-12-10 | executable P1-8 editor-stage recipe, read-only design | premise corrections C1–C8 `:14-84`; live state `:85-149` |
+| w23 | `w23/w23_merged_build.log`, `w23/w23merged_suite_nullrhi_runner.log`, `w23/w23merged_suite_rhi_runner.log` | 2026-12-10 | gate logs (ROADMAP banner `:3-15` quotes these counts) | lint PASS 0/77 `:9`, `Result: Succeeded` `:182`; nullrhi `found 404 / verdict 404 (Success 403 + Fail 1) / MISSING 0` (`:28-31`); RHI `found 411 / verdict 411 (Success 410 + Fail 1) / MISSING 0` (`:43-46`); red = by-design chase-geometry test |
+
+### 6.2 w24 — written in the working tree; folded into ROADMAP 2026-12-16 (banner re-read at lane close)
+
+All w24 paths are `_staging/roadmap/w24/`. This lane ran while w24 lanes were still writing; the
+gate receipt and the ROADMAP fold both landed before this lane closed (ROADMAP banner now reads
+`2026-12-16 · w24 wave folded`). Other audit notes in `w24/audits/` (`difficulty_status.md`,
+`gap13_d2_q8.md`, `gap20_buildings_brief.md`, `gap21_eye_emissive_decision.md`,
+`hud_clock_opacity.md`) are not summarized here.
+
+| Item | Receipt / artifact | Date | Status / outcome | Measured / quoted facts (with pointer) |
+|---|---|---|---|---|
+| w24 voice persistence | `w24_voice_persist_receipt.md` | 2026-12-10 | language persistence fix: `GConfig->SetFile` + `SetString` + `Flush` in `UGNVoiceSubsystem::SetLanguage` (`GNVoiceSubsystem.cpp:310-359`, `SetFile :357`); new test `GrandpaNight.Voice.LanguagePersistsToAnIniFile` (`Tests/GNSubtitleTests.cpp:1121-1213`); fixtures rebuilt to raw-bytes save/restore; closes the w23 RU/EN FAIL | expected +1 test → 405 nullrhi / 412 RHI (`:113-120`, expectation in the source lane); sabotage recipe `:121-124`; residuals `:128-144`; folded in ROADMAP banner `docs/ROADMAP.md:9-11` |
+| w24 gap-3 stale-engine sweep | `w24_gap3_receipt.md` | 2026-12-10 | stale `UE5.8` engine paths in `_staging` retargeted to `E:\fortnite\UE_5.9` (prose untouched) | scripts naming `UE5.8` 230 → 30 kept (9 history + 21 prose) (`:10`); 200 files retargeted / 203 replacements / 0 unresolved (`:13`); diff 201 files, 209 insertions / 207 deletions (`:14`); preflight 226/226 subpaths exist (`:17`, `:62`); folded in ROADMAP banner `docs/ROADMAP.md:12-13` |
+| w24 GAP-19 PIE campaign | `gap19/` artifacts (`gap19_pie_result.json`, logs, `gap19_pie_driver.py`), summarised in `w24_gap19_receipt.md` | run 2026-12-10; receipt 2026-12-16 (lane L3) | **GAP-19 NOT closed** — 11 attempts; top verdict `INSTRUMENT FAILED` | counts `PASS 5 / FAIL 1 / VOID 5 / PARTIAL 0`; arms M0 PASS, M2 PASS, M3 PASS, M6B PASS, M7B PASS, M5 FAIL (`walk_not_stalk`), M1/M4/M6A/M7A/M7C VOID; attempt-11 log copy 5 542 lines sha256 `6c39624d…`; driver concurrently edited by lane L2; folded in ROADMAP banner `docs/ROADMAP.md:13-14` |
+| w24 gate + verify | `w24_gate_receipt.md` (lane L1), `w24_merged_build.log`, `w24merged_suite_nullrhi_runner.log`, `w24merged_suite_rhi_runner.log`, `w24_verify_report.md` (lane L4) | 2026-12-16 | **GREEN and folded** (ROADMAP banner `docs/ROADMAP.md:3-15`, re-read at lane close: `2026-12-16 · w24 wave folded`) | gate receipt: GREEN — lint PASS 0/77, build Succeeded, `-nullrhi 405/404/1`, RHI `412/411/1`, MISSING 0, roster +1/0 (`w24_gate_receipt.md:7`, `:144-145`, `:161-162`, `:180-181`); sabotage 405/403/2 (`:70-72`); new test green at `:5486` / `:6337`; `w24_merged_build.log:9` lint PASS 0/77, `:183` `Result: Succeeded`; ROADMAP banner adds build `UBA 114.89 s` and red at `GNSubtitleTests.cpp:1166` under sabotage |
+
+No receipt in w20–w24 closes the no-human-listen item (`UNVERIFIED`); the single by-design red is the
+same chase-geometry test in every population above.

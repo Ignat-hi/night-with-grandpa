@@ -1436,13 +1436,13 @@ the positive leg: a real footstep and a derived-loudness lure are both heard thr
    (`Research/hearing_attenuation_probe_2026-10-06.md:7`, `:46-48`), `LoSHearingRange` is
    `UE_DEPRECATED(5.2)` and read nowhere (`:50-72`), and the only occlusion trace in the whole
    `AIModule` sits in the unused legacy `PawnSensingComponent` (`:94-127`).
-   **GAP-19 was RULED R-A on 2026-12-10 — keep the binary gate by design** (`docs/ROADMAP.md:714`).
+   **GAP-19 was RULED R-A on 2026-12-10 — keep the binary gate by design** (`docs/ROADMAP.md:715`).
    The M1–M7 matrix (`_staging/roadmap/w22/gap19_hearing_occlusion_design.md` §4-§5;
    `_staging/roadmap/w23/w23_gap19_matrix.md`, `_staging/roadmap/w23/gap19_pie_driver.py`) is
    authored but **not certified**: the w24 working-tree run
    `_staging/roadmap/w24/gap19/gap19_pie_result.json` (finished `2026-12-10 23:29:54`) ended
    `verdict: "INSTRUMENT FAILED"` (PASS 5 / FAIL 1 / VOID 5; M5 `FAIL walk_not_stalk`), and
-   `docs/ROADMAP.md:646-650` records no certified result on disk — so every hearing boundary
+   `docs/ROADMAP.md:652` records no certified result on disk — so every hearing boundary
    stays `UNVERIFIED` until a clean run exists.
 
 **The gate analysis of 10-01 was correct and is still true of an idle pawn** — it is why six
@@ -1457,7 +1457,9 @@ w93 chase lure is the one scheduled emitter, reported at the player's position t
 **A pawn that does not move emits nothing** (except a beat's own lure). The flashlight-beam kill
 (`GNThreat.cpp:2538` `SetState(EGNThreatState::Attack)` inside `TransitionCheck`, `:2481`) still
 needs the beam on the player; the proximity kill (`:2597`, states Wander/Stalk/Charge and not
-hiding, `:2588-2592`) does **not** need a heard player — w92's idle-at-spawn deaths prove it.
+hiding, `:2588-2592`) does **not** need a heard player — an idle spawn player was killed in
+`_staging/w92_runA.log:2218` (`elapsed_s=190.189`, `outcome=Caught`) and
+`_staging/w92_runB.log:2291` (`elapsed_s=254.440`).
 
 **And `expectedState` is a logged field, not a command.** `GrandpaNightGameMode.cpp:2870` is the
 `chase start … expectedState=%s` `UE_LOG` inside `StartChaseBeat` (definition `:2805`), fed from
