@@ -29,7 +29,7 @@ $umap = "E:\GNight\Content\GrandpaNight\Maps\L_ParkNight.umap"
 $before = Get-Item $umap
 Write-Output ("umap_before size={0} mtime={1}" -f $before.Length, $before.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))
 
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
   -ArgumentList @("`"E:\GNight\NightWithGrandpa.uproject`"", "-log",
     "-abslog=E:\GNight\_staging\w76_nav_rebuild.log",
     "-ExecutePythonScript=E:\GNight\_staging\w76_nav_rebuild.py",

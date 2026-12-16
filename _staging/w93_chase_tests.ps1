@@ -18,7 +18,7 @@ param(
 
 $ErrorActionPreference = 'Continue'
 
-$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+$exe  = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
 $proj = 'E:\GNight\NightWithGrandpa.uproject'
 $log  = "E:\GNight\_staging\testrun_$Tag.log"
 

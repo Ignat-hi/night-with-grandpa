@@ -9,7 +9,7 @@
 # produces a second confusing log for one defect.
 
 $ErrorActionPreference = 'Stop'
-$build = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\Build.bat'
+$build = 'E:\fortnite\UE_5.9\Engine\Build\BatchFiles\Build.bat'
 if (-not (Test-Path $build)) { throw "Build.bat not found: $build" }
 
 $stamp = Get-Date -Format o

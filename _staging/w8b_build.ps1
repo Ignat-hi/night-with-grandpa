@@ -1,10 +1,12 @@
 # w8b_build.ps1 -- BuildCookRun one archive (Shipping or Development), UE 5.9.
 # ASCII only: PowerShell 5.1 reads a BOM-less script in the ANSI code page.
 #
-# Corrected sibling of _staging/w48_beta1_build.ps1. That script's line 18 points
-# RunUAT at C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat, which
-# does not exist: C:\Users\Ignat\UE5.8 is an EMPTY directory. The engine on this
-# machine is E:\fortnite\UE_5.9 (NightWithGrandpa.uproject:3 reads "5.9").
+# Corrected sibling of _staging/w48_beta1_build.ps1. Before the w24 GAP-3 sweep
+# (2026-12-10, _staging/roadmap/w24/w24_gap3_receipt.md) that script's line 18
+# pointed RunUAT at C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat,
+# which does not exist: C:\Users\Ignat\UE5.8 is an EMPTY directory; the sweep has
+# since retargeted it to E:\fortnite\UE_5.9. The engine on this machine is
+# E:\fortnite\UE_5.9 (NightWithGrandpa.uproject:3 reads "5.9").
 #
 # The argv array below is carried over from w48_beta1_build.ps1:30-46 verbatim:
 # an explicit -map cook closure over all four maps, and the same loopback proxy

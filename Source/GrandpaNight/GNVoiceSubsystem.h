@@ -132,7 +132,7 @@ public:
 	virtual TStatId GetStatId() const override;
 
 	// --- API ---
-	/** Language is global for the game, persisted via GameUserSettings ini. */
+	/** Language is global for the game, persisted to Saved/GNVoice.ini (see SetLanguage). */
 	UFUNCTION(BlueprintCallable, Category = "Voice")
 	void SetLanguage(EGNAudioLanguage NewLang);
 

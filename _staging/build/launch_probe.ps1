@@ -44,7 +44,7 @@ $started = Get-Date
 $argl = @("`"E:\GNight\NightWithGrandpa.uproject`"")
 if (-not $NoMcp) { $argl += @("-ModelContextProtocolStartServer", "-ModelContextProtocolPort=8000") }
 $argl += "-ExecutePythonScript=$Script"
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
     -ArgumentList $argl -WindowStyle Minimized
 
 $deadline = (Get-Date).AddSeconds($TimeoutSeconds)

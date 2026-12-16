@@ -1,7 +1,7 @@
 # w95_cloth_tests.ps1 -- run the two constraint/pin tests alone, correctly quoted (trap 5b).
 $ErrorActionPreference = 'Continue'
 $log = 'E:\GNight\_staging\testrun_w95_cloth.log'
-$exe = "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+$exe = "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
 $proj = "E:\GNight\NightWithGrandpa.uproject"
 
 Write-Output "=== stop editors ==="

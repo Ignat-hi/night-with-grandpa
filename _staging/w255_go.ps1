@@ -37,7 +37,7 @@ Write-Output "=== launch ==="
 # in w253 wrote 12 of 12 while unfocused, because a game viewport renders regardless -- the editor
 # level viewport does not. So the window is activated and re-activated while the run is in flight.
 Add-Type -AssemblyName Microsoft.VisualBasic
-$proc = Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+$proc = Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
     -ArgumentList '"E:\GNight\NightWithGrandpa.uproject"', '-nosplash', `
                   '-ExecCmds="py E:/GNight/_staging/w255_editor_shots.py"', `
                   "-abslog=$log" `

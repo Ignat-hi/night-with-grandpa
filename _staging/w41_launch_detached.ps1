@@ -15,7 +15,7 @@
 # gnq_bootstrap.py REPL install. NO build -- the build is green for 6d43e68.
 
 $ErrorActionPreference = 'Continue'
-$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $prj = 'E:\GNight\NightWithGrandpa.uproject'
 $boot = 'E:\GNight\_staging\gnq_bootstrap.py'
 

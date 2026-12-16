@@ -320,7 +320,41 @@ void UGNVoiceSubsystem::SetLanguage(EGNAudioLanguage NewLang)
 	Language = NewLang;
 
 	// Persist.
+	//
+	// ⛔ DO NOT put this back to a bare SetString + Flush. Measured 2026-12-10:
+	// Saved/GNVoice.ini was never created, so Initialize's read (:288-293)
+	// always missed and a language choice could not survive a restart.
+	//
+	// Engine reason, from the installed 5.9 tree:
+	//   - `FConfigCacheIni::SetString` starts with `Find(Filename)`
+	//     (ConfigCacheIni.cpp:5060-5067). For a file that does not exist Find
+	//     returns nullptr — it only Adds a branch when
+	//     `DoesConfigFileExistWrapper()` is true (:4443-4465) — so the old call
+	//     was a silent no-op on the first run, which is every run until some
+	//     other code creates the file.
+	//   - When the file DOES exist, Find marks the branch it adds
+	//     `NoSave = true` (:4452), and `SaveBranch` refuses to write NoSave
+	//     branches (:1343-1346). So even a later write could never reach disk.
+	//
+	// `SetFile` installs a branch this subsystem OWNS, and that branch carries
+	// the constructor default `NoSave = false` (FConfigFile ctor,
+	// ConfigCacheIni.h:580 / ConfigCacheIni.cpp:1381-1390). `SetString` then
+	// marks it Dirty (:3027-3043) and `Flush` -> `SaveBranch` -> `WriteToString`
+	// -> `SaveConfigFileWrapper` -> `FFileHelper::SaveStringToFile` (:552, :564)
+	// actually creates the file. The READ side needs no change: `Find` loads an
+	// existing file from disk (:4445-4463) and `GetString` reads the value.
 	const FString IniPath = FPaths::ProjectSavedDir() / TEXT("GNVoice.ini");
+
+	// SetFile replaces the whole cached branch, so seed it from disk first. The
+	// file is this subsystem's alone today (one section, one key); reading it
+	// keeps a future neighbour key from being silently dropped on a language
+	// change, and is a no-op on the first run.
+	FConfigFile Persisted;
+	if (FPaths::FileExists(IniPath))
+	{
+		Persisted.Read(IniPath);
+	}
+	GConfig->SetFile(IniPath, &Persisted);
 	GConfig->SetString(TEXT("Audio"), TEXT("Language"), NewLang == EGNAudioLanguage::English ? TEXT("en") : TEXT("ru"), IniPath);
 	GConfig->Flush(false, IniPath);
 

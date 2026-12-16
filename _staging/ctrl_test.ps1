@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Continue'
 $proj = "C:\Users\Ignat\AppData\Local\Temp\opencode\MCPCtrl"
 
 Write-Output "=== launch vanilla control project ==="
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
   -ArgumentList "`"$proj\MCPCtrl.uproject`"",'-ModelContextProtocolStartServer','-ModelContextProtocolPort=8010' -WindowStyle Normal
 
 $log = "$proj\Saved\Logs\MCPCtrl.log"

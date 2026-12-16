@@ -26,7 +26,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = 'E:\GNight'
-$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $proj = Join-Path $root 'NightWithGrandpa.uproject'
 $log = Join-Path $root '_staging\w5_author.log'
 $copy = "$log.copy"

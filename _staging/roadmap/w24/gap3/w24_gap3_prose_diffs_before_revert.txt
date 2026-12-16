@@ -1,0 +1,312 @@
+warning: in the working copy of '_staging/audio/fold/gen_folddown.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/audio/spatial/gen_spatial.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/blender/physics_apply_ue_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/_head_author.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/author_foliage_material.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/capture_eyes_gate.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/capture_eyes_gate_towerhome.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/capture_gate_homeonly.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/capture_ground_swap.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/capture_remat.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/capture_run3.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/capture_run4.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/capture_run5.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/eyes_flicker_gate_e4.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/eyes_flicker_gate_e5.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/fix_navmesh.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/ingest_assets.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/ingest_level_materials.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/build/setup_rain.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/gnq/quarantine/cmd_004.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_staging/gnq/staged/cmd_004.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/_staging/audio/fold/gen_folddown.py b/_staging/audio/fold/gen_folddown.py
+index 5fd99fd..57f07dd 100644
+--- a/_staging/audio/fold/gen_folddown.py
++++ b/_staging/audio/fold/gen_folddown.py
+@@ -3,7 +3,7 @@
+ gen_folddown.py -- Night with Grandpa / offline fold-down + binaural render.
+ 
+ ENGINE FACTS this is written against (all re-read 2026-09-27 from
+-C:\\Users\\Ignat\\UE5.8\\UE_5.8\\Engine\\Source):
++E:\\fortnite\\UE_5.9\\Engine\\Source):
+ 
+   * EAudioSpeakers has SPEAKER_Count == 8                AudioSpeakers.h:15
+   * AUDIO_MIXER_MAX_OUTPUT_CHANNELS == 8 (7.1)           AudioMixerCore/Public/AudioMixer.h
+diff --git a/_staging/audio/spatial/gen_spatial.py b/_staging/audio/spatial/gen_spatial.py
+index a6ee8e7..3ad579f 100644
+--- a/_staging/audio/spatial/gen_spatial.py
++++ b/_staging/audio/spatial/gen_spatial.py
+@@ -2865,7 +2865,7 @@ def write_manifest(D, bed_path, L, R):
+     A("9. **The park RT60 is a judgement**, argued in section 4, not measured from the scene.")
+     A("## 8. REPRODUCING THIS IN UE 5.8.3")
+     A("")
+-    A("Engine at `C:\\Users\\Ignat\\UE5.8\\UE_5.8\\Engine`.  Every `file:line` below was read")
++    A("Engine at `E:\\fortnite\\UE_5.9\\Engine`.  Every `file:line` below was read")
+     A("on this machine.  Anything I could not read is marked **UNVERIFIED** with the reason.")
+     A("")
+     A("### 8.1 THE HEADLINE, FIRST")
+diff --git a/_staging/blender/physics_apply_ue_v2.py b/_staging/blender/physics_apply_ue_v2.py
+index c504b9c..c4d0099 100644
+--- a/_staging/blender/physics_apply_ue_v2.py
++++ b/_staging/blender/physics_apply_ue_v2.py
+@@ -36,7 +36,7 @@
+ #
+ # ---------------------------------------------------------------------------
+ # WHY v2 EXISTS -- five defects in apply_physics_table_ue.py, all confirmed
+-# against the engine in C:\Users\Ignat\UE5.8\UE_5.8
++# against the engine in E:\fortnite\UE_5.9
+ #
+ # D1  MASS RECORD WRONG BY 8.6%.
+ #     physics_table_gen.py:208-212 normalises mass over all 24 rows, but
+diff --git a/_staging/build/_head_author.py b/_staging/build/_head_author.py
+index 680aa5e..5352364 100644
+--- a/_staging/build/_head_author.py
++++ b/_staging/build/_head_author.py
+@@ -17,7 +17,7 @@ THE BLOCKER THAT WAS SUPPOSED TO EXIST DOES NOT.
+     (b) is the real remaining work and it is a Blueprint-graph operation, not a script one.
+     See "RECEIVER CONTRACT" below.  This file authors the DATA; the editor lane binds it.
+ 
+-ENGINE SOURCE, read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.  Not assumed.  Every
++ENGINE SOURCE, read out of E:\fortnite\UE_5.9 this session.  Not assumed.  Every
+ `unreal.*` symbol this file touches is listed with its file:line in the CAPABILITY REPORT the
+ real run prints, and in the dry run's [--verified] block.
+ 
+@@ -1851,7 +1851,7 @@ def preflight():
+     # -- 0h the engine symbols ----------------------------------------------
+     say("")
+     say("-" * 78)
+-    say("[0h] ENGINE SYMBOLS  --  each read out of C:\\Users\\Ignat\\UE5.8\\UE_5.8 this session")
++    say("[0h] ENGINE SYMBOLS  --  each read out of E:\\fortnite\\UE_5.9 this session")
+     say("-" * 78)
+     say("  [%d symbols this file calls, each with the engine file:line it was read from]"
+         % len(SYMBOLS))
+diff --git a/_staging/build/author_foliage_material.py b/_staging/build/author_foliage_material.py
+index 10d0f5a..d567369 100644
+--- a/_staging/build/author_foliage_material.py
++++ b/_staging/build/author_foliage_material.py
+@@ -139,7 +139,7 @@ logged two FAILs.  Names: preflight, graph, apply, sentinel.
+         (all four measured, 2026-09-29)
+ 
+ ===================================================================================================
+-ENGINE EVIDENCE  --  every symbol, read out of C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source this
++ENGINE EVIDENCE  --  every symbol, read out of E:\fortnite\UE_5.9\Engine\Source this
+ session.  Paths are relative to that Source root.  Nothing below is assumed.
+ ===================================================================================================
+ 
+diff --git a/_staging/build/capture_eyes_gate.py b/_staging/build/capture_eyes_gate.py
+index b7f3af9..e41816b 100644
+--- a/_staging/build/capture_eyes_gate.py
++++ b/_staging/build/capture_eyes_gate.py
+@@ -57,7 +57,7 @@ WRITES -- REAL mode only, and only these:
+     `r.AntiAliasingMethod` etc. via the console, and every one is restored before the script exits.
+ 
+ ===========================================================================================
+-ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
++ENGINE FACTS.  Every line was read out of E:\fortnite\UE_5.9 on this machine, this
+ session.  Nothing is assumed.  `unreal.TextureSourceColorSpace`, `MovieSceneCinematicCameraTrack`
+ and `AReverbZone` were all proven absent in 5.8.3 this session, so existence is PROBED, never
+ assumed, and a missing symbol is a report line rather than a traceback.
+diff --git a/_staging/build/capture_eyes_gate_towerhome.py b/_staging/build/capture_eyes_gate_towerhome.py
+index 6c127a6..723cbd3 100644
+--- a/_staging/build/capture_eyes_gate_towerhome.py
++++ b/_staging/build/capture_eyes_gate_towerhome.py
+@@ -57,7 +57,7 @@ WRITES -- REAL mode only, and only these:
+     `r.AntiAliasingMethod` etc. via the console, and every one is restored before the script exits.
+ 
+ ===========================================================================================
+-ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
++ENGINE FACTS.  Every line was read out of E:\fortnite\UE_5.9 on this machine, this
+ session.  Nothing is assumed.  `unreal.TextureSourceColorSpace`, `MovieSceneCinematicCameraTrack`
+ and `AReverbZone` were all proven absent in 5.8.3 this session, so existence is PROBED, never
+ assumed, and a missing symbol is a report line rather than a traceback.
+diff --git a/_staging/build/capture_gate_homeonly.py b/_staging/build/capture_gate_homeonly.py
+index a9dfbfa..8f148ef 100644
+--- a/_staging/build/capture_gate_homeonly.py
++++ b/_staging/build/capture_gate_homeonly.py
+@@ -57,7 +57,7 @@ WRITES -- REAL mode only, and only these:
+     `r.AntiAliasingMethod` etc. via the console, and every one is restored before the script exits.
+ 
+ ===========================================================================================
+-ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
++ENGINE FACTS.  Every line was read out of E:\fortnite\UE_5.9 on this machine, this
+ session.  Nothing is assumed.  `unreal.TextureSourceColorSpace`, `MovieSceneCinematicCameraTrack`
+ and `AReverbZone` were all proven absent in 5.8.3 this session, so existence is PROBED, never
+ assumed, and a missing symbol is a report line rather than a traceback.
+diff --git a/_staging/build/capture_ground_swap.py b/_staging/build/capture_ground_swap.py
+index 2c0e922..31bf1d1 100644
+--- a/_staging/build/capture_ground_swap.py
++++ b/_staging/build/capture_ground_swap.py
+@@ -57,7 +57,7 @@ WRITES -- REAL mode only, and only these:
+     `r.AntiAliasingMethod` etc. via the console, and every one is restored before the script exits.
+ 
+ ===========================================================================================
+-ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
++ENGINE FACTS.  Every line was read out of E:\fortnite\UE_5.9 on this machine, this
+ session.  Nothing is assumed.  `unreal.TextureSourceColorSpace`, `MovieSceneCinematicCameraTrack`
+ and `AReverbZone` were all proven absent in 5.8.3 this session, so existence is PROBED, never
+ assumed, and a missing symbol is a report line rather than a traceback.
+diff --git a/_staging/build/capture_remat.py b/_staging/build/capture_remat.py
+index aea4434..7b2dab3 100644
+--- a/_staging/build/capture_remat.py
++++ b/_staging/build/capture_remat.py
+@@ -57,7 +57,7 @@ WRITES -- REAL mode only, and only these:
+     `r.AntiAliasingMethod` etc. via the console, and every one is restored before the script exits.
+ 
+ ===========================================================================================
+-ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
++ENGINE FACTS.  Every line was read out of E:\fortnite\UE_5.9 on this machine, this
+ session.  Nothing is assumed.  `unreal.TextureSourceColorSpace`, `MovieSceneCinematicCameraTrack`
+ and `AReverbZone` were all proven absent in 5.8.3 this session, so existence is PROBED, never
+ assumed, and a missing symbol is a report line rather than a traceback.
+diff --git a/_staging/build/capture_run3.py b/_staging/build/capture_run3.py
+index 77641bd..71f871a 100644
+--- a/_staging/build/capture_run3.py
++++ b/_staging/build/capture_run3.py
+@@ -57,7 +57,7 @@ WRITES -- REAL mode only, and only these:
+     `r.AntiAliasingMethod` etc. via the console, and every one is restored before the script exits.
+ 
+ ===========================================================================================
+-ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
++ENGINE FACTS.  Every line was read out of E:\fortnite\UE_5.9 on this machine, this
+ session.  Nothing is assumed.  `unreal.TextureSourceColorSpace`, `MovieSceneCinematicCameraTrack`
+ and `AReverbZone` were all proven absent in 5.8.3 this session, so existence is PROBED, never
+ assumed, and a missing symbol is a report line rather than a traceback.
+diff --git a/_staging/build/capture_run4.py b/_staging/build/capture_run4.py
+index d5c9ab8..5e760e3 100644
+--- a/_staging/build/capture_run4.py
++++ b/_staging/build/capture_run4.py
+@@ -57,7 +57,7 @@ WRITES -- REAL mode only, and only these:
+     `r.AntiAliasingMethod` etc. via the console, and every one is restored before the script exits.
+ 
+ ===========================================================================================
+-ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
++ENGINE FACTS.  Every line was read out of E:\fortnite\UE_5.9 on this machine, this
+ session.  Nothing is assumed.  `unreal.TextureSourceColorSpace`, `MovieSceneCinematicCameraTrack`
+ and `AReverbZone` were all proven absent in 5.8.3 this session, so existence is PROBED, never
+ assumed, and a missing symbol is a report line rather than a traceback.
+diff --git a/_staging/build/capture_run5.py b/_staging/build/capture_run5.py
+index a874b13..c3c01fa 100644
+--- a/_staging/build/capture_run5.py
++++ b/_staging/build/capture_run5.py
+@@ -57,7 +57,7 @@ WRITES -- REAL mode only, and only these:
+     `r.AntiAliasingMethod` etc. via the console, and every one is restored before the script exits.
+ 
+ ===========================================================================================
+-ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
++ENGINE FACTS.  Every line was read out of E:\fortnite\UE_5.9 on this machine, this
+ session.  Nothing is assumed.  `unreal.TextureSourceColorSpace`, `MovieSceneCinematicCameraTrack`
+ and `AReverbZone` were all proven absent in 5.8.3 this session, so existence is PROBED, never
+ assumed, and a missing symbol is a report line rather than a traceback.
+diff --git a/_staging/build/eyes_flicker_gate_e4.py b/_staging/build/eyes_flicker_gate_e4.py
+index 68e12a6..9c38525 100644
+--- a/_staging/build/eyes_flicker_gate_e4.py
++++ b/_staging/build/eyes_flicker_gate_e4.py
+@@ -23,7 +23,7 @@ WHY A NEW FILE AND NOT AN EDIT OF capture_eyes_gate_towerhome.py
+ WHAT THE ENGINE ACTUALLY CAPTURES -- the measurement that decides PIE vs EDITOR VIEWPORT
+ ==========================================================================================
+     Engine source, read out of the engine tree on this machine:
+-    C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Experimental\Toolsets\EditorToolset\Source\
++    E:\fortnite\UE_5.9\Engine\Plugins\Experimental\Toolsets\EditorToolset\Source\
+         EditorToolset\Private\EditorAppToolset.cpp:1076  FViewportCapture UEditorAppToolset::CaptureViewport(
+         EditorAppToolset.cpp:1089  FEditorViewportClient* ViewportClient = GCurrentLevelEditingViewportClient;
+         EditorAppToolset.cpp:1096  FViewport* Viewport = ViewportClient->Viewport;
+diff --git a/_staging/build/eyes_flicker_gate_e5.py b/_staging/build/eyes_flicker_gate_e5.py
+index b150269..85d8cf7 100644
+--- a/_staging/build/eyes_flicker_gate_e5.py
++++ b/_staging/build/eyes_flicker_gate_e5.py
+@@ -23,7 +23,7 @@ WHY A NEW FILE AND NOT AN EDIT OF capture_eyes_gate_towerhome.py
+ WHAT THE ENGINE ACTUALLY CAPTURES -- the measurement that decides PIE vs EDITOR VIEWPORT
+ ==========================================================================================
+     Engine source, read out of the engine tree on this machine:
+-    C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Experimental\Toolsets\EditorToolset\Source\
++    E:\fortnite\UE_5.9\Engine\Plugins\Experimental\Toolsets\EditorToolset\Source\
+         EditorToolset\Private\EditorAppToolset.cpp:1076  FViewportCapture UEditorAppToolset::CaptureViewport(
+         EditorAppToolset.cpp:1089  FEditorViewportClient* ViewportClient = GCurrentLevelEditingViewportClient;
+         EditorAppToolset.cpp:1096  FViewport* Viewport = ViewportClient->Viewport;
+diff --git a/_staging/build/fix_navmesh.py b/_staging/build/fix_navmesh.py
+index d430634..8927658 100644
+--- a/_staging/build/fix_navmesh.py
++++ b/_staging/build/fix_navmesh.py
+@@ -168,7 +168,7 @@ limit and it does NOT open a fourth gap.  Evidence:
+   run: min(geometry Z) >= volume Z min and max(geometry Z) <= volume Z max, and it
+   reports the Z margin explicitly so a future floor below the volume cannot hide.
+ 
+-=============================================================================== ENGINE FACTS, all read out of C:\Users\Ignat\UE5.8\UE_5.8
++=============================================================================== ENGINE FACTS, all read out of E:\fortnite\UE_5.9
+ -------------------------------------------------------------------------------
+ THE BUILD LOCK -- MEASURED, AND IT EXPLAINS EVERY "0/N PROJECTED"
+ ===============================================================================
+@@ -187,7 +187,7 @@ This is measured, not inferred.  The log line is in the very run that produced t
+       LogNavigation: Warning: UNavigationSystemV1::Build Navigation NOT building
+                      because navigation build is locked (flags: 0x20).
+ 
+-THE PATH, every line read out of C:\Users\Ignat\UE5.8\UE_5.8 on this session:
++THE PATH, every line read out of E:\fortnite\UE_5.9 on this session:
+ 
+   1. force_build() (this file) issues the console command "RebuildNavigation".
+      FNavigationSystemExec::Exec_Runtime (NavigationSystem.cpp:5659-5661) matches
+diff --git a/_staging/build/ingest_assets.py b/_staging/build/ingest_assets.py
+index 8ae25a5..0a4980a 100644
+--- a/_staging/build/ingest_assets.py
++++ b/_staging/build/ingest_assets.py
+@@ -13,7 +13,7 @@ SCOPE : three jobs, in this order.
+      as StaticMeshes, via the Interchange glTF translator.
+ 
+ Every `unreal.` API used here was verified against the engine source at
+-C:\\Users\\Ignat\\UE5.8\\UE_5.8.  Citations are in INGEST.md and inline.
++E:\\fortnite\\UE_5.9.  Citations are in INGEST.md and inline.
+ 
+ DESIGN RULES (per the brief):
+   * assume LESS capability than we would like -> every optional API is
+diff --git a/_staging/build/ingest_level_materials.py b/_staging/build/ingest_level_materials.py
+index 8f3d712..e2b762f 100644
+--- a/_staging/build/ingest_level_materials.py
++++ b/_staging/build/ingest_level_materials.py
+@@ -67,7 +67,7 @@ EXIT CODE -- what a caller may rely on
+     Both are written by finish(), on every exit path including the exception path, before this
+     file returns control to Unreal -- so they survive a teardown fault that eats the exit code.
+ 
+-ENGINE FACTS, all read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.  Not assumed.
++ENGINE FACTS, all read out of E:\fortnite\UE_5.9 this session.  Not assumed.
+ 
+   * BOTH LEVELS' OBJ UVs ARE 1 UNIT = 1 METRE.
+         _staging/geo/gen_tower.py:143-144
+diff --git a/_staging/build/setup_rain.py b/_staging/build/setup_rain.py
+index c7b99eb..9a52b83 100644
+--- a/_staging/build/setup_rain.py
++++ b/_staging/build/setup_rain.py
+@@ -31,7 +31,7 @@ HUMAN STEPS:    _staging/build/RAIN_EMITTER_GUIDE.md
+ READ THIS BEFORE TRUSTING ANY OF IT -- THE PYTHON SURFACE, MEASURED
+ ================================================================================
+ Every claim below is read out of THIS engine at
+-C:\\Users\\Ignat\\UE5.8\\UE_5.8, not from documentation and not from memory.
++E:\\fortnite\\UE_5.9, not from documentation and not from memory.
+ 
+ --------------------------------------------------------------------------------
+ 1. THE EXPORT RULE IS NOT "BlueprintType OR IT ISN'T EXPORTED"
+diff --git a/_staging/gnq/quarantine/cmd_004.py b/_staging/gnq/quarantine/cmd_004.py
+index 8707ed0..5b71ece 100644
+--- a/_staging/gnq/quarantine/cmd_004.py
++++ b/_staging/gnq/quarantine/cmd_004.py
+@@ -30,7 +30,7 @@
+ #     station.
+ #
+ #  C. THE CAMERA. `ULevelEditorSubsystem::SetLevelViewportCameraInfo` is `(FVector, FRotator,
+-#     FName ViewportConfigKey)` with NO default (C:\Users\Ignat\UE5.8\...\LevelEditorSubsystem.h),
++#     FName ViewportConfigKey)` with NO default (E:\fortnite\UE_5.9\...\LevelEditorSubsystem.h),
+ #     so the two-argument subsystem form rides on a TypeError -- measured, once per tick, and it
+ #     is also what w9_cloth_shot.py:50 and homecol_shot2.py:65 did. The two-argument
+ #     `unreal.EditorLevelLibrary.set_level_viewport_camera_info` is the form that works
+diff --git a/_staging/gnq/staged/cmd_004.py b/_staging/gnq/staged/cmd_004.py
+index 8707ed0..5b71ece 100644
+--- a/_staging/gnq/staged/cmd_004.py
++++ b/_staging/gnq/staged/cmd_004.py
+@@ -30,7 +30,7 @@
+ #     station.
+ #
+ #  C. THE CAMERA. `ULevelEditorSubsystem::SetLevelViewportCameraInfo` is `(FVector, FRotator,
+-#     FName ViewportConfigKey)` with NO default (C:\Users\Ignat\UE5.8\...\LevelEditorSubsystem.h),
++#     FName ViewportConfigKey)` with NO default (E:\fortnite\UE_5.9\...\LevelEditorSubsystem.h),
+ #     so the two-argument subsystem form rides on a TypeError -- measured, once per tick, and it
+ #     is also what w9_cloth_shot.py:50 and homecol_shot2.py:65 did. The two-argument
+ #     `unreal.EditorLevelLibrary.set_level_viewport_camera_info` is the form that works

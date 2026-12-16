@@ -108,7 +108,7 @@ mats = [EAD.load_asset(m) for m in (DEST + "/GN_Face", DEST + "/GN_Metal", DEST 
 R["mats_loaded"] = [m is not None for m in mats]
 
 # --- materials via the proven toolset route -----------------------------------
-sys.path.append(r"C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Experimental\Toolsets\EditorToolset\Content\Python")
+sys.path.append(r"E:\fortnite\UE_5.9\Engine\Plugins\Experimental\Toolsets\EditorToolset\Content\Python")
 from editor_toolset.toolsets import skeletal_mesh as tools_mod
 slot_names = tools_mod.SkeletalMeshTools.get_material_slots(mesh)
 log("slots: %s" % slot_names)

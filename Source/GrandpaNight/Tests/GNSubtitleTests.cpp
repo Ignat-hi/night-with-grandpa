@@ -106,6 +106,7 @@
 #include "Engine/World.h"
 #include "GNAudioDirector.h" // LogGNLog
 #include "GNVoiceSubsystem.h"
+#include "HAL/FileManager.h" // IFileManager::Delete (byte-level ini guard)
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -268,33 +269,48 @@ namespace GNVoiceTestPrivate
 	 * this guard silently overwrites the developer's saved language preference,
 	 * which is the kind of test that only surfaces weeks later as "why is my
 	 * game in English again".
+	 *
+	 * ⛔ RESTORE IS BYTE-LEVEL ON PURPOSE: the GConfig route cannot restore
+	 * unconditionally. `FConfigCacheIni::Find` marks a file it adds from disk
+	 * `NoSave = true` (engine ConfigCacheIni.cpp:4452) and `SaveBranch` refuses
+	 * to write NoSave branches (:1343-1346), so `SetString` + `Flush` is a
+	 * no-op whenever the cached branch is the one Find created. It happens to
+	 * work after a SetLanguage call today only because the product's write
+	 * installs a saveable branch first (GConfig->SetFile, see
+	 * GNVoiceSubsystem.cpp SetLanguage) — this guard must not depend on that.
+	 * Raw bytes restore exactly, and deleting restores a first-run state.
 	 */
 	struct FScopedSavedLanguage
 	{
 		FScopedSavedLanguage()
 			: IniPath(FPaths::ProjectSavedDir() / TEXT("GNVoice.ini"))
 		{
-			bHadValue = GConfig->GetString(TEXT("Audio"), TEXT("Language"), Saved, IniPath);
+			// Raw file state, NOT the cached value: the cache is exactly what
+			// cannot be trusted to write back (see the comment above).
+			bHadFile = FFileHelper::LoadFileToString(SavedContents, *IniPath);
 		}
 
 		~FScopedSavedLanguage()
 		{
-			// No value means the file never existed or had no key, and RU is the
-			// subsystem's own default, so writing RU restores a first-run state.
-			//
-			// Two type traps in one line. The ternary arms must match, or the
-			// unselected arm decides the result type: `Saved` is FString, so the
-			// literal arm must be an FString, not a bare TEXT(). And
-			// FConfigCacheIni::SetString takes the VALUE as `const TCHAR*`, not
-			// FString, so the FString has to be dereferenced at the call.
-			const FString ValueToRestore = bHadValue ? Saved : FString(TEXT("ru"));
-			GConfig->SetString(TEXT("Audio"), TEXT("Language"), *ValueToRestore, IniPath);
-			GConfig->Flush(false, IniPath);
+			if (bHadFile)
+			{
+				FFileHelper::SaveStringToFile(SavedContents, *IniPath);
+			}
+			else
+			{
+				IFileManager::Get().Delete(*IniPath, /*RequireExists*/ false, /*EvenReadOnly*/ true, /*Quiet*/ true);
+			}
+			// Leave no branch behind: the next GetString must answer from disk,
+			// not from a cache entry this process installed. Both keys, because
+			// Find() may have cached the file under the normalized path while
+			// the writer installs it under the raw one.
+			GConfig->UnloadFile(IniPath);
+			GConfig->UnloadFile(FConfigCacheIni::NormalizeConfigIniPath(IniPath));
 		}
 
 		FString IniPath;
-		FString Saved;
-		bool bHadValue = false;
+		FString SavedContents;
+		bool bHadFile = false;
 	};
 
 	/** A real UWorld, so the subsystem exists the way it does in PIE.
@@ -1099,6 +1115,100 @@ bool FGNVoiceMidPlaybackLanguageSwitchKeepsLineIdTest::RunTest(const FString& Pa
 	TestTrue(TEXT("a second line is accepted"), Subsystem->PlayVoiceLine(EGNVoiceLineId::Grandma01));
 	TestEqual(TEXT("a new line replaces the old one"),
 		LineName(Subsystem->GetActiveLineId()), LineName(EGNVoiceLineId::Grandma01));
+	return true;
+}
+
+// =========================================================================
+// 9. SetLanguage really CREATES Saved/GNVoice.ini, and the product's own read
+//    path round-trips what it wrote (w24)
+// =========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNVoicePersistenceTest,
+	"GrandpaNight.Voice.LanguagePersistsToAnIniFile", GNVoiceTestFlags)
+
+bool FGNVoicePersistenceTest::RunTest(const FString& Parameters)
+{
+	using namespace GNVoiceTestPrivate;
+
+	// Byte-level guard: captures the developer's real file before this test
+	// touches it and restores it on every exit path, including the early
+	// returns below.
+	FScopedSavedLanguage RestoreIni;
+	const FString IniPath = RestoreIni.IniPath;
+
+	// FIRST-RUN SETUP, and it is the honest one: the measured defect
+	// (2026-12-10, w23 stage 4) was that the file was never created, so an
+	// empty disk is the only start that can prove the fix. The cache eviction
+	// is not redundant with the delete — a branch left by an earlier test or
+	// by a previous write would let the GetString below answer without any
+	// file existing, which is exactly how the old no-op stayed invisible.
+	IFileManager::Get().Delete(*IniPath, /*RequireExists*/ false, /*EvenReadOnly*/ true, /*Quiet*/ true);
+	GConfig->UnloadFile(IniPath);
+	GConfig->UnloadFile(FConfigCacheIni::NormalizeConfigIniPath(IniPath));
+	if (!TestFalse(TEXT("the test starts with no Saved/GNVoice.ini"), FPaths::FileExists(IniPath)))
+	{
+		return false;
+	}
+
+	TStrongObjectPtr<UGNVoiceSubsystem> Subsystem = MakeWorldlessSubsystem();
+	if (!TestNotNull(TEXT("the voice subsystem is constructed"), Subsystem.Get()))
+	{
+		return false;
+	}
+
+	// The default is Russian (GNVoiceSubsystem.h:280), so this takes
+	// SetLanguage's write branch. No line is active on a worldless subsystem,
+	// so the mid-playback restart at the end of SetLanguage does not run.
+	Subsystem->SetLanguage(EGNAudioLanguage::English);
+
+	// 1. THE FILE NOW EXISTS. This is the assertion the defect failed: the old
+	//    SetString + Flush left no file on disk, ever, on a first run.
+	if (!TestTrue(TEXT("SetLanguage created Saved/GNVoice.ini"), FPaths::FileExists(IniPath)))
+	{
+		return false;
+	}
+
+	// 2. THE BYTES ON DISK carry the choice. Read raw, not through GConfig:
+	//    GConfig would consult the branch the writer just installed and could
+	//    pass on cache state even if the file were empty.
+	FString Written;
+	if (!TestTrue(TEXT("the new ini is readable"), FFileHelper::LoadFileToString(Written, *IniPath)))
+	{
+		return false;
+	}
+	TestTrue(TEXT("the file carries Language=en"), Written.Contains(TEXT("Language=en")));
+
+	// 3. THE PRODUCT'S OWN READ PATH round-trips it - Initialize reads with
+	//    exactly this call and this path (GNVoiceSubsystem.cpp:290). The
+	//    UnloadFile first makes this a DISK read: a fresh process starts with
+	//    an empty cache and Find loads the file from disk, whereas this process
+	//    still holds the branch the writer installed.
+	GConfig->UnloadFile(IniPath);
+	GConfig->UnloadFile(FConfigCacheIni::NormalizeConfigIniPath(IniPath));
+	FString RoundTripped;
+	if (TestTrue(TEXT("GConfig->GetString reads the file back"),
+		GConfig->GetString(TEXT("Audio"), TEXT("Language"), RoundTripped, IniPath)))
+	{
+		TestEqual(TEXT("the round-tripped value is en"), RoundTripped, FString(TEXT("en")));
+	}
+
+	// 4. A SECOND CHANGE REWRITES IT. The branch from the first write was
+	//    evicted above and the file now exists on disk; this proves SetLanguage
+	//    installs a saveable branch again on every change (that is what
+	//    GConfig->SetFile in the product does), not only on the first run.
+	Subsystem->SetLanguage(EGNAudioLanguage::Russian);
+	FString Rewritten;
+	if (!TestTrue(TEXT("the rewritten ini is readable"), FFileHelper::LoadFileToString(Rewritten, *IniPath)))
+	{
+		return false;
+	}
+	TestTrue(TEXT("the file carries Language=ru"), Rewritten.Contains(TEXT("Language=ru")));
+	FString SecondRead;
+	if (TestTrue(TEXT("GConfig->GetString reads the rewrite back"),
+		GConfig->GetString(TEXT("Audio"), TEXT("Language"), SecondRead, IniPath)))
+	{
+		TestEqual(TEXT("the second write persisted ru"), SecondRead, FString(TEXT("ru")));
+	}
 	return true;
 }
 

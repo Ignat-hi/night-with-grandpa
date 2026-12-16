@@ -38,7 +38,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = 'E:\GNight'
-$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $candPath = Join-Path $root '_staging\build\w5_cutscene_candidates.json'
 $outRoot = Join-Path $root 'Research\evidence\cutscene_camcut_pie'
 

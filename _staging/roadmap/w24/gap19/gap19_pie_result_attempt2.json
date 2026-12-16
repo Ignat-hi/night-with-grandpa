@@ -1,0 +1,138 @@
+{
+ "driver": "gap19_pie_driver",
+ "version": 1,
+ "started": "2026-12-10 21:11:08",
+ "log_path": "E:\\GNight\\_staging\\roadmap\\w24\\gap19\\gap19_pie.log",
+ "log_source": "env W10A_ABSLOG",
+ "boot_map": "L_ParkNight",
+ "sessions": [
+  {
+   "tag": "A",
+   "started": "2026-12-10 21:11:08",
+   "arms": [],
+   "writes": [],
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": null,
+    "playlevel": "[2026.12.10-16.11.08:935][  4]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": false
+   },
+   "error": "RuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.08:935][  4]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight', 'world': '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight', 'ok': False}",
+   "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/roadmap/w24/gap19/gap19_pie_driver.py\", line 1660, in run_session\n    raise RuntimeError(\"map assertion failed: %s\"\nRuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.08:935][  4]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight', 'world': '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight', 'ok': False}\n",
+   "finished": "2026-12-10 21:11:14",
+   "log_lines": 0,
+   "log_skipped": 0
+  },
+  {
+   "tag": "A2",
+   "started": "2026-12-10 21:11:14",
+   "arms": [],
+   "writes": [],
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": null,
+    "playlevel": "[2026.12.10-16.11.14:683][391]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": false
+   },
+   "error": "RuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.14:683][391]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight', 'world': '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight', 'ok': False}",
+   "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/roadmap/w24/gap19/gap19_pie_driver.py\", line 1660, in run_session\n    raise RuntimeError(\"map assertion failed: %s\"\nRuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.14:683][391]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight', 'world': '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight', 'ok': False}\n",
+   "finished": "2026-12-10 21:11:19",
+   "log_lines": 0,
+   "log_skipped": 0
+  },
+  {
+   "tag": "B1",
+   "started": "2026-12-10 21:11:19",
+   "arms": [],
+   "writes": [],
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": null,
+    "playlevel": "[2026.12.10-16.11.19:958][799]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": false
+   },
+   "error": "RuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.19:958][799]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight', 'world': '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight', 'ok': False}",
+   "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/roadmap/w24/gap19/gap19_pie_driver.py\", line 1660, in run_session\n    raise RuntimeError(\"map assertion failed: %s\"\nRuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.19:958][799]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight', 'world': '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight', 'ok': False}\n",
+   "finished": "2026-12-10 21:11:25",
+   "log_lines": 0,
+   "log_skipped": 0
+  },
+  {
+   "tag": "C1",
+   "started": "2026-12-10 21:11:25",
+   "arms": [],
+   "writes": [],
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": null,
+    "playlevel": "[2026.12.10-16.11.25:264][214]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": false
+   },
+   "error": "RuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.25:264][214]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight', 'world': '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight', 'ok': False}",
+   "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/roadmap/w24/gap19/gap19_pie_driver.py\", line 1660, in run_session\n    raise RuntimeError(\"map assertion failed: %s\"\nRuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.25:264][214]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight', 'world': '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight', 'ok': False}\n",
+   "finished": "2026-12-10 21:11:30",
+   "log_lines": 0,
+   "log_skipped": 0
+  },
+  {
+   "tag": "D",
+   "started": "2026-12-10 21:11:30",
+   "arms": [],
+   "writes": [],
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": null,
+    "playlevel": "[2026.12.10-16.11.30:401][623]LogPython: [w23] GAP19 MAP editor=None playlevel=[2026.12.10-16.11.25:264][214]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> FAIL",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": false
+   },
+   "error": "RuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.30:401][623]LogPython: [w23] GAP19 MAP editor=None playlevel=[2026.12.10-16.11.25:264][214]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> FAIL', 'world': '/Game/GrandpaNight/Maps/UE",
+   "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/roadmap/w24/gap19/gap19_pie_driver.py\", line 1660, in run_session\n    raise RuntimeError(\"map assertion failed: %s\"\nRuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.30:401][623]LogPython: [w23] GAP19 MAP editor=None playlevel=[2026.12.10-16.11.25:264][214]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> FAIL', 'world': '/Game/GrandpaNight/Maps/UE\n",
+   "finished": "2026-12-10 21:11:35",
+   "log_lines": 0,
+   "log_skipped": 0
+  },
+  {
+   "tag": "E",
+   "started": "2026-12-10 21:11:35",
+   "arms": [],
+   "writes": [],
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": null,
+    "playlevel": "[2026.12.10-16.11.35:858][ 40]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": false
+   },
+   "error": "RuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.35:858][ 40]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight', 'world': '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight', 'ok': False}",
+   "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/roadmap/w24/gap19/gap19_pie_driver.py\", line 1660, in run_session\n    raise RuntimeError(\"map assertion failed: %s\"\nRuntimeError: map assertion failed: {'editor': None, 'playlevel': '[2026.12.10-16.11.35:858][ 40]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight', 'world': '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight', 'ok': False}\n",
+   "finished": "2026-12-10 21:11:41",
+   "log_lines": 0,
+   "log_skipped": 0
+  }
+ ],
+ "arms": {},
+ "verdict": "INSTRUMENT FAILED",
+ "heard_mode": null,
+ "fatal": null,
+ "probe_api": {
+  "state": "ok",
+  "detail": "unreal.AISense_Hearing.report_noise_event"
+ },
+ "sense_api": {
+  "state": "unprobed",
+  "detail": ""
+ },
+ "arm_verdicts": {},
+ "counts": {
+  "PASS": 0,
+  "FAIL": 0,
+  "VOID": 0,
+  "PARTIAL": 0
+ },
+ "finished": "2026-12-10 21:11:41"
+}

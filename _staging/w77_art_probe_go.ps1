@@ -29,7 +29,7 @@ $before = Get-Item $umap
 $hash_before = (Get-FileHash $umap -Algorithm SHA256).Hash
 Write-Output ("umap_before size={0} mtime={1} sha={2}" -f $before.Length, $before.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'), $hash_before.Substring(0,16))
 
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
   -ArgumentList @("`"E:\GNight\NightWithGrandpa.uproject`"", "-log",
     "-abslog=$log",
     "-ExecutePythonScript=E:\GNight\_staging\w77_art_probe.py",

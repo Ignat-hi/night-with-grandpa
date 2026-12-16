@@ -7,7 +7,7 @@ if (Test-Path $p) {
     $t = $t -replace '"RestoreEnabled":\s*true', '"RestoreEnabled": false'
     [System.IO.File]::WriteAllBytes($p, [System.Text.Encoding]::Unicode.GetBytes($t))
 }
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
   -ArgumentList @("`"E:\GNight\NightWithGrandpa.uproject`"", "-log",
     "-abslog=E:\GNight\_staging\homecol_shot2.log",
     "-ExecutePythonScript=E:\GNight\_staging\homecol_shot2.py",

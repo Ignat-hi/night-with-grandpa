@@ -68,7 +68,7 @@ param(
 $ErrorActionPreference = 'Continue'
 
 $proj = 'E:\GNight\NightWithGrandpa.uproject'
-$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe  = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $cfg  = 'E:\GNight\_staging\w16_cs03_sweep_config.json'
 $shot = 'E:\GNight\_staging\w16_pie'
 $stamp = (Get-Date -Format 'HHmmss')

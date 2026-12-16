@@ -11,7 +11,7 @@ Remove-Item $out, $log -ErrorAction SilentlyContinue
 Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Seconds 4
 
-$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 if (-not (Test-Path $exe)) { throw "editor not found: $exe" }
 
 Write-Output "=== launch (nullrhi, script only) ==="

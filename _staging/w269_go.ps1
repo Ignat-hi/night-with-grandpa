@@ -20,7 +20,7 @@ $log = 'E:\GNight\_staging\w269_pie.log'
 Remove-Item $log -ErrorAction SilentlyContinue
 
 Write-Output "=== launch ==="
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
     -ArgumentList '"E:\GNight\NightWithGrandpa.uproject"', '-nosplash', `
                   '-ExecCmds="py E:/GNight/_staging/w269_cape_ab.py"', `
                   "-abslog=$log" `

@@ -42,7 +42,7 @@ import sys
 
 PACKAGE_MAGIC = 0x9E2A83C1
 FNAME_COUNT_OFFSET = 0x18F  # the factory lane's published offset for NameCount
-ENGINE_CONTENT = r"C:\Users\Ignat\UE5.8\UE_5.8\Engine\Content"
+ENGINE_CONTENT = r"E:\fortnite\UE_5.9\Engine\Content"
 
 
 def fail(msg):

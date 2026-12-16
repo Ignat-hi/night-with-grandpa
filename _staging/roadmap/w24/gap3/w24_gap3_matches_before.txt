@@ -1,0 +1,243 @@
+_staging/audio\fold\gen_folddown.py:6:C:\\Users\\Ignat\\UE5.8\\UE_5.8\\Engine\\Source):
+_staging/blender\physics_apply_ue_v2.py:39:# against the engine in C:\Users\Ignat\UE5.8\UE_5.8
+_staging/audio\spatial\gen_spatial.py:2868:    A("Engine at `C:\\Users\\Ignat\\UE5.8\\UE_5.8\\Engine`.  Every `file:line` below was read")
+_staging/build\author_audio_zones.py:37:ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.
+_staging/build\author_audio_zones.py:884:           IS on this machine, at C:\Users\Ignat\UE5.8\UE_5.8, and every line above was
+_staging/build\author_audio_zones.py:1503:#     C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\MetaSoundEngine        DOES NOT EXIST
+_staging/build\author_audio_zones.py:1504:#     C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Runtime\Metasound\Source\...  EXISTS
+_staging/build\author_audio_zones.py:1944:    say("      C:\\Users\\Ignat\\UE5.8\\UE_5.8\\Engine\\Source\\Runtime\\MetaSoundEngine does not")
+_staging/build\author_audio_zones.py:1947:    say("        C:\\Users\\Ignat\\UE5.8\\UE_5.8\\Engine\\Plugins\\Runtime\\Metasound\\Source\\")
+_staging/build\author_foliage_material.py:142:ENGINE EVIDENCE  --  every symbol, read out of C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source this
+_staging/build\author_cutscenes.py:20:ENGINE SOURCE, read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.  Not assumed.  Every
+_staging/build\author_cutscenes.py:2182:    say("[0h] ENGINE SYMBOLS  --  each read out of C:\\Users\\Ignat\\UE5.8\\UE_5.8 this session")
+_staging/build\bake_cutscene_scripts.py:8:# C:\Users\Ignat\UE5.8 this session). A cook strips that block. So a PACKAGED build
+_staging/build\capture_ground_swap.py:60:ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
+_staging/cmdtest.ps1:11:$exe = "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+_staging/build\capture_eyes_gate.py:60:ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
+_staging/build\capture_eyes_gate_towerhome.py:60:ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
+_staging/build\capture_gate_homeonly.py:60:ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
+_staging/build\capture_run4.py:60:ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
+_staging/ctrl_test.ps1:6:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\capture_remat.py:60:ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
+_staging/build\capture_run3.py:60:ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
+_staging/build\capture_run5.py:60:ENGINE FACTS.  Every line was read out of C:\Users\Ignat\UE5.8\UE_5.8 on this machine, this
+_staging/build\eyes_flicker_gate_e4.py:26:    C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Experimental\Toolsets\EditorToolset\Source\
+_staging/build\eyes_flicker_gate_e5.py:26:    C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Experimental\Toolsets\EditorToolset\Source\
+_staging/gnq\staged\cmd_004.py:33:#     FName ViewportConfigKey)` with NO default (C:\Users\Ignat\UE5.8\...\LevelEditorSubsystem.h),
+_staging/gnq\quarantine\cmd_004.py:33:#     FName ViewportConfigKey)` with NO default (C:\Users\Ignat\UE5.8\...\LevelEditorSubsystem.h),
+_staging/build\fix_navmesh.py:171:=============================================================================== ENGINE FACTS, all read out of C:\Users\Ignat\UE5.8\UE_5.8
+_staging/build\fix_navmesh.py:190:THE PATH, every line read out of C:\Users\Ignat\UE5.8\UE_5.8 on this session:
+_staging/homecol_go4.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/geo\gn_levelgen_contract.py:51:ENGINE_ROOT = r"C:\Users\Ignat\UE5.8\UE_5.8\Engine"
+_staging/homecol_go14.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go3.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go11.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go2.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go10.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go17.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go.ps1:12:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go16.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go13.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go12.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go15.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go7.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go5.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_goshot.ps1:10:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go6.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/home_actors_go.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go9.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_go8.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\ingest_assets.py:16:C:\\Users\\Ignat\\UE5.8\\UE_5.8.  Citations are in INGEST.md and inline.
+_staging/homecol_launch.ps1:12:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/homecol_goshot2.ps1:10:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\ingest_level_materials.py:70:ENGINE FACTS, all read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.  Not assumed.
+_staging/launch_eyes_face_truth_f1.ps1:50:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/launch_eyes_flicker_e4.ps1:49:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/home_verify_go.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/launch_eyes_face_truth_g2.ps1:49:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/launch_eyes_rect_series_h1.ps1:47:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/launch_eyes_flicker_e5.ps1:49:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\launch_emissive_k_two_point.ps1:66:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\launch_face_yaw_capture.ps1:48:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\launch_eyes_flicker_e4_pie.ps1:48:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\launch_py_once.ps1:46:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\launch_jumpscare_capture.ps1:22:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/build\launch_probe.ps1:47:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/nohooks_test.ps1:21:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/phaseb\umap_verify.py:45:ENGINE_CONTENT = r"C:\Users\Ignat\UE5.8\UE_5.8\Engine\Content"
+_staging/probe_mcp.ps1:67:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/probe_run.ps1:2:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/build\run_tower_home.ps1:34:$EditorExe    = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/build\run_tower_home.ps1:62:    'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\ThirdParty\Python3\Win64\python.exe',
+_staging/build\setup_cloak_cloth.py:8:disagree, this file follows the audit and cites a file:line in C:\Users\Ignat\UE5.8\UE_5.8.
+_staging/build\setup_cloak_cloth.py:41:ENGINE FACTS.  All read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.  Not assumed, not from a
+_staging/build\setup_cloak_cloth.py:184:ENGINE_ROOT = r"C:\Users\Ignat\UE5.8\UE_5.8"
+_staging/build\setup_rain.py:34:C:\\Users\\Ignat\\UE5.8\\UE_5.8, not from documentation and not from memory.
+_staging/build\setup_cloth.py:3:# Engine  : UE 5.8.3          (C:\Users\Ignat\UE5.8\UE_5.8)
+_staging/build\verify_loop.ps1:54:$Editor       = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/raw_mcp.ps1:11:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/restart_land_bp.ps1:45:Start-Process -FilePath 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' `
+_staging/verbose_mcp.ps1:19:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w102_cam.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w101_cam.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w100_probe.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w108_cloaktest.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w104_turn.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w106_bind.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w103_scale.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w105_iso.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w10_run_py.ps1:31:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w10_launch.ps1:29:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w112_capture.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w115_import2.ps1:21:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w111_fix_mat.ps1:21:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w110_probe.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w114_import.ps1:21:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w113_sync.ps1:21:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w118_iso.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w116_reimport.ps1:21:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w117_capture.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w121_closeup.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w119_turn.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w125_bind.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w122_mat.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w127_sync.ps1:21:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w144_reimport.ps1:31:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/roadmap\w10a\cook_pack.ps1:7:# (C:\Users\Ignat\UE5.8\...), and this project is UE 5.9 since ce1fa9e, so the UAT
+_staging/w145_ab.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w148_shadow.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/roadmap\w12\w12_cook_pack.ps1:7:# (C:\Users\Ignat\UE5.8\...), and this project is UE 5.9 since ce1fa9e, so the UAT
+_staging/w149_clean.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w155_diag.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w160_go.ps1:19:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w164_go.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w165_tether_probe.py:13:ClothTetherData.cpp (5.8, C:\\Users\\Ignat\\UE5.8):
+_staging/w167_diag.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w16_cs03_sweep.ps1:71:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w185_reimport.ps1:31:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w17_night.ps1:26:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w17_launch.ps1:31:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w200_refpose.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\_head_author.py:20:ENGINE SOURCE, read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.  Not assumed.  Every
+_staging/build\_head_author.py:1854:    say("[0h] ENGINE SYMBOLS  --  each read out of C:\\Users\\Ignat\\UE5.8\\UE_5.8 this session")
+_staging/w193_walk.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w199_clothab.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w188_walk.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w192_walk.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w198_walk.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w197_walkcam.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w190_walk.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w195_nav_probe.ps1:21:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\w5_camcut_pie.ps1:71:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w194_walk.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w196_navbuild.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\w5_author.ps1:29:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w20_launch.ps1:32:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w205_geomscale.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w20_cs03_sweep.ps1:79:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w209_go.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w204_clothapi.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w212_census.ps1:20:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w203_clothlevers.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w208_author2.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\w5_los.ps1:30:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w211_physics.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w202_sections.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w207_reauthor.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w210_render.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/build\w5_launch_emissive.ps1:85:Start-Process -FilePath 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' `
+_staging/w206_census.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w201_refpose_live.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w20_night.ps1:36:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/build\w5_cutscene_scout.ps1:41:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w21_launch.ps1:32:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w21_night.ps1:35:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w21_cs03_sweep.ps1:79:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w254_go.ps1:26:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w253_go.ps1:26:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w24_sweep.ps1:100:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w264_go.ps1:32:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w262_go.ps1:34:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w261_go.ps1:34:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w260_go.ps1:34:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w258_go.ps1:16:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w255_go.ps1:40:$proc = Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w271_go.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w268_go.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w270_go.ps1:24:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w266_go.ps1:33:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w269_go.ps1:23:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w265_go.ps1:14:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w273_go.ps1:27:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w272_go.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w296_ue_chain.ps1:35:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w298_budget.ps1:27:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w297_cape.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w300_probe.ps1:26:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w300_material.ps1:30:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w39_test9.ps1:6:$exe = "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+_staging/w38_build_test9.ps1:26:$exe = "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+_staging/w41_launch_detached.ps1:18:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w45_devgame_probe.ps1:154:$editor = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w45_devgame_click.ps1:149:$editor = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w45_stage_dev_fix.bat:11:call "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun -project=E:\GNight\NightWithGrandpa.uproject -noP4 -platform=Win64 -clientconfig=Development -build -cook -stage -pak -archive -archivedirectory=E:\GNight\_ship\Beta0Dev -map=/Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn -unattended -utf8output -nocompileeditor > E:\GNight\_staging\w45_buildcookrun_devfix.log 2>&1
+_staging/w45_stage_devpak.bat:9:call "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun -project=E:\GNight\NightWithGrandpa.uproject -noP4 -platform=Win64 -clientconfig=Development -skipbuild -skipcook -stage -pak -archive -archivedirectory=E:\GNight\_ship\Beta0DevLoose -map=/Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn -unattended -utf8output -nocompileeditor > E:\GNight\_staging\w45_stage_devpak4.log 2>&1
+_staging/w45_stage_shipping_fix.bat:14:call "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun -project=E:\GNight\NightWithGrandpa.uproject -noP4 -platform=Win64 -clientconfig=Shipping -build -cook -stage -pak -archive -archivedirectory=E:\GNight\_ship\Beta0 -map=/Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn -unattended -utf8output -nocompileeditor > E:\GNight\_staging\w45_buildcookrun_beta0h2.log 2>&1
+_staging/w4_launch_emissive.ps1:55:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w48_beta1_build.ps1:18:$uat = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat'
+_staging/w6_run.ps1:16:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+_staging/w6_home_night_quiet.ps1:70:$exe     = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w63_build_all.ps1:12:$build = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\Build.bat'
+_staging/w74_build.ps1:6:$build = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\Build.bat'
+_staging/w73_lb_build.ps1:7:$build = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\Build.bat'
+_staging/w74_capture_launch.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w74_fixshot_launch.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w74_look2_launch.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w53_one_test.ps1:21:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+_staging/w74_look3_launch.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w74_mat_launch.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w74_shot_launch.ps1:25:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w76_nav_rebuild_go.ps1:32:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w76_park_fix_go.ps1:35:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w77_art_probe_go.ps1:32:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w77_gate_court2_go.ps1:32:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w77_gate_court_go.ps1:33:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w78_ray_probe_go.ps1:32:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w79_threat_start_go.ps1:32:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w7_cloth_run.ps1:28:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w7_camcut_pie.ps1:71:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w7_scout.ps1:44:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w8_cloth.ps1:35:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w8b_cook.ps1:7:#     C:\Users\Ignat\UE5.8\UE_5.8, which is an EMPTY directory -- the brief's
+_staging/w8b_build.ps1:5:# RunUAT at C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat, which
+_staging/w8b_build.ps1:6:# does not exist: C:\Users\Ignat\UE5.8 is an EMPTY directory. The engine on this
+_staging/w8b_build.ps1:86:    throw "RunUAT not found: $uat (UE 5.9 lives at E:\fortnite\UE_5.9; the old UE5.8 path was empty)"
+_staging/w8_run_py.ps1:29:$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+_staging/w93_chase_tests.ps1:21:$exe  = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+_staging/w94_drop3_launch.ps1:20:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_drop2_launch.ps1:20:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_diag_launch.ps1:20:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_cmp_launch.ps1:20:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_eyes_launch.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_drop_launch.ps1:20:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_drop4_launch.ps1:20:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_drop5_launch.ps1:20:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_final4.py:111:sys.path.append(r"C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Experimental\Toolsets\EditorToolset\Content\Python")
+_staging/w94_final4_go.ps1:22:Start-Process -FilePath 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' `
+_staging/w94_matfix.py:157:        sys.path.append(r"C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Experimental\Toolsets\EditorToolset\Content\Python")
+_staging/w94_matfix_go.ps1:17:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_matprobe_go.ps1:16:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_matprobe2_go.ps1:16:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_prev_launch.ps1:20:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_skdump_go.ps1:17:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_sync_go.ps1:18:Start-Process -FilePath 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' `
+_staging/w95_cloak_pie.ps1:30:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w94_vis_launch.ps1:20:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w95_cloth_tests.ps1:4:$exe = "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+_staging/w95_clothfix_go.ps1:18:Start-Process -FilePath 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' `
+_staging/w97_mesh_ab.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w99_paint.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w99_paint2.ps1:22:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w99_shots.ps1:23:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w98_shots.ps1:23:Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+_staging/w9_reverb_pie.ps1:39:$exe     = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'

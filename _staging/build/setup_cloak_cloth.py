@@ -5,7 +5,7 @@ setup_cloak_cloth.py  --  Chaos Cloth setup for Ded's cloak (outcome 9), UE 5.8.
 Executable form of Research/chaos_cloth_58_2026-09-29.md (the source-cited audit) and
 _staging/build/uproject_cloth_diff.md (the .uproject plugin gate).  The audit KILLED several
 assumptions any 5.4/5.5 tutorial would have this script act on; where the audit and a tutorial
-disagree, this file follows the audit and cites a file:line in C:\Users\Ignat\UE5.8\UE_5.8.
+disagree, this file follows the audit and cites a file:line in E:\fortnite\UE_5.9.
 
     0  PREFLIGHT  --  six measurements read off disk.  Standalone python, NO `unreal` import,
                      NO writes.  Reports the plugin gate, the engine contract, the sim-mesh
@@ -38,7 +38,7 @@ WRITES -- ONE new asset, and only if every probe passes:
     one, so the ledger is printed and kept in memory.  That is the one deliberate deviation from
     ingest_level_materials.py, which writes level_materials_report.{txt,json}.
 
-ENGINE FACTS.  All read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.  Not assumed, not from a
+ENGINE FACTS.  All read out of E:\fortnite\UE_5.9 this session.  Not assumed, not from a
 blog, not from a forum.  Where the audit's line number and this session's differ, THIS SESSION'S
 number is cited and the discrepancy is noted.
 
@@ -181,7 +181,7 @@ SPLIT_REPORT = os.path.join(PROJECT, "_staging", "blender", "out", "cloth_split_
 SIM_MESH_FBX = os.path.join(PROJECT, "_staging", "blender", "out", "GN_Cloak_Sim.fbx")
 HOOD_MESH_FBX = os.path.join(PROJECT, "_staging", "blender", "out", "GN_Hood_Rigid.fbx")
 
-ENGINE_ROOT = r"C:\Users\Ignat\UE5.8\UE_5.8"
+ENGINE_ROOT = r"E:\fortnite\UE_5.9"
 ENGINE_PLUGINS = os.path.join(ENGINE_ROOT, "Engine", "Plugins")
 
 # The audit's precondition for the <=0.5 ms figure (audit 6).  Below 300 sim vertices, the rest of

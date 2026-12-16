@@ -1389,59 +1389,86 @@ holding** (worktree; the old `:1401-1427` is face-yaw code). A
 where the right answer would have been looked for.** For a session the search was for
 `animToPlay=None` while the actual fault fired 69 times a second, and nobody counted.
 
-## 43. ⛔ "Stalk/Charge are unproven at runtime" — they are unreachable by construction — 10-01
+## 43. ⛔ "Stalk/Charge are unproven at runtime" / "unreachable by construction" — `Charge` IS observed; `Stalk` and the hearing boundaries remain unproven — 10-01, corrected 12-16
 
-**Not a sampling accident. A gate.** `AGNThreat::OnPerceptionUpdated` is at
-`GNThreat.cpp:1864` (worktree; HEAD `:1759`; the old `:1266` is a capsule-top comment), and both
-promotions are loudness-gated:
+~~"Stalk/Charge are unproven at runtime — they are unreachable by construction."~~
+**→ PARTIALLY REFUTED 2026-11-05 in packaged builds: `Charge` IS observed with real input; the
+unreachability held only for a pawn that emits no noise. `Stalk` on real input and the hearing
+boundaries (range / occlusion) remain unproven; the boundary model is now ruled by design
+(GAP-19 R-A).**
 
-```
-GNThreat.cpp:1891   const bool bLoudEnoughToCharge = bChargeOnLoudNoise …
-GNThreat.cpp:1893   const bool bLoudEnoughToStalk  = LastNoiseLoudness >= StalkHearingThreshold;
-GNThreat.cpp:1901   SetState(EGNThreatState::Charge);
-```
+**What is refuted — `Charge` on real input, packaged builds.** `UAISense_Hearing` is live with a
+real player's input:
 
-(The old `:1293`/`:1295`/`:1303` are the mesh-scale log lines and a `SetCollisionProfileName`
-comment.)
+- `_staging/w92_runC.log:2055` — `chase noise gait=sprint loudness=1.6500 sprintMult=3.00`
+  (real `LeftShift`+`W`; `:2054` `chase sprint engaged stamina=6.00 pool=6.00 speed=400`) →
+  `:2059` **`threat state -> Charge`** one millisecond later, same tick → `:2071`
+  `threat move request state=Charge … dist=2951cm accept=220.0cm`; `:2089` back to `Wander`
+  12.014 s after `:2059` (`Research/w92_end_of_night_2026-11-05.md:106-132`, `:126-128`).
+- `_staging/w93_lure_run.log:2046` — `chase lure … loudness=2.00 reach=8000cm hearing_range=4000cm`
+  (loudness **derived** as `ChaseLureReachCm / HearingRangeCm`, `GrandpaNightGameMode.cpp:2915`,
+  `:2918`; reach `GrandpaNightGameMode.h:337`) → `:2054` **`threat state -> Charge`** 103 ms
+  later → `:2065` move request `dist=4747cm`; run B `_staging/w93_lure_run2.log:2051` lure →
+  `:2059` `Charge` 103 ms later → `:2071` `dist=6862cm`
+  (`Research/w93_chase_lure_2026-11-05.md:254-258`, `:279-282`).
 
-**Every emitter in the module is a player action** — the only two `ReportNoiseEvent` call sites
-are `GNCharacter.cpp:2856` and `:2861` in the worktree (HEAD `:2291`/`:2296`; the old
-`:1620`/`:1625` are flashlight-modulation lines), budgeted at `GNCharacter.h:1611`
-(`FootstepNoiseLoudness = 0.55f`), `:1636` (`LandingNoiseLoudness = 0.9f`), `:1133`
-(`SprintNoiseLoudnessMultiplier = 3.0f` ⇒ 1.65), `:1091`
-(`DyingFlashlightNoiseLoudness = 0.35f`) — all worktree; the old `:1054`/`:1079`/`:723`/`:681`
-are blank or unrelated lines.
+So the old coverage claim "the honest claim is *the gate*, not *the hearing*" is superseded for
+the positive leg: a real footstep and a derived-loudness lure are both heard through
+`UAISense_Hearing::ReportNoiseEvent`.
 
-> **A pawn that does not move emits nothing.** Six logged chase beats, zero occurrences of
-> `Stalk` or `Charge` — and §39's receipts are six chase beats with players at `(0,0,0)` and
-> `stamina=0.00/6.00`.
+**What remains unproven:**
 
-**The same gate blocks two more features nobody had connected to it:** the **flashlight-beam
-kill** (resolves at `GNThreat.cpp:2264` `SetState(EGNThreatState::Attack);` in the worktree —
-proximity kill at `:2320-2323`; the old `:1608` is the "single funnel" comment — reaching an
-Attack requires being Stalked, which requires being heard) and **battery drain** (the 0.35 dying
-flashlight is the cheapest wake in the table and needs a pawn too).
+1. **`Stalk` on real input — never observed.** The walk step at `_staging/w92_runC.log:2025`
+   (`chase noise gait=walk loudness=0.5500 sprintMult=3.00`) did not promote him, and that line
+   carries no distance, so *why* is `UNVERIFIED`
+   (`Research/w92_end_of_night_2026-11-05.md:198-202`); 0 `threat state -> Stalk` lines in
+   `_staging/w92_runC.log`, `_staging/w93_lure_run.log` and `_staging/w93_lure_run2.log`. The
+   headless gate test `NightWithGrandpa.GNThreat.Perception.WalkStalksAndSprintCharges`
+   (`Tests/GNThreatPerceptionTests.cpp:308-309`) drives the private handler with a synthesised
+   stimulus, not real input (`_staging/roadmap/w22/gap19_hearing_occlusion_design.md:166`).
+2. **The hearing boundaries (range / occlusion) — unmeasured.** No rejection has ever been
+   observed and no log line carries the listener-to-noise distance
+   (`_staging/roadmap/w22/gap19_hearing_occlusion_design.md:165`); occlusion has never had a
+   runtime test and the 2026-10-06 probe designed one without executing it
+   (`:167`; `Research/hearing_attenuation_probe_2026-10-06.md:370`). The engine's
+   `UAISense_Hearing` implements **no occlusion, no line trace, no distance curve and no falloff
+   at all**: the gate is binary `Distance <= HearingRange × Loudness`
+   (`Research/hearing_attenuation_probe_2026-10-06.md:7`, `:46-48`), `LoSHearingRange` is
+   `UE_DEPRECATED(5.2)` and read nowhere (`:50-72`), and the only occlusion trace in the whole
+   `AIModule` sits in the unused legacy `PawnSensingComponent` (`:94-127`).
+   **GAP-19 was RULED R-A on 2026-12-10 — keep the binary gate by design** (`docs/ROADMAP.md:714`).
+   The M1–M7 matrix (`_staging/roadmap/w22/gap19_hearing_occlusion_design.md` §4-§5;
+   `_staging/roadmap/w23/w23_gap19_matrix.md`, `_staging/roadmap/w23/gap19_pie_driver.py`) is
+   authored but **not certified**: the w24 working-tree run
+   `_staging/roadmap/w24/gap19/gap19_pie_result.json` (finished `2026-12-10 23:29:54`) ended
+   `verdict: "INSTRUMENT FAILED"` (PASS 5 / FAIL 1 / VOID 5; M5 `FAIL walk_not_stalk`), and
+   `docs/ROADMAP.md:646-650` records no certified result on disk — so every hearing boundary
+   stays `UNVERIFIED` until a clean run exists.
 
-**And `expectedState` is a logged field, not a command.** `GrandpaNightGameMode.cpp:2626`
-(worktree; HEAD `:2601`; the old `:1499-1500` is the nav-projection retry comment) is the
-`chase start … expectedState=%s` `UE_LOG` inside `StartChaseBeat` (definition `:2561`); the
-beat's `ExpectedThreatState` is **never written to
-the threat actor by anything.** Reading `expectedState=Charge` as "the game wanted him in
-Charge" reads a column header as data.
+**The gate analysis of 10-01 was correct and is still true of an idle pawn** — it is why six
+recorded chase beats with players at `(0,0,0)` and `stamina=0.00/6.00` observed nothing.
+`AGNThreat::OnPerceptionUpdated` is `GNThreat.cpp:2120`; both promotions are loudness-gated at
+`:2152-2154`, `Charge` at `:2162`, `Stalk` at `:2166` (thresholds `GNThreat.h:56` 0.30, `:72`
+0.75). `ReportNoiseEvent` has one owner in `AGNCharacter` (`Character/GNCharacter.cpp:2957`,
+`:2962`); footsteps / landing / dying torch / breath are player actions (`:2957`, `:1215`,
+`:2872`, `:2388`; constants `Character/GNCharacter.h:1677`, `:1702`, `:1184`, `:1142`), and the
+w93 chase lure is the one scheduled emitter, reported at the player's position through
+`ReportChaseLureNoise` (`GrandpaNightGameMode.cpp:2918`, `Character/GNCharacter.cpp:2972`).
+**A pawn that does not move emits nothing** (except a beat's own lure). The flashlight-beam kill
+(`GNThreat.cpp:2538` `SetState(EGNThreatState::Attack)` inside `TransitionCheck`, `:2481`) still
+needs the beam on the player; the proximity kill (`:2597`, states Wander/Stalk/Charge and not
+hiding, `:2588-2592`) does **not** need a heard player — w92's idle-at-spawn deaths prove it.
 
-**Lesson:** *"unproven" and *"unreachable"* are different words and the project paid for the
+**And `expectedState` is a logged field, not a command.** `GrandpaNightGameMode.cpp:2870` is the
+`chase start … expectedState=%s` `UE_LOG` inside `StartChaseBeat` (definition `:2805`), fed from
+the beat rule's `ExpectedThreatState` (`GrandpaNightGameMode.h:144`; rows `:161`, `:172`), and
+**never written to the threat actor by anything.** Reading `expectedState=Charge` as "the game
+wanted him in Charge" reads a column header as data.
+
+**Lesson:** *"unproven"* and *"unreachable"* are different words and the project paid for the
 confusion. A runtime observation is evidence about a gate; only a reading of the gate tells you
-the observation was always going to come out that way.
-
-> ✅ **Half-closed 2026-12-10, and the rest is a certification task, not a defect.** The
-> noise → **Charge** leg is now observed with real input in a packaged build (one sprint
-> footstep → `threat state -> Charge` on the same tick, w92; ROADMAP §4). **Stalk** on real
-> input is still unobserved, and the hearing *boundaries* (range/attenuation) were never a
-> sense feature to begin with: `UAISense_Hearing` implements no occlusion, no falloff and no
-> line trace. **GAP-19 was ruled R-A on 2026-12-10 — keep the binary gate by design** — and the
-> M1–M7 experiment matrix in `_staging/roadmap/w22/gap19_hearing_occlusion_design.md` §4-§5 is
-> what converts the remaining `UNVERIFIED` boundaries into measured facts. This section's gate
-> analysis above remains true; what is retracted is only the reading of "unproven" as a defect.*
+the observation was always going to come out that way — and a sample that never emits noise
+cannot test the hearing.
 
 ## 44. ⛔ "The cutscenes exist with `bindings=1`" — the assets exist, the system is INERT — 10-01
 

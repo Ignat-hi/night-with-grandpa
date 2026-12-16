@@ -8,7 +8,7 @@ Get-Process UnrealEditor,LiveCodingConsole -EA SilentlyContinue | ForEach-Object
 Start-Sleep 3
 
 Write-Output "=== run ResavePackages -help equivalent: list automation via commandlet ==="
-$exe = "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+$exe = "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
 Write-Output ("  UnrealEditor-Cmd exists: {0}" -f (Test-Path $exe))
 
 $sw = [Diagnostics.Stopwatch]::StartNew()

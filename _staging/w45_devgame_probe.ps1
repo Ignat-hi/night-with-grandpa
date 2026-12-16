@@ -151,7 +151,7 @@ if (Test-Path $LogPath) { Remove-Item $LogPath -Force }
 Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match 'Grandpa' } | Stop-Process -Force
 Start-Sleep -Seconds 2
 
-$editor = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$editor = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $launchArgs = @($Project, '-game', '-windowed', '-ResX=1280', '-ResY=720', '-nosplash', "-abslog=$LogPath")
 $p = Start-Process -FilePath $editor -ArgumentList $launchArgs -PassThru
 Write-Output "## launched pid=$($p.Id) log=$LogPath"

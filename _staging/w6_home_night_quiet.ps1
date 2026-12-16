@@ -67,7 +67,7 @@ $stamp = (Get-Date -Format 'HHmmss')
 . 'E:\GNight\_staging\mcp.ps1'
 
 $proj    = 'E:\GNight\NightWithGrandpa.uproject'
-$exe     = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$exe     = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $mapPath = "/Game/GrandpaNight/Maps/$MapName"
 $log     = "E:\GNight\_staging\pie_${MapName}_$stamp.log"
 $restore = 'E:\GNight\Saved\Autosaves\PackageRestoreData.json'

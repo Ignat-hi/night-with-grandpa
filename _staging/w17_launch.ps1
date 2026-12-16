@@ -28,7 +28,7 @@ Write-Output "=== launch ==="
 # exists. It does NOT start PIE (measured: 400 s of "autoplay waiting for a game
 # world, attempt=25200" with zero night lines) -- PIE is started over MCP by
 # StartPIE with playMode=PlayMode_InViewPort, per w16_cs03_sweep.py:826-849.
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
     -ArgumentList "`"E:\GNight\NightWithGrandpa.uproject`"", "-ModelContextProtocolStartServer", "-ModelContextProtocolPort=8000", `
                   "-ExecCmds=`"gn.night.autoplay`"", "-log", "-windowed", "-ResX=1280", "-ResY=720", "-NoLiveCoding" `
     -WindowStyle Normal

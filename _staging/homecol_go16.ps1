@@ -8,7 +8,7 @@ if (Test-Path $p) {
     [System.IO.File]::WriteAllBytes($p, [System.Text.Encoding]::Unicode.GetBytes($t))
 }
 if (Test-Path "E:\GNight\_staging\homecol_pie.json") { Remove-Item "E:\GNight\_staging\homecol_pie.json" -Force }
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
   -ArgumentList @("`"E:\GNight\NightWithGrandpa.uproject`"", "-log",
     "-abslog=E:\GNight\_staging\homecol_run16.log",
     "-ExecutePythonScript=E:\GNight\_staging\homecol_pie.py",

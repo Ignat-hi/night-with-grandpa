@@ -3,7 +3,7 @@
 # inside the single-quoted element are load-bearing.
 $ErrorActionPreference = 'Continue'
 $log = 'E:\GNight\_staging\testrun_w39_cloth9.log'
-$exe = "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+$exe = "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
 $proj = "E:\GNight\NightWithGrandpa.uproject"
 
 Write-Output "=== stop editors ==="

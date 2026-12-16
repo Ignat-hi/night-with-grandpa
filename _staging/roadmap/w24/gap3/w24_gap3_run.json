@@ -1,0 +1,1791 @@
+{
+ "engine_target": "E:\\fortnite\\UE_5.9",
+ "files_scanned": 1553,
+ "candidates": 1533,
+ "files_changed": [
+  "_staging/cmdtest.ps1",
+  "_staging/ctrl_test.ps1",
+  "_staging/home_actors_go.ps1",
+  "_staging/home_verify_go.ps1",
+  "_staging/homecol_go.ps1",
+  "_staging/homecol_go10.ps1",
+  "_staging/homecol_go11.ps1",
+  "_staging/homecol_go12.ps1",
+  "_staging/homecol_go13.ps1",
+  "_staging/homecol_go14.ps1",
+  "_staging/homecol_go15.ps1",
+  "_staging/homecol_go16.ps1",
+  "_staging/homecol_go17.ps1",
+  "_staging/homecol_go2.ps1",
+  "_staging/homecol_go3.ps1",
+  "_staging/homecol_go4.ps1",
+  "_staging/homecol_go5.ps1",
+  "_staging/homecol_go6.ps1",
+  "_staging/homecol_go7.ps1",
+  "_staging/homecol_go8.ps1",
+  "_staging/homecol_go9.ps1",
+  "_staging/homecol_goshot.ps1",
+  "_staging/homecol_goshot2.ps1",
+  "_staging/homecol_launch.ps1",
+  "_staging/launch_eyes_face_truth_f1.ps1",
+  "_staging/launch_eyes_face_truth_g2.ps1",
+  "_staging/launch_eyes_flicker_e4.ps1",
+  "_staging/launch_eyes_flicker_e5.ps1",
+  "_staging/launch_eyes_rect_series_h1.ps1",
+  "_staging/nohooks_test.ps1",
+  "_staging/probe_mcp.ps1",
+  "_staging/probe_run.ps1",
+  "_staging/raw_mcp.ps1",
+  "_staging/restart_land_bp.ps1",
+  "_staging/verbose_mcp.ps1",
+  "_staging/w100_probe.ps1",
+  "_staging/w101_cam.ps1",
+  "_staging/w102_cam.ps1",
+  "_staging/w103_scale.ps1",
+  "_staging/w104_turn.ps1",
+  "_staging/w105_iso.ps1",
+  "_staging/w106_bind.ps1",
+  "_staging/w108_cloaktest.ps1",
+  "_staging/w10_launch.ps1",
+  "_staging/w10_run_py.ps1",
+  "_staging/w110_probe.ps1",
+  "_staging/w111_fix_mat.ps1",
+  "_staging/w112_capture.ps1",
+  "_staging/w113_sync.ps1",
+  "_staging/w114_import.ps1",
+  "_staging/w115_import2.ps1",
+  "_staging/w116_reimport.ps1",
+  "_staging/w117_capture.ps1",
+  "_staging/w118_iso.ps1",
+  "_staging/w119_turn.ps1",
+  "_staging/w121_closeup.ps1",
+  "_staging/w122_mat.ps1",
+  "_staging/w125_bind.ps1",
+  "_staging/w127_sync.ps1",
+  "_staging/w144_reimport.ps1",
+  "_staging/w145_ab.ps1",
+  "_staging/w148_shadow.ps1",
+  "_staging/w149_clean.ps1",
+  "_staging/w155_diag.ps1",
+  "_staging/w160_go.ps1",
+  "_staging/w164_go.ps1",
+  "_staging/w167_diag.ps1",
+  "_staging/w16_cs03_sweep.ps1",
+  "_staging/w17_launch.ps1",
+  "_staging/w17_night.ps1",
+  "_staging/w185_reimport.ps1",
+  "_staging/w188_walk.ps1",
+  "_staging/w190_walk.ps1",
+  "_staging/w192_walk.ps1",
+  "_staging/w193_walk.ps1",
+  "_staging/w194_walk.ps1",
+  "_staging/w195_nav_probe.ps1",
+  "_staging/w196_navbuild.ps1",
+  "_staging/w197_walkcam.ps1",
+  "_staging/w198_walk.ps1",
+  "_staging/w199_clothab.ps1",
+  "_staging/w200_refpose.ps1",
+  "_staging/w201_refpose_live.ps1",
+  "_staging/w202_sections.ps1",
+  "_staging/w203_clothlevers.ps1",
+  "_staging/w204_clothapi.ps1",
+  "_staging/w205_geomscale.ps1",
+  "_staging/w206_census.ps1",
+  "_staging/w207_reauthor.ps1",
+  "_staging/w208_author2.ps1",
+  "_staging/w209_go.ps1",
+  "_staging/w20_cs03_sweep.ps1",
+  "_staging/w20_launch.ps1",
+  "_staging/w20_night.ps1",
+  "_staging/w210_render.ps1",
+  "_staging/w211_physics.ps1",
+  "_staging/w212_census.ps1",
+  "_staging/w21_cs03_sweep.ps1",
+  "_staging/w21_launch.ps1",
+  "_staging/w21_night.ps1",
+  "_staging/w24_sweep.ps1",
+  "_staging/w253_go.ps1",
+  "_staging/w254_go.ps1",
+  "_staging/w255_go.ps1",
+  "_staging/w258_go.ps1",
+  "_staging/w260_go.ps1",
+  "_staging/w261_go.ps1",
+  "_staging/w262_go.ps1",
+  "_staging/w264_go.ps1",
+  "_staging/w265_go.ps1",
+  "_staging/w266_go.ps1",
+  "_staging/w268_go.ps1",
+  "_staging/w269_go.ps1",
+  "_staging/w270_go.ps1",
+  "_staging/w271_go.ps1",
+  "_staging/w272_go.ps1",
+  "_staging/w273_go.ps1",
+  "_staging/w296_ue_chain.ps1",
+  "_staging/w297_cape.ps1",
+  "_staging/w298_budget.ps1",
+  "_staging/w300_material.ps1",
+  "_staging/w300_probe.ps1",
+  "_staging/w38_build_test9.ps1",
+  "_staging/w39_test9.ps1",
+  "_staging/w41_launch_detached.ps1",
+  "_staging/w45_devgame_click.ps1",
+  "_staging/w45_devgame_probe.ps1",
+  "_staging/w45_stage_dev_fix.bat",
+  "_staging/w45_stage_devpak.bat",
+  "_staging/w45_stage_shipping_fix.bat",
+  "_staging/w48_beta1_build.ps1",
+  "_staging/w4_launch_emissive.ps1",
+  "_staging/w53_one_test.ps1",
+  "_staging/w63_build_all.ps1",
+  "_staging/w6_home_night_quiet.ps1",
+  "_staging/w6_run.ps1",
+  "_staging/w73_lb_build.ps1",
+  "_staging/w74_build.ps1",
+  "_staging/w74_capture_launch.ps1",
+  "_staging/w74_fixshot_launch.ps1",
+  "_staging/w74_look2_launch.ps1",
+  "_staging/w74_look3_launch.ps1",
+  "_staging/w74_mat_launch.ps1",
+  "_staging/w74_shot_launch.ps1",
+  "_staging/w76_nav_rebuild_go.ps1",
+  "_staging/w76_park_fix_go.ps1",
+  "_staging/w77_art_probe_go.ps1",
+  "_staging/w77_gate_court2_go.ps1",
+  "_staging/w77_gate_court_go.ps1",
+  "_staging/w78_ray_probe_go.ps1",
+  "_staging/w79_threat_start_go.ps1",
+  "_staging/w7_camcut_pie.ps1",
+  "_staging/w7_cloth_run.ps1",
+  "_staging/w7_scout.ps1",
+  "_staging/w8_cloth.ps1",
+  "_staging/w8_run_py.ps1",
+  "_staging/w93_chase_tests.ps1",
+  "_staging/w94_cmp_launch.ps1",
+  "_staging/w94_diag_launch.ps1",
+  "_staging/w94_drop2_launch.ps1",
+  "_staging/w94_drop3_launch.ps1",
+  "_staging/w94_drop4_launch.ps1",
+  "_staging/w94_drop5_launch.ps1",
+  "_staging/w94_drop_launch.ps1",
+  "_staging/w94_eyes_launch.ps1",
+  "_staging/w94_final4.py",
+  "_staging/w94_final4_go.ps1",
+  "_staging/w94_matfix.py",
+  "_staging/w94_matfix_go.ps1",
+  "_staging/w94_matprobe2_go.ps1",
+  "_staging/w94_matprobe_go.ps1",
+  "_staging/w94_prev_launch.ps1",
+  "_staging/w94_skdump_go.ps1",
+  "_staging/w94_sync_go.ps1",
+  "_staging/w94_vis_launch.ps1",
+  "_staging/w95_cloak_pie.ps1",
+  "_staging/w95_cloth_tests.ps1",
+  "_staging/w95_clothfix_go.ps1",
+  "_staging/w97_mesh_ab.ps1",
+  "_staging/w98_shots.ps1",
+  "_staging/w99_paint.ps1",
+  "_staging/w99_paint2.ps1",
+  "_staging/w99_shots.ps1",
+  "_staging/w9_reverb_pie.ps1",
+  "_staging/audio/fold/gen_folddown.py",
+  "_staging/audio/spatial/gen_spatial.py",
+  "_staging/blender/physics_apply_ue_v2.py",
+  "_staging/build/_head_author.py",
+  "_staging/build/author_foliage_material.py",
+  "_staging/build/capture_eyes_gate.py",
+  "_staging/build/capture_eyes_gate_towerhome.py",
+  "_staging/build/capture_gate_homeonly.py",
+  "_staging/build/capture_ground_swap.py",
+  "_staging/build/capture_remat.py",
+  "_staging/build/capture_run3.py",
+  "_staging/build/capture_run4.py",
+  "_staging/build/capture_run5.py",
+  "_staging/build/eyes_flicker_gate_e4.py",
+  "_staging/build/eyes_flicker_gate_e5.py",
+  "_staging/build/fix_navmesh.py",
+  "_staging/build/ingest_assets.py",
+  "_staging/build/ingest_level_materials.py",
+  "_staging/build/launch_emissive_k_two_point.ps1",
+  "_staging/build/launch_eyes_flicker_e4_pie.ps1",
+  "_staging/build/launch_face_yaw_capture.ps1",
+  "_staging/build/launch_jumpscare_capture.ps1",
+  "_staging/build/launch_probe.ps1",
+  "_staging/build/launch_py_once.ps1",
+  "_staging/build/run_tower_home.ps1",
+  "_staging/build/setup_cloak_cloth.py",
+  "_staging/build/setup_rain.py",
+  "_staging/build/verify_loop.ps1",
+  "_staging/build/w5_author.ps1",
+  "_staging/build/w5_camcut_pie.ps1",
+  "_staging/build/w5_cutscene_scout.ps1",
+  "_staging/build/w5_launch_emissive.ps1",
+  "_staging/build/w5_los.ps1",
+  "_staging/geo/gn_levelgen_contract.py",
+  "_staging/gnq/quarantine/cmd_004.py",
+  "_staging/gnq/staged/cmd_004.py",
+  "_staging/phaseb/umap_verify.py"
+ ],
+ "changes": [
+  {
+   "file": "_staging/cmdtest.ps1",
+   "before_sha256": "57f6cefa62522cae74c8ec0e4168716ca5462b9eea09e513bf440dd803619680",
+   "after_sha256": "ff8df4e5b45fea23bd44adee0ef175290fd00cdca8d06bec318418a67cfe3ab9",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/ctrl_test.ps1",
+   "before_sha256": "2b78076f4b183467cfacd1998402decb858d36023a61e9d4ef36552ec72685e5",
+   "after_sha256": "58b6a94ec48d3db176b93c9b79557d2d372c052aa036f6aa96b36b69250b8c9a",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/home_actors_go.ps1",
+   "before_sha256": "20dc4be2d6e4b639a13736ed705ede1ae529b46c83718e01c5ff7c788035c75b",
+   "after_sha256": "8b50de70d5a04d7e44e92092e6e7a4fec74aa00395856b36f3c800b9114eeb94",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/home_verify_go.ps1",
+   "before_sha256": "badc78271c1b7822e43aec77c598ee4fcde0c581c9353b59f15447dc74a0adc5",
+   "after_sha256": "8af2065938601b40e4be83c67136182ce53762a3ec54f9b85a64ce0d8e717f3c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go.ps1",
+   "before_sha256": "03ef297cfc6e368a0a3cbed64beb8303f7a8cd61c21e1e4cd750fbb11c7d4ecf",
+   "after_sha256": "0cdcff66207d1202a27a2f0164aa9d464e3ca38530bc34e14983467d2889c696",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go10.ps1",
+   "before_sha256": "9d170fed836f355468021b330293e7cc10520a0fa4b59792bf9b6d08e68cb0d5",
+   "after_sha256": "a3255c614aea004d034195414f8a8677db2d69ccf7d16bad752596fd898523a1",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go11.ps1",
+   "before_sha256": "d20d5d2633c0b0ed0e350ec7e7ca8bc4096843de3d482e9f7a519fd515d39870",
+   "after_sha256": "61558459c0945453564bee924e4070f35999c033fe686cc94d9286508677bc48",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go12.ps1",
+   "before_sha256": "e8c73bcac9650149c27ddc4f326b10c8e2724e1d9cd762c770169ca4b260effd",
+   "after_sha256": "da9264f8b904371e3c7a10388ed5fc2941b1d9f3285969936234363efcc5106c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go13.ps1",
+   "before_sha256": "24b599922ebdfe40c2745c0b20424195a7ce39d19aa4b7edf58436488598baf0",
+   "after_sha256": "c8cec549dc8b7e4c04cbb8c25066aecfc57e06c6ea964c78f5c40d63c3a11c20",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go14.ps1",
+   "before_sha256": "a4bfb8f0c75d31f04745c7107ac17c68b2c07acb351f4ae2f60a67f39245b39c",
+   "after_sha256": "4b67859fbc861d315d0e83be070e61a405d91accb24b0aa5a7dc4a46e91a2ce2",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go15.ps1",
+   "before_sha256": "94b294a365e6c216ab59a34ee8dad110bd091f06b652db70fa24fb7651533560",
+   "after_sha256": "6d25461090295cd45e309747ad817620fe4b55a7a9bb8b80423b80397ec16a22",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go16.ps1",
+   "before_sha256": "e96ac33420ac37e3964334b5a14945d4e19f4792570a44a3761183d2aecc8b7d",
+   "after_sha256": "55d6196810788f81f1a758ee7bc98ce243ce7cf058f4cc71fb945d98d8e7f0ca",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go17.ps1",
+   "before_sha256": "2f58f5eeccb5f15e144c524fff08f36948613b1d49c33d2e754e9825106ec112",
+   "after_sha256": "281eeda1d61042c6e2348f909be61ce28787e91a1f501b6e6057c3473635f291",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go2.ps1",
+   "before_sha256": "5aaee766f1b7c71dee7bf6364819cb12542c048be8616b8ac66720b9ecacc851",
+   "after_sha256": "6cc9008e5610cffe5ccb0181643d9b86ee1d4532ee0920238e0b87ca4e2d12cb",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go3.ps1",
+   "before_sha256": "1b973363319ee6c465998162e08bdc66f25e1536bb7a59d694e5d57727b182ec",
+   "after_sha256": "36658e9b942e2a83fa4c60db0f9338ea1eab58c414ef140f3f56201794315d1d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go4.ps1",
+   "before_sha256": "db51f1c8a8294a2b2b90cae1580c27f35c01dc9d8e14b2f8a95c6c0f4fbcaee2",
+   "after_sha256": "c64160472d7358e869b8ce80ea7e44bee88874c6acede67c0f9ab8fa4dd19c46",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go5.ps1",
+   "before_sha256": "f255ee1e271bf86df1fdffdddd45d2520c988eb484f6f85a4e5d701f1bb5fb22",
+   "after_sha256": "89d5bc6a6dec79fabeb34255a36e5d32487748b26b35ca9305bae84876a32441",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go6.ps1",
+   "before_sha256": "0182292fd46053c91c8ad24b31fae41c4d76628c61519528e748a5c1797f9736",
+   "after_sha256": "8891f23268e3c84fd998b4908ab4f4ed4722741e0b8e812f3e7d9e2702db0f32",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go7.ps1",
+   "before_sha256": "3fa2670ccfa907eb2d43fa821b2c63245895ec16c0385df4f5b896c712eb5808",
+   "after_sha256": "9344dfd1eb11d1af2b74d47937fc3353d0b18401e18d417e1075b9e90efa1505",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go8.ps1",
+   "before_sha256": "c168392ab2092a3709213d2e06ceb65a2608b5a9213570779153e261137a3acf",
+   "after_sha256": "c294ebf6343bf4161e6943c7fd9d0b731ceded9e0a66985c6ebfc753c4828e98",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_go9.ps1",
+   "before_sha256": "21a4bfe6ea8c34b5596da5ea43f309f0241966764f98276a3d8def0c21eb3118",
+   "after_sha256": "64d23efca871ff552526be5e91fa4658617e8cf180caf7c0c5b7acb3ebcec133",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_goshot.ps1",
+   "before_sha256": "1ddefb4ff0998a8d8b284797133d8ca8296b403d6a866c776befb034f2e28480",
+   "after_sha256": "ccc732f229a1f57cbecde59e48a5814f5dc0da3f86b316ebc7f29fae8e01c0a9",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_goshot2.ps1",
+   "before_sha256": "62299fc6cdefcbaf11dc9cb3b0ba07b0139a2d2b8b08b54893decb9a4cc14833",
+   "after_sha256": "74b2c7e0a229f3b10619c86e87e0e7c684b4e96410ad67addd528328ae2e6183",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/homecol_launch.ps1",
+   "before_sha256": "6e8569e59162801045d8f792d3b86a23eb38580b72394f45bd965c5313d47fb1",
+   "after_sha256": "6a46926efdb5c584d9fab7e29b35dd4678d509a39b01a28df084e87fd81621ba",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/launch_eyes_face_truth_f1.ps1",
+   "before_sha256": "715e27f8d7b7ad5295b66df408126ce4a8565f092f49e142a1e63f994bc6cf2f",
+   "after_sha256": "ce614aac5fb3a671a3b0da234d474e18d275da92f2ce4b165a4b608a18931b8e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/launch_eyes_face_truth_g2.ps1",
+   "before_sha256": "cc2ca83f59c207eded6a30fd7a3bb4ac99505065be4f69e0c366aa67e6b38f00",
+   "after_sha256": "cb108ce2670083bddd5f9ff19e1250b0f2f6820ca5ea871dc343623c12b77b47",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/launch_eyes_flicker_e4.ps1",
+   "before_sha256": "bf9ce2de73678aa8439007967589824eb0c4afa74cfee0196ab29c9e760ba14b",
+   "after_sha256": "ed25cf300749b832903a6a5e2b549824ac12a189230e5fb4ec970591be1d96c2",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/launch_eyes_flicker_e5.ps1",
+   "before_sha256": "a7ace783c30b7d22bea1d14aa09815df93da0f52f9803b434c754483f9217ab3",
+   "after_sha256": "e4e07bd2505093976bf1554d31ed7acca42a0a04409cf41e0d06c3a8450f6a3e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/launch_eyes_rect_series_h1.ps1",
+   "before_sha256": "92d20e25157fadec5bc5d5bca96ff5ea0f4c1dd7312163165b32a768984f789d",
+   "after_sha256": "56c6454d4edaa8a884b08d314fabd3bf3dd03e54598749bb079a8460a1fd1bba",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/nohooks_test.ps1",
+   "before_sha256": "7ccd5e8db2b3fc2608b16cec3c2b8e4b60aa221db7107ee2dfe453d34f59d832",
+   "after_sha256": "4dff554eb4a47e203afb3fce1f93b32f5a5d98a8722a0b5d78c4cad2e47dcef6",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/probe_mcp.ps1",
+   "before_sha256": "3d5f58552c07a5c9cf42d7a3bdcbbe1d3259235aa5d3c6023077ae59d9ff1bc3",
+   "after_sha256": "a5004a088adb24d40b183ceb4ffd9cb36fd15d8fd1a311300d9db0cdb0c9bfdc",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/probe_run.ps1",
+   "before_sha256": "15cb744d40e25e1e4b826519af685887efedd0dc672e71218721e600fa9cff34",
+   "after_sha256": "95e14814560cc54a3dafd6346509c385d6f9fe449660ae2c8b59b26ab2bee432",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/raw_mcp.ps1",
+   "before_sha256": "8ab7bbb8777a7a4d258fd0ff031836cdda24b11161bc70dffd18939942146b53",
+   "after_sha256": "8c51a7d5e51aaba57b621c94d45e8aa677cdadd0199f217c134b587463c0640a",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/restart_land_bp.ps1",
+   "before_sha256": "e22aa99e10b26e5024e32e8cc6ecf6a31ae97f37ea8a887eed2183ee5deb117e",
+   "after_sha256": "366d020ee65bd45244daebcbe6403122d9212047ac1253d20d42d43867b24280",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/verbose_mcp.ps1",
+   "before_sha256": "11ebe3e157d0c129169561e893707ce92c02db9d1bab680aff86854a5b1e30e8",
+   "after_sha256": "22348a6fc5271d51192bdccf6cc52d70b2b8c2c4391043413ecd298c30b3f6bc",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w100_probe.ps1",
+   "before_sha256": "a02fbad8abea2471e7052f7e2b4ec60f216b60f962b7b8e085c7dac967be3ecc",
+   "after_sha256": "51d11d26deeda6cdbfd2f1db1624264ba6ca0cbd62b48550ee0a6447d5c112bf",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w101_cam.ps1",
+   "before_sha256": "c24aac7e8b0927c3ef2fa3274703c3f6bcf66de3a2d82c6a1fcc52b4a8973ec0",
+   "after_sha256": "744db7deff2bbf7babb691ec87cdf19930b733701c77a90d8379ce616e8411b3",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w102_cam.ps1",
+   "before_sha256": "cb5e7b8f79f26b6c8b0cb7af95164ab8f3a1168a42deac731efcc4977b054874",
+   "after_sha256": "b4da48c67ed2f56a0826ddf255c43232fc6458b2fa11c4b88822e113b58cadee",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w103_scale.ps1",
+   "before_sha256": "94021ac04738e8fa7aae4b1c2d39e7c6370d4d1bfa4b8966a9350e1d4e3a7627",
+   "after_sha256": "3c6be11d707c75523279bb5f55593c845630f3ad4f20ceac82dfe684ff3dc021",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w104_turn.ps1",
+   "before_sha256": "0271659c5de4b34a62cd0d9c48ce95c9e2ad5fed727bee059450d6bb980a837a",
+   "after_sha256": "f9e44909fd705962b23c10ef5eb72817c784f00550f1d02651fc2bcd6cbdde61",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w105_iso.ps1",
+   "before_sha256": "befb5f2d06728d9f44d44360d03551a00e34a31f9ce342847b958b32febdb313",
+   "after_sha256": "cb76335d4ea5ec3237010b45deadb428b0230f7a1bdf1235544e6b7fbbc2444a",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w106_bind.ps1",
+   "before_sha256": "1e4dd424342e2a716eafb8941cc148f001f77c775605f8684962c2ca80ef9dea",
+   "after_sha256": "b0978724c7ba8269ee8f220cb8703b92d8e9eca16d8cf4cdf0d26c2858c7c550",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w108_cloaktest.ps1",
+   "before_sha256": "658df715288f89c46fb3cf1c4908fc1225e248ac1e7ea13311721082c0610c30",
+   "after_sha256": "19ab653ab183d9d8f5b72adb7dc91fea96ab938506e648b836e0d4890bd63cdd",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w10_launch.ps1",
+   "before_sha256": "b5cbb238abed69e8adcfcf603a472501a5c2680495ec13a250b4c623c3770149",
+   "after_sha256": "b3a9ddf368b60fb0d41407957e731096e9f1a57bef76ebc7a94d9b0709357e03",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w10_run_py.ps1",
+   "before_sha256": "7e7b89000551cd3ca71064f64e59844a33ff07c7dc37383c4c0a81e975e24f03",
+   "after_sha256": "e89668119521920791e84c999505ef5c350e356900abf495f6a8a98f425ada73",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w110_probe.ps1",
+   "before_sha256": "c208e8a8a461c26b26e9ad1db5c841ba400b09aced7bf8e65dc8e2c65bf1fa12",
+   "after_sha256": "46c967a917405d96d9729bb38d08d9a545c3aaa4b2eb8c3a3de6c5c921deff3d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w111_fix_mat.ps1",
+   "before_sha256": "3e48e34042d2fa53602f42f1735b2539bae43fbff7df919d713a6bb46dd1d0cf",
+   "after_sha256": "99063944074ba2e66363c2500ca456b3cec3f70af8695531207f8629bef4a30e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w112_capture.ps1",
+   "before_sha256": "5ef73b4bc2215347cdc77343efb2055ae37ed9c5c02510ef9ff4f4ab6bba527f",
+   "after_sha256": "e801a359e23b2b6efc2cd719fcd59822850f571ff32b2b8fe7be435d9b62ae0f",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w113_sync.ps1",
+   "before_sha256": "4d01366a7628deb20169531f5f5b10fc754d968abadfdb2adbcbfdd4738da461",
+   "after_sha256": "c1734503ed9a187d1034dcb0cd7e06505bb633a5b20c2cdb319fad833d088325",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w114_import.ps1",
+   "before_sha256": "57f873a01c06046d16b979a89e7a8ce124cecea28f490fd39c97793e0e979bc5",
+   "after_sha256": "33d07ebd27a33e29d50aaed14fbc0e966cb468cacfa883270fc64cadef7e2293",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w115_import2.ps1",
+   "before_sha256": "dcf32b1b0e9caed0474afd15955fad5e292aab08db38aa667d017bae39015ce9",
+   "after_sha256": "66b2fa59959bd9526b8d265531b117736325336599dfcd7cb56ba7619e33f11e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w116_reimport.ps1",
+   "before_sha256": "57d64221005c2a8373cc3aac538d6e2751b069fbd9239c7739dfdfe3ff34da5c",
+   "after_sha256": "0aab322a61005ab9ed3485b014413b781a46385ff3a8814f84f236ca8993038f",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w117_capture.ps1",
+   "before_sha256": "c6da2b12e01d0b0de41343128b4cdd16950011c451c310bbbcfce0cefefbc356",
+   "after_sha256": "84e17380e8e1c8402c28abf59caf313add394626e273c2d421bf65890363dfb1",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w118_iso.ps1",
+   "before_sha256": "aa7e2c21348aa82d582fbfbc1adf807c5c9b6851233c388109b2177017adc503",
+   "after_sha256": "7b53c20c6e84e6d7d58c9d5cbd762cd45a3696764c8d01e6019f2c9f8ba2d662",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w119_turn.ps1",
+   "before_sha256": "2f9060fc84844773d0ee3d04526d6e8bbff05843ffce9a6ea281e78d9ee80cde",
+   "after_sha256": "d4cc17785fb6c36cf16226820204765e3afe25e3ba2aef8575325c08e71b1154",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w121_closeup.ps1",
+   "before_sha256": "48e8bb4dd7dcc55712f298cb87f8721a7cc39262b22d431ab8bb4e8f62ed736d",
+   "after_sha256": "07f3c10fa9a6497958820c531ed6153297d2fa7aeb8572bbc560559e17c3081c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w122_mat.ps1",
+   "before_sha256": "5a96ea9ee881d3c93b56ebfcdfc7454c48effa4c9af0b23d88581965ac4cb68d",
+   "after_sha256": "8a7ccc3acb679ecb591138892f42e5c9fe3ada465e562ddf86253505235c5699",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w125_bind.ps1",
+   "before_sha256": "2aa07cf141be3f598a612ab8d5fdf25eac38598b59b188112d85b589277eaf58",
+   "after_sha256": "ff1e41947efe98a88c18be555c47adb73d0be22fb7be7556938b84a631f13e06",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w127_sync.ps1",
+   "before_sha256": "8bee0e71eeb00a3c9b70ce7652e9f902873b3936a1725369ef11c0575b583fc0",
+   "after_sha256": "86467e1be33d3d88d663cfd82d88d058732694144f1545d7428768c17b0f11da",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w144_reimport.ps1",
+   "before_sha256": "6d6c4e13839a580af3d0e58df2604a9b1b3c2c32541968146ee29ae45defac08",
+   "after_sha256": "9412a3051959db9cefb053d43b5384c266bdeb4d724b23d81d0e2be157f60ccb",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w145_ab.ps1",
+   "before_sha256": "e067b175f4c5bcc1141fea94f6072a295b678e6c6baad50543fe90be25257947",
+   "after_sha256": "b256f6d2630e08153b7dbdaa5d1670147bffca87205680c8cfb0f9a29b8bafe0",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w148_shadow.ps1",
+   "before_sha256": "5ed54434c1ad455fa56c692cac88d99396d5d503d849c2dc9593fee95c5af99f",
+   "after_sha256": "a6965723bdab7614e48ad93e5f8f8fcb5783735d6ead81c115c4acf6539a13a3",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w149_clean.ps1",
+   "before_sha256": "fb0cb096585c4e177d94198da4b8d36a6b050e6c72082e3f7ab33d3c73ad98b8",
+   "after_sha256": "732a66716927ae89656f347b6f6d1c166ce2ef94005e48666f196a3d49f6d366",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w155_diag.ps1",
+   "before_sha256": "69f5cd6edcd62cf741f134a267f264450dc36a18985ccdf868d500180ceb1c2b",
+   "after_sha256": "7ca8ca1e2e95c06a0b5dbbf702ea469b2e830e5891145d7634b9f7991381a48e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w160_go.ps1",
+   "before_sha256": "bc3b2822ba49264eb43ec9bf0aaf22e0f627dabaebac39e0a9d9c8ca9693e487",
+   "after_sha256": "9f8834a62fb3baf80e7ba163bef5c1b038ccf79a452e52cd3ba2ecb2abf9b964",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w164_go.ps1",
+   "before_sha256": "16c0a549f9b028170dc9b7c6276c45d378ab8d62e16d3f4578180b070a9ed21e",
+   "after_sha256": "496b85b28ec920865adbfe17e7d5e6c4d7f2be3759c5f16064990dd6885cda48",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w167_diag.ps1",
+   "before_sha256": "c9b29c2f85ddb67f1a84f7fc0e821c042b6f3fa9b02b4ef90214747cbaf128a7",
+   "after_sha256": "ecc7f7aa57d9620745a4c7fd95e0dbe41bcdf1eb47eccb956b6f170bff53dfd1",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w16_cs03_sweep.ps1",
+   "before_sha256": "3617a1d6d142adbde52e8f3f2bc45a311aafdc9be80b9c25ae5bef132524de8e",
+   "after_sha256": "3289e8e620631160c3a46cce278e4634e0d6693c245cf3a9f2ce2d27c43046fa",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w17_launch.ps1",
+   "before_sha256": "66744cba17e4cec8adc4dea4b77af0a0f5142e4e4f15e01d052dd639d8c79772",
+   "after_sha256": "9e74faa2ccd8b4a62aa87688712aaab9d9b665c65b1f0ed7a247f6c183853a9a",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w17_night.ps1",
+   "before_sha256": "4745be7f39d5aa94f88901a7c3d47b2637e91705efc589c4bfdb14deed1f4421",
+   "after_sha256": "c3c01dc4a8804d5228e82292096d8f194f31082808ed568a3ba8eea03a610ead",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w185_reimport.ps1",
+   "before_sha256": "bb4e2fae3e0f83a0d473108376fac6f735b0cb6caaff0fca2f7c8d9be9c6b87b",
+   "after_sha256": "c987bf7b899cb80902d1fbc84d4e1e973f573a76bf7fede218f5ee2cb5e7431b",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w188_walk.ps1",
+   "before_sha256": "15970a91a00b06e5d4041980086bc2fa4227454ec2495c58ff7488cd769295a7",
+   "after_sha256": "0990e84e4721c292f37cc78f9e1b968c3339c00a34a16951722355e65e4682c9",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w190_walk.ps1",
+   "before_sha256": "100db9f21d488696106aee531fecc7f1f082f2050dec6416887835fe3710aa87",
+   "after_sha256": "792a68102e036a77ef6edc277505b7f970940d86404ba5db7da8382a893f5e17",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w192_walk.ps1",
+   "before_sha256": "1c7a081e423ca216bcb988bdeafd28598bc2aa1285baef7036bb4fde728aba87",
+   "after_sha256": "ab5daf57a5cc28a41974bb81b73d7fca3bcc4666bd8f98589fcaae3d9ff6a8b1",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w193_walk.ps1",
+   "before_sha256": "7d11518649fd1eec196316511ab032f94be232d54fabedf01c7b429277e9fa2c",
+   "after_sha256": "b8ee882a8847f39d27bef0450a3d89e7df983162a8c8d0b6df82380507bdad25",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w194_walk.ps1",
+   "before_sha256": "4d43bc00062f6ee272449e3e8c2f2f88750fb28bc02cd8b1aa0b4e3b6d75713d",
+   "after_sha256": "18e494e273395996fdfddc2d7311779247553378f8aedc9cea2ccfb3b42b7032",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w195_nav_probe.ps1",
+   "before_sha256": "ec036765a429857a5c70ecfdeaa43629bc346f915ec7e4218be660cc91a84efa",
+   "after_sha256": "ce6b6bc3b3456913fd804e3c2e8541df1241ef37cc9e099528d7425f2a4a3a3d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w196_navbuild.ps1",
+   "before_sha256": "4e4e6ee0f4f22d9ceb30565e4c0058089559c4e1beee792753e30c37bafc22b7",
+   "after_sha256": "b0b7adc09889ee5015593da2cf4adfbb4617cb7d7a1a2a3a9fa6a8a8a674acc1",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w197_walkcam.ps1",
+   "before_sha256": "5e60eb70a936a2d379cb447947633cabdf8de2da9779d6bb2f491d8f27d717cd",
+   "after_sha256": "655dab477c87724d855c9b709ca1725048f66ffb20bd66cdd333616f4300f75a",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w198_walk.ps1",
+   "before_sha256": "6f8155601dace65450bfa37ce3f24cbc4799a6f6dbe1d6c541eacbfc503f6049",
+   "after_sha256": "9ac16172ba8bc1e1db9a7bb6c8c3925d4910b83f0799b563a926eeeac25d78f9",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w199_clothab.ps1",
+   "before_sha256": "5b9a5dba1418bc2f7f5e3b8883f9a18a116c85a7c04f71aa5d79339293ecbee5",
+   "after_sha256": "96647f2b318880e7f451e73d24f0d00aea2daeb4277b703a66d507fdb6bdf1db",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w200_refpose.ps1",
+   "before_sha256": "ca3633cff7c642acae6e4336a87a0b20a4cbe77b922b33b872baa8f476b4f8ba",
+   "after_sha256": "e8c08015de5c5ee124b659a2f1124253806b8ff932b552f0a82ec80012670395",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w201_refpose_live.ps1",
+   "before_sha256": "3960c1df18a4d840e6bca12928c05fa372596f6f5f8ab950271f70ab03f75719",
+   "after_sha256": "7d434dd69401bc5f81b6cb8601ceba7526020afa15447255b759ba5e562710ec",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w202_sections.ps1",
+   "before_sha256": "fc3e7aa32c4563ff5426cee1992e2eca40cf7cb3ef046c33aaa80447f72c453e",
+   "after_sha256": "b107d2c4f701a6b4ba4aebba8a27b38ccc9dd4b390e66093e65fdbd0845b36d6",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w203_clothlevers.ps1",
+   "before_sha256": "2283756a5f26c4198ce92cf76b168b99112bdc9db466bd9eea8af2989b9a31df",
+   "after_sha256": "52ee3088df857b96ea208f759ebc7aae24bd7b72369fa371940ae225afcee2af",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w204_clothapi.ps1",
+   "before_sha256": "acfdff7d04f347003c1257f39e5bb18f72b988f1ee63e640c50a47bda71aafa4",
+   "after_sha256": "da02e27fa4c2667c9f3a6700757373a8430f1b8f7174a4cc93e922eea65671f9",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w205_geomscale.ps1",
+   "before_sha256": "180cbc212931f23a2b82f0d6074fd0fbb479b6c418b5a585e323d9b45e6ebd58",
+   "after_sha256": "918cf4d1aadd23da81537b1b185bee4d36a3307e737f54bcab37b4bf38a6d825",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w206_census.ps1",
+   "before_sha256": "e565c37a606a62f3308d689027381de11b3f821ca5db8c78be4de735e60fd55a",
+   "after_sha256": "f81b40f887cfca060fe9a3279d6c84b9a0f8e71e871fdae28123e14db218993d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w207_reauthor.ps1",
+   "before_sha256": "3bf4b671bc71ad5353582c816ef00f003cc76a3644e3ce3fe468b807b9815569",
+   "after_sha256": "a0d06b5e6640d708ae7e9ebb6494c705c3db245d4d38a2b5f2be9e02fb2f172b",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w208_author2.ps1",
+   "before_sha256": "45012d73e08c6f853fc8ca420fbc922944dbf4814dd5318d764e8bbf2a335cc1",
+   "after_sha256": "656ed381f57c74c2d1fc8797931fc5a780d381a3549ee5a2f036933202019123",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w209_go.ps1",
+   "before_sha256": "00e8274b99957686363e7735b999eeba18d7a963778f97cd77b8f66865103340",
+   "after_sha256": "231d10daca8871fe18da145deda13446c338e5170fedeeb9660d35540c90c451",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w20_cs03_sweep.ps1",
+   "before_sha256": "959d3807add713476846d21f628d743f3d71a906b46d5da4d576d509b24d8db0",
+   "after_sha256": "8680b2dced953ef07618ddd67268356e8fbb2013fd689423b1455ce797f0952b",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w20_launch.ps1",
+   "before_sha256": "07615091f2b1cd915a50f0b858849c85b0fc12eaa7c9bfd49bfe04e165672f89",
+   "after_sha256": "8ba7e403e76a529a39afb584077d6c2b30b32c768dfe16e67f2a88393638f5a8",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w20_night.ps1",
+   "before_sha256": "a2ad40e6ed39bda744757824d26d6222ac158e29cf233b8e07ce7e628a3b85d5",
+   "after_sha256": "7df810232eba48e9217739afd3fe0ec3ad07283065156580408180551c0e5cda",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w210_render.ps1",
+   "before_sha256": "704b2f2720a0b6c7bde4c2dbe3a024073e1a9bcb2698aa1678b6145c9ed691b6",
+   "after_sha256": "4d9f4a4404bcc3fa250b97553c4c9b929b3d7926ab5c7bab79dddf6d1b6abb19",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w211_physics.ps1",
+   "before_sha256": "5987cba290490541384468f736b214509b1c7954ff60eed203dd3869876ecc42",
+   "after_sha256": "0ddb7b10bf9fe0aa82b7ccd1d90c86188995eea119bdddfa8090c63fabdb1fc9",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w212_census.ps1",
+   "before_sha256": "e9a735587f3f34a7a3f742d9baeff7c524b6d43ad1b5594ac2669444cf89ebb9",
+   "after_sha256": "5690191e56a76f6e5c2bac745e741160b3b2ec75e4e35ab3b9e15054d60d99f5",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w21_cs03_sweep.ps1",
+   "before_sha256": "41f6b3343bfeed2977ac608d38f1889ce9390acf9e01dfd0437cad48e298fcb9",
+   "after_sha256": "b55927656de62bd816c8da75e9751b800979d8b30a8b1b7e276e35eff8c94993",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w21_launch.ps1",
+   "before_sha256": "07615091f2b1cd915a50f0b858849c85b0fc12eaa7c9bfd49bfe04e165672f89",
+   "after_sha256": "8ba7e403e76a529a39afb584077d6c2b30b32c768dfe16e67f2a88393638f5a8",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w21_night.ps1",
+   "before_sha256": "59de3b974c1eb853f3d3baac5d81741c1f99da463336d5e2e39193f310f1ae26",
+   "after_sha256": "06b0ad6c0d9ba8081e024fc06cdae9b18ef5b91b3180fbd6094affb968af5f29",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w24_sweep.ps1",
+   "before_sha256": "4488b79c5f9c4264c798180089b1e070f3ea20784ced0409306ec7e76febf6af",
+   "after_sha256": "99e4d38b6112a4a7c3219a99473c8daacf6bea322bca1fdc35734094c1581e56",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w253_go.ps1",
+   "before_sha256": "b23a9c3e986e316161227a58aed3d01bc09ed7aa8e102e6e374fa73c45a8e10c",
+   "after_sha256": "d180f0bc391f0ef32c2d15629a1c5a6897365e530c99d8873dacc0099a891353",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w254_go.ps1",
+   "before_sha256": "06c18d863b624e22eb8f11c53a099868feb766ee29806e129c0101738983bafb",
+   "after_sha256": "0c85a0b3057d8e48410ca5f61ce53ee1a1b925e15e491bc7c5f925c592ee5d5d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w255_go.ps1",
+   "before_sha256": "751afe127d2ff1dd1b03dd3b10e25ce1ffb9948d088627553700419980cbfba9",
+   "after_sha256": "44853ed121029a19dee5cb7c9a7f8fa50c4721edb36fcd1ee06262c5da2f8349",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w258_go.ps1",
+   "before_sha256": "d14b73280b329310cdcf32023136462d762dc4c773415497c52e39e1f205da90",
+   "after_sha256": "62bec68a429bd4dc6cc125671865d63d1664ae403c1c01bc7f876a17c0a07d7f",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w260_go.ps1",
+   "before_sha256": "d6777efb997649ddfa47866bca5215fec0acfb8651a1d09d271a88d92468e093",
+   "after_sha256": "8de03af4948cb8d1c0a118dce1426d981e96582dc19f80399f2f56d2dc676b90",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w261_go.ps1",
+   "before_sha256": "65f4547c6292c275213087082be20b2b87e0774a77c0a9ff57e9d30d063b96eb",
+   "after_sha256": "602769ac580f333e690d38186deb7e12f8ced76400249db8533079a66244963e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w262_go.ps1",
+   "before_sha256": "a15ebd16345b98000a61c74815a21967524078d586ed8c8364128b573a4d308b",
+   "after_sha256": "93d98e8cf9a82096cdb697d5d22b92873702547300d4a3c6f574d6db19a93f85",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w264_go.ps1",
+   "before_sha256": "fb36cb960f71a328f9f52cb55b95b3ec8552a34ad244b052ceee51d4e05ebaa5",
+   "after_sha256": "8467fc7ee1edf5ce8969f8797143e08d793fd476568d6d8da7f77c2ac670a3d3",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w265_go.ps1",
+   "before_sha256": "48b9305ed3488682337ae38472b76ecb62f941aaeee223c8a109955e04644a50",
+   "after_sha256": "3addb596b6fb892cdf10d353bf1917d0aafffdbc6812229407f2bea574be3074",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w266_go.ps1",
+   "before_sha256": "53fd56f3261eaacf54f321c9159355891904488838786dcac1526a0b71f2b483",
+   "after_sha256": "ed3e38962d65ca405e821200a5ab808a126d01d7008f07be9b17ad6016952d89",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w268_go.ps1",
+   "before_sha256": "e600fdf9a363cd96d0632587edd63085e2c65bfad06f711ba6d6d070672114de",
+   "after_sha256": "d43ff73c5a4a29ef371fd34b6400abd21b379088d13c53b05e7fae0c1fe79924",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w269_go.ps1",
+   "before_sha256": "fc3afbd966e5551da969da034c30d4ecdd155e3d62ffc667211e138dab6b62fb",
+   "after_sha256": "dcedbd917f30eab92528494ea50452e511a9f10a20dadde85b8ba157b8e70894",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w270_go.ps1",
+   "before_sha256": "045d9d9cf4dcbcdfb13ab39d875cb27295f9742131de31ea8064b7ad8cc0beda",
+   "after_sha256": "3c80c2b9a282740a88581a9becefad63b8bcf3900fb07faf40f02de52ca0ebb0",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w271_go.ps1",
+   "before_sha256": "0ccdbb150b2089879c022e0bd295a78929b4efd15f03762a0a78a14205d43b1e",
+   "after_sha256": "8218edbab001305be2170e7d6108b660fcc7a4ab882233f06891706117eddef7",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w272_go.ps1",
+   "before_sha256": "ae16645f4af3f27c145ce7f14e13bf86d81e8d0059a323e00e25385b6eae37fb",
+   "after_sha256": "e6cea5417de705e655c083ba8857ef567485449b4c1ac4a672096f91aa2c69e1",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w273_go.ps1",
+   "before_sha256": "e9da4a0757ad78f416ee4b4171b20b5b08bc987f7714a653267d03844669ac2c",
+   "after_sha256": "a5be027854db88d173eea8925481f6d486da0ea3e970b3f4ac836b3ae3765c7c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w296_ue_chain.ps1",
+   "before_sha256": "2dd68e5fd915f22afafece63cfbd4d188925c6a596da21dc2f2dab942b533aa2",
+   "after_sha256": "91b339573bd4f874545dc5ccc0588bb5c59b0d515e93c8680493a1b11cf1c7e4",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w297_cape.ps1",
+   "before_sha256": "a13287754bac7dc2a86d6c0c5b873b086d4613678a189631c25af826675999f3",
+   "after_sha256": "69fbf2487a414bbb08b7119136d0aa1d5843bd06dd544b8e0c6d82abc3dc15ab",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w298_budget.ps1",
+   "before_sha256": "61e0fb6c8436844dd609b2aa3016fbeadd85297f4715e1c81d98a2180ea5c5c6",
+   "after_sha256": "24750f614f3de89594ea466606888d02e51ba3dd1d50d392392f3f6dd7b85567",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w300_material.ps1",
+   "before_sha256": "cb66242caa70e56bcf88ce1c70b4dbeb1b8c057a8a22464dad6dd095c43c6706",
+   "after_sha256": "a7b75bd4697f0c1c64f7e5e5212b5c0e6139aeb924f34fee10aaef596e9f5716",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w300_probe.ps1",
+   "before_sha256": "2e0bc1acc3f4f34a9a26709a8696cc564db92b7876091c9597d89233259bd017",
+   "after_sha256": "e028e8ebc87bdcec6a8f998dc5b46b7795682c43d0cdc100fd16e606f029aafc",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w38_build_test9.ps1",
+   "before_sha256": "e65fd3b7398a4ba815e6a8dd400b562930fc9ea5097660ee08666df96226e1ee",
+   "after_sha256": "be224d82820c18e51d05c4548961d73a60874f0e6ac42241aadd204b7e26efc6",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w39_test9.ps1",
+   "before_sha256": "bf2f06995c53fe6120ae7c90e43bed69d097590bd1e7f92f4f4efcf668c73eca",
+   "after_sha256": "e349280417fc85e4c2f99941fadb138f8d159c634613d4c810194a8d0e11ca3f",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w41_launch_detached.ps1",
+   "before_sha256": "72beb58f535b6be01113baa780613debe23dfd701c3950d925eda80a3710c747",
+   "after_sha256": "fd13832fd48a3480a5be5763c4ae14338599cf7347937a1ddb24df45bfe9e7dd",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w45_devgame_click.ps1",
+   "before_sha256": "3b97cc0a6172f79ae3fc1994f2bef44fa984ecb655566e6dea8b19ff8e16e668",
+   "after_sha256": "2284d9a4fc9debac8f8df829d7e7985a276ed9393ad59a8bd1f99996ea6069e0",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w45_devgame_probe.ps1",
+   "before_sha256": "68ae82c64d364d0aa66f14258417e924d593bf798856e4d802476b1ebe125c78",
+   "after_sha256": "a7845f83bb11225aa6d0f8126be13adf55baa683e10f179744f548715e65f56b",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w45_stage_dev_fix.bat",
+   "before_sha256": "16301399e785545dbf2c771925b3d5be91f8e655c9d39790556d21ef26b7ed0e",
+   "after_sha256": "2a10bdfe78b2ca56f76e0e97b59df7b98f72466f1daf0661cb84bdcbc6e5583b",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w45_stage_devpak.bat",
+   "before_sha256": "cafaa3589ca95de37c63fdb3e69effb413af56cbdc9960677dcb4f2aadd4f660",
+   "after_sha256": "94cb6625f2bd05b442be1d829298cf12de3b5acd09d48bbdb0a1997b817c14a5",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w45_stage_shipping_fix.bat",
+   "before_sha256": "be94596cc3e7d415d89dbc62280c3b854e828dbee326b063f1ceae0fdc2d287c",
+   "after_sha256": "86c87971a90800e158eca4dbc8ed1d1fa342a958cfbc66613d62e95cdc6adbf6",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w48_beta1_build.ps1",
+   "before_sha256": "d2ebfcc847418575ea356d9c19d8cf9b82e2eb89883d5d9650ff30e81fd693c6",
+   "after_sha256": "03330ce8f0855f9030d95faf9470a83dcbe7760b9be92e44a3a194445b440969",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w4_launch_emissive.ps1",
+   "before_sha256": "467bc3a386311b2390479874efe386cef63efac4ff6459f2d4bf37257d1329f6",
+   "after_sha256": "1b2bc71ec90704005162559b0073276751f60dca7c744aa4bafdb3ae2f5589d4",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w53_one_test.ps1",
+   "before_sha256": "3c0e6b92f78c98f549f532f41fc3724107c5b2f6bc63e79e1153b3ee7aaeeab8",
+   "after_sha256": "55f75674c75e822b156324735787e1b9c5e233afc42cfdd2b9821acb44218de8",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w63_build_all.ps1",
+   "before_sha256": "a39b5f0ed5eaa0a92e05bd3ba4e7b8e883e56257753d7cd2c8f199c6e279a204",
+   "after_sha256": "fe0cd9a505863af9316b536c72377f5e619689190d99ea5fbfa73984d4186a55",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w6_home_night_quiet.ps1",
+   "before_sha256": "174f026ea5b4229d4902821f7be609631830ae8774794db8a1c812270aceb34b",
+   "after_sha256": "e722fe95597b83d3b6030babf0deeb9474513cd84b8b13f1d3bb247e4708f6e0",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w6_run.ps1",
+   "before_sha256": "0b155515f0ff253af7c3bf0264a8547393f0164a82c41f7e2ef3b9c9d0049c09",
+   "after_sha256": "8221c629c1aaf9672b3232d77aa8b190374ce46df6800c0a7144c15de97d0522",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w73_lb_build.ps1",
+   "before_sha256": "da4db2739b5517a2af5da3d11879757d1920d645de7d02f39b34a6b1525f6086",
+   "after_sha256": "9427278884517c7ba02a757f3c03fef475622210e47ee2ce480a510408903af5",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w74_build.ps1",
+   "before_sha256": "ff2c0f130f2581f74ecc804bd53d82fad487993a81296431e730f6182e70b04a",
+   "after_sha256": "335bf548558861c7c7047ed83c08145fd0e594bc561624027fac8e336df274a5",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w74_capture_launch.ps1",
+   "before_sha256": "c2423c362992ccd2122a08a34b46f7a189ba5873324cbcf56f6e8f0ceff88670",
+   "after_sha256": "5dad718de73de58fa94714958e3fb9b0394c584d119319fbdc366effa1b31c6c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w74_fixshot_launch.ps1",
+   "before_sha256": "8ffdf7f9fcc2abdd4f289ae6c7681a98e0fa144c4f359a90a84cca5a5da0a775",
+   "after_sha256": "e45ab4599e38edefd57498e4774ce487140b844b42e6eefa63fdfdb0d268397c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w74_look2_launch.ps1",
+   "before_sha256": "347e324a09759d87345aa64fe12dd75a872458f29d507162051a2783a837db4a",
+   "after_sha256": "bf69112a9a10e52e2d47fe626f0ec8a2addd02bd5718af086aa0738c65bce058",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w74_look3_launch.ps1",
+   "before_sha256": "b57f81d4403f6efe8271dc5516894ebc3597649a41d617962ea1727fa8981724",
+   "after_sha256": "c1cd0a00b8e5941dceff55b45dae33a4c63c31c491a6d117ac77f15054e7d606",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w74_mat_launch.ps1",
+   "before_sha256": "cf04347e4a2c2e1f714ed78ceac6930b275ca9b392a8925b52cd858bce3c18ec",
+   "after_sha256": "a9e15c3ea16afa8f9dcc815f7fbb9ce04b5ece8c26812e8d673dd6587ab99e7c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w74_shot_launch.ps1",
+   "before_sha256": "0076cc9eddb0151d671d89b565785f52bea329490892e105c018f406057563a6",
+   "after_sha256": "4e45beb938c3d3e34fa5e2deee763d9c3565c0f358a579419b9743a08ea5e552",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w76_nav_rebuild_go.ps1",
+   "before_sha256": "59f123808ab6775515258626785d942d9a72c5554db4cb45cbb787eccd6b65be",
+   "after_sha256": "fe824a2669e12056eb4509f47e2c269be8bdb49f6896b85f3357af44d1d26405",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w76_park_fix_go.ps1",
+   "before_sha256": "86422e3cc13e92c494efa8a9e1ffaf74e74bda45e2db1271bdecaa01f7c9af19",
+   "after_sha256": "eac3710793d942999bf31174fe652d6573196cbafe5d51644d10448af28de20a",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w77_art_probe_go.ps1",
+   "before_sha256": "92bf17f1fc784c3bac5ea351b85676561225cf2d6f612134ed1741225d538e30",
+   "after_sha256": "11995a40d11f78c17db379a991588d2013f1c0cf334d3cd4aaa41d567199b89c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w77_gate_court2_go.ps1",
+   "before_sha256": "965acbac13ce9a0bfc92536261e5dfd5b9bb26f901ea2a06f606045db7fb1169",
+   "after_sha256": "67e640c6228501520d068c5270db94748a5bbcc6b1e803a575fda22c31943d31",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w77_gate_court_go.ps1",
+   "before_sha256": "b097b80f16d5494ab27c0abb824bd1bffe8e463395799fb4cff929c2014f612c",
+   "after_sha256": "5d01441953cb9b8fffbad2f74d2647c25f1fb9b65567a220cc605d4784a8d4bb",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w78_ray_probe_go.ps1",
+   "before_sha256": "9aebf3c8f0e858e63dcbdd0cb4f8a7f9ad1b8f2136dbd267132cba04f127ade1",
+   "after_sha256": "53f53b4270c7589f319aecb6b8758322089945421c752ab3fa8a21b453b4030e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w79_threat_start_go.ps1",
+   "before_sha256": "76ebb5d7cda43c93fede65805a03a1e194fa5d368b8f5e6025b2106e7b6558fe",
+   "after_sha256": "6fd15c16a18b6a3fd018688c33f9f81e3a87185a4aba5f8c1fa4504badb6d1f1",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w7_camcut_pie.ps1",
+   "before_sha256": "8db0444e0e55566f4f833a933705f68aa6429a83880afff0304267e3a4109d0d",
+   "after_sha256": "eb40a459979a93eb1defce6e624fb60da4449b23826c0249d3b64a705c3d804e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w7_cloth_run.ps1",
+   "before_sha256": "e24384bb6a4a70c69199b6ca03134a1c44c7012e8c7991a66548fced027033b7",
+   "after_sha256": "38c2f1fc0f40f3bcea0e89f9a081daddc515f9865c5d4b91b886cad64fee2253",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w7_scout.ps1",
+   "before_sha256": "f35d11ccd06a0554b8ea826db971b88c9e300e6971c9c4b9d7ae25674031dee8",
+   "after_sha256": "c0ac85aa2a8c733e0b215e150ff105ff62dc2de7267f76b66243017a1e811623",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w8_cloth.ps1",
+   "before_sha256": "526a2bf08fa471f2dd6b0f615ec9182bd7ab09d8a87ce3e51277e8ca3b3170e5",
+   "after_sha256": "56cfdc93a458b39ccdca90475a24bc71b22e6b77f829d4741e626ade9505d549",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w8_run_py.ps1",
+   "before_sha256": "30a4f4defb63854bea84200ca7f20802029d395e37ddb0388ac00af851254ac9",
+   "after_sha256": "0e557c021a76621393b60b40d737f00a45b0002778179fdd91c8937483b7814d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w93_chase_tests.ps1",
+   "before_sha256": "1ec3dfb24cafd927f66aec05372176832d0f5855b7d69572ca6a7c7d6a375605",
+   "after_sha256": "c1669732816f4570ddd46ceaf36ec27ac15dedd49e4da80f6d4abf221a98e749",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_cmp_launch.ps1",
+   "before_sha256": "5f7c878c90b55cfd5836c1b1944fe7c3e262c64edce1e48aa719d4bf88ae87de",
+   "after_sha256": "9d5785b3e286ffaf735f51d4047b6b17e68505da2f89e82657e9c7a545178f9d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_diag_launch.ps1",
+   "before_sha256": "1b105fac7e71b6acdfc2e294349dac56123540a9538be50c54c2a070571c942c",
+   "after_sha256": "0fe95e0132b3c96debf82613ab34a0c1c91eee51191ef9348e8ef70a6dde737d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_drop2_launch.ps1",
+   "before_sha256": "438bffc720a6e3f98a4563fba2ba841d120dc403df09bd7eb21b51c22a9f8262",
+   "after_sha256": "11bb0ab4fc7443c0730e69cd46899e630c1550b4ca38e31ff87135ae613ac5f4",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_drop3_launch.ps1",
+   "before_sha256": "2608c9d5160b9e425aea7187c4e961e6804503e834e535970027b6643bcd290e",
+   "after_sha256": "77afd5900be5b07451b808254b4efde30858e7d0169e23616b4c50849ea5375d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_drop4_launch.ps1",
+   "before_sha256": "89178265273c4d738cfe9f9e322e9b8020a627682392f0f0d661fded1e4a7b93",
+   "after_sha256": "277b74e0380181126b27eca15dca11aae32170596bf6cd5a09ea0be915ba3318",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_drop5_launch.ps1",
+   "before_sha256": "dd9e53f1cf77004d3dbfaaa6290de46a490ef01f67b8d4575d40dd331b57cd63",
+   "after_sha256": "a19a583ebb44f2fd3212e19a21e8d44ddf143d7a929630b7858b26b03dd5b076",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_drop_launch.ps1",
+   "before_sha256": "7ab68f9815a378db093bcf3b52d4f17130e21ee2ef46833b8f5081e5f5c3ea71",
+   "after_sha256": "4e2f8c986dda0fbe150de49efb641c808630084acd69bea4ad2150cdae22ac69",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_eyes_launch.ps1",
+   "before_sha256": "bd6987538548dc62374d2b59add538e24e4e3df6293897ea0b42c96f8278e447",
+   "after_sha256": "8d374e49728cf114091dbd7af17b235f20a2812e671e2138641ef7eed6c72550",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_final4.py",
+   "before_sha256": "c91c47a6fb4f361ee6234cc357bebbdae591934f97026d58831337e15a1d429c",
+   "after_sha256": "3a8f30a083dd0f222a256b737fe6e9898f27c5127de700a31f37732d28113b82",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_final4_go.ps1",
+   "before_sha256": "8e1917b6e475f50356483f8fe0f73a4a5aa6e786d76d43f968df83dc8604effc",
+   "after_sha256": "a890c016b6af4e99d7f9d179cc5e16bdcf299a0e3040aa2d938eaec741238550",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_matfix.py",
+   "before_sha256": "27aacbcff640e3887cfcbb80419a5857c4b095c8435fdb484fab7ce9d8ec37fd",
+   "after_sha256": "3e62e6402a49ba0a8f43c70af25ca674bb43c74ce8b5d296d87b8464fcabe860",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_matfix_go.ps1",
+   "before_sha256": "7c6dcc1b4b5741de2b6180e72116e0bb883a8534f0159c745b323ecefcd4dd00",
+   "after_sha256": "0e5b8e242406d2c1982dbf6b8a88acba7ab7740c87b671cc7e6546dba95d09fb",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_matprobe2_go.ps1",
+   "before_sha256": "0aa108c58ca1d55c03dc02d7c44855afb6cdd2018ec48bf6a5262f25c645f179",
+   "after_sha256": "e9181294766a52a52ddc96491bf30fd553e91c047758d53c20a617c4af4ae073",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_matprobe_go.ps1",
+   "before_sha256": "10c252e135a8b61664e188ab0d64bf40348017f3a1bf55fb4d6b1d7676368374",
+   "after_sha256": "a27f99c74bc93303cc3aabe62222f11c17116a9234b11b7787ee6312de20848c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_prev_launch.ps1",
+   "before_sha256": "1527d8badb34cabcf4221e86f71be4f186abc121a9bd28475350a7ae7bfe0f54",
+   "after_sha256": "4a883e8f4d4be0b60a3ed4d740a547c3e333616ae340ca95a478941e273d55e2",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_skdump_go.ps1",
+   "before_sha256": "76f63cf2059b8cb92c34e4e849df38fc5aad4108d8ceea6b327183184408f2f3",
+   "after_sha256": "5f8065a29792e03edbcd34665d52ae9ed4961b38e631a4b1d90232fc7536dc23",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_sync_go.ps1",
+   "before_sha256": "abd343513725f6e69cc2a8d9d1b75fcf03283e0ba04e0f90d884ff9d71a43dab",
+   "after_sha256": "23ee3583df17f774a93c2c06cb1fb030854d8db9a7e0d9f0f491a91d0ac6de0c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w94_vis_launch.ps1",
+   "before_sha256": "b8e3e6e6c98046017e00c2170f3bb60e9ee773b208c56d4fec8268ab1951b6c3",
+   "after_sha256": "df7b55a0882c9c783faecb5cbfa54a8774fa9b7cf9176f4fe2a0b3daf1864d39",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w95_cloak_pie.ps1",
+   "before_sha256": "47bd1617984522f72df7fc619b3641f104bb7e4d0efb80ed6144b9117c0e133f",
+   "after_sha256": "c6b450583fd27ea9f1f342ad149214256a3725dab98ea1f9278bad329ef4e674",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w95_cloth_tests.ps1",
+   "before_sha256": "26e85f3e8f169d10f435a4ce15ce3be6c82147d0e512d3cf95d136fb8eef9551",
+   "after_sha256": "5200884b7cba37028bc878477ffc3a28a3ecf914393f875f15925e2696e4f9be",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w95_clothfix_go.ps1",
+   "before_sha256": "d781196511c771d528225f57e41cb136fa5786b0dd7a6e6c38b6b05dbee5960c",
+   "after_sha256": "9a7ceb94579f67b9eabc518fe42c1efd10ed8b3f8357b3865ec4903d6d08f3eb",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w97_mesh_ab.ps1",
+   "before_sha256": "b525ce854cbb8bf11d417c39611afb72962112db9d01d936670f70f9e8536501",
+   "after_sha256": "eb90fdc293d0dd8d60aa5d90f4310b7de5324e590af287e24e2219a55073b3fe",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w98_shots.ps1",
+   "before_sha256": "10f67d7512893be3d2c64bf3072e2719bf4fb9afdc50733ab087e61317914ae6",
+   "after_sha256": "43000c6d558446555e5d6c2322623cae1743f34a466e86460c03808280d3eecc",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w99_paint.ps1",
+   "before_sha256": "92477eab46fde78a31eb82c965c25c656c19ce231148a99722a97d7ed966cfce",
+   "after_sha256": "09d080aa793e343851b382f1510750eba3039681a0da33692c5ed0772e5ab961",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w99_paint2.ps1",
+   "before_sha256": "3548d4f42e267a447e20659810aa19458d649cf06ec56f79b3fb778e0bb7ff0d",
+   "after_sha256": "3f2b5fa51200cd544ddc18a38afff6bd92f4213cf0829c916cc592f63d885057",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w99_shots.ps1",
+   "before_sha256": "ea1e648da6d97aad0d5e769ec54b1944b0618d74009df1dcca5e4772b25441d5",
+   "after_sha256": "1fd37dd517759fcf8e85d7b428d1e2ddaf0e0ae441efd9e1a5401a7ec371281e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/w9_reverb_pie.ps1",
+   "before_sha256": "7c56e5604207245cf57e6421b7794a5180ac271dafd7aa7062d68bf0bdb36722",
+   "after_sha256": "6b828dac95f1155a8c90c5b0c0f6d1060f11df65031b164c3fbda38ebd468294",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/audio/fold/gen_folddown.py",
+   "before_sha256": "aa5af3590cfd54f5cc321f14bd2ae3ae46d63093e3b4233c47f8107e212b5a16",
+   "after_sha256": "db3286484ae741b7f312fc4aec27ad900e773d55aab3d9d551d4146d9d766d3e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/audio/spatial/gen_spatial.py",
+   "before_sha256": "74fdce7a73f8dd9a7c6e44b030faf0174df95a95cd16cf059958b6e27509b70d",
+   "after_sha256": "db1e21a88025ff8c30b29bcc8a98f46e1b793edf9a12793670444d4c07c20a4c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/blender/physics_apply_ue_v2.py",
+   "before_sha256": "14ec0bff8794109f236db8f5a67df9ed1f70298edcf65cbb53b6dd332033800a",
+   "after_sha256": "7518c8a6caf9531c77dbd0207846ada72a203560a85a551da9ed95eee809aa85",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/_head_author.py",
+   "before_sha256": "2a5d03a57c3e865be646b71418af28e06438473fc3f9185747a89d144eb75e62",
+   "after_sha256": "0c92849555142546a5a77cc82646373699537a6453c51a5719a66d59726572b0",
+   "replacements": 2,
+   "lines": 2
+  },
+  {
+   "file": "_staging/build/author_foliage_material.py",
+   "before_sha256": "14c7f40a23aa535f4637dc5d9860f83f0d1f9ae7131a6054006c40192d1d9b0d",
+   "after_sha256": "b2db7e2c3d640c19afa5c0dcb78a844c5320ddf9a56c01546891cfa49d2ecb19",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/capture_eyes_gate.py",
+   "before_sha256": "a45b535342bec63b85f74306bb9c22e0bcc305d3c57ace6bce56fe50e005efad",
+   "after_sha256": "b37d3982fc2abc87bed2b4027e87331e495438ea509b4c4434c3e49c6ffd59d8",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/capture_eyes_gate_towerhome.py",
+   "before_sha256": "f65d9a7d64f2e68c8e0485fab9a958e0d023d81288c94b78eab4e241362f9351",
+   "after_sha256": "13a90841e9b7232b7a182f657547cb617157350c55761d76fc92aa89e9f1e995",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/capture_gate_homeonly.py",
+   "before_sha256": "263c408dcffd4182ea34ad5552d39e2412bb10bc701e1a06ad07da86161f521d",
+   "after_sha256": "63108d2cdebdbd413517399d5d3098e1ab7f1200624aa88f7582a80bc5058e62",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/capture_ground_swap.py",
+   "before_sha256": "1ae35ef32eecc4da16f1c285e646f737074b7cc515d81ef67936b14e1ae8a191",
+   "after_sha256": "a646f56099a0a023cd5fd3eaeb89cbfa7a526fce9a23eb0f4c89c6c110834d22",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/capture_remat.py",
+   "before_sha256": "204a784fd16aeaaf0f2a9fe9193adcedac26bd9bc6400d43fcaf051bb0373610",
+   "after_sha256": "099fa343022e076ee2c809b11febb8894c9aba9c0b5e414ebd590746380513c1",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/capture_run3.py",
+   "before_sha256": "a70db738a46fbcaf4473f1a60335ef9963d573547be105b1f0e7f9e39e5a3076",
+   "after_sha256": "a3ef6c5012da28b5feccfcf43c406a677a8d5442479eccaacc0c02634071fd5d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/capture_run4.py",
+   "before_sha256": "13686e06bff59d75b8b05212350bf4b8a29e0f3905b70476cd683497cde3a279",
+   "after_sha256": "6c690b4c20f49df04567aebae35e105844971f540b3f64fb1a9d0b6ef49304ee",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/capture_run5.py",
+   "before_sha256": "8a665d510d09cfeeac61d6d76eaea376b1c3723c58bdf3e440d4ea1ee6a0a927",
+   "after_sha256": "58e7c67d02dce75a88fdf8ff92f9383e255aef6a3fdf6dcfc588c996c5f1d715",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/eyes_flicker_gate_e4.py",
+   "before_sha256": "c12410bf144309088debab2f186d032b34333fc6760812f3069d2f6f59c4fb71",
+   "after_sha256": "4e8468008dc15899cc163444949b4714109f1014bbafb128753a9a805d472d79",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/eyes_flicker_gate_e5.py",
+   "before_sha256": "8e231e2093ef82a80ddc55725a55098178f7422ef31a548e3b3f29179f2b1163",
+   "after_sha256": "63111179134002170ebad699ef9eeacf72e015e78e08af7f88f9b999b45691a0",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/fix_navmesh.py",
+   "before_sha256": "692c4f625cb00190872ac4f6df26d5850c8e9008466b4ec454a8c384a0941330",
+   "after_sha256": "d3fe3b26d74f8dfc050c8a27815ca0f150d0ba3a8b50afc1ecc564f3d062c2f8",
+   "replacements": 2,
+   "lines": 2
+  },
+  {
+   "file": "_staging/build/ingest_assets.py",
+   "before_sha256": "c50a1a374a7b3b1c91a56db628b16f176cae29c09c446e8cd11fb254de8565a4",
+   "after_sha256": "8c26ca5533d0a17c1d722531b9e883108f52c695c9728d358f77ae666551c549",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/ingest_level_materials.py",
+   "before_sha256": "0f4c0863578e320d52ae4faa46422524fe4061bbb8e6979ce3219d292187655c",
+   "after_sha256": "5b84fc855999c90975ee4f1506beca2ac18430b0fecb077cad20a13374657b27",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/launch_emissive_k_two_point.ps1",
+   "before_sha256": "0c195ce0488803b50f12695fe9f68c798f974067c86337c790fbf515ecc3edc8",
+   "after_sha256": "a9b7537b137877204d5d53dbe24e3aad8633ea4869ec14f0ea284d22172996f6",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/launch_eyes_flicker_e4_pie.ps1",
+   "before_sha256": "029e10078cb96b3d0b9142cb615befaf8a0cb535040b331ce5a94a9dfe33761e",
+   "after_sha256": "d44499f15dcac5f5b1f4e6b64cdcf60210465b727c5bfe8e77ad2bc74ce6d042",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/launch_face_yaw_capture.ps1",
+   "before_sha256": "628cdbe74fe49d957935e74a949c3d31c213fb14d08a4b2b9be38db0fbcdb17d",
+   "after_sha256": "3b225992f2b5eeeb01062484dc5fe869bfe81c08549c8897f3d0545762872a43",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/launch_jumpscare_capture.ps1",
+   "before_sha256": "c3d95ada7f7e46c704f2f6d166cc507dfd79652f388732f73817b683afa071c4",
+   "after_sha256": "2e96e4cf1e2c5fe0fb32c3330e2bc5a59d0c8e554503afe363bcc1172db33528",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/launch_probe.ps1",
+   "before_sha256": "cedc5094a27570c0ee8ea511e750bf72c50d4c7c87d49acc48612f2ca1954638",
+   "after_sha256": "69f3096e21e9ec999df484c47c2a52554c2678fa671d128c669e196a6fef21ba",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/launch_py_once.ps1",
+   "before_sha256": "c262ba029abf65b4d6a0cc535d82c2b73d64a7e61599b1b8f6a13d9b7b392696",
+   "after_sha256": "e3aae9d8309691051c91be9494f7a675168bdd39ee35d209d2e7d45796094555",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/run_tower_home.ps1",
+   "before_sha256": "f99822413d062404d41efebd4e0d36e6c3def9474db1529faf55cb9c602766f4",
+   "after_sha256": "0223ef6c15adff594eab70cf67c61af4e2ca6049944491ea523147e05c6fa84e",
+   "replacements": 2,
+   "lines": 2
+  },
+  {
+   "file": "_staging/build/setup_cloak_cloth.py",
+   "before_sha256": "6239909d04e7a932a5e072a0232b23048cbb626d56af7f65fa17f75d6dea710a",
+   "after_sha256": "bf3c3bf4c9f167f2fd2058c9efa3f70d3af0314751b336c07b66e7cd88726915",
+   "replacements": 3,
+   "lines": 3
+  },
+  {
+   "file": "_staging/build/setup_rain.py",
+   "before_sha256": "139fa1a120bf2035f6e43588801e850ee67f2ef5293c5ed322d4b1e0eae431db",
+   "after_sha256": "8e38269373b18cd55d4d695511e1e54bdbce6d4e846130f88d7af88511d47658",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/verify_loop.ps1",
+   "before_sha256": "c33e181c2d59c6013292234a1bbb3176344575e0bf6939365e5e9d47a1d504a8",
+   "after_sha256": "2753b04e8cf535539b4b23eb2c452511654e2c42b94b75841e834674772cfc2d",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/w5_author.ps1",
+   "before_sha256": "81ed71b9fb5558400241abc50001b2bc31a33a81d2d3adda66d60cf7d9fbcb7a",
+   "after_sha256": "17ba248c0119e8f9dd902d198fa0db13fd49725c9c4482a28d52f75cbfc768f7",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/w5_camcut_pie.ps1",
+   "before_sha256": "7e6a2cae063e832e31c1c3a5419176b59c26dcb873aa83ef4959a77838e92c9b",
+   "after_sha256": "1d719bc320034edc3ada556ede3745c7a366cf52fa9d587da161ec3c457c9e1b",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/w5_cutscene_scout.ps1",
+   "before_sha256": "dbb00fb70773377591a44f0bbff73609934273e7bc904ed780e241b0721dc6bf",
+   "after_sha256": "124b3ed03b982a1ab505999a619c9ac6d3e69279eb1b5ca3941c25baf51da60c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/w5_launch_emissive.ps1",
+   "before_sha256": "27589b7434f514186019c479e9a4d63e4e65075374761bf4ba21ff0731787332",
+   "after_sha256": "b05a7f2a0d1cf6d2491bc1876b5ff7fb790d7652d7e22ba730d3d9dcaec5e9b9",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/build/w5_los.ps1",
+   "before_sha256": "24ee0a289fe0766406ab8b3eda6875529c666046925192dee782aa93cc365086",
+   "after_sha256": "a918d0441174c832668c0f7f61833ec90ec426b58fe4d5595ef9408391353d29",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/geo/gn_levelgen_contract.py",
+   "before_sha256": "91157e0a437db7ed8e0eefc4589143149b67642c9e94053d66543e881e9a0e6e",
+   "after_sha256": "69933335d327263c0b9f3eb01ce7913ffcd5e0ac4e83e356e276a3989ccc5b6e",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/gnq/quarantine/cmd_004.py",
+   "before_sha256": "ce32a60fae45084a713721215bbd8bcbfe79718891bfbc6547e59bd31c675d17",
+   "after_sha256": "41e006b9444e42b8fe776cf1a543fa8b1c5cef44476299f7efff9dfebe69ec0c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/gnq/staged/cmd_004.py",
+   "before_sha256": "ce32a60fae45084a713721215bbd8bcbfe79718891bfbc6547e59bd31c675d17",
+   "after_sha256": "41e006b9444e42b8fe776cf1a543fa8b1c5cef44476299f7efff9dfebe69ec0c",
+   "replacements": 1,
+   "lines": 1
+  },
+  {
+   "file": "_staging/phaseb/umap_verify.py",
+   "before_sha256": "2e52a95f54ae5b77914d305a1984f816d578c41cc44adad9fb10ee2a7d39b792",
+   "after_sha256": "a95cbb5108ae47ff4fed2a30b7723f0669b9426c43e14500ff3fa04d42497c7a",
+   "replacements": 1,
+   "lines": 1
+  }
+ ],
+ "skipped": {
+  "_staging/build/author_cutscenes.py": "EXCLUDED BY THE BRIEF (write-lane ownership).",
+  "_staging/roadmap/w24/gap3/w24_gap3_retarget.py": "excluded dir _staging/roadmap/w24/",
+  "_staging/build/author_audio_zones.py": "engine-relative subpath Engine\\Source\\Runtime\\MetaSoundEngine does NOT exist under UE_5.9; the citation's whole point is that it does not exist, and the same block pins Build.version 5.8.3 CL 58210709 (5.8 history).",
+  "_staging/build/bake_cutscene_scripts.py": "history: bare C:\\Users\\Ignat\\UE5.8 provenance ('read from ... this session', 2026-10-26); no engine-relative subpath to verify and no 5.9 equivalent of the 5.8-era parent.",
+  "_staging/build/setup_cloth.py": "history: header 'Engine : UE 5.8.3 (C:\\Users\\Ignat\\UE5.8\\UE_5.8)'; retargeting would label a UE 5.8.3 script as the 5.9 tree.",
+  "_staging/w165_tether_probe.py": "history: 'ClothTetherData.cpp (5.8, C:\\Users\\Ignat\\UE5.8)' cites the 5.8 source the numbers were read from.",
+  "_staging/w8b_build.ps1": "history: the script itself already runs UE 5.9 ($uat = E:\\fortnite\\UE_5.9\\...); its UE5.8 lines record that the w48 sibling pointed at the EMPTY old path. Retargeting the correction inverts its meaning.",
+  "_staging/w8b_cook.ps1": "history: same -- code already on E:\\fortnite\\UE_5.9; the UE5.8 line explains what the w48 wrapper did wrong.",
+  "_staging/roadmap/w10a/cook_pack.ps1": "history: code already on E:\\fortnite\\UE_5.9; the UE5.8 line records that every cook before this one used the 5.8 UAT.",
+  "_staging/roadmap/w12/w12_cook_pack.ps1": "history: same as w10a/cook_pack.ps1."
+ },
+ "unresolved": [],
+ "replacements": 226
+}

@@ -51,7 +51,7 @@ $ErrorActionPreference = 'Continue'
 # --- paths -----------------------------------------------------------------
 $Project      = 'E:\GNight'
 $Uproject     = "$Project\NightWithGrandpa.uproject"
-$Editor       = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$Editor       = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $Script       = 'E:\GNight\_staging\build\verify_loop.py'
 $ResultFile   = 'E:\GNight\_staging\build\verify_loop_result.txt'
 $LogDir       = "$Project\Saved\Logs"

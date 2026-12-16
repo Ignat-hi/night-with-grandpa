@@ -63,7 +63,7 @@ if (Test-Path $Result) {
 Write-Output "=== launch (MCP :8000) ==="
 Write-Output "  script: $Script   (no appended args -- see the header)"
 $started = Get-Date
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
     -ArgumentList "`"E:\GNight\NightWithGrandpa.uproject`"", "-ModelContextProtocolStartServer", `
                   "-ModelContextProtocolPort=8000", "-ExecutePythonScript=$Script" `
     -WindowStyle Minimized

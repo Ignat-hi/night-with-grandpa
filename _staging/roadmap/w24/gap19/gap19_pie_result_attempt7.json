@@ -1,0 +1,993 @@
+{
+ "driver": "gap19_pie_driver",
+ "version": 1,
+ "started": "2026-12-10 22:07:49",
+ "log_path": "E:\\GNight\\_staging\\roadmap\\w24\\gap19\\gap19_pie.log",
+ "log_source": "env W10A_ABSLOG",
+ "boot_map": "L_ParkNight",
+ "sessions": [
+  {
+   "tag": "A",
+   "started": "2026-12-10 22:07:49",
+   "arms": [
+    {
+     "arm": "M0",
+     "verdict": "PASS",
+     "reason": ""
+    },
+    {
+     "arm": "M1",
+     "verdict": "VOID",
+     "reason": "placement: None"
+    }
+   ],
+   "writes": {
+    "session": [
+     {
+      "property": "chase_emits_lure",
+      "why": "the beat lure always promotes; removed from the hearing arms",
+      "before": true,
+      "wanted": false,
+      "after": false,
+      "ok": true,
+      "error": null
+     }
+    ],
+    "m2": [],
+    "m3": [],
+    "m4": []
+   },
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": "L_ParkNight",
+    "playlevel": "[2026.12.10-17.07.50:153][  4]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": true
+   },
+   "pawn": {
+    "name": "GNCharacter_0",
+    "loc": [
+     0.0,
+     -1000.0,
+     101.3
+    ],
+    "dist_xy_from_start": 0.0
+   },
+   "heard_mode": "sense",
+   "error": "RuntimeError: M1 is not PASS -- instrument failed, stopping this session",
+   "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/roadmap/w24/gap19/gap19_pie_driver.py\", line 1899, in run_session\n    raise RuntimeError(\"%s is not PASS -- instrument failed, stopping \"\nRuntimeError: M1 is not PASS -- instrument failed, stopping this session\n",
+   "finished": "2026-12-10 22:08:05",
+   "log_lines": 233,
+   "log_skipped": 0
+  },
+  {
+   "tag": "A2",
+   "started": "2026-12-10 22:08:05",
+   "arms": [
+    {
+     "arm": "M5",
+     "verdict": "FAIL",
+     "reason": "walk_not_stalk"
+    }
+   ],
+   "writes": {
+    "session": [
+     {
+      "property": "chase_emits_lure",
+      "why": "the beat lure always promotes; removed from the hearing arms",
+      "before": true,
+      "wanted": false,
+      "after": false,
+      "ok": true,
+      "error": null
+     }
+    ],
+    "m2": [],
+    "m3": [],
+    "m4": []
+   },
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": "L_ParkNight",
+    "playlevel": "[2026.12.10-17.08.05:213][304]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": true
+   },
+   "pawn": {
+    "name": "GNCharacter_0",
+    "loc": [
+     0.0,
+     -1000.0,
+     101.3
+    ],
+    "dist_xy_from_start": 0.0
+   },
+   "heard_mode": "sense",
+   "finished": "2026-12-10 22:08:20",
+   "log_lines": 181,
+   "log_skipped": 0
+  },
+  {
+   "tag": "B1",
+   "started": "2026-12-10 22:08:20",
+   "arms": [
+    {
+     "arm": "M2",
+     "verdict": "PASS",
+     "reason": ""
+    }
+   ],
+   "writes": {
+    "session": [
+     {
+      "property": "chase_emits_lure",
+      "why": "the beat lure always promotes; removed from the hearing arms",
+      "before": true,
+      "wanted": false,
+      "after": false,
+      "ok": true,
+      "error": null
+     }
+    ],
+    "m2": [
+     {
+      "property": "wander_speed",
+      "why": "M2: pin the listener for an exact D3",
+      "before": 170.0,
+      "wanted": 0.0,
+      "after": 0.0,
+      "ok": true,
+      "error": null
+     },
+     {
+      "property": "stalk_speed",
+      "why": "M2: pin the listener for an exact D3",
+      "before": 260.0,
+      "wanted": 0.0,
+      "after": 0.0,
+      "ok": true,
+      "error": null
+     },
+     {
+      "property": "charge_speed",
+      "why": "M2: pin the listener for an exact D3",
+      "before": 520.0,
+      "wanted": 0.0,
+      "after": 0.0,
+      "ok": true,
+      "error": null
+     },
+     {
+      "property": "stalk_give_up_time",
+      "why": "M2: reset cost only",
+      "before": 14.0,
+      "wanted": 1.0,
+      "after": 1.0,
+      "ok": true,
+      "error": null
+     }
+    ],
+    "m3": [],
+    "m4": []
+   },
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": "L_ParkNight",
+    "playlevel": "[2026.12.10-17.08.20:149][744]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": true
+   },
+   "pawn": {
+    "name": "GNCharacter_0",
+    "loc": [
+     0.0,
+     -1000.0,
+     101.3
+    ],
+    "dist_xy_from_start": 0.0
+   },
+   "heard_mode": "sense",
+   "finished": "2026-12-10 22:08:55",
+   "log_lines": 294,
+   "log_skipped": 0
+  },
+  {
+   "tag": "C1",
+   "started": "2026-12-10 22:08:55",
+   "arms": [
+    {
+     "arm": "M3",
+     "verdict": "PASS",
+     "reason": ""
+    }
+   ],
+   "writes": {
+    "session": [
+     {
+      "property": "chase_emits_lure",
+      "why": "the beat lure always promotes; removed from the hearing arms",
+      "before": true,
+      "wanted": false,
+      "after": false,
+      "ok": true,
+      "error": null
+     }
+    ],
+    "m2": [],
+    "m3": [
+     {
+      "property": "wander_speed",
+      "why": "M3: pin the listener for an exact D3",
+      "before": 170.0,
+      "wanted": 0.0,
+      "after": 0.0,
+      "ok": true,
+      "error": null
+     },
+     {
+      "property": "stalk_speed",
+      "why": "M3: pin the listener for an exact D3",
+      "before": 260.0,
+      "wanted": 0.0,
+      "after": 0.0,
+      "ok": true,
+      "error": null
+     },
+     {
+      "property": "charge_speed",
+      "why": "M3: pin the listener for an exact D3",
+      "before": 520.0,
+      "wanted": 0.0,
+      "after": 0.0,
+      "ok": true,
+      "error": null
+     },
+     {
+      "property": "charge_timeout",
+      "why": "M3: reset cost only",
+      "before": 12.0,
+      "wanted": 2.0,
+      "after": 2.0,
+      "ok": true,
+      "error": null
+     }
+    ],
+    "m4": []
+   },
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": "L_ParkNight",
+    "playlevel": "[2026.12.10-17.08.55:836][497]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": true
+   },
+   "pawn": {
+    "name": "GNCharacter_0",
+    "loc": [
+     0.0,
+     -1000.0,
+     101.3
+    ],
+    "dist_xy_from_start": 0.0
+   },
+   "heard_mode": "sense",
+   "finished": "2026-12-10 22:09:31",
+   "log_lines": 282,
+   "log_skipped": 0
+  },
+  {
+   "tag": "D",
+   "started": "2026-12-10 22:09:31",
+   "arms": [
+    {
+     "arm": "M4",
+     "verdict": "VOID",
+     "reason": "trace_error: line_trace_single None; kismet: AttributeError: module 'unreal' has no attribute 'KismetSystemLibrary'"
+    }
+   ],
+   "writes": {
+    "session": [
+     {
+      "property": "chase_emits_lure",
+      "why": "the beat lure always promotes; removed from the hearing arms",
+      "before": true,
+      "wanted": false,
+      "after": false,
+      "ok": true,
+      "error": null
+     }
+    ],
+    "m2": [],
+    "m3": [],
+    "m4": [
+     {
+      "property": "wander_speed",
+      "why": "M4: pin the listener for an exact D3",
+      "before": 170.0,
+      "wanted": 0.0,
+      "after": 0.0,
+      "ok": true,
+      "error": null
+     },
+     {
+      "property": "stalk_speed",
+      "why": "M4: pin the listener for an exact D3",
+      "before": 260.0,
+      "wanted": 0.0,
+      "after": 0.0,
+      "ok": true,
+      "error": null
+     },
+     {
+      "property": "charge_speed",
+      "why": "M4: pin the listener for an exact D3",
+      "before": 520.0,
+      "wanted": 0.0,
+      "after": 0.0,
+      "ok": true,
+      "error": null
+     },
+     {
+      "property": "stalk_give_up_time",
+      "why": "M4: reset cost only",
+      "before": 14.0,
+      "wanted": 1.0,
+      "after": 1.0,
+      "ok": true,
+      "error": null
+     }
+    ]
+   },
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": "L_ParkNight",
+    "playlevel": "[2026.12.10-17.09.31:390][855]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": true
+   },
+   "pawn": {
+    "name": "GNCharacter_0",
+    "loc": [
+     0.0,
+     -1000.0,
+     101.3
+    ],
+    "dist_xy_from_start": 0.0
+   },
+   "heard_mode": "sense",
+   "finished": "2026-12-10 22:09:46",
+   "log_lines": 186,
+   "log_skipped": 0
+  },
+  {
+   "tag": "E",
+   "started": "2026-12-10 22:09:46",
+   "arms": [
+    {
+     "arm": "M6B",
+     "verdict": "PASS",
+     "reason": ""
+    },
+    {
+     "arm": "M7A",
+     "verdict": "VOID",
+     "reason": "no_post_expiry_request (retention unobservable without I-5)"
+    },
+    {
+     "arm": "M7B",
+     "verdict": "VOID",
+     "reason": "view_aim: get_forward_vector: module 'unreal' has no attribute 'KismetMathLibrary'"
+    }
+   ],
+   "writes": {
+    "session": [
+     {
+      "property": "chase_emits_lure",
+      "why": "the beat lure always promotes; removed from the hearing arms",
+      "before": true,
+      "wanted": false,
+      "after": false,
+      "ok": true,
+      "error": null
+     }
+    ],
+    "m2": [],
+    "m3": [],
+    "m4": []
+   },
+   "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
+   "map": {
+    "editor": "L_ParkNight",
+    "playlevel": "[2026.12.10-17.09.46:357][264]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "ok": true
+   },
+   "pawn": {
+    "name": "GNCharacter_0",
+    "loc": [
+     0.0,
+     -1000.0,
+     101.3
+    ],
+    "dist_xy_from_start": 0.0
+   },
+   "heard_mode": "sense",
+   "finished": "2026-12-10 22:10:27",
+   "log_lines": 248,
+   "log_skipped": 0
+  }
+ ],
+ "arms": {
+  "M0": {
+   "runs": [
+    {
+     "arm": "M0",
+     "samples": [],
+     "summary": {
+      "fields": 28,
+      "missing": [],
+      "gaits": {
+       "crouch": 0.18562500178813934,
+       "walk": 0.4125000238418579,
+       "sprint": 1.2375000715255737
+      },
+      "gait_errors": {
+       "crouch": null,
+       "walk": null,
+       "sprint": null
+      },
+      "ordered": true,
+      "composition": true,
+      "preset": {
+       "preset": "Normal",
+       "phase": 0,
+       "speed": 520.0,
+       "hearing": 4000.0,
+       "attack": 220.0,
+       "scare": 1.2,
+       "wander_radius": 1800.0,
+       "line": "[2026.12.10-17.07.50:786][  4]LogGNLog: [GNLog] threat difficulty preset=Normal phase=0 speed=520.0 hearing=4000.0 attack=220.0 scare=1.20 wander_radius=1800.0"
+      },
+      "preset_ok": true,
+      "in_puddle": false,
+      "puddle_error": null,
+      "values": {
+       "threat.hearing_range": "4000.0",
+       "threat.base_eye_height": "64.0",
+       "threat.attack_distance": "220.0",
+       "threat.stalk_hearing_threshold": "0.30000001192092896",
+       "threat.charge_hearing_threshold": "0.75",
+       "threat.charge_on_loud_noise": "True",
+       "threat.hearing_max_age": "4.0",
+       "threat.stalk_commit_delay": "2.0",
+       "threat.noise_silence_window": "3.0",
+       "threat.stalk_give_up_time": "14.0",
+       "threat.charge_timeout": "12.0",
+       "threat.retreat_duration": "8.0",
+       "threat.flashlight_lethal_range": "900.0",
+       "threat.flashlight_beam_dot_threshold": "0.925000011920929",
+       "threat.flashlight_vertical_lethal_range": "900.0",
+       "threat.flashlight_scare_time": "1.2000000476837158",
+       "threat.wander_speed": "170.0",
+       "threat.stalk_speed": "260.0",
+       "threat.charge_speed": "520.0",
+       "threat.wander_radius": "1800.0",
+       "pawn.rain_masking_factor": "0.75",
+       "pawn.puddle_noise_multiplier": "1.75",
+       "pawn.footstep_noise_loudness": "0.550000011920929",
+       "pawn.crouched_noise_multiplier": "0.44999998807907104",
+       "pawn.sprint_noise_loudness_multiplier": "3.0",
+       "pawn.landing_noise_loudness": "0.8999999761581421",
+       "pawn.footstep_interval_distance": "120.0",
+       "pawn.flashlight_range": "2400.0"
+      },
+      "writes": [
+       {
+        "property": "chase_emits_lure",
+        "why": "the beat lure always promotes; removed from the hearing arms",
+        "before": true,
+        "wanted": false,
+        "after": false,
+        "ok": true,
+        "error": null
+       }
+      ]
+     },
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-10 22:08:04",
+     "finished": "2026-12-10 22:08:04"
+    }
+   ]
+  },
+  "M1": {
+   "runs": [
+    {
+     "arm": "M1",
+     "samples": [],
+     "summary": {},
+     "verdict": "VOID",
+     "reason": "placement: None",
+     "started": "2026-12-10 22:08:04",
+     "finished": "2026-12-10 22:08:04"
+    }
+   ]
+  },
+  "M5": {
+   "runs": [
+    {
+     "arm": "M5",
+     "samples": [
+      {
+       "arm": "M5",
+       "start_dist": 1000.0,
+       "state_before": "wander",
+       "live": {
+        "crouch": 0.18562500178813934,
+        "walk": 0.4125000238418579,
+        "sprint": 1.2375000715255737
+       },
+       "live_errors": {
+        "crouch": null,
+        "walk": null,
+        "sprint": null
+       },
+       "line": null,
+       "line_loudness": null,
+       "read_at": "promotion",
+       "meas_d": 1127.7074296646592,
+       "state_after": "stalk",
+       "heard": 1,
+       "eye_h": 64.0
+      }
+     ],
+     "summary": {
+      "reach": 1650.0000953674316,
+      "loudness_ok": false,
+      "dist_ok": true,
+      "line_present": false,
+      "hear": 1,
+      "no_charge": true
+     },
+     "verdict": "FAIL",
+     "reason": "walk_not_stalk",
+     "started": "2026-12-10 22:08:19",
+     "finished": "2026-12-10 22:08:19"
+    }
+   ]
+  },
+  "M2": {
+   "runs": [
+    {
+     "arm": "M2",
+     "samples": [
+      {
+       "rep": 0,
+       "off": -100.0,
+       "meas_d": 1550.0000953674316,
+       "reach": 1650.0000953674316,
+       "predicted": 1,
+       "heard": 1,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "stalk",
+       "how": "sense:GNCharacter_0",
+       "loudness": 0.4125000238418579,
+       "kind": "walk"
+      },
+      {
+       "rep": 0,
+       "off": -75.0,
+       "meas_d": 1575.0000953674314,
+       "reach": 1650.0000953674316,
+       "predicted": 1,
+       "heard": 1,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "stalk",
+       "how": "sense:GNCharacter_0",
+       "loudness": 0.4125000238418579,
+       "kind": "walk"
+      },
+      {
+       "rep": 0,
+       "off": -50.0,
+       "meas_d": 1600.0000953674316,
+       "reach": 1650.0000953674316,
+       "predicted": 1,
+       "heard": 1,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "stalk",
+       "how": "sense:GNCharacter_0",
+       "loudness": 0.4125000238418579,
+       "kind": "walk"
+      },
+      {
+       "rep": 0,
+       "off": -25.0,
+       "meas_d": 1625.0000953674316,
+       "reach": 1650.0000953674316,
+       "predicted": 1,
+       "heard": 1,
+       "near": 1,
+       "state_before": "wander",
+       "state_after": "stalk",
+       "how": "sense:GNCharacter_0",
+       "loudness": 0.4125000238418579,
+       "kind": "walk"
+      },
+      {
+       "rep": 0,
+       "off": 25.0,
+       "meas_d": 1675.0000953674314,
+       "reach": 1650.0000953674316,
+       "predicted": 0,
+       "heard": 0,
+       "near": 1,
+       "state_before": "wander",
+       "state_after": "wander",
+       "how": "timeout",
+       "loudness": 0.4125000238418579,
+       "kind": "walk"
+      },
+      {
+       "rep": 0,
+       "off": 50.0,
+       "meas_d": 1700.0000953674316,
+       "reach": 1650.0000953674316,
+       "predicted": 0,
+       "heard": 0,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "wander",
+       "how": "timeout",
+       "loudness": 0.4125000238418579,
+       "kind": "walk"
+      },
+      {
+       "rep": 0,
+       "off": 75.0,
+       "meas_d": 1725.0000953674316,
+       "reach": 1650.0000953674316,
+       "predicted": 0,
+       "heard": 0,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "wander",
+       "how": "timeout",
+       "loudness": 0.4125000238418579,
+       "kind": "walk"
+      },
+      {
+       "rep": 0,
+       "off": 100.0,
+       "meas_d": 1750.0000953674316,
+       "reach": 1650.0000953674316,
+       "predicted": 0,
+       "heard": 0,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "wander",
+       "how": "timeout",
+       "loudness": 0.4125000238418579,
+       "kind": "walk"
+      }
+     ],
+     "summary": {
+      "reach": 1650.0000953674316,
+      "loudness": 0.4125000238418579,
+      "kind": "walk",
+      "samples": 8,
+      "scored": 6,
+      "near": 2,
+      "expected_heard": 3,
+      "actual_heard": 3,
+      "mismatches": 0,
+      "bracket_lo": 1,
+      "bracket_hi": 1,
+      "heard_mode": "sense"
+     },
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-10 22:08:34",
+     "finished": "2026-12-10 22:08:55"
+    }
+   ]
+  },
+  "M3": {
+   "runs": [
+    {
+     "arm": "M3",
+     "samples": [
+      {
+       "rep": 0,
+       "off": -100.0,
+       "meas_d": 4850.000286102296,
+       "reach": 4950.000286102295,
+       "predicted": 1,
+       "heard": 1,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "charge",
+       "how": "sense:GNCharacter_0",
+       "loudness": 1.2375000715255737,
+       "kind": "sprint"
+      },
+      {
+       "rep": 0,
+       "off": -75.0,
+       "meas_d": 4875.000286102295,
+       "reach": 4950.000286102295,
+       "predicted": 1,
+       "heard": 1,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "charge",
+       "how": "sense:GNCharacter_0",
+       "loudness": 1.2375000715255737,
+       "kind": "sprint"
+      },
+      {
+       "rep": 0,
+       "off": -50.0,
+       "meas_d": 4900.000286102295,
+       "reach": 4950.000286102295,
+       "predicted": 1,
+       "heard": 1,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "charge",
+       "how": "sense:GNCharacter_0",
+       "loudness": 1.2375000715255737,
+       "kind": "sprint"
+      },
+      {
+       "rep": 0,
+       "off": -25.0,
+       "meas_d": 4925.000286102297,
+       "reach": 4950.000286102295,
+       "predicted": 1,
+       "heard": 1,
+       "near": 1,
+       "state_before": "wander",
+       "state_after": "charge",
+       "how": "sense:GNCharacter_0",
+       "loudness": 1.2375000715255737,
+       "kind": "sprint"
+      },
+      {
+       "rep": 0,
+       "off": 25.0,
+       "meas_d": 4975.000286102296,
+       "reach": 4950.000286102295,
+       "predicted": 0,
+       "heard": 0,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "wander",
+       "how": "timeout",
+       "loudness": 1.2375000715255737,
+       "kind": "sprint"
+      },
+      {
+       "rep": 0,
+       "off": 50.0,
+       "meas_d": 5000.000286102295,
+       "reach": 4950.000286102295,
+       "predicted": 0,
+       "heard": 0,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "wander",
+       "how": "timeout",
+       "loudness": 1.2375000715255737,
+       "kind": "sprint"
+      },
+      {
+       "rep": 0,
+       "off": 75.0,
+       "meas_d": 5025.000286102295,
+       "reach": 4950.000286102295,
+       "predicted": 0,
+       "heard": 0,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "wander",
+       "how": "timeout",
+       "loudness": 1.2375000715255737,
+       "kind": "sprint"
+      },
+      {
+       "rep": 0,
+       "off": 100.0,
+       "meas_d": 5050.000286102296,
+       "reach": 4950.000286102295,
+       "predicted": 0,
+       "heard": 0,
+       "near": 0,
+       "state_before": "wander",
+       "state_after": "wander",
+       "how": "timeout",
+       "loudness": 1.2375000715255737,
+       "kind": "sprint"
+      }
+     ],
+     "summary": {
+      "reach": 4950.000286102295,
+      "loudness": 1.2375000715255737,
+      "kind": "sprint",
+      "samples": 8,
+      "scored": 7,
+      "near": 1,
+      "expected_heard": 3,
+      "actual_heard": 3,
+      "mismatches": 0,
+      "bracket_lo": 1,
+      "bracket_hi": 1,
+      "heard_mode": "sense"
+     },
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-10 22:09:10",
+     "finished": "2026-12-10 22:09:31"
+    }
+   ]
+  },
+  "M4": {
+   "runs": [
+    {
+     "arm": "M4",
+     "samples": [],
+     "summary": {},
+     "verdict": "VOID",
+     "reason": "trace_error: line_trace_single None; kismet: AttributeError: module 'unreal' has no attribute 'KismetSystemLibrary'",
+     "started": "2026-12-10 22:09:46",
+     "finished": "2026-12-10 22:09:46"
+    }
+   ]
+  },
+  "M6B": {
+   "runs": [
+    {
+     "arm": "M6B",
+     "samples": [],
+     "summary": {
+      "sprint": 1.2375000715255737,
+      "crouch": 0.18562500178813934,
+      "charge_threshold": 0.75,
+      "s1": "charge",
+      "s2": "charge",
+      "timeout_state": "wander",
+      "timeout_dt": 11.036997079849243
+     },
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-10 22:10:00",
+     "finished": "2026-12-10 22:10:13"
+    }
+   ]
+  },
+  "M7A": {
+   "runs": [
+    {
+     "arm": "M7A",
+     "samples": [
+      {
+       "w1": [
+        2246.0523852443534,
+        1417.2741837856195,
+        101.27999601364135
+       ],
+       "early": true,
+       "late": false,
+       "state": "stalk",
+       "request": null
+      }
+     ],
+     "summary": {
+      "early": true,
+      "late": false,
+      "state_late": "stalk",
+      "request_dev": null,
+      "sense_half": true,
+      "sense_api": {
+       "state": "ok",
+       "detail": "0 perceived at census"
+      }
+     },
+     "verdict": "VOID",
+     "reason": "no_post_expiry_request (retention unobservable without I-5)",
+     "started": "2026-12-10 22:10:13",
+     "finished": "2026-12-10 22:10:27"
+    }
+   ]
+  },
+  "M7B": {
+   "runs": [
+    {
+     "arm": "M7B",
+     "samples": [],
+     "summary": {},
+     "verdict": "VOID",
+     "reason": "view_aim: get_forward_vector: module 'unreal' has no attribute 'KismetMathLibrary'",
+     "started": "2026-12-10 22:10:27",
+     "finished": "2026-12-10 22:10:27"
+    }
+   ]
+  }
+ },
+ "verdict": "INSTRUMENT FAILED",
+ "heard_mode": "sense",
+ "fatal": null,
+ "render_pins": [
+  {
+   "where": "editor-pre-PIE",
+   "cvar": "r.NGX.DLSS.Enable",
+   "before": 1,
+   "after": 0
+  },
+  {
+   "where": "pie-A",
+   "cvar": "r.NGX.DLSS.Enable",
+   "before": 0,
+   "after": 0
+  },
+  {
+   "where": "pie-A2",
+   "cvar": "r.NGX.DLSS.Enable",
+   "before": 0,
+   "after": 0
+  },
+  {
+   "where": "pie-B1",
+   "cvar": "r.NGX.DLSS.Enable",
+   "before": 0,
+   "after": 0
+  },
+  {
+   "where": "pie-C1",
+   "cvar": "r.NGX.DLSS.Enable",
+   "before": 0,
+   "after": 0
+  },
+  {
+   "where": "pie-D",
+   "cvar": "r.NGX.DLSS.Enable",
+   "before": 0,
+   "after": 0
+  },
+  {
+   "where": "pie-E",
+   "cvar": "r.NGX.DLSS.Enable",
+   "before": 0,
+   "after": 0
+  }
+ ],
+ "probe_api": {
+  "state": "ok",
+  "detail": "unreal.AISense_Hearing.report_noise_event"
+ },
+ "sense_api": {
+  "state": "ok",
+  "detail": "0 perceived at census"
+ },
+ "arm_verdicts": {
+  "M0": "PASS",
+  "M1": "VOID",
+  "M5": "FAIL",
+  "M2": "PASS",
+  "M3": "PASS",
+  "M4": "VOID",
+  "M6B": "PASS",
+  "M7A": "VOID",
+  "M7B": "VOID"
+ },
+ "counts": {
+  "PASS": 4,
+  "FAIL": 1,
+  "VOID": 4,
+  "PARTIAL": 0
+ },
+ "finished": "2026-12-10 22:10:27"
+}

@@ -31,7 +31,7 @@ param(
 $ErrorActionPreference = 'Continue'
 
 $Project      = 'E:\GNight\NightWithGrandpa.uproject'
-$EditorExe    = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe'
+$EditorExe    = 'E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe'
 $BuildDir     = 'E:\GNight\_staging\build'
 $GeoDir       = 'E:\GNight\_staging\geo'
 $TowerScript  = Join-Path $BuildDir 'build_tower_umap.py'
@@ -59,7 +59,7 @@ function Write-Stage([string]$m) { Write-Output ("=== {0} === [{1}] {2}" -f $m, 
 $Py = $null
 $PyCandidates = @(
     'E:\GNight\.tools\mp-venv\Scripts\python.exe',
-    'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\ThirdParty\Python3\Win64\python.exe',
+    'E:\fortnite\UE_5.9\Engine\Binaries\ThirdParty\Python3\Win64\python.exe',
     (Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source)
 ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique
 

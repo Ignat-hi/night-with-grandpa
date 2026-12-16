@@ -23,7 +23,7 @@ if (Test-Path $dll) {
 
 Write-Output "=== run Test 9 (nullrhi) ==="
 if (Test-Path $log) { Remove-Item -LiteralPath $log -Force }
-$exe = "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+$exe = "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
 $proj = "E:\GNight\NightWithGrandpa.uproject"
 $exec = '-ExecCmds="Automation RunTests GrandpaNight.Cloth.SimStaysFiniteAndBounded; Quit"'
 $argList = @(

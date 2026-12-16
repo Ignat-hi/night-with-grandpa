@@ -48,7 +48,7 @@ import re
 # Project paths
 # --------------------------------------------------------------------------
 PROJECT_ROOT = r"E:\GNight"
-ENGINE_ROOT = r"C:\Users\Ignat\UE5.8\UE_5.8\Engine"
+ENGINE_ROOT = r"E:\fortnite\UE_5.9\Engine"
 NAV_SYSTEM_H = os.path.join(
     ENGINE_ROOT, "Source", "Runtime", "NavigationSystem", "Public", "NavMesh")
 RECast_NAV_MESH_H = os.path.join(NAV_SYSTEM_H, "RecastNavMesh.h")

@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$uat = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat'
+$uat = 'E:\fortnite\UE_5.9\Engine\Build\BatchFiles\RunUAT.bat'
 if (-not (Test-Path $uat)) { throw "RunUAT not found: $uat" }
 
 $env:HTTP_PROXY = ''

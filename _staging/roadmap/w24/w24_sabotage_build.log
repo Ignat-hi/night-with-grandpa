@@ -1,0 +1,50 @@
+WARNING: -SkipLint is an EMERGENCY bypass; this build is NOT lint-gated.
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" GrandpaNightEditor Win64 Development -Project=E:\GNight\NightWithGrandpa.uproject -WaitMutex -2022
+Log file: C:\Users\Ignat\AppData\Local\UnrealBuildTool\Log.txt
+Determining max actions to execute in parallel (12 physical cores, 20 logical cores)
+  Executing up to 12 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build (E:\GNight).
+UbaServer - Listening on 0.0.0.0:1345
+Invalidating makefile for GrandpaNightEditor (working set of source files changed)
+NGX Using Lib Dir x64 Platform Dir Win64
+Warning: Plugin 'Fab' does not list plugin 'ToolsetRegistry' as a dependency, but module 'FabToolset' depends on module 'ToolsetRegistry'.
+UHT compiled-in object format Default
+Building GrandpaNightEditor...
+===== Toolchain Information =====
+Using ISPC compiler (E:\fortnite\UE_5.9\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 2022 14.44.35230 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+[Adaptive Build] Excluded from GrandpaNight unity file: GNAudioDirector.cpp, GNVoiceSubsystem.cpp, GNSubtitleTests.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 19 action(s)
+  CPU 12 physical cores, 20 logical cores
+  Memory 31.74 GB physical, 31.39 GB/47.37 GB committed
+  UBA Storage capacity 40 GB
+[1/19] Compile [x64] GNAudioDirector.cpp
+[2/19] Compile [x64] GNSubtitleTests.cpp
+[3/19] Compile [x64] GNVoiceSubsystem.cpp
+[4/19] Compile [x64] Module.GrandpaNight.10.cpp
+[5/19] Compile [x64] Module.GrandpaNight.11.cpp
+[6/19] Compile [x64] Module.GrandpaNight.1.cpp
+[7/19] Compile [x64] Module.GrandpaNight.12.cpp
+[8/19] Compile [x64] Module.GrandpaNight.13.cpp
+[9/19] Compile [x64] Module.GrandpaNight.4.cpp
+[10/19] Compile [x64] Module.GrandpaNight.2.cpp
+[11/19] Compile [x64] Module.GrandpaNight.3.cpp
+[12/19] Compile [x64] Module.GrandpaNight.7.cpp
+[13/19] Compile [x64] Module.GrandpaNight.6.cpp
+[14/19] Compile [x64] Module.GrandpaNight.5.cpp
+[15/19] Compile [x64] Module.GrandpaNight.9.cpp
+[16/19] Compile [x64] Module.GrandpaNight.8.cpp
+[17/19] Link [x64] UnrealEditor-GrandpaNight.lib
+[18/19] Link [x64] UnrealEditor-GrandpaNight.dll
+Generating code
+Finished generating code
+[19/19] WriteMetadata GrandpaNightEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 54.15 seconds
+Output binary: E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 19.6kb

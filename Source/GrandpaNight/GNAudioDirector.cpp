@@ -3619,7 +3619,7 @@ FString UGNAudioDirector::ClipFilePath(FName ClipId, EGNClipLane Lane) const
 	//
 	// The ClipId is still sanitised, and not only for tidiness: FName carries
 	// arbitrary text, and "../Voice/ignat_01" is a legal FName. The registry
-	// lookup in ResolveClip already refuses any id that is not one of the 61
+	// lookup in ResolveClip already refuses any id that is not one of the 64
 	// literal names in GClipTable, so this is the second of two independent
 	// guards rather than the only one.
 	const FString BaseDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
@@ -3685,7 +3685,7 @@ FString UGNAudioDirector::ClipFilePath(FName ClipId, EGNClipLane Lane) const
 
 const FGNDirectorClip* UGNAudioDirector::ResolveClip(FName ClipId)
 {
-	// THE VOICE GUARD. The registry is built exclusively from the 61 literal ids
+	// THE VOICE GUARD. The registry is built exclusively from the 64 literal ids
 	// in GClipTable, spanning two lanes, and Audio/Voice/ is NEITHER of them — so
 	// a voice id ("ignat_01", "grandpa_03_ru") has no registry row, cannot be
 	// queued, cannot be spatialised, and cannot be mixed into the ambience or

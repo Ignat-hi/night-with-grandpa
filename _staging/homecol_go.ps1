@@ -9,7 +9,7 @@ if (Test-Path $p) {
     Write-Output "restore guard armed"
 }
 if (Test-Path "E:\GNight\_staging\homecol_fix.json") { Remove-Item "E:\GNight\_staging\homecol_fix.json" -Force; Write-Output "old report cleared" }
-Start-Process -FilePath "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
+Start-Process -FilePath "E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" `
   -ArgumentList @("`"E:\GNight\NightWithGrandpa.uproject`"", "-log",
     "-abslog=E:\GNight\_staging\homecol_run1.log",
     "-ExecutePythonScript=E:\GNight\_staging\homecol_fix.py",

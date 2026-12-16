@@ -154,7 +154,7 @@ def matfix_main():
     mats_by_slot = {"GN_Face": mats[0], "GN_Metal": mats[1], "GN_Cloth": mats[2]}
     tools_mod = None
     try:
-        sys.path.append(r"C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Experimental\Toolsets\EditorToolset\Content\Python")
+        sys.path.append(r"E:\fortnite\UE_5.9\Engine\Plugins\Experimental\Toolsets\EditorToolset\Content\Python")
         from editor_toolset.toolsets import skeletal_mesh as tools_mod
         log("imported SkeletalMeshTools toolset: %s" % tools_mod)
     except Exception as exc:
