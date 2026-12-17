@@ -1,6 +1,16 @@
 # NIGHT WITH GRANDPA (Ночь с Дедом)
 
-> ## ✅ ПРОХОД ПРАВДЫ 2026-12-17 — горизонт поднят до волны w27 (GAP-17 content fixes + Factory floor + Preview watermark)
+> ## ✅ ПРОХОД ПРАВДЫ 2026-12-17 — горизонт поднят до волны w28 (Factory/Tower rotator liveness PASS; GAP-19 certified, §43 truth)
+>
+> **2026-12-17 · w28 fold (read-only probes — no `Source/`/`Config/`/`Content/` change; the counts below stay the w25
+> numbers; nothing was rebuilt).** Factory rotator census **PASS** (`_staging/roadmap/factory_rotator_probe.json`,
+> 106 557 B, sha256 `08e0f31e…`, pid 6648): `AAA_Task_00..05` = (0, −62, 18) at z 1502.808 (6/6), 109 `AAA_*`
+> meshes yaw-only, 196/196 bounds fit (max resid 0.001 cm), one suspect `SM_FactoryFloor` roll 90 = the w27 floor
+> flip. Tower 13-rotator post-5.9 liveness **PASS** (`_staging/roadmap/w28/w28_tower_rot_probe.json`, 11 816 B,
+> sha256 `3b278247…`, pid 15748): 13/13 plan labels at the `w42_tower_fix_plan.json` `new` values, drot 0.0000,
+> 77 StaticMeshActors, 0 non-plan tilt, 0 labels removed/added. Mining R2/R3/R4/R9 resolved as already fixed;
+> `docs/topic/known-false-claims.md` §43 and the P2 AI bullet updated to the GAP-19 certified state.
+> Receipt: `_staging/roadmap/w28/w28_wave_receipt.md`.
 >
 > **2026-12-17 · w27 fold (content-only — no `Source/`/`Config/` change; the counts below stay the w25
 > numbers; nothing was rebuilt).** The five GAP-17 content findings are **FIXED**: Nanite disabled on

@@ -1389,13 +1389,15 @@ holding** (worktree; the old `:1401-1427` is face-yaw code). A
 where the right answer would have been looked for.** For a session the search was for
 `animToPlay=None` while the actual fault fired 69 times a second, and nobody counted.
 
-## 43. ⛔ "Stalk/Charge are unproven at runtime" / "unreachable by construction" — `Charge` IS observed; `Stalk` and the hearing boundaries remain unproven — 10-01, corrected 12-16
+## 43. ⛔ "Stalk/Charge are unproven at runtime" / "unreachable by construction" — `Charge` IS observed; hearing boundaries CERTIFIED in PIE (GAP-19 attempt 16); `Stalk` on a real player footstep in a packaged build remains unobserved — 10-01, corrected 12-16, corrected 12-17
 
 ~~"Stalk/Charge are unproven at runtime — they are unreachable by construction."~~
 **→ PARTIALLY REFUTED 2026-11-05 in packaged builds: `Charge` IS observed with real input; the
-unreachability held only for a pawn that emits no noise. `Stalk` on real input and the hearing
-boundaries (range / occlusion) remain unproven; the boundary model is now ruled by design
-(GAP-19 R-A).**
+unreachability held only for a pawn that emits no noise. The hearing boundaries (range /
+occlusion) were CERTIFIED 2026-12-17 in PIE on `L_ParkNight` through the real
+`UAISense_Hearing::ReportNoiseEvent` path — GAP-19 attempt 16, 11/11 arms — and the boundary
+model is ruled by design (GAP-19 R-A: binary gate, no occlusion). What stays unobserved is
+`Stalk` from a real player's footstep in a packaged build.**
 
 **What is refuted — `Charge` on real input, packaged builds.** `UAISense_Hearing` is live with a
 real player's input:
@@ -1418,32 +1420,39 @@ the positive leg: a real footstep and a derived-loudness lure are both heard thr
 
 **What remains unproven:**
 
-1. **`Stalk` on real input — never observed.** The walk step at `_staging/w92_runC.log:2025`
-   (`chase noise gait=walk loudness=0.5500 sprintMult=3.00`) did not promote him, and that line
-   carries no distance, so *why* is `UNVERIFIED`
+1. **`Stalk` from a real player's footstep in a packaged build — never observed.** The walk step
+   at `_staging/w92_runC.log:2025` (`chase noise gait=walk loudness=0.5500 sprintMult=3.00`)
+   did not promote him, and that line carries no distance, so *why* is `UNVERIFIED`
    (`Research/w92_end_of_night_2026-11-05.md:198-202`); 0 `threat state -> Stalk` lines in
-   `_staging/w92_runC.log`, `_staging/w93_lure_run.log` and `_staging/w93_lure_run2.log`. The
-   headless gate test `NightWithGrandpa.GNThreat.Perception.WalkStalksAndSprintCharges`
+   `_staging/w92_runC.log`, `_staging/w93_lure_run.log` and `_staging/w93_lure_run2.log`.
+   What IS measured: through the real `UAISense_Hearing::ReportNoiseEvent` path in PIE on
+   `L_ParkNight`, a walk-loudness noise inside its 1650 cm reach promotes Wander→Stalk and never
+   Charge (GAP-19 attempt 16, arms M1/M5: `heard 1`, `state_after stalk`, `no_charge true`) —
+   `_staging/roadmap/w26/w26_gap19_receipt.md` §4. The headless gate test
+   `NightWithGrandpa.GNThreat.Perception.WalkStalksAndSprintCharges`
    (`Tests/GNThreatPerceptionTests.cpp:308-309`) drives the private handler with a synthesised
    stimulus, not real input (`_staging/roadmap/w22/gap19_hearing_occlusion_design.md:166`).
-2. **The hearing boundaries (range / occlusion) — unmeasured.** No rejection has ever been
-   observed and no log line carries the listener-to-noise distance
-   (`_staging/roadmap/w22/gap19_hearing_occlusion_design.md:165`); occlusion has never had a
-   runtime test and the 2026-10-06 probe designed one without executing it
-   (`:167`; `Research/hearing_attenuation_probe_2026-10-06.md:370`). The engine's
-   `UAISense_Hearing` implements **no occlusion, no line trace, no distance curve and no falloff
-   at all**: the gate is binary `Distance <= HearingRange × Loudness`
+2. **The hearing boundaries — MEASURED IN PIE 2026-12-17 (GAP-19 attempt 16 PASS), not in a
+   packaged build.** The engine's `UAISense_Hearing` implements **no occlusion, no line trace, no
+   distance curve and no falloff at all**: the gate is binary `Distance <= HearingRange × Loudness`
    (`Research/hearing_attenuation_probe_2026-10-06.md:7`, `:46-48`), `LoSHearingRange` is
    `UE_DEPRECATED(5.2)` and read nowhere (`:50-72`), and the only occlusion trace in the whole
    `AIModule` sits in the unused legacy `PawnSensingComponent` (`:94-127`).
-   **GAP-19 was RULED R-A on 2026-12-10 — keep the binary gate by design** (`docs/ROADMAP.md:715`).
-   The M1–M7 matrix (`_staging/roadmap/w22/gap19_hearing_occlusion_design.md` §4-§5;
-   `_staging/roadmap/w23/w23_gap19_matrix.md`, `_staging/roadmap/w23/gap19_pie_driver.py`) is
-   authored but **not certified**: the w24 working-tree run
-   `_staging/roadmap/w24/gap19/gap19_pie_result.json` (finished `2026-12-10 23:29:54`) ended
-   `verdict: "INSTRUMENT FAILED"` (PASS 5 / FAIL 1 / VOID 5; M5 `FAIL walk_not_stalk`), and
-   `docs/ROADMAP.md:652` records no certified result on disk — so every hearing boundary
-   stays `UNVERIFIED` until a clean run exists.
+   **GAP-19 was RULED R-A on 2026-12-10 — keep the binary gate by design** (`docs/ROADMAP.md` §6.5).
+   Attempt 16 certified the model through the real sense path in PIE: gait loudness crouch
+   0.185625 / walk 0.4125 / sprint 1.2375; reach = 4000 × loudness — walk 1650 cm bracketed
+   1625 heard / 1675 not; sprint 4950 cm bracketed 4925 heard / 4975 not; crouch at 742.5 cm
+   keeps Wander; give-up 14.0096 s after a Stalk noise; a blocked noise is still heard 5/5
+   (35 of 123 bearings blocked — the binary gate, R-A confirmed); `GAP19 VERDICT: PASS arms=11
+   passed=11 failed=0 void=0 heard_mode=sense mismatches=0`
+   (`_staging/roadmap/w26/w26_gap19_receipt.md`; result
+   `_staging/roadmap/w24/gap19/gap19_pie_result.json` 31 763 B sha256 `f8c60ca5…`). The earlier
+   w24 run `INSTRUMENT FAILED` (PASS 5 / FAIL 1 / VOID 5, `_staging/roadmap/w24/w24_gap19_receipt.md`)
+   is history: attempts 12–15 and the four driver edits are recorded in the w26 receipt §2-§3.
+   What stays `UNVERIFIED` is only the boundary *from a real player's footstep in a packaged
+   build* — w92/w93 observed sprint→Charge (reach 4950 cm covers its 2 951 cm) but never
+   bracketed a rejection with a logged distance.
+
 
 **The gate analysis of 10-01 was correct and is still true of an idle pawn** — it is why six
 recorded chase beats with players at `(0,0,0)` and `stamina=0.00/6.00` observed nothing.

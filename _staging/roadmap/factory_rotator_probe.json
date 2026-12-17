@@ -1,0 +1,7278 @@
+{
+ "map": "/Game/GrandpaNight/Maps/L_FactoryNight",
+ "out": "E:\\GNight\\_staging\\roadmap\\factory_rotator_probe.json",
+ "rot_order": "roll,pitch,yaw (degrees)",
+ "task_target_rpy": [
+  0.0,
+  -62.0,
+  18.0
+ ],
+ "rot_tol_deg": 0.5,
+ "bounds_tol_cm": 0.5,
+ "verdict": "PASS",
+ "asserts": {
+  "load_how": "LevelEditorSubsystem.load_level",
+  "way1_level_package": "/Game/GrandpaNight/Maps/L_FactoryNight",
+  "way1b_level_name": "PersistentLevel",
+  "way2_world_name": "L_FactoryNight",
+  "way2b_world_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+  "way3_log_path": "E:\\GNight\\_staging\\pyscript_factory_rotator_probe.log",
+  "way3_log_line": "[2026.12.17-12.25.04:274][  2]Cmd: MAP LOAD FILE=\"../../../../../GNight/Content/GrandpaNight/Maps/L_FactoryNight.umap\" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4",
+  "way3_unavailable_reasons": []
+ },
+ "class_hist": {
+  "PlayerStart": 2,
+  "PointLight": 11,
+  "DirectionalLight": 2,
+  "SkyAtmosphere": 1,
+  "SkyLight": 1,
+  "ExponentialHeightFog": 1,
+  "StaticMeshActor": 196,
+  "TargetPoint": 1,
+  "NavMeshBoundsVolume": 1,
+  "PostProcessVolume": 1,
+  "RecastNavMesh": 1,
+  "AudioVolume": 2,
+  "SpotLight": 6,
+  "BP_Threat_C": 1
+ },
+ "actors": 227,
+ "static_mesh": 196,
+ "spotlights": 6,
+ "task_ok": [
+  "AAA_Task_00",
+  "AAA_Task_01",
+  "AAA_Task_02",
+  "AAA_Task_03",
+  "AAA_Task_04",
+  "AAA_Task_05"
+ ],
+ "task_bad": [],
+ "task_missing": [],
+ "sm_ok": [
+  "AAA_hand_truck_00",
+  "AAA_industrial_storage_cart_00",
+  "AAA_plastic_crate_02_00",
+  "AAA_plastic_crate_02_01",
+  "AAA_steel_frame_shelves_01_00",
+  "AAA_worn_metal_rack_00",
+  "AAA_plastic_crate_02_02",
+  "AAA_worn_metal_rack_01",
+  "AAA_plastic_crate_02_03",
+  "AAA_steel_frame_shelves_01_01",
+  "AAA_Barrel_02_00",
+  "AAA_barrel_03_00",
+  "AAA_Barrel_02_01",
+  "AAA_can_rusted_00",
+  "AAA_hanging_industrial_lamp_00",
+  "AAA_hanging_industrial_lamp_01",
+  "AAA_hanging_industrial_lamp_02",
+  "AAA_hanging_industrial_lamp_03",
+  "AAA_industrial_pipe_lamp_00",
+  "AAA_industrial_pipe_lamp_01",
+  "AAA_concrete_road_barrier_02_00",
+  "AAA_concrete_road_barrier_02_01",
+  "AAA_concrete_road_barrier_02_02",
+  "AAA_concrete_road_barrier_02_03",
+  "AAA_water_manhole_cover_00",
+  "AAA_water_manhole_cover_01",
+  "AAA_water_manhole_cover_02",
+  "AAA_utility_box_01_00",
+  "AAA_power_box_01_00",
+  "AAA_utility_box_01_01",
+  "AAA_power_box_01_01",
+  "AAA_security_light_00",
+  "AAA_drill_press_01_00",
+  "AAA_tool_cart_00",
+  "AAA_tool_cart_01",
+  "AAA_wooden_military_crate_00",
+  "AAA_metal_tool_chest_00",
+  "AAA_wooden_military_crate_01",
+  "AAA_wooden_military_crate_02",
+  "AAA_wooden_military_crate_03",
+  "AAA_mounted_fluorescent_lights_00",
+  "AAA_mounted_fluorescent_lights_01",
+  "AAA_mounted_fluorescent_lights_02",
+  "AAA_mounted_fluorescent_lights_03",
+  "AAA_modular_electricity_poles_00",
+  "AAA_modular_electricity_poles_01",
+  "AAA_modular_electricity_poles_02",
+  "AAA_modular_fire_escape_00",
+  "AAA_security_camera_01_00",
+  "AAA_old_military_compressor_00",
+  "AAA_old_military_crate_00",
+  "AAA_old_military_crate_01",
+  "AAA_old_military_crate_02",
+  "AAA_old_military_crate_03",
+  "AAA_old_military_crate_04",
+  "AAA_old_military_crate_05",
+  "AAA_old_military_crate_06",
+  "AAA_old_military_crate_07",
+  "AAA_modular_chainlink_fence_00",
+  "AAA_modular_chainlink_fence_01",
+  "AAA_modular_chainlink_fence_02",
+  "AAA_modular_chainlink_fence_03",
+  "AAA_modular_chainlink_fence_04",
+  "AAA_modular_chainlink_fence_05",
+  "AAA_modular_chainlink_fence_06",
+  "AAA_modular_electric_cables_00",
+  "AAA_modular_electric_cables_01",
+  "AAA_modular_pipes_plastic_01_00",
+  "AAA_exterior_aircon_unit_00",
+  "AAA_modular_airduct_circular_01_00",
+  "AAA_wooden_barrels_01_00",
+  "AAA_wine_barrel_01_00",
+  "AAA_old_drill_press_00",
+  "AAA_portable_welding_cart_00",
+  "AAA_portable_welding_cart_01",
+  "AAA_portable_generator_00",
+  "AAA_portable_generator_01",
+  "AAA_old_drill_press_01",
+  "AAA_metal_stool_01_00",
+  "AAA_metal_stool_01_01",
+  "AAA_metal_stool_01_02",
+  "AAA_wooden_crate_01_00",
+  "AAA_wooden_crate_01_01",
+  "AAA_wooden_crate_02_00",
+  "AAA_wooden_crate_02_01",
+  "AAA_plastic_crate_01_00",
+  "AAA_plastic_crate_03_00",
+  "AAA_plastic_crate_03_01",
+  "AAA_propane_tank_00",
+  "AAA_propane_tank_01",
+  "AAA_small_lpg_tank_00",
+  "AAA_small_lpg_tank_01",
+  "AAA_ladder_sectioned_01_00",
+  "AAA_ladder_sectioned_01_01",
+  "AAA_wooden_ladder_02_00",
+  "AAA_wooden_ladder_02_01",
+  "AAA_pipe_wrench_00",
+  "AAA_pipe_wrench_01",
+  "AAA_rusted_hacksaw_00",
+  "AAA_flathead_screwdriver_00",
+  "AAA_leather_cleaner_can_00",
+  "AAA_leather_cleaner_can_01",
+  "AAA_wooden_crate_01_02",
+  "AAA_wooden_crate_02_02",
+  "AAA_plastic_crate_01_01",
+  "AAA_modular_industrial_pipes_01_00",
+  "AAA_modular_industrial_pipes_01_01",
+  "AAA_modular_industrial_pipes_01_02",
+  "AAA_ceiling_fan_00"
+ ],
+ "sm_bad": [],
+ "bounds_ok": 196,
+ "bounds_bad": [],
+ "bounds_unread": [],
+ "suspects": [
+  "SM_FactoryFloor"
+ ],
+ "errors": [],
+ "notes": [],
+ "census": [
+  {
+   "label": "PS_Ignat",
+   "class": "PlayerStart",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    2100.0,
+    -2100.0,
+    200.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    2200.0,
+    -2100.0,
+    200.0
+   ],
+   "bounds_extent": [
+    140.0,
+    80.0,
+    92.0
+   ]
+  },
+  {
+   "label": "Lamp_0",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    989.949,
+    989.949,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    989.949,
+    989.949,
+    700.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Lamp_1",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -989.949,
+    989.949,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -989.949,
+    989.949,
+    700.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Lamp_2",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -989.949,
+    -989.949,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -989.949,
+    -989.949,
+    700.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Lamp_3",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    989.949,
+    -989.949,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    989.949,
+    -989.949,
+    700.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Moonlight",
+   "class": "DirectionalLight",
+   "rot_rpy": [
+    -0.0,
+    -50.00000000000001,
+    30.00000000000001
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    3000.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    66.8,
+    38.567,
+    2908.075
+   ],
+   "bounds_extent": [
+    159.874,
+    138.491,
+    143.348
+   ]
+  },
+  {
+   "label": "SkyAtmo",
+   "class": "SkyAtmosphere",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    120.0,
+    0.0,
+    0.0
+   ],
+   "bounds_extent": [
+    120.0,
+    80.0,
+    80.0
+   ]
+  },
+  {
+   "label": "Skylight_Weak",
+   "class": "SkyLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    500.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    0.0,
+    249.5
+   ],
+   "bounds_extent": [
+    1.0,
+    1.0,
+    250.5
+   ]
+  },
+  {
+   "label": "NightFog",
+   "class": "ExponentialHeightFog",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "SM_FactoryFloor",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    89.99999999999999,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    0.0,
+    -1.699
+   ],
+   "bounds_extent": [
+    6000.0,
+    6000.0,
+    2.781
+   ],
+   "suspect": "TOWER_WALL_BUG",
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Wall_N",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -6000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -6008.415,
+    450.0
+   ],
+   "bounds_extent": [
+    6000.0,
+    38.415,
+    450.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Wall_S",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    6000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    5991.585,
+    450.0
+   ],
+   "bounds_extent": [
+    6000.0,
+    38.415,
+    450.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Wall_W",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -6000.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5991.585,
+    0.0,
+    450.0
+   ],
+   "bounds_extent": [
+    38.415,
+    6000.0,
+    450.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Wall_E",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    6000.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    6008.415,
+    0.0,
+    450.0
+   ],
+   "bounds_extent": [
+    38.415,
+    6000.0,
+    450.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_0",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -1400.0,
+    1200.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1400.0,
+    1204.5,
+    177.0
+   ],
+   "bounds_extent": [
+    200.0,
+    104.5,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "loc": [
+    1400.0,
+    1200.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1400.0,
+    1195.5,
+    177.0
+   ],
+   "bounds_extent": [
+    200.0,
+    104.5,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -1400.0,
+    -1400.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1400.0,
+    -1395.5,
+    177.0
+   ],
+   "bounds_extent": [
+    200.0,
+    104.5,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_3",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "loc": [
+    1400.0,
+    -1400.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1400.0,
+    -1404.5,
+    177.0
+   ],
+   "bounds_extent": [
+    200.0,
+    104.5,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_4",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -1400.0,
+    -4000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1400.0,
+    -3995.5,
+    177.0
+   ],
+   "bounds_extent": [
+    200.0,
+    104.5,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_5",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "loc": [
+    1400.0,
+    -4000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1400.0,
+    -4004.5,
+    177.0
+   ],
+   "bounds_extent": [
+    200.0,
+    104.5,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Barrel_0",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    3400.0,
+    3600.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3400.0,
+    3600.0,
+    43.339
+   ],
+   "bounds_extent": [
+    28.152,
+    28.152,
+    44.0
+   ],
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Barrel_1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    40.00000000000003
+   ],
+   "loc": [
+    3800.0,
+    3900.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3800.0,
+    3900.0,
+    43.339
+   ],
+   "bounds_extent": [
+    39.661,
+    39.661,
+    44.0
+   ],
+   "bounds_resid_cm": 0.0002,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Barrel_2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    3400.0,
+    4200.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3400.0,
+    4200.0,
+    43.339
+   ],
+   "bounds_extent": [
+    28.152,
+    28.152,
+    44.0
+   ],
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Barrel_3",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    20.00000000000001
+   ],
+   "loc": [
+    3800.0,
+    3300.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3800.0,
+    3300.0,
+    43.339
+   ],
+   "bounds_extent": [
+    36.082,
+    36.082,
+    44.0
+   ],
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Shelf_NW",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    4200.0,
+    1500.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4200.0,
+    1500.0,
+    300.0
+   ],
+   "bounds_extent": [
+    100.0,
+    400.0,
+    300.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Shelf_SE",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    4200.0,
+    -1500.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4200.0,
+    -1500.0,
+    300.0
+   ],
+   "bounds_extent": [
+    100.0,
+    400.0,
+    300.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Pillar_0",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -3000.0,
+    3000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3000.0,
+    3000.0,
+    400.0
+   ],
+   "bounds_extent": [
+    68.0,
+    68.0,
+    400.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Pillar_1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    3000.0,
+    3000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3000.0,
+    3000.0,
+    400.0
+   ],
+   "bounds_extent": [
+    68.0,
+    68.0,
+    400.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Pillar_2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -3000.0,
+    -3000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3000.0,
+    -3000.0,
+    400.0
+   ],
+   "bounds_extent": [
+    68.0,
+    68.0,
+    400.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Pillar_3",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    3000.0,
+    -3000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3000.0,
+    -3000.0,
+    400.0
+   ],
+   "bounds_extent": [
+    68.0,
+    68.0,
+    400.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "PS_Ignat_Factory",
+   "class": "PlayerStart",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    5600.0,
+    -5600.0,
+    200.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    5700.0,
+    -5600.0,
+    200.0
+   ],
+   "bounds_extent": [
+    140.0,
+    80.0,
+    92.0
+   ]
+  },
+  {
+   "label": "TP_Grandpa_Factory",
+   "class": "TargetPoint",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -5600.0,
+    5600.0,
+    200.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5540.0,
+    5600.0,
+    200.0
+   ],
+   "bounds_extent": [
+    60.0,
+    80.0,
+    80.0
+   ]
+  },
+  {
+   "label": "RedLight_0",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -3600.0,
+    3600.0,
+    650.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3600.0,
+    3600.0,
+    650.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "RedLight_1",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    3600.0,
+    3600.0,
+    650.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3600.0,
+    3600.0,
+    650.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "RedLight_2",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -3600.0,
+    -3600.0,
+    650.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3600.0,
+    -3600.0,
+    650.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "RedLight_3",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    3600.0,
+    -3600.0,
+    650.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3600.0,
+    -3600.0,
+    650.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "WorkLamp_0",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    4400.0,
+    650.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    4400.0,
+    650.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "WorkLamp_1",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -4400.0,
+    650.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -4400.0,
+    650.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "WorkLamp_2",
+   "class": "PointLight",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    650.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    0.0,
+    650.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "MoonLeak",
+   "class": "DirectionalLight",
+   "rot_rpy": [
+    3.180554681463515e-15,
+    -59.99999999999997,
+    20.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    4000.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    56.382,
+    20.521,
+    3896.077
+   ],
+   "bounds_extent": [
+    148.847,
+    119.392,
+    143.923
+   ]
+  },
+  {
+   "label": "NavMeshBounds_Factory",
+   "class": "NavMeshBoundsVolume",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    100.0
+   ],
+   "scale": [
+    62.0,
+    62.0,
+    10.0
+   ],
+   "bounds_origin": [
+    0.0,
+    0.0,
+    100.0
+   ],
+   "bounds_extent": [
+    6200.0,
+    6200.0,
+    1000.0
+   ]
+  },
+  {
+   "label": "PPV_NightGrade",
+   "class": "PostProcessVolume",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bounds_extent": [
+    100.0,
+    100.0,
+    100.0
+   ]
+  },
+  {
+   "label": "Barrel_A",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    25.000000000000014
+   ],
+   "loc": [
+    -300.0,
+    60.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -300.0,
+    60.0,
+    43.339
+   ],
+   "bounds_extent": [
+    37.412,
+    37.412,
+    44.0
+   ],
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Barrel_B",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    110.00000000000003
+   ],
+   "loc": [
+    -250.0,
+    140.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -250.0,
+    140.0,
+    43.339
+   ],
+   "bounds_extent": [
+    36.082,
+    36.082,
+    44.0
+   ],
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Barrel_C",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -59.999999999999986
+   ],
+   "loc": [
+    210.0,
+    -120.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    210.0,
+    -120.0,
+    43.339
+   ],
+   "bounds_extent": [
+    38.456,
+    38.456,
+    44.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "WallLamp_A",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -420.0,
+    300.0,
+    220.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -427.019,
+    300.001,
+    220.0
+   ],
+   "bounds_extent": [
+    7.019,
+    13.673,
+    21.495
+   ],
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "IronGate",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -700.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -698.716,
+    145.645
+   ],
+   "bounds_extent": [
+    147.505,
+    4.867,
+    146.433
+   ],
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Barrier_A",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    14.999999999999998
+   ],
+   "loc": [
+    620.0,
+    420.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    619.163,
+    422.371,
+    40.848
+   ],
+   "bounds_extent": [
+    82.929,
+    50.954,
+    41.764
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Barrier_B",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -165.00000000000003
+   ],
+   "loc": [
+    -700.0,
+    -350.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -699.163,
+    -352.371,
+    40.848
+   ],
+   "bounds_extent": [
+    82.929,
+    50.954,
+    41.764
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Wall_S",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -5900.0,
+    3000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5653.188,
+    2633.5,
+    1250.0
+   ],
+   "bounds_extent": [
+    267.812,
+    2666.5,
+    1450.0
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Wall_N",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -5900.0,
+    -3000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5653.188,
+    -3366.5,
+    1250.0
+   ],
+   "bounds_extent": [
+    267.812,
+    2666.5,
+    1450.0
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Wall_W",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    5900.0,
+    3000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    6146.812,
+    2633.5,
+    1250.0
+   ],
+   "bounds_extent": [
+    267.812,
+    2666.5,
+    1450.0
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Wall_E",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    5900.0,
+    -3000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    6146.812,
+    -3366.5,
+    1250.0
+   ],
+   "bounds_extent": [
+    267.812,
+    2666.5,
+    1450.0
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "ShutterDoor",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -5900.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5914.904,
+    100.0,
+    119.999
+   ],
+   "bounds_extent": [
+    15.004,
+    154.0,
+    119.999
+   ],
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "OverheadCrane",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    1400.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    104.477,
+    1265.316
+   ],
+   "bounds_extent": [
+    624.583,
+    200.0,
+    256.629
+   ],
+   "bounds_resid_cm": 0.0001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Sconce_1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -5800.0,
+    1200.0,
+    620.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5800.0,
+    1213.221,
+    655.133
+   ],
+   "bounds_extent": [
+    60.509,
+    19.472,
+    45.642
+   ],
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Sconce_2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -5800.0,
+    -1200.0,
+    620.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5800.0,
+    -1186.779,
+    655.133
+   ],
+   "bounds_extent": [
+    60.509,
+    19.472,
+    45.642
+   ],
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Sconce_3",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "loc": [
+    5800.0,
+    1200.0,
+    620.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    5800.0,
+    1186.779,
+    655.133
+   ],
+   "bounds_extent": [
+    60.509,
+    19.472,
+    45.642
+   ],
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Sconce_4",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "loc": [
+    5800.0,
+    -1200.0,
+    620.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    5800.0,
+    -1213.221,
+    655.133
+   ],
+   "bounds_extent": [
+    60.509,
+    19.472,
+    45.642
+   ],
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AirDuct",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -5990.0,
+    0.0,
+    1500.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -6014.366,
+    49.937,
+    1492.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Ladder_1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -5200.0,
+    2200.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5200.0,
+    2199.471,
+    66.746
+   ],
+   "bounds_extent": [
+    25.0,
+    47.959,
+    66.746
+   ],
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "Ladder_2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -5200.0,
+    -2200.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5200.0,
+    -2200.529,
+    66.746
+   ],
+   "bounds_extent": [
+    25.0,
+    47.959,
+    66.746
+   ],
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -5520.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -5970.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -4600.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -5050.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -3680.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -4130.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_03",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -2760.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -3210.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_04",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -1840.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -2290.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_05",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -920.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -1370.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_06",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -450.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_07",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    920.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    470.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_08",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    1840.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    1390.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_09",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    2760.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    2310.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_10",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    3680.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    3230.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_11",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    4600.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    4150.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Ceiling_12",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -90.00000000000001,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    5520.0,
+    900.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    5070.0,
+    891.585
+   ],
+   "bounds_extent": [
+    6000.0,
+    450.0,
+    38.415
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_0_0",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -4000.0,
+    -4000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -4024.366,
+    -3950.063,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_0_1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -4000.0,
+    -2000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -4024.366,
+    -1950.063,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_0_2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -4000.0,
+    0.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -4024.366,
+    49.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_0_3",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -4000.0,
+    2000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -4024.366,
+    2049.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_0_4",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -4000.0,
+    4000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -4024.366,
+    4049.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_1_0",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -2000.0,
+    -4000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2024.366,
+    -3950.063,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_1_1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -2000.0,
+    -2000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2024.366,
+    -1950.063,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_1_2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -2000.0,
+    0.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2024.366,
+    49.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_1_3",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -2000.0,
+    2000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2024.366,
+    2049.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_1_4",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -2000.0,
+    4000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2024.366,
+    4049.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_2_0",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    0.0,
+    -4000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -24.366,
+    -3950.063,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_2_1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    0.0,
+    -2000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -24.366,
+    -1950.063,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_2_2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -24.366,
+    49.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_2_3",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    0.0,
+    2000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -24.366,
+    2049.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_2_4",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    0.0,
+    4000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -24.366,
+    4049.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_3_0",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    2000.0,
+    -4000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1975.634,
+    -3950.063,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_3_1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    2000.0,
+    -2000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1975.634,
+    -1950.063,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_3_2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    2000.0,
+    0.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1975.634,
+    49.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_3_3",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    2000.0,
+    2000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1975.634,
+    2049.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_3_4",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    2000.0,
+    4000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1975.634,
+    4049.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_4_0",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    4000.0,
+    -4000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3975.634,
+    -3950.063,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_4_1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    4000.0,
+    -2000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3975.634,
+    -1950.063,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_4_2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    4000.0,
+    0.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3975.634,
+    49.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_4_3",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    4000.0,
+    2000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3975.634,
+    2049.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Duct_4_4",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    4000.0,
+    4000.0,
+    780.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3975.634,
+    4049.937,
+    772.174
+   ],
+   "bounds_extent": [
+    129.332,
+    383.175,
+    62.808
+   ],
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_B0",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -2600.0,
+    2600.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2604.5,
+    2600.0,
+    177.0
+   ],
+   "bounds_extent": [
+    104.5,
+    200.0,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_B1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -90.00000000000001
+   ],
+   "loc": [
+    2600.0,
+    2600.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    2604.5,
+    2600.0,
+    177.0
+   ],
+   "bounds_extent": [
+    104.5,
+    200.0,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_B2",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -2600.0,
+    -2600.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2604.5,
+    -2600.0,
+    177.0
+   ],
+   "bounds_extent": [
+    104.5,
+    200.0,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_B3",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -90.00000000000001
+   ],
+   "loc": [
+    2600.0,
+    -2600.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    2604.5,
+    -2600.0,
+    177.0
+   ],
+   "bounds_extent": [
+    104.5,
+    200.0,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_B4",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    4600.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    4604.5,
+    177.0
+   ],
+   "bounds_extent": [
+    200.0,
+    104.5,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Machine_B5",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "loc": [
+    0.0,
+    -4600.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -4604.5,
+    177.0
+   ],
+   "bounds_extent": [
+    200.0,
+    104.5,
+    177.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Shelf_B0",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -4200.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -4200.0,
+    0.0,
+    300.0
+   ],
+   "bounds_extent": [
+    100.0,
+    400.0,
+    300.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "SM_Shelf_B1",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    4200.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4200.0,
+    0.0,
+    300.0
+   ],
+   "bounds_extent": [
+    100.0,
+    400.0,
+    300.0
+   ],
+   "bounds_resid_cm": 0.0,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "RecastNavMesh-Default",
+   "class": "RecastNavMesh",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bounds_extent": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "FZ_Hall_Main",
+   "class": "AudioVolume",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    450.0
+   ],
+   "scale": [
+    30.0,
+    30.0,
+    4.5
+   ],
+   "bounds_origin": [
+    0.0,
+    0.0,
+    450.0
+   ],
+   "bounds_extent": [
+    3000.0,
+    3000.0,
+    450.0
+   ]
+  },
+  {
+   "label": "FZ_Duct_Bay",
+   "class": "AudioVolume",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    0.0,
+    210.0
+   ],
+   "scale": [
+    15.0,
+    15.0,
+    2.1
+   ],
+   "bounds_origin": [
+    0.0,
+    0.0,
+    210.0
+   ],
+   "bounds_extent": [
+    1500.0,
+    1500.0,
+    210.0
+   ]
+  },
+  {
+   "label": "AAA_Task_00",
+   "class": "SpotLight",
+   "rot_rpy": [
+    -0.0,
+    -62.0,
+    17.999999999999996
+   ],
+   "loc": [
+    0.0,
+    -4600.0,
+    1502.808
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    53.579,
+    -4582.591,
+    1396.854
+   ],
+   "bounds_extent": [
+    145.479,
+    115.321,
+    143.511
+   ],
+   "delta_max_deg": 0.0,
+   "bug_fingerprint": false,
+   "verdict": "ok"
+  },
+  {
+   "label": "AAA_hand_truck_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -1400.0,
+    -1110.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1425.063,
+    -1110.0,
+    70.121
+   ],
+   "bounds_extent": [
+    34.626,
+    29.663,
+    70.126
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_industrial_storage_cart_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    129.99999999999997
+   ],
+   "loc": [
+    -1400.0,
+    900.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1400.0,
+    900.0,
+    69.101
+   ],
+   "bounds_extent": [
+    93.768,
+    96.853,
+    68.869
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_plastic_crate_02_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -6.000000000000001
+   ],
+   "loc": [
+    4440.0,
+    -1310.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4440.0,
+    -1310.0,
+    12.703
+   ],
+   "bounds_extent": [
+    27.256,
+    22.806,
+    12.704
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_plastic_crate_02_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -6.000000000000001
+   ],
+   "loc": [
+    -3960.0,
+    190.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3960.0,
+    190.0,
+    12.703
+   ],
+   "bounds_extent": [
+    27.256,
+    22.806,
+    12.704
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_steel_frame_shelves_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -4200.0,
+    -260.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -4200.0,
+    -259.998,
+    106.918
+   ],
+   "bounds_extent": [
+    25.106,
+    54.871,
+    107.025
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_worn_metal_rack_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -4200.0,
+    -520.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -4200.0,
+    -520.229,
+    95.0
+   ],
+   "bounds_extent": [
+    30.0,
+    45.771,
+    95.0
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0003,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_plastic_crate_02_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -6.000000000000001
+   ],
+   "loc": [
+    4440.0,
+    190.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4440.0,
+    190.0,
+    12.703
+   ],
+   "bounds_extent": [
+    27.256,
+    22.806,
+    12.704
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_worn_metal_rack_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    100.00000000000004
+   ],
+   "loc": [
+    4200.0,
+    -520.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4200.04,
+    -520.226,
+    95.0
+   ],
+   "bounds_extent": [
+    37.492,
+    50.285,
+    95.0
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_plastic_crate_02_03",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -6.000000000000001
+   ],
+   "loc": [
+    4440.0,
+    1690.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4440.0,
+    1690.0,
+    12.703
+   ],
+   "bounds_extent": [
+    27.256,
+    22.806,
+    12.704
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_steel_frame_shelves_01_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    82.0
+   ],
+   "loc": [
+    4200.0,
+    1240.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4200.0,
+    1240.002,
+    106.918
+   ],
+   "bounds_extent": [
+    32.498,
+    57.831,
+    107.025
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0004,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_Barrel_02_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    330.0,
+    -120.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    330.0,
+    -120.0,
+    44.464
+   ],
+   "bounds_extent": [
+    24.409,
+    24.231,
+    44.0
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0004,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_barrel_03_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    30.000000000000025
+   ],
+   "loc": [
+    210.0,
+    10.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    210.0,
+    10.0,
+    46.524
+   ],
+   "bounds_extent": [
+    43.416,
+    43.501,
+    46.524
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_Barrel_02_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    59.99999999999999
+   ],
+   "loc": [
+    330.0,
+    10.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    330.0,
+    10.0,
+    44.464
+   ],
+   "bounds_extent": [
+    33.189,
+    33.254,
+    44.0
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0002,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_can_rusted_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    90.0,
+    -60.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    89.905,
+    -59.975,
+    7.449
+   ],
+   "bounds_extent": [
+    6.234,
+    6.227,
+    7.569
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_hanging_industrial_lamp_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -4600.0,
+    840.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    -4600.0,
+    773.766
+   ],
+   "bounds_extent": [
+    27.48,
+    27.48,
+    67.768
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_hanging_industrial_lamp_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -2600.0,
+    -2600.0,
+    840.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2600.0,
+    -2600.0,
+    773.766
+   ],
+   "bounds_extent": [
+    27.48,
+    27.48,
+    67.768
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_hanging_industrial_lamp_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    1400.0,
+    -1400.0,
+    840.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1400.0,
+    -1400.0,
+    773.766
+   ],
+   "bounds_extent": [
+    27.48,
+    27.48,
+    67.768
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_hanging_industrial_lamp_03",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -2600.0,
+    2600.0,
+    840.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2600.0,
+    2600.0,
+    773.766
+   ],
+   "bounds_extent": [
+    27.48,
+    27.48,
+    67.768
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_industrial_pipe_lamp_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -90.00000000000001
+   ],
+   "loc": [
+    0.0,
+    -5400.0,
+    580.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.442,
+    -5400.0,
+    598.207
+   ],
+   "bounds_extent": [
+    13.104,
+    9.15,
+    18.207
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_industrial_pipe_lamp_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    0.0,
+    -4480.0,
+    580.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -0.442,
+    -4480.0,
+    598.207
+   ],
+   "bounds_extent": [
+    13.104,
+    9.15,
+    18.207
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_concrete_road_barrier_02_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -4200.0,
+    -6420.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -4199.332,
+    -6423.295,
+    55.317
+   ],
+   "bounds_extent": [
+    78.348,
+    22.11,
+    55.599
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_concrete_road_barrier_02_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -1500.0,
+    -6420.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1499.332,
+    -6423.295,
+    55.317
+   ],
+   "bounds_extent": [
+    78.348,
+    22.11,
+    55.599
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_concrete_road_barrier_02_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    1200.0,
+    -6420.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1200.668,
+    -6423.295,
+    55.317
+   ],
+   "bounds_extent": [
+    78.348,
+    22.11,
+    55.599
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_concrete_road_barrier_02_03",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    3900.0,
+    -6420.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3900.668,
+    -6423.295,
+    55.317
+   ],
+   "bounds_extent": [
+    78.348,
+    22.11,
+    55.599
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_water_manhole_cover_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -3000.0,
+    6260.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3000.0,
+    6260.0,
+    0.505
+   ],
+   "bounds_extent": [
+    34.538,
+    34.538,
+    3.381
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0002,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_water_manhole_cover_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    6260.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    0.0,
+    6260.0,
+    0.505
+   ],
+   "bounds_extent": [
+    34.538,
+    34.538,
+    3.381
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0002,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_water_manhole_cover_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    3000.0,
+    6260.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3000.0,
+    6260.0,
+    0.505
+   ],
+   "bounds_extent": [
+    34.538,
+    34.538,
+    3.381
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0002,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_utility_box_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -5900.0,
+    -3090.0,
+    240.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5900.0,
+    -3089.4,
+    296.017
+   ],
+   "bounds_extent": [
+    26.0,
+    21.6,
+    56.017
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_power_box_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -5700.0,
+    -3090.0,
+    190.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5699.775,
+    -3089.391,
+    190.0
+   ],
+   "bounds_extent": [
+    17.275,
+    5.357,
+    25.157
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_utility_box_01_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -5900.0,
+    2910.0,
+    240.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5900.0,
+    2910.6,
+    296.017
+   ],
+   "bounds_extent": [
+    26.0,
+    21.6,
+    56.017
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_power_box_01_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -5700.0,
+    2910.0,
+    190.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5699.775,
+    2910.609,
+    190.0
+   ],
+   "bounds_extent": [
+    17.275,
+    5.357,
+    25.157
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_security_light_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    5600.0,
+    2900.0,
+    620.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    5599.96,
+    2917.743,
+    610.615
+   ],
+   "bounds_extent": [
+    16.157,
+    20.861,
+    26.549
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_drill_press_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    69.99999999999996
+   ],
+   "loc": [
+    -1060.0,
+    -4000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1055.55,
+    -4003.449,
+    45.056
+   ],
+   "bounds_extent": [
+    34.193,
+    26.889,
+    45.056
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_tool_cart_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    -2600.0,
+    -2900.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2599.187,
+    -2902.089,
+    47.876
+   ],
+   "bounds_extent": [
+    37.682,
+    63.671,
+    48.232
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_tool_cart_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    30.000000000000025
+   ],
+   "loc": [
+    -2600.0,
+    2300.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2601.403,
+    2298.252,
+    47.876
+   ],
+   "bounds_extent": [
+    73.982,
+    64.469,
+    48.232
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_military_crate_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    24.00000000000001
+   ],
+   "loc": [
+    4670.0,
+    -1500.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4670.0,
+    -1500.0,
+    23.241
+   ],
+   "bounds_extent": [
+    67.305,
+    49.002,
+    23.241
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_metal_tool_chest_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    4200.0,
+    -1650.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4199.385,
+    -1652.674,
+    32.673
+   ],
+   "bounds_extent": [
+    20.358,
+    34.269,
+    32.592
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_military_crate_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    24.00000000000001
+   ],
+   "loc": [
+    -3730.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3730.0,
+    -0.0,
+    23.241
+   ],
+   "bounds_extent": [
+    67.305,
+    49.002,
+    23.241
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_military_crate_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    24.00000000000001
+   ],
+   "loc": [
+    4670.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4670.0,
+    -0.0,
+    23.241
+   ],
+   "bounds_extent": [
+    67.305,
+    49.002,
+    23.241
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_military_crate_03",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    24.00000000000001
+   ],
+   "loc": [
+    4670.0,
+    1500.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4670.0,
+    1500.0,
+    23.241
+   ],
+   "bounds_extent": [
+    67.305,
+    49.002,
+    23.241
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_mounted_fluorescent_lights_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -1980.0,
+    0.0,
+    860.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1980.0,
+    -0.263,
+    858.241
+   ],
+   "bounds_extent": [
+    45.609,
+    32.272,
+    1.768
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_mounted_fluorescent_lights_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -660.0,
+    0.0,
+    860.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -660.0,
+    -0.263,
+    858.241
+   ],
+   "bounds_extent": [
+    45.609,
+    32.272,
+    1.768
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_mounted_fluorescent_lights_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    660.0,
+    0.0,
+    860.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    660.0,
+    -0.263,
+    858.241
+   ],
+   "bounds_extent": [
+    45.609,
+    32.272,
+    1.768
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_mounted_fluorescent_lights_03",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    1980.0,
+    0.0,
+    860.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1980.0,
+    -0.263,
+    858.241
+   ],
+   "bounds_extent": [
+    45.609,
+    32.272,
+    1.768
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_electricity_poles_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -6900.0,
+    -6700.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -6979.043,
+    -6755.251,
+    350.0
+   ],
+   "bounds_extent": [
+    655.957,
+    97.864,
+    350.0
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_electricity_poles_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -9300.0,
+    -6700.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -9379.043,
+    -6755.251,
+    350.0
+   ],
+   "bounds_extent": [
+    655.957,
+    97.864,
+    350.0
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_electricity_poles_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -11700.0,
+    -6700.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -11779.043,
+    -6755.251,
+    350.0
+   ],
+   "bounds_extent": [
+    655.957,
+    97.864,
+    350.0
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_fire_escape_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    5900.0,
+    -3200.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    5992.972,
+    -3207.448,
+    122.971
+   ],
+   "bounds_extent": [
+    333.06,
+    71.038,
+    487.828
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_security_camera_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    5900.0,
+    2900.0,
+    560.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    5900.004,
+    2897.336,
+    571.819
+   ],
+   "bounds_extent": [
+    8.478,
+    27.684,
+    14.302
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_Task_01",
+   "class": "SpotLight",
+   "rot_rpy": [
+    -0.0,
+    -62.0,
+    17.999999999999996
+   ],
+   "loc": [
+    -2600.0,
+    -2600.0,
+    1502.808
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2546.421,
+    -2582.591,
+    1396.854
+   ],
+   "bounds_extent": [
+    145.479,
+    115.321,
+    143.511
+   ],
+   "delta_max_deg": 0.0,
+   "bug_fingerprint": false,
+   "verdict": "ok"
+  },
+  {
+   "label": "AAA_Task_02",
+   "class": "SpotLight",
+   "rot_rpy": [
+    -0.0,
+    -62.0,
+    17.999999999999996
+   ],
+   "loc": [
+    1400.0,
+    -1400.0,
+    1502.808
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1453.579,
+    -1382.591,
+    1396.854
+   ],
+   "bounds_extent": [
+    145.479,
+    115.321,
+    143.511
+   ],
+   "delta_max_deg": 0.0,
+   "bug_fingerprint": false,
+   "verdict": "ok"
+  },
+  {
+   "label": "AAA_Task_03",
+   "class": "SpotLight",
+   "rot_rpy": [
+    -0.0,
+    -62.0,
+    17.999999999999996
+   ],
+   "loc": [
+    -2600.0,
+    2600.0,
+    1502.808
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -2546.421,
+    2617.409,
+    1396.854
+   ],
+   "bounds_extent": [
+    145.479,
+    115.321,
+    143.511
+   ],
+   "delta_max_deg": 0.0,
+   "bug_fingerprint": false,
+   "verdict": "ok"
+  },
+  {
+   "label": "AAA_old_military_compressor_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    105.00000000000004
+   ],
+   "loc": [
+    -320.0,
+    -4600.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -298.863,
+    -4594.339,
+    58.792
+   ],
+   "bounds_extent": [
+    88.665,
+    50.578,
+    58.954
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_old_military_crate_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    8.000000000000004
+   ],
+   "loc": [
+    4440.0,
+    -1500.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4441.965,
+    -1517.824,
+    15.045
+   ],
+   "bounds_extent": [
+    96.676,
+    60.944,
+    15.047
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_old_military_crate_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -13.999999999999998
+   ],
+   "loc": [
+    4440.0,
+    -1500.0,
+    34.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4435.145,
+    -1517.262,
+    49.045
+   ],
+   "bounds_extent": [
+    99.875,
+    69.296,
+    15.047
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_old_military_crate_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    8.000000000000004
+   ],
+   "loc": [
+    -3960.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3958.035,
+    -17.824,
+    15.045
+   ],
+   "bounds_extent": [
+    96.676,
+    60.944,
+    15.047
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_old_military_crate_03",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -13.999999999999998
+   ],
+   "loc": [
+    -3960.0,
+    0.0,
+    34.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3964.855,
+    -17.262,
+    49.045
+   ],
+   "bounds_extent": [
+    99.875,
+    69.296,
+    15.047
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_old_military_crate_04",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    8.000000000000004
+   ],
+   "loc": [
+    4440.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4441.965,
+    -17.824,
+    15.045
+   ],
+   "bounds_extent": [
+    96.676,
+    60.944,
+    15.047
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_old_military_crate_05",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -13.999999999999998
+   ],
+   "loc": [
+    4440.0,
+    0.0,
+    34.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4435.145,
+    -17.262,
+    49.045
+   ],
+   "bounds_extent": [
+    99.875,
+    69.296,
+    15.047
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_old_military_crate_06",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    8.000000000000004
+   ],
+   "loc": [
+    4440.0,
+    1500.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4441.965,
+    1482.176,
+    15.045
+   ],
+   "bounds_extent": [
+    96.676,
+    60.944,
+    15.047
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_old_military_crate_07",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -13.999999999999998
+   ],
+   "loc": [
+    4440.0,
+    1500.0,
+    34.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4435.145,
+    1482.738,
+    49.045
+   ],
+   "bounds_extent": [
+    99.875,
+    69.296,
+    15.047
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_chainlink_fence_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -6320.0,
+    -3300.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -6518.25,
+    -3400.042,
+    126.146
+   ],
+   "bounds_extent": [
+    405.75,
+    107.458,
+    126.146
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_chainlink_fence_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -6320.0,
+    -1100.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -6518.25,
+    -1200.042,
+    126.146
+   ],
+   "bounds_extent": [
+    405.75,
+    107.458,
+    126.146
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_chainlink_fence_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -6320.0,
+    1100.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -6518.25,
+    999.958,
+    126.146
+   ],
+   "bounds_extent": [
+    405.75,
+    107.458,
+    126.146
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_chainlink_fence_03",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -6320.0,
+    3300.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -6518.25,
+    3199.958,
+    126.146
+   ],
+   "bounds_extent": [
+    405.75,
+    107.458,
+    126.146
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_chainlink_fence_04",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    6320.0,
+    -2400.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    6420.042,
+    -2598.25,
+    126.146
+   ],
+   "bounds_extent": [
+    107.458,
+    405.75,
+    126.146
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_chainlink_fence_05",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    6320.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    6420.042,
+    -198.25,
+    126.146
+   ],
+   "bounds_extent": [
+    107.458,
+    405.75,
+    126.146
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_chainlink_fence_06",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    89.99999999999999
+   ],
+   "loc": [
+    6320.0,
+    2400.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    6420.042,
+    2201.75,
+    126.146
+   ],
+   "bounds_extent": [
+    107.458,
+    405.75,
+    126.146
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_electric_cables_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -8100.0,
+    -6700.0,
+    760.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -8069.03,
+    -6700.0,
+    797.863
+   ],
+   "bounds_extent": [
+    103.832,
+    10.725,
+    37.863
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_electric_cables_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -10500.0,
+    -6700.0,
+    760.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -10469.03,
+    -6700.0,
+    797.863
+   ],
+   "bounds_extent": [
+    103.832,
+    10.725,
+    37.863
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_pipes_plastic_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    6.0000000000000036
+   ],
+   "loc": [
+    -6260.0,
+    -3000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -6258.254,
+    -2998.271,
+    1.038
+   ],
+   "bounds_extent": [
+    42.294,
+    22.235,
+    3.787
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_exterior_aircon_unit_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    6320.0,
+    -3110.0,
+    300.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    6320.729,
+    -3112.889,
+    314.388
+   ],
+   "bounds_extent": [
+    89.999,
+    18.708,
+    46.395
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_airduct_circular_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -5870.0,
+    720.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -0.014,
+    -5800.967,
+    759.049
+   ],
+   "bounds_extent": [
+    208.535,
+    73.174,
+    66.207
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_Task_04",
+   "class": "SpotLight",
+   "rot_rpy": [
+    -0.0,
+    -62.0,
+    17.999999999999996
+   ],
+   "loc": [
+    1400.0,
+    1200.0,
+    1502.808
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1453.579,
+    1217.409,
+    1396.854
+   ],
+   "bounds_extent": [
+    145.479,
+    115.321,
+    143.511
+   ],
+   "delta_max_deg": 0.0,
+   "bug_fingerprint": false,
+   "verdict": "ok"
+  },
+  {
+   "label": "AAA_Task_05",
+   "class": "SpotLight",
+   "rot_rpy": [
+    -0.0,
+    -62.0,
+    17.999999999999996
+   ],
+   "loc": [
+    2600.0,
+    2600.0,
+    1502.808
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    2653.579,
+    2617.409,
+    1396.854
+   ],
+   "bounds_extent": [
+    145.479,
+    115.321,
+    143.511
+   ],
+   "delta_max_deg": 0.0,
+   "bug_fingerprint": false,
+   "verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_barrels_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    14.999999999999998
+   ],
+   "loc": [
+    -50.0,
+    -180.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -54.084,
+    -208.046,
+    43.845
+   ],
+   "bounds_extent": [
+    257.738,
+    218.992,
+    47.835
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wine_barrel_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -160.00000000000003
+   ],
+   "loc": [
+    -50.0,
+    -380.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -49.759,
+    -380.664,
+    43.632
+   ],
+   "bounds_extent": [
+    47.787,
+    48.209,
+    43.563
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_old_drill_press_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    69.99999999999996
+   ],
+   "loc": [
+    -1060.0,
+    -4000.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1051.728,
+    -4013.161,
+    52.5
+   ],
+   "bounds_extent": [
+    37.654,
+    35.193,
+    52.5
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_portable_welding_cart_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    40.00000000000003
+   ],
+   "loc": [
+    1310.0,
+    -3700.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1301.615,
+    -3690.007,
+    78.159
+   ],
+   "bounds_extent": [
+    53.157,
+    52.026,
+    78.159
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_portable_welding_cart_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -35.0
+   ],
+   "loc": [
+    -1310.0,
+    -1100.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1302.518,
+    -1089.314,
+    78.159
+   ],
+   "bounds_extent": [
+    53.116,
+    50.864,
+    78.159
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_portable_generator_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    10.000000000000002
+   ],
+   "loc": [
+    3020.0,
+    -2860.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    3019.473,
+    -2860.093,
+    28.852
+   ],
+   "bounds_extent": [
+    45.192,
+    34.877,
+    28.846
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_portable_generator_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -170.0
+   ],
+   "loc": [
+    980.0,
+    1460.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    980.527,
+    1460.093,
+    28.852
+   ],
+   "bounds_extent": [
+    45.192,
+    34.877,
+    28.846
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_old_drill_press_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -110.00000000000007
+   ],
+   "loc": [
+    -1740.0,
+    1200.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1748.272,
+    1213.161,
+    52.5
+   ],
+   "bounds_extent": [
+    37.654,
+    35.193,
+    52.5
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_metal_stool_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    33.000000000000014
+   ],
+   "loc": [
+    1560.0,
+    -4420.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1560.003,
+    -4420.004,
+    44.141
+   ],
+   "bounds_extent": [
+    24.416,
+    24.454,
+    44.139
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_metal_stool_01_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -150.0
+   ],
+   "loc": [
+    -1560.0,
+    -1820.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1560.002,
+    -1819.996,
+    44.141
+   ],
+   "bounds_extent": [
+    24.106,
+    24.153,
+    44.139
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_metal_stool_01_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    139.99999999999997
+   ],
+   "loc": [
+    1560.0,
+    780.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1560.003,
+    780.004,
+    44.141
+   ],
+   "bounds_extent": [
+    24.878,
+    24.894,
+    44.139
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_crate_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    24.00000000000001
+   ],
+   "loc": [
+    4670.0,
+    -1690.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4669.661,
+    -1689.238,
+    16.688
+   ],
+   "bounds_extent": [
+    46.013,
+    35.463,
+    17.481
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0007,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_crate_01_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -150.0
+   ],
+   "loc": [
+    -3730.0,
+    -190.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3729.583,
+    -190.722,
+    16.688
+   ],
+   "bounds_extent": [
+    45.959,
+    38.34,
+    17.481
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0004,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_crate_02_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    65.99999999999997
+   ],
+   "loc": [
+    4670.0,
+    -380.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4670.024,
+    -379.991,
+    22.215
+   ],
+   "bounds_extent": [
+    47.887,
+    64.035,
+    23.198
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_crate_02_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -160.00000000000003
+   ],
+   "loc": [
+    4670.0,
+    1310.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4669.977,
+    1310.011,
+    22.215
+   ],
+   "bounds_extent": [
+    63.848,
+    44.805,
+    23.198
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_plastic_crate_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -6.000000000000001
+   ],
+   "loc": [
+    4440.0,
+    -1830.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4440.0,
+    -1830.0,
+    13.208
+   ],
+   "bounds_extent": [
+    16.951,
+    21.846,
+    13.208
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_plastic_crate_03_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -8.999999999999998
+   ],
+   "loc": [
+    -3960.0,
+    -330.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3960.0,
+    -330.0,
+    13.296
+   ],
+   "bounds_extent": [
+    25.831,
+    16.849,
+    13.296
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_plastic_crate_03_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    175.0
+   ],
+   "loc": [
+    4860.0,
+    -330.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4860.0,
+    -330.0,
+    13.296
+   ],
+   "bounds_extent": [
+    25.118,
+    15.295,
+    13.296
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_propane_tank_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    1830.0,
+    -4090.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1830.0,
+    -4090.0,
+    27.692
+   ],
+   "bounds_extent": [
+    16.868,
+    16.868,
+    27.69
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_propane_tank_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "loc": [
+    -1830.0,
+    1110.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1830.0,
+    1110.0,
+    27.692
+   ],
+   "bounds_extent": [
+    16.868,
+    16.868,
+    27.69
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0005,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_small_lpg_tank_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    1960.0,
+    -4090.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1960.032,
+    -4090.03,
+    32.099
+   ],
+   "bounds_extent": [
+    20.501,
+    20.46,
+    32.099
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_small_lpg_tank_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "loc": [
+    -1960.0,
+    -1490.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -1960.032,
+    -1489.97,
+    32.099
+   ],
+   "bounds_extent": [
+    20.501,
+    20.46,
+    32.099
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_ladder_sectioned_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -90.00000000000001
+   ],
+   "loc": [
+    60.0,
+    -6140.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    59.269,
+    -6142.994,
+    106.72
+   ],
+   "bounds_extent": [
+    8.881,
+    33.075,
+    106.728
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0003,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_ladder_sectioned_01_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -90.00000000000001
+   ],
+   "loc": [
+    60.0,
+    -4740.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    59.269,
+    -4742.994,
+    106.72
+   ],
+   "bounds_extent": [
+    8.881,
+    33.075,
+    106.728
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0003,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_ladder_02_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -90.00000000000001
+   ],
+   "loc": [
+    60.0,
+    -5660.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    59.696,
+    -5655.767,
+    85.947
+   ],
+   "bounds_extent": [
+    30.907,
+    49.475,
+    86.109
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_ladder_02_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -90.00000000000001
+   ],
+   "loc": [
+    60.0,
+    -3820.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    59.696,
+    -3815.767,
+    85.947
+   ],
+   "bounds_extent": [
+    30.907,
+    49.475,
+    86.109
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0006,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_pipe_wrench_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    50.00000000000002
+   ],
+   "loc": [
+    240.0,
+    -4900.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    238.738,
+    -4901.505,
+    0.124
+   ],
+   "bounds_extent": [
+    4.015,
+    4.32,
+    20.233
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_pipe_wrench_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -129.99999999999997
+   ],
+   "loc": [
+    2360.0,
+    -2900.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    2361.262,
+    -2898.495,
+    0.124
+   ],
+   "bounds_extent": [
+    4.015,
+    4.32,
+    20.233
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_rusted_hacksaw_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    33.000000000000014
+   ],
+   "loc": [
+    4900.0,
+    -1690.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4900.424,
+    -1689.725,
+    1.222
+   ],
+   "bounds_extent": [
+    21.709,
+    14.894,
+    5.469
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.001,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_flathead_screwdriver_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    80.0
+   ],
+   "loc": [
+    -3500.0,
+    -260.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3500.0,
+    -260.0,
+    8.323
+   ],
+   "bounds_extent": [
+    1.739,
+    1.739,
+    13.065
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0008,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_leather_cleaner_can_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -100.00000000000001
+   ],
+   "loc": [
+    4900.0,
+    1240.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4900.0,
+    1240.0,
+    8.484
+   ],
+   "bounds_extent": [
+    4.079,
+    4.079,
+    8.484
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_leather_cleaner_can_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    119.99999999999999
+   ],
+   "loc": [
+    1700.0,
+    -1860.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    1700.0,
+    -1860.0,
+    8.484
+   ],
+   "bounds_extent": [
+    4.81,
+    4.81,
+    8.484
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_crate_01_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -150.0
+   ],
+   "loc": [
+    -3730.0,
+    -190.0,
+    35.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -3729.583,
+    -190.722,
+    51.688
+   ],
+   "bounds_extent": [
+    45.959,
+    38.34,
+    17.481
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0004,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_wooden_crate_02_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    -160.00000000000003
+   ],
+   "loc": [
+    4670.0,
+    1310.0,
+    47.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4669.977,
+    1310.011,
+    69.215
+   ],
+   "bounds_extent": [
+    63.848,
+    44.805,
+    23.198
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_plastic_crate_01_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    -0.0,
+    0.0,
+    22.000000000000007
+   ],
+   "loc": [
+    4440.0,
+    -1830.0,
+    27.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    4440.0,
+    -1830.0,
+    40.208
+   ],
+   "bounds_extent": [
+    21.457,
+    24.496,
+    13.208
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0009,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_industrial_pipes_01_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -6300.0,
+    1502.808
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -0.215,
+    -6297.437,
+    1500.308
+   ],
+   "bounds_extent": [
+    70.14,
+    15.38,
+    97.732
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0004,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_industrial_pipes_01_01",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -5820.0,
+    1502.808
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -0.215,
+    -5817.437,
+    1500.308
+   ],
+   "bounds_extent": [
+    70.14,
+    15.38,
+    97.732
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0004,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_modular_industrial_pipes_01_02",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -4900.0,
+    1502.808
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -0.215,
+    -4897.437,
+    1500.308
+   ],
+   "bounds_extent": [
+    70.14,
+    15.38,
+    97.732
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0004,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "AAA_ceiling_fan_00",
+   "class": "StaticMeshActor",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    0.0,
+    -5520.0,
+    1502.808
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -0.091,
+    -5519.921,
+    1476.99
+   ],
+   "bounds_extent": [
+    73.146,
+    73.146,
+    25.817
+   ],
+   "rot_verdict": "ok",
+   "bounds_resid_cm": 0.0003,
+   "bounds_verdict": "ok"
+  },
+  {
+   "label": "BP_Threat_C_0",
+   "class": "BP_Threat_C",
+   "rot_rpy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loc": [
+    -5600.0,
+    5600.0,
+    96.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_origin": [
+    -5505.341,
+    5600.0,
+    96.717
+   ],
+   "bounds_extent": [
+    145.341,
+    80.0,
+    112.881
+   ]
+  }
+ ],
+ "fail_reasons": []
+}

@@ -1,0 +1,70 @@
+=== w28 nullrhi probe preconditions ===
+marker check: OK ('W28T DONE' present in E:\GNight\_staging\roadmap\w28\w28_tower_rot_probe.py)
+script : E:\GNight\_staging\roadmap\w28\w28_tower_rot_probe.py
+log    : E:\GNight\_staging\w28_tower_rot_probe.log
+json   : E:\GNight\_staging\roadmap\w28\w28_tower_rot_probe.json
+
+=== kill any zombie editor (WARNING: this kills ANY live editor, incl. another lane's) ===
+no editor process is running
+PackageRestoreData: already disarmed
+
+=== launch (-nullrhi probe run) ===
+argv : "E:\GNight\NightWithGrandpa.uproject" -unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w28/w28_tower_rot_probe.py -nullrhi -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -abslog=E:\GNight\_staging\w28_tower_rot_probe.log
+editor pid = 17552
+t=0s up=True log_kb=0 last=[]
+t=5s up=True log_kb=336 last=[]
+t=10s up=True log_kb=387 last=[W28T DONE]
+=== poll finished done=True editor_exited=False ===
+log copy: E:\GNight\_staging\w28_tower_rot_probe.log.20261217-174159.copy  copied=True
+
+=== probe lines (from the COPY) ===
+census rows=77 expected13=13
+way1 package='/Game/GrandpaNight/Maps/L_TowerNight' way2 world='L_TowerNight' way2b path='/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight'
+way3 log line='[2026.12.17-12.41.50:527][  2]Cmd: MAP LOAD FILE="../../../../../GNight/Content/GrandpaNight/Maps/L_TowerNight.umap" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4'
+actors enumerated=108 static_mesh=77
+EXPECTED bad   Tower_Gauge_Z3_a       rot_rpy=[0.0, 90.0, 0.0] want=[90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Gauge_Z3_b       rot_rpy=[0.0, -90.0, 0.0] want=[-90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Kit_PipeLamp_Z3  rot_rpy=[0.0, -90.0, 0.0] want=[-90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Kit_PowerBox     rot_rpy=[0.0, 90.0, 0.0] want=[90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Kit_UtilBox_Z1   rot_rpy=[0.0, 90.0, 0.0] want=[90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Kit_UtilBox_Z3   rot_rpy=[0.0, -90.0, 0.0] want=[-90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Sconce_Z2        rot_rpy=[0.0, -90.0, 0.0] want=[-90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Sconce_Z3        rot_rpy=[0.0, 90.0, 0.0] want=[90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Sign_Z3          rot_rpy=[0.0, -90.0, 0.0] want=[-90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Valve_Z3_a       rot_rpy=[0.0, 90.0, 0.0] want=[90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Valve_Z3_b       rot_rpy=[0.0, -90.0, 0.0] want=[-90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Valve_Z3_c       rot_rpy=[0.0, 90.0, 180.0] want=[90.0, 0.0, 180.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+EXPECTED bad   Tower_Vent_Z2          rot_rpy=[0.0, 90.0, 0.0] want=[90.0, 0.0, 0.0] drot=90.0000 dloc=0.0000 dscale=0.0000
+PITCH NONZERO Tower_Sconce_Z2 rot_rpy=[0.0, -90.0, 0.0]
+PITCH NONZERO Tower_Sconce_Z3 rot_rpy=[0.0, 90.0, 0.0]
+PITCH NONZERO Tower_Valve_Z3_a rot_rpy=[0.0, 90.0, 0.0]
+PITCH NONZERO Tower_Valve_Z3_b rot_rpy=[0.0, -90.0, 0.0]
+PITCH NONZERO Tower_Valve_Z3_c rot_rpy=[0.0, 90.0, 180.0]
+PITCH NONZERO Tower_Gauge_Z3_a rot_rpy=[0.0, 90.0, 0.0]
+PITCH NONZERO Tower_Gauge_Z3_b rot_rpy=[0.0, -90.0, 0.0]
+PITCH NONZERO Tower_Sign_Z3 rot_rpy=[0.0, -90.0, 0.0]
+PITCH NONZERO Tower_Vent_Z2 rot_rpy=[0.0, 90.0, 0.0]
+PITCH NONZERO Tower_Kit_PowerBox rot_rpy=[0.0, 90.0, 0.0]
+PITCH NONZERO Tower_Kit_UtilBox_Z1 rot_rpy=[0.0, 90.0, 0.0]
+PITCH NONZERO Tower_Kit_UtilBox_Z3 rot_rpy=[0.0, -90.0, 0.0]
+PITCH NONZERO Tower_Kit_PipeLamp_Z3 rot_rpy=[0.0, -90.0, 0.0]
+SUMMARY actors=108 sm=77 expected_ok=0 expected_bad=13 expected_missing=0 pitch_nonzero=13 removed=0 added=0 errors=0
+VERDICT FAIL (expected_bad=13, pitch_nonzero=13)
+wrote E:\GNight\_staging\roadmap\w28\w28_tower_rot_probe.json
+W28T DONE
+lines total = 34
+verdict line: [2026.12.17-12.41.50:817][  2]LogPython: [W28T] VERDICT FAIL (expected_bad=13, pitch_nonzero=13)
+
+=== python / engine errors in the same log ===
+error-ish lines total = 0
+
+=== kill editor and prove alive=0 ===
+editor alive=0
+
+=== JSON summary ===
+verdict=FAIL errors=0 keys=map,out,rot_order,rot_tol_deg,loc_tol_cm,verdict,started_utc,asserts,class_hist,actors,static_mesh,expected_ok,expected_bad,expected_missing,expected_rows,pitch_nonzero,census_removed,census_added,live_static_mesh_labels,errors,fail_reasons
+
+=== w28 probe RESULT ===
+done=True verdict_ok=False json_ok=True alive=0
+json : E:\GNight\_staging\roadmap\w28\w28_tower_rot_probe.json
+log  : E:\GNight\_staging\w28_tower_rot_probe.log.20261217-174159.copy

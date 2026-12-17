@@ -6,6 +6,23 @@
 > **`docs/ROADMAP.md`** (truth-folded 2026-12-17). This file is orientation and rules; where a
 > number below disagrees with ROADMAP §2/§3.2, ROADMAP wins.
 >
+> **w28 wave — folded 2026-12-17 (read-only probes: NO `Source/`/`Config/`/`Content/` change — the build
+> and suite counts of record stay the w25 numbers **407 / 406 / 1** and **414 / 413 / 1**, MISSING 0;
+> nothing was rebuilt).** Receipt `_staging/roadmap/w28/w28_wave_receipt.md`. ✅ **Factory rotator census
+> PASS** (`_staging/roadmap/factory_rotator_probe.json` 106 557 B sha256 `08e0f31e…`, pid 6648, nullrhi;
+> first run through `w28/run_w28_nullrhi.ps1`): actors 227, StaticMeshActor 196, SpotLight 6, `AAA_Task_00..05`
+> 6/6 at (roll −0.0, pitch −62, yaw 18) z 1502.808, 109/109 `AAA_*` StaticMeshActors yaw-only, bounds fit
+> 196/196 (max resid 0.001 cm), 1 suspect `SM_FactoryFloor` roll 90 = the w27 floor flip, errors 0.
+> ✅ **Tower 13-rotator post-5.9 liveness PASS** (`w28/w28_tower_rot_probe.json` 11 816 B sha256 `3b278247…`,
+> pid 15748): 13/13 plan labels match `_staging/w42_tower_fix_plan.json` `new` at drot 0.0000 / dloc 0.0000,
+> 77 StaticMeshActors, 0 non-plan tilt, 0 labels removed/added, errors 0 (run 1 compared against the pre-fix
+> w42 census `rot` and gave 13 false FAILs — kept as `w28_tower_rot_probe_run1_wrongexpect.json`).
+> ✅ **Mining R2/R3/R4/R9 resolved as already fixed** (`6899209`, `7203739`, `47e974c`; AGENTS §2.5 carries
+> the `a2c685c` resolution). ✅ **Docs truth:** `docs/topic/known-false-claims.md` §43 and the ROADMAP P2 AI
+> bullet rewritten to the w26 GAP-19 attempt-16 certified state (walk reach 1650 cm bracket 1625/1675, sprint
+> 4950 bracket 4925/4975, crouch 742.5 Wander, blocked 5/5 across 35/123 bearings, R-A confirmed); the Tower
+> 13-rotator and Factory rotator P2 bullets closed.
+>
 > **w27 wave — folded 2026-12-17 (content-only: NO `Source/`/`Config/` change — the build and suite
 > counts of record stay the w25 numbers **407 / 406 / 1** and **414 / 413 / 1**, MISSING 0; nothing
 > was rebuilt).** Six Content files changed (2 meshes, 4 maps); receipt

@@ -1,0 +1,832 @@
+{
+ "map": "/Game/GrandpaNight/Maps/L_TowerNight",
+ "out": "E:\\GNight\\_staging\\roadmap\\w28\\w28_tower_rot_probe.json",
+ "rot_order": "roll,pitch,yaw (deg)",
+ "rot_tol_deg": 0.01,
+ "loc_tol_cm": 0.1,
+ "verdict": "FAIL",
+ "started_utc": "2026-12-17T12:41:50Z",
+ "asserts": {
+  "load_how": "LevelEditorSubsystem.load_level",
+  "way1_level_package": "/Game/GrandpaNight/Maps/L_TowerNight",
+  "way2_world_name": "L_TowerNight",
+  "way2b_world_path": "/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight",
+  "way3_log_path": "E:\\GNight\\_staging\\w28_tower_rot_probe.log",
+  "way3_log_line": "[2026.12.17-12.41.50:527][  2]Cmd: MAP LOAD FILE=\"../../../../../GNight/Content/GrandpaNight/Maps/L_TowerNight.umap\" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4",
+  "way3_unavailable_reasons": []
+ },
+ "class_hist": {
+  "StaticMeshActor": 77,
+  "DirectionalLight": 1,
+  "SkyLight": 1,
+  "PointLight": 8,
+  "SpotLight": 2,
+  "ExponentialHeightFog": 1,
+  "LocalFogVolume": 1,
+  "PostProcessVolume": 1,
+  "NavMeshBoundsVolume": 1,
+  "PlayerStart": 2,
+  "TargetPoint": 8,
+  "RecastNavMesh": 1,
+  "AudioVolume": 3,
+  "BP_Threat_C": 1
+ },
+ "actors": 108,
+ "static_mesh": 77,
+ "expected_ok": [],
+ "expected_bad": [
+  "Tower_Gauge_Z3_a",
+  "Tower_Gauge_Z3_b",
+  "Tower_Kit_PipeLamp_Z3",
+  "Tower_Kit_PowerBox",
+  "Tower_Kit_UtilBox_Z1",
+  "Tower_Kit_UtilBox_Z3",
+  "Tower_Sconce_Z2",
+  "Tower_Sconce_Z3",
+  "Tower_Sign_Z3",
+  "Tower_Valve_Z3_a",
+  "Tower_Valve_Z3_b",
+  "Tower_Valve_Z3_c",
+  "Tower_Vent_Z2"
+ ],
+ "expected_missing": [],
+ "expected_rows": [
+  {
+   "label": "Tower_Gauge_Z3_a",
+   "want": {
+    "label": "Tower_Gauge_Z3_a",
+    "mesh": "SM_Tower_Gauge",
+    "loc": [
+     250.0,
+     -60.0,
+     1295.0
+    ],
+    "rot": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Gauge_Z3_a",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "loc": [
+     250.0,
+     -60.0,
+     1295.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Gauge_Z3_b",
+   "want": {
+    "label": "Tower_Gauge_Z3_b",
+    "mesh": "SM_Tower_Gauge",
+    "loc": [
+     -250.0,
+     70.0,
+     1295.0
+    ],
+    "rot": [
+     -90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Gauge_Z3_b",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "loc": [
+     -250.0,
+     70.0,
+     1295.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Kit_PipeLamp_Z3",
+   "want": {
+    "label": "Tower_Kit_PipeLamp_Z3",
+    "mesh": "SM_FacAAA_industrial_pipe_lamp",
+    "loc": [
+     0.0,
+     250.0,
+     1350.0
+    ],
+    "rot": [
+     -90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Kit_PipeLamp_Z3",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "loc": [
+     0.0,
+     250.0,
+     1350.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Kit_PowerBox",
+   "want": {
+    "label": "Tower_Kit_PowerBox",
+    "mesh": "SM_FacAAA_power_box_01",
+    "loc": [
+     -520.0,
+     0.0,
+     90.0
+    ],
+    "rot": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Kit_PowerBox",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "loc": [
+     -520.0,
+     0.0,
+     90.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Kit_UtilBox_Z1",
+   "want": {
+    "label": "Tower_Kit_UtilBox_Z1",
+    "mesh": "SM_FacAAA_utility_box_01",
+    "loc": [
+     -250.0,
+     -80.0,
+     310.0
+    ],
+    "rot": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Kit_UtilBox_Z1",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "loc": [
+     -250.0,
+     -80.0,
+     310.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Kit_UtilBox_Z3",
+   "want": {
+    "label": "Tower_Kit_UtilBox_Z3",
+    "mesh": "SM_FacAAA_utility_box_01",
+    "loc": [
+     250.0,
+     80.0,
+     1110.0
+    ],
+    "rot": [
+     -90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Kit_UtilBox_Z3",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "loc": [
+     250.0,
+     80.0,
+     1110.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Sconce_Z2",
+   "want": {
+    "label": "Tower_Sconce_Z2",
+    "mesh": "SM_industrial_caged_sconce",
+    "loc": [
+     0.0,
+     -440.0,
+     780.0
+    ],
+    "rot": [
+     -90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Sconce_Z2",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "loc": [
+     0.0,
+     -440.0,
+     780.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Sconce_Z3",
+   "want": {
+    "label": "Tower_Sconce_Z3",
+    "mesh": "SM_industrial_wall_lamp",
+    "loc": [
+     0.0,
+     440.0,
+     1180.0
+    ],
+    "rot": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Sconce_Z3",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "loc": [
+     0.0,
+     440.0,
+     1180.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Sign_Z3",
+   "want": {
+    "label": "Tower_Sign_Z3",
+    "mesh": "SM_Tower_SignPlate",
+    "loc": [
+     0.0,
+     -250.0,
+     1310.0
+    ],
+    "rot": [
+     -90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Sign_Z3",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "loc": [
+     0.0,
+     -250.0,
+     1310.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Valve_Z3_a",
+   "want": {
+    "label": "Tower_Valve_Z3_a",
+    "mesh": "SM_Tower_ValveWheel",
+    "loc": [
+     -185.0,
+     -150.0,
+     1200.0
+    ],
+    "rot": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Valve_Z3_a",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "loc": [
+     -185.0,
+     -150.0,
+     1200.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Valve_Z3_b",
+   "want": {
+    "label": "Tower_Valve_Z3_b",
+    "mesh": "SM_Tower_ValveWheel",
+    "loc": [
+     -185.0,
+     150.0,
+     1200.0
+    ],
+    "rot": [
+     -90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Valve_Z3_b",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "loc": [
+     -185.0,
+     150.0,
+     1200.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Valve_Z3_c",
+   "want": {
+    "label": "Tower_Valve_Z3_c",
+    "mesh": "SM_Tower_ValveWheel",
+    "loc": [
+     185.0,
+     -150.0,
+     1200.0
+    ],
+    "rot": [
+     90.0,
+     0.0,
+     180.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Valve_Z3_c",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     90.0,
+     180.0
+    ],
+    "loc": [
+     185.0,
+     -150.0,
+     1200.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  },
+  {
+   "label": "Tower_Vent_Z2",
+   "want": {
+    "label": "Tower_Vent_Z2",
+    "mesh": "SM_Tower_VentLouvre",
+    "loc": [
+     -250.0,
+     0.0,
+     920.0
+    ],
+    "rot": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "got": {
+    "label": "Tower_Vent_Z2",
+    "class": "StaticMeshActor",
+    "rot_rpy": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "loc": [
+     -250.0,
+     0.0,
+     920.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "drot_max_deg": 90.0,
+   "dloc_max_cm": 0.0,
+   "dscale_max": 0.0,
+   "ok": false
+  }
+ ],
+ "pitch_nonzero": [
+  {
+   "label": "Tower_Sconce_Z2",
+   "rot_rpy": [
+    0.0,
+    -90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Sconce_Z3",
+   "rot_rpy": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Valve_Z3_a",
+   "rot_rpy": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Valve_Z3_b",
+   "rot_rpy": [
+    0.0,
+    -90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Valve_Z3_c",
+   "rot_rpy": [
+    0.0,
+    90.0,
+    180.0
+   ]
+  },
+  {
+   "label": "Tower_Gauge_Z3_a",
+   "rot_rpy": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Gauge_Z3_b",
+   "rot_rpy": [
+    0.0,
+    -90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Sign_Z3",
+   "rot_rpy": [
+    0.0,
+    -90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Vent_Z2",
+   "rot_rpy": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_PowerBox",
+   "rot_rpy": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_UtilBox_Z1",
+   "rot_rpy": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_UtilBox_Z3",
+   "rot_rpy": [
+    0.0,
+    -90.0,
+    0.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_PipeLamp_Z3",
+   "rot_rpy": [
+    0.0,
+    -90.0,
+    0.0
+   ]
+  }
+ ],
+ "census_removed": [],
+ "census_added": [],
+ "live_static_mesh_labels": [
+  "SM_Tower_Ground",
+  "SM_Tower_ShaftShell",
+  "Tower_Antenna",
+  "Tower_Conduit_Z1",
+  "Tower_Conduit_Z2",
+  "Tower_Decks",
+  "Tower_Drum_Z2",
+  "Tower_Drum_Z3",
+  "Tower_Duct_Z2",
+  "Tower_Finial",
+  "Tower_Gauge_Z3_a",
+  "Tower_Gauge_Z3_b",
+  "Tower_Insul_a",
+  "Tower_Insul_b",
+  "Tower_Kit_Cable_Z0",
+  "Tower_Kit_Cable_Z2",
+  "Tower_Kit_Compressor",
+  "Tower_Kit_CrateA",
+  "Tower_Kit_CrateB",
+  "Tower_Kit_Crate_Z3",
+  "Tower_Kit_DrillPress",
+  "Tower_Kit_FireEscape",
+  "Tower_Kit_HandTruck",
+  "Tower_Kit_HangLamp_Z0",
+  "Tower_Kit_PipeLamp_Z3",
+  "Tower_Kit_PowerBox",
+  "Tower_Kit_Rack_Z2",
+  "Tower_Kit_ToolCart_Z1",
+  "Tower_Kit_ToolChest",
+  "Tower_Kit_UtilBox_Z1",
+  "Tower_Kit_UtilBox_Z3",
+  "Tower_Ladder_Z0_Z1",
+  "Tower_Ladder_Z1",
+  "Tower_Ladder_Z1_Z2",
+  "Tower_Ladder_Z2_Z3",
+  "Tower_Ladder_Z3_Z4",
+  "Tower_Ladder_Z4_Z5",
+  "Tower_Ladder_Z5_Z6",
+  "Tower_LampRoomGlass",
+  "Tower_Pipe_Z1",
+  "Tower_Pipe_Z2",
+  "Tower_Pipe_Z3",
+  "Tower_Plinth",
+  "Tower_Propane_Z2",
+  "Tower_PumpHall",
+  "Tower_RoofDeck",
+  "Tower_Sconce_Z0_a",
+  "Tower_Sconce_Z0_b",
+  "Tower_Sconce_Z2",
+  "Tower_Sconce_Z3",
+  "Tower_ServiceSlot_S1_Z2Z1",
+  "Tower_ServiceSlot_S2_Z3Z2",
+  "Tower_ServiceSlot_S3_Z4Z3",
+  "Tower_ServiceSlot_Yard",
+  "Tower_Shaft",
+  "Tower_ShopWindow",
+  "Tower_ShopWindow_Glass",
+  "Tower_Sign_Z3",
+  "Tower_SvcBr_Z0_L1",
+  "Tower_SvcBr_Z0_R1",
+  "Tower_SvcBr_Z1200_1",
+  "Tower_SvcBr_Z1200_2",
+  "Tower_SvcBr_Z400_1",
+  "Tower_SvcBr_Z400_2",
+  "Tower_SvcBr_Z800_1",
+  "Tower_SvcBr_Z800_2",
+  "Tower_Tank",
+  "Tower_Tray_Z2",
+  "Tower_Tray_Z3",
+  "Tower_Valve_Z3_a",
+  "Tower_Valve_Z3_b",
+  "Tower_Valve_Z3_c",
+  "Tower_VentCap",
+  "Tower_Vent_Z2",
+  "Tower_Winch_Z6",
+  "Tower_WindowGlowCard",
+  "Tower_Z7_Bridge"
+ ],
+ "errors": [],
+ "fail_reasons": [
+  "expected_bad=13",
+  "pitch_nonzero=13"
+ ]
+}
