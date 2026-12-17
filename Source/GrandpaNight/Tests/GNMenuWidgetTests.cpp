@@ -104,6 +104,11 @@
 // a test that reports success about a menu that does not exist.
 
 #include "Misc/AutomationTest.h"
+#include "CoreGlobals.h"	// GGameUserSettingsIni - the difficulty persistence test reads the saved preset back
+#include "HAL/FileManager.h"	// IFileManager::Get - settings-ini restore on exit
+#include "Misc/ConfigCacheIni.h"	// GConfig::GetString/SetString/RemoveKey - the persisted DifficultyPreset
+#include "Misc/FileHelper.h"	// FFileHelper::LoadFileToString/SaveStringToFile - snapshot and restore the settings ini
+#include "Misc/Paths.h"	// FPaths::ProjectSavedDir/ConvertRelativePathToFull - the canonical settings ini path
 
 #include "Blueprint/WidgetTree.h"
 #include "Character/GNCharacter.h"	// AGNCharacter::ControlLegend - the legend's only source
@@ -2911,6 +2916,11 @@ bool FGNMenuEnglishLabelsAgreeWithTheEnumMetadata::RunTest(const FString& Parame
 		return GNMenuTextForOption(ValueRow(EGNSettingKind::Reflex,
 			static_cast<int32>(Value)), 0, EGNMenuLanguage::English).ToString();
 	});
+	Check(StaticEnum<EGNDifficulty>(), TEXT("EGNDifficulty"), [&ValueRow](int64 Value)
+	{
+		return GNMenuTextForOption(ValueRow(EGNSettingKind::Difficulty,
+			static_cast<int32>(Value)), 0, EGNMenuLanguage::English).ToString();
+	});
 
 	// The floor is a DROPPED-FAMILY detector, not a count of members: 9 actions +
 	// 17 settings + 5 scalars + 5 blockers + 37 option values were walked when
@@ -3071,7 +3081,11 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 		// Appended with the subtitle-size setting (owner ruling G-3). Its label
 		// and the four option names are asserted through GNMenuTextForSetting and
 		// the option census in OptionColumnNamesEveryEnumRow below.
-		EGNSettingKind::SubtitleScale };
+		EGNSettingKind::SubtitleScale,
+		// Appended with the difficulty row (w25, ordinal 18). Same coverage: the
+		// reflected walk below fails without this entry, and the option census in
+		// OptionColumnNamesEveryEnumRow asserts its labels and four options.
+		EGNSettingKind::Difficulty };
 	// ⛔ "every member" IS NOW CHECKED RATHER THAN PROMISED. The array's section
 	// header claims every member, and while it was editorial nobody noticed it
 	// go stale. Sentinels are skipped BY NAME, not by subtraction, so an engine
@@ -3705,6 +3719,11 @@ bool FGNMenuOptionColumnNamesEveryEnumRow::RunTest(const FString& Parameters)
 		// the only thing that tells a player what the step DOES.
 		{ EGNSettingKind::SubtitleScale, StaticEnum<EGN_SubtitleScale>(),
 			TEXT("EGN_SubtitleScale"), true },
+		// The ninth enum-backed row (w25, GAP-7 difficulty). All four presets are
+		// translated, and the English is authored per member to match
+		// EGNDifficulty's UMETA DisplayNames exactly (GNDifficultyProfile.h:89-92).
+		{ EGNSettingKind::Difficulty, StaticEnum<EGNDifficulty>(),
+			TEXT("EGNDifficulty"), true },
 	};
 
 	// The census count itself. Seven, named explicitly, so that adding an eighth
@@ -3898,9 +3917,11 @@ bool FGNMenuOptionColumnNamesEveryEnumRow::RunTest(const FString& Parameters)
 	if (Row.bHasRussianColumn)
 	{
 		// SubtitleScale joined with FOUR translated values (Small/Normal/Large/
-		// Extra Large), Reflex has two and FrameGeneration three.
+		// Extra Large), Difficulty with FOUR (Easy/Normal/Horror/Nightmare),
+		// Reflex has two and FrameGeneration three.
 		const int32 Expected = (Row.Kind == EGNSettingKind::FrameGeneration) ? 3
-			: (Row.Kind == EGNSettingKind::SubtitleScale) ? 4 : 2;
+			: (Row.Kind == EGNSettingKind::SubtitleScale) ? 4
+			: (Row.Kind == EGNSettingKind::Difficulty) ? 4 : 2;
 		TestEqual(FString::Printf(
 			TEXT("%s has a Russian option column for every value except its named product names"),
 			Row.EnumName), RussianDifferences, Expected);
@@ -4059,6 +4080,7 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 		{ EGNSettingKind::FrameGeneration, StaticEnum<EGN_FrameGenMode>() },
 		{ EGNSettingKind::Reflex, StaticEnum<EGN_ReflexMode>() },
 		{ EGNSettingKind::SubtitleScale, StaticEnum<EGN_SubtitleScale>() },
+		{ EGNSettingKind::Difficulty, StaticEnum<EGNDifficulty>() },
 	};
 	// ⛔ THE SECOND COPY OF THE SAME TAUTOLOGY (H4):
 	//     TestEqual(..., UE_ARRAY_COUNT(EnumRows), 7);
@@ -5609,6 +5631,251 @@ bool FGNMenuSubtitleScaleDraws::RunTest(const FString& Parameters)
 
 	// Restore.
 	Settings->SetSubtitleScale(SavedScale);
+
+	Fixture.Destroy();
+	return bOk;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuDifficultyRowPersistsAndDraws,
+	"NightWithGrandpa.Menu.Widget.DifficultyPersistsAndDraws",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuDifficultyRowPersistsAndDraws::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	FStandaloneMenuFixture Fixture;
+	if (!Fixture.Create(*this))
+	{
+		return false;
+	}
+
+	UGNMenuSystem* const Menu = Fixture.GetMenu();
+	UGNGameUserSettings* const Settings = UGNGameUserSettings::GetGNSettings();
+	if (!TestNotNull(TEXT("the menu subsystem"), Menu)
+		|| !TestNotNull(TEXT("the real settings object the menu resolves"), Settings))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+
+	// -----------------------------------------------------------------------
+	// THE GUARDS.
+	//
+	// This test drives the real commit path (SelectSetting -> CommitRow ->
+	// Settings.SaveSettings()), and SaveSettings is engine code that calls
+	// SaveConfig(CPF_Config, *GGameUserSettingsIni) with the default
+	// bAllowCopyToDefaultObject=true. What that does in THIS process was
+	// measured (w25 gate diagnostic run):
+	//
+	//   * GGameUserSettingsIni is the bare known-file name "GameUserSettings",
+	//     not a path. EKnownIniFile::GameUserSettings (ConfigCacheIni.h:101-111)
+	//     is loaded at startup with its IniPath set to the per-session file
+	//     Saved/Config/WindowsEditor/GameUserSettings.ini; FConfigCacheIni::Find
+	//     resolves a non-.ini name through KnownFiles (ConfigCacheIni.cpp:4397-
+	//     4400, 4434), so SaveConfig's SetString lands in that known branch and
+	//     Flush writes it through SaveBranch to that IniPath;
+	//   * swapping GGameUserSettingsIni to a temp path does NOT redirect the
+	//     write: ReloadWindowPositions() inside SaveSettings calls LoadConfigIni
+	//     on the global, and FConfigContext::Load reassigns it to
+	//     DestIniFilename whenever it is not the base name (ConfigContext.cpp:
+	//     311-320), so the write still targets the known branch. The canonical
+	//     ini's bytes are snapshotted here and put back on exit (the same shape
+	//     as FUserConfigGuard in GNReflexRowTests.cpp);
+	//   * SaveConfig copies every CPF_Config property from the live settings
+	//     object ONTO THE CLASS CDO (Obj.cpp:3707, :3898-3904;
+	//     GNDifficultyTests.cpp:984-992 documents the same hazard). The live
+	//     DifficultyPreset, the CDO's copy and the GConfig persisted value are
+	//     snapshotted and put back on every exit path.
+	// -----------------------------------------------------------------------
+	struct FScopedDifficultyPersistence
+	{
+		explicit FScopedDifficultyPersistence(UGNGameUserSettings* InSettings)
+			: Settings(InSettings)
+			, SavedLive(InSettings != nullptr ? InSettings->GetDifficultyPreset() : EGNDifficulty::Normal)
+			, SavedCdo(GetDefault<UGNGameUserSettings>()->GetDifficultyPreset())
+		{
+			SettingsIniPath = FPaths::ConvertRelativePathToFull(
+				FPaths::ProjectSavedDir() / TEXT("Config") / TEXT("WindowsEditor")
+				/ TEXT("GameUserSettings.ini"));
+			bIniExisted = FFileHelper::LoadFileToString(SavedIniContent, *SettingsIniPath);
+			bCfgHadValue = GConfig != nullptr && GConfig->GetString(
+				TEXT("/Script/GrandpaNight.GNGameUserSettings"), TEXT("DifficultyPreset"),
+				SavedCfgValue, GGameUserSettingsIni);
+		}
+
+		~FScopedDifficultyPersistence()
+		{
+			if (Settings != nullptr)
+			{
+				Settings->SetDifficultyPreset(SavedLive);
+			}
+			GetMutableDefault<UGNGameUserSettings>()->SetDifficultyPreset(SavedCdo);
+			if (GConfig != nullptr)
+			{
+				if (bCfgHadValue)
+				{
+					GConfig->SetString(TEXT("/Script/GrandpaNight.GNGameUserSettings"),
+						TEXT("DifficultyPreset"), *SavedCfgValue, GGameUserSettingsIni);
+				}
+				else
+				{
+					GConfig->RemoveKey(TEXT("/Script/GrandpaNight.GNGameUserSettings"),
+						TEXT("DifficultyPreset"), GGameUserSettingsIni);
+				}
+			}
+			if (bIniExisted)
+			{
+				FFileHelper::SaveStringToFile(SavedIniContent, *SettingsIniPath);
+			}
+			else if (IFileManager::Get().FileExists(*SettingsIniPath))
+			{
+				IFileManager::Get().Delete(*SettingsIniPath, false, true, true);
+			}
+		}
+
+		UGNGameUserSettings* Settings = nullptr;
+		EGNDifficulty SavedLive = EGNDifficulty::Normal;
+		EGNDifficulty SavedCdo = EGNDifficulty::Normal;
+		FString SettingsIniPath;
+		FString SavedIniContent;
+		bool bIniExisted = false;
+		FString SavedCfgValue;
+		bool bCfgHadValue = false;
+	};
+
+	FScopedDifficultyPersistence Guard(Settings);
+	bool bOk = true;
+
+	// ---- 1. THE MODEL LISTS THE ROW ----------------------------------------
+	bOk &= TestTrue(TEXT("the discrete row table lists Difficulty"),
+		Menu->GetDiscreteSettingRows().Contains(EGNSettingKind::Difficulty));
+
+	// ---- 2. COPY: ROW LABEL AND FOUR OPTION LABELS IN BOTH LANGUAGES -------
+	// The English option strings are EGNDifficulty's own UMETA DisplayNames
+	// (GNDifficultyProfile.h:89-92) verbatim; OptionColumnNamesEveryEnumRow
+	// compares them against that metadata. The Russian strings are the four
+	// nights named as short adjectives. "Сложность" rather than "Уровень
+	// сложности": the row label names the axis and the value column carries
+	// the word.
+	const FString EnLabel = GNMenuTextForSetting(EGNSettingKind::Difficulty,
+		EGNMenuLanguage::English).ToString();
+	const FString RuLabel = GNMenuTextForSetting(EGNSettingKind::Difficulty,
+		EGNMenuLanguage::Russian).ToString();
+	bOk &= TestEqual(TEXT("the English row label is Difficulty"), EnLabel,
+		FString(TEXT("Difficulty")));
+	bOk &= TestEqual(TEXT("the Russian row label is Сложность"), RuLabel,
+		FString(TEXT("Сложность")));
+	bOk &= TestNotEqual(TEXT("the row label is a real translation"), RuLabel, EnLabel);
+
+	const TCHAR* const ExpectedEnglish[4] = {
+		TEXT("Easy"), TEXT("Normal (the shipped night)"), TEXT("Horror"), TEXT("Nightmare") };
+	const TCHAR* const ExpectedRussian[4] = {
+		TEXT("Лёгкая"), TEXT("Обычная"), TEXT("Хоррор"), TEXT("Кошмар") };
+
+	const FGNSettingsRow Row = Menu->DescribeSetting(EGNSettingKind::Difficulty);
+	bOk &= TestEqual(TEXT("the row offers the four difficulty presets"),
+		Row.OptionValues.Num(), 4);
+	bOk &= TestTrue(TEXT("and it is selectable - a difficulty is a data table with no blocker"),
+		Row.bSelectable);
+	if (Row.OptionValues.Num() == 4)
+	{
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			bOk &= TestEqual(FString::Printf(TEXT("option %d is the EGNDifficulty ordinal %d"),
+				Index, Index), Row.OptionValues[Index], Index);
+			const FString English = GNMenuTextForOption(Row, Index,
+				EGNMenuLanguage::English).ToString();
+			const FString Russian = GNMenuTextForOption(Row, Index,
+				EGNMenuLanguage::Russian).ToString();
+			bOk &= TestEqual(FString::Printf(TEXT("difficulty option %d is the authored English"),
+				Index), English, FString(ExpectedEnglish[Index]));
+			bOk &= TestEqual(FString::Printf(TEXT("difficulty option %d is the authored Russian"),
+				Index), Russian, FString(ExpectedRussian[Index]));
+			bOk &= TestEqual(FString::Printf(
+				TEXT("difficulty option %d matches its UMETA DisplayName"), Index),
+				English, StaticEnum<EGNDifficulty>()->GetDisplayNameTextByValue(Index).ToString());
+		}
+	}
+
+	// ---- 3. DESCRIBE READS THE PERSISTED FIELD -----------------------------
+	// SelectedIndex is the stored preset's ordinal, for each of the four. The
+	// value is what AGNThreat reads in BeginPlay; the menu only has to show it.
+	const EGNDifficulty Presets[] = {
+		EGNDifficulty::Easy, EGNDifficulty::Normal,
+		EGNDifficulty::Horror, EGNDifficulty::Nightmare };
+	for (const EGNDifficulty Preset : Presets)
+	{
+		Settings->SetDifficultyPreset(Preset);
+		const FGNSettingsRow Described = Menu->DescribeSetting(EGNSettingKind::Difficulty);
+		bOk &= TestEqual(FString::Printf(
+			TEXT("with preset %d persisted the row selects that ordinal"),
+			static_cast<int32>(Preset)), Described.SelectedIndex, static_cast<int32>(Preset));
+	}
+
+	// ---- 4. OUT-OF-RANGE CLAMPS TO NORMAL (ORDINAL 1), NOT EASY (0) ---------
+	// The settings class's own reader clamps an unknown ordinal to Normal
+	// (GNGameUserSettings.cpp:3933-3958), and DescribeSetting reads the same
+	// field, so the row can never show "not set" for a config from a newer build.
+	Settings->SetDifficultyPreset(static_cast<EGNDifficulty>(200));
+	bOk &= TestTrue(TEXT("an ordinal from a newer build clamps to Normal"),
+		Settings->GetDifficultyPreset() == EGNDifficulty::Normal);
+	const FGNSettingsRow AfterClamp = Menu->DescribeSetting(EGNSettingKind::Difficulty);
+	bOk &= TestEqual(TEXT("and the row selects the Normal fallback index, not Easy"),
+		AfterClamp.SelectedIndex, static_cast<int32>(EGNDifficulty::Normal));
+
+	// ---- 5. COMMIT: SelectSetting WRITES THE PRESET AND SAVES THE CONFIG ----
+	Settings->SetDifficultyPreset(EGNDifficulty::Normal);
+	bOk &= TestFalse(TEXT("a negative option index is refused"),
+		Menu->SelectSetting(EGNSettingKind::Difficulty, -1));
+	bOk &= TestFalse(TEXT("an option index past Nightmare is refused"),
+		Menu->SelectSetting(EGNSettingKind::Difficulty, 4));
+	bOk &= TestTrue(TEXT("a refused selection leaves the preset untouched"),
+		Settings->GetDifficultyPreset() == EGNDifficulty::Normal);
+
+	// The baseline leg: commit Normal through the same path first, so the
+	// assertion after the Horror commit cannot pass on a machine whose ini
+	// already reads Horror (the sabotage this test exists to catch removes the
+	// save, which would then leave the old persisted value in place).
+	bOk &= TestTrue(TEXT("SelectSetting commits the Normal preset first"),
+		Menu->SelectSetting(EGNSettingKind::Difficulty,
+			static_cast<int32>(EGNDifficulty::Normal)));
+	FString NormalPersisted;
+	bOk &= TestTrue(TEXT("the config cache carries the committed Normal preset"),
+		GConfig != nullptr && GConfig->GetString(
+			TEXT("/Script/GrandpaNight.GNGameUserSettings"), TEXT("DifficultyPreset"),
+			NormalPersisted, GGameUserSettingsIni));
+	bOk &= TestEqual(TEXT("the persisted value is Normal"), NormalPersisted,
+		FString(TEXT("Normal")));
+
+	const int32 HorrorOrdinal = static_cast<int32>(EGNDifficulty::Horror);
+	bOk &= TestTrue(TEXT("SelectSetting commits the Horror preset"),
+		Menu->SelectSetting(EGNSettingKind::Difficulty, HorrorOrdinal));
+	bOk &= TestTrue(TEXT("the live persistence field holds Horror"),
+		Settings->GetDifficultyPreset() == EGNDifficulty::Horror);
+	const FGNSettingsRow AfterCommit = Menu->DescribeSetting(EGNSettingKind::Difficulty);
+	bOk &= TestEqual(TEXT("the row now selects Horror"),
+		AfterCommit.SelectedIndex, HorrorOrdinal);
+
+	// ---- 6. PERSISTENCE: SaveSettings WROTE THE PRESET THROUGH THE CONFIG ----
+	// SelectSetting -> CommitRow -> Settings.SaveSettings() -> SaveConfig
+	// writes every CPF_Config property into the settings section through
+	// GConfig and flushes the known GameUserSettings branch to its ini path.
+	// Two reads of that same write: the config cache and the file on disk.
+	FString HorrorPersisted;
+	bOk &= TestTrue(TEXT("the config cache carries the committed Horror preset"),
+		GConfig != nullptr && GConfig->GetString(
+			TEXT("/Script/GrandpaNight.GNGameUserSettings"), TEXT("DifficultyPreset"),
+			HorrorPersisted, GGameUserSettingsIni));
+	bOk &= TestEqual(TEXT("the persisted value is Horror"), HorrorPersisted,
+		FString(TEXT("Horror")));
+
+	FString WrittenIni;
+	bOk &= TestTrue(TEXT("SaveSettings wrote the canonical settings ini"),
+		FFileHelper::LoadFileToString(WrittenIni, *Guard.SettingsIniPath));
+	bOk &= TestTrue(TEXT("the saved ini carries DifficultyPreset=Horror under the settings section"),
+		WrittenIni.Contains(TEXT("[/Script/GrandpaNight.GNGameUserSettings]"))
+		&& WrittenIni.Contains(TEXT("DifficultyPreset=Horror")));
 
 	Fixture.Destroy();
 	return bOk;

@@ -337,8 +337,8 @@ public:
 	 *  not a countdown the player is being timed against (UI_SPEC.md §3.2).
 	 *
 	 * ⛔ The implemented route is ONE value for every map: the GameMode applies
-	 * its CDO property `HudClockOpacity = 0.5f` (GrandpaNightGameMode.h:668)
-	 * at widget creation (GrandpaNightGameMode.cpp:3185). UI_SPEC.md:126 asks
+	 * its CDO property `HudClockOpacity = 0.5f` (GrandpaNightGameMode.h:752)
+	 * at widget creation (GrandpaNightGameMode.cpp:3467). UI_SPEC.md:126 asks
 	 * for a per-level parameter "set by the level Blueprint"; that mechanism is
 	 * NOT implemented. A level wanting a different opacity must override the
 	 * GameMode class or call this setter from its own Blueprint. */

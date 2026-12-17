@@ -387,7 +387,18 @@ enum class EGNSettingKind : uint8
 	 *  The value is persisted in UGNGameUserSettings::SubtitleScale and applied
 	 *  by UGNSubtitleWidget at draw time; unlike every other row here it writes
 	 *  no cvar, so its apply path is a save rather than a settings apply. */
-	SubtitleScale		UMETA(DisplayName = "Subtitle Size")
+	SubtitleScale		UMETA(DisplayName = "Subtitle Size"),
+	/** ⛔ APPENDED, ordinal 18, and appended for the same rule as the rows
+	 *  above: these ordinals are written into configs already on player disks,
+	 *  so nothing may be inserted mid-enum.
+	 *
+	 *  Night difficulty. A DISCRETE row (EGNDifficulty: Easy / Normal / Horror /
+	 *  Nightmare), persisted in UGNGameUserSettings::DifficultyPreset and read
+	 *  by AGNThreat in BeginPlay (GNGameUserSettings.h:1702-1707): a change
+	 *  applies on the next spawned threat, not mid-chase. Like SubtitleScale it
+	 *  writes no cvar, so its CommitRow arm saves and returns early rather than
+	 *  falling through to the graphics apply. */
+	Difficulty			UMETA(DisplayName = "Difficulty")
 };
 
 /** Continuous settings. Split from EGNSettingKind because a slider cannot be

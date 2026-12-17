@@ -679,9 +679,10 @@ void UGNAudioDirector::Initialize(FSubsystemCollectionBase& Collection)
 	bInitialized = true;
 
 	// D2: hook world cleanup before any voice exists. Pooled components are
-	// outered to the world they play in (StartClipOnVoice, :2213) and nothing
-	// else unregisters them on a LEVEL TRAVEL: UEngine::LoadMap tears the world
-	// down (UnrealEngine.cpp:15674) without UGameInstance::Shutdown, the only
+	// outered to the world they play in (StartClipOnVoice, :3219, and
+	// StartMetaSoundOnVoice, :2253) and nothing else unregisters them on a
+	// LEVEL TRAVEL: UEngine::LoadMap tears the world down
+	// (UnrealEngine.cpp:15674) without UGameInstance::Shutdown, the only
 	// caller of SubsystemCollection.Deinitialize (GameInstance.cpp:167).
 	// Subscribed here, never in the constructor — a CDO must register nothing
 	// (the same discipline the FTickableGameObject note above records).
@@ -797,6 +798,7 @@ void UGNAudioDirector::HandleWorldCleanup(UWorld* World, bool /*bSessionEnded*/,
 	}
 	DestroyIfInWorld(MusicChannel.Incoming);
 	DestroyIfInWorld(MusicChannel.Outgoing);
+	DestroyIfInWorld(CarouselVoice);
 }
 
 // =========================================================================
@@ -1449,23 +1451,29 @@ bool UGNAudioDirector::PlaySurfaceStep(const FGNStepContext& Context)
 		Pitch *= 1.06f;
 	}
 
-	// ⚠ THE PUDDLE IS A SUBLIMATION, NOT A FILE SET, and this is the honest
+	// ⚠ THE PUDDLE IS A SUBLIMATION, NOT A WIRED FILE SET, and this is the honest
 	// version of GDD.md:46's "собственная лужь под ногами звенит".
 	//
-	// There is no StandingWater set. Audio/Generated/MANIFEST.md §7 lists
-	// WetAsphalt, WoodPlank and StandingWater as still missing, and the 18
-	// footsteps on disk cover exactly WetConcrete / Gravel / MetalGrate. The
-	// GDD's Phase 1 ground is wet asphalt and puddles (GDD.md:33), and Phase 2
-	// is "всё отражается в лужах" (GDD.md:34).
+	// A complete StandingWater set EXISTS on disk: six
+	// Footstep_StandingWater_01..06.uasset in Content/Audio/SFX (imported by the
+	// w19 editor pack, 2026-12-09) and the six WAVs under
+	// Audio/Generated/SFX_Batch2/. It is NOT WIRED into the director: GClipTable
+	// registers only the 18 Footstep_WetConcrete / Gravel / MetalGrate ids,
+	// EGNSurface has no StandingWater enumerator, and FootstepVariants has no
+	// slot for it. (Audio/Generated/MANIFEST.md §7 predates the w19 import and
+	// still lists StandingWater as missing and Content/ as having no audio
+	// assets; do not cite it as current asset state.) The GDD's Phase 1 ground
+	// is wet asphalt and puddles (GDD.md:33), and Phase 2 is "всё отражается в
+	// лужах" (GDD.md:34).
 	//
 	// So a puddle step is the WetConcrete set with a documented wet transform:
 	// louder, brighter, and always logged as a substitution. The alternative
 	// readings were both rejected on purpose: adding a StandingWater enumerator
-	// with no files behind it would make PlaySurfaceStep return false for a
-	// perfectly ordinary park step and the failure would look like a broken
-	// gate; and silently routing a puddle to a plain concrete step would make
-	// the mechanic inaudible while appearing to work. The log line is what keeps
-	// the gap visible until the asset exists.
+	// with no registry rows or FootstepVariants slot behind it would make
+	// PlaySurfaceStep return false for a perfectly ordinary park step and the
+	// failure would look like a broken gate; and silently routing a puddle to a
+	// plain concrete step would make the mechanic inaudible while appearing to
+	// work. The log line is what keeps the gap visible until the set is wired.
 	if (Context.bInPuddle && Context.PuddleStrength > 0.0f)
 	{
 		Surface = EGNSurface::WetConcrete;
@@ -1753,9 +1761,10 @@ void UGNAudioDirector::EmitPlayerFootsteps()
 	// AGNPuddleVolume reports overlap to the character, which owns the max
 	// strength - the SAME getter the danger noise reads (GetGaitNoiseLoudness),
 	// so the splash and the stimulus cannot disagree about whether a step was
-	// wet. Audio/Generated/MANIFEST.md §7 still lists StandingWater as having no
-	// files, and the wet transform's own mandatory reason=no-StandingWater-set
-	// log keeps that content gap visible rather than silent.
+	// wet. The six StandingWater assets imported in w19 are not wired into
+	// EGNSurface/GClipTable, and the wet transform's own mandatory
+	// reason=no-StandingWater-set log keeps that content gap visible rather
+	// than silent.
 	Context.bInPuddle = Character->IsInPuddle();
 	Context.PuddleStrength = Character->GetPuddleStrength();
 	if (!PlaySurfaceStep(Context))
@@ -1837,13 +1846,13 @@ EGNSurface UGNAudioDirector::ResolveFootstepSurface(const FVector& FootLocation)
 
 EGNSurface UGNAudioDirector::SurfaceTypeToFootstepSurface(EPhysicalSurface SurfaceType)
 {
-	// Three slots for three generated sets, and NOTHING for WetAsphalt,
-	// WoodPlank or StandingWater — Audio/Generated/MANIFEST.md §7 lists all three
-	// as still missing and the 18 files on disk cover exactly these three
-	// surfaces. A fourth enumerator with no files behind it is what the puddle
-	// block above refuses to invent, and the reason is the same: PlaySurfaceStep
-	// would return false for an ordinary park step and the failure would read as
-	// a broken rate gate.
+	// Three slots for the three surfaces registered in GClipTable, and NOTHING
+	// for WetAsphalt or WoodPlank; StandingWater assets exist on disk (six,
+	// imported w19) but have no registry rows here, so the 18 registered
+	// footstep clips cover exactly these three surfaces. A fourth enumerator
+	// with no registry rows behind it is what the puddle block above refuses to
+	// invent, and the reason is the same: PlaySurfaceStep would return false for
+	// an ordinary park step and the failure would read as a broken rate gate.
 	//
 	// SurfaceType_Default is WetConcrete rather than an error because that is
 	// what DetermineSurfaceType returns for a null material AND for the project's
@@ -1990,13 +1999,13 @@ FGNMetaSoundParams UGNAudioDirector::MakeFootstepMetaSoundParams(const FGNStepCo
 	FGNMetaSoundParams Params;
 
 	// THE PUDDLE SUBSTITUTION, APPLIED HERE AS WELL AS AT THE CALL SITE. The
-	// graph selects its wave set from InSurface, and no StandingWater set exists
-	// (MANIFEST.md §7), so a puddle step IS a WetConcrete step — the same
-	// substitution PlaySurfaceStep applies for its gain and pool. Doing it in
-	// this pure function means a future caller cannot tell the graph "Gravel"
-	// while the mix plays concrete, and it makes the rule assertable without a
-	// world (design §4.1 test 2). Idempotent: PlaySurfaceStep passes the
-	// already-substituted surface.
+	// graph selects its wave set from InSurface, and no StandingWater surface is
+	// wired (no EGNSurface enumerator or GClipTable row), so a puddle step IS a
+	// WetConcrete step — the same substitution PlaySurfaceStep applies for its
+	// gain and pool. Doing it in this pure function means a future caller cannot
+	// tell the graph "Gravel" while the mix plays concrete, and it makes the
+	// rule assertable without a world (design §4.1 test 2). Idempotent:
+	// PlaySurfaceStep passes the already-substituted surface.
 	Params.Surface = static_cast<int32>(
 		(Context.bInPuddle && Context.PuddleStrength > 0.0f)
 			? EGNSurface::WetConcrete
@@ -3071,8 +3080,8 @@ void UGNAudioDirector::ReleaseVoice(FGNDirectorVoice& Voice)
 		// the next play on this slot is a SetSound + queue rather than a
 		// NewObject + RegisterComponentWithWorld + DestroyComponent — which at
 		// 5 footsteps a second would be creating and tearing down a component
-		// per step. Teardown is DestroyVoice's job, and Deinitialize is the only
-		// caller.
+		// per step. Teardown is DestroyVoice's job: Deinitialize and
+		// HandleWorldCleanup are the only callers.
 		Component->Stop();
 	}
 

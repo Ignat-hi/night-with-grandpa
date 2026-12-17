@@ -252,10 +252,11 @@ static_assert(static_cast<uint8>(EGNThreatAudioState::Retreat) == static_cast<ui
 // file's to add. Removed rather than left as reassurance.
 
 /**
- * Footstep surfaces. Exactly the three the generator produced
- * (MANIFEST.md §2 "Footsteps (3 surfaces x 6 variants) - 18 files"); WetAsphalt,
- * WoodPlank and StandingWater are called out as still missing in MANIFEST.md §7
- * and are therefore not invented here.
+ * Footstep surfaces. Exactly the three surface sets registered in GClipTable
+ * (MANIFEST.md §2 "Footsteps (3 surfaces x 6 variants) - 18 files").
+ * WetAsphalt and WoodPlank have no files; six StandingWater assets exist in
+ * Content/Audio/SFX since w19 but are not wired here — no enumerator without
+ * registry rows and a FootstepVariants slot.
  */
 UENUM(BlueprintType)
 enum class EGNSurface : uint8
@@ -488,13 +489,15 @@ struct FGNStepContext
 	 * and says the puddle under your own feet "звенит" (rings) while the downpour
 	 * masks everything else.
 	 *
-	 * ⚠ NO StandingWater FILE SET EXISTS. Audio/Generated/MANIFEST.md §7 lists
-	 * WetAsphalt, WoodPlank and StandingWater as still missing, and the 18
-	 * footsteps on disk cover exactly 3 surfaces. So this flag does NOT switch
-	 * to a different file: it applies a documented wet transform (brighter,
-	 * louder, and a splash tail) to the WetConcrete set, and PlaySurfaceStep
-	 * logs the substitution every time so the gap stays visible in the log
-	 * rather than being papered over. See the puddle block in the .cpp.
+	 * ⚠ NO StandingWater SET IS WIRED. Six Footstep_StandingWater_01..06
+	 * assets exist in Content/Audio/SFX since w19 (and six WAVs in
+	 * Audio/Generated/SFX_Batch2), but EGNSurface/GClipTable/FootstepVariants
+	 * have no slot for them, and the 18 registered footsteps cover 3 surfaces.
+	 * So this flag does NOT switch to a different file: it applies a documented
+	 * wet transform (brighter, louder, and a splash tail) to the WetConcrete
+	 * set, and PlaySurfaceStep logs the substitution every time so the gap
+	 * stays visible in the log rather than being papered over. See the puddle
+	 * block in the .cpp.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Step")
 	bool bInPuddle = false;
@@ -775,11 +778,12 @@ public:
 	 * That is a CONTENT gap, not a code one — the instant a designer assigns one
 	 * of the unassigned assets to a mesh, SurfaceType2/3 below take effect with
 	 * no code change, which is the shape this was built to have. Only the three
-	 * surfaces with files behind them get slots: WetAsphalt, WoodPlank and
-	 * StandingWater are listed as still missing in Audio/Generated/MANIFEST.md
-	 * §7 and are NOT given enumerators, for the same reason the puddle block
-	 * refuses to invent a StandingWater set — a slot with no files makes an
-	 * ordinary step return false and the failure looks like a broken gate.
+	 * surfaces wired into GClipTable get slots: WetAsphalt and WoodPlank have
+	 * no files, and StandingWater exists on disk (six w19 assets) but is NOT
+	 * given an enumerator until registry rows and a variant slot exist, for the
+	 * same reason the puddle block refuses to invent one — a slot with no
+	 * registry rows makes an ordinary step return false and the failure looks
+	 * like a broken gate.
 	 */
 	static EGNSurface SurfaceTypeToFootstepSurface(EPhysicalSurface SurfaceType);
 
@@ -1370,8 +1374,8 @@ private:
 
 	/**
 	 * Full teardown: Stop, DestroyComponent, drop both UObject references.
-	 * Only Deinitialize() calls this — it is the one place where a pooled
-	 * component must actually go away.
+	 * Called by Deinitialize() and by HandleWorldCleanup() (the world-cleanup
+	 * path for a level travel, which never runs Deinitialize).
 	 */
 	void DestroyVoice(FGNDirectorVoice& Voice);
 
@@ -1605,12 +1609,13 @@ private:
 	 *
 	 * WHY THIS EXISTS. A pooled UAudioComponent is outered to the world it was
 	 * created in and registered into that world, with no owning actor
-	 * (GNAudioDirector.cpp:2213/:2223), and the ring is swept only in
-	 * Deinitialize — which a LEVEL TRAVEL never runs: UEngine::LoadMap tears the
-	 * world down (UnrealEngine.cpp:15674) without calling
-	 * UGameInstance::Shutdown, the only caller of SubsystemCollection.Deinitialize
-	 * (GameInstance.cpp:167). The components therefore survive into the engine's
-	 * own ValidateComponentsRegistration (World.cpp:6496) and trip its ensure
+	 * (GNAudioDirector.cpp:3219/:3229; meta path :2253/:2259). Before this
+	 * handler the ring was swept only in Deinitialize — which a LEVEL TRAVEL
+	 * never runs: UEngine::LoadMap tears the world down (UnrealEngine.cpp:15674)
+	 * without calling UGameInstance::Shutdown, the only caller of
+	 * SubsystemCollection.Deinitialize (GameInstance.cpp:167). The components
+	 * would otherwise survive into the engine's own
+	 * ValidateComponentsRegistration (World.cpp:6496) and trip its ensure
 	 * (World.cpp:6277) on every park teardown (_staging/w92_runB.log:2314).
 	 * Destroying them from this broadcast is timely as well as safe: it is the
 	 * FIRST thing CleanupWorldInternal does (World.cpp:6326), and DestroyComponent
@@ -1736,8 +1741,8 @@ private:
 	 * The carousel's own voice (w20): one source, never a ring slot and never a
 	 * bed channel. See PlayCarouselCue for why it cannot share either — the ring
 	 * steals its oldest slot under load and both existing routes are dry 2D.
-	 * Reset by SyncMixWorld on level travel and destroyed by Deinitialize, like
-	 * every other voice in this class.
+	 * Reset by SyncMixWorld on level travel and destroyed by Deinitialize and
+	 * HandleWorldCleanup, like every other voice in this class.
 	 */
 	UPROPERTY(Transient)
 	FGNDirectorVoice CarouselVoice;

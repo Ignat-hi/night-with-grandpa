@@ -14,6 +14,8 @@
 #include "GNCutsceneEndpoint.h"
 #include "GNHudWidget.h"
 #include "GNLoadingScreen.h"
+#include "GNGameUserSettings.h"
+#include "GNDifficultyProfile.h"
 #include "Kismet/GameplayStatics.h"
 #include "NavigationSystem.h"
 #include "Camera/PlayerCameraManager.h"
@@ -687,6 +689,19 @@ AActor* AGrandpaNightGameMode::ChoosePlayerStart_Implementation(AController* Pla
 	return Best;
 }
 
+float AGrandpaNightGameMode::ResolveRainMaskingFactor(
+	const UGNGameUserSettings* Settings, float Fallback)
+{
+	// No settings object — commandlet, dedicated server, headless fixture:
+	// keep the GameMode's authored fallback (0.75, Normal's column). With
+	// settings, the persisted difficulty selection owns the number.
+	if (Settings == nullptr)
+	{
+		return Fallback;
+	}
+	return UGNDifficultyProfile::GetPresetRef(Settings->GetDifficultyPreset()).RainMaskingFactor;
+}
+
 void AGrandpaNightGameMode::BeginPlay()
 {
 	Super::BeginPlay();
@@ -694,12 +709,15 @@ void AGrandpaNightGameMode::BeginPlay()
 	PlayerCharacter = Cast<AGNCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
 	SpawnThreat();
 
-	// The DEFEND lane's one pushed value: rain masking. Pushed rather than
-	// polled, so a difficulty preset that rewrites the property takes effect
-	// through the same one assignment instead of two owners of one number.
+	// The DEFEND lane's one pushed value: rain masking. The difficulty preset
+	// owns the number when a settings object exists; RainMaskingFactor is the
+	// no-settings fallback. Pushed rather than polled, so a preset change takes
+	// effect through the same one assignment instead of two owners of one
+	// number.
 	if (PlayerCharacter)
 	{
-		PlayerCharacter->SetRainMaskingFactor(RainMaskingFactor);
+		PlayerCharacter->SetRainMaskingFactor(
+			ResolveRainMaskingFactor(UGNGameUserSettings::GetGNSettings(), RainMaskingFactor));
 	}
 
 	// The photo harness, immediately after the threat exists and before the menu

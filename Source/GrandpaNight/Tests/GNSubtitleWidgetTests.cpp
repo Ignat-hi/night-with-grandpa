@@ -53,6 +53,10 @@
 #include "Misc/AutomationTest.h"
 // GConfig lives on FConfigCacheIni; CoreMinimal only forward-declares it.
 #include "Misc/ConfigCacheIni.h"
+// The byte-level ini guard below: IFileManager::Delete and FFileHelper I/O.
+#include "HAL/FileManager.h" // IFileManager::Delete (byte-level ini guard)
+#include "Misc/FileHelper.h" // FFileHelper::LoadFileToString / SaveStringToFile
+#include "Misc/Paths.h"      // FPaths::ProjectSavedDir
 // GetTransientPackage() returns UPackage*, which the NewObject overloads take as
 // UObject*: the derived-to-base conversion needs the complete type.
 #include "UObject/Package.h"
@@ -89,6 +93,57 @@ namespace GNSubtitleWidgetTestPrivate
 		const UGNGameUserSettings* const Settings = UGNGameUserSettings::GetGNSettings();
 		return (Settings != nullptr) ? Settings->GetSubtitleScaleMultiplier() : 1.0f;
 	}
+
+	/**
+	 * SetLanguage persists to Saved/GNVoice.ini. A test that calls it without
+	 * this guard silently overwrites the developer's saved language preference,
+	 * which is the kind of test that only surfaces weeks later as "why is my
+	 * game in English again".
+	 *
+	 * Adapted from GNSubtitleTests.cpp FScopedSavedLanguage (w24 voice-persist
+	 * receipt §6 residual 2). ⛔ RESTORE IS BYTE-LEVEL ON PURPOSE: the GConfig
+	 * route cannot restore unconditionally. `FConfigCacheIni::Find` marks a file
+	 * it adds from disk `NoSave = true` (engine ConfigCacheIni.cpp:4452) and
+	 * `SaveBranch` refuses to write NoSave branches (:1343-1346), so `SetString`
+	 * + `Flush` is a silent no-op whenever the cached branch is the one Find
+	 * created — a restore that runs without a product write in between restores
+	 * nothing. It happens to work after a SetLanguage call today only because
+	 * the product's write installs a saveable branch first (GConfig->SetFile,
+	 * see GNVoiceSubsystem.cpp SetLanguage) — this guard must not depend on
+	 * that. Raw bytes restore exactly, and deleting restores a first-run state.
+	 */
+	struct FScopedSavedLanguage
+	{
+		FScopedSavedLanguage()
+			: IniPath(FPaths::ProjectSavedDir() / TEXT("GNVoice.ini"))
+		{
+			// Raw file state, NOT the cached value: the cache is exactly what
+			// cannot be trusted to write back (see the comment above).
+			bHadFile = FFileHelper::LoadFileToString(SavedContents, *IniPath);
+		}
+
+		~FScopedSavedLanguage()
+		{
+			if (bHadFile)
+			{
+				FFileHelper::SaveStringToFile(SavedContents, *IniPath);
+			}
+			else
+			{
+				IFileManager::Get().Delete(*IniPath, /*RequireExists*/ false, /*EvenReadOnly*/ true, /*Quiet*/ true);
+			}
+			// Leave no branch behind: the next GetString must answer from disk,
+			// not from a cache entry this process installed. Both keys, because
+			// Find() may have cached the file under the normalized path while
+			// the writer installs it under the raw one.
+			GConfig->UnloadFile(IniPath);
+			GConfig->UnloadFile(FConfigCacheIni::NormalizeConfigIniPath(IniPath));
+		}
+
+		FString IniPath;
+		FString SavedContents;
+		bool bHadFile = false;
+	};
 }
 
 // =========================================================================
@@ -206,12 +261,13 @@ bool FGNSubtitleWidgetSeamTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// SetLanguage persists to Saved/GNVoice.ini. Restore it, the same guard
-	// GNSubtitleTests.cpp:264-300 uses, or a test run silently flips the
-	// developer's saved language preference.
-	const FString IniPath = FPaths::ProjectSavedDir() / TEXT("GNVoice.ini");
-	FString Saved;
-	const bool bHadValue = GConfig->GetString(TEXT("Audio"), TEXT("Language"), Saved, IniPath);
+	// SetLanguage persists to Saved/GNVoice.ini. Restore it byte-exactly, the
+	// same durable guard GNSubtitleTests.cpp FScopedSavedLanguage uses (w24
+	// voice-persist receipt §6 residual 2), or a test run silently flips the
+	// developer's saved language preference. A GConfig SetString/Flush restore
+	// is a silent no-op on a Find-created NoSave branch whenever no product
+	// write replaces that branch first — see the guard's comment above.
+	FScopedSavedLanguage RestoreIni;
 
 	Subsystem->SetLanguage(EGNAudioLanguage::English);
 	TestEqual(TEXT("the stored language is English"), LangName(Subsystem->GetLanguage()),
@@ -224,16 +280,6 @@ bool FGNSubtitleWidgetSeamTest::RunTest(const FString& Parameters)
 	// THIS test asserts is the seam BELOW the widget: the subsystem stores the
 	// language the widget reads. The widget-side poll is proven only in PIE —
 	// see the heading comment and the wave receipt.
-
-	if (bHadValue)
-	{
-		GConfig->SetString(TEXT("Audio"), TEXT("Language"), *Saved, IniPath);
-	}
-	else
-	{
-		GConfig->RemoveKey(TEXT("Audio"), TEXT("Language"), IniPath);
-	}
-	GConfig->Flush(false, IniPath);
 	return true;
 }
 

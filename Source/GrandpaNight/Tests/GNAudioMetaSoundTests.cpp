@@ -521,10 +521,10 @@ bool FGNMetaSoundFootstepParameterMappingTest::RunTest(const FString& Parameters
 	// --- the puddle substitution -------------------------------------------
 	//
 	// The caller may pass the RAW context surface (Gravel here); a puddle step
-	// must still tell the graph WetConcrete, because no StandingWater set exists
-	// and PlaySurfaceStep's wet transform plays the concrete pool
-	// (MANIFEST.md §7). PlaySurfaceStep passes its already-substituted surface,
-	// so this is idempotent at the real call site.
+	// must still tell the graph WetConcrete, because no StandingWater surface is
+	// wired (no EGNSurface enumerator or GClipTable row) and PlaySurfaceStep's
+	// wet transform plays the concrete pool. PlaySurfaceStep passes its
+	// already-substituted surface, so this is idempotent at the real call site.
 	FGNStepContext Puddle;
 	Puddle.bInPuddle = true;
 	Puddle.PuddleStrength = 1.0f;

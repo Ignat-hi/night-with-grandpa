@@ -29,6 +29,7 @@ class UGNAudioDirector;
 class AGNCutsceneEndpoint;
 class UGNHudWidget;
 class UGNLoadingScreen;
+class UGNGameUserSettings;
 
 /**
  * Where the night has got to.
@@ -219,20 +220,32 @@ public:
 	// ======================================================================
 	// DEFEND - rain masking and the hidden-breath loudness.
 	//
-	// RAIN MASKING HAS ONE OWNER AND IT IS THIS CLASS. A future difficulty
-	// preset writes RainMaskingFactor; the character is a neutral receiver
-	// (its own default is 1.0) and the value is pushed at night start. The
-	// alternatives were rejected in design_defend.md §4.3: reading the audio
-	// bed's clip name couples a gameplay number to an asset id, a CVar would
-	// be a second owner, and an occlusion model in the character would be a
-	// second hearing model.
+	// RAIN MASKING'S VALUE IS OWNED BY THE DIFFICULTY PRESET (w25). At night
+	// start BeginPlay pushes ResolveRainMaskingFactor(GetGNSettings(),
+	// RainMaskingFactor) to the character, which is a neutral receiver (its
+	// own default is 1.0). The RainMaskingFactor UPROPERTY below is the
+	// fallback only when no settings object exists (commandlet, headless
+	// fixture); with settings it is the persisted preset's RainMaskingFactor.
+	// The alternatives were rejected in design_defend.md §4.3: reading the
+	// audio bed's clip name couples a gameplay number to an asset id, a CVar
+	// would be a second owner, and an occlusion model in the character would
+	// be a second hearing model.
 	// ======================================================================
 
-	/** Multiplier applied to every footstep and landing the player emits.
-	 *  0.75 = the Normal column of DIFFICULTY_MODEL.md:221; the other presets
-	 *  there are 0.60 / 0.85 / 0.95. */
+	/** Fallback multiplier applied to every footstep and landing the player
+	 *  emits, used only when no UGNGameUserSettings object exists. When
+	 *  settings exist, the persisted difficulty preset owns the number:
+	 *  Easy 0.60 / Normal 0.75 / Horror 0.85 / Nightmare 0.95
+	 *  (GNDifficultyProfile.cpp; DIFFICULTY_MODEL.md:221). The 0.75 default
+	 *  here is the Normal column. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Defend")
 	float RainMaskingFactor = 0.75f;
+
+	/** The rain-masking multiplier BeginPlay pushes at night start: the
+	 *  preset's RainMaskingFactor when Settings exists, else Fallback (the
+	 *  RainMaskingFactor UPROPERTY above). Pure and public so a test can pin
+	 *  the wiring without a world. */
+	static float ResolveRainMaskingFactor(const UGNGameUserSettings* Settings, float Fallback);
 
 	/** The emitted loudness at which GDD.md:92's «слышно Деду, если тот в 3 м»
 	 *  is true: HideBreathAudibleCm / the LIVE threat's HearingRange
@@ -721,7 +734,7 @@ protected:
 	/**
 	 * Render opacity of the night clock. 0.5 is the Phase 1 value: UI_SPEC.md
 	 * §3.2 rules that in `L_ParkNight` the clock is atmosphere, not a countdown
-	 * the player is being timed against (GDD.md:43 — Phase 1 is "any time").
+	 * the player is being timed against (GDD.md:93 — Phase 1 is "any time").
 	 * A property here rather than a branch on the level's name inside the
 	 * widget, which the spec forbids.
 	 *
@@ -729,7 +742,7 @@ protected:
 	 * RATHER THAN PAPERED OVER (RV16-F11). UI_SPEC.md:126 says the per-level
 	 * value is "set by the level Blueprint, not a hardcoded branch"; what ships
 	 * is ONE GameMode-wide value applied to every map by EnsureHudWidget
-	 * (GrandpaNightGameMode.cpp:3140). So L_FactoryNight's Phase 2 clock would
+	 * (GrandpaNightGameMode.cpp:3436). So L_FactoryNight's Phase 2 clock would
 	 * still render at 50 %, and there is no data path to change it per level
 	 * without a GameMode subclass or a level-placed override actor — neither of
 	 * which exists today. This is a Phase 2 item, not a defect at the shipped

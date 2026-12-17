@@ -1,5 +1,21 @@
 # BUILD REPORT — NightWithGrandpa (UE **5.8.3** historical · **5.9** at HEAD since `ce1fa9e`)
 
+> ## SESSION RECORD OF 2026-12-17 (w25 wave folded) — ⛔ **CURRENT: supersedes the w24 block below on status and on every count. The w24/w21/w18 blocks are kept in full as the state they described.**
+>
+> **Gate (certified, `docs/ROADMAP.md:3-15`; `_staging/roadmap/w25/w25_gate_receipt.md`):** lint PASS 0/77; Editor build `Result: Succeeded` (UBA 253.04 s); `-nullrhi` **407 / 406 / 1**, RHI **414 / 413 / 1**, both MISSING 0, one by-design red each; roster **+2 / 0** (`GrandpaNight.Difficulty.RainMaskingFactorWiring`, `NightWithGrandpa.Menu.Widget.DifficultyPersistsAndDraws`, green in both populations, each sabotage-proven red; three sabotage arms 407/405/2 each, restored byte-identical).
+>
+> **Delivered:** difficulty selection row (`EGNSettingKind::Difficulty` after `SubtitleScale`, ordinal 18; EN «Difficulty» / RU «Сложность»; options Easy / Normal (the shipped night) / Horror / Nightmare; the RHI render `Saved/shots/gn_settings_full.png` shows it) + rain-masking wiring (`ResolveRainMaskingFactor`, `GrandpaNightGameMode.cpp:692-704`, 0.75 fallback with null settings); GAP-13 D2 residual (`DestroyIfInWorld(CarouselVoice);`, `GNAudioDirector.cpp:801`); Q8/HUD-clock/D2 comment sweep; byte-level `FScopedSavedLanguage` test guards (`GNNarrativeTests.cpp`, `GNSubtitleWidgetTests.cpp`); 21 stale docs claims applied (AGENTS A1-A7, README R1-R11, BUILD_REPORT B1-B3); GAP-18 provenance tooling (`_staging/roadmap/render_provenance.py`, `scripts/check_render_provenance.py`, 246 legacy waivers, 26 unit tests OK); GAP-17 native-`Read` verdicts (Tower/Home AFTER PASS; Factory floor flat grey FAIL; w20 attribution unsupported).
+>
+> **History:** w24 405/404/1 and 412/411/1 (+1 `GrandpaNight.Voice.LanguagePersistsToAnIniFile`); w23 404/403/1 and 411/410/1 (+3 `NightWithGrandpa.Cutscene.PlayAnim*`); w22 401/400/1 and 408/407/1 (+5); w21 396/395/1 and 403/402/1 (+5 `GrandpaNight.MetaSound.*`).
+
+> ## SESSION RECORD OF 2026-12-16 (w24 wave folded — commit `9c01e6f`) — **History (superseded 2026-12-17 by the w25 block above): it superseded the w21 block below on status and on every count. The w21/w18 blocks are kept in full, untouched, as the state they described.**
+>
+> **Gate (certified, `docs/ROADMAP.md:3-15`; `_staging/roadmap/w24/w24_gate_receipt.md`):** lint PASS 0/77; Editor build `Result: Succeeded` (UBA 114.89 s); `-nullrhi` **405 / 404 / 1**, RHI **412 / 411 / 1**, both MISSING 0, one by-design red each; roster **+1 / 0** (`GrandpaNight.Voice.LanguagePersistsToAnIniFile`, green in both populations, sabotage-proven red at `GNSubtitleTests.cpp:1166`; sabotage arm 405/403/2).
+>
+> **Delivered:** RU/EN voice-language persistence fix — `SetLanguage` creates `Saved/GNVoice.ini` via `GConfig->SetFile` + `SetString` + `Flush` (`Source/GrandpaNight/GNVoiceSubsystem.cpp:322-359`, +1 test; `_staging/roadmap/w24/w24_voice_persist_receipt.md`); GAP-3 sweep — 200 scripts retargeted to `E:\fortnite\UE_5.9`, 30 kept, 0 unresolved (`_staging/roadmap/w24/w24_gap3_receipt.md`); GAP-19 attempt 11 executed and **NOT certified** — PASS 5 / FAIL 1 / VOID 5 (`_staging/roadmap/w24/w24_gap19_receipt.md`).
+>
+> **History:** w23 404/403/1 and 411/410/1 (+3 `NightWithGrandpa.Cutscene.PlayAnim*`, `_staging/roadmap/w23/w23_editor_receipt.md`, `w23_handler_receipt.md`); w22 401/400/1 and 408/407/1 (+5); w21 396/395/1 and 403/402/1 (+5 `GrandpaNight.MetaSound.*`).
+
 > ## SESSION RECORD OF 2026-12-10 (w21 MetaSound wiring wave) — ⛔ **CURRENT: supersedes the w18 block below on status and on every count. The w18 block is kept in full, untouched, as the state it described.**
 >
 > **Nature of this pass.** Orchestrator fold of the w21 wave; every number below was produced by
@@ -32,7 +48,7 @@
 >   extra reds were test-side preconditions, fixed in the tests (fallback-forcing; explicit
 >   `Stop()` because the null audio device never advances a MetaSound clock).
 >
-> ### Post-review re-gate (CURRENT — 5 tests)
+> ### Post-review re-gate (w21 history — 5 tests)
 > The w21-review pass found 7 findings (a stale `PlaySurfaceStep` comment saying the branch is
 > dead; the `DefaultGame.ini:144-146` pointer regressed in six docs; no positive-path test;
 > stale config/test comments; a sabotage recipe that could not bite; a line count). All 7 were
@@ -41,7 +57,7 @@
 >   LTCG link, 763 s; the first attempt `_staging/w21fix_build.log` failed because bash ate the
 >   backslashes in the `-Project=` path, giving `E:GNightNightWithGrandpa.uproject` — UBT
 >   flagged it itself: "looks mangled by the shell").
-> - **Suite `-nullrhi`** **396 / 395 / 1, MISSING 0** — runner `_staging/w21fix2_suite_nullrhi.log:10-13`;
+> - **Suite `-nullrhi`** **396 / 395 / 1, MISSING 0** — runner `_staging/w21fix2_suite_nullrhi.log:10-13`; *(w21 gate; current counts: 407/406/1 and 414/413/1 — see the 2026-12-17 block above.)*
 >   copy `_staging/testrun_w21fix2_nullrhi.log.copy` banner `:2830`, only red `:6197`. **RHI**
 >   **403 / 402 / 1, MISSING 0** — runner `_staging/w21fix2_suite_rhi.log:10-13`; copy banner
 >   `:3590`, only red `:6975`. Roster vs w19: **+5 / 0**, exactly the five
@@ -76,7 +92,7 @@
 >
 > ---
 >
-> ## SESSION RECORD OF 2026-12-09 (w18 wave · release · merged build+suite; W19 open) — **History: superseded on status and counts by the 2026-12-10 w21 block above.** It supersedes the W17 block below on status and on every count; the W17 block is kept in full, untouched, as the state it described.
+> ## SESSION RECORD OF 2026-12-09 (w18 wave · release · merged build+suite; W19 open) — **History: superseded on status and counts by the 2026-12-16 w24 block above (and `docs/ROADMAP.md:3-20`); the 2026-12-10 w21 block between them is itself history.** It supersedes the W17 block below on status and on every count; the W17 block is kept in full, untouched, as the state it described.
 >
 > **Nature of this pass.** Docs lane `docs-build-report`: read-only except this file and its own
 > receipt (`_staging/roadmap/w19_build_report_receipt.md`). No compiler, no UBT, no editor and no

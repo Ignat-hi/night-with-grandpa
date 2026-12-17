@@ -1096,4 +1096,60 @@ bool FGNDifficultySelectionPersists::RunTest(const FString& Parameters)
 	return true;
 }
 
+/**
+ * THE RAIN-MASKING WIRING: the persisted preset owns the number BeginPlay pushes.
+ *
+ * AGrandpaNightGameMode::ResolveRainMaskingFactor is the pure seam BeginPlay
+ * feeds to AGNCharacter::SetRainMaskingFactor. With a settings object it
+ * returns the selected preset's RainMaskingFactor (0.60 / 0.75 / 0.85 / 0.95);
+ * with nullptr it returns the GameMode's RainMaskingFactor fallback unchanged.
+ * The test needs no world and no live settings file: GetGNSettings() is not
+ * called here, only the pure seam with an explicit pointer (the same reason
+ * the selection test above leaves the no-argument overload uninvoked).
+ *
+ * SABOTAGE: in ResolveRainMaskingFactor, return `Fallback` unconditionally —
+ * expect the Easy/Horror/Nightmare rows red. Second: ignore Settings and
+ * return the Normal preset — expect Easy, Horror and Nightmare red.
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNRainMaskingFactorWiring,
+	"GrandpaNight.Difficulty.RainMaskingFactorWiring", GNDifficultyTestPrivate::TestFlags)
+
+bool FGNRainMaskingFactorWiring::RunTest(const FString& Parameters)
+{
+	using namespace GNDifficultyTestPrivate;
+
+	const float Fallback = GetDefault<AGrandpaNightGameMode>()->RainMaskingFactor;
+	TestEqual(TEXT("the fallback equals Normal's rain column (0.75)"),
+		Fallback, UGNDifficultyProfile::GetPresetRef(EGNDifficulty::Normal).RainMaskingFactor);
+
+	TestEqual(TEXT("no settings object returns the GameMode fallback unchanged"),
+		AGrandpaNightGameMode::ResolveRainMaskingFactor(nullptr, Fallback), Fallback);
+
+	UGNGameUserSettings* const Settings = NewObject<UGNGameUserSettings>(GetTransientPackage());
+	if (!TestNotNull(TEXT("a settings object can be constructed"), Settings))
+	{
+		return false;
+	}
+
+	for (const EGNDifficulty Difficulty : AllDifficulties)
+	{
+		Settings->SetDifficultyPreset(Difficulty);
+		const FGNDifficultyPreset& Preset = UGNDifficultyProfile::GetPresetRef(Difficulty);
+		TestEqual(
+			*FString::Printf(TEXT("%s resolves to the preset's RainMaskingFactor"),
+				*UGNDifficultyProfile::GetPresetId(Difficulty).ToString()),
+			AGrandpaNightGameMode::ResolveRainMaskingFactor(Settings, Fallback),
+			Preset.RainMaskingFactor);
+	}
+
+	// A deliberately different fallback proves the preset wins when settings
+	// exist — the fallback is only for the null-settings branch.
+	Settings->SetDifficultyPreset(EGNDifficulty::Nightmare);
+	TestEqual(TEXT("with settings the preset wins over a different fallback"),
+		AGrandpaNightGameMode::ResolveRainMaskingFactor(Settings, 0.10f),
+		UGNDifficultyProfile::GetPresetRef(EGNDifficulty::Nightmare).RainMaskingFactor);
+
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

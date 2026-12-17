@@ -52,6 +52,7 @@
 #include "EngineUtils.h" // TActorRange in the fixture's teardown
 #include "EnhancedActionKeyMapping.h"
 #include "GNVoiceSubsystem.h"
+#include "HAL/FileManager.h" // IFileManager::Delete (byte-level ini guard)
 #include "InputAction.h"
 #include "InputCoreTypes.h"
 #include "InputMappingContext.h"
@@ -256,28 +257,52 @@ namespace GNNarrativeTestPrivate
 
 	/**
 	 * The language preference, saved and restored around a test that calls
-	 * SetLanguage. Copied from GNSubtitleTests.cpp:269-295 — SetLanguage persists
-	 * to GNVoice.ini, and a test that leaves the game in English changes what
-	 * the NEXT full run ships.
+	 * SetLanguage (it persists to Saved/GNVoice.ini). A test that leaves the
+	 * game in English changes what the NEXT full run ships.
+	 *
+	 * Adapted from GNSubtitleTests.cpp FScopedSavedLanguage (w24 voice-persist
+	 * receipt §6 residual 1). ⛔ RESTORE IS BYTE-LEVEL ON PURPOSE: the GConfig
+	 * route cannot restore unconditionally. `FConfigCacheIni::Find` marks a file
+	 * it adds from disk `NoSave = true` (engine ConfigCacheIni.cpp:4452) and
+	 * `SaveBranch` refuses to write NoSave branches (:1343-1346), so `SetString`
+	 * + `Flush` is a silent no-op whenever the cached branch is the one Find
+	 * created — a restore that runs without a product write in between restores
+	 * nothing. It happens to work after a SetLanguage call today only because
+	 * the product's write installs a saveable branch first (GConfig->SetFile,
+	 * see GNVoiceSubsystem.cpp SetLanguage) — this guard must not depend on
+	 * that. Raw bytes restore exactly, and deleting restores a first-run state.
 	 */
 	struct FScopedSavedLanguage
 	{
 		FScopedSavedLanguage()
 			: IniPath(FPaths::ProjectSavedDir() / TEXT("GNVoice.ini"))
 		{
-			bHadValue = GConfig->GetString(TEXT("Audio"), TEXT("Language"), Saved, IniPath);
+			// Raw file state, NOT the cached value: the cache is exactly what
+			// cannot be trusted to write back (see the comment above).
+			bHadFile = FFileHelper::LoadFileToString(SavedContents, *IniPath);
 		}
 
 		~FScopedSavedLanguage()
 		{
-			const FString ValueToRestore = bHadValue ? Saved : FString(TEXT("ru"));
-			GConfig->SetString(TEXT("Audio"), TEXT("Language"), *ValueToRestore, IniPath);
-			GConfig->Flush(false, IniPath);
+			if (bHadFile)
+			{
+				FFileHelper::SaveStringToFile(SavedContents, *IniPath);
+			}
+			else
+			{
+				IFileManager::Get().Delete(*IniPath, /*RequireExists*/ false, /*EvenReadOnly*/ true, /*Quiet*/ true);
+			}
+			// Leave no branch behind: the next GetString must answer from disk,
+			// not from a cache entry this process installed. Both keys, because
+			// Find() may have cached the file under the normalized path while
+			// the writer installs it under the raw one.
+			GConfig->UnloadFile(IniPath);
+			GConfig->UnloadFile(FConfigCacheIni::NormalizeConfigIniPath(IniPath));
 		}
 
 		FString IniPath;
-		FString Saved;
-		bool bHadValue = false;
+		FString SavedContents;
+		bool bHadFile = false;
 	};
 
 	/** One row of subtitles.json, read without the production parser. */

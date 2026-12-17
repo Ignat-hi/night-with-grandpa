@@ -4,9 +4,11 @@
 // design in _staging/roadmap/w20_d2_prep.md:
 //
 //   Every pooled UAudioComponent is created with the WORLD as its outer
-//   (GNAudioDirector.cpp:2213) and registered into that world without an owning
-//   actor (:2223). The ring is swept only in Deinitialize, and a LEVEL TRAVEL
-//   never runs Deinitialize: UEngine::LoadMap tears the world down
+//   (GNAudioDirector.cpp:3219, RegisterComponentWithWorld at :3229; the
+//   MetaSound path at :2253/:2259) and registered into that world without an
+//   owning actor. Before HandleWorldCleanup the voices were swept only in
+//   Deinitialize, and a LEVEL TRAVEL never runs Deinitialize: UEngine::LoadMap
+//   tears the world down
 //   (UnrealEngine.cpp:15674) without calling UGameInstance::Shutdown, the only
 //   caller of SubsystemCollection.Deinitialize (GameInstance.cpp:167). The
 //   components therefore survive into the engine's own
@@ -14,13 +16,16 @@
 //   (World.cpp:6277) on every L_ParkNight teardown. Measured in the shipped
 //   build: _staging/w92_runB.log:2314 lists ten such components.
 //
-// WHAT THIS TEST PROVES. After FWorldDelegates::OnWorldCleanup broadcasts for
+// WHAT THIS TEST PROVES. The pool is built through the real entry points of
+// both voice kinds on the world-outered path: PlayOneShot (the one-shot ring)
+// and PlayCarouselCue (the single CarouselVoice, GNAudioDirector.h:1748, which
+// is NOT in OneShots). After FWorldDelegates::OnWorldCleanup broadcasts for
 // the world a pool was built in, no pooled component outered to that world is
 // still REGISTERED — the half of the engine validator's predicate
 // (IsRegistered() && IsRenderStateCreated(), World.cpp:6256) that this defect
 // actually leaves set, and the half DestroyComponent clears synchronously — and
 // the director still serves a voice afterwards (the pool rebuilds lazily,
-// GNAudioDirector.cpp:2211-2224). In a rendering process the render-state half
+// GNAudioDirector.cpp:3217-3230). In a rendering process the render-state half
 // is asserted as well, because that is the only population where the engine
 // creates it.
 //
@@ -133,7 +138,7 @@ namespace GNAudioWorldCleanupTestPrivate
 			GameInstance->InitializeStandalone(TEXT("GNAudioWorldCleanupTestWorld"));
 			World = GameInstance->GetWorld();
 
-			// ResolveWorld() forwards to exactly this (GNAudioDirector.cpp:3060-3070),
+			// ResolveWorld() forwards to exactly this (GNAudioDirector.cpp:4066-4076),
 			// so a null here means every Play* entry point will return false for
 			// a reason that has nothing to do with the director.
 			if (!Test.TestNotNull(TEXT("InitializeStandalone produced a world"), World))
@@ -240,9 +245,10 @@ bool FGNAudioPoolDoesNotSurviveWorldCleanupTest::RunTest(const FString& Paramete
 	// Three plays on three distinct generated-lane ids (the registry ids the
 	// sibling inventory test lists at GNAudioDirectorTests.cpp:576-615). On a
 	// live audio device this fills three ring slots; with a null device
-	// IsPlaying() is false and AcquireOneShotVoice (GNAudioDirector.cpp:2039)
-	// reuses one slot. The premise below therefore demands AT LEAST ONE
-	// component, not exactly three — the defect is about a component existing in
+	// IsPlaying() is false and AcquireOneShotVoice (GNAudioDirector.cpp:3045)
+	// reuses one slot. PlayCarouselCue below creates one more component on
+	// CarouselVoice. The premise below therefore demands AT LEAST ONE
+	// component, not one per play — the defect is about a component existing in
 	// a world, not about how many slots the mixer happened to keep busy.
 	const TCHAR* const ClipIds[] =
 	{
@@ -258,6 +264,18 @@ bool FGNAudioPoolDoesNotSurviveWorldCleanupTest::RunTest(const FString& Paramete
 		{
 			return false;
 		}
+	}
+
+	// A carousel cue lives on its own FGNDirectorVoice (CarouselVoice,
+	// GNAudioDirector.h:1748), created lazily by StartClipOnVoice on the same
+	// world-outered path (:3219). It is NOT in OneShots, and HandleWorldCleanup
+	// must sweep it too (sabotage: delete the DestroyIfInWorld(CarouselVoice)
+	// line -> this test's decisive count becomes 1).
+	if (!TestTrue(
+		TEXT("premise: PlayCarouselCue('Carousel_SpinUp') starts the carousel voice"),
+		Director->PlayCarouselCue(FName(TEXT("Carousel_SpinUp")), FVector(1200.0, -800.0, 150.0))))
+	{
+		return false;
 	}
 
 	TArray<TWeakObjectPtr<UAudioComponent>> Pooled;
@@ -356,7 +374,7 @@ bool FGNAudioPoolDoesNotSurviveWorldCleanupTest::RunTest(const FString& Paramete
 	// --- 4. The director still serves a voice afterwards ------------------
 	//
 	// The fix destroys the ring rather than disabling it; the next play must
-	// rebuild a component lazily (StartClipOnVoice, GNAudioDirector.cpp:2211-2224).
+	// rebuild a component lazily (StartClipOnVoice, GNAudioDirector.cpp:3217-3230).
 	// Counted as a delta so a bed the engine happens to start between statements
 	// cannot make the check pass or fail on its own.
 	const int32 RegisteredAfterCleanup = CountRegisteredOuteredTo(TestWorld.World);

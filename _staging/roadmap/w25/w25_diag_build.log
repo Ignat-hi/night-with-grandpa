@@ -1,0 +1,47 @@
+WARNING: -SkipLint is an EMERGENCY bypass; this build is NOT lint-gated.
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" GrandpaNightEditor Win64 Development -Project=E:\GNight\NightWithGrandpa.uproject -WaitMutex -2022
+Log file: C:\Users\Ignat\AppData\Local\UnrealBuildTool\Log.txt
+Determining max actions to execute in parallel (12 physical cores, 20 logical cores)
+  Executing up to 12 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build (E:\GNight).
+UbaServer - Listening on 0.0.0.0:1345
+Warning: Plugin 'Fab' does not list plugin 'ToolsetRegistry' as a dependency, but module 'FabToolset' depends on module 'ToolsetRegistry'.
+Building GrandpaNightEditor...
+===== Toolchain Information =====
+Using ISPC compiler (E:\fortnite\UE_5.9\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 2022 14.44.35230 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+[Adaptive Build] Excluded from GrandpaNight unity file: GNAudioDirector.cpp, GNHudWidget.cpp, GNMenuSystem.cpp, GNMenuWidget.cpp, GrandpaNightGameMode.cpp, GNAudioMetaSoundTests.cpp, GNAudioWorldCleanupTests.cpp, GNDifficultyTests.cpp, GNMenuWidgetTests.cpp, GNNarrativeTests.cpp, GNSubtitleWidgetTests.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 4 action(s)
+  CPU 12 physical cores, 20 logical cores
+  Memory 31.74 GB physical, 37.22 GB/47.37 GB committed
+  UBA Storage capacity 40 GB
+[1/4] Compile [x64] GNMenuWidgetTests.cpp
+E:\GNight\Source\GrandpaNight\Tests\GNMenuWidgetTests.cpp(5835,23): error C2660: 'IFileManager::GetTimeStamp': function does not take 2 arguments
+		IFileManager::Get().GetTimeStamp(*Guard.SettingsIniPath, Stamp);
+		                    ^
+E:\fortnite\UE_5.9\Engine\Source\Runtime\Core\Public\HAL\FileManager.h(218,20): note: see declaration of 'IFileManager::GetTimeStamp'
+	virtual FDateTime GetTimeStamp( const TCHAR* Path ) = 0;
+	                  ^
+E:\GNight\Source\GrandpaNight\Tests\GNMenuWidgetTests.cpp(5835,23): note: while trying to match the argument list '(const FString::ElementType *, FDateTime)'
+		IFileManager::Get().GetTimeStamp(*Guard.SettingsIniPath, Stamp);
+		                    ^
+E:\GNight\Source\GrandpaNight\Tests\GNMenuWidgetTests.cpp(5836,3): error C4840: non-portable use of class 'FString' as an argument to a variadic function
+		UE_LOG(LogTemp, Display,
+		^
+E:\GNight\Source\GrandpaNight\Tests\GNMenuWidgetTests.cpp(5836,3): note: 'FString::FString' is non-trivial
+E:\fortnite\UE_5.9\Engine\Source\Runtime\Core\Public\Containers\UnrealString.h.inl(85,16): note: see declaration of 'FString::FString'
+	[[nodiscard]] UE_STRING_CLASS(UE_STRING_CLASS&&) = default;
+	              ^
+E:\GNight\Source\GrandpaNight\Tests\GNMenuWidgetTests.cpp(5836,3): note: the constructor and destructor will not be called; a bitwise copy of the class will be passed as the argument
+		UE_LOG(LogTemp, Display,
+		^
+E:\fortnite\UE_5.9\Engine\Source\Runtime\Core\Public\Containers\UnrealString.h.inl(58,7): note: see declaration of 'FString'
+class UE_STRING_CLASS
+      ^
+Total time in Unreal Build Accelerator local executor: 19.33 seconds
+
+Result: Failed (OtherCompilationError)
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 10.7kb

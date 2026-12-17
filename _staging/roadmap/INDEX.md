@@ -543,3 +543,23 @@ gate receipt and the ROADMAP fold both landed before this lane closed (ROADMAP b
 
 No receipt in w20–w24 closes the no-human-listen item (`UNVERIFIED`); the single by-design red is the
 same chase-geometry test in every population above.
+
+---
+
+## 7. w25 wave (2026-12-17) — measured from receipts and logs on disk
+
+Truth of record stays `docs/ROADMAP.md` (banner re-folded `2026-12-17 · w25 wave folded`).
+All w25 paths are `_staging/roadmap/w25/`.
+
+| Item | Receipt / artifact | Date | Status / outcome | Measured / quoted facts (with pointer) |
+|---|---|---|---|---|
+| w25 gate | `w25_gate_receipt.md`, `w25_merged_build3.log`, `w25_final_build.log`, `w25merged_suite_nullrhi_runner.log`, `w25merged_suite_rhi_runner.log` | 2026-12-17 | **GREEN** — lint PASS 0/77, build `Result: Succeeded`, suites **407/406/1** and **414/413/1** MISSING 0, roster +2/0; 3 sabotages each 407/405/2 restored byte-identical | banners `testrun_w25merged_nullrhi_nullrhi.log.copy:2833`, `testrun_w25merged_rhi_rhi.log.copy:3583`; reds `:6455`/`:7213`; final build `w25_final_build.log:191`, UBA 253.04 s `:188` |
+| w25 audio D2/Q8 | `w25_audio_d2q8_receipt.md` | 2026-12-17 | `DestroyIfInWorld(CarouselVoice);` at `GNAudioDirector.cpp:801`; Q8 + sibling comments fixed; `PlayCarouselCue` premise in `GNAudioWorldCleanupTests.cpp:275-276` | sabotage `testrun_w25sab1_nullrhi_nullrhi.log.copy:3694`/`:3698` |
+| w25 difficulty UI | `w25_difficulty_ui_receipt.md` | 2026-12-17 | `EGNSettingKind::Difficulty` (ordinal 18) row + `DifficultyPersistsAndDraws` test; gate-lane fix of the commandlet ini redirect recorded in the gate receipt | new test Success `:8606`/`:9391`; sabotage `testrun_w25sab2_nullrhi_nullrhi.log.copy:8599`/`:8604-8605` |
+| w25 HUD comments + rain masking | `w25_hud_comments_rain_receipt.md` | 2026-12-17 | 4 stale comment pointers fixed; `ResolveRainMaskingFactor` wired in `BeginPlay` + `RainMaskingFactorWiring` test | new test Success `:4835`/`:5589`; sabotage `testrun_w25sab3_nullrhi_nullrhi.log.copy:4832`/`:4834-4837` |
+| w25 language guards | `w25_lang_guards_receipt.md` | 2026-12-17 | byte-level `FScopedSavedLanguage` in `GNNarrativeTests.cpp` and `GNSubtitleWidgetTests.cpp` | 2 files, +96/−25 (git diff --stat) |
+| w25 docs stale apply | `w25_docs_stale_apply_receipt.md` | 2026-12-17 | 21/21 rows applied (AGENTS A1-A7, README R1-R11, BUILD_REPORT B1-B3); counts advanced to w25 in the fold | 0 DEVIATION / 0 NOT FOUND |
+| w25 GAP-18 tooling | `w25_gap18_tooling_receipt.md`, `w25/test_render_provenance.py` | 2026-12-17 | `render_provenance.py`, `scripts/check_render_provenance.py`, `w24/audits/gap18_legacy_waivers.json` (246 entries, `2361f65`) | `Ran 26 tests … OK`; real-repo probe `entries_loaded=246 violations=0` |
+| w25 GAP-17 verdicts | `w25_level_frames_verdicts.md` | 2026-12-17 | native-Read: Tower AFTER PASS, Home AFTER PASS, Factory LF1+AFTER FAIL (flat grey floor persists); w20 `affected_engine=6` attribution unsupported | six frames opened; patch stats §2 |
+
+The single by-design red is the same chase-geometry test in every population; no receipt closes the no-human-listen item.

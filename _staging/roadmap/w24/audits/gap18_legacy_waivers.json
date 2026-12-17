@@ -1,0 +1,1001 @@
+{
+  "schema": "render_provenance_waivers/1",
+  "bound_commit": "2361f65ced21db40365f414c3e5f6005357a2167",
+  "bound_commit_short": "2361f65",
+  "probe_date": "2026-10-06",
+  "generated_utc": "2026-12-16T21:10:57Z",
+  "source": "git -C E:/GNight ls-tree -r --name-only 2361f65ced21db40365f414c3e5f6005357a2167 | filter *.png (sorted)",
+  "probe_receipt": "Research/render_and_spawn_probe_2026-10-06.md:166-171 (246 tracked PNGs = 245 Research/evidence + 1 root antag.png)",
+  "note": "Legacy whitelist for GAP-18 (gap18_provenance.md section 6.4). The gate accepts a missing render_provenance/1 sidecar ONLY for a path listed here whose presence in the tree of bound_commit is verified by git. New frames outside this list fail. A present but invalid sidecar is never waived.",
+  "baseline": {
+    "tracked_pngs": 246,
+    "research_evidence": 245,
+    "root_antag_png": 1
+  },
+  "entries": [
+    {
+      "path": "Research/evidence/afterlight_gate_homedawn_02_close_texture.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/afterlight_gate_homedawn_04_exterior.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/afterlight_gate_towernight_02_close_texture.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/checkerboard_gone_close_texture.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/checkerboard_gone_exterior.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cloth_w10/ctl2_A_static.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cloth_w10/ctl2_B_static.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cloth_w10/ctl3_1_static.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cloth_w10/ctl3_2_static.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cloth_w10/ctl3_3_moved400.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cloth_w10/ctl3_4_movedback.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cloth_w10/ctrl_A1_static.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cloth_w10/ctrl_A2_static.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cloth_w10/ctrl_A3_moved50cm.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cloth_w10/ctrl_A4_moved150cm.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/CONTROL_captureTransform_levelviewport.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/L_FactoryNight_CS_02_Factory_cut_000.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/L_FactoryNight_CS_02_Factory_cut_067.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/L_HomeDawn_CS_03_Dawn_cut_000.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/L_HomeDawn_CS_03_Dawn_cut_067.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/L_ParkNight_CS_01_Gate_cut_000.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/L_ParkNight_CS_01_Gate_cut_069.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/after_w5/L_FactoryNight_CS_02_Factory_cut_025.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/after_w5/L_FactoryNight_CS_02_Factory_cut_026.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/after_w5/L_HomeDawn_CS_03_Dawn_cut_016.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/after_w5/L_HomeDawn_CS_03_Dawn_cut_020.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/after_w5/L_HomeDawn_CS_03_Dawn_cut_023.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/after_w5/L_HomeDawn_CS_03_Dawn_cut_025.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/after_w5/L_HomeDawn_CS_03_Dawn_cut_030.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/after_w5/L_HomeDawn_CS_03_Dawn_cut_031.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/after_w5/L_ParkNight_CS_01_Gate_cut_024.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/after_w5/L_ParkNight_CS_01_Gate_cut_025.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/committed_w5/CS_01_Gate_COMPOSED_cut_011.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/committed_w5/CS_01_Gate_COMPOSED_cut_020.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/committed_w5/CS_02_Factory_COMPOSED_cut_011.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/committed_w5/CS_02_Factory_COMPOSED_cut_018.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/committed_w5/CS_03_Dawn_COMPOSED_cut_000.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/committed_w5/CS_03_Dawn_COMPOSED_cut_008.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/committed_w5/FINDING_CS_03_Dawn_SHIPPED_wall_at_z160.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/committed_w5/FINDING_CS_03_Dawn_inside_the_flat_eye_height.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_camcut_pie/committed_w5/FINDING_CS_03_Dawn_standoff600_in_frustum_but_wall.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_frames/sheet1.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_frames/sheet2.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1300_y110.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1450_y-590.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1450_y-640.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1500_y-340.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1500_y-390.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1500_y-440.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1500_y-490.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1500_y-540.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1500_y-590.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1500_y-640.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y-290.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y-340.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y-390.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y-40.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y-440.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y-490.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y-540.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y-590.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y-640.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y10.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/cutscene_w10_vantage/x1550_y60.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/emissive_headroom_v43/head_x6_settle_shipped.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b02.00_a00.42_hi_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b02.00_a00.42_lo_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b02.00_a00.42_mid_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b02.00_a00.50_hi_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b02.00_a00.50_lo_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b02.00_a00.50_mid_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b03.00_a00.45_hi_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b03.00_a00.45_lo_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b03.00_a00.45_mid_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b04.00_a00.45_hi_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b04.00_a00.45_lo_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b04.00_a00.45_mid_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b08.00_a00.20_hi_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b08.00_a00.20_lo_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b08.00_a00.20_mid_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b08.00_a00.45_hi_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b08.00_a00.45_lo_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/breath_b08.00_a00.45_mid_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_em00.50_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_em00.75_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_em01.00_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_em01.50_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_em02.25_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_em03.00_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_em04.00_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_em05.00_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_em06.00_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_em08.00_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_emissive_ladder/ladder_subject_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_front70_GATERECT_739_426_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_front70_WHOLEHEAD_x2.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_iso_az000.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_iso_az315.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_ring_az000_r070.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_ring_az270_r070.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_scale_00000cd.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_scale_02000cd.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_scale_08000cd.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_series_BOTH_04.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_series_EYE_SCR_L_04.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_series_EYE_SCR_R_04.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_sweep_az000_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_sweep_az270.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_sweep_az270_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_sweep_az300_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_f1/f1_sweep_az315_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_g2/g2_emis_az000_head_x3.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_g2/g2_emis_az180_head_x3.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_g2/g2_emis_az195_head_x3.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_face_truth_g2/g2_emis_az270_head_x3.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/gate_eyerow_x10.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/gate_eyerow_x10_gain3.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/gate_head_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/gate_head_x6_gain3.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/gate_series_on_eye_patch_n01_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/gate_series_on_eye_patch_n13_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/gate_series_on_eye_patch_n24_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/gate_series_pair_patch_n01_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/gate_series_pair_patch_n13_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/gate_series_pair_patch_n24_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_e4_pie/pie_az000_face.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_core_patch_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_max_n20_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_max_n20_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_max_n24_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_max_n24_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_min_n01_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_min_n01_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_min_n02_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_min_n02_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_pair_patch_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_series/series_subject_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_base/timebase_core_patch_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_base/timebase_max_n20_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_base/timebase_max_n20_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_base/timebase_min_n02_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_base/timebase_min_n02_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_base/timebase_pair_patch_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_base/timebase_subject_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE/timelowE_core_patch_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE/timelowE_max_n24_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE/timelowE_max_n24_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE/timelowE_min_n00_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE/timelowE_min_n00_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE/timelowE_pair_patch_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE/timelowE_subject_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE2/timelowE2_core_patch_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE2/timelowE2_max_n19_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE2/timelowE2_max_n19_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE2/timelowE2_min_n01_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE2/timelowE2_min_n01_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE2/timelowE2_pair_patch_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE2/timelowE2_subject_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE3/timelowE3_core_patch_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE3/timelowE3_max_n19_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE3/timelowE3_max_n19_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE3/timelowE3_min_n01_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE3/timelowE3_min_n01_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE3/timelowE3_pair_patch_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE3/timelowE3_subject_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE4/timelowE4_core_patch_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE4/timelowE4_max_n23_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE4/timelowE4_max_n23_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE4/timelowE4_min_n00_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE4/timelowE4_min_n00_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE4/timelowE4_pair_patch_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE4/timelowE4_subject_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE5/timelowE5_core_patch_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE5/timelowE5_max_n09_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE5/timelowE5_max_n09_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE5/timelowE5_min_n23_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE5/timelowE5_min_n23_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE5/timelowE5_pair_patch_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE5/timelowE5_subject_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE6/timelowE6_core_patch_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE6/timelowE6_max_n25_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE6/timelowE6_max_n25_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE6/timelowE6_min_n10_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE6/timelowE6_min_n10_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE6/timelowE6_pair_patch_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE6/timelowE6_subject_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE7/timelowE7_core_patch_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE7/timelowE7_max_n03_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE7/timelowE7_max_n03_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE7/timelowE7_min_n27_core_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE7/timelowE7_min_n27_pair_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE7/timelowE7_pair_patch_x6.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_flicker_time_lowE7/timelowE7_subject_head_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_factorynight_01_wide_interior.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_factorynight_02_close_texture.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_factorynight_03_void_check.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_factorynight_04_exterior.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_homedawn_01_wide_interior.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_homedawn_02_close_texture.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_homedawn_03_void_check.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_homedawn_04_exterior.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_parknight_01_wide_interior.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_parknight_02_close_texture.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_parknight_03_void_check.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_parknight_04_exterior.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_towernight_01_wide_interior.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_towernight_02_close_texture.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_towernight_03_void_check.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_gate/gate_towernight_04_catwalk_void.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/eyes_rect_series_h1/h1_locate_dark.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/COMPARE_head_v43_vs_shipped.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/COMPARE_jaw_v43_vs_shipped.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/COMPARE_jsc_head_v43_vs_shipped.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/COMPARE_jsc_jaw_v43_vs_shipped.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/COMPARE_jsc_mask_v43_vs_shipped.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/COMPARE_mask_v43_vs_shipped.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/shipped_head_x5.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/shipped_jaw_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/shipped_jsc_head_x2.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/shipped_jsc_jaw_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/shipped_jsc_mask_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/shipped_mask_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/v43_head_x5.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/v43_jaw_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/v43_jsc_head_x2.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/v43_jsc_jaw_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/v43_jsc_mask_x4.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_v43/v43_mask_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_yaw_correction/COMPARE_az270_asauthored_vs_corrected_x3.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_yaw_correction/e4_facehunt_az270_head_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_yaw_correction/e4_facehunt_az270_head_x8_bright2.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_yaw_correction/pie_az000.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_yaw_correction/pie_az000_eyes_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_yaw_correction/pie_az090_eyes_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_yaw_correction/pie_az180_eyes_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/face_yaw_correction/pie_az270_eyes_x8.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/gate_homedawn_02_close_texture.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/gate_homedawn_04_exterior.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/gate_towernight_02_close_texture.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/gate_towernight_04_catwalk_void.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/gn_calib_screen.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/gn_menu_main.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/homedawn_walls_wetness_fixed.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/subtitles_while_voice_ONSCREEN.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "Research/evidence/subtitles_while_voice_ONSCREEN_second.png",
+      "reason": "pre-probe tracked PNG at probe baseline commit 2361f65 (predates the 2026-10-06 render_and_spawn_probe; no render_provenance/1 sidecar)"
+    },
+    {
+      "path": "antag.png",
+      "reason": "root character-reference image (not a rendered frame); present at probe baseline commit 2361f65"
+    }
+  ]
+}

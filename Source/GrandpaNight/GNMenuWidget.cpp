@@ -75,6 +75,7 @@ namespace GNMenuWidgetPrivate
 		case EGNSettingKind::FrameGeneration:		return StaticEnum<EGN_FrameGenMode>();
 		case EGNSettingKind::Reflex:				return StaticEnum<EGN_ReflexMode>();
 		case EGNSettingKind::SubtitleScale:		return StaticEnum<EGN_SubtitleScale>();
+		case EGNSettingKind::Difficulty:			return StaticEnum<EGNDifficulty>();
 		default:									return nullptr;
 		}
 	}
@@ -973,6 +974,7 @@ static FText GNMenuEnglishLabel(EGNSettingKind Kind)
 	case EGNSettingKind::Nanite:				return FText::AsCultureInvariant(TEXT("Nanite"));
 	case EGNSettingKind::PathTracing:			return FText::AsCultureInvariant(TEXT("Path Tracing"));
 	case EGNSettingKind::SubtitleScale:		return FText::AsCultureInvariant(TEXT("Subtitle Size"));
+	case EGNSettingKind::Difficulty:			return FText::AsCultureInvariant(TEXT("Difficulty"));
 	default:									break;
 	}
 	// An ordinal from a newer build that no table here names. EnumText derives a
@@ -1138,6 +1140,10 @@ FText GNMenuTextForSetting(EGNSettingKind Kind, EGNMenuLanguage Language)
 	// carries the percentages for anyone who wants the number.
 	case EGNSettingKind::SubtitleScale:
 		return FText::AsCultureInvariant(TEXT("Размер субтитров"));
+	// "Сложность": the four options name themselves (Лёгкая / Обычная / Хоррор /
+	// Кошмар); the row label only has to name the axis.
+	case EGNSettingKind::Difficulty:
+		return FText::AsCultureInvariant(TEXT("Сложность"));
 	default:									return English;
 	}
 }
@@ -1357,6 +1363,19 @@ static FText GNMenuOptionEnglishLabel(EGNSettingKind Kind, int32 Value)
 		default:					break;
 		}
 		break;
+	case EGNSettingKind::Difficulty:
+		// Authored per member to match the header's UMETA DisplayNames exactly
+		// (GNDifficultyProfile.h:89-92): UMETA text does not survive a cook, and
+		// OptionColumnNamesEveryEnumRow compares this table against the metadata.
+		switch (static_cast<EGNDifficulty>(Ordinal))
+		{
+		case EGNDifficulty::Easy:		return FText::AsCultureInvariant(TEXT("Easy"));
+		case EGNDifficulty::Normal:		return FText::AsCultureInvariant(TEXT("Normal (the shipped night)"));
+		case EGNDifficulty::Horror:		return FText::AsCultureInvariant(TEXT("Horror"));
+		case EGNDifficulty::Nightmare:	return FText::AsCultureInvariant(TEXT("Nightmare"));
+		default:						break;
+		}
+		break;
 	default:
 		break;
 	}
@@ -1486,6 +1505,24 @@ static FText GNMenuOptionEnumText(EGNSettingKind Kind, int32 Value, EGNMenuLangu
 		}
 		break;
 	}
+	case EGNSettingKind::Difficulty:
+		// All four presets are translated and every Russian string differs from
+		// the English, so the census branch in OptionColumnNamesEveryEnumRow
+		// expects four differences like SubtitleScale.
+		switch (static_cast<EGNDifficulty>(static_cast<uint8>(Value)))
+		{
+		case EGNDifficulty::Easy:
+			return GNMenuLocPrivate::Translate(English, TEXT("Лёгкая"), Language);
+		case EGNDifficulty::Normal:
+			return GNMenuLocPrivate::Translate(English, TEXT("Обычная"), Language);
+		case EGNDifficulty::Horror:
+			return GNMenuLocPrivate::Translate(English, TEXT("Хоррор"), Language);
+		case EGNDifficulty::Nightmare:
+			return GNMenuLocPrivate::Translate(English, TEXT("Кошмар"), Language);
+		default:
+			break;
+		}
+		break;
 	default:
 		// The five option-column enums with no Russian: EGN_GIMode,
 		// EGN_Reflections, EGN_Shadows, EGN_QualityTier, EGN_AAMode. They fall

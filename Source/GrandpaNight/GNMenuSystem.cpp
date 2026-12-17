@@ -556,6 +556,7 @@ const TCHAR* UGNMenuSystem::GNSettingKindName(EGNSettingKind Kind)
 	case EGNSettingKind::Nanite:				return TEXT("Nanite");
 	case EGNSettingKind::PathTracing:			return TEXT("PathTracing");
 	case EGNSettingKind::SubtitleScale:			return TEXT("SubtitleScale");
+	case EGNSettingKind::Difficulty:			return TEXT("Difficulty");
 	}
 	return TEXT("Unknown");
 }
@@ -2210,7 +2211,13 @@ TArray<EGNSettingKind> UGNMenuSystem::GetDiscreteSettingRows() const
 		// reads oddly after a greyed Path Tracing row - accepted deliberately,
 		// because appending to the LIST as well as the enum is what keeps a
 		// saved ordinal and a screen position from ever disagreeing.
-		EGNSettingKind::SubtitleScale
+		EGNSettingKind::SubtitleScale,
+		// ⛔ APPENDED LAST, ordinal 18, for the same reason as SubtitleScale
+		// above: the ordinal is persisted in GameUserSettings.ini (as
+		// DifficultyPreset) and the list position must stay in step with the
+		// enum. A gameplay row after a greyed Path Tracing row reads oddly,
+		// accepted deliberately for the same ordinal-stability rule.
+		EGNSettingKind::Difficulty
 	};
 }
 
@@ -2792,6 +2799,29 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 		}
 		break;
 	}
+
+	case EGNSettingKind::Difficulty:
+	{
+		// Four named presets, straight from the enum that persists them. No
+		// hardware probe and no blocker: a difficulty is a data table, so this
+		// row cannot be greyed. The fallback is Normal (ordinal 1), not Easy
+		// (ordinal 0): the settings class's own reader clamps an unknown ordinal
+		// to Normal (GNGameUserSettings.cpp:3933-3958), so the row shows what is
+		// actually in effect rather than "not set".
+		const int32 MaxOrdinal = static_cast<int32>(EGNDifficulty::Nightmare);
+		for (int32 Ordinal = 0; Ordinal <= MaxOrdinal; ++Ordinal)
+		{
+			Row.OptionValues.Add(Ordinal);
+		}
+		Row.SelectedIndex = GNMenuPrivate::FindIndex(Row.OptionValues,
+			static_cast<int32>(Settings->GetDifficultyPreset()));
+		if (Row.SelectedIndex == INDEX_NONE)
+		{
+			Row.SelectedIndex = GNMenuPrivate::FindIndex(Row.OptionValues,
+				static_cast<int32>(EGNDifficulty::Normal));
+		}
+		break;
+	}
 	} // <- the switch terminator. It used to sit here, right after HDROutput's
 	// break, and stayed there when the Nanite and PathTracing cases were appended
 	// BELOW it - so both new cases were outside the switch and MSVC reported
@@ -3038,6 +3068,28 @@ Settings.SetHDROutput(Value != 0, Settings.GetPeakNits());
 		// SaveSettings rather than ApplyAndSaveSettings: nothing in
 		// ApplyNonResolutionSettings reads this field, so applying the graphics
 		// stack would be work with no consumer.
+		Settings.SaveSettings();
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu setting row=%s value=%d applied=1"),
+			What, Value);
+		return true;
+	}
+
+	case EGNSettingKind::Difficulty:
+	{
+		// ⛔ THIS ARM RETURNS EARLY, for the same reason as SubtitleScale above:
+		// this row writes no cvar. AGNThreat reads GetDifficultyPreset() in
+		// BeginPlay (GNGameUserSettings.h:1702-1707), so the SAVE is the whole
+		// effect and the shared tail (ApplyAndSaveSettings -> DidLastApplyTakeEffect)
+		// would only add a false failure channel from the graphics apply.
+		const int32 MaxOrdinal = static_cast<int32>(EGNDifficulty::Nightmare);
+		if (Value < 0 || Value > MaxOrdinal)
+		{
+			LogRefusal(EGNMenuAction::None, What, TEXT("difficulty-ordinal-out-of-range"));
+			return false;
+		}
+		Settings.SetDifficultyPreset(static_cast<EGNDifficulty>(Value));
+		// The setter does not save (GNGameUserSettings.cpp:3946-3953); SaveSettings
+		// -> SaveConfig writes DifficultyPreset= into GameUserSettings.ini.
 		Settings.SaveSettings();
 		UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu setting row=%s value=%d applied=1"),
 			What, Value);
