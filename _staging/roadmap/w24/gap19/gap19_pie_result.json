@@ -1,14 +1,14 @@
 {
  "driver": "gap19_pie_driver",
  "version": 1,
- "started": "2026-12-10 23:17:45",
+ "started": "2026-12-17 10:41:54",
  "log_path": "E:\\GNight\\_staging\\roadmap\\w24\\gap19\\gap19_pie.log",
  "log_source": "env W10A_ABSLOG",
  "boot_map": "L_ParkNight",
  "sessions": [
   {
    "tag": "A",
-   "started": "2026-12-10 23:17:45",
+   "started": "2026-12-17 10:41:54",
    "arms": [
     {
      "arm": "M0",
@@ -16,19 +16,19 @@
      "reason": ""
     },
     {
-     "arm": "M7C",
-     "verdict": "VOID",
-     "reason": "w1_placement: None"
+     "arm": "M6A",
+     "verdict": "PASS",
+     "reason": ""
     },
     {
-     "arm": "M6A",
-     "verdict": "VOID",
-     "reason": "w1_placement: None"
+     "arm": "M7C",
+     "verdict": "PASS",
+     "reason": ""
     },
     {
      "arm": "M1",
-     "verdict": "VOID",
-     "reason": "placement: None"
+     "verdict": "PASS",
+     "reason": ""
     }
    ],
    "writes": {
@@ -50,7 +50,7 @@
    "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
    "map": {
     "editor": "L_ParkNight",
-    "playlevel": "[2026.12.10-18.17.45:461][  4]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "playlevel": "[2026.12.17-05.41.57:443][256]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
     "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
     "ok": true
    },
@@ -64,20 +64,18 @@
     "dist_xy_from_start": 0.0
    },
    "heard_mode": "sense",
-   "error": "RuntimeError: M1 is not PASS -- instrument failed, stopping this session",
-   "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/roadmap/w24/gap19/gap19_pie_driver.py\", line 2188, in run_session\n    raise RuntimeError(\"%s is not PASS -- instrument failed, stopping \"\nRuntimeError: M1 is not PASS -- instrument failed, stopping this session\n",
-   "finished": "2026-12-10 23:26:35",
-   "log_lines": 364,
+   "finished": "2026-12-17 10:42:45",
+   "log_lines": 373,
    "log_skipped": 0
   },
   {
    "tag": "A2",
-   "started": "2026-12-10 23:26:35",
+   "started": "2026-12-17 10:42:45",
    "arms": [
     {
      "arm": "M5",
-     "verdict": "FAIL",
-     "reason": "walk_not_stalk"
+     "verdict": "PASS",
+     "reason": ""
     }
    ],
    "writes": {
@@ -99,7 +97,7 @@
    "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
    "map": {
     "editor": "L_ParkNight",
-    "playlevel": "[2026.12.10-18.26.35:573][429]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "playlevel": "[2026.12.17-05.42.45:147][714]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
     "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
     "ok": true
    },
@@ -113,13 +111,13 @@
     "dist_xy_from_start": 0.0
    },
    "heard_mode": "sense",
-   "finished": "2026-12-10 23:26:55",
-   "log_lines": 196,
+   "finished": "2026-12-17 10:43:00",
+   "log_lines": 199,
    "log_skipped": 0
   },
   {
    "tag": "B1",
-   "started": "2026-12-10 23:26:55",
+   "started": "2026-12-17 10:43:00",
    "arms": [
     {
      "arm": "M2",
@@ -183,7 +181,7 @@
    "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
    "map": {
     "editor": "L_ParkNight",
-    "playlevel": "[2026.12.10-18.26.55:458][333]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "playlevel": "[2026.12.17-05.43.00:624][236]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
     "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
     "ok": true
    },
@@ -197,13 +195,13 @@
     "dist_xy_from_start": 0.0
    },
    "heard_mode": "sense",
-   "finished": "2026-12-10 23:27:30",
-   "log_lines": 286,
+   "finished": "2026-12-17 10:43:35",
+   "log_lines": 284,
    "log_skipped": 0
   },
   {
    "tag": "C1",
-   "started": "2026-12-10 23:27:30",
+   "started": "2026-12-17 10:43:35",
    "arms": [
     {
      "arm": "M3",
@@ -267,7 +265,7 @@
    "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
    "map": {
     "editor": "L_ParkNight",
-    "playlevel": "[2026.12.10-18.27.30:233][671]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "playlevel": "[2026.12.17-05.43.35:514][575]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
     "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
     "ok": true
    },
@@ -281,18 +279,18 @@
     "dist_xy_from_start": 0.0
    },
    "heard_mode": "sense",
-   "finished": "2026-12-10 23:28:04",
-   "log_lines": 288,
+   "finished": "2026-12-17 10:44:10",
+   "log_lines": 284,
    "log_skipped": 0
   },
   {
    "tag": "D",
-   "started": "2026-12-10 23:28:04",
+   "started": "2026-12-17 10:44:10",
    "arms": [
     {
      "arm": "M4",
-     "verdict": "VOID",
-     "reason": "trace_error: line_trace_single None; kismet: AttributeError: module 'unreal' has no attribute 'KismetSystemLibrary'"
+     "verdict": "PASS",
+     "reason": ""
     }
    ],
    "writes": {
@@ -351,7 +349,7 @@
    "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
    "map": {
     "editor": "L_ParkNight",
-    "playlevel": "[2026.12.10-18.28.05:009][  4]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "playlevel": "[2026.12.17-05.44.10:183][869]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
     "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
     "ok": true
    },
@@ -365,26 +363,26 @@
     "dist_xy_from_start": 0.0
    },
    "heard_mode": "sense",
-   "finished": "2026-12-10 23:28:19",
-   "log_lines": 184,
+   "finished": "2026-12-17 10:45:02",
+   "log_lines": 389,
    "log_skipped": 0
   },
   {
    "tag": "E",
-   "started": "2026-12-10 23:28:19",
+   "started": "2026-12-17 10:45:02",
    "arms": [
     {
-     "arm": "M6B",
+     "arm": "M7A",
      "verdict": "PASS",
      "reason": ""
     },
     {
-     "arm": "M7A",
-     "verdict": "VOID",
-     "reason": "no_post_expiry_request (retention unobservable without I-5)"
+     "arm": "M7B",
+     "verdict": "PASS",
+     "reason": ""
     },
     {
-     "arm": "M7B",
+     "arm": "M6B",
      "verdict": "PASS",
      "reason": ""
     }
@@ -408,7 +406,7 @@
    "pie_route": "MCP EditorAppToolset.StartPIE (PlayMode_InViewPort, warmup=3.0)",
    "map": {
     "editor": "L_ParkNight",
-    "playlevel": "[2026.12.10-18.28.19:939][444]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
+    "playlevel": "[2026.12.17-05.45.02:831][831]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight",
     "world": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
     "ok": true
    },
@@ -422,8 +420,8 @@
     "dist_xy_from_start": 0.0
    },
    "heard_mode": "sense",
-   "finished": "2026-12-10 23:29:54",
-   "log_lines": 361,
+   "finished": "2026-12-17 10:47:01",
+   "log_lines": 412,
    "log_skipped": 0
   }
  ],
@@ -456,7 +454,7 @@
        "attack": 220.0,
        "scare": 1.2,
        "wander_radius": 1800.0,
-       "line": "[2026.12.10-18.17.46:020][  4]LogGNLog: [GNLog] threat difficulty preset=Normal phase=0 speed=520.0 hearing=4000.0 attack=220.0 scare=1.20 wander_radius=1800.0"
+       "line": "[2026.12.17-05.41.57:699][256]LogGNLog: [GNLog] threat difficulty preset=Normal phase=0 speed=520.0 hearing=4000.0 attack=220.0 scare=1.20 wander_radius=1800.0"
       },
       "preset_ok": true,
       "in_puddle": false,
@@ -505,21 +503,8 @@
      },
      "verdict": "PASS",
      "reason": "",
-     "started": "2026-12-10 23:24:01",
-     "finished": "2026-12-10 23:24:01"
-    }
-   ]
-  },
-  "M7C": {
-   "runs": [
-    {
-     "arm": "M7C",
-     "samples": [],
-     "summary": {},
-     "verdict": "VOID",
-     "reason": "w1_placement: None",
-     "started": "2026-12-10 23:24:01",
-     "finished": "2026-12-10 23:24:31"
+     "started": "2026-12-17 10:42:11",
+     "finished": "2026-12-17 10:42:11"
     }
    ]
   },
@@ -527,12 +512,107 @@
    "runs": [
     {
      "arm": "M6A",
-     "samples": [],
-     "summary": {},
-     "verdict": "VOID",
-     "reason": "w1_placement: None",
-     "started": "2026-12-10 23:24:31",
-     "finished": "2026-12-10 23:25:05"
+     "samples": [
+      {
+       "part": "a",
+       "meas_d": 445.5000042915346,
+       "loudness": 0.18562500178813934,
+       "state_after": "wander",
+       "heard": 1
+      },
+      {
+       "part": "b",
+       "w1": [
+        -631.3291927932589,
+        3173.0507762035677,
+        101.27999601364135
+       ],
+       "w2": [
+        -1326.8588470652064,
+        2496.6761026750823,
+        159.62675762690787
+       ],
+       "req1": {
+        "index": 303,
+        "state": "Stalk",
+        "result": "RequestSuccessful",
+        "dest": [
+         -631.0,
+         3173.0,
+         20.0
+        ],
+        "dist": 578.0,
+        "accept": 440.0,
+        "line": "[2026.12.17-05.42.20:615][426]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-631,3173,20) dist=578cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200c",
+        "dev": 0.33308575169520815
+       },
+       "req2": {
+        "index": 312,
+        "state": "Stalk",
+        "result": "AlreadyAtGoal",
+        "dest": [
+         -1327.0,
+         2497.0,
+         78.0
+        ],
+        "dist": 484.0,
+        "accept": 440.0,
+        "line": "[2026.12.17-05.42.22:620][613]LogGNLog: [GNLog] threat move request state=Stalk result=AlreadyAtGoal dest=(-1327,2497,78) dist=484cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm c",
+        "dev": 0.35331802683935093
+       },
+       "state_end": "stalk",
+       "plan": {
+        "L": 661.3511865461978,
+        "deg": 0.0,
+        "d_dest": 620.0,
+        "est_s": 5.620581486716145,
+        "dist_eye": 665.957784370356
+       },
+       "plan_r": 1281.3511865461978,
+       "w2_dist": 430.4931856182525,
+       "crouch_reach": 742.5000071525574
+      }
+     ],
+     "summary": {
+      "crouch": 0.18562500178813934,
+      "walk": 0.4125000238418579,
+      "stalk_threshold": 0.30000001192092896,
+      "a_pass": true,
+      "loud_ok_a": true,
+      "b_pass": true,
+      "plan_r": 1281.3511865461978,
+      "plan_est_s": 5.620581486716145,
+      "w2_dist": 430.4931856182525,
+      "crouch_reach": 742.5000071525574
+     },
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-17 10:42:11",
+     "finished": "2026-12-17 10:42:22"
+    }
+   ]
+  },
+  "M7C": {
+   "runs": [
+    {
+     "arm": "M7C",
+     "samples": [
+      {
+       "loudness": 0.4125000238418579,
+       "giveup_s": 14.009608030319214,
+       "state_after": "wander"
+      }
+     ],
+     "summary": {
+      "loudness": 0.4125000238418579,
+      "charge_threshold": 0.75,
+      "giveup_s": 14.009608030319214,
+      "giveup_expected": 14.0
+     },
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-17 10:42:22",
+     "finished": "2026-12-17 10:42:43"
     }
    ]
   },
@@ -540,12 +620,43 @@
    "runs": [
     {
      "arm": "M1",
-     "samples": [],
-     "summary": {},
-     "verdict": "VOID",
-     "reason": "placement: None",
-     "started": "2026-12-10 23:25:05",
-     "finished": "2026-12-10 23:26:35"
+     "samples": [
+      {
+       "arm": "M1",
+       "start_dist": 700.0,
+       "state_before": "wander",
+       "live": {
+        "crouch": 0.18562500178813934,
+        "walk": 0.4125000238418579,
+        "sprint": 1.2375000715255737
+       },
+       "live_errors": {
+        "crouch": null,
+        "walk": null,
+        "sprint": null
+       },
+       "line": "[2026.12.17-05.42.44:401][652]LogGNLog: [GNLog] chase noise gait=walk loudness=0.4125 sprintMult=3.00",
+       "line_loudness": 0.4125,
+       "read_at": "line",
+       "meas_d": 722.4718309165477,
+       "state_after": "stalk",
+       "heard": 1,
+       "eye_h": 64.0,
+       "moved_cm": 2.435547117688242,
+       "gait": "walk"
+      }
+     ],
+     "summary": {
+      "reach": 1650.0000953674316,
+      "loudness_ok": true,
+      "dist_ok": true,
+      "line_present": true,
+      "hear": 1
+     },
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-17 10:42:43",
+     "finished": "2026-12-17 10:42:44"
     }
    ]
   },
@@ -568,27 +679,30 @@
         "walk": null,
         "sprint": null
        },
-       "line": null,
-       "line_loudness": null,
-       "read_at": "timeout",
-       "meas_d": 1145.2186401891292,
-       "state_after": null,
-       "heard": 0,
-       "eye_h": 64.0
+       "line": "[2026.12.17-05.42.59:858][169]LogGNLog: [GNLog] chase noise gait=walk loudness=0.4125 sprintMult=3.00",
+       "line_loudness": 0.4125,
+       "read_at": "line",
+       "meas_d": 1114.594539396401,
+       "state_after": "stalk",
+       "heard": 1,
+       "eye_h": 64.0,
+       "moved_cm": 1.9934085045151355,
+       "gait": "walk"
       }
      ],
      "summary": {
       "reach": 1650.0000953674316,
-      "loudness_ok": false,
+      "loudness_ok": true,
       "dist_ok": true,
-      "line_present": false,
-      "hear": 0,
-      "no_charge": true
+      "line_present": true,
+      "hear": 1,
+      "no_charge": true,
+      "moved_cm": 1.9934085045151355
      },
-     "verdict": "FAIL",
-     "reason": "walk_not_stalk",
-     "started": "2026-12-10 23:26:49",
-     "finished": "2026-12-10 23:26:55"
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-17 10:42:59",
+     "finished": "2026-12-17 10:43:00"
     }
    ]
   },
@@ -600,7 +714,7 @@
       {
        "rep": 0,
        "off": -100.0,
-       "meas_d": 1550.0000953674314,
+       "meas_d": 1550.0000953674316,
        "reach": 1650.0000953674316,
        "predicted": 1,
        "heard": 1,
@@ -614,7 +728,7 @@
       {
        "rep": 0,
        "off": -75.0,
-       "meas_d": 1575.0000953674314,
+       "meas_d": 1575.0000953674316,
        "reach": 1650.0000953674316,
        "predicted": 1,
        "heard": 1,
@@ -684,7 +798,7 @@
       {
        "rep": 0,
        "off": 75.0,
-       "meas_d": 1725.0000953674316,
+       "meas_d": 1725.0000953674319,
        "reach": 1650.0000953674316,
        "predicted": 0,
        "heard": 0,
@@ -698,7 +812,7 @@
       {
        "rep": 0,
        "off": 100.0,
-       "meas_d": 1750.0000953674316,
+       "meas_d": 1750.0000953674319,
        "reach": 1650.0000953674316,
        "predicted": 0,
        "heard": 0,
@@ -726,8 +840,8 @@
      },
      "verdict": "PASS",
      "reason": "",
-     "started": "2026-12-10 23:27:09",
-     "finished": "2026-12-10 23:27:30"
+     "started": "2026-12-17 10:43:14",
+     "finished": "2026-12-17 10:43:35"
     }
    ]
   },
@@ -739,7 +853,7 @@
       {
        "rep": 0,
        "off": -100.0,
-       "meas_d": 4850.000286102294,
+       "meas_d": 4850.000286102295,
        "reach": 4950.000286102295,
        "predicted": 1,
        "heard": 1,
@@ -753,7 +867,7 @@
       {
        "rep": 0,
        "off": -75.0,
-       "meas_d": 4875.000286102295,
+       "meas_d": 4875.000286102294,
        "reach": 4950.000286102295,
        "predicted": 1,
        "heard": 1,
@@ -767,7 +881,7 @@
       {
        "rep": 0,
        "off": -50.0,
-       "meas_d": 4900.000286102297,
+       "meas_d": 4900.000286102295,
        "reach": 4950.000286102295,
        "predicted": 1,
        "heard": 1,
@@ -781,11 +895,11 @@
       {
        "rep": 0,
        "off": -25.0,
-       "meas_d": 4925.000286102296,
+       "meas_d": 4925.000286102294,
        "reach": 4950.000286102295,
        "predicted": 1,
        "heard": 1,
-       "near": 1,
+       "near": 0,
        "state_before": "wander",
        "state_after": "charge",
        "how": "sense:GNCharacter_0",
@@ -795,11 +909,11 @@
       {
        "rep": 0,
        "off": 25.0,
-       "meas_d": 4975.000286102297,
+       "meas_d": 4975.000286102295,
        "reach": 4950.000286102295,
        "predicted": 0,
        "heard": 0,
-       "near": 0,
+       "near": 1,
        "state_before": "wander",
        "state_after": "wander",
        "how": "timeout",
@@ -809,7 +923,7 @@
       {
        "rep": 0,
        "off": 50.0,
-       "meas_d": 5000.000286102296,
+       "meas_d": 5000.000286102295,
        "reach": 4950.000286102295,
        "predicted": 0,
        "heard": 0,
@@ -837,7 +951,7 @@
       {
        "rep": 0,
        "off": 100.0,
-       "meas_d": 5050.000286102297,
+       "meas_d": 5050.000286102295,
        "reach": 4950.000286102295,
        "predicted": 0,
        "heard": 0,
@@ -856,8 +970,8 @@
       "samples": 8,
       "scored": 7,
       "near": 1,
-      "expected_heard": 3,
-      "actual_heard": 3,
+      "expected_heard": 4,
+      "actual_heard": 4,
       "mismatches": 0,
       "bracket_lo": 1,
       "bracket_hi": 1,
@@ -865,8 +979,8 @@
      },
      "verdict": "PASS",
      "reason": "",
-     "started": "2026-12-10 23:27:44",
-     "finished": "2026-12-10 23:28:04"
+     "started": "2026-12-17 10:43:49",
+     "finished": "2026-12-17 10:44:09"
     }
    ]
   },
@@ -874,12 +988,224 @@
    "runs": [
     {
      "arm": "M4",
-     "samples": [],
-     "summary": {},
-     "verdict": "VOID",
-     "reason": "trace_error: line_trace_single None; kismet: AttributeError: module 'unreal' has no attribute 'KismetSystemLibrary'",
-     "started": "2026-12-10 23:28:19",
-     "finished": "2026-12-10 23:28:19"
+     "samples": [
+      {
+       "rep": 0,
+       "kind": "clear",
+       "meas_d": 1000.0,
+       "reach": 1650.0000953674316,
+       "heard": 1,
+       "how": "sense:GNCharacter_0",
+       "state_after": "stalk"
+      },
+      {
+       "rep": 0,
+       "kind": "blocked",
+       "meas_d": 998.0927921494681,
+       "reach": 1650.0000953674316,
+       "heard": 1,
+       "how": "sense:GNCharacter_0",
+       "state_after": "stalk"
+      },
+      {
+       "rep": 1,
+       "kind": "clear",
+       "meas_d": 1003.2294328676956,
+       "reach": 1650.0000953674316,
+       "heard": 1,
+       "how": "sense:GNCharacter_0",
+       "state_after": "stalk"
+      },
+      {
+       "rep": 1,
+       "kind": "blocked",
+       "meas_d": 998.0927921494681,
+       "reach": 1650.0000953674316,
+       "heard": 1,
+       "how": "sense:GNCharacter_0",
+       "state_after": "stalk"
+      },
+      {
+       "rep": 2,
+       "kind": "clear",
+       "meas_d": 1003.2294328676956,
+       "reach": 1650.0000953674316,
+       "heard": 1,
+       "how": "sense:GNCharacter_0",
+       "state_after": "stalk"
+      },
+      {
+       "rep": 2,
+       "kind": "blocked",
+       "meas_d": 998.0927921494681,
+       "reach": 1650.0000953674316,
+       "heard": 1,
+       "how": "sense:GNCharacter_0",
+       "state_after": "stalk"
+      },
+      {
+       "rep": 3,
+       "kind": "clear",
+       "meas_d": 1003.2294328676956,
+       "reach": 1650.0000953674316,
+       "heard": 1,
+       "how": "sense:GNCharacter_0",
+       "state_after": "stalk"
+      },
+      {
+       "rep": 3,
+       "kind": "blocked",
+       "meas_d": 998.0927921494681,
+       "reach": 1650.0000953674316,
+       "heard": 1,
+       "how": "sense:GNCharacter_0",
+       "state_after": "stalk"
+      },
+      {
+       "rep": 4,
+       "kind": "clear",
+       "meas_d": 1003.2294328676956,
+       "reach": 1650.0000953674316,
+       "heard": 1,
+       "how": "sense:GNCharacter_0",
+       "state_after": "stalk"
+      },
+      {
+       "rep": 4,
+       "kind": "blocked",
+       "meas_d": 998.0927921494681,
+       "reach": 1650.0000953674316,
+       "heard": 1,
+       "how": "sense:GNCharacter_0",
+       "state_after": "stalk"
+      }
+     ],
+     "summary": {
+      "blocker": {
+       "bearing_deg": 150.0,
+       "point": [
+        -2289.934649297324,
+        2320.735671241251,
+        180.9804654121399
+       ],
+       "radius": 1000.0,
+       "hit": true,
+       "actor": "hit_no_actor"
+      },
+      "clear": {
+       "bearing_deg": 0.0,
+       "point": [
+        -423.9092455128855,
+        1820.7356712412507,
+        180.9804654121399
+       ],
+       "radius": 1000.0,
+       "hit": false,
+       "actor": null
+      },
+      "blocked_traces": 5,
+      "clear_traces": 0,
+      "reach": 1650.0000953674316,
+      "loudness": 0.4125000238418579,
+      "clear_heard": [
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "blocked_heard": [
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "restore_bad": 0
+     },
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-17 10:44:24",
+     "finished": "2026-12-17 10:45:02"
+    }
+   ]
+  },
+  "M7A": {
+   "runs": [
+    {
+     "arm": "M7A",
+     "samples": [
+      {
+       "w1": [
+        865.6945365745809,
+        2622.0,
+        249.1454645664027
+       ],
+       "early": true,
+       "late": false,
+       "state": "stalk",
+       "request": {
+        "index": 221,
+        "state": "Stalk",
+        "result": "RequestSuccessful",
+        "dest": [
+         866.0,
+         2622.0,
+         168.0
+        ],
+        "dist": 1382.0,
+        "accept": 440.0,
+        "line": "[2026.12.17-05.45.18:394][335]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(866,2622,168) dist=1382cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=95cm goal_nav=on-mesh goal_nav_travel=0cm probe=200",
+        "dev": 0.3054634254191342
+       }
+      }
+     ],
+     "summary": {
+      "early": true,
+      "late": false,
+      "state_late": "stalk",
+      "request_dev": 0.3054634254191342,
+      "sense_half": true,
+      "sense_api": {
+       "state": "ok",
+       "detail": "0 perceived at census"
+      }
+     },
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-17 10:45:17",
+     "finished": "2026-12-17 10:45:21"
+    }
+   ]
+  },
+  "M7B": {
+   "runs": [
+    {
+     "arm": "M7B",
+     "samples": [
+      {
+       "loudness": 1.2375,
+       "state_after_step": "stalk",
+       "state_final": "charge",
+       "silence_s": 3.0180001258850098,
+       "silence_src": "log",
+       "beam_dot": 0.9999472555872109,
+       "beamed": 1
+      }
+     ],
+     "summary": {
+      "sprint": 1.2375000715255737,
+      "charge_threshold": 0.75,
+      "silence": 3.0180001258850098,
+      "silence_src": "log",
+      "window": 3.0,
+      "commit_delay": 2.0,
+      "beam_dot": 0.9999472555872109
+     },
+     "verdict": "PASS",
+     "reason": "",
+     "started": "2026-12-17 10:45:21",
+     "finished": "2026-12-17 10:46:37"
     }
    ]
   },
@@ -895,83 +1221,17 @@
       "s1": "charge",
       "s2": "charge",
       "timeout_state": "wander",
-      "timeout_dt": 11.040210485458374
+      "timeout_dt": 11.032725095748901
      },
      "verdict": "PASS",
      "reason": "",
-     "started": "2026-12-10 23:28:34",
-     "finished": "2026-12-10 23:28:47"
-    }
-   ]
-  },
-  "M7A": {
-   "runs": [
-    {
-     "arm": "M7A",
-     "samples": [
-      {
-       "w1": [
-        3713.3596913801316,
-        -1802.635291840143,
-        101.27999601364135
-       ],
-       "early": true,
-       "late": false,
-       "state": "stalk",
-       "request": null
-      }
-     ],
-     "summary": {
-      "early": true,
-      "late": false,
-      "state_late": "stalk",
-      "request_dev": null,
-      "sense_half": true,
-      "sense_api": {
-       "state": "ok",
-       "detail": "0 perceived at census"
-      }
-     },
-     "verdict": "VOID",
-     "reason": "no_post_expiry_request (retention unobservable without I-5)",
-     "started": "2026-12-10 23:28:47",
-     "finished": "2026-12-10 23:29:01"
-    }
-   ]
-  },
-  "M7B": {
-   "runs": [
-    {
-     "arm": "M7B",
-     "samples": [
-      {
-       "loudness": 1.2375,
-       "state_after_step": "stalk",
-       "state_final": "charge",
-       "silence_s": 3.0179998874664307,
-       "silence_src": "log",
-       "beam_dot": 0.9999425775651758,
-       "beamed": 1
-      }
-     ],
-     "summary": {
-      "sprint": 1.2375000715255737,
-      "charge_threshold": 0.75,
-      "silence": 3.0179998874664307,
-      "silence_src": "log",
-      "window": 3.0,
-      "commit_delay": 2.0,
-      "beam_dot": 0.9999425775651758
-     },
-     "verdict": "PASS",
-     "reason": "",
-     "started": "2026-12-10 23:29:01",
-     "finished": "2026-12-10 23:29:54"
+     "started": "2026-12-17 10:46:37",
+     "finished": "2026-12-17 10:47:01"
     }
    ]
   }
  },
- "verdict": "INSTRUMENT FAILED",
+ "verdict": "PASS",
  "heard_mode": "sense",
  "fatal": null,
  "render_pins": [
@@ -1028,22 +1288,22 @@
  },
  "arm_verdicts": {
   "M0": "PASS",
-  "M7C": "VOID",
-  "M6A": "VOID",
-  "M1": "VOID",
-  "M5": "FAIL",
+  "M6A": "PASS",
+  "M7C": "PASS",
+  "M1": "PASS",
+  "M5": "PASS",
   "M2": "PASS",
   "M3": "PASS",
-  "M4": "VOID",
-  "M6B": "PASS",
-  "M7A": "VOID",
-  "M7B": "PASS"
+  "M4": "PASS",
+  "M7A": "PASS",
+  "M7B": "PASS",
+  "M6B": "PASS"
  },
  "counts": {
-  "PASS": 5,
-  "FAIL": 1,
-  "VOID": 5,
+  "PASS": 11,
+  "FAIL": 0,
+  "VOID": 0,
   "PARTIAL": 0
  },
- "finished": "2026-12-10 23:29:54"
+ "finished": "2026-12-17 10:47:01"
 }

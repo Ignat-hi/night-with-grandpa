@@ -1,0 +1,3261 @@
+{
+  "all_maps_identity_ok": true,
+  "command_line": "-unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w26/gap17_probe/gap17_probe.py -nullrhi -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -abslog=E:\\GNight\\_staging\\roadmap\\w26\\gap17_probe\\gap17_probe.log",
+  "editor_pid": 5580,
+  "engine_version": "5.9.0-60738873+++UE5+Release-5.9",
+  "errors": [],
+  "factory_floor": {
+    "actor_source": "EditorActorSubsystem.get_all_level_actors",
+    "criteria": {
+      "below_slack_cm": 250.0,
+      "label_or_name_substrings": [
+        "floor",
+        "ground"
+      ],
+      "mesh_path_substrings": [
+        "floor",
+        "ground"
+      ],
+      "near_margin_cm": 500.0,
+      "xy_span_both_min_cm": 1000.0,
+      "z_span_max_cm": 100.0
+    },
+    "errors": [],
+    "floor_candidates": [
+      {
+        "actor_location": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "actor_rotation": {
+          "pitch": 0.0,
+          "roll": -90.0,
+          "yaw": 0.0
+        },
+        "actor_scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "bounds": {
+          "aabb_max": {
+            "x": 6000.0,
+            "y": 6000.0,
+            "z": 4.48
+          },
+          "aabb_min": {
+            "x": -6000.0,
+            "y": -6000.0,
+            "z": -1.082
+          },
+          "extent": {
+            "x": 6000.0,
+            "y": 6000.0,
+            "z": 2.781
+          },
+          "origin": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.699
+          },
+          "span_x": 12000.0,
+          "span_y": 12000.0,
+          "span_z": 5.562
+        },
+        "class": "StaticMeshActor",
+        "class_path": "/Script/Engine.StaticMeshActor",
+        "component_class": "StaticMeshComponent",
+        "component_mobility": "<ComponentMobility.STATIC: 0>",
+        "component_name": "StaticMeshComponent0",
+        "effective_materials": [
+          {
+            "is_empty_or_null": false,
+            "is_engine_material": false,
+            "material_package_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+            "material_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground",
+            "slot_index": 0,
+            "source": "component_override"
+          }
+        ],
+        "label": "SM_FactoryFloor",
+        "mesh_asset_path": "/Game/Art/Factory/SM_FactoryFloor_v2",
+        "mesh_materials": [
+          {
+            "material_package_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+            "material_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground",
+            "slot_index": 0,
+            "slot_name": "defaultMat"
+          }
+        ],
+        "mesh_name": "SM_FactoryFloor_v2",
+        "mesh_object_path": "/Game/Art/Factory/SM_FactoryFloor_v2.SM_FactoryFloor_v2",
+        "name": "StaticMeshActor_10",
+        "near_below_playerstart": true,
+        "override_materials": [
+          {
+            "is_null": false,
+            "material_package_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+            "material_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground",
+            "slot_index": 0
+          }
+        ],
+        "playerstart_proximity": [
+          {
+            "below_or_at": true,
+            "near_xy": true,
+            "player_xyz": [
+              2100.0,
+              -2100.0,
+              200.0
+            ],
+            "playerstart": "PS_Ignat"
+          },
+          {
+            "below_or_at": true,
+            "near_xy": true,
+            "player_xyz": [
+              5600.0,
+              -5600.0,
+              200.0
+            ],
+            "playerstart": "PS_Ignat_Factory"
+          }
+        ],
+        "reasons": [
+          "mesh_path_floor_ground",
+          "label_or_name_floor_ground",
+          "wide_thin_xy_bounds_near_below_playerstart"
+        ],
+        "wide_thin": true
+      }
+    ],
+    "map": "L_FactoryNight",
+    "map_identity_ok": true,
+    "ok": true,
+    "playerstarts": [
+      {
+        "class": "PlayerStart",
+        "class_path": "/Script/Engine.PlayerStart",
+        "label": "PS_Ignat",
+        "location": {
+          "x": 2100.0,
+          "y": -2100.0,
+          "z": 200.0
+        },
+        "name": "PlayerStart_0",
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "PlayerStart",
+        "class_path": "/Script/Engine.PlayerStart",
+        "label": "PS_Ignat_Factory",
+        "location": {
+          "x": 5600.0,
+          "y": -5600.0,
+          "z": 200.0
+        },
+        "name": "PlayerStart_1",
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      }
+    ],
+    "scanned_actors": 227,
+    "static_mesh_actors": 196,
+    "wide_thin_near_below_count": 1
+  },
+  "factory_lights": {
+    "actor_source": "EditorActorSubsystem.get_all_level_actors",
+    "errors": [],
+    "expected_labels": [
+      "AAA_Task_00",
+      "AAA_Task_01",
+      "AAA_Task_02",
+      "AAA_Task_03",
+      "AAA_Task_04",
+      "AAA_Task_05"
+    ],
+    "lights": [
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_00",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1000.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 0.0,
+              "intensity": 14.107523918151855,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000ED67EDB8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 44.0,
+              "temperature": 6500.0,
+              "use_temperature": false
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": 0.0,
+          "y": -4600.0,
+          "z": -60.0
+        },
+        "name": "SpotLight_0",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_01",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000ED67E3B8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": -2600.0,
+          "y": -2600.0,
+          "z": -60.0
+        },
+        "name": "SpotLight_1",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_02",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000ED67D9B8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": 1400.0,
+          "y": -1400.0,
+          "z": -60.0
+        },
+        "name": "SpotLight_2",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_03",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000ED67CFB8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": -2600.0,
+          "y": 2600.0,
+          "z": -60.0
+        },
+        "name": "SpotLight_3",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_04",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000ED67C5B8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": 1400.0,
+          "y": 1200.0,
+          "z": 1502.808
+        },
+        "name": "SpotLight_4",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_05",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000ED67BBB8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": 2600.0,
+          "y": 2600.0,
+          "z": 1502.808
+        },
+        "name": "SpotLight_5",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      }
+    ],
+    "map": "L_FactoryNight",
+    "map_identity_ok": true,
+    "matched_labels": [
+      "AAA_Task_00",
+      "AAA_Task_01",
+      "AAA_Task_02",
+      "AAA_Task_03",
+      "AAA_Task_04",
+      "AAA_Task_05"
+    ],
+    "missing_expected_labels": [],
+    "ok": true,
+    "scanned_actors": 227
+  },
+  "finished_utc": "2026-12-17T05:49:04Z",
+  "home_threat": {
+    "actor_source": "EditorActorSubsystem.get_all_level_actors",
+    "errors": [],
+    "intent_stage_yaw_deg": -50.8,
+    "map": "L_HomeDawn",
+    "map_identity_ok": true,
+    "matched_count": 1,
+    "ok": true,
+    "scanned_actors": 51,
+    "stage_mark": [
+      624.0,
+      1197.0,
+      348.2
+    ],
+    "stage_yaw_tol_deg": 10.0,
+    "threat_actors": [
+      {
+        "class": "BP_Threat_C",
+        "class_path": "/Game/GN_Character/BP_Threat.BP_Threat_C",
+        "label": "BP_Threat_C_0",
+        "location": {
+          "x": 624.0,
+          "y": 1197.0,
+          "z": 348.0
+        },
+        "mis_rotated": true,
+        "name": "BP_Threat_C_0",
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "yaw_delta_vs_intent_stage_deg": -129.2,
+        "yaw_delta_vs_w6_pawn_facing_deg": -95.447
+      }
+    ],
+    "w6_anchor": [
+      624.0,
+      1197.0
+    ],
+    "w6_pawn": [
+      700.0,
+      400.0
+    ],
+    "w6_pawn_facing_yaw_deg": -84.553
+  },
+  "maps": {
+    "L_FactoryNight": {
+      "all_ok": true,
+      "asset_path": "/Game/GrandpaNight/Maps/L_FactoryNight",
+      "checked_utc": "2026-12-17T05:49:04Z",
+      "checks": {
+        "load_return_path": null,
+        "way1_get_current_level": true,
+        "way2_get_current_level_name": true,
+        "way3_world_name": true,
+        "way3_world_path": true
+      },
+      "expected": "L_FactoryNight",
+      "load_form": "already current -- not reloaded",
+      "load_returned_path": null,
+      "map_before": "L_FactoryNight",
+      "map_name_assert": "L_FactoryNight",
+      "reloaded": false,
+      "way1_current_level_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight:PersistentLevel",
+      "way1_short": "L_FactoryNight",
+      "way2_get_current_level_name": "L_FactoryNight",
+      "way2_short": "L_FactoryNight",
+      "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way2 GameplayStatics.get_current_level_name is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+      "way2b_world_get_map_name": null,
+      "way2b_world_has_get_map_name": false,
+      "way3_world_name": "L_FactoryNight",
+      "way3_world_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+      "way3_world_path_short": "L_FactoryNight"
+    },
+    "L_HomeDawn": {
+      "all_ok": true,
+      "asset_path": "/Game/GrandpaNight/Maps/L_HomeDawn",
+      "checked_utc": "2026-12-17T05:49:04Z",
+      "checks": {
+        "load_return_path": true,
+        "way1_get_current_level": true,
+        "way2_get_current_level_name": true,
+        "way3_world_name": true,
+        "way3_world_path": true
+      },
+      "expected": "L_HomeDawn",
+      "load_form": "EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_HomeDawn)",
+      "load_returned_path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn",
+      "map_before": "L_FactoryNight",
+      "map_name_assert": "L_HomeDawn",
+      "reloaded": true,
+      "way1_current_level_path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel",
+      "way1_short": "L_HomeDawn",
+      "way2_get_current_level_name": "L_HomeDawn",
+      "way2_short": "L_HomeDawn",
+      "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way2 GameplayStatics.get_current_level_name is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+      "way2b_world_get_map_name": null,
+      "way2b_world_has_get_map_name": false,
+      "way3_world_name": "L_HomeDawn",
+      "way3_world_path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn",
+      "way3_world_path_short": "L_HomeDawn"
+    },
+    "L_ParkNight": {
+      "all_ok": true,
+      "asset_path": "/Game/GrandpaNight/Maps/L_ParkNight",
+      "checked_utc": "2026-12-17T05:49:03Z",
+      "checks": {
+        "load_return_path": null,
+        "way1_get_current_level": true,
+        "way2_get_current_level_name": true,
+        "way3_world_name": true,
+        "way3_world_path": true
+      },
+      "expected": "L_ParkNight",
+      "load_form": "already current -- not reloaded",
+      "load_returned_path": null,
+      "map_before": "L_ParkNight",
+      "map_name_assert": "L_ParkNight",
+      "reloaded": false,
+      "way1_current_level_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+      "way1_short": "L_ParkNight",
+      "way2_get_current_level_name": "L_ParkNight",
+      "way2_short": "L_ParkNight",
+      "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way2 GameplayStatics.get_current_level_name is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+      "way2b_world_get_map_name": null,
+      "way2b_world_has_get_map_name": false,
+      "way3_world_name": "L_ParkNight",
+      "way3_world_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+      "way3_world_path_short": "L_ParkNight"
+    }
+  },
+  "materials_nanite": {
+    "errors": [],
+    "material": {
+      "asset_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime",
+      "blend_mode": "<BlendMode.BLEND_TRANSLUCENT: 2>",
+      "blend_mode_int": 2,
+      "blend_mode_name": "BLEND_TRANSLUCENT",
+      "class": "Material",
+      "load_route": "EditorAssetLibrary.load_asset",
+      "object_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+      "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+      "shading_model_int": 1,
+      "shading_model_name": "MSM_DEFAULT_LIT",
+      "two_sided": false
+    },
+    "meshes": [
+      {
+        "asset_path": "/Game/Art/PH_Props/SM_industrial_wall_lamp",
+        "grime_slot_indices": [
+          1
+        ],
+        "load_route": "EditorAssetLibrary.load_asset",
+        "materials": [
+          {
+            "material_package_path": "/Game/Art/AC_MetalPlates006/M_MetalPlates006",
+            "material_path": "/Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006",
+            "slot_index": 0,
+            "slot_name": "industrial_wall_lamp"
+          },
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime",
+            "material_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+            "slot_index": 1,
+            "slot_name": "industrial_wall_lamp_glass"
+          }
+        ],
+        "nanite": {
+          "enabled": true,
+          "fields": {
+            "bone_weight_precision": -1,
+            "displacement_uv_channel": 0,
+            "enabled": true,
+            "explicit_tangents": false,
+            "fallback_percent_triangles": 1.0,
+            "fallback_relative_error": 1.0,
+            "fallback_target": "<NaniteFallbackTarget.AUTO: 0>",
+            "generate_fallback": "<NaniteGenerateFallback.PLATFORM_DEFAULT: 0>",
+            "keep_percent_triangles": 1.0,
+            "lerp_uvs": true,
+            "max_edge_length_factor": 0.0,
+            "normal_precision": -1,
+            "num_rays": 64,
+            "position_precision": -2147483648,
+            "ray_back_up": 0.0,
+            "separable": false,
+            "shape_preservation": "<NaniteShapePreservation.NONE: 0>",
+            "tangent_precision": -1,
+            "target_minimum_residency_in_kb": 0,
+            "trim_relative_error": 0.0,
+            "voxel_level": 0,
+            "voxel_ndf": true,
+            "voxel_opacity": false
+          },
+          "fields_missing": [],
+          "route": "StaticMeshEditorSubsystem.get_nanite_settings",
+          "route_attempts": [
+            "subsystem: ok"
+          ]
+        },
+        "num_slots": 2,
+        "object_path": "/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp"
+      },
+      {
+        "asset_path": "/Game/Art/PH_Industrial/SM_modular_factory_facade",
+        "grime_slot_indices": [
+          3
+        ],
+        "load_route": "EditorAssetLibrary.load_asset",
+        "materials": [
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Tower_Concrete",
+            "material_path": "/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete",
+            "slot_index": 0,
+            "slot_name": "modular_factory_facade_trim_01"
+          },
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Home_Metal",
+            "material_path": "/Game/Art/LevelMats/M_Home_Metal.M_Home_Metal",
+            "slot_index": 1,
+            "slot_name": "modular_factory_facade_windows"
+          },
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Home_Well",
+            "material_path": "/Game/Art/LevelMats/M_Home_Well.M_Home_Well",
+            "slot_index": 2,
+            "slot_name": "modular_factory_facade_brick"
+          },
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime",
+            "material_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+            "slot_index": 3,
+            "slot_name": "modular_factory_facade_windows_glass"
+          },
+          {
+            "material_package_path": "/Game/Art/AC_MetalPlates006/M_MetalPlates006",
+            "material_path": "/Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006",
+            "slot_index": 4,
+            "slot_name": "modular_factory_facade_garage"
+          },
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Home_Well",
+            "material_path": "/Game/Art/LevelMats/M_Home_Well.M_Home_Well",
+            "slot_index": 5,
+            "slot_name": "modular_factory_facade_brick_doors"
+          }
+        ],
+        "nanite": {
+          "enabled": true,
+          "fields": {
+            "bone_weight_precision": -1,
+            "displacement_uv_channel": 0,
+            "enabled": true,
+            "explicit_tangents": false,
+            "fallback_percent_triangles": 1.0,
+            "fallback_relative_error": 1.0,
+            "fallback_target": "<NaniteFallbackTarget.AUTO: 0>",
+            "generate_fallback": "<NaniteGenerateFallback.PLATFORM_DEFAULT: 0>",
+            "keep_percent_triangles": 1.0,
+            "lerp_uvs": true,
+            "max_edge_length_factor": 0.0,
+            "normal_precision": -1,
+            "num_rays": 64,
+            "position_precision": -2147483648,
+            "ray_back_up": 0.0,
+            "separable": false,
+            "shape_preservation": "<NaniteShapePreservation.NONE: 0>",
+            "tangent_precision": -1,
+            "target_minimum_residency_in_kb": 0,
+            "trim_relative_error": 0.0,
+            "voxel_level": 0,
+            "voxel_ndf": true,
+            "voxel_opacity": false
+          },
+          "fields_missing": [],
+          "route": "StaticMeshEditorSubsystem.get_nanite_settings",
+          "route_attempts": [
+            "subsystem: ok"
+          ]
+        },
+        "num_slots": 6,
+        "object_path": "/Game/Art/PH_Industrial/SM_modular_factory_facade.SM_modular_factory_facade"
+      }
+    ],
+    "ok": true
+  },
+  "meta_errors": [],
+  "ok": 1,
+  "out_json": "E:\\GNight\\_staging\\roadmap\\w26\\gap17_probe\\gap17_probe_result.json",
+  "park_rotators": {
+    "actor_source": "EditorActorSubsystem.get_all_level_actors",
+    "errors": [],
+    "map": "L_ParkNight",
+    "map_identity_ok": true,
+    "nonzero_actors": [
+      {
+        "class": "DirectionalLight",
+        "label": "Moonlight",
+        "name": "DirectionalLight_0",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -50.0,
+          "roll": -0.0,
+          "yaw": 30.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_28",
+        "name": "StaticMeshActor_100",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -70.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_29",
+        "name": "StaticMeshActor_101",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 27.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_30",
+        "name": "StaticMeshActor_102",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 15.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_31",
+        "name": "StaticMeshActor_103",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -57.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_32",
+        "name": "StaticMeshActor_104",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 80.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_33",
+        "name": "StaticMeshActor_105",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -37.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_34",
+        "name": "StaticMeshActor_106",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -5.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_01",
+        "name": "StaticMeshActor_118",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -47.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_02",
+        "name": "StaticMeshActor_119",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 5.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_03",
+        "name": "StaticMeshActor_120",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 37.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_04",
+        "name": "StaticMeshActor_121",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -80.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_05",
+        "name": "StaticMeshActor_122",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 57.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_06",
+        "name": "StaticMeshActor_123",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -15.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_07",
+        "name": "StaticMeshActor_124",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -62.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_08",
+        "name": "StaticMeshActor_125",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 20.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_09",
+        "name": "StaticMeshActor_126",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 22.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_10",
+        "name": "StaticMeshActor_127",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -65.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_11",
+        "name": "StaticMeshActor_128",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 72.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_12",
+        "name": "StaticMeshActor_129",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -30.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_13",
+        "name": "StaticMeshActor_130",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -12.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_14",
+        "name": "StaticMeshActor_131",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 55.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Canopy_15",
+        "name": "StaticMeshActor_132",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -82.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_01",
+        "name": "StaticMeshActor_133",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 61.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_02",
+        "name": "StaticMeshActor_134",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 58.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_03",
+        "name": "StaticMeshActor_135",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -3.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_04",
+        "name": "StaticMeshActor_136",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -64.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_05",
+        "name": "StaticMeshActor_137",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -55.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_06",
+        "name": "StaticMeshActor_138",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 6.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_07",
+        "name": "StaticMeshActor_139",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 67.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_08",
+        "name": "StaticMeshActor_140",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 52.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_09",
+        "name": "StaticMeshActor_141",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -9.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_10",
+        "name": "StaticMeshActor_142",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -70.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_11",
+        "name": "StaticMeshActor_143",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -49.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_12",
+        "name": "StaticMeshActor_144",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 12.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_13",
+        "name": "StaticMeshActor_145",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 73.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_14",
+        "name": "StaticMeshActor_146",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 46.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_15",
+        "name": "StaticMeshActor_147",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -15.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_16",
+        "name": "StaticMeshActor_148",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -76.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_17",
+        "name": "StaticMeshActor_149",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -43.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_18",
+        "name": "StaticMeshActor_150",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 18.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_19",
+        "name": "StaticMeshActor_151",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 79.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_20",
+        "name": "StaticMeshActor_152",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 40.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_21",
+        "name": "StaticMeshActor_153",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -21.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_22",
+        "name": "StaticMeshActor_154",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -82.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Treeline_23",
+        "name": "StaticMeshActor_155",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -37.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_ApronTree_01",
+        "name": "StaticMeshActor_156",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -31.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_ApronTree_02",
+        "name": "StaticMeshActor_157",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 62.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_ApronTree_03",
+        "name": "StaticMeshActor_158",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -87.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_ApronTree_04",
+        "name": "StaticMeshActor_159",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 56.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_ApronTree_05",
+        "name": "StaticMeshActor_160",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -25.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_ApronTree_06",
+        "name": "StaticMeshActor_161",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -6.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_ApronTree_07",
+        "name": "StaticMeshActor_162",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 37.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_ApronTree_08",
+        "name": "StaticMeshActor_163",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -68.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_BarkLitter_01",
+        "name": "StaticMeshActor_164",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 85.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_BarkLitter_02",
+        "name": "StaticMeshActor_165",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -10.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_BarkLitter_03",
+        "name": "StaticMeshActor_166",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -75.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_BarkLitter_04",
+        "name": "StaticMeshActor_167",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 20.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_BarkLitter_05",
+        "name": "StaticMeshActor_168",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 65.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_BarkLitter_06",
+        "name": "StaticMeshActor_169",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -30.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Seat_01",
+        "name": "StaticMeshActor_170",
+        "pitch_nonzero": false,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Seat_03",
+        "name": "StaticMeshActor_171",
+        "pitch_nonzero": false,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Seat_05_13",
+        "name": "StaticMeshActor_172",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -48.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Seat_07",
+        "name": "StaticMeshActor_173",
+        "pitch_nonzero": false,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_TableSet_03_13",
+        "name": "StaticMeshActor_178",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 48.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Planter_01_32",
+        "name": "StaticMeshActor_180",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -11.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Planter_04_32",
+        "name": "StaticMeshActor_183",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -11.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Planter_05_24",
+        "name": "StaticMeshActor_184",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -43.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Planter_06_36",
+        "name": "StaticMeshActor_185",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -5.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Planter_07_32",
+        "name": "StaticMeshActor_186",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -11.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Planter_08_31",
+        "name": "StaticMeshActor_187",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 30.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Kerb_02",
+        "name": "StaticMeshActor_188",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Kerb_04",
+        "name": "StaticMeshActor_189",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Kerb_05",
+        "name": "StaticMeshActor_190",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Kerb_06",
+        "name": "StaticMeshActor_191",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Kerb_07",
+        "name": "StaticMeshActor_192",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Kerb_08",
+        "name": "StaticMeshActor_193",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Kerb_09",
+        "name": "StaticMeshActor_194",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Kerb_10",
+        "name": "StaticMeshActor_195",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Kerb_11",
+        "name": "StaticMeshActor_196",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Manhole_28_4",
+        "name": "StaticMeshActor_198",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 57.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Manhole_29_4",
+        "name": "StaticMeshActor_199",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 57.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Hydrant_31_2",
+        "name": "StaticMeshActor_200",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 41.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Hydrant_32_3",
+        "name": "StaticMeshActor_201",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 82.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_RockMoss_07",
+        "name": "StaticMeshActor_202",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -3.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_RockMoss_08",
+        "name": "StaticMeshActor_203",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -48.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Dead_03_29",
+        "name": "StaticMeshActor_206",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 22.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Dead_04_15",
+        "name": "StaticMeshActor_207",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 56.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Dead_05_13",
+        "name": "StaticMeshActor_208",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 48.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Dead_06_19",
+        "name": "StaticMeshActor_209",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 18.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Dead_07",
+        "name": "StaticMeshActor_210",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Dead_08",
+        "name": "StaticMeshActor_211",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_01",
+        "name": "StaticMeshActor_212",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 42.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_02",
+        "name": "StaticMeshActor_213",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -85.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_03",
+        "name": "StaticMeshActor_214",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 52.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_04",
+        "name": "StaticMeshActor_215",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -10.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_05",
+        "name": "StaticMeshActor_216",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -32.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_06",
+        "name": "StaticMeshActor_217",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 75.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_07",
+        "name": "StaticMeshActor_218",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -62.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_08",
+        "name": "StaticMeshActor_219",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 20.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_09",
+        "name": "StaticMeshActor_220",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 22.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_10",
+        "name": "StaticMeshActor_221",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -65.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_11",
+        "name": "StaticMeshActor_222",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 72.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_12",
+        "name": "StaticMeshActor_223",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -30.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_13",
+        "name": "StaticMeshActor_224",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -12.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_14",
+        "name": "StaticMeshActor_225",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 55.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_15",
+        "name": "StaticMeshActor_226",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -82.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_16",
+        "name": "StaticMeshActor_227",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 40.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_17",
+        "name": "StaticMeshActor_228",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 2.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_18",
+        "name": "StaticMeshActor_229",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -45.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_19",
+        "name": "StaticMeshActor_230",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 87.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_20",
+        "name": "StaticMeshActor_231",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -50.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_21",
+        "name": "StaticMeshActor_232",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 7.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_22",
+        "name": "StaticMeshActor_233",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 35.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_23",
+        "name": "StaticMeshActor_234",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -77.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_24",
+        "name": "StaticMeshActor_235",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 60.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_25",
+        "name": "StaticMeshActor_236",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -17.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_26",
+        "name": "StaticMeshActor_237",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -25.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_27",
+        "name": "StaticMeshActor_238",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 67.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_28",
+        "name": "StaticMeshActor_239",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -70.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_29",
+        "name": "StaticMeshActor_240",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 27.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_30",
+        "name": "StaticMeshActor_241",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 15.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_01",
+        "name": "StaticMeshActor_242",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -23.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_02",
+        "name": "StaticMeshActor_243",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 46.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_03",
+        "name": "StaticMeshActor_244",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -69.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_04",
+        "name": "StaticMeshActor_245",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 88.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_05",
+        "name": "StaticMeshActor_246",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -65.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_06",
+        "name": "StaticMeshActor_247",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 42.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_07",
+        "name": "StaticMeshActor_248",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -19.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_08",
+        "name": "StaticMeshActor_249",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -4.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_09",
+        "name": "StaticMeshActor_250",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 27.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_10",
+        "name": "StaticMeshActor_251",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -50.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_11",
+        "name": "StaticMeshActor_252",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 73.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_12",
+        "name": "StaticMeshActor_253",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -84.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_13",
+        "name": "StaticMeshActor_254",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 61.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_14",
+        "name": "StaticMeshActor_255",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -38.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_15",
+        "name": "StaticMeshActor_256",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 15.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_16",
+        "name": "StaticMeshActor_257",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 8.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_17",
+        "name": "StaticMeshActor_258",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -31.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_18",
+        "name": "StaticMeshActor_259",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 54.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_19",
+        "name": "StaticMeshActor_260",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -77.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_20",
+        "name": "StaticMeshActor_261",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 80.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_21",
+        "name": "StaticMeshActor_262",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -57.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_22",
+        "name": "StaticMeshActor_263",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 34.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_23",
+        "name": "StaticMeshActor_264",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -11.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_24",
+        "name": "StaticMeshActor_265",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -12.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_25",
+        "name": "StaticMeshActor_266",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 35.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_26",
+        "name": "StaticMeshActor_267",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -58.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_27",
+        "name": "StaticMeshActor_268",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 81.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_28",
+        "name": "StaticMeshActor_269",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -76.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_29",
+        "name": "StaticMeshActor_270",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 53.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_30",
+        "name": "StaticMeshActor_271",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -30.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_31",
+        "name": "StaticMeshActor_272",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 7.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_32",
+        "name": "StaticMeshActor_273",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 16.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_33",
+        "name": "StaticMeshActor_274",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -39.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_34",
+        "name": "StaticMeshActor_275",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 62.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_35",
+        "name": "StaticMeshActor_276",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -85.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Cover_36",
+        "name": "StaticMeshActor_277",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 72.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Spruce_04_Trunk",
+        "name": "StaticMeshActor_44",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Spruce_04_Canopy",
+        "name": "StaticMeshActor_45",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Spruce_05_Trunk",
+        "name": "StaticMeshActor_46",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Spruce_05_Canopy",
+        "name": "StaticMeshActor_47",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Pine_06_Trunk",
+        "name": "StaticMeshActor_48",
+        "pitch_nonzero": false,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Pine_06_Canopy",
+        "name": "StaticMeshActor_49",
+        "pitch_nonzero": false,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Spruce_07_Trunk",
+        "name": "StaticMeshActor_50",
+        "pitch_nonzero": false,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Spruce_07_Canopy",
+        "name": "StaticMeshActor_51",
+        "pitch_nonzero": false,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Spruce_08_Trunk",
+        "name": "StaticMeshActor_52",
+        "pitch_nonzero": false,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Spruce_08_Canopy",
+        "name": "StaticMeshActor_53",
+        "pitch_nonzero": false,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Pine_09_Trunk",
+        "name": "StaticMeshActor_54",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Pine_09_Canopy",
+        "name": "StaticMeshActor_55",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Spruce_10_Trunk",
+        "name": "StaticMeshActor_56",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Spruce_10_Canopy",
+        "name": "StaticMeshActor_57",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -90.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_01",
+        "name": "StaticMeshActor_73",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 42.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_02",
+        "name": "StaticMeshActor_74",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -85.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_03",
+        "name": "StaticMeshActor_75",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 52.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_04",
+        "name": "StaticMeshActor_76",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -10.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_05",
+        "name": "StaticMeshActor_77",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -32.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_06",
+        "name": "StaticMeshActor_78",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 75.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_07",
+        "name": "StaticMeshActor_79",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -62.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_08",
+        "name": "StaticMeshActor_80",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 20.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_09",
+        "name": "StaticMeshActor_81",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 22.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_10",
+        "name": "StaticMeshActor_82",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -65.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_11",
+        "name": "StaticMeshActor_83",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 72.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_12",
+        "name": "StaticMeshActor_84",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -30.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_13",
+        "name": "StaticMeshActor_85",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -12.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_14",
+        "name": "StaticMeshActor_86",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 55.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_15",
+        "name": "StaticMeshActor_87",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -82.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_16",
+        "name": "StaticMeshActor_88",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 40.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_17",
+        "name": "StaticMeshActor_89",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 2.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_18",
+        "name": "StaticMeshActor_90",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -45.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_19",
+        "name": "StaticMeshActor_91",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 87.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_20",
+        "name": "StaticMeshActor_92",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -50.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_21",
+        "name": "StaticMeshActor_93",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 7.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_22",
+        "name": "StaticMeshActor_94",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 35.0,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_23",
+        "name": "StaticMeshActor_95",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -77.5,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_24",
+        "name": "StaticMeshActor_96",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": 60.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_25",
+        "name": "StaticMeshActor_97",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": -17.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_26",
+        "name": "StaticMeshActor_98",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -25.0,
+          "roll": -0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "StaticMeshActor",
+        "label": "AAA_Shrub_27",
+        "name": "StaticMeshActor_99",
+        "pitch_nonzero": true,
+        "roll_nonzero": true,
+        "rotation": {
+          "pitch": 67.5,
+          "roll": 180.0,
+          "yaw": 180.0
+        }
+      }
+    ],
+    "nonzero_pitch_or_roll_count": 199,
+    "ok": true,
+    "pitch_nonzero_count": 190,
+    "playerstart_0": {
+      "class": "PlayerStart",
+      "class_path": "/Script/Engine.PlayerStart",
+      "label": "PS_Ignat",
+      "location": {
+        "x": 0.0,
+        "y": -1000.0,
+        "z": 103.1
+      },
+      "name": "PlayerStart_0",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": -0.0,
+        "yaw": 90.0
+      }
+    },
+    "playerstart_1": {
+      "class": "PlayerStart",
+      "class_path": "/Script/Engine.PlayerStart",
+      "label": "PlayerStart_PIEGate",
+      "location": {
+        "x": -2500.0,
+        "y": 4400.0,
+        "z": 124.0
+      },
+      "name": "PlayerStart_1",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": -0.0,
+        "yaw": 180.0
+      }
+    },
+    "playerstarts": [
+      {
+        "class": "PlayerStart",
+        "class_path": "/Script/Engine.PlayerStart",
+        "label": "PS_Ignat",
+        "location": {
+          "x": 0.0,
+          "y": -1000.0,
+          "z": 103.1
+        },
+        "name": "PlayerStart_0",
+        "rotation": {
+          "pitch": 0.0,
+          "roll": -0.0,
+          "yaw": 90.0
+        }
+      },
+      {
+        "class": "PlayerStart",
+        "class_path": "/Script/Engine.PlayerStart",
+        "label": "PlayerStart_PIEGate",
+        "location": {
+          "x": -2500.0,
+          "y": 4400.0,
+          "z": 124.0
+        },
+        "name": "PlayerStart_1",
+        "rotation": {
+          "pitch": 0.0,
+          "roll": -0.0,
+          "yaw": 180.0
+        }
+      }
+    ],
+    "roll_nonzero_count": 101,
+    "rot_eps_deg": 0.01,
+    "scanned": 314
+  },
+  "probe_version": "w26-gap17-1",
+  "rhi_mode": "nullrhi",
+  "started_utc": "2026-12-17T05:49:03Z",
+  "steps": {
+    "factory_floor": {
+      "error_count": 0,
+      "ok": true
+    },
+    "factory_lights": {
+      "error_count": 0,
+      "ok": true
+    },
+    "home_threat": {
+      "error_count": 0,
+      "ok": true
+    },
+    "materials_nanite": {
+      "error_count": 0,
+      "ok": true
+    },
+    "park_rotators": {
+      "error_count": 0,
+      "ok": true
+    }
+  },
+  "verdict": "PASS"
+}

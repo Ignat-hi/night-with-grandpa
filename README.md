@@ -1,6 +1,17 @@
 # NIGHT WITH GRANDPA (Ночь с Дедом)
 
-> ## ✅ ПРОХОД ПРАВДЫ 2026-12-17 — горизонт поднят до волны w25 (merged gate)
+> ## ✅ ПРОХОД ПРАВДЫ 2026-12-17 — горизонт поднят до волны w26 (GAP-19 certification + GAP-17 probe)
+>
+> **2026-12-17 · w26 fold (no `Source/` change — the counts below stay the w25 numbers; nothing was
+> rebuilt).** GAP-19 hearing-model PIE certification **PASS** — attempt 16:
+> `GAP19 VERDICT: PASS arms=11 passed=11 failed=0 void=0 heard_mode=sense mismatches=0`
+> (walk reach 1650 cm 1625/1675, sprint 4950 cm 4925/4975, blocked noise heard 5/5 of 35/123
+> bearings, give-up 14.0096 s; `_staging/roadmap/w26/w26_gap19_receipt.md`). GAP-17 residual editor
+> probe **PASS** (read-only, `verdict=PASS errors=0 all_maps_identity_ok=True`, pid 5580):
+> glass-on-Nanite real on two meshes, Factory floor bound to `M_Concrete002_Ground` (unbound
+> attribution refuted), Factory `AAA_Task_00..03` at z = −60 and `AAA_Task_00` props deviant,
+> HomeDawn `BP_Threat_C_0` roll 180/yaw 180 (−129.2°), park 198 `AAA_*` scatter props pure-pitch =
+> plan yaw in pitch (`_staging/roadmap/w26/w26_gap17_probe_receipt.md`).
 >
 > **2026-12-17 · w25 fold.** Merged w25 tree: suites **407/406/1** и **414/413/1** (MISSING 0, roster
 > **+2/0**: `GrandpaNight.Difficulty.RainMaskingFactorWiring`, `NightWithGrandpa.Menu.Widget.DifficultyPersistsAndDraws`),

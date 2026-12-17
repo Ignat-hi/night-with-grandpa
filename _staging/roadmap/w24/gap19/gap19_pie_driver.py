@@ -100,9 +100,14 @@ def log_ts(line):
         return None
     return base + int(s[20:23]) / 1000.0
 
+# W24 change 22: accept= may be NEGATIVE. A Wander request logs accept=-1.0cm
+# (attempt 12, gap19_pie_20261217-082602.log.copy: 26 of 33 move-request lines
+# were Wander with accept=-1.0cm and the old `[0-9.]+` matched only the 7
+# Stalk/Charge lines). latest_wander_leg_dist() therefore found no Wander leg
+# at all and wait_short_wander_leg always burned its 120 s and returned None.
 RX_MOVE_REQ = re.compile(
     r"threat move request state=(\w+) result=(\w+) dest=\((-?[0-9.]+),(-?[0-9.]+),(-?[0-9.]+)\)"
-    r" dist=([0-9.]+)cm accept=([0-9.]+)cm")
+    r" dist=([0-9.]+)cm accept=(-?[0-9.]+)cm")
 RX_PRESET = re.compile(
     r"threat difficulty preset=(\w+) phase=(\d+) speed=([0-9.]+) hearing=([0-9.]+)"
     r" attack=([0-9.]+) scare=([0-9.]+) wander_radius=([0-9.]+)")
@@ -453,6 +458,7 @@ def wait_navmesh_ready(world, threat, timeout=720.0):
         out("NAVREADY build-time line already present before the session")
     buf = ""
     first_ok = None
+    last_probe = -1e9
 
     def nav_probe():
         eye, _h, _e = eye_of(threat)
@@ -485,25 +491,25 @@ def wait_navmesh_ready(world, threat, timeout=720.0):
                 out("NAVREADY navmesh build COMPLETE after %.1fs: %s"
                     % (time.time() - t0, line.strip()[:160]))
         waited = time.time() - t0
-        if build_done:
-            dist, last = nav_probe()
-            if last is not None:
-                last_err = last
-            if dist is not None:
-                if waited >= 1.0:
-                    out("NAVREADY navmesh placed a %.0f cm point after "
-                        "%.1fs (build complete)" % (dist, waited))
-                return True
-        elif not bake_pending:
+        # W24 change 22: ALWAYS probe, every 1 s. The old gate probed only
+        # when `build_done` was true or when no bake was announced in the
+        # pre-window; the 1 MB pre-window carries the editor-startup
+        # `RebuildAll building NavData` line (attempt 12 copy:3273, 02:18:15)
+        # so bake_pending stayed true for the whole run and the gate never
+        # probed once -- it burned the full 720 s in A2, B1, C1 and D although
+        # the mesh was already usable (M5/M2/M3/M4 all ran right after the
+        # timeout). The build-complete line is a bonus signal, not the gate.
+        if build_done or (waited - last_probe >= 1.0):
+            last_probe = waited
             dist, last = nav_probe()
             if last is not None:
                 last_err = last
             if dist is not None:
                 if first_ok is None:
                     first_ok = waited
-                elif waited - first_ok >= 5.0:
+                if build_done or waited - first_ok >= 5.0:
                     out("NAVREADY navmesh placed a %.0f cm point after %.1fs "
-                        "(no bake announced)" % (dist, waited))
+                        "(build_done=%s)" % (dist, waited, build_done))
                     return True
         if waited >= timeout:
             out("NAVREADY navmesh NOT ready after %.0fs (last_err=%s "
@@ -1423,21 +1429,84 @@ def arm_m4(ctx):
     w.set(threat, "stalk_give_up_time", 1.0, "M4: reset cost only")
     eye, _e, _x = eye_of(threat)
     ignore = [threat, pawn]
-    blocked, clear, terr = [], [], []
+    # W26 change: the probe is a RING-PLUS-LADDER, not a single 1000 cm ring.
+    # Attempt 15 measured an open spot where 36/36 bearings at 1000 cm cleared
+    # at eye height (blocked=0 clear=36 -> VOID), while attempt 13 from a
+    # different wander spot found 8/36 blocked. So: (1) the 36 uniform
+    # bearings are supplemented with rays toward the level's StaticMeshActors
+    # within 2100 cm XY of the eye (deterministic, live actor positions, no
+    # hardcoded coordinates); (2) if the 1000 cm ring finds no blocker, the
+    # same directions are re-probed at rmax = min(1400, 0.85*reach) and then
+    # 700 / 500 cm -- every radius is inside the hearing reach (1650 cm at
+    # walk loudness) so the "heard" expectation is unchanged, and
+    # meas_d is still read live.
+    dirs = []
     for i in range(36):
         ang = 2.0 * math.pi * i / 36.0
-        p = (eye[0] + math.cos(ang) * 1000.0, eye[1] + math.sin(ang) * 1000.0, eye[2])
-        hit, actor, err = trace(ctx["world"], eye, p, ignore)
-        if err is not None:
-            terr.append(err)
+        dirs.append((math.cos(ang), math.sin(ang), round(math.degrees(ang), 1)))
+    seen_deg = set()
+    added = 0
+    for a in all_of_class(ctx["world"], "StaticMeshActor"):
+        if not valid(a):
             continue
-        rec = {"bearing_deg": round(math.degrees(ang), 1), "point": p,
-               "hit": bool(hit), "actor": actor}
-        (blocked if hit else clear).append(rec)
+        try:
+            loc = xyz(a.get_actor_location())
+        except Exception:                                 # noqa: BLE001
+            continue
+        dx = loc[0] - eye[0]
+        dy = loc[1] - eye[1]
+        dd = math.hypot(dx, dy)
+        if dd < 1.0 or dd > 2100.0:
+            continue
+        deg = round(math.degrees(math.atan2(dy, dx)), 1)
+        if deg in seen_deg:
+            continue
+        seen_deg.add(deg)
+        dirs.append((dx / dd, dy / dd, deg))
+        added += 1
+        if added >= 90:
+            break
+    rmax = min(1400.0, 0.85 * reach)
+    ladder = [1000.0] + [r for r in (rmax, 700.0, 500.0)
+                         if r < 995.0 or r > 1005.0]
+    blocked, clear1000, terr = [], [], []
+    ring_n = 0
+    tried = []
+    for rad in ladder:
+        tried.append(rad)
+        for (ux, uy, deg) in dirs:
+            p = (eye[0] + ux * rad, eye[1] + uy * rad, eye[2])
+            hit, actor, err = trace(ctx["world"], eye, p, ignore)
+            if err is not None:
+                terr.append(err)
+                continue
+            rec = {"bearing_deg": deg, "point": p, "radius": rad,
+                   "hit": bool(hit), "actor": actor}
+            if rad == 1000.0:
+                ring_n += 1
+                if not hit:
+                    clear1000.append(rec)
+            if hit:
+                blocked.append(rec)
+        if blocked:
+            break
+    clear = clear1000
+    if blocked and not clear:
+        # a fully blocked 1000 cm ring: take the clear point from rmax
+        rad = rmax
+        for (ux, uy, deg) in dirs:
+            p = (eye[0] + ux * rad, eye[1] + uy * rad, eye[2])
+            hit, actor, err = trace(ctx["world"], eye, p, ignore)
+            if err is None and not hit:
+                clear.append({"bearing_deg": deg, "point": p, "radius": rad,
+                              "hit": False, "actor": None})
     if terr:
         w.restore_all(threat)
         return finish(res, "VOID", "trace_error: " + terr[0])
-    out("M4 probe bearings=36 blocked=%d clear=%d" % (len(blocked), len(clear)))
+    out("M4 probe bearings=%d (36 ring + %d actor rays) ring1000=%d blocked=%d "
+        "clear=%d radii_tried=%s" % (len(dirs), added, ring_n, len(blocked),
+                                     len(clear),
+                                     ",".join("%.0f" % r for r in tried)))
     if not blocked or not clear:
         w.restore_all(threat)
         return finish(res, "VOID", "no_blocker_found(blocked=%d clear=%d)"
@@ -1513,6 +1582,104 @@ def arm_m4(ctx):
 
 
 # ----------------------------------------------------------------- arm: M6a
+STALK_ACCEPT_CM = 440.0   # StalkAcceptanceRadius, GNThreat.h:65 (logged accept=440.0cm)
+
+
+def rot_xy(u, deg):
+    a = math.radians(deg)
+    return (u[0] * math.cos(a) - u[1] * math.sin(a),
+            u[0] * math.sin(a) + u[1] * math.cos(a))
+
+
+def latest_wander_req():
+    """(dest, dist) of the newest move-request line, when it is a Wander leg."""
+    cur = len(LIVE.lines) - 1
+    while cur >= 0:
+        m = RX_MOVE_REQ.search(LIVE.lines[cur])
+        if m is not None:
+            if m.group(1).lower() == "wander":
+                return ((float(m.group(3)), float(m.group(4)), float(m.group(5))),
+                        float(m.group(6)))
+            return None, None
+        cur -= 1
+    return None, None
+
+
+def m6a_place_w1(ctx, eye0, dest, r, ss, giveup, walk_reach):
+    """W1 for M6A(b) -- see arm_m6a. Returns (point, info) or (None, None).
+
+    The threat finishes its current Wander leg at `dest`, then (idle) issues
+    the Stalk request to W1 and walks it at StalkSpeed, stopping within
+    StalkAcceptanceRadius (440 cm) of W1 and going idle -- that idle is what
+    lets the next request (to the crouch point W2) be issued
+    (GNThreat.cpp:2328-2338). Measured attempt 13: the threat keeps moving at
+    StalkSpeed once promoted (2409 cm in 10.715 s = 4.08 s x 170 + 6.64 s x
+    260), so the remaining leg takes r/ss. Estimate arrival from Stalk entry
+    = (r + max(0, |dest-W1| - 440)) / ss and accept only when it fits inside
+    0.74 x StalkGiveUpTime (10.36 s of 14 s). W1 itself must be heard as a
+    walk: 3D <= 0.9 x HearingRange x walk.
+    """
+    u0 = unit_xy(eye0, dest)
+    # W26 change: the ladder now reaches 1400 cm (0.9 x walk reach 1485 still
+    # bounds dist_eye) and is ordered from the LARGEST feasible L down: along
+    # the eye->dest line the remaining Stalk travel is d = r - L, so the
+    # largest L minimises est = (2r - L - 440) / ss. With L <= 1400 and the
+    # bar at 0.82 x giveup (11.48 s) every r <= ~2410 cm is plannable, and r
+    # shrinks at 170 cm/s while the threat walks its leg, so the plan loop
+    # below always reaches a plannable r within ~7 s of a fresh leg.
+    lmax = min(1400.0, r - 620.0)
+    radii = []
+    L = lmax
+    while L >= 250.0:
+        radii.append(L)
+        L -= 100.0
+    for extra in (r + 700.0, r + 900.0):
+        if 250.0 <= extra <= 1400.0:
+            radii.append(extra)
+    for L in radii:
+        for deg in (0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 90.0, -90.0,
+                    120.0, -120.0, 150.0, -150.0, 180.0):
+            u = rot_xy(u0, deg)
+            cand, _err = floor_point(ctx, eye0[0] + u[0] * L,
+                                     eye0[1] + u[1] * L)
+            if cand is None:
+                continue
+            dist_eye = d3(eye0, cand)
+            if dist_eye > 0.9 * walk_reach:
+                continue
+            d = dxy(cand, dest)
+            if d < 620.0:
+                continue
+            est = (r + max(0.0, d - STALK_ACCEPT_CM)) / ss
+            if est > 0.82 * giveup:
+                continue
+            return cand, {"L": L, "deg": deg, "d_dest": d, "est_s": est,
+                          "dist_eye": dist_eye}
+    return None, None
+
+
+def m6a_place_w2(ctx, eye2, w1, crouch_reach):
+    """W2 for M6A(b): a nav floor point INSIDE the crouch reach
+    (HearingRange x crouch = 742 cm; placed <= 0.75 x that) and >= 800 cm
+    from W1, on the bearing that continues away from W1 (the threat's first
+    Stalk leg ends near W1, so the retarget is a fresh walk of its own)."""
+    back = unit_xy(w1, eye2)
+    for L in (430.0, 380.0, 330.0, 280.0, 230.0, 180.0):
+        for deg in (0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0,
+                    120.0, -120.0, 150.0, -150.0, 180.0):
+            u = rot_xy(back, deg)
+            cand, _err = floor_point(ctx, eye2[0] + u[0] * L,
+                                     eye2[1] + u[1] * L)
+            if cand is None:
+                continue
+            if d3(eye2, cand) > 0.75 * crouch_reach:
+                continue
+            if dxy(cand, w1) < 800.0:
+                continue
+            return cand
+    return None
+
+
 def arm_m6a(ctx):
     res = new_res("M6A")
     if not session_alive(ctx):
@@ -1549,18 +1716,70 @@ def arm_m6a(ctx):
         "state_after=%s %s -> %s"
         % (dist, meas, fmt4(crouch), fmt4(h["stalk_hearing_threshold"]), st_a,
            heard_note, "PASS" if (a_pass and loud_ok_a) else "FAIL"))
-    # (b) an already-Stalk threat retargets to a crouch
+    # (b) an already-Stalk threat creeps to a crouch: the crouch is heard,
+    # refreshes the tracked noise location, and the next Stalk move request
+    # -- issued only when the path is idle (GNThreat.cpp:2328-2338) -- targets
+    # the crouch point.
+    #
+    # W24 change 23: attempt 13 FAILed this half on two instrument defects
+    # (gap19_pie_20261217-090416.log.copy; M6A SUMMARY no_promote=1 retarget=0):
+    #  1) W2 was placed 900 cm horizontally from the eye (3D ~1110 cm). The
+    #     crouch is audible only to HearingRange x loudness = 4000 x 0.1856 =
+    #     742 cm (M2/M3 measured the same binary gate at 1650/4950 for walk/
+    #     sprint), so the crouch was never heard and never tracked.
+    #  2) OnPerceptionUpdated only refreshes the tracking (GNThreat.cpp:2142-
+    #     2154); the Stalk request waits for bMoveIdle, and Stalk gives up at
+    #     StateTimer > StalkGiveUpTime = 14 s counted from Stalk ENTRY
+    #     (GNThreat.cpp:2614; a newer noise does not reset it). The walk was
+    #     emitted mid-wander-leg: 6.6 s of leg left, then the request pointed
+    #     2216 cm away (8.5 s at 260 cm/s), so the give-up fired at 14.0 s
+    #     before the threat ever went idle in Stalk.
+    # The protocol below: wait (bounded) for a Wander leg whose remaining
+    # distance r fits the Stalk window; put W1 inside the walk reach on a
+    # point chosen so that (r + max(0, |dest-W1| - 440)) / 260 <= 0.74 x 14 s
+    # (440 = StalkAcceptanceRadius, GNThreat.h:65); emit the walk at W1; when
+    # the Stalk request to W1 appears, emit the crouch at W2 placed INSIDE
+    # the crouch reach and >= 800 cm from W1; the retarget arrives once he
+    # reaches W1 and goes idle.
     st, dt = yield from settle_wander(ctx, 18.0)
     if st != "wander":
         return finish(res, "VOID", "pre_state_b=%s" % st)
     if mode == "sense":
         yield from wait_heard_clear(ctx, 7.0)
-    # W24 change 18: bounded placement retry (see floor_point_scan) -- this is
-    # the w1 that VOIDed M6A part (b) in attempt 9 while part (a) PASSed
-    # (gap19_pie_20261210-224922.log.copy:114-115).
-    w1, werr = yield from floor_point_scan(ctx, 900.0, timeout=30.0)
+    walk_reach = h["hearing_range"] * walk
+    crouch_reach = h["hearing_range"] * crouch
+    giveup = h["stalk_give_up_time"]
+    ss, sserr = prop(threat, "stalk_speed")
+    ss = float(ss) if ss is not MISSING else 260.0
+    # W26 change: the wait is bounded to 20 s (attempt 14 waited 90 s, the
+    # night clock reached CHASE_1 at 80 s and the idle player was killed; a
+    # plan is reachable within ~8 s of any fresh leg because r shrinks while
+    # the threat walks at 170 cm/s).
+    t_plan = time.time()
+    w1 = None
+    pinfo = None
+    plan_r = None
+    dest = None
+    while time.time() - t_plan < 20.0:
+        LIVE.pump()
+        dest, _wdist = latest_wander_req()
+        if dest is not None and state_of(threat) == "wander":
+            eye0, _eh0, _ee0 = eye_of(threat)
+            r = dxy(eye0, dest)
+            w1, pinfo = m6a_place_w1(ctx, eye0, dest, r, ss, giveup, walk_reach)
+            if w1 is not None:
+                plan_r = r
+                break
+        yield from C.wait(0.1)
     if w1 is None:
-        return finish(res, "VOID", "w1_placement: " + str(werr))
+        return finish(res, "VOID", "no_plan_within_20s (stalk_speed=%s err=%s "
+                      "dest=%s state=%s)" % (ss, sserr, dest, state_of(threat)))
+    out("M6A b plan r=%.0fcm stalk_speed=%.0f w1=(%.0f,%.0f,%.0f) L=%.0f deg=%.0f "
+        "d_dest=%.0f dist_eye=%.0f est=%.1fs giveup=%.0f walk_reach=%.0f "
+        "crouch_reach=%.0f"
+        % (plan_r, ss, w1[0], w1[1], w1[2], pinfo["L"], pinfo["deg"],
+           pinfo["d_dest"], pinfo["dist_eye"], pinfo["est_s"], giveup,
+           walk_reach, crouch_reach))
     idx_req = len(LIVE.lines)      # before the emission: no Stalk request is missed
     ok, err = emit(ctx["world"], w1, walk, pawn, "gap19_M6A_b1")
     if not ok:
@@ -1569,7 +1788,7 @@ def arm_m6a(ctx):
     if heard_b is None:
         return finish(res, "VOID", "observable_lost_b: " + howb)
     if not heard_b:
-        return finish(res, "FAIL", "walk_at_900_unheard")
+        return finish(res, "FAIL", "walk_at_%d_unheard" % int(pinfo["dist_eye"]))
     st, dts = yield from wait_state(threat, ("stalk",), 1.2)
     if st != "stalk":
         return finish(res, "FAIL", "walk_did_not_stalk(state=%s)" % st)
@@ -1577,28 +1796,21 @@ def arm_m6a(ctx):
     t0 = time.time()
     while time.time() - t0 < 12.0:
         LIVE.pump()
-        hit = find_move_request(idx_req, "stalk")
+        hit = find_move_request(idx_req, "stalk", w1, 150.0)
         if hit is not None:
             hit["dev"] = dxy(hit["dest"], w1)
             req1 = hit
+            break
+        if state_of(threat) not in ("stalk", None):
             break
         yield
     if req1 is None:
         return finish(res, "VOID", "no_retarget_to_w1")
     out("M6A b w1=(%.0f,%.0f,%.0f) request_dev=%.1fcm line=%s"
         % (w1[0], w1[1], w1[2], req1["dev"], req1["line"]))
-    # W2: on the perpendicular bearing, >= 800 cm from W1.
+    # W2: inside the crouch reach, >= 800 cm from W1, placed away from W1.
     eye2, _e3, _x2 = eye_of(threat)
-    pl2 = xyz(pawn.get_actor_location())
-    base = unit_xy(pl2, eye2)
-    perp = (-base[1], base[0])
-    w2 = None
-    for sign in (1.0, -1.0):
-        cand, cerr = floor_point(ctx, eye2[0] + perp[0] * sign * 900.0,
-                                 eye2[1] + perp[1] * sign * 900.0)
-        if cand is not None and dxy(cand, w1) >= 800.0:
-            w2 = cand
-            break
+    w2 = m6a_place_w2(ctx, eye2, w1, crouch_reach)
     if w2 is None:
         return finish(res, "VOID", "no_w2_bearing")
     idx_c = len(LIVE.lines)
@@ -1619,16 +1831,22 @@ def arm_m6a(ctx):
         yield
     st_end = state_of(threat)
     b_pass = req2 is not None and st_end in ("stalk", None)
-    out("M6A b w2=(%.0f,%.0f,%.0f) w2_dev=%s state_end=%s -> %s"
-        % (w2[0], w2[1], w2[2], ("%.1f" % req2["dev"]) if req2 else "None",
+    out("M6A b w2=(%.0f,%.0f,%.0f) w2_dist=%.0f/%.0f w2_from_w1=%.0f w2_dev=%s "
+        "state_end=%s -> %s"
+        % (w2[0], w2[1], w2[2], d3(eye2, w2), crouch_reach, dxy(w2, w1),
+           ("%.1f" % req2["dev"]) if req2 else "None",
            st_end, "PASS" if b_pass else "FAIL"))
     res["samples"] = [{"part": "a", "meas_d": meas, "loudness": crouch,
                        "state_after": st_a, "heard": 1 if heard_a else 0},
                       {"part": "b", "w1": w1, "w2": w2, "req1": req1, "req2": req2,
-                       "state_end": st_end}]
+                       "state_end": st_end, "plan": pinfo, "plan_r": plan_r,
+                       "w2_dist": d3(eye2, w2), "crouch_reach": crouch_reach}]
     res["summary"] = {"crouch": crouch, "walk": walk,
                       "stalk_threshold": h["stalk_hearing_threshold"],
-                      "a_pass": a_pass, "loud_ok_a": loud_ok_a, "b_pass": b_pass}
+                      "a_pass": a_pass, "loud_ok_a": loud_ok_a, "b_pass": b_pass,
+                      "plan_r": plan_r,
+                      "plan_est_s": pinfo["est_s"] if pinfo else None,
+                      "w2_dist": d3(eye2, w2), "crouch_reach": crouch_reach}
     verdict = "PASS" if (a_pass and loud_ok_a and b_pass) else "FAIL"
     out("M6A SUMMARY crouch=%s stalk_thr=%s no_promote=%d retarget=%d -> %s"
         % (fmt4(crouch), fmt4(h["stalk_hearing_threshold"]),
@@ -2206,6 +2424,65 @@ def pin_dlss_off(world, R, where):
         {"where": where, "cvar": DLSS_CVAR, "before": before, "after": after})
 
 
+EDITOR_NAV_OK = {"ready": False}
+
+
+def wait_editor_navmesh_ready(timeout=300.0):
+    """W24 change 22: finish the editor-world Recast build BEFORE the first PIE.
+
+    Attempt 12: the first PIE world (pie-A, 02:18:20.5) was copied 4.6 s after
+    the editor finished loading the startup map (02:18:15.93) while the Recast
+    rebuild triggered by that load was still running, so the PIE world's copy
+    had no navmesh: every projection returned None for the whole session
+    (M7C, M6A, M1 VOID; 15 minutes, gap19_pie_20261217-082602.log.copy).
+    Every later PIE world (pie-A2 02:33:11 onward) was copied after the
+    editor-world bake had finished and had the mesh. w10a night2 measured the
+    idle-editor bake at 6.66 s (RebuildAll 00:28:45.451 -> build time 6.66s
+    00:28:52.158, PIE created 00:28:54.610); the w25 suite at 5.74 s. So when
+    the editor is idle before PIE the completion line lands in seconds.
+    Bounded; on timeout PIE starts anyway and the PIE-side gate still applies.
+    """
+    if EDITOR_NAV_OK["ready"]:
+        return True
+    t0 = time.time()
+    tail = C.LogTail()
+    mark = tail.mark()
+    pre = tail.since(max(0, mark - 1024 * 1024))
+    if NAV_BUILD_DONE in pre:
+        EDITOR_NAV_OK["ready"] = True
+        out("EDITOR_NAV build-complete line already present before the gate")
+        return True
+    buf = ""
+    last_log = -1e9
+    while True:
+        txt, end, skipped = tail.read_from(mark)
+        mark = end
+        if skipped:
+            buf = ""
+        if txt:
+            buf += txt
+            cut = buf.rfind("\n")
+            if cut >= 0:
+                head, buf = buf[:cut], buf[cut + 1:]
+            else:
+                head = ""
+            if NAV_BUILD_DONE in head:
+                line = [ln for ln in head.splitlines() if NAV_BUILD_DONE in ln][-1]
+                EDITOR_NAV_OK["ready"] = True
+                out("EDITOR_NAV editor-world Recast build COMPLETE after %.1fs: %s"
+                    % (time.time() - t0, line.strip()[:160]))
+                return True
+        waited = time.time() - t0
+        if waited >= timeout:
+            out("EDITOR_NAV WARN no Recast build-complete line within %.0fs -- "
+                "starting PIE anyway" % waited)
+            return False
+        if waited - last_log >= 15.0:
+            last_log = waited
+            out("EDITOR_NAV waiting %.0fs for the editor-world Recast build" % waited)
+        yield from C.wait(0.5)
+
+
 def run_session(R, tag, arm_names):
     session = {"tag": tag, "started": iso(), "arms": [], "writes": []}
     global LIVE
@@ -2213,6 +2490,7 @@ def run_session(R, tag, arm_names):
     mark = C.LOG.mark()
     route = None
     try:
+        yield from wait_editor_navmesh_ready(300.0)
         route = yield from C.start_pie()
         session["pie_route"] = route
         world = yield from C.wait_game_world(300.0)
@@ -2507,7 +2785,15 @@ def run():
         # The group membership is unchanged; only the order inside the fresh
         # PIE moves, and M7C/M6A are self-contained (each settles Wander and
         # waits for the sense list to clear).
-        yield from run_session(R, "A", ["M0", "M7C", "M6A", "M1"])
+        # W26 change: M6A runs BEFORE M7C inside session A. Attempt 14 showed
+        # that after M7C the threat can still be walking a long Stalk move
+        # (3296 cm at 260, then WanderSpeed after the give-up) with no new
+        # Wander request for 55 s, so M6A(b) found no Wander leg to plan on;
+        # M6A now starts on the session's fresh Wander cycle (request logged
+        # ~2 s after PIE start) and M7C follows it (its settle_wander waits out
+        # M6A's remaining Stalk). M1 stays last (a real walk promotes the
+        # threat; the same trailing position it had in attempt 13).
+        yield from run_session(R, "A", ["M0", "M6A", "M7C", "M1"])
         yield from run_session(R, "A2", ["M5"])
         reps = 3 if R.get("heard_mode") == "promote" else 1
         out("PLAN boundary sessions=%d (mode=%s, 1 sweep per session)"

@@ -6,6 +6,36 @@
 > **`docs/ROADMAP.md`** (truth-folded 2026-12-17). This file is orientation and rules; where a
 > number below disagrees with ROADMAP §2/§3.2, ROADMAP wins.
 >
+> **w26 wave — folded 2026-12-17 (NO `Source/` change: the build and suite counts of record
+> stay the w25 numbers **407 / 406 / 1** and **414 / 413 / 1**, MISSING 0; nothing was rebuilt).**
+> ✅ **GAP-19 PIE certification PASS — attempt 16: `GAP19 VERDICT: PASS arms=11 passed=11
+> failed=0 void=0 heard_mode=sense mismatches=0`** (`gap19_pie_result.json` 31 763 B sha256
+> `f8c60ca5…`, log copy `gap19_pie_20261217-104716.log.copy`, wrapper
+> `_staging/roadmap/w25/w25_gap19_wrapper5.log:81`; receipt
+> `_staging/roadmap/w26/w26_gap19_receipt.md`). Measured through the real
+> `UAISense_Hearing::ReportNoiseEvent` path in PIE on `L_ParkNight`: walk reach 1650 cm (1625
+> heard / 1675 not), sprint reach 4950 cm (4925/4975), crouch 742.5 keeps Wander, walk→Stalk
+> only, sprint→Charge, give-up 14.0096 s, blocked noise heard 5/5 across 35 of 123 blocked
+> bearings (no occlusion — ruling R-A confirmed). Driver edits in w26: M6A w1 ladder, 20 s
+> plan wait, session-A order `M0, M6A, M7C, M1`, M4 ring + actor-ray probe (123 bearings).
+> ✅ **GAP-17 residual editor probe PASS** (read-only; `verdict=PASS errors=0
+> all_maps_identity_ok=True`, editor pid 5580, engine `5.9.0-60738873+++UE5+Release-5.9`,
+> result `_staging/roadmap/w26/gap17_probe/gap17_probe_result.json` 88 124 B; receipt
+> `_staging/roadmap/w26/w26_gap17_probe_receipt.md`): (1) `M_Tower_Glass_Grime` is
+> `BLEND_TRANSLUCENT` on two Nanite-enabled meshes (`SM_industrial_wall_lamp` slot 1,
+> `SM_modular_factory_facade` slot 3) → a real incompatibility, fix owed; (2) the Factory
+> floor IS bound to `/Game/Art/AC_Concrete002/M_Concrete002_Ground` (component_override +
+> mesh slot) — the unbound-slot attribution is refuted; (3) the six Factory spotlights'
+> pitch −62 is the authored aim, but `AAA_Task_00..03` sit at z = −60 (below the floor slab;
+> 04/05 at 1502.81) and `AAA_Task_00`'s properties are deviant (14.11/1000/0/44/6500/false vs
+> 900/1400/22/46/2400/true); (4) HomeDawn `BP_Threat_C_0` live rotation roll 180 / yaw 180 at
+> (624,1197,348), delta −129.2° vs intent −50.8°; (5) park rotators non-vacuous: 314 scanned,
+> 199 nonzero = 198 `AAA_*` scatter props + Moonlight; all 198 props are pure-pitch forms =
+> plan yaw written into pitch by the pre-`a2c685c` positional
+> `unreal.Rotator(entry["pitch"], entry["yaw"], entry["roll"])` in `art_pass_park_v2.py`
+> (180/180 v2-plan actors quaternion-equal to pitch = plan yaw) — rotation fix + park
+> re-Read owed.
+>
 > **w25 merged gate — folded 2026-12-17.** The merged w25 tree measures
 > **407 / 406 / 1** (`-nullrhi`) and **414 / 413 / 1** (RHI), both MISSING 0, one by-design red each;
 > the roster is **+2 added / 0 removed** against w24 (`GrandpaNight.Difficulty.RainMaskingFactorWiring`,

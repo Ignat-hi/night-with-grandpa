@@ -1,6 +1,14 @@
 # BUILD REPORT — NightWithGrandpa (UE **5.8.3** historical · **5.9** at HEAD since `ce1fa9e`)
 
-> ## SESSION RECORD OF 2026-12-17 (w25 wave folded) — ⛔ **CURRENT: supersedes the w24 block below on status and on every count. The w24/w21/w18 blocks are kept in full as the state they described.**
+> ## SESSION RECORD OF 2026-12-17 (w26 wave folded — no `Source/` change) — ⛔ **CURRENT: supersedes the w25 block below on status. No build or suite was run in w26; the build and suite counts of record stay the w25 numbers (407/406/1 `-nullrhi`, 414/413/1 RHI, MISSING 0).**
+>
+> **GAP-19 PIE certification PASS — attempt 16:** `GAP19 VERDICT: PASS arms=11 passed=11 failed=0 void=0 heard_mode=sense mismatches=0` (result `_staging/roadmap/w24/gap19/gap19_pie_result.json` 31 763 B sha256 `f8c60ca5…`, log copy `gap19_pie_20261217-104716.log.copy`, wrapper `_staging/roadmap/w25/w25_gap19_wrapper5.log:81`/`:296`; receipt `_staging/roadmap/w26/w26_gap19_receipt.md`). Measured model: walk reach 1650 cm (1625/1675), sprint reach 4950 cm (4925/4975), crouch 742.5 keeps Wander, walk→Stalk only, sprint→Charge, give-up 14.0096 s, blocked noise heard 5/5 of 35/123 blocked bearings (no occlusion). Driver edits: M6A w1 ladder, 20 s plan wait, session-A order `M0, M6A, M7C, M1`, M4 ring + actor-ray probe.
+>
+> **GAP-17 residual editor probe PASS — read-only:** `verdict=PASS errors=0 all_maps_identity_ok=True`, editor pid 5580, engine `5.9.0-60738873+++UE5+Release-5.9`; result `_staging/roadmap/w26/gap17_probe/gap17_probe_result.json` 88 124 B; receipt `_staging/roadmap/w26/w26_gap17_probe_receipt.md`. Findings: `M_Tower_Glass_Grime` translucent on two Nanite-enabled meshes (real incompatibility); Factory floor bound to `/Game/Art/AC_Concrete002/M_Concrete002_Ground` (unbound-slot attribution refuted); Factory spotlights pitch −62 intentional but `AAA_Task_00..03` at z = −60 and `AAA_Task_00` props deviant; HomeDawn `BP_Threat_C_0` roll 180/yaw 180 delta −129.2°; park 314 scanned / 199 nonzero = 198 `AAA_*` props + Moonlight, all props pure-pitch = plan yaw in pitch from the pre-`a2c685c` positional `Rotator` in `art_pass_park_v2.py`.
+>
+> **History:** w25 407/406/1 and 414/413/1; w24 405/404/1 and 412/411/1; w23 404/403/1 and 411/410/1; w22 401/400/1 and 408/407/1; w21 396/395/1 and 403/402/1.
+
+> ## SESSION RECORD OF 2026-12-17 (w25 wave folded) — **History (superseded by the w26 block above on status; counts unchanged). The w24/w21/w18 blocks are kept in full as the state they described.**
 >
 > **Gate (certified, `docs/ROADMAP.md:3-15`; `_staging/roadmap/w25/w25_gate_receipt.md`):** lint PASS 0/77; Editor build `Result: Succeeded` (UBA 253.04 s); `-nullrhi` **407 / 406 / 1**, RHI **414 / 413 / 1**, both MISSING 0, one by-design red each; roster **+2 / 0** (`GrandpaNight.Difficulty.RainMaskingFactorWiring`, `NightWithGrandpa.Menu.Widget.DifficultyPersistsAndDraws`, green in both populations, each sabotage-proven red; three sabotage arms 407/405/2 each, restored byte-identical).
 >

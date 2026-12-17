@@ -563,3 +563,19 @@ All w25 paths are `_staging/roadmap/w25/`.
 | w25 GAP-17 verdicts | `w25_level_frames_verdicts.md` | 2026-12-17 | native-Read: Tower AFTER PASS, Home AFTER PASS, Factory LF1+AFTER FAIL (flat grey floor persists); w20 `affected_engine=6` attribution unsupported | six frames opened; patch stats §2 |
 
 The single by-design red is the same chase-geometry test in every population; no receipt closes the no-human-listen item.
+
+---
+
+## 8. w26 wave (2026-12-17) — GAP-19 PIE certification + GAP-17 residual probe; measured from receipts and logs on disk
+
+Truth of record stays `docs/ROADMAP.md` (banner re-folded `2026-12-17 · w26 wave folded`).
+**No `Source/`/`Config/`/`Content/` change in this wave — the build and suite counts of record
+stay the w25 numbers (407/406/1 `-nullrhi`, 414/413/1 RHI, MISSING 0).** w26 receipts are in
+`_staging/roadmap/w26/`; the GAP-19 driver/result/logs stay in `_staging/roadmap/w24/gap19/`.
+
+| Item | Receipt / artifact | Date | Status / outcome | Measured / quoted facts (with pointer) |
+|---|---|---|---|---|
+| w26 GAP-19 PIE certification | `w26/w26_gap19_receipt.md`, `w24/gap19/gap19_pie_driver.py` (129 251 B, `9f5d1c37…`), `gap19_pie_result.json` (31 763 B, `f8c60ca5…`), `gap19_pie_20261217-104716.log.copy` (799 731 B, `ab58d914…`), `w25/w25_gap19_wrapper5.log` | 2026-12-17 | **PASS — attempt 16, 11/11 arms, 0 FAIL, 0 VOID** | `GAP19 VERDICT: PASS arms=11 passed=11 failed=0 void=0 heard_mode=sense mismatches=0` (`w25_gap19_wrapper5.log:81`, `GAP19 DONE ok=1` `:296`); `counts {PASS:11, FAIL:0, VOID:0, PARTIAL:0}`, started 10:41:54 / finished 10:47:01, `boot_map L_ParkNight`, 6 sessions A/A2/B1/C1/D/E; walk reach 1650 (1625/1675), sprint 4950 (4925/4975), M4 blocked 5/5 of 35/123 bearings (no occlusion), give-up 14.0096 s; attempts 12–15: 5/0/6, 10/1/0, 5/0/6, 10/0/1 |
+| w26 GAP-17 residual probe | `w26/w26_gap17_probe_receipt.md`, `w26/gap17_probe/{gap17_probe.py, run_gap17_probe.ps1, gap17_probe_result.json, gap17_probe_20261217-104914.log.copy, w26_gap17_wrapper1.log, README.md}` | 2026-12-17 | **PASS — read-only; 5 findings, no content written** | `verdict=PASS errors=0 all_maps_identity_ok=True` (`w26_gap17_wrapper1.log:20`), editor pid 5580, engine `5.9.0-60738873+++UE5+Release-5.9`; `M_Tower_Glass_Grime` translucent × Nanite on 2 meshes (real); Factory floor bound to `M_Concrete002_Ground` (refuted unbound hypothesis); Factory lights rot OK but `AAA_Task_00..03` z = −60 and `AAA_Task_00` props deviant; HomeDawn `BP_Threat_C_0` roll 180/yaw 180 delta −129.2°; park 314 scanned / 199 nonzero (198 `AAA_*` props + Moonlight), all 198 pure-pitch = plan yaw in pitch (180/180 quaternion-equal) from pre-`a2c685c` positional `Rotator` in `art_pass_park_v2.py` |
+
+The single by-design red is the same chase-geometry test in every population; no receipt closes the no-human-listen item.

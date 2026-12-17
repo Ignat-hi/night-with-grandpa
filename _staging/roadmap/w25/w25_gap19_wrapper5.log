@@ -1,0 +1,309 @@
+=== w24 GAP-19 preconditions ===
+editor : E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe
+driver : E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_driver.py
+log    : E:\GNight\_staging\roadmap\w24\gap19\gap19_pie.log
+json   : E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json
+
+=== kill any zombie editor ===
+no editor process is running
+PackageRestoreData: RestoreEnabled true -> false
+
+=== launch (full RHI; boot ~9 min, then up to 10 PIE sessions) ===
+argv: -ExecCmds="py E:/GNight/_staging/roadmap/w24/gap19/gap19_pie_driver.py"
+ddc : -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal)  (IPv6 loopback is down on this host; see header)
+abslog: E:\GNight\_staging\roadmap\w24\gap19\gap19_pie.log  (exported as W10A_ABSLOG to the editor process)
+t=0s up=True pump=no log_kb=0 last=[]
+t=5s up=True pump=no log_kb=183 last=[]
+t=10s up=True pump=no log_kb=389 last=[]
+t=15s up=True pump=YES log_kb=493 last=[EDITOR_NAV waiting 0s for the editor-world Recast build]
+t=20s up=True pump=YES log_kb=511 last=[EDITOR_NAV editor-world Recast build COMPLETE after 3.0s: [2026.12.17-05.41.56:915][202]LogNavigationDataBuild: Display:    FRecastNavMeshGenerator::ProcessTileTasksAndGetUpdatedTiles build time: 5.22s]
+t=25s up=True pump=YES log_kb=518 last=[AUTOPLAY issued return=None]
+t=30s up=True pump=YES log_kb=520 last=[AUTOPLAY issued return=None]
+t=35s up=True pump=YES log_kb=528 last=[M6A a req_d=445.5 meas_d=445.5 loudness=0.1856 stalk_thr=0.3000 state_before=wander state_after=wander heard -> PASS]
+t=40s up=True pump=YES log_kb=531 last=[M6A b plan r=1281cm stalk_speed=260 w1=(-631,3173,101) L=661 deg=0 d_dest=620 dist_eye=666 est=5.6s giveup=14 walk_reach=1650 crouch_reach=743]
+t=45s up=True pump=YES log_kb=534 last=[M6A VERDICT PASS]
+t=50s up=True pump=YES log_kb=538 last=[M6A VERDICT PASS]
+t=55s up=True pump=YES log_kb=539 last=[M6A VERDICT PASS]
+t=60s up=True pump=YES log_kb=540 last=[M6A VERDICT PASS]
+t=65s up=True pump=YES log_kb=560 last=[RESTORE property=chase_emits_lure value=True ok=1]
+t=70s up=True pump=YES log_kb=565 last=[AUTOPLAY issued return=None]
+t=75s up=True pump=YES log_kb=568 last=[AUTOPLAY issued return=None]
+t=80s up=True pump=YES log_kb=584 last=[PLAN boundary sessions=1 (mode=sense, 1 sweep per session)]
+t=85s up=True pump=YES log_kb=589 last=[RENDERER pie-B1: r.NGX.DLSS.Enable 0 -> 0]
+t=91s up=True pump=YES log_kb=597 last=[AUTOPLAY issued return=None]
+t=96s up=True pump=YES log_kb=603 last=[M2 sample=0 rep=0 req_d=1550.0 meas_d=1550.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS]
+t=101s up=True pump=YES log_kb=608 last=[M2 sample=1 rep=0 req_d=1575.0 meas_d=1575.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS]
+t=106s up=True pump=YES log_kb=613 last=[M2 sample=2 rep=0 req_d=1600.0 meas_d=1600.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS]
+t=111s up=True pump=YES log_kb=616 last=[M2 sample=3 rep=0 req_d=1625.0 meas_d=1625.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS]
+t=116s up=True pump=YES log_kb=633 last=[RESTORE property=chase_emits_lure value=True ok=1]
+t=121s up=True pump=YES log_kb=637 last=[AUTOPLAY issued return=None]
+t=126s up=True pump=YES log_kb=641 last=[AUTOPLAY issued return=None]
+t=131s up=True pump=YES log_kb=648 last=[M3 sample=0 rep=0 req_d=4850.0 meas_d=4850.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS]
+t=136s up=True pump=YES log_kb=652 last=[M3 sample=1 rep=0 req_d=4875.0 meas_d=4875.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS]
+t=141s up=True pump=YES log_kb=657 last=[M3 sample=2 rep=0 req_d=4900.0 meas_d=4900.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS]
+t=146s up=True pump=YES log_kb=660 last=[M3 sample=3 rep=0 req_d=4925.0 meas_d=4925.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS]
+t=151s up=True pump=YES log_kb=677 last=[RESTORE property=chase_emits_lure value=True ok=1]
+t=156s up=True pump=YES log_kb=683 last=[AUTOPLAY issued return=None]
+t=161s up=True pump=YES log_kb=686 last=[AUTOPLAY issued return=None]
+t=166s up=True pump=YES log_kb=692 last=[M4 sample=0 kind=clear req_d=1000.0 meas_d=1000.0 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=171s up=True pump=YES log_kb=697 last=[M4 sample=1 kind=blocked req_d=1000.0 meas_d=998.1 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=176s up=True pump=YES log_kb=701 last=[M4 sample=2 kind=clear req_d=1000.0 meas_d=1003.2 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=181s up=True pump=YES log_kb=704 last=[M4 sample=3 kind=blocked req_d=1000.0 meas_d=998.1 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=186s up=True pump=YES log_kb=709 last=[M4 sample=5 kind=blocked req_d=1000.0 meas_d=998.1 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=191s up=True pump=YES log_kb=712 last=[M4 sample=6 kind=clear req_d=1000.0 meas_d=1003.2 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=196s up=True pump=YES log_kb=716 last=[M4 sample=7 kind=blocked req_d=1000.0 meas_d=998.1 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=201s up=True pump=YES log_kb=719 last=[M4 sample=8 kind=clear req_d=1000.0 meas_d=1003.2 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=206s up=True pump=YES log_kb=736 last=[RENDERER pie-E: r.NGX.DLSS.Enable 0 -> 0]
+t=211s up=True pump=YES log_kb=743 last=[AUTOPLAY issued return=None]
+t=216s up=True pump=no log_kb=746 last=[AUTOPLAY issued return=None]
+t=221s up=True pump=no log_kb=751 last=[M7A Wander leg dist=1929 cm (<= 2000) ready for the promotion]
+t=226s up=True pump=no log_kb=755 last=[M7A VERDICT PASS]
+t=231s up=True pump=no log_kb=758 last=[M7A VERDICT PASS]
+t=236s up=True pump=no log_kb=758 last=[M7A VERDICT PASS]
+t=241s up=True pump=no log_kb=759 last=[M7A VERDICT PASS]
+t=246s up=True pump=no log_kb=759 last=[M7A VERDICT PASS]
+t=251s up=True pump=no log_kb=760 last=[M7A VERDICT PASS]
+t=256s up=True pump=no log_kb=760 last=[M7A VERDICT PASS]
+t=261s up=True pump=no log_kb=761 last=[M7A VERDICT PASS]
+t=266s up=True pump=no log_kb=761 last=[M7A VERDICT PASS]
+t=271s up=True pump=no log_kb=761 last=[M7A VERDICT PASS]
+t=276s up=True pump=no log_kb=762 last=[M7A VERDICT PASS]
+t=281s up=True pump=no log_kb=762 last=[M7A VERDICT PASS]
+t=286s up=True pump=no log_kb=763 last=[M7A VERDICT PASS]
+t=291s up=True pump=no log_kb=767 last=[M7B retreat after 1.20s; waiting out the half-duration gate]
+t=296s up=True pump=no log_kb=770 last=[M7B retreat after 1.20s; waiting out the half-duration gate]
+t=301s up=True pump=no log_kb=773 last=[M7B VERDICT PASS]
+t=306s up=True pump=no log_kb=773 last=[M7B VERDICT PASS]
+t=311s up=True pump=no log_kb=776 last=[M7B VERDICT PASS]
+t=317s up=True pump=no log_kb=777 last=[M7B VERDICT PASS]
+t=322s up=True pump=no log_kb=779 last=[RESTORE property=chase_emits_lure value=True ok=1]
+t=327s up=True pump=no log_kb=781 last=[DONE ok=1 json=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json]
+=== poll finished done=True editor_exited=False verdict_seen=[[2026.12.17-05.47.01:734][177]LogPython: GAP19 VERDICT: PASS arms=11 passed=11 failed=0 void=0 heard_mode=sense mismatches=0 json=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json] ===
+log copy: E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_20261217-104716.log.copy  copied=True
+
+=== [w23] GAP19 receipt lines (from the COPY) ===
+[2026.12.17-05.41.54:360][  1]LogPython: [w23] GAP19 driver start version=1 map_expected=L_ParkNight log=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie.log source=env W10A_ABSLOG
+[2026.12.17-05.41.54:360][  1]LogPython: [w23] GAP19 BOOT map=L_ParkNight
+[2026.12.17-05.41.54:360][  1]LogPython: [w23] GAP19 RENDERER editor-pre-PIE: r.NGX.DLSS.Enable 1 -> 0
+[2026.12.17-05.41.54:360][  1]LogPython: [w23] GAP19 EDITOR_NAV waiting 0s for the editor-world Recast build
+[2026.12.17-05.41.57:393][251]LogPython: [w23] GAP19 EDITOR_NAV editor-world Recast build COMPLETE after 3.0s: [2026.12.17-05.41.56:915][202]LogNavigationDataBuild: Display:    FRecastNavMeshGenerator::ProcessTileTasksAndGetUpdatedTiles build time: 5.22s
+[2026.12.17-05.42.00:734][531]LogPython: [w23] GAP19 RENDERER pie-A: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-05.42.02:737][722]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-05.41.57:443][256]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-05.42.02:737][722]LogPython: [w23] GAP19 NAVREADY build-time line already present before the session
+[2026.12.17-05.42.02:738][722]LogPython: [w23] GAP19 NAVREADY navmesh placed a 1000 cm point after 0.0s (build_done=True)
+[2026.12.17-05.42.02:738][722]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-05.42.11:752][601]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[327.2, 4104.6, 115.2] state=wander eye=(327.2,4104.6,179.2) base_eye_height=64.0
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 MODE heard=sense decided in this session
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=hearing_range value=4000.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=base_eye_height value=64.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=attack_distance value=220.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=stalk_hearing_threshold value=0.3000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=charge_hearing_threshold value=0.7500 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=charge_on_loud_noise value=1.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=hearing_max_age value=4.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=stalk_commit_delay value=2.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=noise_silence_window value=3.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=stalk_give_up_time value=14.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=charge_timeout value=12.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=retreat_duration value=8.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=flashlight_lethal_range value=900.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=flashlight_beam_dot_threshold value=0.9250 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=flashlight_vertical_lethal_range value=900.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=flashlight_scare_time value=1.2000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=wander_speed value=170.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=stalk_speed value=260.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=charge_speed value=520.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=wander_radius value=1800.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=rain_masking_factor value=0.7500 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=puddle_noise_multiplier value=1.7500 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=footstep_noise_loudness value=0.5500 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=crouched_noise_multiplier value=0.4500 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=sprint_noise_loudness_multiplier value=3.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=landing_noise_loudness value=0.9000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=footstep_interval_distance value=120.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 field=flashlight_range value=2400.0000 -> OK
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 gaits crouch=0.1856 walk=0.4125 sprint=1.2375 errors={}
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 preset [2026.12.17-05.41.57:699][256]LogGNLog: [GNLog] threat difficulty preset=Normal phase=0 speed=520.0 hearing=4000.0 attack=220.0 scare=1.20 wander_radius=1800.0
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 SUMMARY fields=28 missing=0 crouch=0.1856 walk=0.4125 sprint=1.2375 ordered=1 composition=1 preset_hearing=4000.0 live_hearing=4000.0 -> PASS
+[2026.12.17-05.42.11:842][608]LogPython: [w23] GAP19 M0 VERDICT PASS
+[2026.12.17-05.42.12:120][634]LogPython: [w23] GAP19 M6A a req_d=445.5 meas_d=445.5 loudness=0.1856 stalk_thr=0.3000 state_before=wander state_after=wander heard -> PASS
+[2026.12.17-05.42.15:862][983]LogPython: [w23] GAP19 M6A b plan r=1281cm stalk_speed=260 w1=(-631,3173,101) L=661 deg=0 d_dest=620 dist_eye=666 est=5.6s giveup=14 walk_reach=1650 crouch_reach=743
+[2026.12.17-05.42.20:791][442]LogPython: [w23] GAP19 M6A b w1=(-631,3173,101) request_dev=0.3cm line=[2026.12.17-05.42.20:615][426]LogGNLog: [GNLog] threat move request state=Stalk result=RequestSuccessful dest=(-631,3173,20) dist=578cm accept=440.0cm threat_nav=on-mesh threat_nav_travel=96cm goal_nav=on-mesh goal_nav_travel=0cm probe=200c
+[2026.12.17-05.42.22:806][630]LogPython: [w23] GAP19 M6A b w2=(-1327,2497,160) w2_dist=430/743 w2_from_w1=970 w2_dev=0.4 state_end=stalk -> PASS
+[2026.12.17-05.42.22:806][630]LogPython: [w23] GAP19 M6A SUMMARY crouch=0.1856 stalk_thr=0.3000 no_promote=1 retarget=1 -> PASS
+[2026.12.17-05.42.22:806][630]LogPython: [w23] GAP19 M6A VERDICT PASS
+[2026.12.17-05.42.43:924][601]LogPython: [w23] GAP19 M7C loudness=0.4125 charge_thr=0.7500 charge_seen=0 giveup_s=14.01 bar=14.0 state_after=wander -> PASS
+[2026.12.17-05.42.43:924][601]LogPython: [w23] GAP19 M7C VERDICT PASS
+[2026.12.17-05.42.44:932][710]LogPython: [w23] GAP19 M1 sample=0 start_d=700 meas_d=722.5 moved=2.4 reach=1650.0 line_loudness=0.4125 live_loudness=0.4125 state_before=wander state_after=stalk heard=1 read_at=line -> PASS
+[2026.12.17-05.42.44:932][710]LogPython: [w23] GAP19 M1 VERDICT PASS
+[2026.12.17-05.42.44:932][710]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-05.42.48:300][993]LogPython: [w23] GAP19 RENDERER pie-A2: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-05.42.50:303][190]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-05.42.45:147][714]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-05.42.50:303][190]LogPython: [w23] GAP19 NAVREADY build-time line already present before the session
+[2026.12.17-05.42.50:304][190]LogPython: [w23] GAP19 NAVREADY navmesh placed a 1000 cm point after 0.0s (build_done=True)
+[2026.12.17-05.42.50:304][190]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-05.42.59:386][117]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-05.42.59:311][110]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-05.42.59:386][117]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-05.42.59:386][117]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[1354.3, 2147.0, 115.7] state=wander eye=(1354.3,2147.0,179.7) base_eye_height=64.0
+[2026.12.17-05.42.59:386][117]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-05.42.59:387][117]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-05.42.59:387][117]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-05.42.59:387][117]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-05.43.00:403][231]LogPython: [w23] GAP19 M5 sample=0 start_d=1000 meas_d=1114.6 moved=2.0 reach=1650.0 line_loudness=0.4125 live_loudness=0.4125 state_before=wander state_after=stalk heard=1 read_at=line -> PASS
+[2026.12.17-05.43.00:403][231]LogPython: [w23] GAP19 M5 VERDICT PASS
+[2026.12.17-05.43.00:403][231]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-05.43.00:608][234]LogPython: [w23] GAP19 PLAN boundary sessions=1 (mode=sense, 1 sweep per session)
+[2026.12.17-05.43.03:749][522]LogPython: [w23] GAP19 RENDERER pie-B1: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-05.43.05:757][717]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-05.43.00:624][236]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-05.43.05:758][717]LogPython: [w23] GAP19 NAVREADY build-time line already present before the session
+[2026.12.17-05.43.05:758][717]LogPython: [w23] GAP19 NAVREADY navmesh placed a 1000 cm point after 0.0s (build_done=True)
+[2026.12.17-05.43.05:758][717]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-05.43.14:859][627]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-05.43.14:772][619]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-05.43.14:859][627]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-05.43.14:860][627]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[1244.4, 1714.2, 116.0] state=wander eye=(1244.4,1714.2,180.0) base_eye_height=64.0
+[2026.12.17-05.43.14:860][627]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-05.43.14:860][627]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-05.43.14:860][627]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-05.43.14:860][627]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-05.43.14:860][627]LogPython: [w23] GAP19 WRITE property=wander_speed wanted=0.0 before=170.0 after=0.0 ok=1 why=M2: pin the listener for an exact D3
+[2026.12.17-05.43.14:860][627]LogPython: [w23] GAP19 WRITE property=stalk_speed wanted=0.0 before=260.0 after=0.0 ok=1 why=M2: pin the listener for an exact D3
+[2026.12.17-05.43.14:860][627]LogPython: [w23] GAP19 WRITE property=charge_speed wanted=0.0 before=520.0 after=0.0 ok=1 why=M2: pin the listener for an exact D3
+[2026.12.17-05.43.14:860][627]LogPython: [w23] GAP19 WRITE property=stalk_give_up_time wanted=1.0 before=14.0 after=1.0 ok=1 why=M2: reset cost only
+[2026.12.17-05.43.14:885][629]LogPython: [w23] GAP19 M2 sample=0 rep=0 req_d=1550.0 meas_d=1550.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS
+[2026.12.17-05.43.18:896][ 11]LogPython: [w23] GAP19 M2 sample=1 rep=0 req_d=1575.0 meas_d=1575.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS
+[2026.12.17-05.43.23:155][417]LogPython: [w23] GAP19 M2 sample=2 rep=0 req_d=1600.0 meas_d=1600.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS
+[2026.12.17-05.43.27:426][823]LogPython: [w23] GAP19 M2 sample=3 rep=0 req_d=1625.0 meas_d=1625.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS
+[2026.12.17-05.43.32:599][313]LogPython: [w23] GAP19 M2 sample=4 rep=0 req_d=1675.0 meas_d=1675.0 reach=1650.0 predicted=0 heard=0 near=1 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-05.43.33:508][399]LogPython: [w23] GAP19 M2 sample=5 rep=0 req_d=1700.0 meas_d=1700.0 reach=1650.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-05.43.34:417][485]LogPython: [w23] GAP19 M2 sample=6 rep=0 req_d=1725.0 meas_d=1725.0 reach=1650.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-05.43.35:327][571]LogPython: [w23] GAP19 M2 sample=7 rep=0 req_d=1750.0 meas_d=1750.0 reach=1650.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-05.43.35:327][571]LogPython: [w23] GAP19 RESTORE property=stalk_give_up_time value=14.0 ok=1
+[2026.12.17-05.43.35:327][571]LogPython: [w23] GAP19 RESTORE property=charge_speed value=520.0 ok=1
+[2026.12.17-05.43.35:327][571]LogPython: [w23] GAP19 RESTORE property=stalk_speed value=260.0 ok=1
+[2026.12.17-05.43.35:327][571]LogPython: [w23] GAP19 RESTORE property=wander_speed value=170.0 ok=1
+[2026.12.17-05.43.35:327][571]LogPython: [w23] GAP19 M2 restore_bad=0
+[2026.12.17-05.43.35:327][571]LogPython: [w23] GAP19 M2 SUMMARY samples=8 scored=7 near=1 expected_heard=4 actual_heard=4 mismatches=0 bracket_lo=1 bracket_hi=1 -> PASS
+[2026.12.17-05.43.35:327][571]LogPython: [w23] GAP19 M2 VERDICT PASS
+[2026.12.17-05.43.35:327][571]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-05.43.38:644][857]LogPython: [w23] GAP19 RENDERER pie-C1: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-05.43.40:645][ 47]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-05.43.35:514][575]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-05.43.40:646][ 47]LogPython: [w23] GAP19 NAVREADY build-time line already present before the session
+[2026.12.17-05.43.40:647][ 47]LogPython: [w23] GAP19 NAVREADY navmesh placed a 1000 cm point after 0.0s (build_done=True)
+[2026.12.17-05.43.40:647][ 47]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-05.43.49:762][954]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-05.43.49:660][945]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-05.43.49:762][954]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-05.43.49:762][954]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[-267.8, 2613.1, 116.0] state=wander eye=(-267.8,2613.1,180.0) base_eye_height=64.0
+[2026.12.17-05.43.49:762][954]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-05.43.49:763][954]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-05.43.49:763][954]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-05.43.49:763][954]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-05.43.49:763][954]LogPython: [w23] GAP19 WRITE property=wander_speed wanted=0.0 before=170.0 after=0.0 ok=1 why=M3: pin the listener for an exact D3
+[2026.12.17-05.43.49:763][954]LogPython: [w23] GAP19 WRITE property=stalk_speed wanted=0.0 before=260.0 after=0.0 ok=1 why=M3: pin the listener for an exact D3
+[2026.12.17-05.43.49:763][954]LogPython: [w23] GAP19 WRITE property=charge_speed wanted=0.0 before=520.0 after=0.0 ok=1 why=M3: pin the listener for an exact D3
+[2026.12.17-05.43.49:763][954]LogPython: [w23] GAP19 WRITE property=charge_timeout wanted=2.0 before=12.0 after=2.0 ok=1 why=M3: reset cost only
+[2026.12.17-05.43.49:788][956]LogPython: [w23] GAP19 M3 sample=0 rep=0 req_d=4850.0 meas_d=4850.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS
+[2026.12.17-05.43.53:826][337]LogPython: [w23] GAP19 M3 sample=1 rep=0 req_d=4875.0 meas_d=4875.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS
+[2026.12.17-05.43.58:112][743]LogPython: [w23] GAP19 M3 sample=2 rep=0 req_d=4900.0 meas_d=4900.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS
+[2026.12.17-05.44.02:111][119]LogPython: [w23] GAP19 M3 sample=3 rep=0 req_d=4925.0 meas_d=4925.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS
+[2026.12.17-05.44.07:266][608]LogPython: [w23] GAP19 M3 sample=4 rep=0 req_d=4975.0 meas_d=4975.0 reach=4950.0 predicted=0 heard=0 near=1 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-05.44.08:169][693]LogPython: [w23] GAP19 M3 sample=5 rep=0 req_d=5000.0 meas_d=5000.0 reach=4950.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-05.44.09:071][778]LogPython: [w23] GAP19 M3 sample=6 rep=0 req_d=5025.0 meas_d=5025.0 reach=4950.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-05.44.09:981][864]LogPython: [w23] GAP19 M3 sample=7 rep=0 req_d=5050.0 meas_d=5050.0 reach=4950.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-05.44.09:981][864]LogPython: [w23] GAP19 RESTORE property=charge_timeout value=12.0 ok=1
+[2026.12.17-05.44.09:981][864]LogPython: [w23] GAP19 RESTORE property=charge_speed value=520.0 ok=1
+[2026.12.17-05.44.09:981][864]LogPython: [w23] GAP19 RESTORE property=stalk_speed value=260.0 ok=1
+[2026.12.17-05.44.09:981][864]LogPython: [w23] GAP19 RESTORE property=wander_speed value=170.0 ok=1
+[2026.12.17-05.44.09:981][864]LogPython: [w23] GAP19 M3 restore_bad=0
+[2026.12.17-05.44.09:981][864]LogPython: [w23] GAP19 M3 SUMMARY samples=8 scored=7 near=1 expected_heard=4 actual_heard=4 mismatches=0 bracket_lo=1 bracket_hi=1 -> PASS
+[2026.12.17-05.44.09:981][864]LogPython: [w23] GAP19 M3 VERDICT PASS
+[2026.12.17-05.44.09:981][864]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-05.44.13:323][150]LogPython: [w23] GAP19 RENDERER pie-D: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-05.44.15:328][341]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-05.44.10:183][869]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-05.44.15:328][341]LogPython: [w23] GAP19 NAVREADY build-time line already present before the session
+[2026.12.17-05.44.15:329][341]LogPython: [w23] GAP19 NAVREADY navmesh placed a 1000 cm point after 0.0s (build_done=True)
+[2026.12.17-05.44.15:329][341]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-05.44.24:342][236]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[-1423.9, 1820.7, 117.0] state=wander eye=(-1423.9,1820.7,181.0) base_eye_height=64.0
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 WRITE property=wander_speed wanted=0.0 before=170.0 after=0.0 ok=1 why=M4: pin the listener for an exact D3
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 WRITE property=stalk_speed wanted=0.0 before=260.0 after=0.0 ok=1 why=M4: pin the listener for an exact D3
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 WRITE property=charge_speed wanted=0.0 before=520.0 after=0.0 ok=1 why=M4: pin the listener for an exact D3
+[2026.12.17-05.44.24:924][290]LogPython: [w23] GAP19 WRITE property=stalk_give_up_time wanted=1.0 before=14.0 after=1.0 ok=1 why=M4: reset cost only
+[2026.12.17-05.44.24:928][290]LogPython: [w23] GAP19 M4 probe bearings=123 (36 ring + 87 actor rays) ring1000=123 blocked=35 clear=88 radii_tried=1000
+[2026.12.17-05.44.24:928][290]LogPython: [w23] GAP19 M4 blocker hit=hit_no_actor blocked=5/5 clear=0/5 bearing_blocked=150.0 bearing_clear=0.0
+[2026.12.17-05.44.24:946][292]LogPython: [w23] GAP19 M4 sample=0 kind=clear req_d=1000.0 meas_d=1000.0 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-05.44.29:131][687]LogPython: [w23] GAP19 M4 sample=1 kind=blocked req_d=1000.0 meas_d=998.1 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-05.44.33:421][ 90]LogPython: [w23] GAP19 M4 sample=2 kind=clear req_d=1000.0 meas_d=1003.2 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-05.44.37:716][491]LogPython: [w23] GAP19 M4 sample=3 kind=blocked req_d=1000.0 meas_d=998.1 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-05.44.41:718][868]LogPython: [w23] GAP19 M4 sample=4 kind=clear req_d=1000.0 meas_d=1003.2 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-05.44.45:721][245]LogPython: [w23] GAP19 M4 sample=5 kind=blocked req_d=1000.0 meas_d=998.1 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-05.44.50:029][651]LogPython: [w23] GAP19 M4 sample=6 kind=clear req_d=1000.0 meas_d=1003.2 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-05.44.54:034][ 28]LogPython: [w23] GAP19 M4 sample=7 kind=blocked req_d=1000.0 meas_d=998.1 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-05.44.58:337][432]LogPython: [w23] GAP19 M4 sample=8 kind=clear req_d=1000.0 meas_d=1003.2 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-05.45.02:637][826]LogPython: [w23] GAP19 M4 sample=9 kind=blocked req_d=1000.0 meas_d=998.1 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-05.45.02:637][826]LogPython: [w23] GAP19 RESTORE property=stalk_give_up_time value=14.0 ok=1
+[2026.12.17-05.45.02:637][826]LogPython: [w23] GAP19 RESTORE property=charge_speed value=520.0 ok=1
+[2026.12.17-05.45.02:637][826]LogPython: [w23] GAP19 RESTORE property=stalk_speed value=260.0 ok=1
+[2026.12.17-05.45.02:637][826]LogPython: [w23] GAP19 RESTORE property=wander_speed value=170.0 ok=1
+[2026.12.17-05.45.02:637][826]LogPython: [w23] GAP19 M4 SUMMARY pairs=5 clear_heard=5 blocked_heard=5 blocked_traces=5 clear_traces=0 -> PASS
+[2026.12.17-05.45.02:637][826]LogPython: [w23] GAP19 M4 VERDICT PASS
+[2026.12.17-05.45.02:637][826]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-05.45.05:966][113]LogPython: [w23] GAP19 RENDERER pie-E: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-05.45.07:974][304]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-05.45.02:831][831]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-05.45.07:974][304]LogPython: [w23] GAP19 NAVREADY build-time line already present before the session
+[2026.12.17-05.45.07:975][304]LogPython: [w23] GAP19 NAVREADY navmesh placed a 1000 cm point after 0.0s (build_done=True)
+[2026.12.17-05.45.07:975][304]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-05.45.17:106][214]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-05.45.16:984][203]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-05.45.17:106][214]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-05.45.17:106][214]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[1092.5, 3691.4, 115.0] state=wander eye=(1092.5,3691.4,179.0) base_eye_height=64.0
+[2026.12.17-05.45.17:106][214]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-05.45.17:106][214]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-05.45.17:106][214]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-05.45.17:106][214]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-05.45.17:107][214]LogPython: [w23] GAP19 M7A Wander leg dist=1929 cm (<= 2000) ready for the promotion
+[2026.12.17-05.45.21:742][652]LogPython: [w23] GAP19 M7A sense_early=1 sense_late=0 state_late=stalk request_after_expiry=1 w1_dev=0.3 -> PASS
+[2026.12.17-05.45.21:742][652]LogPython: [w23] GAP19 M7A VERDICT PASS
+[2026.12.17-05.46.28:012][360]LogPython: [w23] GAP19 M7B chase gate open after 56.4s; re-placing for the beam
+[2026.12.17-05.46.28:465][405]LogPython: [w23] GAP19 M7B beam aim_dot=0.9999 dist_cm=1500.1 dot_thr=0.9250 lethal_range=900.0
+[2026.12.17-05.46.29:667][526]LogPython: [w23] GAP19 M7B retreat after 1.20s; waiting out the half-duration gate
+[2026.12.17-05.46.37:630][340]LogPython: [w23] GAP19 M7B step=sprint loudness=1.2375 src=line charge_thr=0.7500 retreat=1 stalk=1 charge=charge silence_s=3.02 silence_src=log bar=3.00 -> PASS
+[2026.12.17-05.46.37:630][340]LogPython: [w23] GAP19 M7B VERDICT PASS
+[2026.12.17-05.47.01:550][174]LogPython: [w23] GAP19 M6B sprint=1.2375 charge_thr=0.7500 s1=charge s2=charge timeout_wander=wander in=11.0s -> PASS
+[2026.12.17-05.47.01:550][174]LogPython: [w23] GAP19 M6B VERDICT PASS
+[2026.12.17-05.47.01:550][174]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-05.47.01:734][177]LogPython: GAP19 VERDICT: PASS arms=11 passed=11 failed=0 void=0 heard_mode=sense mismatches=0 json=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M0 PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M1 PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M2 PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M3 PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M4 PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M5 PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M6A PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M6B PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M7A PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M7B PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 ARM M7C PASS
+[2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 DONE ok=1 json=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json
+GAP19 lines total = 212
+
+=== python / engine errors in the same log ===
+error-ish lines total = 0
+
+=== kill editor and prove alive=0 ===
+editor alive=0
+DONE: [2026.12.17-05.47.01:734][177]LogPython: [w23] GAP19 DONE ok=1 json=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json
+
+=== w24 GAP-19 RESULT ===
+driver_finished=True done_ok=True
+json : E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json
+log  : E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_20261217-104716.log.copy

@@ -1,0 +1,236 @@
+=== w26 GAP-17 probe preconditions ===
+marker check: OK ('[w26] GAP17PROBE DONE' present in E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe.py)
+editor : E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe
+project: E:\GNight\NightWithGrandpa.uproject
+script : E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe.py
+log    : E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe.log
+json   : E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_result.json
+
+=== kill any zombie editor (WARNING: this kills ANY live editor, incl. another lane's) ===
+no editor process is running
+PackageRestoreData: RestoreEnabled true -> false
+
+=== launch (-nullrhi data probe) ===
+argv : "E:\GNight\NightWithGrandpa.uproject" -unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w26/gap17_probe/gap17_probe.py -nullrhi -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -abslog=E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe.log
+abslog: E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe.log  (exported as W26_GAP17_ABSLOG / W19_ABSLOG / W10A_ABSLOG)
+editor pid = 5580
+t=0s up=True log_kb=0 last=[]
+t=5s up=True log_kb=341 last=[]
+t=10s up=True log_kb=419 last=[DONE ok=1 json=E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_result.json verdict=PASS errors=0]
+=== poll finished done=True editor_exited=False verdict_seen=[[2026.12.17-05.49.04:546][  2]LogPython: [w26] GAP17PROBE VERDICT PASS ok=1 errors=0 all_maps_identity_ok=True wrote_json=True json=E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_result.json] ===
+log copy: E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_20261217-104914.log.copy  copied=True
+
+=== [w26] GAP17PROBE lines (from the COPY) ===
+[2026.12.17-05.49.03:754][  2]LogPython: [w26] GAP17PROBE BEGIN version=w26-gap17-1 pid=5580 rhi=nullrhi here=E:\GNight\_staging\roadmap\w26\gap17_probe
+[2026.12.17-05.49.03:755][  2]LogPython: [w26] GAP17PROBE BEGIN version=w26-gap17-1 pid=5580 rhi=nullrhi here=E:\GNight\_staging\roadmap\w26\gap17_probe
+[2026.12.17-05.49.03:756][  2]LogPython: [w26] GAP17PROBE STEP park_rotators BEGIN
+[2026.12.17-05.49.03:756][  2]LogPython: [w26] GAP17PROBE STEP park_rotators BEGIN
+[2026.12.17-05.49.03:757][  2]LogPython: [w26] GAP17PROBE MAP L_ParkNight identity_ok=True map_name_assert=L_ParkNight load_form=already current -- not reloaded way1=L_ParkNight way2=L_ParkNight way3_name=L_ParkNight way3_path=L_ParkNight way2b_attr=False
+[2026.12.17-05.49.03:757][  2]LogPython: [w26] GAP17PROBE MAP L_ParkNight identity_ok=True map_name_assert=L_ParkNight load_form=already current -- not reloaded way1=L_ParkNight way2=L_ParkNight way3_name=L_ParkNight way3_path=L_ParkNight way2b_attr=False
+[2026.12.17-05.49.03:761][  2]LogPython: [w26] GAP17PROBE PARK_ROTATORS scanned=314 pitch_nonzero=190 roll_nonzero=101 nonzero=199 playerstarts=2
+[2026.12.17-05.49.03:761][  2]LogPython: [w26] GAP17PROBE PARK_ROTATORS scanned=314 pitch_nonzero=190 roll_nonzero=101 nonzero=199 playerstarts=2
+[2026.12.17-05.49.03:763][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=DirectionalLight_0 label=Moonlight class=DirectionalLight roll=-0.00 pitch=-50.00 yaw=30.00
+[2026.12.17-05.49.03:763][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=DirectionalLight_0 label=Moonlight class=DirectionalLight roll=-0.00 pitch=-50.00 yaw=30.00
+[2026.12.17-05.49.03:763][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_100 label=AAA_Shrub_28 class=StaticMeshActor roll=180.00 pitch=-70.00 yaw=180.00
+[2026.12.17-05.49.03:764][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_100 label=AAA_Shrub_28 class=StaticMeshActor roll=180.00 pitch=-70.00 yaw=180.00
+[2026.12.17-05.49.03:765][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_101 label=AAA_Shrub_29 class=StaticMeshActor roll=-0.00 pitch=27.50 yaw=0.00
+[2026.12.17-05.49.03:765][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_101 label=AAA_Shrub_29 class=StaticMeshActor roll=-0.00 pitch=27.50 yaw=0.00
+[2026.12.17-05.49.03:765][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_102 label=AAA_Shrub_30 class=StaticMeshActor roll=180.00 pitch=15.00 yaw=180.00
+[2026.12.17-05.49.03:765][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_102 label=AAA_Shrub_30 class=StaticMeshActor roll=180.00 pitch=15.00 yaw=180.00
+[2026.12.17-05.49.03:766][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_103 label=AAA_Shrub_31 class=StaticMeshActor roll=-0.00 pitch=-57.50 yaw=0.00
+[2026.12.17-05.49.03:766][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_103 label=AAA_Shrub_31 class=StaticMeshActor roll=-0.00 pitch=-57.50 yaw=0.00
+[2026.12.17-05.49.03:767][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_104 label=AAA_Shrub_32 class=StaticMeshActor roll=-0.00 pitch=80.00 yaw=0.00
+[2026.12.17-05.49.03:767][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_104 label=AAA_Shrub_32 class=StaticMeshActor roll=-0.00 pitch=80.00 yaw=0.00
+[2026.12.17-05.49.03:768][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_105 label=AAA_Shrub_33 class=StaticMeshActor roll=180.00 pitch=-37.50 yaw=180.00
+[2026.12.17-05.49.03:768][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_105 label=AAA_Shrub_33 class=StaticMeshActor roll=180.00 pitch=-37.50 yaw=180.00
+[2026.12.17-05.49.03:769][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_106 label=AAA_Shrub_34 class=StaticMeshActor roll=-0.00 pitch=-5.00 yaw=0.00
+[2026.12.17-05.49.03:769][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_106 label=AAA_Shrub_34 class=StaticMeshActor roll=-0.00 pitch=-5.00 yaw=0.00
+[2026.12.17-05.49.03:770][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_118 label=AAA_Canopy_01 class=StaticMeshActor roll=180.00 pitch=-47.50 yaw=180.00
+[2026.12.17-05.49.03:770][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_118 label=AAA_Canopy_01 class=StaticMeshActor roll=180.00 pitch=-47.50 yaw=180.00
+[2026.12.17-05.49.03:771][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_119 label=AAA_Canopy_02 class=StaticMeshActor roll=-0.00 pitch=5.00 yaw=0.00
+[2026.12.17-05.49.03:771][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_119 label=AAA_Canopy_02 class=StaticMeshActor roll=-0.00 pitch=5.00 yaw=0.00
+[2026.12.17-05.49.03:772][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_120 label=AAA_Canopy_03 class=StaticMeshActor roll=180.00 pitch=37.50 yaw=180.00
+[2026.12.17-05.49.03:772][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_120 label=AAA_Canopy_03 class=StaticMeshActor roll=180.00 pitch=37.50 yaw=180.00
+[2026.12.17-05.49.03:773][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_121 label=AAA_Canopy_04 class=StaticMeshActor roll=-0.00 pitch=-80.00 yaw=0.00
+[2026.12.17-05.49.03:774][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_121 label=AAA_Canopy_04 class=StaticMeshActor roll=-0.00 pitch=-80.00 yaw=0.00
+[2026.12.17-05.49.03:775][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_122 label=AAA_Canopy_05 class=StaticMeshActor roll=-0.00 pitch=57.50 yaw=0.00
+[2026.12.17-05.49.03:775][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_122 label=AAA_Canopy_05 class=StaticMeshActor roll=-0.00 pitch=57.50 yaw=0.00
+[2026.12.17-05.49.03:776][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_123 label=AAA_Canopy_06 class=StaticMeshActor roll=180.00 pitch=-15.00 yaw=180.00
+[2026.12.17-05.49.03:776][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_123 label=AAA_Canopy_06 class=StaticMeshActor roll=180.00 pitch=-15.00 yaw=180.00
+[2026.12.17-05.49.03:776][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_124 label=AAA_Canopy_07 class=StaticMeshActor roll=180.00 pitch=-62.50 yaw=180.00
+[2026.12.17-05.49.03:776][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_124 label=AAA_Canopy_07 class=StaticMeshActor roll=180.00 pitch=-62.50 yaw=180.00
+[2026.12.17-05.49.03:778][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_125 label=AAA_Canopy_08 class=StaticMeshActor roll=-0.00 pitch=20.00 yaw=0.00
+[2026.12.17-05.49.03:778][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_125 label=AAA_Canopy_08 class=StaticMeshActor roll=-0.00 pitch=20.00 yaw=0.00
+[2026.12.17-05.49.03:779][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_126 label=AAA_Canopy_09 class=StaticMeshActor roll=180.00 pitch=22.50 yaw=180.00
+[2026.12.17-05.49.03:779][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_126 label=AAA_Canopy_09 class=StaticMeshActor roll=180.00 pitch=22.50 yaw=180.00
+[2026.12.17-05.49.03:779][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_127 label=AAA_Canopy_10 class=StaticMeshActor roll=-0.00 pitch=-65.00 yaw=0.00
+[2026.12.17-05.49.03:779][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_127 label=AAA_Canopy_10 class=StaticMeshActor roll=-0.00 pitch=-65.00 yaw=0.00
+[2026.12.17-05.49.03:781][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_128 label=AAA_Canopy_11 class=StaticMeshActor roll=-0.00 pitch=72.50 yaw=0.00
+[2026.12.17-05.49.03:781][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_128 label=AAA_Canopy_11 class=StaticMeshActor roll=-0.00 pitch=72.50 yaw=0.00
+[2026.12.17-05.49.03:781][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_129 label=AAA_Canopy_12 class=StaticMeshActor roll=180.00 pitch=-30.00 yaw=180.00
+[2026.12.17-05.49.03:782][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_129 label=AAA_Canopy_12 class=StaticMeshActor roll=180.00 pitch=-30.00 yaw=180.00
+[2026.12.17-05.49.03:782][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_130 label=AAA_Canopy_13 class=StaticMeshActor roll=-0.00 pitch=-12.50 yaw=0.00
+[2026.12.17-05.49.03:782][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_130 label=AAA_Canopy_13 class=StaticMeshActor roll=-0.00 pitch=-12.50 yaw=0.00
+[2026.12.17-05.49.03:783][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_131 label=AAA_Canopy_14 class=StaticMeshActor roll=180.00 pitch=55.00 yaw=180.00
+[2026.12.17-05.49.03:783][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_131 label=AAA_Canopy_14 class=StaticMeshActor roll=180.00 pitch=55.00 yaw=180.00
+[2026.12.17-05.49.03:784][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_132 label=AAA_Canopy_15 class=StaticMeshActor roll=180.00 pitch=-82.50 yaw=180.00
+[2026.12.17-05.49.03:784][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_132 label=AAA_Canopy_15 class=StaticMeshActor roll=180.00 pitch=-82.50 yaw=180.00
+[2026.12.17-05.49.03:785][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_133 label=AAA_Treeline_01 class=StaticMeshActor roll=-0.00 pitch=61.00 yaw=0.00
+[2026.12.17-05.49.03:785][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_133 label=AAA_Treeline_01 class=StaticMeshActor roll=-0.00 pitch=61.00 yaw=0.00
+[2026.12.17-05.49.03:786][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_134 label=AAA_Treeline_02 class=StaticMeshActor roll=180.00 pitch=58.00 yaw=180.00
+[2026.12.17-05.49.03:786][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_134 label=AAA_Treeline_02 class=StaticMeshActor roll=180.00 pitch=58.00 yaw=180.00
+[2026.12.17-05.49.03:787][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_135 label=AAA_Treeline_03 class=StaticMeshActor roll=180.00 pitch=-3.00 yaw=180.00
+[2026.12.17-05.49.03:787][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_135 label=AAA_Treeline_03 class=StaticMeshActor roll=180.00 pitch=-3.00 yaw=180.00
+[2026.12.17-05.49.03:788][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_136 label=AAA_Treeline_04 class=StaticMeshActor roll=180.00 pitch=-64.00 yaw=180.00
+[2026.12.17-05.49.03:789][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_136 label=AAA_Treeline_04 class=StaticMeshActor roll=180.00 pitch=-64.00 yaw=180.00
+[2026.12.17-05.49.03:790][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_137 label=AAA_Treeline_05 class=StaticMeshActor roll=-0.00 pitch=-55.00 yaw=0.00
+[2026.12.17-05.49.03:790][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_137 label=AAA_Treeline_05 class=StaticMeshActor roll=-0.00 pitch=-55.00 yaw=0.00
+[2026.12.17-05.49.03:791][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_138 label=AAA_Treeline_06 class=StaticMeshActor roll=-0.00 pitch=6.00 yaw=0.00
+[2026.12.17-05.49.03:791][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_138 label=AAA_Treeline_06 class=StaticMeshActor roll=-0.00 pitch=6.00 yaw=0.00
+[2026.12.17-05.49.03:792][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_139 label=AAA_Treeline_07 class=StaticMeshActor roll=-0.00 pitch=67.00 yaw=0.00
+[2026.12.17-05.49.03:792][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_139 label=AAA_Treeline_07 class=StaticMeshActor roll=-0.00 pitch=67.00 yaw=0.00
+[2026.12.17-05.49.03:793][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_140 label=AAA_Treeline_08 class=StaticMeshActor roll=180.00 pitch=52.00 yaw=180.00
+[2026.12.17-05.49.03:793][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_140 label=AAA_Treeline_08 class=StaticMeshActor roll=180.00 pitch=52.00 yaw=180.00
+[2026.12.17-05.49.03:794][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_141 label=AAA_Treeline_09 class=StaticMeshActor roll=180.00 pitch=-9.00 yaw=180.00
+[2026.12.17-05.49.03:794][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_141 label=AAA_Treeline_09 class=StaticMeshActor roll=180.00 pitch=-9.00 yaw=180.00
+[2026.12.17-05.49.03:795][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_142 label=AAA_Treeline_10 class=StaticMeshActor roll=180.00 pitch=-70.00 yaw=180.00
+[2026.12.17-05.49.03:795][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_142 label=AAA_Treeline_10 class=StaticMeshActor roll=180.00 pitch=-70.00 yaw=180.00
+[2026.12.17-05.49.03:796][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_143 label=AAA_Treeline_11 class=StaticMeshActor roll=-0.00 pitch=-49.00 yaw=0.00
+[2026.12.17-05.49.03:796][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_143 label=AAA_Treeline_11 class=StaticMeshActor roll=-0.00 pitch=-49.00 yaw=0.00
+[2026.12.17-05.49.03:797][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_144 label=AAA_Treeline_12 class=StaticMeshActor roll=-0.00 pitch=12.00 yaw=0.00
+[2026.12.17-05.49.03:797][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_144 label=AAA_Treeline_12 class=StaticMeshActor roll=-0.00 pitch=12.00 yaw=0.00
+[2026.12.17-05.49.03:798][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_145 label=AAA_Treeline_13 class=StaticMeshActor roll=-0.00 pitch=73.00 yaw=0.00
+[2026.12.17-05.49.03:798][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_145 label=AAA_Treeline_13 class=StaticMeshActor roll=-0.00 pitch=73.00 yaw=0.00
+[2026.12.17-05.49.03:799][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_146 label=AAA_Treeline_14 class=StaticMeshActor roll=180.00 pitch=46.00 yaw=180.00
+[2026.12.17-05.49.03:799][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_146 label=AAA_Treeline_14 class=StaticMeshActor roll=180.00 pitch=46.00 yaw=180.00
+[2026.12.17-05.49.03:800][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_147 label=AAA_Treeline_15 class=StaticMeshActor roll=180.00 pitch=-15.00 yaw=180.00
+[2026.12.17-05.49.03:800][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_147 label=AAA_Treeline_15 class=StaticMeshActor roll=180.00 pitch=-15.00 yaw=180.00
+[2026.12.17-05.49.03:800][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_148 label=AAA_Treeline_16 class=StaticMeshActor roll=180.00 pitch=-76.00 yaw=180.00
+[2026.12.17-05.49.03:800][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_148 label=AAA_Treeline_16 class=StaticMeshActor roll=180.00 pitch=-76.00 yaw=180.00
+[2026.12.17-05.49.03:801][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_149 label=AAA_Treeline_17 class=StaticMeshActor roll=-0.00 pitch=-43.00 yaw=0.00
+[2026.12.17-05.49.03:801][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_149 label=AAA_Treeline_17 class=StaticMeshActor roll=-0.00 pitch=-43.00 yaw=0.00
+[2026.12.17-05.49.03:802][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_150 label=AAA_Treeline_18 class=StaticMeshActor roll=-0.00 pitch=18.00 yaw=0.00
+[2026.12.17-05.49.03:802][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_150 label=AAA_Treeline_18 class=StaticMeshActor roll=-0.00 pitch=18.00 yaw=0.00
+[2026.12.17-05.49.03:803][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_151 label=AAA_Treeline_19 class=StaticMeshActor roll=-0.00 pitch=79.00 yaw=0.00
+[2026.12.17-05.49.03:803][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_151 label=AAA_Treeline_19 class=StaticMeshActor roll=-0.00 pitch=79.00 yaw=0.00
+[2026.12.17-05.49.03:804][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_152 label=AAA_Treeline_20 class=StaticMeshActor roll=180.00 pitch=40.00 yaw=180.00
+[2026.12.17-05.49.03:805][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_152 label=AAA_Treeline_20 class=StaticMeshActor roll=180.00 pitch=40.00 yaw=180.00
+[2026.12.17-05.49.03:806][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_153 label=AAA_Treeline_21 class=StaticMeshActor roll=180.00 pitch=-21.00 yaw=180.00
+[2026.12.17-05.49.03:806][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_153 label=AAA_Treeline_21 class=StaticMeshActor roll=180.00 pitch=-21.00 yaw=180.00
+[2026.12.17-05.49.03:807][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_154 label=AAA_Treeline_22 class=StaticMeshActor roll=180.00 pitch=-82.00 yaw=180.00
+[2026.12.17-05.49.03:807][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_154 label=AAA_Treeline_22 class=StaticMeshActor roll=180.00 pitch=-82.00 yaw=180.00
+[2026.12.17-05.49.03:808][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_155 label=AAA_Treeline_23 class=StaticMeshActor roll=-0.00 pitch=-37.00 yaw=0.00
+[2026.12.17-05.49.03:808][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_155 label=AAA_Treeline_23 class=StaticMeshActor roll=-0.00 pitch=-37.00 yaw=0.00
+[2026.12.17-05.49.03:809][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_156 label=AAA_ApronTree_01 class=StaticMeshActor roll=180.00 pitch=-31.00 yaw=180.00
+[2026.12.17-05.49.03:809][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_156 label=AAA_ApronTree_01 class=StaticMeshActor roll=180.00 pitch=-31.00 yaw=180.00
+[2026.12.17-05.49.03:809][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_157 label=AAA_ApronTree_02 class=StaticMeshActor roll=-0.00 pitch=62.00 yaw=0.00
+[2026.12.17-05.49.03:809][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_157 label=AAA_ApronTree_02 class=StaticMeshActor roll=-0.00 pitch=62.00 yaw=0.00
+[2026.12.17-05.49.03:810][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_158 label=AAA_ApronTree_03 class=StaticMeshActor roll=-0.00 pitch=-87.00 yaw=0.00
+[2026.12.17-05.49.03:810][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_158 label=AAA_ApronTree_03 class=StaticMeshActor roll=-0.00 pitch=-87.00 yaw=0.00
+[2026.12.17-05.49.03:811][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_159 label=AAA_ApronTree_04 class=StaticMeshActor roll=180.00 pitch=56.00 yaw=180.00
+[2026.12.17-05.49.03:811][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_159 label=AAA_ApronTree_04 class=StaticMeshActor roll=180.00 pitch=56.00 yaw=180.00
+[2026.12.17-05.49.03:812][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_160 label=AAA_ApronTree_05 class=StaticMeshActor roll=-0.00 pitch=-25.00 yaw=0.00
+[2026.12.17-05.49.03:812][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_160 label=AAA_ApronTree_05 class=StaticMeshActor roll=-0.00 pitch=-25.00 yaw=0.00
+[2026.12.17-05.49.03:813][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_161 label=AAA_ApronTree_06 class=StaticMeshActor roll=180.00 pitch=-6.00 yaw=180.00
+[2026.12.17-05.49.03:813][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_161 label=AAA_ApronTree_06 class=StaticMeshActor roll=180.00 pitch=-6.00 yaw=180.00
+[2026.12.17-05.49.03:814][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_162 label=AAA_ApronTree_07 class=StaticMeshActor roll=-0.00 pitch=37.00 yaw=0.00
+[2026.12.17-05.49.03:814][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_162 label=AAA_ApronTree_07 class=StaticMeshActor roll=-0.00 pitch=37.00 yaw=0.00
+[2026.12.17-05.49.03:815][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_163 label=AAA_ApronTree_08 class=StaticMeshActor roll=180.00 pitch=-68.00 yaw=180.00
+[2026.12.17-05.49.03:815][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_163 label=AAA_ApronTree_08 class=StaticMeshActor roll=180.00 pitch=-68.00 yaw=180.00
+[2026.12.17-05.49.03:816][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_164 label=AAA_BarkLitter_01 class=StaticMeshActor roll=180.00 pitch=85.00 yaw=180.00
+[2026.12.17-05.49.03:816][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_164 label=AAA_BarkLitter_01 class=StaticMeshActor roll=180.00 pitch=85.00 yaw=180.00
+[2026.12.17-05.49.03:817][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_165 label=AAA_BarkLitter_02 class=StaticMeshActor roll=180.00 pitch=-10.00 yaw=180.00
+[2026.12.17-05.49.03:817][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_165 label=AAA_BarkLitter_02 class=StaticMeshActor roll=180.00 pitch=-10.00 yaw=180.00
+[2026.12.17-05.49.03:818][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_166 label=AAA_BarkLitter_03 class=StaticMeshActor roll=-0.00 pitch=-75.00 yaw=0.00
+[2026.12.17-05.49.03:818][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_166 label=AAA_BarkLitter_03 class=StaticMeshActor roll=-0.00 pitch=-75.00 yaw=0.00
+[2026.12.17-05.49.03:819][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_167 label=AAA_BarkLitter_04 class=StaticMeshActor roll=-0.00 pitch=20.00 yaw=0.00
+[2026.12.17-05.49.03:820][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_167 label=AAA_BarkLitter_04 class=StaticMeshActor roll=-0.00 pitch=20.00 yaw=0.00
+[2026.12.17-05.49.03:821][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_168 label=AAA_BarkLitter_05 class=StaticMeshActor roll=180.00 pitch=65.00 yaw=180.00
+[2026.12.17-05.49.03:821][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_168 label=AAA_BarkLitter_05 class=StaticMeshActor roll=180.00 pitch=65.00 yaw=180.00
+[2026.12.17-05.49.03:822][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_169 label=AAA_BarkLitter_06 class=StaticMeshActor roll=180.00 pitch=-30.00 yaw=180.00
+[2026.12.17-05.49.03:822][  2]LogPython: [w26] GAP17PROBE PARK_ROTATOR_NONZERO name=StaticMeshActor_169 label=AAA_BarkLitter_06 class=StaticMeshActor roll=180.00 pitch=-30.00 yaw=180.00
+[2026.12.17-05.49.03:823][  2]LogPython: [w26] GAP17PROBE PARK_PLAYERSTART name=PlayerStart_0 label=PS_Ignat loc=(0.0, -1000.0, 103.1)
+[2026.12.17-05.49.03:823][  2]LogPython: [w26] GAP17PROBE PARK_PLAYERSTART name=PlayerStart_0 label=PS_Ignat loc=(0.0, -1000.0, 103.1)
+[2026.12.17-05.49.03:824][  2]LogPython: [w26] GAP17PROBE PARK_PLAYERSTART name=PlayerStart_1 label=PlayerStart_PIEGate loc=(-2500.0, 4400.0, 124.0)
+[2026.12.17-05.49.03:824][  2]LogPython: [w26] GAP17PROBE PARK_PLAYERSTART name=PlayerStart_1 label=PlayerStart_PIEGate loc=(-2500.0, 4400.0, 124.0)
+[2026.12.17-05.49.03:825][  2]LogPython: [w26] GAP17PROBE STEP park_rotators OK errors=0
+[2026.12.17-05.49.03:825][  2]LogPython: [w26] GAP17PROBE STEP park_rotators OK errors=0
+[2026.12.17-05.49.03:826][  2]LogPython: [w26] GAP17PROBE STEP materials_nanite BEGIN
+[2026.12.17-05.49.03:826][  2]LogPython: [w26] GAP17PROBE STEP materials_nanite BEGIN
+[2026.12.17-05.49.03:827][  2]LogPython: [w26] GAP17PROBE MATERIAL path=/Game/Art/LevelMats/M_Tower_Glass_Grime blend_mode=<BlendMode.BLEND_TRANSLUCENT: 2> blend_mode_name=BLEND_TRANSLUCENT shading_model=<MaterialShadingModel.MSM_DEFAULT_LIT: 1> two_sided=False
+[2026.12.17-05.49.03:827][  2]LogPython: [w26] GAP17PROBE MATERIAL path=/Game/Art/LevelMats/M_Tower_Glass_Grime blend_mode=<BlendMode.BLEND_TRANSLUCENT: 2> blend_mode_name=BLEND_TRANSLUCENT shading_model=<MaterialShadingModel.MSM_DEFAULT_LIT: 1> two_sided=False
+[2026.12.17-05.49.03:829][  2]LogPython: [w26] GAP17PROBE NANITE_MESH path=/Game/Art/PH_Props/SM_industrial_wall_lamp nanite_route=StaticMeshEditorSubsystem.get_nanite_settings nanite_enabled=True slots=2 grime_slots=[1]
+[2026.12.17-05.49.03:829][  2]LogPython: [w26] GAP17PROBE NANITE_MESH path=/Game/Art/PH_Props/SM_industrial_wall_lamp nanite_route=StaticMeshEditorSubsystem.get_nanite_settings nanite_enabled=True slots=2 grime_slots=[1]
+[2026.12.17-05.49.03:844][  2]LogPython: [w26] GAP17PROBE NANITE_MESH path=/Game/Art/PH_Industrial/SM_modular_factory_facade nanite_route=StaticMeshEditorSubsystem.get_nanite_settings nanite_enabled=True slots=6 grime_slots=[3]
+[2026.12.17-05.49.03:844][  2]LogPython: [w26] GAP17PROBE NANITE_MESH path=/Game/Art/PH_Industrial/SM_modular_factory_facade nanite_route=StaticMeshEditorSubsystem.get_nanite_settings nanite_enabled=True slots=6 grime_slots=[3]
+[2026.12.17-05.49.03:844][  2]LogPython: [w26] GAP17PROBE STEP materials_nanite OK errors=0
+[2026.12.17-05.49.03:844][  2]LogPython: [w26] GAP17PROBE STEP materials_nanite OK errors=0
+[2026.12.17-05.49.03:846][  2]LogPython: [w26] GAP17PROBE STEP factory_floor BEGIN
+[2026.12.17-05.49.03:846][  2]LogPython: [w26] GAP17PROBE STEP factory_floor BEGIN
+[2026.12.17-05.49.04:279][  2]LogPython: [w26] GAP17PROBE MAP L_FactoryNight identity_ok=True map_name_assert=L_FactoryNight load_form=EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_FactoryNight) way1=L_FactoryNight way2=L_FactoryNight way3_name=L_FactoryNight way3_path=L_FactoryNight way2b_attr=False
+[2026.12.17-05.49.04:279][  2]LogPython: [w26] GAP17PROBE MAP L_FactoryNight identity_ok=True map_name_assert=L_FactoryNight load_form=EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_FactoryNight) way1=L_FactoryNight way2=L_FactoryNight way3_name=L_FactoryNight way3_path=L_FactoryNight way2b_attr=False
+[2026.12.17-05.49.04:285][  2]LogPython: [w26] GAP17PROBE FACTORY_FLOOR scanned=227 sm_components=196 candidates=1 playerstarts=2 wide_thin_near=1
+[2026.12.17-05.49.04:285][  2]LogPython: [w26] GAP17PROBE FACTORY_FLOOR scanned=227 sm_components=196 candidates=1 playerstarts=2 wide_thin_near=1
+[2026.12.17-05.49.04:286][  2]LogPython: [w26] GAP17PROBE FACTORY_FLOOR_CANDIDATE label=SM_FactoryFloor mesh=/Game/Art/Factory/SM_FactoryFloor_v2 slots=1 overrides=1 reasons=mesh_path_floor_ground,label_or_name_floor_ground,wide_thin_xy_bounds_near_below_playerstart effective=[0:/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground]
+[2026.12.17-05.49.04:286][  2]LogPython: [w26] GAP17PROBE FACTORY_FLOOR_CANDIDATE label=SM_FactoryFloor mesh=/Game/Art/Factory/SM_FactoryFloor_v2 slots=1 overrides=1 reasons=mesh_path_floor_ground,label_or_name_floor_ground,wide_thin_xy_bounds_near_below_playerstart effective=[0:/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground]
+[2026.12.17-05.49.04:287][  2]LogPython: [w26] GAP17PROBE STEP factory_floor OK errors=0
+[2026.12.17-05.49.04:287][  2]LogPython: [w26] GAP17PROBE STEP factory_floor OK errors=0
+[2026.12.17-05.49.04:288][  2]LogPython: [w26] GAP17PROBE STEP factory_lights BEGIN
+[2026.12.17-05.49.04:288][  2]LogPython: [w26] GAP17PROBE STEP factory_lights BEGIN
+[2026.12.17-05.49.04:288][  2]LogPython: [w26] GAP17PROBE MAP L_FactoryNight identity_ok=True map_name_assert=L_FactoryNight load_form=already current -- not reloaded way1=L_FactoryNight way2=L_FactoryNight way3_name=L_FactoryNight way3_path=L_FactoryNight way2b_attr=False
+[2026.12.17-05.49.04:288][  2]LogPython: [w26] GAP17PROBE MAP L_FactoryNight identity_ok=True map_name_assert=L_FactoryNight load_form=already current -- not reloaded way1=L_FactoryNight way2=L_FactoryNight way3_name=L_FactoryNight way3_path=L_FactoryNight way2b_attr=False
+[2026.12.17-05.49.04:291][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHTS matched=6 missing_expected=none
+[2026.12.17-05.49.04:291][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHTS matched=6 missing_expected=none
+[2026.12.17-05.49.04:292][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_00 loc=(0.0,-4600.0,-60.0) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=14.107523918151855 radius=1000.0 inner=0.0 outer=44.0 temp=6500.0 use_temp=False shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:292][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_00 loc=(0.0,-4600.0,-60.0) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=14.107523918151855 radius=1000.0 inner=0.0 outer=44.0 temp=6500.0 use_temp=False shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:292][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_01 loc=(-2600.0,-2600.0,-60.0) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:292][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_01 loc=(-2600.0,-2600.0,-60.0) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:293][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_02 loc=(1400.0,-1400.0,-60.0) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:293][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_02 loc=(1400.0,-1400.0,-60.0) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:294][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_03 loc=(-2600.0,2600.0,-60.0) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:294][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_03 loc=(-2600.0,2600.0,-60.0) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:295][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_04 loc=(1400.0,1200.0,1502.8) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:295][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_04 loc=(1400.0,1200.0,1502.8) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:297][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_05 loc=(2600.0,2600.0,1502.8) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:297][  2]LogPython: [w26] GAP17PROBE FACTORY_LIGHT label=AAA_Task_05 loc=(2600.0,2600.0,1502.8) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-05.49.04:298][  2]LogPython: [w26] GAP17PROBE STEP factory_lights OK errors=0
+[2026.12.17-05.49.04:298][  2]LogPython: [w26] GAP17PROBE STEP factory_lights OK errors=0
+[2026.12.17-05.49.04:298][  2]LogPython: [w26] GAP17PROBE STEP home_threat BEGIN
+[2026.12.17-05.49.04:298][  2]LogPython: [w26] GAP17PROBE STEP home_threat BEGIN
+[2026.12.17-05.49.04:537][  2]LogPython: [w26] GAP17PROBE MAP L_HomeDawn identity_ok=True map_name_assert=L_HomeDawn load_form=EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_HomeDawn) way1=L_HomeDawn way2=L_HomeDawn way3_name=L_HomeDawn way3_path=L_HomeDawn way2b_attr=False
+[2026.12.17-05.49.04:537][  2]LogPython: [w26] GAP17PROBE MAP L_HomeDawn identity_ok=True map_name_assert=L_HomeDawn load_form=EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_HomeDawn) way1=L_HomeDawn way2=L_HomeDawn way3_name=L_HomeDawn way3_path=L_HomeDawn way2b_attr=False
+[2026.12.17-05.49.04:539][  2]LogPython: [w26] GAP17PROBE HOME_THREAT scanned=51 matched=1 w6_pawn_facing_yaw=-84.553
+[2026.12.17-05.49.04:539][  2]LogPython: [w26] GAP17PROBE HOME_THREAT scanned=51 matched=1 w6_pawn_facing_yaw=-84.553
+[2026.12.17-05.49.04:540][  2]LogPython: [w26] GAP17PROBE HOME_THREAT_ACTOR name=BP_Threat_C_0 label=BP_Threat_C_0 class=BP_Threat_C loc=(624.0,1197.0,348.0) rot=(roll=180.00,pitch=0.00,yaw=180.00) scale=(1.000,1.000,1.000) delta_intent=-129.2 mis_rotated=True
+[2026.12.17-05.49.04:540][  2]LogPython: [w26] GAP17PROBE HOME_THREAT_ACTOR name=BP_Threat_C_0 label=BP_Threat_C_0 class=BP_Threat_C loc=(624.0,1197.0,348.0) rot=(roll=180.00,pitch=0.00,yaw=180.00) scale=(1.000,1.000,1.000) delta_intent=-129.2 mis_rotated=True
+[2026.12.17-05.49.04:541][  2]LogPython: [w26] GAP17PROBE STEP home_threat OK errors=0
+[2026.12.17-05.49.04:541][  2]LogPython: [w26] GAP17PROBE STEP home_threat OK errors=0
+[2026.12.17-05.49.04:546][  2]LogPython: [w26] GAP17PROBE VERDICT PASS ok=1 errors=0 all_maps_identity_ok=True wrote_json=True json=E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_result.json
+[2026.12.17-05.49.04:546][  2]LogPython: [w26] GAP17PROBE VERDICT PASS ok=1 errors=0 all_maps_identity_ok=True wrote_json=True json=E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_result.json
+[2026.12.17-05.49.04:548][  2]LogPython: [w26] GAP17PROBE DONE ok=1 json=E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_result.json verdict=PASS errors=0
+[2026.12.17-05.49.04:548][  2]LogPython: [w26] GAP17PROBE DONE ok=1 json=E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_result.json verdict=PASS errors=0
+GAP17PROBE lines total = 188
+
+=== python / engine errors in the same log ===
+error-ish lines total = 0
+
+=== kill editor and prove alive=0 ===
+editor alive=0
+
+=== JSON result summary ===
+verdict=PASS ok=1 probe_version=w26-gap17-1 pid=5580 rhi=nullrhi
+errors=0 all_maps_identity_ok=True
+map L_ParkNight all_ok=True map_name_assert=L_ParkNight load_form=already current -- not reloaded
+map L_FactoryNight all_ok=True map_name_assert=L_FactoryNight load_form=already current -- not reloaded
+map L_HomeDawn all_ok=True map_name_assert=L_HomeDawn load_form=EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_HomeDawn)
+step factory_floor ok=True errors=0
+step factory_lights ok=True errors=0
+step home_threat ok=True errors=0
+step materials_nanite ok=True errors=0
+step park_rotators ok=True errors=0
+DONE: [2026.12.17-05.49.04:548][  2]LogPython: [w26] GAP17PROBE DONE ok=1 json=E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_result.json verdict=PASS errors=0
+
+=== w26 GAP-17 probe RESULT ===
+done=True done_ok=True json_ok=True alive=0
+json : E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_result.json
+log  : E:\GNight\_staging\roadmap\w26\gap17_probe\gap17_probe_20261217-104914.log.copy

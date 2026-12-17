@@ -1,0 +1,1285 @@
+=== w24 GAP-19 preconditions ===
+editor : E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe
+driver : E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_driver.py
+log    : E:\GNight\_staging\roadmap\w24\gap19\gap19_pie.log
+json   : E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json
+
+=== kill any zombie editor ===
+no editor process is running
+PackageRestoreData: RestoreEnabled true -> false
+
+=== launch (full RHI; boot ~9 min, then up to 10 PIE sessions) ===
+argv: -ExecCmds="py E:/GNight/_staging/roadmap/w24/gap19/gap19_pie_driver.py"
+ddc : -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal)  (IPv6 loopback is down on this host; see header)
+abslog: E:\GNight\_staging\roadmap\w24\gap19\gap19_pie.log  (exported as W10A_ABSLOG to the editor process)
+t=0s up=True pump=no log_kb=0 last=[]
+t=5s up=True pump=no log_kb=0 last=[]
+t=10s up=True pump=no log_kb=107 last=[]
+t=15s up=True pump=no log_kb=126 last=[]
+t=20s up=True pump=no log_kb=208 last=[]
+t=25s up=True pump=no log_kb=238 last=[]
+t=30s up=True pump=no log_kb=331 last=[]
+t=35s up=True pump=no log_kb=447 last=[]
+t=40s up=True pump=YES log_kb=491 last=[]
+t=45s up=True pump=YES log_kb=513 last=[RENDERER pie-A: r.NGX.DLSS.Enable 0 -> 0]
+t=50s up=True pump=YES log_kb=513 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=55s up=True pump=YES log_kb=513 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=60s up=True pump=YES log_kb=513 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=65s up=True pump=YES log_kb=513 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=70s up=True pump=YES log_kb=513 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=75s up=True pump=YES log_kb=513 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=80s up=True pump=YES log_kb=514 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=85s up=True pump=YES log_kb=514 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=90s up=True pump=YES log_kb=514 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=95s up=True pump=YES log_kb=514 last=[NAVREADY waiting 45s for the navmesh build (build_done=False last_err=None)]
+t=101s up=True pump=YES log_kb=514 last=[NAVREADY waiting 45s for the navmesh build (build_done=False last_err=None)]
+t=106s up=True pump=YES log_kb=514 last=[NAVREADY waiting 45s for the navmesh build (build_done=False last_err=None)]
+t=111s up=True pump=YES log_kb=514 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=116s up=True pump=YES log_kb=514 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=121s up=True pump=YES log_kb=514 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=126s up=True pump=YES log_kb=514 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=131s up=True pump=YES log_kb=514 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=136s up=True pump=YES log_kb=514 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=141s up=True pump=YES log_kb=514 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=146s up=True pump=YES log_kb=514 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=151s up=True pump=YES log_kb=514 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=156s up=True pump=YES log_kb=514 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=161s up=True pump=YES log_kb=514 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=166s up=True pump=YES log_kb=514 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=171s up=True pump=YES log_kb=514 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=176s up=True pump=YES log_kb=514 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=181s up=True pump=YES log_kb=514 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=186s up=True pump=YES log_kb=514 last=[NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)]
+t=191s up=True pump=YES log_kb=514 last=[NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)]
+t=196s up=True pump=YES log_kb=514 last=[NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)]
+t=201s up=True pump=YES log_kb=515 last=[NAVREADY waiting 151s for the navmesh build (build_done=False last_err=None)]
+t=206s up=True pump=YES log_kb=515 last=[NAVREADY waiting 151s for the navmesh build (build_done=False last_err=None)]
+t=211s up=True pump=YES log_kb=515 last=[NAVREADY waiting 151s for the navmesh build (build_done=False last_err=None)]
+t=216s up=True pump=YES log_kb=515 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=221s up=True pump=YES log_kb=515 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=226s up=True pump=YES log_kb=515 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=231s up=True pump=YES log_kb=515 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=236s up=True pump=YES log_kb=515 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=241s up=True pump=YES log_kb=515 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=246s up=True pump=YES log_kb=515 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=251s up=True pump=YES log_kb=515 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=256s up=True pump=YES log_kb=515 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=261s up=True pump=YES log_kb=515 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=266s up=True pump=YES log_kb=515 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=271s up=True pump=YES log_kb=515 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=276s up=True pump=YES log_kb=515 last=[NAVREADY waiting 227s for the navmesh build (build_done=False last_err=None)]
+t=281s up=True pump=YES log_kb=515 last=[NAVREADY waiting 227s for the navmesh build (build_done=False last_err=None)]
+t=286s up=True pump=YES log_kb=515 last=[NAVREADY waiting 227s for the navmesh build (build_done=False last_err=None)]
+t=291s up=True pump=YES log_kb=515 last=[NAVREADY waiting 242s for the navmesh build (build_done=False last_err=None)]
+t=296s up=True pump=YES log_kb=515 last=[NAVREADY waiting 242s for the navmesh build (build_done=False last_err=None)]
+t=301s up=True pump=YES log_kb=515 last=[NAVREADY waiting 242s for the navmesh build (build_done=False last_err=None)]
+t=306s up=True pump=YES log_kb=516 last=[NAVREADY waiting 257s for the navmesh build (build_done=False last_err=None)]
+t=311s up=True pump=YES log_kb=516 last=[NAVREADY waiting 257s for the navmesh build (build_done=False last_err=None)]
+t=316s up=True pump=YES log_kb=516 last=[NAVREADY waiting 257s for the navmesh build (build_done=False last_err=None)]
+t=321s up=True pump=YES log_kb=516 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=326s up=True pump=YES log_kb=516 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=331s up=True pump=YES log_kb=516 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=336s up=True pump=YES log_kb=516 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=341s up=True pump=YES log_kb=516 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=347s up=True pump=YES log_kb=516 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=352s up=True pump=YES log_kb=516 last=[NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)]
+t=357s up=True pump=YES log_kb=516 last=[NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)]
+t=362s up=True pump=YES log_kb=516 last=[NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)]
+t=367s up=True pump=YES log_kb=516 last=[NAVREADY waiting 318s for the navmesh build (build_done=False last_err=None)]
+t=372s up=True pump=YES log_kb=516 last=[NAVREADY waiting 318s for the navmesh build (build_done=False last_err=None)]
+t=377s up=True pump=YES log_kb=516 last=[NAVREADY waiting 318s for the navmesh build (build_done=False last_err=None)]
+t=382s up=True pump=YES log_kb=517 last=[NAVREADY waiting 333s for the navmesh build (build_done=False last_err=None)]
+t=387s up=True pump=YES log_kb=517 last=[NAVREADY waiting 333s for the navmesh build (build_done=False last_err=None)]
+t=392s up=True pump=YES log_kb=517 last=[NAVREADY waiting 333s for the navmesh build (build_done=False last_err=None)]
+t=397s up=True pump=YES log_kb=517 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=402s up=True pump=YES log_kb=517 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=407s up=True pump=YES log_kb=517 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=412s up=True pump=YES log_kb=517 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=417s up=True pump=YES log_kb=517 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=422s up=True pump=YES log_kb=517 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=427s up=True pump=YES log_kb=517 last=[NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)]
+t=432s up=True pump=YES log_kb=517 last=[NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)]
+t=437s up=True pump=YES log_kb=517 last=[NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)]
+t=442s up=True pump=YES log_kb=518 last=[NAVREADY waiting 394s for the navmesh build (build_done=False last_err=None)]
+t=447s up=True pump=YES log_kb=518 last=[NAVREADY waiting 394s for the navmesh build (build_done=False last_err=None)]
+t=452s up=True pump=YES log_kb=518 last=[NAVREADY waiting 394s for the navmesh build (build_done=False last_err=None)]
+t=457s up=True pump=YES log_kb=518 last=[NAVREADY waiting 409s for the navmesh build (build_done=False last_err=None)]
+t=462s up=True pump=YES log_kb=518 last=[NAVREADY waiting 409s for the navmesh build (build_done=False last_err=None)]
+t=467s up=True pump=YES log_kb=518 last=[NAVREADY waiting 409s for the navmesh build (build_done=False last_err=None)]
+t=472s up=True pump=YES log_kb=518 last=[NAVREADY waiting 424s for the navmesh build (build_done=False last_err=None)]
+t=477s up=True pump=YES log_kb=518 last=[NAVREADY waiting 424s for the navmesh build (build_done=False last_err=None)]
+t=482s up=True pump=YES log_kb=518 last=[NAVREADY waiting 424s for the navmesh build (build_done=False last_err=None)]
+t=487s up=True pump=YES log_kb=518 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=492s up=True pump=YES log_kb=518 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=497s up=True pump=YES log_kb=518 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=502s up=True pump=YES log_kb=518 last=[NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)]
+t=507s up=True pump=YES log_kb=518 last=[NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)]
+t=512s up=True pump=YES log_kb=518 last=[NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)]
+t=517s up=True pump=YES log_kb=518 last=[NAVREADY waiting 470s for the navmesh build (build_done=False last_err=None)]
+t=522s up=True pump=YES log_kb=518 last=[NAVREADY waiting 470s for the navmesh build (build_done=False last_err=None)]
+t=527s up=True pump=YES log_kb=518 last=[NAVREADY waiting 470s for the navmesh build (build_done=False last_err=None)]
+t=532s up=True pump=YES log_kb=518 last=[NAVREADY waiting 485s for the navmesh build (build_done=False last_err=None)]
+t=537s up=True pump=YES log_kb=518 last=[NAVREADY waiting 485s for the navmesh build (build_done=False last_err=None)]
+t=542s up=True pump=YES log_kb=518 last=[NAVREADY waiting 485s for the navmesh build (build_done=False last_err=None)]
+t=547s up=True pump=YES log_kb=518 last=[NAVREADY waiting 500s for the navmesh build (build_done=False last_err=None)]
+t=552s up=True pump=YES log_kb=518 last=[NAVREADY waiting 500s for the navmesh build (build_done=False last_err=None)]
+t=557s up=True pump=YES log_kb=518 last=[NAVREADY waiting 500s for the navmesh build (build_done=False last_err=None)]
+t=562s up=True pump=YES log_kb=519 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=567s up=True pump=YES log_kb=519 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=572s up=True pump=YES log_kb=519 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=577s up=True pump=YES log_kb=519 last=[NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)]
+t=582s up=True pump=YES log_kb=519 last=[NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)]
+t=587s up=True pump=YES log_kb=519 last=[NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)]
+t=592s up=True pump=YES log_kb=519 last=[NAVREADY waiting 546s for the navmesh build (build_done=False last_err=None)]
+t=598s up=True pump=YES log_kb=519 last=[NAVREADY waiting 546s for the navmesh build (build_done=False last_err=None)]
+t=603s up=True pump=YES log_kb=519 last=[NAVREADY waiting 546s for the navmesh build (build_done=False last_err=None)]
+t=608s up=True pump=YES log_kb=519 last=[NAVREADY waiting 561s for the navmesh build (build_done=False last_err=None)]
+t=613s up=True pump=YES log_kb=519 last=[NAVREADY waiting 561s for the navmesh build (build_done=False last_err=None)]
+t=618s up=True pump=YES log_kb=519 last=[NAVREADY waiting 561s for the navmesh build (build_done=False last_err=None)]
+t=623s up=True pump=YES log_kb=519 last=[NAVREADY waiting 576s for the navmesh build (build_done=False last_err=None)]
+t=628s up=True pump=YES log_kb=519 last=[NAVREADY waiting 576s for the navmesh build (build_done=False last_err=None)]
+t=633s up=True pump=YES log_kb=519 last=[NAVREADY waiting 576s for the navmesh build (build_done=False last_err=None)]
+t=638s up=True pump=YES log_kb=519 last=[NAVREADY waiting 576s for the navmesh build (build_done=False last_err=None)]
+t=643s up=True pump=YES log_kb=519 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=648s up=True pump=YES log_kb=519 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=653s up=True pump=YES log_kb=519 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=658s up=True pump=YES log_kb=519 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=663s up=True pump=YES log_kb=519 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=668s up=True pump=YES log_kb=519 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=673s up=True pump=YES log_kb=520 last=[NAVREADY waiting 622s for the navmesh build (build_done=False last_err=None)]
+t=678s up=True pump=YES log_kb=520 last=[NAVREADY waiting 622s for the navmesh build (build_done=False last_err=None)]
+t=683s up=True pump=YES log_kb=520 last=[NAVREADY waiting 622s for the navmesh build (build_done=False last_err=None)]
+t=688s up=True pump=YES log_kb=520 last=[NAVREADY waiting 637s for the navmesh build (build_done=False last_err=None)]
+t=693s up=True pump=YES log_kb=520 last=[NAVREADY waiting 637s for the navmesh build (build_done=False last_err=None)]
+t=698s up=True pump=YES log_kb=520 last=[NAVREADY waiting 637s for the navmesh build (build_done=False last_err=None)]
+t=703s up=True pump=YES log_kb=520 last=[NAVREADY waiting 652s for the navmesh build (build_done=False last_err=None)]
+t=708s up=True pump=YES log_kb=520 last=[NAVREADY waiting 652s for the navmesh build (build_done=False last_err=None)]
+t=713s up=True pump=YES log_kb=520 last=[NAVREADY waiting 652s for the navmesh build (build_done=False last_err=None)]
+t=718s up=True pump=YES log_kb=520 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=723s up=True pump=YES log_kb=520 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=728s up=True pump=YES log_kb=520 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=733s up=True pump=YES log_kb=520 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=738s up=True pump=YES log_kb=520 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=743s up=True pump=YES log_kb=520 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=748s up=True pump=YES log_kb=521 last=[NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)]
+t=753s up=True pump=YES log_kb=521 last=[NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)]
+t=758s up=True pump=YES log_kb=521 last=[NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)]
+t=763s up=True pump=YES log_kb=521 last=[NAVREADY waiting 713s for the navmesh build (build_done=False last_err=None)]
+t=768s up=True pump=YES log_kb=526 last=[AUTOPLAY issued return=None]
+t=773s up=True pump=YES log_kb=529 last=[AUTOPLAY issued return=None]
+t=778s up=True pump=YES log_kb=537 last=[M0 VERDICT PASS]
+t=783s up=True pump=YES log_kb=538 last=[M0 VERDICT PASS]
+t=788s up=True pump=YES log_kb=541 last=[M0 VERDICT PASS]
+t=793s up=True pump=YES log_kb=542 last=[M0 VERDICT PASS]
+t=798s up=True pump=YES log_kb=543 last=[M0 VERDICT PASS]
+t=803s up=True pump=YES log_kb=544 last=[M0 VERDICT PASS]
+t=808s up=True pump=YES log_kb=545 last=[M6A a req_d=445.5 meas_d=445.5 loudness=0.1856 stalk_thr=0.3000 state_before=wander state_after=wander heard -> PASS]
+t=813s up=True pump=YES log_kb=546 last=[M6A a req_d=445.5 meas_d=445.5 loudness=0.1856 stalk_thr=0.3000 state_before=wander state_after=wander heard -> PASS]
+t=818s up=True pump=YES log_kb=547 last=[M6A a req_d=445.5 meas_d=445.5 loudness=0.1856 stalk_thr=0.3000 state_before=wander state_after=wander heard -> PASS]
+t=823s up=True pump=YES log_kb=547 last=[M6A a req_d=445.5 meas_d=445.5 loudness=0.1856 stalk_thr=0.3000 state_before=wander state_after=wander heard -> PASS]
+t=828s up=True pump=YES log_kb=548 last=[M6A a req_d=445.5 meas_d=445.5 loudness=0.1856 stalk_thr=0.3000 state_before=wander state_after=wander heard -> PASS]
+t=833s up=True pump=YES log_kb=549 last=[M6A a req_d=445.5 meas_d=445.5 loudness=0.1856 stalk_thr=0.3000 state_before=wander state_after=wander heard -> PASS]
+t=838s up=True pump=YES log_kb=550 last=[M6A a req_d=445.5 meas_d=445.5 loudness=0.1856 stalk_thr=0.3000 state_before=wander state_after=wander heard -> PASS]
+t=844s up=True pump=YES log_kb=551 last=[M6A VERDICT VOID reason=w1_placement: projection returned None (no nav polygon)]
+t=849s up=True pump=YES log_kb=554 last=[M6A VERDICT VOID reason=w1_placement: projection returned None (no nav polygon)]
+t=854s up=True pump=YES log_kb=555 last=[M6A VERDICT VOID reason=w1_placement: projection returned None (no nav polygon)]
+t=859s up=True pump=YES log_kb=556 last=[M6A VERDICT VOID reason=w1_placement: projection returned None (no nav polygon)]
+t=864s up=True pump=YES log_kb=557 last=[M6A VERDICT VOID reason=w1_placement: projection returned None (no nav polygon)]
+t=869s up=True pump=YES log_kb=558 last=[M6A VERDICT VOID reason=w1_placement: projection returned None (no nav polygon)]
+t=874s up=True pump=YES log_kb=559 last=[M1 placement retry: start_d=700 failed (placement: projection returned None (no nav polygon))]
+t=879s up=True pump=YES log_kb=560 last=[M1 placement retry: start_d=700 failed (placement: projection returned None (no nav polygon))]
+t=884s up=True pump=YES log_kb=561 last=[M1 placement retry: start_d=700 failed (placement: projection returned None (no nav polygon))]
+t=889s up=True pump=YES log_kb=562 last=[M1 placement retry: start_d=700 failed (placement: projection returned None (no nav polygon))]
+t=894s up=True pump=YES log_kb=562 last=[M1 placement retry: start_d=700 failed (placement: projection returned None (no nav polygon))]
+t=899s up=True pump=YES log_kb=564 last=[M1 placement retry: start_d=700 failed (placement: projection returned None (no nav polygon))]
+t=904s up=True pump=YES log_kb=564 last=[M1 placement retry: start_d=850 failed (placement: projection returned None (no nav polygon))]
+t=909s up=True pump=YES log_kb=565 last=[M1 placement retry: start_d=850 failed (placement: projection returned None (no nav polygon))]
+t=914s up=True pump=YES log_kb=566 last=[M1 placement retry: start_d=850 failed (placement: projection returned None (no nav polygon))]
+t=919s up=True pump=YES log_kb=567 last=[M1 placement retry: start_d=850 failed (placement: projection returned None (no nav polygon))]
+t=924s up=True pump=YES log_kb=568 last=[M1 placement retry: start_d=850 failed (placement: projection returned None (no nav polygon))]
+t=929s up=True pump=YES log_kb=569 last=[M1 placement retry: start_d=850 failed (placement: projection returned None (no nav polygon))]
+t=934s up=True pump=YES log_kb=585 last=[SESSION A ERROR RuntimeError: M1 is not PASS -- instrument failed, stopping this session]
+t=939s up=True pump=YES log_kb=586 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=944s up=True pump=YES log_kb=586 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=949s up=True pump=YES log_kb=586 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=954s up=True pump=YES log_kb=586 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=959s up=True pump=YES log_kb=586 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=964s up=True pump=YES log_kb=586 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=969s up=True pump=YES log_kb=586 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=974s up=True pump=YES log_kb=586 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=979s up=True pump=YES log_kb=586 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=984s up=True pump=YES log_kb=586 last=[NAVREADY waiting 45s for the navmesh build (build_done=False last_err=None)]
+t=989s up=True pump=YES log_kb=586 last=[NAVREADY waiting 45s for the navmesh build (build_done=False last_err=None)]
+t=994s up=True pump=YES log_kb=586 last=[NAVREADY waiting 45s for the navmesh build (build_done=False last_err=None)]
+t=999s up=True pump=YES log_kb=586 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=1004s up=True pump=YES log_kb=586 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=1009s up=True pump=YES log_kb=586 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=1014s up=True pump=YES log_kb=586 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=1019s up=True pump=YES log_kb=586 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=1024s up=True pump=YES log_kb=586 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=1029s up=True pump=YES log_kb=587 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=1034s up=True pump=YES log_kb=587 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=1039s up=True pump=YES log_kb=587 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=1044s up=True pump=YES log_kb=587 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=1049s up=True pump=YES log_kb=587 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=1054s up=True pump=YES log_kb=587 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=1059s up=True pump=YES log_kb=587 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=1064s up=True pump=YES log_kb=587 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=1069s up=True pump=YES log_kb=587 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=1074s up=True pump=YES log_kb=587 last=[NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)]
+t=1079s up=True pump=YES log_kb=587 last=[NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)]
+t=1085s up=True pump=YES log_kb=587 last=[NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)]
+t=1090s up=True pump=YES log_kb=588 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=1095s up=True pump=YES log_kb=588 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=1100s up=True pump=YES log_kb=588 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=1105s up=True pump=YES log_kb=588 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=1110s up=True pump=YES log_kb=588 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=1115s up=True pump=YES log_kb=588 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=1120s up=True pump=YES log_kb=590 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=1125s up=True pump=YES log_kb=590 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=1130s up=True pump=YES log_kb=590 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=1135s up=True pump=YES log_kb=590 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=1140s up=True pump=YES log_kb=590 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=1145s up=True pump=YES log_kb=591 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=1150s up=True pump=YES log_kb=591 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=1155s up=True pump=YES log_kb=591 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=1160s up=True pump=YES log_kb=591 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=1165s up=True pump=YES log_kb=591 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=1170s up=True pump=YES log_kb=591 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=1175s up=True pump=YES log_kb=591 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=1180s up=True pump=YES log_kb=591 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=1185s up=True pump=YES log_kb=591 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=1190s up=True pump=YES log_kb=591 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=1195s up=True pump=YES log_kb=591 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=1200s up=True pump=YES log_kb=591 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=1205s up=True pump=YES log_kb=591 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=1210s up=True pump=YES log_kb=591 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=1215s up=True pump=YES log_kb=591 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=1220s up=True pump=YES log_kb=591 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=1225s up=True pump=YES log_kb=592 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=1230s up=True pump=YES log_kb=592 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=1235s up=True pump=YES log_kb=592 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=1240s up=True pump=YES log_kb=592 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=1245s up=True pump=YES log_kb=592 last=[NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)]
+t=1250s up=True pump=YES log_kb=592 last=[NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)]
+t=1255s up=True pump=YES log_kb=592 last=[NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)]
+t=1260s up=True pump=YES log_kb=592 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=1265s up=True pump=YES log_kb=592 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=1270s up=True pump=YES log_kb=592 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=1275s up=True pump=YES log_kb=592 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=1280s up=True pump=YES log_kb=592 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=1285s up=True pump=YES log_kb=592 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=1290s up=True pump=YES log_kb=592 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=1295s up=True pump=YES log_kb=592 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=1300s up=True pump=YES log_kb=592 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=1305s up=True pump=YES log_kb=592 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=1310s up=True pump=YES log_kb=593 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=1316s up=True pump=YES log_kb=593 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=1321s up=True pump=YES log_kb=593 last=[NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)]
+t=1326s up=True pump=YES log_kb=593 last=[NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)]
+t=1331s up=True pump=YES log_kb=593 last=[NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)]
+t=1336s up=True pump=YES log_kb=593 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=1341s up=True pump=YES log_kb=593 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=1346s up=True pump=YES log_kb=593 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=1351s up=True pump=YES log_kb=593 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=1356s up=True pump=YES log_kb=593 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=1361s up=True pump=YES log_kb=593 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=1366s up=True pump=YES log_kb=593 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=1371s up=True pump=YES log_kb=593 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=1376s up=True pump=YES log_kb=593 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=1381s up=True pump=YES log_kb=593 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=1386s up=True pump=YES log_kb=593 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=1391s up=True pump=YES log_kb=593 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=1396s up=True pump=YES log_kb=594 last=[NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)]
+t=1401s up=True pump=YES log_kb=594 last=[NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)]
+t=1406s up=True pump=YES log_kb=594 last=[NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)]
+t=1411s up=True pump=YES log_kb=594 last=[NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)]
+t=1416s up=True pump=YES log_kb=594 last=[NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)]
+t=1421s up=True pump=YES log_kb=594 last=[NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)]
+t=1426s up=True pump=YES log_kb=594 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=1431s up=True pump=YES log_kb=594 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=1436s up=True pump=YES log_kb=594 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=1441s up=True pump=YES log_kb=594 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=1446s up=True pump=YES log_kb=594 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=1451s up=True pump=YES log_kb=594 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=1456s up=True pump=YES log_kb=594 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=1461s up=True pump=YES log_kb=594 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=1466s up=True pump=YES log_kb=594 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=1471s up=True pump=YES log_kb=594 last=[NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)]
+t=1476s up=True pump=YES log_kb=594 last=[NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)]
+t=1481s up=True pump=YES log_kb=594 last=[NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)]
+t=1486s up=True pump=YES log_kb=595 last=[NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)]
+t=1491s up=True pump=YES log_kb=595 last=[NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)]
+t=1496s up=True pump=YES log_kb=595 last=[NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)]
+t=1501s up=True pump=YES log_kb=595 last=[NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)]
+t=1506s up=True pump=YES log_kb=595 last=[NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)]
+t=1511s up=True pump=YES log_kb=595 last=[NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)]
+t=1516s up=True pump=YES log_kb=595 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=1521s up=True pump=YES log_kb=595 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=1526s up=True pump=YES log_kb=595 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=1531s up=True pump=YES log_kb=595 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=1536s up=True pump=YES log_kb=595 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=1541s up=True pump=YES log_kb=595 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=1546s up=True pump=YES log_kb=595 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=1551s up=True pump=YES log_kb=595 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=1557s up=True pump=YES log_kb=595 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=1562s up=True pump=YES log_kb=595 last=[NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)]
+t=1567s up=True pump=YES log_kb=595 last=[NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)]
+t=1572s up=True pump=YES log_kb=595 last=[NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)]
+t=1577s up=True pump=YES log_kb=595 last=[NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)]
+t=1582s up=True pump=YES log_kb=595 last=[NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)]
+t=1587s up=True pump=YES log_kb=595 last=[NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)]
+t=1592s up=True pump=YES log_kb=595 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=1597s up=True pump=YES log_kb=595 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=1602s up=True pump=YES log_kb=595 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=1607s up=True pump=YES log_kb=596 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=1612s up=True pump=YES log_kb=596 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=1617s up=True pump=YES log_kb=596 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=1622s up=True pump=YES log_kb=596 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=1627s up=True pump=YES log_kb=596 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=1632s up=True pump=YES log_kb=596 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=1637s up=True pump=YES log_kb=596 last=[NAVREADY waiting 699s for the navmesh build (build_done=False last_err=None)]
+t=1642s up=True pump=YES log_kb=596 last=[NAVREADY waiting 699s for the navmesh build (build_done=False last_err=None)]
+t=1647s up=True pump=YES log_kb=596 last=[NAVREADY waiting 699s for the navmesh build (build_done=False last_err=None)]
+t=1652s up=True pump=YES log_kb=596 last=[NAVREADY waiting 714s for the navmesh build (build_done=False last_err=None)]
+t=1657s up=True pump=YES log_kb=596 last=[NAVREADY waiting 714s for the navmesh build (build_done=False last_err=None)]
+t=1662s up=True pump=YES log_kb=603 last=[AUTOPLAY issued return=None]
+t=1667s up=True pump=YES log_kb=607 last=[PROBE sense api=ok detail=0 perceived at census]
+t=1672s up=True pump=YES log_kb=626 last=[RENDERER pie-B1: r.NGX.DLSS.Enable 0 -> 0]
+t=1677s up=True pump=YES log_kb=626 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=1682s up=True pump=YES log_kb=626 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=1687s up=True pump=YES log_kb=626 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=1692s up=True pump=YES log_kb=626 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=1697s up=True pump=YES log_kb=626 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=1702s up=True pump=YES log_kb=626 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=1707s up=True pump=YES log_kb=626 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=1712s up=True pump=YES log_kb=626 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=1717s up=True pump=YES log_kb=626 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=1722s up=True pump=YES log_kb=626 last=[NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)]
+t=1727s up=True pump=YES log_kb=627 last=[NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)]
+t=1732s up=True pump=YES log_kb=627 last=[NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)]
+t=1737s up=True pump=YES log_kb=627 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=1742s up=True pump=YES log_kb=627 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=1747s up=True pump=YES log_kb=627 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=1752s up=True pump=YES log_kb=627 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=1757s up=True pump=YES log_kb=627 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=1762s up=True pump=YES log_kb=627 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=1767s up=True pump=YES log_kb=627 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=1772s up=True pump=YES log_kb=627 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=1777s up=True pump=YES log_kb=627 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=1782s up=True pump=YES log_kb=627 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=1787s up=True pump=YES log_kb=627 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=1793s up=True pump=YES log_kb=627 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=1798s up=True pump=YES log_kb=627 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=1803s up=True pump=YES log_kb=627 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=1808s up=True pump=YES log_kb=627 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=1813s up=True pump=YES log_kb=627 last=[NAVREADY waiting 137s for the navmesh build (build_done=False last_err=None)]
+t=1818s up=True pump=YES log_kb=627 last=[NAVREADY waiting 137s for the navmesh build (build_done=False last_err=None)]
+t=1823s up=True pump=YES log_kb=627 last=[NAVREADY waiting 137s for the navmesh build (build_done=False last_err=None)]
+t=1828s up=True pump=YES log_kb=628 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=1833s up=True pump=YES log_kb=628 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=1838s up=True pump=YES log_kb=628 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=1843s up=True pump=YES log_kb=628 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=1848s up=True pump=YES log_kb=628 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=1853s up=True pump=YES log_kb=628 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=1858s up=True pump=YES log_kb=628 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=1863s up=True pump=YES log_kb=628 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=1868s up=True pump=YES log_kb=628 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=1873s up=True pump=YES log_kb=628 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=1878s up=True pump=YES log_kb=628 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=1883s up=True pump=YES log_kb=628 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=1888s up=True pump=YES log_kb=628 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=1893s up=True pump=YES log_kb=628 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=1898s up=True pump=YES log_kb=628 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=1903s up=True pump=YES log_kb=628 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=1908s up=True pump=YES log_kb=628 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=1913s up=True pump=YES log_kb=628 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=1918s up=True pump=YES log_kb=628 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=1923s up=True pump=YES log_kb=628 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=1928s up=True pump=YES log_kb=628 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=1933s up=True pump=YES log_kb=629 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=1938s up=True pump=YES log_kb=629 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=1943s up=True pump=YES log_kb=629 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=1948s up=True pump=YES log_kb=629 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=1953s up=True pump=YES log_kb=629 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=1958s up=True pump=YES log_kb=629 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=1963s up=True pump=YES log_kb=629 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=1968s up=True pump=YES log_kb=629 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=1973s up=True pump=YES log_kb=629 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=1978s up=True pump=YES log_kb=629 last=[NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)]
+t=1983s up=True pump=YES log_kb=629 last=[NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)]
+t=1988s up=True pump=YES log_kb=629 last=[NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)]
+t=1993s up=True pump=YES log_kb=629 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=1998s up=True pump=YES log_kb=629 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=2003s up=True pump=YES log_kb=629 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=2008s up=True pump=YES log_kb=629 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=2013s up=True pump=YES log_kb=629 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=2018s up=True pump=YES log_kb=629 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=2023s up=True pump=YES log_kb=629 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=2029s up=True pump=YES log_kb=629 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=2034s up=True pump=YES log_kb=629 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=2039s up=True pump=YES log_kb=629 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=2044s up=True pump=YES log_kb=629 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=2049s up=True pump=YES log_kb=629 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=2054s up=True pump=YES log_kb=630 last=[NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)]
+t=2059s up=True pump=YES log_kb=630 last=[NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)]
+t=2064s up=True pump=YES log_kb=630 last=[NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)]
+t=2069s up=True pump=YES log_kb=630 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=2074s up=True pump=YES log_kb=630 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=2079s up=True pump=YES log_kb=630 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=2084s up=True pump=YES log_kb=630 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=2089s up=True pump=YES log_kb=630 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=2094s up=True pump=YES log_kb=630 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=2099s up=True pump=YES log_kb=630 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=2104s up=True pump=YES log_kb=630 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=2109s up=True pump=YES log_kb=630 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=2114s up=True pump=YES log_kb=630 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=2119s up=True pump=YES log_kb=630 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=2124s up=True pump=YES log_kb=630 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=2129s up=True pump=YES log_kb=630 last=[NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)]
+t=2134s up=True pump=YES log_kb=630 last=[NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)]
+t=2139s up=True pump=YES log_kb=630 last=[NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)]
+t=2144s up=True pump=YES log_kb=631 last=[NAVREADY waiting 470s for the navmesh build (build_done=False last_err=None)]
+t=2149s up=True pump=YES log_kb=631 last=[NAVREADY waiting 470s for the navmesh build (build_done=False last_err=None)]
+t=2154s up=True pump=YES log_kb=631 last=[NAVREADY waiting 470s for the navmesh build (build_done=False last_err=None)]
+t=2159s up=True pump=YES log_kb=631 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=2164s up=True pump=YES log_kb=631 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=2169s up=True pump=YES log_kb=631 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=2174s up=True pump=YES log_kb=631 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=2179s up=True pump=YES log_kb=631 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=2184s up=True pump=YES log_kb=631 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=2189s up=True pump=YES log_kb=631 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=2194s up=True pump=YES log_kb=631 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=2199s up=True pump=YES log_kb=631 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=2204s up=True pump=YES log_kb=631 last=[NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)]
+t=2209s up=True pump=YES log_kb=631 last=[NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)]
+t=2214s up=True pump=YES log_kb=631 last=[NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)]
+t=2219s up=True pump=YES log_kb=631 last=[NAVREADY waiting 546s for the navmesh build (build_done=False last_err=None)]
+t=2224s up=True pump=YES log_kb=631 last=[NAVREADY waiting 546s for the navmesh build (build_done=False last_err=None)]
+t=2229s up=True pump=YES log_kb=631 last=[NAVREADY waiting 546s for the navmesh build (build_done=False last_err=None)]
+t=2234s up=True pump=YES log_kb=631 last=[NAVREADY waiting 561s for the navmesh build (build_done=False last_err=None)]
+t=2239s up=True pump=YES log_kb=631 last=[NAVREADY waiting 561s for the navmesh build (build_done=False last_err=None)]
+t=2244s up=True pump=YES log_kb=631 last=[NAVREADY waiting 561s for the navmesh build (build_done=False last_err=None)]
+t=2249s up=True pump=YES log_kb=631 last=[NAVREADY waiting 561s for the navmesh build (build_done=False last_err=None)]
+t=2254s up=True pump=YES log_kb=632 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=2259s up=True pump=YES log_kb=632 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=2264s up=True pump=YES log_kb=632 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=2270s up=True pump=YES log_kb=632 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=2275s up=True pump=YES log_kb=632 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=2280s up=True pump=YES log_kb=632 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=2285s up=True pump=YES log_kb=632 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=2290s up=True pump=YES log_kb=632 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=2295s up=True pump=YES log_kb=632 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=2300s up=True pump=YES log_kb=632 last=[NAVREADY waiting 622s for the navmesh build (build_done=False last_err=None)]
+t=2305s up=True pump=YES log_kb=632 last=[NAVREADY waiting 622s for the navmesh build (build_done=False last_err=None)]
+t=2310s up=True pump=YES log_kb=632 last=[NAVREADY waiting 622s for the navmesh build (build_done=False last_err=None)]
+t=2315s up=True pump=YES log_kb=632 last=[NAVREADY waiting 637s for the navmesh build (build_done=False last_err=None)]
+t=2320s up=True pump=YES log_kb=632 last=[NAVREADY waiting 637s for the navmesh build (build_done=False last_err=None)]
+t=2325s up=True pump=YES log_kb=632 last=[NAVREADY waiting 637s for the navmesh build (build_done=False last_err=None)]
+t=2330s up=True pump=YES log_kb=632 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=2335s up=True pump=YES log_kb=632 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=2340s up=True pump=YES log_kb=632 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=2345s up=True pump=YES log_kb=632 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=2350s up=True pump=YES log_kb=632 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=2355s up=True pump=YES log_kb=632 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=2360s up=True pump=YES log_kb=632 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=2365s up=True pump=YES log_kb=632 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=2370s up=True pump=YES log_kb=632 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=2375s up=True pump=YES log_kb=633 last=[NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)]
+t=2380s up=True pump=YES log_kb=633 last=[NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)]
+t=2385s up=True pump=YES log_kb=633 last=[NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)]
+t=2390s up=True pump=YES log_kb=633 last=[NAVREADY waiting 713s for the navmesh build (build_done=False last_err=None)]
+t=2395s up=True pump=YES log_kb=639 last=[AUTOPLAY issued return=None]
+t=2400s up=True pump=YES log_kb=642 last=[AUTOPLAY issued return=None]
+t=2405s up=True pump=YES log_kb=649 last=[M2 sample=0 rep=0 req_d=1550.0 meas_d=1550.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS]
+t=2410s up=True pump=YES log_kb=652 last=[M2 sample=1 rep=0 req_d=1575.0 meas_d=1575.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS]
+t=2415s up=True pump=YES log_kb=658 last=[M2 sample=3 rep=0 req_d=1625.0 meas_d=1625.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS]
+t=2420s up=True pump=YES log_kb=660 last=[M2 sample=4 rep=0 req_d=1675.0 meas_d=1675.0 reach=1650.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS]
+t=2425s up=True pump=YES log_kb=676 last=[RESTORE property=chase_emits_lure value=True ok=1]
+t=2430s up=True pump=YES log_kb=677 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=2435s up=True pump=YES log_kb=677 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=2440s up=True pump=YES log_kb=677 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=2445s up=True pump=YES log_kb=677 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=2450s up=True pump=YES log_kb=677 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=2455s up=True pump=YES log_kb=677 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=2460s up=True pump=YES log_kb=677 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=2465s up=True pump=YES log_kb=677 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=2470s up=True pump=YES log_kb=677 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=2475s up=True pump=YES log_kb=677 last=[NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)]
+t=2480s up=True pump=YES log_kb=677 last=[NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)]
+t=2485s up=True pump=YES log_kb=677 last=[NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)]
+t=2491s up=True pump=YES log_kb=678 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=2496s up=True pump=YES log_kb=678 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=2501s up=True pump=YES log_kb=678 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=2506s up=True pump=YES log_kb=678 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=2511s up=True pump=YES log_kb=678 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=2516s up=True pump=YES log_kb=678 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=2521s up=True pump=YES log_kb=678 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=2526s up=True pump=YES log_kb=678 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=2531s up=True pump=YES log_kb=678 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=2536s up=True pump=YES log_kb=678 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=2541s up=True pump=YES log_kb=678 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=2546s up=True pump=YES log_kb=678 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=2551s up=True pump=YES log_kb=678 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=2556s up=True pump=YES log_kb=678 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=2561s up=True pump=YES log_kb=678 last=[NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)]
+t=2566s up=True pump=YES log_kb=678 last=[NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)]
+t=2571s up=True pump=YES log_kb=678 last=[NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)]
+t=2576s up=True pump=YES log_kb=678 last=[NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)]
+t=2581s up=True pump=YES log_kb=678 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=2586s up=True pump=YES log_kb=678 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=2591s up=True pump=YES log_kb=678 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=2596s up=True pump=YES log_kb=679 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=2601s up=True pump=YES log_kb=679 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=2606s up=True pump=YES log_kb=679 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=2611s up=True pump=YES log_kb=679 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=2616s up=True pump=YES log_kb=679 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=2621s up=True pump=YES log_kb=679 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=2626s up=True pump=YES log_kb=679 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=2631s up=True pump=YES log_kb=679 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=2636s up=True pump=YES log_kb=679 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=2641s up=True pump=YES log_kb=679 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=2646s up=True pump=YES log_kb=679 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=2651s up=True pump=YES log_kb=679 last=[NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)]
+t=2656s up=True pump=YES log_kb=679 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=2661s up=True pump=YES log_kb=679 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=2666s up=True pump=YES log_kb=679 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=2671s up=True pump=YES log_kb=679 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=2676s up=True pump=YES log_kb=679 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=2681s up=True pump=YES log_kb=679 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=2686s up=True pump=YES log_kb=679 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=2691s up=True pump=YES log_kb=679 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=2696s up=True pump=YES log_kb=679 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=2701s up=True pump=YES log_kb=680 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=2706s up=True pump=YES log_kb=680 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=2711s up=True pump=YES log_kb=680 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=2716s up=True pump=YES log_kb=680 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=2721s up=True pump=YES log_kb=680 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=2726s up=True pump=YES log_kb=680 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=2732s up=True pump=YES log_kb=680 last=[NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)]
+t=2737s up=True pump=YES log_kb=680 last=[NAVREADY waiting 304s for the navmesh build (build_done=False last_err=None)]
+t=2742s up=True pump=YES log_kb=680 last=[NAVREADY waiting 304s for the navmesh build (build_done=False last_err=None)]
+t=2747s up=True pump=YES log_kb=680 last=[NAVREADY waiting 304s for the navmesh build (build_done=False last_err=None)]
+t=2752s up=True pump=YES log_kb=680 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=2757s up=True pump=YES log_kb=680 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=2762s up=True pump=YES log_kb=680 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=2767s up=True pump=YES log_kb=680 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=2772s up=True pump=YES log_kb=680 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=2777s up=True pump=YES log_kb=680 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=2782s up=True pump=YES log_kb=680 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=2787s up=True pump=YES log_kb=680 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=2792s up=True pump=YES log_kb=680 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=2797s up=True pump=YES log_kb=680 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=2802s up=True pump=YES log_kb=680 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=2807s up=True pump=YES log_kb=680 last=[NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)]
+t=2812s up=True pump=YES log_kb=680 last=[NAVREADY waiting 380s for the navmesh build (build_done=False last_err=None)]
+t=2817s up=True pump=YES log_kb=680 last=[NAVREADY waiting 380s for the navmesh build (build_done=False last_err=None)]
+t=2822s up=True pump=YES log_kb=680 last=[NAVREADY waiting 380s for the navmesh build (build_done=False last_err=None)]
+t=2827s up=True pump=YES log_kb=681 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=2832s up=True pump=YES log_kb=681 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=2837s up=True pump=YES log_kb=681 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=2842s up=True pump=YES log_kb=681 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=2847s up=True pump=YES log_kb=681 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=2852s up=True pump=YES log_kb=681 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=2857s up=True pump=YES log_kb=681 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=2862s up=True pump=YES log_kb=681 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=2867s up=True pump=YES log_kb=681 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=2872s up=True pump=YES log_kb=681 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=2877s up=True pump=YES log_kb=681 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=2882s up=True pump=YES log_kb=681 last=[NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)]
+t=2887s up=True pump=YES log_kb=681 last=[NAVREADY waiting 456s for the navmesh build (build_done=False last_err=None)]
+t=2892s up=True pump=YES log_kb=681 last=[NAVREADY waiting 456s for the navmesh build (build_done=False last_err=None)]
+t=2897s up=True pump=YES log_kb=681 last=[NAVREADY waiting 456s for the navmesh build (build_done=False last_err=None)]
+t=2902s up=True pump=YES log_kb=681 last=[NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)]
+t=2907s up=True pump=YES log_kb=681 last=[NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)]
+t=2912s up=True pump=YES log_kb=681 last=[NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)]
+t=2917s up=True pump=YES log_kb=682 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=2922s up=True pump=YES log_kb=684 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=2927s up=True pump=YES log_kb=684 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=2932s up=True pump=YES log_kb=684 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=2937s up=True pump=YES log_kb=684 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=2942s up=True pump=YES log_kb=684 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=2947s up=True pump=YES log_kb=685 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=2952s up=True pump=YES log_kb=690 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=2957s up=True pump=YES log_kb=690 last=[NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)]
+t=2962s up=True pump=YES log_kb=690 last=[NAVREADY waiting 532s for the navmesh build (build_done=False last_err=None)]
+t=2967s up=True pump=YES log_kb=690 last=[NAVREADY waiting 532s for the navmesh build (build_done=False last_err=None)]
+t=2972s up=True pump=YES log_kb=690 last=[NAVREADY waiting 532s for the navmesh build (build_done=False last_err=None)]
+t=2977s up=True pump=YES log_kb=694 last=[NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)]
+t=2982s up=True pump=YES log_kb=694 last=[NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)]
+t=2988s up=True pump=YES log_kb=694 last=[NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)]
+t=2993s up=True pump=YES log_kb=697 last=[NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)]
+t=2998s up=True pump=YES log_kb=697 last=[NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)]
+t=3003s up=True pump=YES log_kb=697 last=[NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)]
+t=3008s up=True pump=YES log_kb=698 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=3013s up=True pump=YES log_kb=698 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=3018s up=True pump=YES log_kb=698 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=3023s up=True pump=YES log_kb=698 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=3028s up=True pump=YES log_kb=698 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=3033s up=True pump=YES log_kb=698 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=3038s up=True pump=YES log_kb=698 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=3043s up=True pump=YES log_kb=698 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=3048s up=True pump=YES log_kb=698 last=[NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)]
+t=3053s up=True pump=YES log_kb=698 last=[NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)]
+t=3058s up=True pump=YES log_kb=698 last=[NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)]
+t=3063s up=True pump=YES log_kb=698 last=[NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)]
+t=3068s up=True pump=YES log_kb=698 last=[NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)]
+t=3073s up=True pump=YES log_kb=698 last=[NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)]
+t=3078s up=True pump=YES log_kb=698 last=[NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)]
+t=3083s up=True pump=YES log_kb=698 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=3088s up=True pump=YES log_kb=698 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=3093s up=True pump=YES log_kb=698 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=3098s up=True pump=YES log_kb=698 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=3103s up=True pump=YES log_kb=698 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=3108s up=True pump=YES log_kb=698 last=[NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)]
+t=3113s up=True pump=YES log_kb=699 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=3118s up=True pump=YES log_kb=699 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=3123s up=True pump=YES log_kb=699 last=[NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)]
+t=3128s up=True pump=YES log_kb=699 last=[NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)]
+t=3133s up=True pump=YES log_kb=699 last=[NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)]
+t=3138s up=True pump=YES log_kb=699 last=[NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)]
+t=3143s up=True pump=YES log_kb=699 last=[NAVREADY waiting 714s for the navmesh build (build_done=False last_err=None)]
+t=3148s up=True pump=YES log_kb=703 last=[AUTOPLAY issued return=None]
+t=3153s up=True pump=YES log_kb=706 last=[AUTOPLAY issued return=None]
+t=3158s up=True pump=YES log_kb=713 last=[M3 sample=0 rep=0 req_d=4850.0 meas_d=4850.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS]
+t=3163s up=True pump=YES log_kb=717 last=[M3 sample=1 rep=0 req_d=4875.0 meas_d=4875.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS]
+t=3168s up=True pump=YES log_kb=723 last=[M3 sample=2 rep=0 req_d=4900.0 meas_d=4900.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS]
+t=3173s up=True pump=YES log_kb=726 last=[M3 sample=3 rep=0 req_d=4925.0 meas_d=4925.0 reach=4950.0 predicted=1 heard=1 near=1 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS]
+t=3178s up=True pump=YES log_kb=727 last=[M3 sample=6 rep=0 req_d=5025.0 meas_d=5025.0 reach=4950.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS]
+t=3183s up=True pump=YES log_kb=743 last=[RENDERER pie-D: r.NGX.DLSS.Enable 0 -> 0]
+t=3188s up=True pump=YES log_kb=744 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=3193s up=True pump=YES log_kb=744 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=3198s up=True pump=YES log_kb=744 last=[NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)]
+t=3203s up=True pump=YES log_kb=744 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=3208s up=True pump=YES log_kb=744 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=3213s up=True pump=YES log_kb=744 last=[NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)]
+t=3218s up=True pump=YES log_kb=744 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=3223s up=True pump=YES log_kb=744 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=3228s up=True pump=YES log_kb=744 last=[NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)]
+t=3233s up=True pump=YES log_kb=744 last=[NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)]
+t=3239s up=True pump=YES log_kb=744 last=[NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)]
+t=3244s up=True pump=YES log_kb=744 last=[NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)]
+t=3249s up=True pump=YES log_kb=744 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=3254s up=True pump=YES log_kb=744 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=3259s up=True pump=YES log_kb=744 last=[NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)]
+t=3264s up=True pump=YES log_kb=745 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=3269s up=True pump=YES log_kb=745 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=3274s up=True pump=YES log_kb=745 last=[NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)]
+t=3279s up=True pump=YES log_kb=745 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=3284s up=True pump=YES log_kb=745 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=3289s up=True pump=YES log_kb=745 last=[NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)]
+t=3294s up=True pump=YES log_kb=745 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=3299s up=True pump=YES log_kb=745 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=3304s up=True pump=YES log_kb=745 last=[NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)]
+t=3309s up=True pump=YES log_kb=745 last=[NAVREADY waiting 122s for the navmesh build (build_done=False last_err=None)]
+t=3314s up=True pump=YES log_kb=745 last=[NAVREADY waiting 122s for the navmesh build (build_done=False last_err=None)]
+t=3319s up=True pump=YES log_kb=745 last=[NAVREADY waiting 122s for the navmesh build (build_done=False last_err=None)]
+t=3324s up=True pump=YES log_kb=745 last=[NAVREADY waiting 137s for the navmesh build (build_done=False last_err=None)]
+t=3329s up=True pump=YES log_kb=745 last=[NAVREADY waiting 137s for the navmesh build (build_done=False last_err=None)]
+t=3334s up=True pump=YES log_kb=745 last=[NAVREADY waiting 137s for the navmesh build (build_done=False last_err=None)]
+t=3339s up=True pump=YES log_kb=745 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=3344s up=True pump=YES log_kb=745 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=3349s up=True pump=YES log_kb=745 last=[NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)]
+t=3354s up=True pump=YES log_kb=745 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=3359s up=True pump=YES log_kb=745 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=3364s up=True pump=YES log_kb=745 last=[NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)]
+t=3369s up=True pump=YES log_kb=745 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=3374s up=True pump=YES log_kb=745 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=3379s up=True pump=YES log_kb=746 last=[NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)]
+t=3384s up=True pump=YES log_kb=746 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=3389s up=True pump=YES log_kb=746 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=3394s up=True pump=YES log_kb=746 last=[NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)]
+t=3399s up=True pump=no log_kb=746 last=[NAVREADY waiting 213s for the navmesh build (build_done=False last_err=None)]
+t=3404s up=True pump=no log_kb=746 last=[NAVREADY waiting 213s for the navmesh build (build_done=False last_err=None)]
+t=3409s up=True pump=no log_kb=746 last=[NAVREADY waiting 213s for the navmesh build (build_done=False last_err=None)]
+t=3414s up=True pump=no log_kb=746 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=3419s up=True pump=no log_kb=746 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=3424s up=True pump=no log_kb=746 last=[NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)]
+t=3429s up=True pump=no log_kb=746 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=3434s up=True pump=no log_kb=746 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=3439s up=True pump=no log_kb=746 last=[NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)]
+t=3444s up=True pump=no log_kb=746 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=3449s up=True pump=no log_kb=746 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=3454s up=True pump=no log_kb=746 last=[NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)]
+t=3459s up=True pump=no log_kb=746 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=3464s up=True pump=no log_kb=746 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=3470s up=True pump=no log_kb=746 last=[NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)]
+t=3475s up=True pump=no log_kb=747 last=[NAVREADY waiting 289s for the navmesh build (build_done=False last_err=None)]
+t=3480s up=True pump=no log_kb=747 last=[NAVREADY waiting 289s for the navmesh build (build_done=False last_err=None)]
+t=3485s up=True pump=no log_kb=747 last=[NAVREADY waiting 289s for the navmesh build (build_done=False last_err=None)]
+t=3490s up=True pump=no log_kb=747 last=[NAVREADY waiting 304s for the navmesh build (build_done=False last_err=None)]
+t=3495s up=True pump=no log_kb=747 last=[NAVREADY waiting 304s for the navmesh build (build_done=False last_err=None)]
+t=3500s up=True pump=no log_kb=747 last=[NAVREADY waiting 304s for the navmesh build (build_done=False last_err=None)]
+t=3505s up=True pump=no log_kb=747 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=3510s up=True pump=no log_kb=747 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=3515s up=True pump=no log_kb=747 last=[NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)]
+t=3520s up=True pump=no log_kb=747 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=3525s up=True pump=no log_kb=747 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=3530s up=True pump=no log_kb=747 last=[NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)]
+t=3535s up=True pump=no log_kb=747 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=3540s up=True pump=no log_kb=747 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=3545s up=True pump=no log_kb=747 last=[NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)]
+t=3550s up=True pump=no log_kb=747 last=[NAVREADY waiting 365s for the navmesh build (build_done=False last_err=None)]
+t=3555s up=True pump=no log_kb=747 last=[NAVREADY waiting 365s for the navmesh build (build_done=False last_err=None)]
+t=3560s up=True pump=no log_kb=747 last=[NAVREADY waiting 365s for the navmesh build (build_done=False last_err=None)]
+t=3565s up=True pump=no log_kb=748 last=[NAVREADY waiting 380s for the navmesh build (build_done=False last_err=None)]
+t=3570s up=True pump=no log_kb=748 last=[NAVREADY waiting 380s for the navmesh build (build_done=False last_err=None)]
+t=3575s up=True pump=no log_kb=748 last=[NAVREADY waiting 380s for the navmesh build (build_done=False last_err=None)]
+t=3580s up=True pump=no log_kb=748 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=3585s up=True pump=no log_kb=748 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=3590s up=True pump=no log_kb=748 last=[NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)]
+t=3595s up=True pump=no log_kb=748 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=3600s up=True pump=no log_kb=748 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=3605s up=True pump=no log_kb=748 last=[NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)]
+t=3610s up=True pump=no log_kb=748 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=3615s up=True pump=no log_kb=748 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=3620s up=True pump=no log_kb=748 last=[NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)]
+t=3625s up=True pump=no log_kb=748 last=[NAVREADY waiting 441s for the navmesh build (build_done=False last_err=None)]
+t=3630s up=True pump=no log_kb=748 last=[NAVREADY waiting 441s for the navmesh build (build_done=False last_err=None)]
+t=3635s up=True pump=no log_kb=748 last=[NAVREADY waiting 441s for the navmesh build (build_done=False last_err=None)]
+t=3640s up=True pump=no log_kb=748 last=[NAVREADY waiting 456s for the navmesh build (build_done=False last_err=None)]
+t=3645s up=True pump=no log_kb=748 last=[NAVREADY waiting 456s for the navmesh build (build_done=False last_err=None)]
+t=3650s up=True pump=no log_kb=748 last=[NAVREADY waiting 456s for the navmesh build (build_done=False last_err=None)]
+t=3655s up=True pump=no log_kb=749 last=[NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)]
+t=3660s up=True pump=no log_kb=749 last=[NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)]
+t=3665s up=True pump=no log_kb=749 last=[NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)]
+t=3670s up=True pump=no log_kb=749 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=3675s up=True pump=no log_kb=749 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=3680s up=True pump=no log_kb=749 last=[NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)]
+t=3685s up=True pump=no log_kb=749 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=3690s up=True pump=no log_kb=749 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=3695s up=True pump=no log_kb=749 last=[NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)]
+t=3700s up=True pump=no log_kb=749 last=[NAVREADY waiting 517s for the navmesh build (build_done=False last_err=None)]
+t=3705s up=True pump=no log_kb=749 last=[NAVREADY waiting 517s for the navmesh build (build_done=False last_err=None)]
+t=3710s up=True pump=no log_kb=749 last=[NAVREADY waiting 517s for the navmesh build (build_done=False last_err=None)]
+t=3715s up=True pump=no log_kb=749 last=[NAVREADY waiting 532s for the navmesh build (build_done=False last_err=None)]
+t=3721s up=True pump=no log_kb=749 last=[NAVREADY waiting 532s for the navmesh build (build_done=False last_err=None)]
+t=3726s up=True pump=no log_kb=749 last=[NAVREADY waiting 532s for the navmesh build (build_done=False last_err=None)]
+t=3731s up=True pump=no log_kb=749 last=[NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)]
+t=3736s up=True pump=no log_kb=749 last=[NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)]
+t=3741s up=True pump=no log_kb=749 last=[NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)]
+t=3746s up=True pump=no log_kb=749 last=[NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)]
+t=3751s up=True pump=no log_kb=749 last=[NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)]
+t=3756s up=True pump=no log_kb=749 last=[NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)]
+t=3761s up=True pump=no log_kb=749 last=[NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)]
+t=3766s up=True pump=no log_kb=750 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=3771s up=True pump=no log_kb=750 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=3776s up=True pump=no log_kb=750 last=[NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)]
+t=3781s up=True pump=no log_kb=750 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=3786s up=True pump=no log_kb=750 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=3791s up=True pump=no log_kb=750 last=[NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)]
+t=3796s up=True pump=no log_kb=750 last=[NAVREADY waiting 608s for the navmesh build (build_done=False last_err=None)]
+t=3801s up=True pump=no log_kb=750 last=[NAVREADY waiting 608s for the navmesh build (build_done=False last_err=None)]
+t=3806s up=True pump=no log_kb=750 last=[NAVREADY waiting 608s for the navmesh build (build_done=False last_err=None)]
+t=3811s up=True pump=no log_kb=750 last=[NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)]
+t=3816s up=True pump=no log_kb=750 last=[NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)]
+t=3821s up=True pump=no log_kb=750 last=[NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)]
+t=3826s up=True pump=no log_kb=750 last=[NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)]
+t=3831s up=True pump=no log_kb=750 last=[NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)]
+t=3836s up=True pump=no log_kb=750 last=[NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)]
+t=3841s up=True pump=no log_kb=750 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=3846s up=True pump=no log_kb=750 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=3851s up=True pump=no log_kb=750 last=[NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)]
+t=3856s up=True pump=no log_kb=750 last=[NAVREADY waiting 669s for the navmesh build (build_done=False last_err=None)]
+t=3861s up=True pump=no log_kb=750 last=[NAVREADY waiting 669s for the navmesh build (build_done=False last_err=None)]
+t=3866s up=True pump=no log_kb=750 last=[NAVREADY waiting 669s for the navmesh build (build_done=False last_err=None)]
+t=3871s up=True pump=no log_kb=751 last=[NAVREADY waiting 684s for the navmesh build (build_done=False last_err=None)]
+t=3876s up=True pump=no log_kb=751 last=[NAVREADY waiting 684s for the navmesh build (build_done=False last_err=None)]
+t=3881s up=True pump=no log_kb=751 last=[NAVREADY waiting 684s for the navmesh build (build_done=False last_err=None)]
+t=3886s up=True pump=no log_kb=751 last=[NAVREADY waiting 699s for the navmesh build (build_done=False last_err=None)]
+t=3891s up=True pump=no log_kb=751 last=[NAVREADY waiting 699s for the navmesh build (build_done=False last_err=None)]
+t=3896s up=True pump=no log_kb=751 last=[NAVREADY waiting 699s for the navmesh build (build_done=False last_err=None)]
+t=3901s up=True pump=no log_kb=751 last=[NAVREADY waiting 714s for the navmesh build (build_done=False last_err=None)]
+t=3906s up=True pump=no log_kb=757 last=[AUTOPLAY issued return=None]
+t=3911s up=True pump=no log_kb=759 last=[AUTOPLAY issued return=None]
+t=3916s up=True pump=no log_kb=767 last=[M4 sample=0 kind=clear req_d=1000.0 meas_d=1000.0 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=3921s up=True pump=no log_kb=770 last=[M4 sample=1 kind=blocked req_d=1000.0 meas_d=997.4 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=3926s up=True pump=no log_kb=776 last=[M4 sample=3 kind=blocked req_d=1000.0 meas_d=997.4 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=3931s up=True pump=no log_kb=780 last=[M4 sample=4 kind=clear req_d=1000.0 meas_d=1003.3 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=3936s up=True pump=no log_kb=783 last=[M4 sample=5 kind=blocked req_d=1000.0 meas_d=997.4 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=3941s up=True pump=no log_kb=786 last=[M4 sample=6 kind=clear req_d=1000.0 meas_d=1003.3 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=3946s up=True pump=no log_kb=789 last=[M4 sample=7 kind=blocked req_d=1000.0 meas_d=997.4 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=3951s up=True pump=no log_kb=792 last=[M4 sample=8 kind=clear req_d=1000.0 meas_d=1003.3 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS]
+t=3957s up=True pump=no log_kb=809 last=[RENDERER pie-E: r.NGX.DLSS.Enable 0 -> 0]
+t=3962s up=True pump=no log_kb=817 last=[AUTOPLAY issued return=None]
+t=3967s up=True pump=no log_kb=821 last=[PROBE sense api=ok detail=0 perceived at census]
+t=3972s up=True pump=no log_kb=822 last=[PROBE sense api=ok detail=0 perceived at census]
+t=3977s up=True pump=no log_kb=825 last=[PROBE sense api=ok detail=0 perceived at census]
+t=3982s up=True pump=no log_kb=825 last=[PROBE sense api=ok detail=0 perceived at census]
+t=3987s up=True pump=no log_kb=826 last=[PROBE sense api=ok detail=0 perceived at census]
+t=3992s up=True pump=no log_kb=827 last=[PROBE sense api=ok detail=0 perceived at census]
+t=3997s up=True pump=no log_kb=827 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4002s up=True pump=no log_kb=827 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4007s up=True pump=no log_kb=828 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4012s up=True pump=no log_kb=829 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4017s up=True pump=no log_kb=830 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4022s up=True pump=no log_kb=831 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4027s up=True pump=no log_kb=831 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4032s up=True pump=no log_kb=831 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4037s up=True pump=no log_kb=831 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4042s up=True pump=no log_kb=834 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4047s up=True pump=no log_kb=834 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4052s up=True pump=no log_kb=834 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4057s up=True pump=no log_kb=834 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4062s up=True pump=no log_kb=835 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4067s up=True pump=no log_kb=835 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4072s up=True pump=no log_kb=835 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4077s up=True pump=no log_kb=835 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4082s up=True pump=no log_kb=836 last=[PROBE sense api=ok detail=0 perceived at census]
+t=4087s up=True pump=no log_kb=838 last=[M7A WARN no short Wander leg within 120s (last=None); proceeding]
+t=4092s up=True pump=no log_kb=844 last=[DONE ok=0 json=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json]
+=== poll finished done=True editor_exited=False verdict_seen=[[2026.12.17-03.25.50:859][128]LogPython: GAP19 VERDICT: INSTRUMENT FAILED arms=11 passed=5 failed=0 void=6 heard_mode=sense mismatches=0 json=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json] ===
+log copy: E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_20261217-082602.log.copy  copied=True
+
+=== [w23] GAP19 receipt lines (from the COPY) ===
+[2026.12.17-02.18.20:198][  1]LogPython: [w23] GAP19 driver start version=1 map_expected=L_ParkNight log=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie.log source=env W10A_ABSLOG
+[2026.12.17-02.18.20:198][  1]LogPython: [w23] GAP19 BOOT map=L_ParkNight
+[2026.12.17-02.18.20:200][  1]LogPython: [w23] GAP19 RENDERER editor-pre-PIE: r.NGX.DLSS.Enable 1 -> 0
+[2026.12.17-02.18.23:942][263]LogPython: [w23] GAP19 RENDERER pie-A: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-02.18.25:947][457]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-02.18.20:503][  4]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-02.18.25:948][457]LogPython: [w23] GAP19 NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.18.41:077][950]LogPython: [w23] GAP19 NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.18.56:183][452]LogPython: [w23] GAP19 NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.19.11:307][952]LogPython: [w23] GAP19 NAVREADY waiting 45s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.19.26:457][451]LogPython: [w23] GAP19 NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.19.41:583][932]LogPython: [w23] GAP19 NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.19.56:733][401]LogPython: [w23] GAP19 NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.20.11:867][867]LogPython: [w23] GAP19 NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.20.27:041][333]LogPython: [w23] GAP19 NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.20.42:207][792]LogPython: [w23] GAP19 NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.20.57:335][232]LogPython: [w23] GAP19 NAVREADY waiting 151s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.21.12:451][669]LogPython: [w23] GAP19 NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.21.27:597][107]LogPython: [w23] GAP19 NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.21.42:720][546]LogPython: [w23] GAP19 NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.21.57:837][985]LogPython: [w23] GAP19 NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.22.12:965][426]LogPython: [w23] GAP19 NAVREADY waiting 227s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.22.28:184][891]LogPython: [w23] GAP19 NAVREADY waiting 242s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.22.43:345][353]LogPython: [w23] GAP19 NAVREADY waiting 257s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.22.58:517][792]LogPython: [w23] GAP19 NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.23.13:654][232]LogPython: [w23] GAP19 NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.23.28:828][690]LogPython: [w23] GAP19 NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.23.44:029][156]LogPython: [w23] GAP19 NAVREADY waiting 318s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.23.59:248][620]LogPython: [w23] GAP19 NAVREADY waiting 333s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.24.14:469][ 88]LogPython: [w23] GAP19 NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.24.29:655][548]LogPython: [w23] GAP19 NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.24.44:832][  5]LogPython: [w23] GAP19 NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.25.00:034][469]LogPython: [w23] GAP19 NAVREADY waiting 394s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.25.15:206][923]LogPython: [w23] GAP19 NAVREADY waiting 409s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.25.30:404][386]LogPython: [w23] GAP19 NAVREADY waiting 424s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.25.45:606][842]LogPython: [w23] GAP19 NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.26.00:809][305]LogPython: [w23] GAP19 NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.26.15:985][763]LogPython: [w23] GAP19 NAVREADY waiting 470s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.26.31:204][227]LogPython: [w23] GAP19 NAVREADY waiting 485s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.26.46:400][686]LogPython: [w23] GAP19 NAVREADY waiting 500s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.27.01:610][150]LogPython: [w23] GAP19 NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.27.16:835][613]LogPython: [w23] GAP19 NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.27.32:018][ 70]LogPython: [w23] GAP19 NAVREADY waiting 546s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.27.47:178][525]LogPython: [w23] GAP19 NAVREADY waiting 561s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.28.02:362][984]LogPython: [w23] GAP19 NAVREADY waiting 576s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.28.17:549][447]LogPython: [w23] GAP19 NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.28.32:755][911]LogPython: [w23] GAP19 NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.28.47:987][357]LogPython: [w23] GAP19 NAVREADY waiting 622s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.29.03:170][761]LogPython: [w23] GAP19 NAVREADY waiting 637s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.29.18:372][167]LogPython: [w23] GAP19 NAVREADY waiting 652s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.29.33:576][616]LogPython: [w23] GAP19 NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.29.48:774][ 79]LogPython: [w23] GAP19 NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.30.03:962][535]LogPython: [w23] GAP19 NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.30.19:135][991]LogPython: [w23] GAP19 NAVREADY waiting 713s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.30.26:248][674]LogPython: [w23] GAP19 NAVREADY navmesh NOT ready after 720s (last_err=None build_done=False bake_pending=True) -- arms that need a projected floor will VOID
+[2026.12.17-02.30.26:248][674]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-02.30.36:986][542]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-02.30.36:487][497]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-02.30.36:987][542]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-02.30.36:987][542]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[0.0, 2600.0, 116.0] state=wander eye=(0.0,2600.0,180.0) base_eye_height=64.0
+[2026.12.17-02.30.36:987][542]LogPython: [w23] GAP19 BODY_DZ unreadable (projection returned None (no nav polygon)) -- falling back to 81.3
+[2026.12.17-02.30.36:987][542]LogPython: [w23] GAP19 BODY_DZ measured=81.30 (player z minus nav floor under the pawn)
+[2026.12.17-02.30.36:987][542]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-02.30.36:989][542]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-02.30.36:989][542]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-02.30.36:989][542]LogPython: [w23] GAP19 MODE heard=sense decided in this session
+[2026.12.17-02.30.36:989][542]LogPython: [w23] GAP19 M0 field=hearing_range value=4000.0000 -> OK
+[2026.12.17-02.30.36:989][542]LogPython: [w23] GAP19 M0 field=base_eye_height value=64.0000 -> OK
+[2026.12.17-02.30.36:989][542]LogPython: [w23] GAP19 M0 field=attack_distance value=220.0000 -> OK
+[2026.12.17-02.30.36:989][542]LogPython: [w23] GAP19 M0 field=stalk_hearing_threshold value=0.3000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=charge_hearing_threshold value=0.7500 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=charge_on_loud_noise value=1.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=hearing_max_age value=4.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=stalk_commit_delay value=2.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=noise_silence_window value=3.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=stalk_give_up_time value=14.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=charge_timeout value=12.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=retreat_duration value=8.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=flashlight_lethal_range value=900.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=flashlight_beam_dot_threshold value=0.9250 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=flashlight_vertical_lethal_range value=900.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=flashlight_scare_time value=1.2000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=wander_speed value=170.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=stalk_speed value=260.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=charge_speed value=520.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=wander_radius value=1800.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=rain_masking_factor value=0.7500 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=puddle_noise_multiplier value=1.7500 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=footstep_noise_loudness value=0.5500 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=crouched_noise_multiplier value=0.4500 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=sprint_noise_loudness_multiplier value=3.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=landing_noise_loudness value=0.9000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=footstep_interval_distance value=120.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 field=flashlight_range value=2400.0000 -> OK
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 gaits crouch=0.1856 walk=0.4125 sprint=1.2375 errors={}
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 preset [2026.12.17-02.18.20:901][  4]LogGNLog: [GNLog] threat difficulty preset=Normal phase=0 speed=520.0 hearing=4000.0 attack=220.0 scare=1.20 wander_radius=1800.0
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 SUMMARY fields=28 missing=0 crouch=0.1856 walk=0.4125 sprint=1.2375 ordered=1 composition=1 preset_hearing=4000.0 live_hearing=4000.0 -> PASS
+[2026.12.17-02.30.36:990][542]LogPython: [w23] GAP19 M0 VERDICT PASS
+[2026.12.17-02.31.06:993][298]LogPython: [w23] GAP19 M7C VERDICT VOID reason=w1_placement: projection returned None (no nav polygon)
+[2026.12.17-02.31.07:265][323]LogPython: [w23] GAP19 M6A a req_d=445.5 meas_d=445.5 loudness=0.1856 stalk_thr=0.3000 state_before=wander state_after=wander heard -> PASS
+[2026.12.17-02.31.41:181][458]LogPython: [w23] GAP19 M6A VERDICT VOID reason=w1_placement: projection returned None (no nav polygon)
+[2026.12.17-02.32.11:190][241]LogPython: [w23] GAP19 M1 placement retry: start_d=700 failed (placement: projection returned None (no nav polygon))
+[2026.12.17-02.32.41:198][ 32]LogPython: [w23] GAP19 M1 placement retry: start_d=850 failed (placement: projection returned None (no nav polygon))
+[2026.12.17-02.33.11:200][833]LogPython: [w23] GAP19 M1 placement retry: start_d=1000 failed (placement: projection returned None (no nav polygon))
+[2026.12.17-02.33.11:200][833]LogPython: [w23] GAP19 M1 VERDICT VOID reason=placement: projection returned None (no nav polygon)
+[2026.12.17-02.33.11:201][833]LogPython: [w23] GAP19 SESSION A ERROR RuntimeError: M1 is not PASS -- instrument failed, stopping this session
+[2026.12.17-02.33.14:585][111]LogPython: [w23] GAP19 RENDERER pie-A2: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-02.33.16:593][300]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-02.33.11:440][837]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-02.33.16:594][300]LogPython: [w23] GAP19 NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.33.31:747][722]LogPython: [w23] GAP19 NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.33.46:902][138]LogPython: [w23] GAP19 NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.34.02:028][555]LogPython: [w23] GAP19 NAVREADY waiting 45s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.34.17:156][977]LogPython: [w23] GAP19 NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.34.32:272][420]LogPython: [w23] GAP19 NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.34.47:414][867]LogPython: [w23] GAP19 NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.35.02:602][322]LogPython: [w23] GAP19 NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.35.17:793][778]LogPython: [w23] GAP19 NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.35.32:959][232]LogPython: [w23] GAP19 NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.35.48:145][688]LogPython: [w23] GAP19 NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.36.03:295][140]LogPython: [w23] GAP19 NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.36.18:495][601]LogPython: [w23] GAP19 NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.36.33:706][ 68]LogPython: [w23] GAP19 NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.36.48:918][531]LogPython: [w23] GAP19 NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.37.04:150][999]LogPython: [w23] GAP19 NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.37.19:305][463]LogPython: [w23] GAP19 NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.37.34:488][929]LogPython: [w23] GAP19 NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.37.49:671][392]LogPython: [w23] GAP19 NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.38.04:883][856]LogPython: [w23] GAP19 NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.38.20:073][321]LogPython: [w23] GAP19 NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.38.35:267][786]LogPython: [w23] GAP19 NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.38.50:444][252]LogPython: [w23] GAP19 NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.39.05:640][717]LogPython: [w23] GAP19 NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.39.20:840][184]LogPython: [w23] GAP19 NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.39.36:044][649]LogPython: [w23] GAP19 NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.39.51:228][113]LogPython: [w23] GAP19 NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.40.06:433][568]LogPython: [w23] GAP19 NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.40.21:588][983]LogPython: [w23] GAP19 NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.40.36:773][432]LogPython: [w23] GAP19 NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.40.52:012][897]LogPython: [w23] GAP19 NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.41.07:234][364]LogPython: [w23] GAP19 NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.41.22:434][830]LogPython: [w23] GAP19 NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.41.37:619][292]LogPython: [w23] GAP19 NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.41.52:807][756]LogPython: [w23] GAP19 NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.42.08:039][224]LogPython: [w23] GAP19 NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.42.23:249][689]LogPython: [w23] GAP19 NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.42.38:462][154]LogPython: [w23] GAP19 NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.42.53:661][616]LogPython: [w23] GAP19 NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.43.08:863][ 76]LogPython: [w23] GAP19 NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.43.24:078][543]LogPython: [w23] GAP19 NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.43.39:251][  7]LogPython: [w23] GAP19 NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.43.54:443][472]LogPython: [w23] GAP19 NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.44.09:649][935]LogPython: [w23] GAP19 NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.44.24:854][399]LogPython: [w23] GAP19 NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.44.40:035][865]LogPython: [w23] GAP19 NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.44.55:253][330]LogPython: [w23] GAP19 NAVREADY waiting 699s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.45.10:445][785]LogPython: [w23] GAP19 NAVREADY waiting 714s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.45.17:052][420]LogPython: [w23] GAP19 NAVREADY navmesh NOT ready after 720s (last_err=None build_done=False bake_pending=True) -- arms that need a projected floor will VOID
+[2026.12.17-02.45.17:052][420]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-02.45.26:641][328]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-02.45.26:065][277]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-02.45.26:642][328]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-02.45.26:642][328]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[1016.9, 2198.1, 115.7] state=wander eye=(1016.9,2198.1,179.7) base_eye_height=64.0
+[2026.12.17-02.45.26:642][328]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-02.45.26:642][328]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-02.45.26:642][328]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-02.45.26:642][328]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-02.45.27:248][388]LogPython: [w23] GAP19 M5 WARN no safe corner (farthest=3305cm < 4500cm)
+[2026.12.17-02.45.27:248][388]LogPython: [w23] GAP19 M5 sample=0 start_d=1000 meas_d=1008.2 moved=1.9 reach=1650.0 line_loudness=0.4125 live_loudness=0.4125 state_before=wander state_after=stalk heard=1 read_at=line -> PASS
+[2026.12.17-02.45.27:248][388]LogPython: [w23] GAP19 M5 VERDICT PASS
+[2026.12.17-02.45.27:248][388]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-02.45.27:415][392]LogPython: [w23] GAP19 PLAN boundary sessions=1 (mode=sense, 1 sweep per session)
+[2026.12.17-02.45.30:572][666]LogPython: [w23] GAP19 RENDERER pie-B1: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-02.45.32:579][854]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-02.45.27:429][393]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-02.45.32:579][854]LogPython: [w23] GAP19 NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.45.47:757][262]LogPython: [w23] GAP19 NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.46.02:936][661]LogPython: [w23] GAP19 NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.46.18:148][ 65]LogPython: [w23] GAP19 NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.46.33:330][469]LogPython: [w23] GAP19 NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.46.48:539][878]LogPython: [w23] GAP19 NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.47.03:722][298]LogPython: [w23] GAP19 NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.47.18:864][722]LogPython: [w23] GAP19 NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.47.34:067][160]LogPython: [w23] GAP19 NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.47.49:251][605]LogPython: [w23] GAP19 NAVREADY waiting 137s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.48.04:415][ 56]LogPython: [w23] GAP19 NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.48.19:541][502]LogPython: [w23] GAP19 NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.48.34:713][952]LogPython: [w23] GAP19 NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.48.49:858][400]LogPython: [w23] GAP19 NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.49.05:053][857]LogPython: [w23] GAP19 NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.49.20:175][305]LogPython: [w23] GAP19 NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.49.35:349][761]LogPython: [w23] GAP19 NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.49.50:502][212]LogPython: [w23] GAP19 NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.50.05:672][661]LogPython: [w23] GAP19 NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.50.20:873][118]LogPython: [w23] GAP19 NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.50.36:060][574]LogPython: [w23] GAP19 NAVREADY waiting 303s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.50.51:268][ 34]LogPython: [w23] GAP19 NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.51.06:384][483]LogPython: [w23] GAP19 NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.51.21:566][942]LogPython: [w23] GAP19 NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.51.36:781][404]LogPython: [w23] GAP19 NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.51.51:954][859]LogPython: [w23] GAP19 NAVREADY waiting 379s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.52.07:157][318]LogPython: [w23] GAP19 NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.52.22:360][779]LogPython: [w23] GAP19 NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.52.37:527][233]LogPython: [w23] GAP19 NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.52.52:681][687]LogPython: [w23] GAP19 NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.53.07:891][150]LogPython: [w23] GAP19 NAVREADY waiting 455s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.53.23:007][596]LogPython: [w23] GAP19 NAVREADY waiting 470s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.53.38:206][ 58]LogPython: [w23] GAP19 NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.53.53:410][517]LogPython: [w23] GAP19 NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.54.08:535][965]LogPython: [w23] GAP19 NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.54.23:721][425]LogPython: [w23] GAP19 NAVREADY waiting 531s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.54.38:897][881]LogPython: [w23] GAP19 NAVREADY waiting 546s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.54.54:070][336]LogPython: [w23] GAP19 NAVREADY waiting 561s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.55.09:215][780]LogPython: [w23] GAP19 NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.55.24:401][237]LogPython: [w23] GAP19 NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.55.39:608][698]LogPython: [w23] GAP19 NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.55.54:824][158]LogPython: [w23] GAP19 NAVREADY waiting 622s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.56.10:012][616]LogPython: [w23] GAP19 NAVREADY waiting 637s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.56.25:179][ 72]LogPython: [w23] GAP19 NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.56.40:345][525]LogPython: [w23] GAP19 NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.56.55:516][980]LogPython: [w23] GAP19 NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.57.10:661][429]LogPython: [w23] GAP19 NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.57.25:766][876]LogPython: [w23] GAP19 NAVREADY waiting 713s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.57.32:838][552]LogPython: [w23] GAP19 NAVREADY navmesh NOT ready after 720s (last_err=None build_done=False bake_pending=True) -- arms that need a projected floor will VOID
+[2026.12.17-02.57.32:839][552]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-02.57.41:853][410]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[-350.3, 3520.9, 115.7] state=wander eye=(-350.3,3520.9,179.7) base_eye_height=64.0
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 WRITE property=wander_speed wanted=0.0 before=170.0 after=0.0 ok=1 why=M2: pin the listener for an exact D3
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 WRITE property=stalk_speed wanted=0.0 before=260.0 after=0.0 ok=1 why=M2: pin the listener for an exact D3
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 WRITE property=charge_speed wanted=0.0 before=520.0 after=0.0 ok=1 why=M2: pin the listener for an exact D3
+[2026.12.17-02.57.41:953][418]LogPython: [w23] GAP19 WRITE property=stalk_give_up_time wanted=1.0 before=14.0 after=1.0 ok=1 why=M2: reset cost only
+[2026.12.17-02.57.41:982][420]LogPython: [w23] GAP19 M2 sample=0 rep=0 req_d=1550.0 meas_d=1550.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS
+[2026.12.17-02.57.45:998][787]LogPython: [w23] GAP19 M2 sample=1 rep=0 req_d=1575.0 meas_d=1575.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS
+[2026.12.17-02.57.50:296][179]LogPython: [w23] GAP19 M2 sample=2 rep=0 req_d=1600.0 meas_d=1600.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS
+[2026.12.17-02.57.54:581][570]LogPython: [w23] GAP19 M2 sample=3 rep=0 req_d=1625.0 meas_d=1625.0 reach=1650.0 predicted=1 heard=1 near=0 state_before=wander state_after=stalk how=sense:GNCharacter_0 -> PASS
+[2026.12.17-02.57.59:753][ 43]LogPython: [w23] GAP19 M2 sample=4 rep=0 req_d=1675.0 meas_d=1675.0 reach=1650.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-02.58.00:661][125]LogPython: [w23] GAP19 M2 sample=5 rep=0 req_d=1700.0 meas_d=1700.0 reach=1650.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-02.58.01:568][208]LogPython: [w23] GAP19 M2 sample=6 rep=0 req_d=1725.0 meas_d=1725.0 reach=1650.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-02.58.02:472][291]LogPython: [w23] GAP19 M2 sample=7 rep=0 req_d=1750.0 meas_d=1750.0 reach=1650.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-02.58.02:473][291]LogPython: [w23] GAP19 RESTORE property=stalk_give_up_time value=14.0 ok=1
+[2026.12.17-02.58.02:473][291]LogPython: [w23] GAP19 RESTORE property=charge_speed value=520.0 ok=1
+[2026.12.17-02.58.02:473][291]LogPython: [w23] GAP19 RESTORE property=stalk_speed value=260.0 ok=1
+[2026.12.17-02.58.02:473][291]LogPython: [w23] GAP19 RESTORE property=wander_speed value=170.0 ok=1
+[2026.12.17-02.58.02:473][291]LogPython: [w23] GAP19 M2 restore_bad=0
+[2026.12.17-02.58.02:473][291]LogPython: [w23] GAP19 M2 SUMMARY samples=8 scored=8 near=0 expected_heard=4 actual_heard=4 mismatches=0 bracket_lo=1 bracket_hi=1 -> PASS
+[2026.12.17-02.58.02:473][291]LogPython: [w23] GAP19 M2 VERDICT PASS
+[2026.12.17-02.58.02:473][291]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-02.58.05:792][570]LogPython: [w23] GAP19 RENDERER pie-C1: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-02.58.07:803][756]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-02.58.02:651][295]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-02.58.07:804][756]LogPython: [w23] GAP19 NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.58.23:004][164]LogPython: [w23] GAP19 NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.58.38:180][570]LogPython: [w23] GAP19 NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.58.53:352][979]LogPython: [w23] GAP19 NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.59.08:532][387]LogPython: [w23] GAP19 NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.59.23:731][799]LogPython: [w23] GAP19 NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.59.38:875][235]LogPython: [w23] GAP19 NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-02.59.54:029][668]LogPython: [w23] GAP19 NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.00.09:139][102]LogPython: [w23] GAP19 NAVREADY waiting 121s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.00.24:265][542]LogPython: [w23] GAP19 NAVREADY waiting 136s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.00.39:440][996]LogPython: [w23] GAP19 NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.00.54:634][453]LogPython: [w23] GAP19 NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.01.09:829][915]LogPython: [w23] GAP19 NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.01.24:994][375]LogPython: [w23] GAP19 NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.01.40:203][839]LogPython: [w23] GAP19 NAVREADY waiting 212s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.01.55:423][303]LogPython: [w23] GAP19 NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.02.10:621][764]LogPython: [w23] GAP19 NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.02.25:823][226]LogPython: [w23] GAP19 NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.02.41:040][690]LogPython: [w23] GAP19 NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.02.56:240][150]LogPython: [w23] GAP19 NAVREADY waiting 288s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.03.11:444][610]LogPython: [w23] GAP19 NAVREADY waiting 304s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.03.26:645][ 71]LogPython: [w23] GAP19 NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.03.41:842][533]LogPython: [w23] GAP19 NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.03.57:038][990]LogPython: [w23] GAP19 NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.04.12:225][449]LogPython: [w23] GAP19 NAVREADY waiting 364s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.04.27:429][911]LogPython: [w23] GAP19 NAVREADY waiting 380s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.04.42:611][369]LogPython: [w23] GAP19 NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.04.57:816][829]LogPython: [w23] GAP19 NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.05.13:008][282]LogPython: [w23] GAP19 NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.05.28:201][742]LogPython: [w23] GAP19 NAVREADY waiting 440s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.05.43:391][202]LogPython: [w23] GAP19 NAVREADY waiting 456s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.05.58:604][665]LogPython: [w23] GAP19 NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.06.13:822][127]LogPython: [w23] GAP19 NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.06.29:012][589]LogPython: [w23] GAP19 NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.06.44:218][ 55]LogPython: [w23] GAP19 NAVREADY waiting 516s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.06.59:425][521]LogPython: [w23] GAP19 NAVREADY waiting 532s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.07.14:651][988]LogPython: [w23] GAP19 NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.07.29:859][453]LogPython: [w23] GAP19 NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.07.45:025][918]LogPython: [w23] GAP19 NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.08.00:161][387]LogPython: [w23] GAP19 NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.08.15:293][853]LogPython: [w23] GAP19 NAVREADY waiting 607s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.08.30:415][317]LogPython: [w23] GAP19 NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.08.45:553][782]LogPython: [w23] GAP19 NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.09.00:740][252]LogPython: [w23] GAP19 NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.09.15:874][721]LogPython: [w23] GAP19 NAVREADY waiting 668s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.09.31:047][189]LogPython: [w23] GAP19 NAVREADY waiting 683s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.09.46:197][657]LogPython: [w23] GAP19 NAVREADY waiting 698s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.10.01:370][122]LogPython: [w23] GAP19 NAVREADY waiting 714s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.10.07:965][753]LogPython: [w23] GAP19 NAVREADY navmesh NOT ready after 720s (last_err=None build_done=False bake_pending=True) -- arms that need a projected floor will VOID
+[2026.12.17-03.10.07:965][753]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-03.10.17:568][669]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-03.10.16:981][617]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-03.10.17:568][669]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-03.10.17:568][669]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[-1237.9, 3445.8, 116.0] state=wander eye=(-1237.9,3445.8,180.0) base_eye_height=64.0
+[2026.12.17-03.10.17:568][669]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-03.10.17:568][669]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-03.10.17:569][669]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-03.10.17:569][669]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-03.10.17:569][669]LogPython: [w23] GAP19 WRITE property=wander_speed wanted=0.0 before=170.0 after=0.0 ok=1 why=M3: pin the listener for an exact D3
+[2026.12.17-03.10.17:569][669]LogPython: [w23] GAP19 WRITE property=stalk_speed wanted=0.0 before=260.0 after=0.0 ok=1 why=M3: pin the listener for an exact D3
+[2026.12.17-03.10.17:569][669]LogPython: [w23] GAP19 WRITE property=charge_speed wanted=0.0 before=520.0 after=0.0 ok=1 why=M3: pin the listener for an exact D3
+[2026.12.17-03.10.17:569][669]LogPython: [w23] GAP19 WRITE property=charge_timeout wanted=2.0 before=12.0 after=2.0 ok=1 why=M3: reset cost only
+[2026.12.17-03.10.17:605][671]LogPython: [w23] GAP19 M3 sample=0 rep=0 req_d=4850.0 meas_d=4850.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS
+[2026.12.17-03.10.21:728][ 53]LogPython: [w23] GAP19 M3 sample=1 rep=0 req_d=4875.0 meas_d=4875.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS
+[2026.12.17-03.10.25:979][446]LogPython: [w23] GAP19 M3 sample=2 rep=0 req_d=4900.0 meas_d=4900.0 reach=4950.0 predicted=1 heard=1 near=0 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS
+[2026.12.17-03.10.30:228][838]LogPython: [w23] GAP19 M3 sample=3 rep=0 req_d=4925.0 meas_d=4925.0 reach=4950.0 predicted=1 heard=1 near=1 state_before=wander state_after=charge how=sense:GNCharacter_0 -> PASS
+[2026.12.17-03.10.35:360][311]LogPython: [w23] GAP19 M3 sample=4 rep=0 req_d=4975.0 meas_d=4975.0 reach=4950.0 predicted=0 heard=0 near=1 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-03.10.36:260][394]LogPython: [w23] GAP19 M3 sample=5 rep=0 req_d=5000.0 meas_d=5000.0 reach=4950.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-03.10.37:166][478]LogPython: [w23] GAP19 M3 sample=6 rep=0 req_d=5025.0 meas_d=5025.0 reach=4950.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-03.10.38:073][562]LogPython: [w23] GAP19 M3 sample=7 rep=0 req_d=5050.0 meas_d=5050.0 reach=4950.0 predicted=0 heard=0 near=0 state_before=wander state_after=wander how=timeout -> PASS
+[2026.12.17-03.10.38:074][562]LogPython: [w23] GAP19 RESTORE property=charge_timeout value=12.0 ok=1
+[2026.12.17-03.10.38:074][562]LogPython: [w23] GAP19 RESTORE property=charge_speed value=520.0 ok=1
+[2026.12.17-03.10.38:074][562]LogPython: [w23] GAP19 RESTORE property=stalk_speed value=260.0 ok=1
+[2026.12.17-03.10.38:074][562]LogPython: [w23] GAP19 RESTORE property=wander_speed value=170.0 ok=1
+[2026.12.17-03.10.38:074][562]LogPython: [w23] GAP19 M3 restore_bad=0
+[2026.12.17-03.10.38:074][562]LogPython: [w23] GAP19 M3 SUMMARY samples=8 scored=6 near=2 expected_heard=3 actual_heard=3 mismatches=0 bracket_lo=1 bracket_hi=1 -> PASS
+[2026.12.17-03.10.38:074][562]LogPython: [w23] GAP19 M3 VERDICT PASS
+[2026.12.17-03.10.38:074][562]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-03.10.41:383][843]LogPython: [w23] GAP19 RENDERER pie-D: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-03.10.43:383][ 29]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-03.10.38:244][567]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-03.10.43:384][ 29]LogPython: [w23] GAP19 NAVREADY waiting 0s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.10.58:572][438]LogPython: [w23] GAP19 NAVREADY waiting 15s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.11.13:772][848]LogPython: [w23] GAP19 NAVREADY waiting 30s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.11.28:987][254]LogPython: [w23] GAP19 NAVREADY waiting 46s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.11.44:200][663]LogPython: [w23] GAP19 NAVREADY waiting 61s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.11.59:381][ 75]LogPython: [w23] GAP19 NAVREADY waiting 76s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.12.14:590][508]LogPython: [w23] GAP19 NAVREADY waiting 91s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.12.29:782][937]LogPython: [w23] GAP19 NAVREADY waiting 106s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.12.44:918][384]LogPython: [w23] GAP19 NAVREADY waiting 122s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.13.00:054][830]LogPython: [w23] GAP19 NAVREADY waiting 137s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.13.15:209][281]LogPython: [w23] GAP19 NAVREADY waiting 152s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.13.30:370][732]LogPython: [w23] GAP19 NAVREADY waiting 167s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.13.45:554][185]LogPython: [w23] GAP19 NAVREADY waiting 182s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.14.00:793][650]LogPython: [w23] GAP19 NAVREADY waiting 197s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.14.15:996][114]LogPython: [w23] GAP19 NAVREADY waiting 213s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.14.31:153][567]LogPython: [w23] GAP19 NAVREADY waiting 228s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.14.46:372][ 31]LogPython: [w23] GAP19 NAVREADY waiting 243s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.15.01:565][492]LogPython: [w23] GAP19 NAVREADY waiting 258s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.15.16:762][947]LogPython: [w23] GAP19 NAVREADY waiting 273s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.15.31:941][408]LogPython: [w23] GAP19 NAVREADY waiting 289s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.15.47:172][872]LogPython: [w23] GAP19 NAVREADY waiting 304s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.16.02:375][331]LogPython: [w23] GAP19 NAVREADY waiting 319s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.16.17:598][798]LogPython: [w23] GAP19 NAVREADY waiting 334s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.16.32:791][261]LogPython: [w23] GAP19 NAVREADY waiting 349s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.16.47:994][721]LogPython: [w23] GAP19 NAVREADY waiting 365s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.17.03:166][182]LogPython: [w23] GAP19 NAVREADY waiting 380s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.17.18:360][644]LogPython: [w23] GAP19 NAVREADY waiting 395s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.17.33:544][104]LogPython: [w23] GAP19 NAVREADY waiting 410s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.17.48:737][563]LogPython: [w23] GAP19 NAVREADY waiting 425s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.18.03:925][ 21]LogPython: [w23] GAP19 NAVREADY waiting 441s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.18.19:125][484]LogPython: [w23] GAP19 NAVREADY waiting 456s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.18.34:363][951]LogPython: [w23] GAP19 NAVREADY waiting 471s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.18.49:543][406]LogPython: [w23] GAP19 NAVREADY waiting 486s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.19.04:714][858]LogPython: [w23] GAP19 NAVREADY waiting 501s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.19.19:898][317]LogPython: [w23] GAP19 NAVREADY waiting 517s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.19.35:112][779]LogPython: [w23] GAP19 NAVREADY waiting 532s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.19.50:289][236]LogPython: [w23] GAP19 NAVREADY waiting 547s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.20.05:481][691]LogPython: [w23] GAP19 NAVREADY waiting 562s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.20.20:664][151]LogPython: [w23] GAP19 NAVREADY waiting 577s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.20.35:867][615]LogPython: [w23] GAP19 NAVREADY waiting 592s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.20.51:069][ 76]LogPython: [w23] GAP19 NAVREADY waiting 608s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.21.06:289][539]LogPython: [w23] GAP19 NAVREADY waiting 623s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.21.21:503][  1]LogPython: [w23] GAP19 NAVREADY waiting 638s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.21.36:693][464]LogPython: [w23] GAP19 NAVREADY waiting 653s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.21.51:908][925]LogPython: [w23] GAP19 NAVREADY waiting 669s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.22.07:104][387]LogPython: [w23] GAP19 NAVREADY waiting 684s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.22.22:298][848]LogPython: [w23] GAP19 NAVREADY waiting 699s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.22.37:466][304]LogPython: [w23] GAP19 NAVREADY waiting 714s for the navmesh build (build_done=False last_err=None)
+[2026.12.17-03.22.43:554][890]LogPython: [w23] GAP19 NAVREADY navmesh NOT ready after 720s (last_err=None build_done=False bake_pending=True) -- arms that need a projected floor will VOID
+[2026.12.17-03.22.43:555][890]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-03.22.53:172][804]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-03.22.52:571][750]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-03.22.53:172][804]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-03.22.53:172][804]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[-1454.6, 1867.7, 117.0] state=wander eye=(-1454.6,1867.7,181.0) base_eye_height=64.0
+[2026.12.17-03.22.53:172][804]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-03.22.53:172][804]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-03.22.53:172][804]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-03.22.53:172][804]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-03.22.53:173][804]LogPython: [w23] GAP19 WRITE property=wander_speed wanted=0.0 before=170.0 after=0.0 ok=1 why=M4: pin the listener for an exact D3
+[2026.12.17-03.22.53:173][804]LogPython: [w23] GAP19 WRITE property=stalk_speed wanted=0.0 before=260.0 after=0.0 ok=1 why=M4: pin the listener for an exact D3
+[2026.12.17-03.22.53:173][804]LogPython: [w23] GAP19 WRITE property=charge_speed wanted=0.0 before=520.0 after=0.0 ok=1 why=M4: pin the listener for an exact D3
+[2026.12.17-03.22.53:173][804]LogPython: [w23] GAP19 WRITE property=stalk_give_up_time wanted=1.0 before=14.0 after=1.0 ok=1 why=M4: reset cost only
+[2026.12.17-03.22.53:176][804]LogPython: [w23] GAP19 M4 probe bearings=36 blocked=4 clear=32
+[2026.12.17-03.22.53:177][804]LogPython: [w23] GAP19 M4 blocker hit=hit_no_actor blocked=5/5 clear=0/5 bearing_blocked=160.0 bearing_clear=0.0
+[2026.12.17-03.22.53:195][806]LogPython: [w23] GAP19 M4 sample=0 kind=clear req_d=1000.0 meas_d=1000.0 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-03.22.57:309][183]LogPython: [w23] GAP19 M4 sample=1 kind=blocked req_d=1000.0 meas_d=997.4 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-03.23.01:587][574]LogPython: [w23] GAP19 M4 sample=2 kind=clear req_d=1000.0 meas_d=1003.3 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-03.23.05:873][966]LogPython: [w23] GAP19 M4 sample=3 kind=blocked req_d=1000.0 meas_d=997.4 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-03.23.10:161][358]LogPython: [w23] GAP19 M4 sample=4 kind=clear req_d=1000.0 meas_d=1003.3 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-03.23.14:443][750]LogPython: [w23] GAP19 M4 sample=5 kind=blocked req_d=1000.0 meas_d=997.4 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-03.23.18:721][141]LogPython: [w23] GAP19 M4 sample=6 kind=clear req_d=1000.0 meas_d=1003.3 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-03.23.23:001][533]LogPython: [w23] GAP19 M4 sample=7 kind=blocked req_d=1000.0 meas_d=997.4 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-03.23.27:288][925]LogPython: [w23] GAP19 M4 sample=8 kind=clear req_d=1000.0 meas_d=1003.3 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-03.23.31:561][317]LogPython: [w23] GAP19 M4 sample=9 kind=blocked req_d=1000.0 meas_d=997.4 reach=1650.0 heard=1 how=sense:GNCharacter_0 state_after=stalk -> PASS
+[2026.12.17-03.23.31:561][317]LogPython: [w23] GAP19 RESTORE property=stalk_give_up_time value=14.0 ok=1
+[2026.12.17-03.23.31:561][317]LogPython: [w23] GAP19 RESTORE property=charge_speed value=520.0 ok=1
+[2026.12.17-03.23.31:561][317]LogPython: [w23] GAP19 RESTORE property=stalk_speed value=260.0 ok=1
+[2026.12.17-03.23.31:561][317]LogPython: [w23] GAP19 RESTORE property=wander_speed value=170.0 ok=1
+[2026.12.17-03.23.31:562][317]LogPython: [w23] GAP19 M4 SUMMARY pairs=5 clear_heard=5 blocked_heard=5 blocked_traces=5 clear_traces=0 -> PASS
+[2026.12.17-03.23.31:562][317]LogPython: [w23] GAP19 M4 VERDICT PASS
+[2026.12.17-03.23.31:562][317]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-03.23.34:877][596]LogPython: [w23] GAP19 RENDERER pie-E: r.NGX.DLSS.Enable 0 -> 0
+[2026.12.17-03.23.36:885][781]LogPython: [w23] GAP19 MAP editor=L_ParkNight playlevel=[2026.12.17-03.23.31:742][322]LogPlayLevel: Creating play world package: /Game/G world=/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight -> PASS
+[2026.12.17-03.23.36:885][781]LogPython: [w23] GAP19 NAVREADY build-time line already present before the session
+[2026.12.17-03.23.36:886][781]LogPython: [w23] GAP19 AUTOPLAY issued return=None
+[2026.12.17-03.23.46:007][658]LogPython: [w23] GAP19 CUTSCENE [2026.12.17-03.23.45:898][649]LogGNLog: [GNLog] cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+[2026.12.17-03.23.46:008][658]LogPython: [w23] GAP19 PAWN name=GNCharacter_0 loc=[0.0, -1000.0, 101.3] dist_xy_from_start=0.0
+[2026.12.17-03.23.46:008][658]LogPython: [w23] GAP19 THREAT class=BP_Threat_C loc=[-312.6, 4110.7, 115.5] state=wander eye=(-312.6,4110.7,179.5) base_eye_height=64.0
+[2026.12.17-03.23.46:008][658]LogPython: [w23] GAP19 BODY_DZ measured=81.28 (player z minus nav floor under the pawn)
+[2026.12.17-03.23.46:008][658]LogPython: [w23] GAP19 CENSUS hearing=4000.0 stalk_thr=0.3000 charge_thr=0.7500 attack=220.0 silence=3.0 commit=2.0 giveup=14.0 timeout=12.0
+[2026.12.17-03.23.46:008][658]LogPython: [w23] GAP19 WRITE property=chase_emits_lure wanted=False before=True after=False ok=1 why=the beat lure always promotes; removed from the hearing arms
+[2026.12.17-03.23.46:008][658]LogPython: [w23] GAP19 PROBE sense api=ok detail=0 perceived at census
+[2026.12.17-03.25.46:017][691]LogPython: [w23] GAP19 M7A WARN no short Wander leg within 120s (last=None); proceeding
+[2026.12.17-03.25.50:696][125]LogPython: [w23] GAP19 M7A sense_early=1 sense_late=0 state_late=stalk request_after_expiry=0 w1_dev=None -> FAIL
+[2026.12.17-03.25.50:696][125]LogPython: [w23] GAP19 M7A VERDICT VOID reason=no_post_expiry_request (retention unobservable without I-5)
+[2026.12.17-03.25.50:697][125]LogPython: [w23] GAP19 M7B VERDICT VOID reason=pre_state=attack
+[2026.12.17-03.25.50:697][125]LogPython: [w23] GAP19 M6B VERDICT VOID reason=pre_state=attack
+[2026.12.17-03.25.50:697][125]LogPython: [w23] GAP19 RESTORE property=chase_emits_lure value=True ok=1
+[2026.12.17-03.25.50:859][128]LogPython: GAP19 VERDICT: INSTRUMENT FAILED arms=11 passed=5 failed=0 void=6 heard_mode=sense mismatches=0 json=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M0 PASS
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M1 VOID
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M2 PASS
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M3 PASS
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M4 PASS
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M5 PASS
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M6A VOID
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M6B VOID
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M7A VOID
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M7B VOID
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 ARM M7C VOID
+[2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 DONE ok=0 json=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json
+GAP19 lines total = 438
+
+=== python / engine errors in the same log ===
+error-ish lines total = 0
+
+=== kill editor and prove alive=0 ===
+editor alive=0
+DONE: [2026.12.17-03.25.50:859][128]LogPython: [w23] GAP19 DONE ok=0 json=E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json
+
+=== w24 GAP-19 RESULT ===
+driver_finished=True done_ok=False
+json : E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_result.json
+log  : E:\GNight\_staging\roadmap\w24\gap19\gap19_pie_20261217-082602.log.copy
