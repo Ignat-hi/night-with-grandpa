@@ -1,6 +1,19 @@
 # NIGHT WITH GRANDPA (Ночь с Дедом)
 
-> ## ✅ ПРОХОД ПРАВДЫ 2026-12-17 — горизонт поднят до волны w26 (GAP-19 certification + GAP-17 probe)
+> ## ✅ ПРОХОД ПРАВДЫ 2026-12-17 — горизонт поднят до волны w27 (GAP-17 content fixes + Factory floor + Preview watermark)
+>
+> **2026-12-17 · w27 fold (content-only — no `Source/`/`Config/` change; the counts below stay the w25
+> numbers; nothing was rebuilt).** The five GAP-17 content findings are **FIXED**: Nanite disabled on
+> `SM_industrial_wall_lamp` + `SM_modular_factory_facade`, park 198 `AAA_*` scatter rotations rewritten
+> to roll 0 / pitch 0 / yaw = plan yaw, Factory `AAA_Task_00..03` at z 1502.808 with `AAA_Task_00` props
+> restored (900/1400/22/46/2400/true/true), HomeDawn `BP_Threat_C_0` rot roll 0 / pitch 0 / yaw −50.8.
+> The Factory floor flat grey is fixed: `SM_FactoryFloor_v2` roll −90 → +90 (the Y-up mesh was face-down;
+> single-sided `M_Concrete002_Ground` was back-face culled and the SkyAtmosphere ground showed). The
+> "Preview" watermark is gone: it was the engine Preview Shadows Indicator — all direct lights were
+> STATIONARY with no built lighting, now MOVABLE (Factory 19, Park 12, Home 10, Tower 11; skylights stay
+> STATIONARY). RHI re-captures PASS 4/4 maps + native `Read` PASS; final read-only verify
+> `GAP17PROBE VERDICT: PASS ok=1 errors=0 all_maps_identity_ok=True` (pid 7816). Content hashes +
+> receipts: `_staging/roadmap/w27/w27_wave_receipt.md`.
 >
 > **2026-12-17 · w26 fold (no `Source/` change — the counts below stay the w25 numbers; nothing was
 > rebuilt).** GAP-19 hearing-model PIE certification **PASS** — attempt 16:

@@ -1,0 +1,30 @@
+[w27] CAPTURE begin map=L_ParkNight ts=20261217_160243 engine=5.9.0-60738873+++UE5+Release-5.9 rhi_mode=rhi pid=21976
+[w27] load_map(/Game/GrandpaNight/Maps/L_ParkNight) -> <Object '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight' (0x00000001F1F6EE00) Class 'World'>
+[w27] map assert 1 get_current_level_name = 'L_ParkNight'
+[w27] map assert 2 editor world name    = 'L_ParkNight'
+[w27] map assert 2b editor world path   = '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight'
+[w27] map assert 3 load_map return path = '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight'
+[w27] map assert ALL = OK
+[w27] capture probe: {"AutomationLibrary": true, "take_high_res_screenshot": true, "register_slate_post_tick_callback": true, "EditorPythonScripting": true, "UnrealEditorSubsystem": true, "set_level_viewport_camera_info": true, "get_level_viewport_camera_info": true, "all_required": true}
+[w27] capture plan: playerstart loc={'x': 0.0, 'y': -1000.0, 'z': 243.1} | carousel_near loc={'x': 700.0, 'y': -700.0, 'z': 230.0} | plaza_diag loc={'x': -1500.0, 'y': 1200.0, 'z': 220.0} | gate_south loc={'x': 300.0, 'y': -400.0, 'z': 200.0}
+[w27] capture tick callback registered; 4 stations, 6 settle requests 0.40s apart
+[w27] station 'playerstart' camera -> loc={'x': 0.0, 'y': -1000.0, 'z': 243.1} rot={'pitch': 0.0, 'yaw': 90.0, 'roll': 0.0} (PlayerStart_0 PS_Ignat (0,-1000,103.1) + eye 140, yaw 90 -- same camera as the w19 AFTER frame)
+[w27] station 'playerstart' camera read-back delta = 0.00 cm
+[w27] station 'playerstart' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_playerstart.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_160243_playerstart_f3.png
+[w27] station 'carousel_near' camera -> loc={'x': 700.0, 'y': -700.0, 'z': 230.0} rot={'pitch': -4.0, 'yaw': 135.0, 'roll': 0.0} (w23 station: SE quarter, 990 cm from the gazebo/carousel at the origin)
+[w27] station 'carousel_near' camera read-back delta = 0.00 cm
+[w27] station 'carousel_near' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_carousel_near.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_160243_carousel_near_f3.png
+[w27] station 'plaza_diag' camera -> loc={'x': -1500.0, 'y': 1200.0, 'z': 220.0} rot={'pitch': -2.0, 'yaw': -45.0, 'roll': 0.0} (w23 station: NW corner, diagonal across the walled park)
+[w27] station 'plaza_diag' camera read-back delta = 0.00 cm
+[w27] station 'plaza_diag' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_plaza_diag.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_160243_plaza_diag_f3.png
+[w27] station 'gate_south' camera -> loc={'x': 300.0, 'y': -400.0, 'z': 200.0} rot={'pitch': -5.0, 'yaw': -116.5, 'roll': 0.0} (w23 station: aimed at ParkGate (-147.5,-1297.5) across the south wall)
+[w27] station 'gate_south' camera read-back delta = 0.00 cm
+[w27] station 'gate_south' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_gate_south.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_160243_gate_south_f3.png
+[w27] capture finishing: complete
+[w27] capture ledger -> E:\GNight\_staging\roadmap\w27\capture_L_ParkNight_20261217_160243.json
+W27 CAPTURE VERDICT: PASS frames=4/4 map=L_ParkNight reason=complete
+W27 CAPTURE FRAME station=playerstart status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_playerstart.png
+W27 CAPTURE FRAME station=carousel_near status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_carousel_near.png
+W27 CAPTURE FRAME station=plaza_diag status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_plaza_diag.png
+W27 CAPTURE FRAME station=gate_south status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_gate_south.png
+[w27] W27CAPTURE DONE ok=1 map=L_ParkNight json=E:\GNight\_staging\roadmap\w27\capture_L_ParkNight_20261217_160243.json verdict=PASS frames=4/4

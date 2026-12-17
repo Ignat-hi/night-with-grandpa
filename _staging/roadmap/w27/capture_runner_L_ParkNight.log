@@ -1,0 +1,85 @@
+=== w27 RHI capture preconditions ===
+marker check: OK ('[w27] W27CAPTURE DONE' present in E:\GNight\_staging\roadmap\w27\w27_capture.py)
+map    : L_ParkNight
+editor : E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe
+project: E:\GNight\NightWithGrandpa.uproject
+script : E:\GNight\_staging\roadmap\w27\w27_capture.py
+log    : E:\GNight\_staging\roadmap\w27\capture_run_L_ParkNight.log
+json   : E:\GNight\_staging\roadmap\w27\capture_L_ParkNight_latest.json
+
+=== kill any zombie editor (WARNING: this kills ANY live editor, incl. another lane's) ===
+no editor process is running
+PackageRestoreData: already disarmed
+
+=== launch (RHI capture run) ===
+argv : "E:\GNight\NightWithGrandpa.uproject" -unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/w27_capture.py -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -ResX=1280 -ResY=720 -windowed -abslog=E:\GNight\_staging\roadmap\w27\capture_run_L_ParkNight.log
+env  : W27_CAPTURE_MAP=L_ParkNight  abslog=E:\GNight\_staging\roadmap\w27\capture_run_L_ParkNight.log (also W27_ABSLOG/W19_ABSLOG/W10A_ABSLOG)
+editor pid = 16320
+t=0s up=True log_kb=0 last=[]
+t=5s up=True log_kb=187 last=[]
+t=10s up=True log_kb=418 last=[]
+t=15s up=True log_kb=495 last=[station 'playerstart' camera read-back delta = 0.00 cm]
+t=20s up=True log_kb=495 last=[station 'playerstart' camera read-back delta = 0.00 cm]
+t=25s up=True log_kb=507 last=[station 'carousel_near' camera read-back delta = 0.00 cm]
+t=30s up=True log_kb=512 last=[station 'gate_south' camera read-back delta = 0.00 cm]
+t=35s up=True log_kb=535 last=[W27CAPTURE DONE ok=1 map=L_ParkNight json=E:\GNight\_staging\roadmap\w27\capture_L_ParkNight_20261217_132050.json verdict=PASS frames=4/4]
+=== poll finished done=True editor_exited=False verdict_seen=[[2026.12.17-08.21.07:818][323]LogPython: W27 CAPTURE VERDICT: PASS frames=4/4 map=L_ParkNight reason=complete] ===
+log copy: E:\GNight\_staging\roadmap\w27\capture_L_ParkNight_20261217-132120.log.copy  copied=True
+
+=== [w27] lines (from the COPY) ===
+[2026.12.17-08.20.50:724][  2]LogPython: [w27] CAPTURE begin map=L_ParkNight ts=20261217_132050 engine=5.9.0-60738873+++UE5+Release-5.9 rhi_mode=rhi pid=16320
+[2026.12.17-08.20.51:053][  2]LogPython: [w27] load_map(/Game/GrandpaNight/Maps/L_ParkNight) -> <Object '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight' (0x000000023776D200) Class 'World'>
+[2026.12.17-08.20.51:053][  2]LogPython: [w27] map assert 1 get_current_level_name = 'L_ParkNight'
+[2026.12.17-08.20.51:054][  2]LogPython: [w27] map assert 2 editor world name    = 'L_ParkNight'
+[2026.12.17-08.20.51:055][  2]LogPython: [w27] map assert 2b editor world path   = '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight'
+[2026.12.17-08.20.51:057][  2]LogPython: [w27] map assert 3 load_map return path = '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight'
+[2026.12.17-08.20.51:057][  2]LogPython: [w27] map assert ALL = OK
+[2026.12.17-08.20.51:058][  2]LogPython: [w27] capture probe: {"AutomationLibrary": true, "take_high_res_screenshot": true, "register_slate_post_tick_callback": true, "EditorPythonScripting": true, "UnrealEditorSubsystem": true, "set_level_viewport_camera_info": true, "get_level_viewport_camera_info": true, "all_required": true}
+[2026.12.17-08.20.51:059][  2]LogPython: [w27] capture plan: playerstart loc={'x': 0.0, 'y': -1000.0, 'z': 243.1} | carousel_near loc={'x': 700.0, 'y': -700.0, 'z': 230.0} | plaza_diag loc={'x': -1500.0, 'y': 1200.0, 'z': 220.0} | gate_south loc={'x': 300.0, 'y': -400.0, 'z': 200.0}
+[2026.12.17-08.20.51:060][  2]LogPython: [w27] capture tick callback registered; 4 stations, 6 settle requests 0.40s apart
+[2026.12.17-08.20.51:123][  2]LogPython: [w27] station 'playerstart' camera -> loc={'x': 0.0, 'y': -1000.0, 'z': 243.1} rot={'pitch': 0.0, 'yaw': 90.0, 'roll': 0.0} (PlayerStart_0 PS_Ignat (0,-1000,103.1) + eye 140, yaw 90 -- same camera as the w19 AFTER frame)
+[2026.12.17-08.20.51:123][  2]LogPython: [w27] station 'playerstart' camera read-back delta = 0.00 cm
+[2026.12.17-08.21.00:031][ 81]LogPython: [w27] station 'playerstart' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_playerstart.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_132050_playerstart_f3.png
+[2026.12.17-08.21.00:050][ 82]LogPython: [w27] station 'carousel_near' camera -> loc={'x': 700.0, 'y': -700.0, 'z': 230.0} rot={'pitch': -4.0, 'yaw': 135.0, 'roll': 0.0} (w23 station: SE quarter, 990 cm from the gazebo/carousel at the origin)
+[2026.12.17-08.21.00:050][ 82]LogPython: [w27] station 'carousel_near' camera read-back delta = 0.00 cm
+[2026.12.17-08.21.02:612][163]LogPython: [w27] station 'carousel_near' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_carousel_near.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_132050_carousel_near_f3.png
+[2026.12.17-08.21.02:633][164]LogPython: [w27] station 'plaza_diag' camera -> loc={'x': -1500.0, 'y': 1200.0, 'z': 220.0} rot={'pitch': -2.0, 'yaw': -45.0, 'roll': 0.0} (w23 station: NW corner, diagonal across the walled park)
+[2026.12.17-08.21.02:633][164]LogPython: [w27] station 'plaza_diag' camera read-back delta = 0.00 cm
+[2026.12.17-08.21.05:238][241]LogPython: [w27] station 'plaza_diag' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_plaza_diag.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_132050_plaza_diag_f3.png
+[2026.12.17-08.21.05:265][242]LogPython: [w27] station 'gate_south' camera -> loc={'x': 300.0, 'y': -400.0, 'z': 200.0} rot={'pitch': -5.0, 'yaw': -116.5, 'roll': 0.0} (w23 station: aimed at ParkGate (-147.5,-1297.5) across the south wall)
+[2026.12.17-08.21.05:265][242]LogPython: [w27] station 'gate_south' camera read-back delta = 0.00 cm
+[2026.12.17-08.21.07:793][322]LogPython: [w27] station 'gate_south' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_gate_south.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_132050_gate_south_f3.png
+[2026.12.17-08.21.07:814][323]LogPython: [w27] capture finishing: complete
+[2026.12.17-08.21.07:817][323]LogPython: [w27] capture ledger -> E:\GNight\_staging\roadmap\w27\capture_L_ParkNight_20261217_132050.json
+[2026.12.17-08.21.07:818][323]LogPython: W27 CAPTURE VERDICT: PASS frames=4/4 map=L_ParkNight reason=complete
+[2026.12.17-08.21.07:820][323]LogPython: W27 CAPTURE FRAME station=playerstart status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_playerstart.png
+[2026.12.17-08.21.07:820][323]LogPython: W27 CAPTURE FRAME station=carousel_near status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_carousel_near.png
+[2026.12.17-08.21.07:821][323]LogPython: W27 CAPTURE FRAME station=plaza_diag status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_plaza_diag.png
+[2026.12.17-08.21.07:822][323]LogPython: W27 CAPTURE FRAME station=gate_south status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_gate_south.png
+[2026.12.17-08.21.07:823][323]LogPython: [w27] W27CAPTURE DONE ok=1 map=L_ParkNight json=E:\GNight\_staging\roadmap\w27\capture_L_ParkNight_20261217_132050.json verdict=PASS frames=4/4
+W27 lines total = 30
+
+=== python / engine errors in the same log ===
+error-ish lines total = 0
+
+=== kill editor and prove alive=0 ===
+editor alive=0
+
+=== latest JSON summary ===
+verdict=PASS ok=True map=L_ParkNight pid=16320 rhi_mode=rhi frames=4/4 elapsed_s=16.76
+station playerstart: status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_playerstart.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_132050_playerstart_f3.png cam_delta=0
+station carousel_near: status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_carousel_near.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_132050_carousel_near_f3.png cam_delta=0
+station plaza_diag: status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_plaza_diag.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_132050_plaza_diag_f3.png cam_delta=0
+station gate_south: status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_gate_south.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_ParkNight_20261217_132050_gate_south_f3.png cam_delta=0
+
+=== frames on disk ===
+E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_carousel_near.png  len=1753277  mtime=2026-12-17T08:21:02.6117043Z
+E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_gate_south.png  len=1788952  mtime=2026-12-17T08:21:07.7932037Z
+E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_playerstart.png  len=1795761  mtime=2026-12-17T08:21:00.0318311Z
+E:\GNight\_staging\roadmap\w27\frames\w27_L_ParkNight_plaza_diag.png  len=1998391  mtime=2026-12-17T08:21:05.2389336Z
+DONE: [2026.12.17-08.21.07:823][323]LogPython: [w27] W27CAPTURE DONE ok=1 map=L_ParkNight json=E:\GNight\_staging\roadmap\w27\capture_L_ParkNight_20261217_132050.json verdict=PASS frames=4/4
+
+=== w27 capture RESULT ===
+done=True done_ok=True json_ok=True json_pass=True alive=0 map=L_ParkNight
+json : E:\GNight\_staging\roadmap\w27\capture_L_ParkNight_latest.json
+log  : E:\GNight\_staging\roadmap\w27\capture_L_ParkNight_20261217-132120.log.copy

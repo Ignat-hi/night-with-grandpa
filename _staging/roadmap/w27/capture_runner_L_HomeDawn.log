@@ -1,0 +1,65 @@
+=== w27 RHI capture preconditions ===
+marker check: OK ('[w27] W27CAPTURE DONE' present in E:\GNight\_staging\roadmap\w27\w27_capture.py)
+map    : L_HomeDawn
+editor : E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe
+project: E:\GNight\NightWithGrandpa.uproject
+script : E:\GNight\_staging\roadmap\w27\w27_capture.py
+log    : E:\GNight\_staging\roadmap\w27\capture_run_L_HomeDawn.log
+json   : E:\GNight\_staging\roadmap\w27\capture_L_HomeDawn_latest.json
+
+=== kill any zombie editor (WARNING: this kills ANY live editor, incl. another lane's) ===
+no editor process is running
+PackageRestoreData: already disarmed
+
+=== launch (RHI capture run) ===
+argv : "E:\GNight\NightWithGrandpa.uproject" -unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/w27_capture.py -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -ResX=1280 -ResY=720 -windowed -abslog=E:\GNight\_staging\roadmap\w27\capture_run_L_HomeDawn.log
+env  : W27_CAPTURE_MAP=L_HomeDawn  abslog=E:\GNight\_staging\roadmap\w27\capture_run_L_HomeDawn.log (also W27_ABSLOG/W19_ABSLOG/W10A_ABSLOG)
+editor pid = 6916
+t=0s up=True log_kb=0 last=[]
+t=5s up=True log_kb=187 last=[]
+t=10s up=True log_kb=425 last=[]
+t=15s up=True log_kb=497 last=[station 'playerstart' camera read-back delta = 0.00 cm]
+t=20s up=True log_kb=502 last=[station 'playerstart' camera read-back delta = 0.00 cm]
+t=25s up=True log_kb=521 last=[W27CAPTURE DONE ok=1 map=L_HomeDawn json=E:\GNight\_staging\roadmap\w27\capture_L_HomeDawn_20261217_130100.json verdict=PASS frames=1/1]
+=== poll finished done=True editor_exited=False verdict_seen=[[2026.12.17-08.01.09:826][ 89]LogPython: W27 CAPTURE VERDICT: PASS frames=1/1 map=L_HomeDawn reason=complete] ===
+log copy: E:\GNight\_staging\roadmap\w27\capture_L_HomeDawn_20261217-130120.log.copy  copied=True
+
+=== [w27] lines (from the COPY) ===
+[2026.12.17-08.01.00:798][  2]LogPython: [w27] CAPTURE begin map=L_HomeDawn ts=20261217_130100 engine=5.9.0-60738873+++UE5+Release-5.9 rhi_mode=rhi pid=6916
+[2026.12.17-08.01.01:169][  2]LogPython: [w27] load_map(/Game/GrandpaNight/Maps/L_HomeDawn) -> <Object '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn' (0x00000001E5FBEE00) Class 'World'>
+[2026.12.17-08.01.01:170][  2]LogPython: [w27] map assert 1 get_current_level_name = 'L_HomeDawn'
+[2026.12.17-08.01.01:172][  2]LogPython: [w27] map assert 2 editor world name    = 'L_HomeDawn'
+[2026.12.17-08.01.01:172][  2]LogPython: [w27] map assert 2b editor world path   = '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn'
+[2026.12.17-08.01.01:174][  2]LogPython: [w27] map assert 3 load_map return path = '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn'
+[2026.12.17-08.01.01:174][  2]LogPython: [w27] map assert ALL = OK
+[2026.12.17-08.01.01:176][  2]LogPython: [w27] capture probe: {"AutomationLibrary": true, "take_high_res_screenshot": true, "register_slate_post_tick_callback": true, "EditorPythonScripting": true, "UnrealEditorSubsystem": true, "set_level_viewport_camera_info": true, "get_level_viewport_camera_info": true, "all_required": true}
+[2026.12.17-08.01.01:177][  2]LogPython: [w27] capture plan: playerstart loc={'x': 700.0, 'y': 400.0, 'z': 482.0}
+[2026.12.17-08.01.01:178][  2]LogPython: [w27] capture tick callback registered; 1 stations, 6 settle requests 0.40s apart
+[2026.12.17-08.01.01:240][  2]LogPython: [w27] station 'playerstart' camera -> loc={'x': 700.0, 'y': 400.0, 'z': 482.0} rot={'pitch': 0.0, 'yaw': -142.1, 'roll': 0.0} (PlayerStart_0 PlayerStart_Home (700,400,342) + eye 140, yaw -142.1 -- same camera as the w19/w25 AFTER frame)
+[2026.12.17-08.01.01:240][  2]LogPython: [w27] station 'playerstart' camera read-back delta = 0.00 cm
+[2026.12.17-08.01.09:802][ 88]LogPython: [w27] station 'playerstart' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_HomeDawn_playerstart.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_HomeDawn_20261217_130100_playerstart_f3.png
+[2026.12.17-08.01.09:823][ 89]LogPython: [w27] capture finishing: complete
+[2026.12.17-08.01.09:826][ 89]LogPython: [w27] capture ledger -> E:\GNight\_staging\roadmap\w27\capture_L_HomeDawn_20261217_130100.json
+[2026.12.17-08.01.09:826][ 89]LogPython: W27 CAPTURE VERDICT: PASS frames=1/1 map=L_HomeDawn reason=complete
+[2026.12.17-08.01.09:828][ 89]LogPython: W27 CAPTURE FRAME station=playerstart status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_HomeDawn_playerstart.png
+[2026.12.17-08.01.09:828][ 89]LogPython: [w27] W27CAPTURE DONE ok=1 map=L_HomeDawn json=E:\GNight\_staging\roadmap\w27\capture_L_HomeDawn_20261217_130100.json verdict=PASS frames=1/1
+W27 lines total = 18
+
+=== python / engine errors in the same log ===
+error-ish lines total = 0
+
+=== kill editor and prove alive=0 ===
+editor alive=0
+
+=== latest JSON summary ===
+verdict=PASS ok=True map=L_HomeDawn pid=6916 rhi_mode=rhi frames=1/1 elapsed_s=8.65
+station playerstart: status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_HomeDawn_playerstart.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_HomeDawn_20261217_130100_playerstart_f3.png cam_delta=0
+
+=== frames on disk ===
+E:\GNight\_staging\roadmap\w27\frames\w27_L_HomeDawn_playerstart.png  len=980348  mtime=2026-12-17T08:01:09.8020884Z
+DONE: [2026.12.17-08.01.09:828][ 89]LogPython: [w27] W27CAPTURE DONE ok=1 map=L_HomeDawn json=E:\GNight\_staging\roadmap\w27\capture_L_HomeDawn_20261217_130100.json verdict=PASS frames=1/1
+
+=== w27 capture RESULT ===
+done=True done_ok=True json_ok=True json_pass=True alive=0 map=L_HomeDawn
+json : E:\GNight\_staging\roadmap\w27\capture_L_HomeDawn_latest.json
+log  : E:\GNight\_staging\roadmap\w27\capture_L_HomeDawn_20261217-130120.log.copy

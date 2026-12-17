@@ -1,0 +1,261 @@
+{
+  "actor": {
+    "actors_total": 227,
+    "labels": [
+      "SM_FactoryFloor"
+    ],
+    "matches": 1,
+    "route": "EditorActorSubsystem.get_all_level_actors"
+  },
+  "after": {
+    "bounds": {
+      "aabb_max": {
+        "x": 6000.0,
+        "y": 6000.0,
+        "z": 1.082
+      },
+      "aabb_min": {
+        "x": -6000.0,
+        "y": -6000.0,
+        "z": -4.48
+      },
+      "extent": {
+        "x": 6000.0,
+        "y": 6000.0,
+        "z": 2.781
+      },
+      "origin": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -1.699
+      },
+      "span_x": 12000.0,
+      "span_y": 12000.0,
+      "span_z": 5.562
+    },
+    "label": "SM_FactoryFloor",
+    "location": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "material_slot0": "/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground",
+    "mesh": "SM_FactoryFloor_v2",
+    "name": "StaticMeshActor_10",
+    "num_materials": 1,
+    "rotation": {
+      "pitch": 0.0,
+      "roll": 90.0,
+      "yaw": 0.0
+    },
+    "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+    }
+  },
+  "apply": {
+    "applied": false,
+    "note": "already roll +90 -- idempotent, no write",
+    "target": {
+      "pitch": 0.0,
+      "roll": 90.0,
+      "yaw": 0.0
+    }
+  },
+  "before": {
+    "bounds": {
+      "aabb_max": {
+        "x": 6000.0,
+        "y": 6000.0,
+        "z": 1.082
+      },
+      "aabb_min": {
+        "x": -6000.0,
+        "y": -6000.0,
+        "z": -4.48
+      },
+      "extent": {
+        "x": 6000.0,
+        "y": 6000.0,
+        "z": 2.781
+      },
+      "origin": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -1.699
+      },
+      "span_x": 12000.0,
+      "span_y": 12000.0,
+      "span_z": 5.562
+    },
+    "label": "SM_FactoryFloor",
+    "location": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "material_slot0": "/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground",
+    "mesh": "SM_FactoryFloor_v2",
+    "name": "StaticMeshActor_10",
+    "num_materials": 1,
+    "rotation": {
+      "pitch": 0.0,
+      "roll": 90.0,
+      "yaw": 0.0
+    },
+    "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+    }
+  },
+  "before_form": {
+    "already_new": true,
+    "is_old_form": false
+  },
+  "checks": {
+    "after_location_unchanged": true,
+    "after_material_unchanged": true,
+    "after_mesh_unchanged": true,
+    "after_rotation_is_new": true,
+    "after_scale_unchanged": true,
+    "reload_location_unchanged": true,
+    "reload_material_unchanged": true,
+    "reload_mesh_unchanged": true,
+    "reload_relief_now_up": true,
+    "reload_rotation_is_new": true,
+    "reload_scale_unchanged": true
+  },
+  "command_line": "-unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/w27_floor_fix.py -nullrhi -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -abslog=E:\\GNight\\_staging\\roadmap\\w27\\w27_floor_fix.log",
+  "editor_pid": 15376,
+  "engine_version": "5.9.0-60738873+++UE5+Release-5.9",
+  "errors": [],
+  "finished_utc": "2026-12-17T09:09:07Z",
+  "fix_version": "w27-floorfix-1",
+  "map_identity": {
+    "all_ok": true,
+    "asset_path": "/Game/GrandpaNight/Maps/L_FactoryNight",
+    "checked_utc": "2026-12-17T09:09:06Z",
+    "checks": {
+      "load_return_path": true,
+      "way1_get_current_level": true,
+      "way2_get_current_level_name": true,
+      "way3_world_name": true,
+      "way3_world_path": true
+    },
+    "expected": "L_FactoryNight",
+    "load_form": "EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_FactoryNight)",
+    "load_returned_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+    "map_before": "L_ParkNight",
+    "map_name_assert": "L_FactoryNight",
+    "reloaded": true,
+    "way1_current_level_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight:PersistentLevel",
+    "way1_short": "L_FactoryNight",
+    "way2_get_current_level_name": "L_FactoryNight",
+    "way2_short": "L_FactoryNight",
+    "way3_world_name": "L_FactoryNight",
+    "way3_world_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+    "way3_world_path_short": "L_FactoryNight"
+  },
+  "map_identity_reload": {
+    "all_ok": true,
+    "asset_path": "/Game/GrandpaNight/Maps/L_FactoryNight",
+    "checked_utc": "2026-12-17T09:09:07Z",
+    "checks": {
+      "load_return_path": null,
+      "way1_get_current_level": true,
+      "way2_get_current_level_name": true,
+      "way3_world_name": true,
+      "way3_world_path": true
+    },
+    "expected": "L_FactoryNight",
+    "load_form": "already current -- not reloaded",
+    "load_returned_path": null,
+    "map_before": "L_FactoryNight",
+    "map_name_assert": "L_FactoryNight",
+    "reloaded": false,
+    "way1_current_level_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight:PersistentLevel",
+    "way1_short": "L_FactoryNight",
+    "way2_get_current_level_name": "L_FactoryNight",
+    "way2_short": "L_FactoryNight",
+    "way3_world_name": "L_FactoryNight",
+    "way3_world_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+    "way3_world_path_short": "L_FactoryNight"
+  },
+  "meta_errors": [],
+  "ok": 1,
+  "out_json": "E:\\GNight\\_staging\\roadmap\\w27\\w27_floor_fix_result.json",
+  "reload_readback": {
+    "census": {
+      "actors_total": 227,
+      "labels": [
+        "SM_FactoryFloor"
+      ],
+      "matches": 1,
+      "route": "EditorActorSubsystem.get_all_level_actors"
+    },
+    "load_level_return": true,
+    "route": "LevelEditorSubsystem.load_level(/Game/GrandpaNight/Maps/L_FactoryNight)",
+    "snapshot": {
+      "bounds": {
+        "aabb_max": {
+          "x": 6000.0,
+          "y": 6000.0,
+          "z": 1.082
+        },
+        "aabb_min": {
+          "x": -6000.0,
+          "y": -6000.0,
+          "z": -4.48
+        },
+        "extent": {
+          "x": 6000.0,
+          "y": 6000.0,
+          "z": 2.781
+        },
+        "origin": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -1.699
+        },
+        "span_x": 12000.0,
+        "span_y": 12000.0,
+        "span_z": 5.562
+      },
+      "label": "SM_FactoryFloor",
+      "location": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "material_slot0": "/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground",
+      "mesh": "SM_FactoryFloor_v2",
+      "name": "StaticMeshActor_10",
+      "num_materials": 1,
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 90.0,
+        "yaw": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      }
+    }
+  },
+  "rhi_mode": "nullrhi",
+  "save": {
+    "attempts": [
+      {
+        "return": true,
+        "route": "LevelEditorSubsystem.save_current_level"
+      }
+    ],
+    "route": "LevelEditorSubsystem.save_current_level",
+    "saved": true
+  },
+  "started_utc": "2026-12-17T09:09:06Z",
+  "verdict": "PASS"
+}

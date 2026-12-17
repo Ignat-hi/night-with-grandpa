@@ -579,3 +579,22 @@ stay the w25 numbers (407/406/1 `-nullrhi`, 414/413/1 RHI, MISSING 0).** w26 rec
 | w26 GAP-17 residual probe | `w26/w26_gap17_probe_receipt.md`, `w26/gap17_probe/{gap17_probe.py, run_gap17_probe.ps1, gap17_probe_result.json, gap17_probe_20261217-104914.log.copy, w26_gap17_wrapper1.log, README.md}` | 2026-12-17 | **PASS — read-only; 5 findings, no content written** | `verdict=PASS errors=0 all_maps_identity_ok=True` (`w26_gap17_wrapper1.log:20`), editor pid 5580, engine `5.9.0-60738873+++UE5+Release-5.9`; `M_Tower_Glass_Grime` translucent × Nanite on 2 meshes (real); Factory floor bound to `M_Concrete002_Ground` (refuted unbound hypothesis); Factory lights rot OK but `AAA_Task_00..03` z = −60 and `AAA_Task_00` props deviant; HomeDawn `BP_Threat_C_0` roll 180/yaw 180 delta −129.2°; park 314 scanned / 199 nonzero (198 `AAA_*` props + Moonlight), all 198 pure-pitch = plan yaw in pitch (180/180 quaternion-equal) from pre-`a2c685c` positional `Rotator` in `art_pass_park_v2.py` |
 
 The single by-design red is the same chase-geometry test in every population; no receipt closes the no-human-listen item.
+
+---
+
+## 9. w27 wave (2026-12-17) — content-fix wave: five GAP-17 findings fixed, Factory floor, "Preview" watermark; measured from receipts and logs on disk
+
+Truth of record stays `docs/ROADMAP.md` (banner re-folded `2026-12-17 · w27 wave folded`).
+**No `Source/`/`Config/` change in this wave — the build and suite counts of record stay the w25
+numbers (407/406/1 `-nullrhi`, 414/413/1 RHI, MISSING 0).** Content changed: 6 files (2 meshes,
+4 maps). w27 receipt and artifacts are in `_staging/roadmap/w27/`.
+
+| Item | Receipt / artifact | Date | Status / outcome | Measured / quoted facts (with pointer) |
+|---|---|---|---|---|
+| w27 content fix (five GAP-17 findings) | `w27/w27_wave_receipt.md` §1, `w27_fix.py`, `w27_fix_result.json` (129 048 B, `645c9a8e…`), `w27_fix_20261217-124358.log.copy` | 2026-12-17 | **PASS** `ok=1 errors=[]`, pid 28204, nullrhi | Nanite disabled on `SM_industrial_wall_lamp` + `SM_modular_factory_facade`; park 198 props roll 0/pitch 0/yaw=plan yaw (post nonzero pitch/roll 1 = Moonlight); Factory `AAA_Task_00..03` z 1502.808 + `AAA_Task_00` props 900/1400/22/46/2400/true/true; HomeDawn `BP_Threat_C_0` yaw −50.8 |
+| w27 Factory floor | `w27/w27_wave_receipt.md` §2, `w27_floor_ablate.py`, `ablate_L_FactoryNight_20261217_134413.json` (8/8), `w27_floor_fix.py`, `w27_floor_fix_result.json` (7 149 B, `e6a63609…`) | 2026-12-17 | **PASS** (run 2 idempotent readback; run 1 applied + saved) | `SM_FactoryFloor_v2` roll −90 → +90; ablation only `floor_flip` restores; reload readback roll 90, bounds z [−4.480, 1.082] |
+| w27 Preview watermark | `w27/w27_wave_receipt.md` §3, `w27_texprobe.py` + `w27_texprobe_result.json` (4 534 B, `0556967b…`), `w27_lightprobe*.json`, `w27_mobility_fix.py`, `w27_mobility_fix_result.json` (27 600 B, `45e6949a…`) | 2026-12-17 | **PASS** — `total_changed 52` | Preview Shadows Indicator (`LightRendering.cpp:1948` etc.; texture `/Engine/EditorMaterials/PreviewShadowIndicator` 512×512); lights were STATIONARY, 0 `MapBuildData` bytes; 52 direct lights → MOVABLE (Factory 19, Park 12, Home 10, Tower 11; skylights STATIONARY); reload readback all maps |
+| w27 RHI captures | `w27/capture_L_*_latest.json`, `frames/w27_L_*.png` (9), `frames/w27ablate_*.png` (8) | 2026-12-17 | **PASS** 4/4 maps | Factory 3/3 (9.52 s), Park 4/4 (12.18 s), Home 1/1 (6.04 s), Tower 1/1 (7.79 s); native-`Read` PASS, watermark gone |
+| w27 final verify | `w27/verify/gap17_probe_result.json` (27 972 B, `2049c782…`), `gap17_verify_20261217-161700.log.copy` | 2026-12-17 | **PASS** | `GAP17PROBE VERDICT PASS ok=1 errors=0 all_maps_identity_ok=True`, pid 7816, nullrhi; floor roll 90, lights MOVABLE, nanite off, park nonzero 1, threat yaw −50.8 |
+
+The single by-design red is the same chase-geometry test in every population; no receipt closes the no-human-listen item.

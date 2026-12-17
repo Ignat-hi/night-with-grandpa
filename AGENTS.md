@@ -6,6 +6,26 @@
 > **`docs/ROADMAP.md`** (truth-folded 2026-12-17). This file is orientation and rules; where a
 > number below disagrees with ROADMAP §2/§3.2, ROADMAP wins.
 >
+> **w27 wave — folded 2026-12-17 (content-only: NO `Source/`/`Config/` change — the build and suite
+> counts of record stay the w25 numbers **407 / 406 / 1** and **414 / 413 / 1**, MISSING 0; nothing
+> was rebuilt).** Six Content files changed (2 meshes, 4 maps); receipt
+> `_staging/roadmap/w27/w27_wave_receipt.md`. ✅ **w27_fix PASS** (`w27_fix_result.json` 129 048 B
+> sha256 `645c9a8e…`, pid 28204, nullrhi): the five w26 GAP-17 findings fixed — Nanite disabled on
+> `SM_industrial_wall_lamp` + `SM_modular_factory_facade` (grime slots kept), park 198 `AAA_*`
+> scatter props → roll 0 / pitch 0 / yaw = plan yaw (post-scan nonzero pitch/roll = 1, Moonlight),
+> Factory `AAA_Task_00..03` z −60 → 1502.808 + `AAA_Task_00` props 900/1400/22/46/2400/true/true,
+> HomeDawn `BP_Threat_C_0` → roll 0 / pitch 0 / yaw −50.8. ✅ **Factory floor root cause + fix:**
+> `SM_FactoryFloor_v2` roll −90 → +90 (Y-up mesh was face-down; single-sided `M_Concrete002_Ground`
+> culled → SkyAtmosphere ground); ablation 8/8 only `floor_flip` restores it; `w27_floor_fix` PASS
+> (reload readback roll 90, bounds z [−4.480, 1.082]). ✅ **"Preview" watermark = engine Preview
+> Shadows Indicator** (`LightRendering.cpp:1948`, `LightFunctionRendering.cpp:291`,
+> `ShowFlagsValues.inl:343`; texture `/Engine/EditorMaterials/PreviewShadowIndicator`); all lights
+> STATIONARY with no built lighting (0 `MapBuildData` bytes in 4 maps) → `w27_mobility_fix` PASS
+> changed **52** direct lights → MOVABLE (Factory 19, Park 12, Home 10, Tower 11; skylights stay
+> STATIONARY; reload readback all maps). ✅ **RHI re-captures 4/4 maps PASS** (Factory 3/3, Park 4/4,
+> Home 1/1, Tower 1/1) + native-`Read` PASS (watermark gone); final verify probe (pid 7816)
+> `GAP17PROBE VERDICT PASS ok=1 errors=0 all_maps_identity_ok=True`.
+>
 > **w26 wave — folded 2026-12-17 (NO `Source/` change: the build and suite counts of record
 > stay the w25 numbers **407 / 406 / 1** and **414 / 413 / 1**, MISSING 0; nothing was rebuilt).**
 > ✅ **GAP-19 PIE certification PASS — attempt 16: `GAP19 VERDICT: PASS arms=11 passed=11

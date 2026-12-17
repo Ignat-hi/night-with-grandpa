@@ -1,0 +1,823 @@
+{
+  "actors_total": 227,
+  "editor_pid": 33236,
+  "engine_version": "5.9.0-60738873+++UE5+Release-5.9",
+  "errors": [],
+  "finished_utc": "2026-12-17T10:04:01Z",
+  "lights": [
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 1500.0,
+            "cast_shadows": false,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 900.0,
+            "light_color": "<Struct 'Color' (0x0000000095B3BBB8) {b: 13, g: 20, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "Lamp_0",
+      "location": {
+        "x": 989.9494936611666,
+        "y": 989.9494936611666,
+        "z": 700.0
+      },
+      "name": "PointLight_0",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 1500.0,
+            "cast_shadows": false,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 900.0,
+            "light_color": "<Struct 'Color' (0x0000000095B3B1B8) {b: 13, g: 20, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "Lamp_1",
+      "location": {
+        "x": -989.9494936611665,
+        "y": 989.9494936611666,
+        "z": 700.0
+      },
+      "name": "PointLight_1",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 1500.0,
+            "cast_shadows": false,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 900.0,
+            "light_color": "<Struct 'Color' (0x0000000095B39DB8) {b: 13, g: 20, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "Lamp_2",
+      "location": {
+        "x": -989.9494936611668,
+        "y": -989.9494936611665,
+        "z": 700.0
+      },
+      "name": "PointLight_2",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 1500.0,
+            "cast_shadows": false,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 900.0,
+            "light_color": "<Struct 'Color' (0x0000000095B393B8) {b: 13, g: 20, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "Lamp_3",
+      "location": {
+        "x": 989.9494936611663,
+        "y": -989.9494936611668,
+        "z": 700.0
+      },
+      "name": "PointLight_3",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "DirectionalLight",
+      "components": [
+        {
+          "class": "DirectionalLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "attenuation_radius: DirectionalLightComponent: Failed to find property 'attenuation_radius' for attr",
+            "inner_cone_angle: DirectionalLightComponent: Failed to find property 'inner_cone_angle' for attrib",
+            "outer_cone_angle: DirectionalLightComponent: Failed to find property 'outer_cone_angle' for attrib",
+            "source_radius: DirectionalLightComponent: Failed to find property 'source_radius' for attribute"
+          ],
+          "props": {
+            "affects_world": true,
+            "cast_shadows": false,
+            "dynamic_shadow_distance_movable_light": 40000.0,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 0.30000001192092896,
+            "light_color": "<Struct 'Color' (0x00000001163708B8) {b: 242, g: 128, r: 102, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'DirectionalLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "Moonlight",
+      "location": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 3000.0
+      },
+      "name": "DirectionalLight_0",
+      "rotation": {
+        "pitch": -50.00000000000001,
+        "roll": -0.0,
+        "yaw": 30.00000000000001
+      }
+    },
+    {
+      "class": "SkyLight",
+      "components": [
+        {
+          "class": "SkyLightComponent",
+          "component": "SkyLightComponent0",
+          "errors": [
+            "attenuation_radius: SkyLightComponent: Failed to find property 'attenuation_radius' for attribute 'a",
+            "inner_cone_angle: SkyLightComponent: Failed to find property 'inner_cone_angle' for attribute 'inn",
+            "outer_cone_angle: SkyLightComponent: Failed to find property 'outer_cone_angle' for attribute 'out",
+            "temperature: SkyLightComponent: Failed to find property 'temperature' for attribute 'temperat",
+            "use_temperature: SkyLightComponent: Failed to find property 'use_temperature' for attribute 'use_",
+            "source_radius: SkyLightComponent: Failed to find property 'source_radius' for attribute 'source",
+            "dynamic_shadow_distance_movable_light: SkyLightComponent: Failed to find property 'dynamic_shadow_distance_movable_ligh",
+            "specular_scale: SkyLightComponent: Failed to find property 'specular_scale' for attribute 'specu"
+          ],
+          "props": {
+            "affects_world": true,
+            "cast_shadows": true,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 2.0,
+            "light_color": "<Struct 'Color' (0x00000001163798B8) {b: 255, g: 255, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>"
+          },
+          "static_shadowing": "ERR:'SkyLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "Skylight_Weak",
+      "location": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 500.0
+      },
+      "name": "SkyLight_0",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 4000.0,
+            "cast_shadows": false,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 7000.0,
+            "light_color": "<Struct 'Color' (0x0000000095B389B8) {b: 13, g: 20, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "RedLight_0",
+      "location": {
+        "x": -3600.0,
+        "y": 3600.0,
+        "z": 650.0
+      },
+      "name": "PointLight_4",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 4000.0,
+            "cast_shadows": false,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 7000.0,
+            "light_color": "<Struct 'Color' (0x0000000095B37FB8) {b: 13, g: 20, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "RedLight_1",
+      "location": {
+        "x": 3600.0,
+        "y": 3600.0,
+        "z": 650.0
+      },
+      "name": "PointLight_5",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 4000.0,
+            "cast_shadows": false,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 7000.0,
+            "light_color": "<Struct 'Color' (0x0000000095B375B8) {b: 13, g: 20, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "RedLight_2",
+      "location": {
+        "x": -3600.0,
+        "y": -3600.0,
+        "z": 650.0
+      },
+      "name": "PointLight_6",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 4000.0,
+            "cast_shadows": false,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 7000.0,
+            "light_color": "<Struct 'Color' (0x0000000095B36BB8) {b: 13, g: 20, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "RedLight_3",
+      "location": {
+        "x": 3600.0,
+        "y": -3600.0,
+        "z": 650.0
+      },
+      "name": "PointLight_7",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 4000.0,
+            "cast_shadows": true,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 7000.0,
+            "light_color": "<Struct 'Color' (0x0000000095B361B8) {b: 64, g: 158, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "WorkLamp_0",
+      "location": {
+        "x": 0.0,
+        "y": 4400.0,
+        "z": 650.0
+      },
+      "name": "PointLight_8",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 4000.0,
+            "cast_shadows": true,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 7000.0,
+            "light_color": "<Struct 'Color' (0x0000000095B357B8) {b: 64, g: 158, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "WorkLamp_1",
+      "location": {
+        "x": 0.0,
+        "y": -4400.0,
+        "z": 650.0
+      },
+      "name": "PointLight_9",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "PointLight",
+      "components": [
+        {
+          "class": "PointLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "inner_cone_angle: PointLightComponent: Failed to find property 'inner_cone_angle' for attribute 'i",
+            "outer_cone_angle: PointLightComponent: Failed to find property 'outer_cone_angle' for attribute 'o",
+            "dynamic_shadow_distance_movable_light: PointLightComponent: Failed to find property 'dynamic_shadow_distance_movable_li"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 4000.0,
+            "cast_shadows": true,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 7000.0,
+            "light_color": "<Struct 'Color' (0x0000000095B3A7B8) {b: 64, g: 158, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'PointLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "WorkLamp_2",
+      "location": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 650.0
+      },
+      "name": "PointLight_10",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
+      }
+    },
+    {
+      "class": "DirectionalLight",
+      "components": [
+        {
+          "class": "DirectionalLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "attenuation_radius: DirectionalLightComponent: Failed to find property 'attenuation_radius' for attr",
+            "inner_cone_angle: DirectionalLightComponent: Failed to find property 'inner_cone_angle' for attrib",
+            "outer_cone_angle: DirectionalLightComponent: Failed to find property 'outer_cone_angle' for attrib",
+            "source_radius: DirectionalLightComponent: Failed to find property 'source_radius' for attribute"
+          ],
+          "props": {
+            "affects_world": true,
+            "cast_shadows": true,
+            "dynamic_shadow_distance_movable_light": 40000.0,
+            "indirect_lighting_intensity": 1.0,
+            "intensity": 10.0,
+            "light_color": "<Struct 'Color' (0x00000001163714B8) {b: 255, g: 255, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "specular_scale": 1.0,
+            "temperature": 6500.0,
+            "use_temperature": false
+          },
+          "static_shadowing": "ERR:'DirectionalLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "MoonLeak",
+      "location": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 4000.0
+      },
+      "name": "DirectionalLight_1",
+      "rotation": {
+        "pitch": -59.99999999999997,
+        "roll": 3.180554681463515e-15,
+        "yaw": 20.0
+      }
+    },
+    {
+      "class": "SpotLight",
+      "components": [
+        {
+          "class": "SpotLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "dynamic_shadow_distance_movable_light: SpotLightComponent: Failed to find property 'dynamic_shadow_distance_movable_lig"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 1400.0,
+            "cast_shadows": true,
+            "indirect_lighting_intensity": 1.0,
+            "inner_cone_angle": 22.0,
+            "intensity": 900.0,
+            "light_color": "<Struct 'Color' (0x00000000E616B6B8) {b: 255, g: 255, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "outer_cone_angle": 46.0,
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 2400.0,
+            "use_temperature": true
+          },
+          "static_shadowing": "ERR:'SpotLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "AAA_Task_00",
+      "location": {
+        "x": 0.0,
+        "y": -4600.0,
+        "z": 1502.808
+      },
+      "name": "SpotLight_0",
+      "rotation": {
+        "pitch": -62.0,
+        "roll": -0.0,
+        "yaw": 17.999999999999996
+      }
+    },
+    {
+      "class": "SpotLight",
+      "components": [
+        {
+          "class": "SpotLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "dynamic_shadow_distance_movable_light: SpotLightComponent: Failed to find property 'dynamic_shadow_distance_movable_lig"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 1400.0,
+            "cast_shadows": true,
+            "indirect_lighting_intensity": 1.0,
+            "inner_cone_angle": 22.0,
+            "intensity": 900.0,
+            "light_color": "<Struct 'Color' (0x00000000E616FCB8) {b: 255, g: 255, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "outer_cone_angle": 46.0,
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 2400.0,
+            "use_temperature": true
+          },
+          "static_shadowing": "ERR:'SpotLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "AAA_Task_01",
+      "location": {
+        "x": -2600.0,
+        "y": -2600.0,
+        "z": 1502.808
+      },
+      "name": "SpotLight_1",
+      "rotation": {
+        "pitch": -62.0,
+        "roll": -0.0,
+        "yaw": 17.999999999999996
+      }
+    },
+    {
+      "class": "SpotLight",
+      "components": [
+        {
+          "class": "SpotLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "dynamic_shadow_distance_movable_light: SpotLightComponent: Failed to find property 'dynamic_shadow_distance_movable_lig"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 1400.0,
+            "cast_shadows": true,
+            "indirect_lighting_intensity": 1.0,
+            "inner_cone_angle": 22.0,
+            "intensity": 900.0,
+            "light_color": "<Struct 'Color' (0x0000000095B3FCB8) {b: 255, g: 255, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "outer_cone_angle": 46.0,
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 2400.0,
+            "use_temperature": true
+          },
+          "static_shadowing": "ERR:'SpotLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "AAA_Task_02",
+      "location": {
+        "x": 1400.0,
+        "y": -1400.0,
+        "z": 1502.808
+      },
+      "name": "SpotLight_2",
+      "rotation": {
+        "pitch": -62.0,
+        "roll": -0.0,
+        "yaw": 17.999999999999996
+      }
+    },
+    {
+      "class": "SpotLight",
+      "components": [
+        {
+          "class": "SpotLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "dynamic_shadow_distance_movable_light: SpotLightComponent: Failed to find property 'dynamic_shadow_distance_movable_lig"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 1400.0,
+            "cast_shadows": true,
+            "indirect_lighting_intensity": 1.0,
+            "inner_cone_angle": 22.0,
+            "intensity": 900.0,
+            "light_color": "<Struct 'Color' (0x0000000095B3F2B8) {b: 255, g: 255, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "outer_cone_angle": 46.0,
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 2400.0,
+            "use_temperature": true
+          },
+          "static_shadowing": "ERR:'SpotLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "AAA_Task_03",
+      "location": {
+        "x": -2600.0,
+        "y": 2600.0,
+        "z": 1502.808
+      },
+      "name": "SpotLight_3",
+      "rotation": {
+        "pitch": -62.0,
+        "roll": -0.0,
+        "yaw": 17.999999999999996
+      }
+    },
+    {
+      "class": "SpotLight",
+      "components": [
+        {
+          "class": "SpotLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "dynamic_shadow_distance_movable_light: SpotLightComponent: Failed to find property 'dynamic_shadow_distance_movable_lig"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 1400.0,
+            "cast_shadows": true,
+            "indirect_lighting_intensity": 1.0,
+            "inner_cone_angle": 22.0,
+            "intensity": 900.0,
+            "light_color": "<Struct 'Color' (0x0000000095B3E8B8) {b: 255, g: 255, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "outer_cone_angle": 46.0,
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 2400.0,
+            "use_temperature": true
+          },
+          "static_shadowing": "ERR:'SpotLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "AAA_Task_04",
+      "location": {
+        "x": 1400.0,
+        "y": 1200.0,
+        "z": 1502.8075504302979
+      },
+      "name": "SpotLight_4",
+      "rotation": {
+        "pitch": -62.0,
+        "roll": -0.0,
+        "yaw": 17.999999999999996
+      }
+    },
+    {
+      "class": "SpotLight",
+      "components": [
+        {
+          "class": "SpotLightComponent",
+          "component": "LightComponent0",
+          "errors": [
+            "dynamic_shadow_distance_movable_light: SpotLightComponent: Failed to find property 'dynamic_shadow_distance_movable_lig"
+          ],
+          "props": {
+            "affects_world": true,
+            "attenuation_radius": 1400.0,
+            "cast_shadows": true,
+            "indirect_lighting_intensity": 1.0,
+            "inner_cone_angle": 22.0,
+            "intensity": 900.0,
+            "light_color": "<Struct 'Color' (0x0000000095B3DEB8) {b: 255, g: 255, r: 255, a: 255}>",
+            "mobility": "<ComponentMobility.STATIONARY: 1>",
+            "outer_cone_angle": 46.0,
+            "source_radius": 0.0,
+            "specular_scale": 1.0,
+            "temperature": 2400.0,
+            "use_temperature": true
+          },
+          "static_shadowing": "ERR:'SpotLightComponent' object has no attribute 'has_static_shadowing'"
+        }
+      ],
+      "label": "AAA_Task_05",
+      "location": {
+        "x": 2600.0,
+        "y": 2600.0,
+        "z": 1502.8075504302979
+      },
+      "name": "SpotLight_5",
+      "rotation": {
+        "pitch": -62.0,
+        "roll": -0.0,
+        "yaw": 17.999999999999996
+      }
+    }
+  ],
+  "map_identity": {
+    "expected": "L_FactoryNight",
+    "ok": true,
+    "way1": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight:PersistentLevel",
+    "way2": "L_FactoryNight",
+    "way3": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight"
+  },
+  "mobility_tally": {
+    "<ComponentMobility.STATIONARY: 1>": 20
+  },
+  "ok": 1,
+  "probe_version": "w27-lightprobe-1",
+  "started_utc": "2026-12-17T10:04:01Z",
+  "verdict": "PASS"
+}

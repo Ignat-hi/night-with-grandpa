@@ -1,0 +1,172 @@
+=== w27 content-fix preconditions ===
+marker check: OK ('[w27] W27FIX DONE' present in E:\GNight\_staging\roadmap\w27\w27_fix.py)
+editor : E:\fortnite\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe
+project: E:\GNight\NightWithGrandpa.uproject
+script : E:\GNight\_staging\roadmap\w27\w27_fix.py
+log    : E:\GNight\_staging\roadmap\w27\w27_fix.log
+json   : E:\GNight\_staging\roadmap\w27\w27_fix_result.json
+
+=== target file hashes BEFORE ===
+E:\GNight\Content\GrandpaNight\Maps\L_ParkNight.umap  len=597245  mtime=2026-12-09T11:32:11.2971163Z  1C0CECB0CB5429F1ED612F746A206DC5A35BB6730C7B761F1DD1319045570ECF
+E:\GNight\Content\GrandpaNight\Maps\L_FactoryNight.umap  len=449064  mtime=2026-12-06T14:58:14.3850834Z  C0C185187AC35D10C144F1C06A5C62AF6B171F23C52FE51BBFA0C82F1003AF34
+E:\GNight\Content\GrandpaNight\Maps\L_HomeDawn.umap  len=201263  mtime=2026-12-06T14:58:15.0970102Z  12A87814294AD66B8DF70F049CF9415C94761C1D2F160BB9921DC70B7939C8CD
+E:\GNight\Content\Art\PH_Props\SM_industrial_wall_lamp.uasset  len=191938  mtime=2026-12-06T14:58:05.7068787Z  ED6569C258AD534734DF174E9AB5F8A771EF53BA889BBE754525E6D07E669F65
+E:\GNight\Content\Art\PH_Industrial\SM_modular_factory_facade.uasset  len=3441415  mtime=2026-12-06T14:57:58.0234358Z  24C166FD2B647385823B60069A1E9119BB5A9AB7F1BA60E3150305290B386F85
+
+=== kill any zombie editor (WARNING: this kills ANY live editor, incl. another lane's) ===
+no editor process is running
+PackageRestoreData: already disarmed
+
+=== launch (-nullrhi content-fix run) ===
+argv : "E:\GNight\NightWithGrandpa.uproject" -unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/w27_fix.py -nullrhi -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -abslog=E:\GNight\_staging\roadmap\w27\w27_fix.log
+abslog: E:\GNight\_staging\roadmap\w27\w27_fix.log  (exported as W27_ABSLOG / W19_ABSLOG / W10A_ABSLOG)
+editor pid = 28204
+t=0s up=True log_kb=0 last=[]
+t=5s up=True log_kb=48 last=[]
+t=10s up=True log_kb=137 last=[]
+t=15s up=True log_kb=198 last=[]
+t=20s up=True log_kb=339 last=[]
+t=25s up=True log_kb=372 last=[STEP factory_lights BEGIN]
+t=30s up=True log_kb=418 last=[DONE ok=1 json=E:\GNight\_staging\roadmap\w27\w27_fix_result.json verdict=PASS errors=0]
+=== poll finished done=True editor_exited=False verdict_seen=[[2026.12.17-07.43.46:068][  2]LogPython: [w27] W27FIX VERDICT PASS ok=1 errors=0 all_maps_identity_ok=True wrote_json=True json=E:\GNight\_staging\roadmap\w27\w27_fix_result.json] ===
+log copy: E:\GNight\_staging\roadmap\w27\w27_fix_20261217-124358.log.copy  copied=True
+
+=== [w27] W27FIX lines (from the COPY) ===
+[2026.12.17-07.43.43:095][  2]LogPython: [w27] W27FIX BEGIN version=w27-fix-1 pid=28204 rhi=nullrhi here=E:\GNight\_staging\roadmap\w27
+[2026.12.17-07.43.43:095][  2]LogPython: [w27] W27FIX BEGIN version=w27-fix-1 pid=28204 rhi=nullrhi here=E:\GNight\_staging\roadmap\w27
+[2026.12.17-07.43.43:097][  2]LogPython: [w27] W27FIX STEP park_rotators BEGIN
+[2026.12.17-07.43.43:097][  2]LogPython: [w27] W27FIX STEP park_rotators BEGIN
+[2026.12.17-07.43.43:099][  2]LogPython: [w27] W27FIX MAP L_ParkNight identity_ok=True map_name_assert=L_ParkNight load_form=already current -- not reloaded way1=L_ParkNight way2=L_ParkNight way3_name=L_ParkNight way3_path=L_ParkNight
+[2026.12.17-07.43.43:099][  2]LogPython: [w27] W27FIX MAP L_ParkNight identity_ok=True map_name_assert=L_ParkNight load_form=already current -- not reloaded way1=L_ParkNight way2=L_ParkNight way3_name=L_ParkNight way3_path=L_ParkNight
+[2026.12.17-07.43.43:107][  2]LogPython: [w27] W27FIX PARK_ROTATORS scanned=314 aaa_sm=251 touched=198 skipped=0 untouched=53 (pure_yaw=12 zero=41) plan_mismatch=0
+[2026.12.17-07.43.43:107][  2]LogPython: [w27] W27FIX PARK_ROTATORS scanned=314 aaa_sm=251 touched=198 skipped=0 untouched=53 (pure_yaw=12 zero=41) plan_mismatch=0
+[2026.12.17-07.43.43:108][  2]LogPython: [w27] W27FIX PARK_ROTATORS plan_nonzero_yaw_labels=154 missing_from_map=['AAA_Rock_02', 'AAA_Seat_02', 'AAA_Seat_04_25', 'AAA_Seat_06'] present_anywhere=[]
+[2026.12.17-07.43.43:108][  2]LogPython: [w27] W27FIX PARK_ROTATORS plan_nonzero_yaw_labels=154 missing_from_map=['AAA_Rock_02', 'AAA_Seat_02', 'AAA_Seat_04_25', 'AAA_Seat_06'] present_anywhere=[]
+[2026.12.17-07.43.43:442][  2]LogPython: [w27] W27FIX PARK_ROTATORS save saved=True route=LevelEditorSubsystem.save_current_level
+[2026.12.17-07.43.43:442][  2]LogPython: [w27] W27FIX PARK_ROTATORS save saved=True route=LevelEditorSubsystem.save_current_level
+[2026.12.17-07.43.43:445][  2]LogPython: [w27] W27FIX PARK_ROTATORS post nonzero_pitch_or_roll=1 actors=Moonlight/DirectionalLight
+[2026.12.17-07.43.43:445][  2]LogPython: [w27] W27FIX PARK_ROTATORS post nonzero_pitch_or_roll=1 actors=Moonlight/DirectionalLight
+[2026.12.17-07.43.43:446][  2]LogPython: [w27] W27FIX STEP park_rotators OK errors=0
+[2026.12.17-07.43.43:446][  2]LogPython: [w27] W27FIX STEP park_rotators OK errors=0
+[2026.12.17-07.43.43:447][  2]LogPython: [w27] W27FIX STEP materials_nanite BEGIN
+[2026.12.17-07.43.43:447][  2]LogPython: [w27] W27FIX STEP materials_nanite BEGIN
+[2026.12.17-07.43.43:521][  2]LogPython: [w27] W27FIX NANITE mesh=/Game/Art/PH_Props/SM_industrial_wall_lamp pre_enabled=True post_enabled=False apply=StaticMeshEditorSubsystem.set_nanite_settings(mesh, st, True) saved=True grime_slots=[1]
+[2026.12.17-07.43.43:521][  2]LogPython: [w27] W27FIX NANITE mesh=/Game/Art/PH_Props/SM_industrial_wall_lamp pre_enabled=True post_enabled=False apply=StaticMeshEditorSubsystem.set_nanite_settings(mesh, st, True) saved=True grime_slots=[1]
+[2026.12.17-07.43.44:983][  2]LogPython: [w27] W27FIX NANITE mesh=/Game/Art/PH_Industrial/SM_modular_factory_facade pre_enabled=True post_enabled=False apply=StaticMeshEditorSubsystem.set_nanite_settings(mesh, st, True) saved=True grime_slots=[3]
+[2026.12.17-07.43.44:983][  2]LogPython: [w27] W27FIX NANITE mesh=/Game/Art/PH_Industrial/SM_modular_factory_facade pre_enabled=True post_enabled=False apply=StaticMeshEditorSubsystem.set_nanite_settings(mesh, st, True) saved=True grime_slots=[3]
+[2026.12.17-07.43.44:984][  2]LogPython: [w27] W27FIX STEP materials_nanite OK errors=0
+[2026.12.17-07.43.44:984][  2]LogPython: [w27] W27FIX STEP materials_nanite OK errors=0
+[2026.12.17-07.43.44:984][  2]LogPython: [w27] W27FIX STEP factory_lights BEGIN
+[2026.12.17-07.43.44:985][  2]LogPython: [w27] W27FIX STEP factory_lights BEGIN
+[2026.12.17-07.43.45:466][  2]LogPython: [w27] W27FIX MAP L_FactoryNight identity_ok=True map_name_assert=L_FactoryNight load_form=EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_FactoryNight) way1=L_FactoryNight way2=L_FactoryNight way3_name=L_FactoryNight way3_path=L_FactoryNight
+[2026.12.17-07.43.45:466][  2]LogPython: [w27] W27FIX MAP L_FactoryNight identity_ok=True map_name_assert=L_FactoryNight load_form=EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_FactoryNight) way1=L_FactoryNight way2=L_FactoryNight way3_name=L_FactoryNight way3_path=L_FactoryNight
+[2026.12.17-07.43.45:468][  2]LogPython: [w27] W27FIX FACTORY_LIGHT_MOVE AAA_Task_00 z -60.000 -> 1502.808 ok=True
+[2026.12.17-07.43.45:468][  2]LogPython: [w27] W27FIX FACTORY_LIGHT_MOVE AAA_Task_00 z -60.000 -> 1502.808 ok=True
+[2026.12.17-07.43.45:471][  2]LogPython: [w27] W27FIX FACTORY_LIGHT_MOVE AAA_Task_01 z -60.000 -> 1502.808 ok=True
+[2026.12.17-07.43.45:471][  2]LogPython: [w27] W27FIX FACTORY_LIGHT_MOVE AAA_Task_01 z -60.000 -> 1502.808 ok=True
+[2026.12.17-07.43.45:472][  2]LogPython: [w27] W27FIX FACTORY_LIGHT_MOVE AAA_Task_02 z -60.000 -> 1502.808 ok=True
+[2026.12.17-07.43.45:472][  2]LogPython: [w27] W27FIX FACTORY_LIGHT_MOVE AAA_Task_02 z -60.000 -> 1502.808 ok=True
+[2026.12.17-07.43.45:473][  2]LogPython: [w27] W27FIX FACTORY_LIGHT_MOVE AAA_Task_03 z -60.000 -> 1502.808 ok=True
+[2026.12.17-07.43.45:474][  2]LogPython: [w27] W27FIX FACTORY_LIGHT_MOVE AAA_Task_03 z -60.000 -> 1502.808 ok=True
+[2026.12.17-07.43.45:475][  2]LogPython: [w27] W27FIX FACTORY_LIGHTS matched=6 moved=4 props_set=7
+[2026.12.17-07.43.45:475][  2]LogPython: [w27] W27FIX FACTORY_LIGHTS matched=6 moved=4 props_set=7
+[2026.12.17-07.43.45:476][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_00 loc=(0.0,-4600.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:476][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_00 loc=(0.0,-4600.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:476][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_01 loc=(-2600.0,-2600.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:476][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_01 loc=(-2600.0,-2600.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:477][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_02 loc=(1400.0,-1400.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:477][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_02 loc=(1400.0,-1400.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:478][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_03 loc=(-2600.0,2600.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:478][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_03 loc=(-2600.0,2600.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:479][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_04 loc=(1400.0,1200.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:479][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_04 loc=(1400.0,1200.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:480][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_05 loc=(2600.0,2600.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:480][  2]LogPython: [w27] W27FIX FACTORY_LIGHT label=AAA_Task_05 loc=(2600.0,2600.0,1502.808) rot=(roll=-0.00,pitch=-62.00,yaw=18.00) intensity=900.0 radius=1400.0 inner=22.0 outer=46.0 temp=2400.0 use_temp=True shadows=True color=(255.0,255.0,255.0)
+[2026.12.17-07.43.45:664][  2]LogPython: [w27] W27FIX FACTORY_LIGHTS save saved=True route=LevelEditorSubsystem.save_current_level
+[2026.12.17-07.43.45:665][  2]LogPython: [w27] W27FIX FACTORY_LIGHTS save saved=True route=LevelEditorSubsystem.save_current_level
+[2026.12.17-07.43.45:666][  2]LogPython: [w27] W27FIX STEP factory_lights OK errors=0
+[2026.12.17-07.43.45:666][  2]LogPython: [w27] W27FIX STEP factory_lights OK errors=0
+[2026.12.17-07.43.45:667][  2]LogPython: [w27] W27FIX STEP factory_floor_diag BEGIN
+[2026.12.17-07.43.45:667][  2]LogPython: [w27] W27FIX STEP factory_floor_diag BEGIN
+[2026.12.17-07.43.45:668][  2]LogPython: [w27] W27FIX MAP L_FactoryNight identity_ok=True map_name_assert=L_FactoryNight load_form=already current -- not reloaded way1=L_FactoryNight way2=L_FactoryNight way3_name=L_FactoryNight way3_path=L_FactoryNight
+[2026.12.17-07.43.45:668][  2]LogPython: [w27] W27FIX MAP L_FactoryNight identity_ok=True map_name_assert=L_FactoryNight load_form=already current -- not reloaded way1=L_FactoryNight way2=L_FactoryNight way3_name=L_FactoryNight way3_path=L_FactoryNight
+[2026.12.17-07.43.45:671][  2]LogPython: [w27] W27FIX FLOOR_MAT class=Material blend=<BlendMode.BLEND_OPAQUE: 0> shading=<MaterialShadingModel.MSM_DEFAULT_LIT: 1> two_sided=False exprs=6 links={'MP_BASE_COLOR': 'RGB', 'MP_NORMAL': 'RGB', 'MP_ROUGHNESS': 'RGB'}
+[2026.12.17-07.43.45:671][  2]LogPython: [w27] W27FIX FLOOR_MAT class=Material blend=<BlendMode.BLEND_OPAQUE: 0> shading=<MaterialShadingModel.MSM_DEFAULT_LIT: 1> two_sided=False exprs=6 links={'MP_BASE_COLOR': 'RGB', 'MP_NORMAL': 'RGB', 'MP_ROUGHNESS': 'RGB'}
+[2026.12.17-07.43.45:672][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [0] MaterialExpressionTextureSample props={'texture': '/Game/Art/AC_Concrete002/T_Concrete002_Normal.T_Concrete002_Normal', 'sampler_type': '<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>', 'desc': ''} inputs=[]
+[2026.12.17-07.43.45:672][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [0] MaterialExpressionTextureSample props={'texture': '/Game/Art/AC_Concrete002/T_Concrete002_Normal.T_Concrete002_Normal', 'sampler_type': '<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>', 'desc': ''} inputs=[]
+[2026.12.17-07.43.45:673][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [1] MaterialExpressionTextureCoordinate props={'u_tiling': 1.0, 'v_tiling': 1.0, 'coordinate_index': 0, 'desc': ''} inputs=[]
+[2026.12.17-07.43.45:673][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [1] MaterialExpressionTextureCoordinate props={'u_tiling': 1.0, 'v_tiling': 1.0, 'coordinate_index': 0, 'desc': ''} inputs=[]
+[2026.12.17-07.43.45:674][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [2] MaterialExpressionTextureCoordinate props={'u_tiling': 1.0, 'v_tiling': 1.0, 'coordinate_index': 0, 'desc': ''} inputs=[]
+[2026.12.17-07.43.45:675][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [2] MaterialExpressionTextureCoordinate props={'u_tiling': 1.0, 'v_tiling': 1.0, 'coordinate_index': 0, 'desc': ''} inputs=[]
+[2026.12.17-07.43.45:675][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [3] MaterialExpressionTextureSample props={'texture': '/Game/Art/AC_Concrete002/T_Concrete002_Color.T_Concrete002_Color', 'sampler_type': '<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>', 'desc': ''} inputs=[{'index': 0, 'str': "<Object '/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground:MaterialExpressionTextureCoordinate_0' (0x000000002E325400) Class 'MaterialExpressionTextureCoordinate'>", 'output_index': None, 'input_name': None}]
+[2026.12.17-07.43.45:675][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [3] MaterialExpressionTextureSample props={'texture': '/Game/Art/AC_Concrete002/T_Concrete002_Color.T_Concrete002_Color', 'sampler_type': '<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>', 'desc': ''} inputs=[{'index': 0, 'str': "<Object '/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground:MaterialExpressionTextureCoordinate_0' (0x000000002E325400) Class 'MaterialExpressionTextureCoordinate'>", 'output_index': None, 'input_name': None}]
+[2026.12.17-07.43.45:677][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [4] MaterialExpressionTextureSample props={'texture': '/Game/Art/AC_Concrete002/T_Concrete002_Normal.T_Concrete002_Normal', 'sampler_type': '<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>', 'desc': ''} inputs=[{'index': 0, 'str': "<Object '/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground:MaterialExpressionTextureCoordinate_0' (0x000000002E325400) Class 'MaterialExpressionTextureCoordinate'>", 'output_index': None, 'input_name': None}]
+[2026.12.17-07.43.45:677][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [4] MaterialExpressionTextureSample props={'texture': '/Game/Art/AC_Concrete002/T_Concrete002_Normal.T_Concrete002_Normal', 'sampler_type': '<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>', 'desc': ''} inputs=[{'index': 0, 'str': "<Object '/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground:MaterialExpressionTextureCoordinate_0' (0x000000002E325400) Class 'MaterialExpressionTextureCoordinate'>", 'output_index': None, 'input_name': None}]
+[2026.12.17-07.43.45:678][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [5] MaterialExpressionTextureSample props={'texture': '/Game/Art/AC_Concrete002/T_Concrete002_Rough.T_Concrete002_Rough', 'sampler_type': '<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>', 'desc': ''} inputs=[{'index': 0, 'str': "<Object '/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground:MaterialExpressionTextureCoordinate_0' (0x000000002E325400) Class 'MaterialExpressionTextureCoordinate'>", 'output_index': None, 'input_name': None}]
+[2026.12.17-07.43.45:678][  2]LogPython: [w27] W27FIX FLOOR_MAT_EXPR [5] MaterialExpressionTextureSample props={'texture': '/Game/Art/AC_Concrete002/T_Concrete002_Rough.T_Concrete002_Rough', 'sampler_type': '<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>', 'desc': ''} inputs=[{'index': 0, 'str': "<Object '/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground:MaterialExpressionTextureCoordinate_0' (0x000000002E325400) Class 'MaterialExpressionTextureCoordinate'>", 'output_index': None, 'input_name': None}]
+[2026.12.17-07.43.45:680][  2]LogPython: [w27] W27FIX FLOOR_MAT_TEX path=/Game/Art/AC_Concrete002/T_Concrete002_Normal loaded=True class=Texture2D size=1024x1024 srgb=False
+[2026.12.17-07.43.45:680][  2]LogPython: [w27] W27FIX FLOOR_MAT_TEX path=/Game/Art/AC_Concrete002/T_Concrete002_Normal loaded=True class=Texture2D size=1024x1024 srgb=False
+[2026.12.17-07.43.45:681][  2]LogPython: [w27] W27FIX FLOOR_MAT_TEX path=/Game/Art/AC_Concrete002/T_Concrete002_Color loaded=True class=Texture2D size=1024x1024 srgb=True
+[2026.12.17-07.43.45:681][  2]LogPython: [w27] W27FIX FLOOR_MAT_TEX path=/Game/Art/AC_Concrete002/T_Concrete002_Color loaded=True class=Texture2D size=1024x1024 srgb=True
+[2026.12.17-07.43.45:682][  2]LogPython: [w27] W27FIX FLOOR_MAT_TEX path=/Game/Art/AC_Concrete002/T_Concrete002_Rough loaded=True class=Texture2D size=1024x1024 srgb=False
+[2026.12.17-07.43.45:682][  2]LogPython: [w27] W27FIX FLOOR_MAT_TEX path=/Game/Art/AC_Concrete002/T_Concrete002_Rough loaded=True class=Texture2D size=1024x1024 srgb=False
+[2026.12.17-07.43.45:684][  2]LogPython: [w27] W27FIX FLOOR_ACTOR name=StaticMeshActor_10 loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'roll': -90.0, 'pitch': 0.0, 'yaw': 0.0} comp={'mobility': '<ComponentMobility.STATIC: 0>', 'cast_shadow': True, 'visible': True, 'affect_distance_field_lighting': True, 'override_materials': ['/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground'], 'static_mesh': '/Game/Art/Factory/SM_FactoryFloor_v2.SM_FactoryFloor_v2', 'lightmap_type': '<LightmapType.DEFAULT: 0>', 'override_light_map_resolution_error': "StaticMeshComponent: Failed to find property 'override_light_map_resolution' for attribute 'override_light_map_resolution' on 'StaticMeshComponent'"}
+[2026.12.17-07.43.45:684][  2]LogPython: [w27] W27FIX FLOOR_ACTOR name=StaticMeshActor_10 loc={'x': 0.0, 'y': 0.0, 'z': 0.0} rot={'roll': -90.0, 'pitch': 0.0, 'yaw': 0.0} comp={'mobility': '<ComponentMobility.STATIC: 0>', 'cast_shadow': True, 'visible': True, 'affect_distance_field_lighting': True, 'override_materials': ['/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground'], 'static_mesh': '/Game/Art/Factory/SM_FactoryFloor_v2.SM_FactoryFloor_v2', 'lightmap_type': '<LightmapType.DEFAULT: 0>', 'override_light_map_resolution_error': "StaticMeshComponent: Failed to find property 'override_light_map_resolution' for attribute 'override_light_map_resolution' on 'StaticMeshComponent'"}
+[2026.12.17-07.43.45:685][  2]LogPython: [w27] W27FIX STEP factory_floor_diag OK errors=0
+[2026.12.17-07.43.45:685][  2]LogPython: [w27] W27FIX STEP factory_floor_diag OK errors=0
+[2026.12.17-07.43.45:686][  2]LogPython: [w27] W27FIX STEP home_threat BEGIN
+[2026.12.17-07.43.45:686][  2]LogPython: [w27] W27FIX STEP home_threat BEGIN
+[2026.12.17-07.43.45:919][  2]LogPython: [w27] W27FIX MAP L_HomeDawn identity_ok=True map_name_assert=L_HomeDawn load_form=EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_HomeDawn) way1=L_HomeDawn way2=L_HomeDawn way3_name=L_HomeDawn way3_path=L_HomeDawn
+[2026.12.17-07.43.45:919][  2]LogPython: [w27] W27FIX MAP L_HomeDawn identity_ok=True map_name_assert=L_HomeDawn load_form=EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_HomeDawn) way1=L_HomeDawn way2=L_HomeDawn way3_name=L_HomeDawn way3_path=L_HomeDawn
+[2026.12.17-07.43.45:921][  2]LogPython: [w27] W27FIX HOME_THREAT scanned=51 matched=1 touched=1
+[2026.12.17-07.43.45:921][  2]LogPython: [w27] W27FIX HOME_THREAT scanned=51 matched=1 touched=1
+[2026.12.17-07.43.45:921][  2]LogPython: [w27] W27FIX HOME_THREAT_ACTOR name=BP_Threat_C_0 label=BP_Threat_C_0 class=BP_Threat_C loc=(624.0,1197.0,348.0) rot=(roll=0.00,pitch=0.00,yaw=-50.80) scale=(1.000,1.000,1.000) delta_intent=0.0 mis_rotated=False
+[2026.12.17-07.43.45:921][  2]LogPython: [w27] W27FIX HOME_THREAT_ACTOR name=BP_Threat_C_0 label=BP_Threat_C_0 class=BP_Threat_C loc=(624.0,1197.0,348.0) rot=(roll=0.00,pitch=0.00,yaw=-50.80) scale=(1.000,1.000,1.000) delta_intent=0.0 mis_rotated=False
+[2026.12.17-07.43.46:059][  2]LogPython: [w27] W27FIX HOME_THREAT save saved=True route=LevelEditorSubsystem.save_current_level
+[2026.12.17-07.43.46:059][  2]LogPython: [w27] W27FIX HOME_THREAT save saved=True route=LevelEditorSubsystem.save_current_level
+[2026.12.17-07.43.46:060][  2]LogPython: [w27] W27FIX STEP home_threat OK errors=0
+[2026.12.17-07.43.46:060][  2]LogPython: [w27] W27FIX STEP home_threat OK errors=0
+[2026.12.17-07.43.46:068][  2]LogPython: [w27] W27FIX VERDICT PASS ok=1 errors=0 all_maps_identity_ok=True wrote_json=True json=E:\GNight\_staging\roadmap\w27\w27_fix_result.json
+[2026.12.17-07.43.46:068][  2]LogPython: [w27] W27FIX VERDICT PASS ok=1 errors=0 all_maps_identity_ok=True wrote_json=True json=E:\GNight\_staging\roadmap\w27\w27_fix_result.json
+[2026.12.17-07.43.46:069][  2]LogPython: [w27] W27FIX DONE ok=1 json=E:\GNight\_staging\roadmap\w27\w27_fix_result.json verdict=PASS errors=0
+[2026.12.17-07.43.46:069][  2]LogPython: [w27] W27FIX DONE ok=1 json=E:\GNight\_staging\roadmap\w27\w27_fix_result.json verdict=PASS errors=0
+W27FIX lines total = 98
+
+=== python / engine errors in the same log ===
+error-ish lines total = 0
+
+=== kill editor and prove alive=0 ===
+editor alive=0
+
+=== target file hashes AFTER ===
+E:\GNight\Content\GrandpaNight\Maps\L_ParkNight.umap  len=597245  mtime=2026-12-17T07:43:43.2910117Z  96162D55298212273F8548094EA804558F33B5E1C025C350C4D5DC4F867FFFFF  [CHANGED]
+E:\GNight\Content\GrandpaNight\Maps\L_FactoryNight.umap  len=449547  mtime=2026-12-17T07:43:45.6035990Z  699AB6488EA0675BAE6863A16D7117EF3C6415B85EA2A9894E50ADDD92C97CC0  [CHANGED]
+E:\GNight\Content\GrandpaNight\Maps\L_HomeDawn.umap  len=150917  mtime=2026-12-17T07:43:46.0218083Z  20B39B47F2AB09971956168FE132098A4A8046A88DDC971FC4C1E98E4183B342  [CHANGED]
+E:\GNight\Content\Art\PH_Props\SM_industrial_wall_lamp.uasset  len=186267  mtime=2026-12-17T07:43:43.5174565Z  3B54B42CC7AFBF8A178DB4470ECB6A63CF601D858D1EDA54AFCA4B7123DD0A35  [CHANGED]
+E:\GNight\Content\Art\PH_Industrial\SM_modular_factory_facade.uasset  len=3436027  mtime=2026-12-17T07:43:44.9796976Z  B7E8E55F3EF0D787F5E9F32151D13492DE8E695E28770828136998AF6F0A4766  [CHANGED]
+
+=== JSON result summary ===
+verdict=PASS ok=1 fix_version=w27-fix-1 pid=28204 rhi=nullrhi
+errors=0 all_maps_identity_ok=True
+map L_ParkNight all_ok=True map_name_assert=L_ParkNight load_form=already current -- not reloaded
+map L_FactoryNight all_ok=True map_name_assert=L_FactoryNight load_form=already current -- not reloaded
+map L_HomeDawn all_ok=True map_name_assert=L_HomeDawn load_form=EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_HomeDawn)
+step factory_floor_diag ok=True errors=0
+step factory_lights ok=True errors=0
+step home_threat ok=True errors=0
+step materials_nanite ok=True errors=0
+step park_rotators ok=True errors=0
+nanite /Game/Art/PH_Props/SM_industrial_wall_lamp: pre_enabled=True post_enabled=False action=disabled_nanite saved=True
+nanite /Game/Art/PH_Industrial/SM_modular_factory_facade: pre_enabled=True post_enabled=False action=disabled_nanite saved=True
+park: scanned=314 aaa_sm=251 touched=198 skipped=0 untouched=53 plan_mismatch=0 post_nonzero=1 save=True
+park: plan_nonzero_yaw_missing=AAA_Rock_02,AAA_Seat_02,AAA_Seat_04_25,AAA_Seat_06  saved_route=LevelEditorSubsystem.save_current_level
+factory_lights: matched=6 moved=4 props_set=7 save=True route=LevelEditorSubsystem.save_current_level
+home_threat: matched=1 touched=1 save=True route=LevelEditorSubsystem.save_current_level
+  threat BP_Threat_C_0 rot=@{pitch=0; roll=0; yaw=-50.8} delta=0 mis_rotated=False
+DONE: [2026.12.17-07.43.46:069][  2]LogPython: [w27] W27FIX DONE ok=1 json=E:\GNight\_staging\roadmap\w27\w27_fix_result.json verdict=PASS errors=0
+
+=== w27 content-fix RESULT ===
+done=True done_ok=True json_ok=True alive=0
+json : E:\GNight\_staging\roadmap\w27\w27_fix_result.json
+log  : E:\GNight\_staging\roadmap\w27\w27_fix_20261217-124358.log.copy
+WRAPPER_EXIT=0

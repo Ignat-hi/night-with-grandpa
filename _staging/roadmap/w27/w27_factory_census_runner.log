@@ -1,0 +1,62 @@
+=== w27 nullrhi probe preconditions ===
+marker check: OK ('W27CENSUS DONE' present in E:\GNight\_staging\roadmap\w27\w27_factory_census.py)
+script : E:\GNight\_staging\roadmap\w27\w27_factory_census.py
+log    : E:\GNight\_staging\roadmap\w27\w27_factory_census.log
+json   : E:\GNight\_staging\roadmap\w27\w27_factory_census.json
+
+=== kill any zombie editor (WARNING: this kills ANY live editor, incl. another lane's) ===
+no editor process is running
+PackageRestoreData: already disarmed
+
+=== launch (-nullrhi probe run) ===
+argv : "E:\GNight\NightWithGrandpa.uproject" -unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/w27_factory_census.py -nullrhi -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -abslog=E:\GNight\_staging\roadmap\w27\w27_factory_census.log
+editor pid = 1636
+t=0s up=True log_kb=0 last=[]
+t=5s up=True log_kb=336 last=[]
+t=10s up=True log_kb=389 last=[W27CENSUS DONE ok=1 json=E:\GNight\_staging\roadmap\w27\w27_factory_census.json verdict=PASS errors=0]
+=== poll finished done=True editor_exited=False ===
+log copy: E:\GNight\_staging\roadmap\w27\w27_factory_census.log.20261217-131517.copy  copied=True
+
+=== [w27] lines (from the COPY) ===
+[2026.12.17-08.15.08:511][  2]LogPython: [w27] CENSUS begin map=L_FactoryNight ts=20261217_131508 pid=1636
+[2026.12.17-08.15.08:802][  2]LogPython: [w27] MAP identity all_ok=True
+[2026.12.17-08.15.08:816][  2]LogPython: [w27] CENSUS actors=227 classes={"AudioVolume": 2, "BP_Threat_C": 1, "DirectionalLight": 2, "ExponentialHeightFog": 1, "NavMeshBoundsVolume": 1, "PlayerStart": 2, "PointLight": 11, "PostProcessVolume": 1, "RecastNavMesh": 1, "SkyAtmosphere": 1, "SkyLight": 1, "SpotLight": 6, "StaticMeshActor": 196, "TargetPoint": 1} sm_actors=196
+[2026.12.17-08.15.08:816][  2]LogPython: [w27] CENSUS big_xy=1 [SM_FactoryFloor]
+[2026.12.17-08.15.08:818][  2]LogPython: [w27] CENSUS covers_point=1 [SM_FactoryFloor]
+[2026.12.17-08.15.08:818][  2]LogPython: [w27] CENSUS floor_or_ground_named=1 [SM_FactoryFloor]
+[2026.12.17-08.15.08:819][  2]LogPython: [w27] CENSUS concrete002_users=19 [SM_FactoryFloor,SM_Wall_N,SM_Wall_S,SM_Wall_W,SM_Wall_E,SM_Machine_0,SM_Machine_1,SM_Machine_2,SM_Machine_3,SM_Machine_4,SM_Machine_5,SM_Shelf_NW,SM_Shelf_SE,Barrier_A,Barrier_B,Wall_S,Wall_N,Wall_W,Wall_E]
+[2026.12.17-08.15.08:819][  2]LogPython: [w27] CENSUS engine_material_users=35 [AAA_hanging_industrial_lamp_00,AAA_hanging_industrial_lamp_01,AAA_hanging_industrial_lamp_02,AAA_hanging_industrial_lamp_03,AAA_industrial_pipe_lamp_00,AAA_industrial_pipe_lamp_01,AAA_security_light_00,AAA_mounted_fluorescent_lights_00,AAA_mounted_fluorescent_lights_01,AAA_mounted_fluorescent_lights_02,AAA_mounted_fluorescent_lights_03,AAA_modular_electricity_poles_00,AAA_modular_electricity_poles_01,AAA_modular_electricity_poles_02,AAA_modular_fire_escape_00,AAA_security_camera_01_00,AAA_old_military_compressor_00,AAA_modular_chainlink_fence_00,AAA_modular_chainlink_fence_01,AAA_modular_chainlink_fence_02,AAA_modular_chainlink_fence_03,AAA_modular_chainlink_fence_04,AAA_modular_chainlink_fence_05,AAA_modular_chainlink_fence_06,AAA_modular_electric_cables_00,AAA_modular_electric_cables_01,AAA_exterior_aircon_unit_00,AAA_wooden_barrels_01_00,AAA_portable_welding_cart_00,AAA_portable_welding_cart_01,AAA_portable_generator_00,AAA_portable_generator_01,AAA_modular_industrial_pipes_01_00,AAA_modular_industrial_pipes_01_01,AAA_modular_industrial_pipes_01_02]
+[2026.12.17-08.15.08:821][  2]LogPython: [w27] CENSUS_ACTOR label=SM_FactoryFloor name=StaticMeshActor_10 class=StaticMeshActor mesh=/Game/Art/Factory/SM_FactoryFloor_v2.SM_FactoryFloor_v2 span=(12000,12000,6) aabb_z=(-1.1..4.5) loc={"x": 0.0, "y": 0.0, "z": 0.0} rot={"roll": -90.0, "pitch": 0.0, "yaw": 0.0} mats=/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground,/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground
+[2026.12.17-08.15.08:826][  2]LogPython: [w27] CENSUS_RAY (start3x3) x=1700 y=-2500 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:826][  2]LogPython: [w27] CENSUS_RAY (start3x3) x=1700 y=-2100 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:827][  2]LogPython: [w27] CENSUS_RAY (start3x3) x=1700 y=-1700 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:827][  2]LogPython: [w27] CENSUS_RAY (start3x3) x=2100 y=-2500 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:829][  2]LogPython: [w27] CENSUS_RAY (start3x3) x=2100 y=-2100 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:829][  2]LogPython: [w27] CENSUS_RAY (start3x3) x=2100 y=-1700 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:831][  2]LogPython: [w27] CENSUS_RAY (start3x3) x=2500 y=-2500 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:831][  2]LogPython: [w27] CENSUS_RAY (start3x3) x=2500 y=-2100 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:832][  2]LogPython: [w27] CENSUS_RAY (start3x3) x=2500 y=-1700 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:832][  2]LogPython: [w27] CENSUS_RAY (ring) x=600 y=-2100 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:834][  2]LogPython: [w27] CENSUS_RAY (ring) x=3600 y=-2100 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:834][  2]LogPython: [w27] CENSUS_RAY (ring) x=2100 y=-3600 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:836][  2]LogPython: [w27] CENSUS_RAY (ring) x=2100 y=-600 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:836][  2]LogPython: [w27] CENSUS_RAY (ring) x=4600 y=400 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:838][  2]LogPython: [w27] CENSUS_RAY (ring) x=-400 y=-4600 hit=True actor=None impact_z=None
+[2026.12.17-08.15.08:853][  2]LogPython: [w27] CENSUS VERDICT: PASS ok=1 errors=0 json=E:\GNight\_staging\roadmap\w27\w27_factory_census.json
+[2026.12.17-08.15.08:853][  2]LogPython: [w27] W27CENSUS DONE ok=1 json=E:\GNight\_staging\roadmap\w27\w27_factory_census.json verdict=PASS errors=0
+lines total = 26
+
+=== python / engine errors in the same log ===
+error-ish lines total = 0
+
+=== kill editor and prove alive=0 ===
+editor alive=0
+
+=== JSON summary ===
+verdict=PASS ok=1 pid=1636 errors=0
+DONE: [2026.12.17-08.15.08:853][  2]LogPython: [w27] W27CENSUS DONE ok=1 json=E:\GNight\_staging\roadmap\w27\w27_factory_census.json verdict=PASS errors=0
+
+=== w27 probe RESULT ===
+done=True done_ok=True json_ok=True alive=0
+json : E:\GNight\_staging\roadmap\w27\w27_factory_census.json
+log  : E:\GNight\_staging\roadmap\w27\w27_factory_census.log.20261217-131517.copy

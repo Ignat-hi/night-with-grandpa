@@ -1,0 +1,885 @@
+{
+  "all_maps_identity_ok": true,
+  "command_line": "-unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/verify/gap17_probe.py -nullrhi -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -abslog=E:\\GNight\\_staging\\roadmap\\w27\\verify\\gap17_verify.log",
+  "editor_pid": 17724,
+  "engine_version": "5.9.0-60738873+++UE5+Release-5.9",
+  "errors": [],
+  "factory_floor": {
+    "actor_source": "EditorActorSubsystem.get_all_level_actors",
+    "criteria": {
+      "below_slack_cm": 250.0,
+      "label_or_name_substrings": [
+        "floor",
+        "ground"
+      ],
+      "mesh_path_substrings": [
+        "floor",
+        "ground"
+      ],
+      "near_margin_cm": 500.0,
+      "xy_span_both_min_cm": 1000.0,
+      "z_span_max_cm": 100.0
+    },
+    "errors": [],
+    "floor_candidates": [
+      {
+        "actor_location": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "actor_rotation": {
+          "pitch": 0.0,
+          "roll": -90.0,
+          "yaw": 0.0
+        },
+        "actor_scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "bounds": {
+          "aabb_max": {
+            "x": 6000.0,
+            "y": 6000.0,
+            "z": 4.48
+          },
+          "aabb_min": {
+            "x": -6000.0,
+            "y": -6000.0,
+            "z": -1.082
+          },
+          "extent": {
+            "x": 6000.0,
+            "y": 6000.0,
+            "z": 2.781
+          },
+          "origin": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.699
+          },
+          "span_x": 12000.0,
+          "span_y": 12000.0,
+          "span_z": 5.562
+        },
+        "class": "StaticMeshActor",
+        "class_path": "/Script/Engine.StaticMeshActor",
+        "component_class": "StaticMeshComponent",
+        "component_mobility": "<ComponentMobility.STATIC: 0>",
+        "component_name": "StaticMeshComponent0",
+        "effective_materials": [
+          {
+            "is_empty_or_null": false,
+            "is_engine_material": false,
+            "material_package_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+            "material_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground",
+            "slot_index": 0,
+            "source": "component_override"
+          }
+        ],
+        "label": "SM_FactoryFloor",
+        "mesh_asset_path": "/Game/Art/Factory/SM_FactoryFloor_v2",
+        "mesh_materials": [
+          {
+            "material_package_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+            "material_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground",
+            "slot_index": 0,
+            "slot_name": "defaultMat"
+          }
+        ],
+        "mesh_name": "SM_FactoryFloor_v2",
+        "mesh_object_path": "/Game/Art/Factory/SM_FactoryFloor_v2.SM_FactoryFloor_v2",
+        "name": "StaticMeshActor_10",
+        "near_below_playerstart": true,
+        "override_materials": [
+          {
+            "is_null": false,
+            "material_package_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+            "material_path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground",
+            "slot_index": 0
+          }
+        ],
+        "playerstart_proximity": [
+          {
+            "below_or_at": true,
+            "near_xy": true,
+            "player_xyz": [
+              2100.0,
+              -2100.0,
+              200.0
+            ],
+            "playerstart": "PS_Ignat"
+          },
+          {
+            "below_or_at": true,
+            "near_xy": true,
+            "player_xyz": [
+              5600.0,
+              -5600.0,
+              200.0
+            ],
+            "playerstart": "PS_Ignat_Factory"
+          }
+        ],
+        "reasons": [
+          "mesh_path_floor_ground",
+          "label_or_name_floor_ground",
+          "wide_thin_xy_bounds_near_below_playerstart"
+        ],
+        "wide_thin": true
+      }
+    ],
+    "map": "L_FactoryNight",
+    "map_identity_ok": true,
+    "ok": true,
+    "playerstarts": [
+      {
+        "class": "PlayerStart",
+        "class_path": "/Script/Engine.PlayerStart",
+        "label": "PS_Ignat",
+        "location": {
+          "x": 2100.0,
+          "y": -2100.0,
+          "z": 200.0
+        },
+        "name": "PlayerStart_0",
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "class": "PlayerStart",
+        "class_path": "/Script/Engine.PlayerStart",
+        "label": "PS_Ignat_Factory",
+        "location": {
+          "x": 5600.0,
+          "y": -5600.0,
+          "z": 200.0
+        },
+        "name": "PlayerStart_1",
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        }
+      }
+    ],
+    "scanned_actors": 227,
+    "static_mesh_actors": 196,
+    "wide_thin_near_below_count": 1
+  },
+  "factory_lights": {
+    "actor_source": "EditorActorSubsystem.get_all_level_actors",
+    "errors": [],
+    "expected_labels": [
+      "AAA_Task_00",
+      "AAA_Task_01",
+      "AAA_Task_02",
+      "AAA_Task_03",
+      "AAA_Task_04",
+      "AAA_Task_05"
+    ],
+    "lights": [
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_00",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000EC0E5CB8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": 0.0,
+          "y": -4600.0,
+          "z": 1502.808
+        },
+        "name": "SpotLight_0",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_01",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000EC0E52B8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": -2600.0,
+          "y": -2600.0,
+          "z": 1502.808
+        },
+        "name": "SpotLight_1",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_02",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000EC0E48B8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": 1400.0,
+          "y": -1400.0,
+          "z": 1502.808
+        },
+        "name": "SpotLight_2",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_03",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000EC0E3EB8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": -2600.0,
+          "y": 2600.0,
+          "z": 1502.808
+        },
+        "name": "SpotLight_3",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_04",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000EC0E34B8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": 1400.0,
+          "y": 1200.0,
+          "z": 1502.808
+        },
+        "name": "SpotLight_4",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      {
+        "class": "SpotLight",
+        "class_path": "/Script/Engine.SpotLight",
+        "label": "AAA_Task_05",
+        "light_components": [
+          {
+            "component_class": "SpotLightComponent",
+            "component_name": "LightComponent0",
+            "properties": {
+              "attenuation_radius": 1400.0,
+              "cast_shadows": true,
+              "inner_cone_angle": 22.0,
+              "intensity": 900.0,
+              "light_color": {
+                "a": 255.0,
+                "b": 255.0,
+                "g": 255.0,
+                "r": 255.0,
+                "str": "<Struct 'Color' (0x00000000EC0E2AB8) {b: 255, g: 255, r: 255, a: 255}>"
+              },
+              "mobility": "<ComponentMobility.STATIONARY: 1>",
+              "outer_cone_angle": 46.0,
+              "temperature": 2400.0,
+              "use_temperature": true
+            },
+            "read_errors": []
+          }
+        ],
+        "location": {
+          "x": 2600.0,
+          "y": 2600.0,
+          "z": 1502.808
+        },
+        "name": "SpotLight_5",
+        "rotation": {
+          "pitch": -62.0,
+          "roll": -0.0,
+          "yaw": 18.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      }
+    ],
+    "map": "L_FactoryNight",
+    "map_identity_ok": true,
+    "matched_labels": [
+      "AAA_Task_00",
+      "AAA_Task_01",
+      "AAA_Task_02",
+      "AAA_Task_03",
+      "AAA_Task_04",
+      "AAA_Task_05"
+    ],
+    "missing_expected_labels": [],
+    "ok": true,
+    "scanned_actors": 227
+  },
+  "finished_utc": "2026-12-17T07:46:29Z",
+  "home_threat": {
+    "actor_source": "EditorActorSubsystem.get_all_level_actors",
+    "errors": [],
+    "intent_stage_yaw_deg": -50.8,
+    "map": "L_HomeDawn",
+    "map_identity_ok": true,
+    "matched_count": 1,
+    "ok": true,
+    "scanned_actors": 51,
+    "stage_mark": [
+      624.0,
+      1197.0,
+      348.2
+    ],
+    "stage_yaw_tol_deg": 10.0,
+    "threat_actors": [
+      {
+        "class": "BP_Threat_C",
+        "class_path": "/Game/GN_Character/BP_Threat.BP_Threat_C",
+        "label": "BP_Threat_C_0",
+        "location": {
+          "x": 624.0,
+          "y": 1197.0,
+          "z": 348.0
+        },
+        "mis_rotated": false,
+        "name": "BP_Threat_C_0",
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": -50.8
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "yaw_delta_vs_intent_stage_deg": 0.0,
+        "yaw_delta_vs_w6_pawn_facing_deg": 33.753
+      }
+    ],
+    "w6_anchor": [
+      624.0,
+      1197.0
+    ],
+    "w6_pawn": [
+      700.0,
+      400.0
+    ],
+    "w6_pawn_facing_yaw_deg": -84.553
+  },
+  "maps": {
+    "L_FactoryNight": {
+      "all_ok": true,
+      "asset_path": "/Game/GrandpaNight/Maps/L_FactoryNight",
+      "checked_utc": "2026-12-17T07:46:28Z",
+      "checks": {
+        "load_return_path": null,
+        "way1_get_current_level": true,
+        "way2_get_current_level_name": true,
+        "way3_world_name": true,
+        "way3_world_path": true
+      },
+      "expected": "L_FactoryNight",
+      "load_form": "already current -- not reloaded",
+      "load_returned_path": null,
+      "map_before": "L_FactoryNight",
+      "map_name_assert": "L_FactoryNight",
+      "reloaded": false,
+      "way1_current_level_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight:PersistentLevel",
+      "way1_short": "L_FactoryNight",
+      "way2_get_current_level_name": "L_FactoryNight",
+      "way2_short": "L_FactoryNight",
+      "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way2 GameplayStatics.get_current_level_name is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+      "way2b_world_get_map_name": null,
+      "way2b_world_has_get_map_name": false,
+      "way3_world_name": "L_FactoryNight",
+      "way3_world_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+      "way3_world_path_short": "L_FactoryNight"
+    },
+    "L_HomeDawn": {
+      "all_ok": true,
+      "asset_path": "/Game/GrandpaNight/Maps/L_HomeDawn",
+      "checked_utc": "2026-12-17T07:46:28Z",
+      "checks": {
+        "load_return_path": true,
+        "way1_get_current_level": true,
+        "way2_get_current_level_name": true,
+        "way3_world_name": true,
+        "way3_world_path": true
+      },
+      "expected": "L_HomeDawn",
+      "load_form": "EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_HomeDawn)",
+      "load_returned_path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn",
+      "map_before": "L_FactoryNight",
+      "map_name_assert": "L_HomeDawn",
+      "reloaded": true,
+      "way1_current_level_path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel",
+      "way1_short": "L_HomeDawn",
+      "way2_get_current_level_name": "L_HomeDawn",
+      "way2_short": "L_HomeDawn",
+      "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way2 GameplayStatics.get_current_level_name is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+      "way2b_world_get_map_name": null,
+      "way2b_world_has_get_map_name": false,
+      "way3_world_name": "L_HomeDawn",
+      "way3_world_path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn",
+      "way3_world_path_short": "L_HomeDawn"
+    },
+    "L_ParkNight": {
+      "all_ok": true,
+      "asset_path": "/Game/GrandpaNight/Maps/L_ParkNight",
+      "checked_utc": "2026-12-17T07:46:28Z",
+      "checks": {
+        "load_return_path": null,
+        "way1_get_current_level": true,
+        "way2_get_current_level_name": true,
+        "way3_world_name": true,
+        "way3_world_path": true
+      },
+      "expected": "L_ParkNight",
+      "load_form": "already current -- not reloaded",
+      "load_returned_path": null,
+      "map_before": "L_ParkNight",
+      "map_name_assert": "L_ParkNight",
+      "reloaded": false,
+      "way1_current_level_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+      "way1_short": "L_ParkNight",
+      "way2_get_current_level_name": "L_ParkNight",
+      "way2_short": "L_ParkNight",
+      "way2b_note": "not exposed: UWorld::GetMapName is not a UFUNCTION in UE 5.9 (World.h:3014); way2 GameplayStatics.get_current_level_name is the documented wrapper (GameplayStatics.cpp:1014-1026)",
+      "way2b_world_get_map_name": null,
+      "way2b_world_has_get_map_name": false,
+      "way3_world_name": "L_ParkNight",
+      "way3_world_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+      "way3_world_path_short": "L_ParkNight"
+    }
+  },
+  "materials_nanite": {
+    "errors": [],
+    "material": {
+      "asset_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime",
+      "blend_mode": "<BlendMode.BLEND_TRANSLUCENT: 2>",
+      "blend_mode_int": 2,
+      "blend_mode_name": "BLEND_TRANSLUCENT",
+      "class": "Material",
+      "load_route": "EditorAssetLibrary.load_asset",
+      "object_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+      "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+      "shading_model_int": 1,
+      "shading_model_name": "MSM_DEFAULT_LIT",
+      "two_sided": false
+    },
+    "meshes": [
+      {
+        "asset_path": "/Game/Art/PH_Props/SM_industrial_wall_lamp",
+        "grime_slot_indices": [
+          1
+        ],
+        "load_route": "EditorAssetLibrary.load_asset",
+        "materials": [
+          {
+            "material_package_path": "/Game/Art/AC_MetalPlates006/M_MetalPlates006",
+            "material_path": "/Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006",
+            "slot_index": 0,
+            "slot_name": "industrial_wall_lamp"
+          },
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime",
+            "material_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+            "slot_index": 1,
+            "slot_name": "industrial_wall_lamp_glass"
+          }
+        ],
+        "nanite": {
+          "enabled": false,
+          "fields": {
+            "bone_weight_precision": -1,
+            "displacement_uv_channel": 0,
+            "enabled": false,
+            "explicit_tangents": false,
+            "fallback_percent_triangles": 1.0,
+            "fallback_relative_error": 1.0,
+            "fallback_target": "<NaniteFallbackTarget.AUTO: 0>",
+            "generate_fallback": "<NaniteGenerateFallback.PLATFORM_DEFAULT: 0>",
+            "keep_percent_triangles": 1.0,
+            "lerp_uvs": true,
+            "max_edge_length_factor": 0.0,
+            "normal_precision": -1,
+            "num_rays": 64,
+            "position_precision": -2147483648,
+            "ray_back_up": 0.0,
+            "separable": false,
+            "shape_preservation": "<NaniteShapePreservation.NONE: 0>",
+            "tangent_precision": -1,
+            "target_minimum_residency_in_kb": 0,
+            "trim_relative_error": 0.0,
+            "voxel_level": 0,
+            "voxel_ndf": true,
+            "voxel_opacity": false
+          },
+          "fields_missing": [],
+          "route": "StaticMeshEditorSubsystem.get_nanite_settings",
+          "route_attempts": [
+            "subsystem: ok"
+          ]
+        },
+        "num_slots": 2,
+        "object_path": "/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp"
+      },
+      {
+        "asset_path": "/Game/Art/PH_Industrial/SM_modular_factory_facade",
+        "grime_slot_indices": [
+          3
+        ],
+        "load_route": "EditorAssetLibrary.load_asset",
+        "materials": [
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Tower_Concrete",
+            "material_path": "/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete",
+            "slot_index": 0,
+            "slot_name": "modular_factory_facade_trim_01"
+          },
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Home_Metal",
+            "material_path": "/Game/Art/LevelMats/M_Home_Metal.M_Home_Metal",
+            "slot_index": 1,
+            "slot_name": "modular_factory_facade_windows"
+          },
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Home_Well",
+            "material_path": "/Game/Art/LevelMats/M_Home_Well.M_Home_Well",
+            "slot_index": 2,
+            "slot_name": "modular_factory_facade_brick"
+          },
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime",
+            "material_path": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+            "slot_index": 3,
+            "slot_name": "modular_factory_facade_windows_glass"
+          },
+          {
+            "material_package_path": "/Game/Art/AC_MetalPlates006/M_MetalPlates006",
+            "material_path": "/Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006",
+            "slot_index": 4,
+            "slot_name": "modular_factory_facade_garage"
+          },
+          {
+            "material_package_path": "/Game/Art/LevelMats/M_Home_Well",
+            "material_path": "/Game/Art/LevelMats/M_Home_Well.M_Home_Well",
+            "slot_index": 5,
+            "slot_name": "modular_factory_facade_brick_doors"
+          }
+        ],
+        "nanite": {
+          "enabled": false,
+          "fields": {
+            "bone_weight_precision": -1,
+            "displacement_uv_channel": 0,
+            "enabled": false,
+            "explicit_tangents": false,
+            "fallback_percent_triangles": 1.0,
+            "fallback_relative_error": 1.0,
+            "fallback_target": "<NaniteFallbackTarget.AUTO: 0>",
+            "generate_fallback": "<NaniteGenerateFallback.PLATFORM_DEFAULT: 0>",
+            "keep_percent_triangles": 1.0,
+            "lerp_uvs": true,
+            "max_edge_length_factor": 0.0,
+            "normal_precision": -1,
+            "num_rays": 64,
+            "position_precision": -2147483648,
+            "ray_back_up": 0.0,
+            "separable": false,
+            "shape_preservation": "<NaniteShapePreservation.NONE: 0>",
+            "tangent_precision": -1,
+            "target_minimum_residency_in_kb": 0,
+            "trim_relative_error": 0.0,
+            "voxel_level": 0,
+            "voxel_ndf": true,
+            "voxel_opacity": false
+          },
+          "fields_missing": [],
+          "route": "StaticMeshEditorSubsystem.get_nanite_settings",
+          "route_attempts": [
+            "subsystem: ok"
+          ]
+        },
+        "num_slots": 6,
+        "object_path": "/Game/Art/PH_Industrial/SM_modular_factory_facade.SM_modular_factory_facade"
+      }
+    ],
+    "ok": true
+  },
+  "meta_errors": [],
+  "ok": 1,
+  "out_json": "E:\\GNight\\_staging\\roadmap\\w27\\verify\\gap17_probe_result.json",
+  "park_rotators": {
+    "actor_source": "EditorActorSubsystem.get_all_level_actors",
+    "errors": [],
+    "map": "L_ParkNight",
+    "map_identity_ok": true,
+    "nonzero_actors": [
+      {
+        "class": "DirectionalLight",
+        "label": "Moonlight",
+        "name": "DirectionalLight_0",
+        "pitch_nonzero": true,
+        "roll_nonzero": false,
+        "rotation": {
+          "pitch": -50.0,
+          "roll": -0.0,
+          "yaw": 30.0
+        }
+      }
+    ],
+    "nonzero_pitch_or_roll_count": 1,
+    "ok": true,
+    "pitch_nonzero_count": 1,
+    "playerstart_0": {
+      "class": "PlayerStart",
+      "class_path": "/Script/Engine.PlayerStart",
+      "label": "PS_Ignat",
+      "location": {
+        "x": 0.0,
+        "y": -1000.0,
+        "z": 103.1
+      },
+      "name": "PlayerStart_0",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": -0.0,
+        "yaw": 90.0
+      }
+    },
+    "playerstart_1": {
+      "class": "PlayerStart",
+      "class_path": "/Script/Engine.PlayerStart",
+      "label": "PlayerStart_PIEGate",
+      "location": {
+        "x": -2500.0,
+        "y": 4400.0,
+        "z": 124.0
+      },
+      "name": "PlayerStart_1",
+      "rotation": {
+        "pitch": 0.0,
+        "roll": -0.0,
+        "yaw": 180.0
+      }
+    },
+    "playerstarts": [
+      {
+        "class": "PlayerStart",
+        "class_path": "/Script/Engine.PlayerStart",
+        "label": "PS_Ignat",
+        "location": {
+          "x": 0.0,
+          "y": -1000.0,
+          "z": 103.1
+        },
+        "name": "PlayerStart_0",
+        "rotation": {
+          "pitch": 0.0,
+          "roll": -0.0,
+          "yaw": 90.0
+        }
+      },
+      {
+        "class": "PlayerStart",
+        "class_path": "/Script/Engine.PlayerStart",
+        "label": "PlayerStart_PIEGate",
+        "location": {
+          "x": -2500.0,
+          "y": 4400.0,
+          "z": 124.0
+        },
+        "name": "PlayerStart_1",
+        "rotation": {
+          "pitch": 0.0,
+          "roll": -0.0,
+          "yaw": 180.0
+        }
+      }
+    ],
+    "roll_nonzero_count": 0,
+    "rot_eps_deg": 0.01,
+    "scanned": 314
+  },
+  "probe_version": "w26-gap17-1",
+  "rhi_mode": "nullrhi",
+  "started_utc": "2026-12-17T07:46:28Z",
+  "steps": {
+    "factory_floor": {
+      "error_count": 0,
+      "ok": true
+    },
+    "factory_lights": {
+      "error_count": 0,
+      "ok": true
+    },
+    "home_threat": {
+      "error_count": 0,
+      "ok": true
+    },
+    "materials_nanite": {
+      "error_count": 0,
+      "ok": true
+    },
+    "park_rotators": {
+      "error_count": 0,
+      "ok": true
+    }
+  },
+  "verdict": "PASS"
+}

@@ -1,0 +1,108 @@
+{
+  "assets": {
+    "PreviewShadowIndicator": {
+      "class": "Texture2D",
+      "describe": {
+        "address_x": "<TextureAddress.TA_WRAP: 0>",
+        "address_y": "<TextureAddress.TA_WRAP: 0>",
+        "blueprint_get_size_x": 512,
+        "blueprint_get_size_y": 512,
+        "compression_quality": "<TextureCompressionQuality.TCQ_DEFAULT: 0>",
+        "compression_settings": "<TextureCompressionSettings.TC_GRAYSCALE: 3>",
+        "filter": "<TextureFilter.TF_DEFAULT: 3>",
+        "import_json": null,
+        "import_md5": null,
+        "import_source": "C:/Users/Daniel.Wright/Desktop/TestContent/Untitled.png",
+        "lod_bias": 0,
+        "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+        "max_texture_size": 0,
+        "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+        "never_stream": false,
+        "source_color_settings_id": "ERR:Texture2D: Failed to find property 'source_color_settings_id' for attribute 'source_color_settings_id' on 'Texture2D'",
+        "srgb": true,
+        "virtual_texture_streaming": false
+      },
+      "export": {
+        "err": null,
+        "exists": true,
+        "export_ok": true,
+        "out": "E:\\GNight\\_staging\\roadmap\\w27\\w27_texprobe_PreviewShadowIndicator.png",
+        "size": 7276
+      },
+      "loaded": true,
+      "path": "/Engine/EditorMaterials/PreviewShadowIndicator"
+    },
+    "T_Concrete002_Color": {
+      "class": "Texture2D",
+      "describe": {
+        "address_x": "<TextureAddress.TA_WRAP: 0>",
+        "address_y": "<TextureAddress.TA_WRAP: 0>",
+        "blueprint_get_size_x": 1024,
+        "blueprint_get_size_y": 1024,
+        "compression_quality": "<TextureCompressionQuality.TCQ_DEFAULT: 0>",
+        "compression_settings": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+        "filter": "<TextureFilter.TF_DEFAULT: 3>",
+        "import_json": null,
+        "import_md5": null,
+        "import_source": "E:/GNight/_staging/acg/Concrete002_1K-JPG_pot/Concrete002_1K-JPG_Color.png",
+        "lod_bias": 0,
+        "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+        "max_texture_size": 0,
+        "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+        "never_stream": false,
+        "source_color_settings_id": "ERR:Texture2D: Failed to find property 'source_color_settings_id' for attribute 'source_color_settings_id' on 'Texture2D'",
+        "srgb": true,
+        "virtual_texture_streaming": false
+      },
+      "export": {
+        "err": null,
+        "exists": true,
+        "export_ok": true,
+        "out": "E:\\GNight\\_staging\\roadmap\\w27\\w27_texprobe_T_Concrete002_Color.png",
+        "size": 1496835
+      },
+      "loaded": true,
+      "path": "/Game/Art/AC_Concrete002/T_Concrete002_Color"
+    },
+    "T_Concrete002_Rough": {
+      "class": "Texture2D",
+      "describe": {
+        "address_x": "<TextureAddress.TA_WRAP: 0>",
+        "address_y": "<TextureAddress.TA_WRAP: 0>",
+        "blueprint_get_size_x": 1024,
+        "blueprint_get_size_y": 1024,
+        "compression_quality": "<TextureCompressionQuality.TCQ_DEFAULT: 0>",
+        "compression_settings": "<TextureCompressionSettings.TC_MASKS: 2>",
+        "filter": "<TextureFilter.TF_DEFAULT: 3>",
+        "import_json": null,
+        "import_md5": null,
+        "import_source": "E:/GNight/_staging/acg/Concrete002_1K-JPG_pot/Concrete002_1K-JPG_Roughness.png",
+        "lod_bias": 0,
+        "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+        "max_texture_size": 0,
+        "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+        "never_stream": false,
+        "source_color_settings_id": "ERR:Texture2D: Failed to find property 'source_color_settings_id' for attribute 'source_color_settings_id' on 'Texture2D'",
+        "srgb": false,
+        "virtual_texture_streaming": false
+      },
+      "export": {
+        "err": null,
+        "exists": true,
+        "export_ok": true,
+        "out": "E:\\GNight\\_staging\\roadmap\\w27\\w27_texprobe_T_Concrete002_Rough.png",
+        "size": 951458
+      },
+      "loaded": true,
+      "path": "/Game/Art/AC_Concrete002/T_Concrete002_Rough"
+    }
+  },
+  "editor_pid": 22040,
+  "engine_version": "5.9.0-60738873+++UE5+Release-5.9",
+  "errors": [],
+  "finished_utc": "2026-12-17T10:21:38Z",
+  "ok": 1,
+  "probe_version": "w27-texprobe-1",
+  "started_utc": "2026-12-17T10:21:37Z",
+  "verdict": "PASS"
+}

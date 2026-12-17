@@ -1,0 +1,219 @@
+{
+ "ts": "20261217_132050",
+ "map": "L_ParkNight",
+ "reason": "complete",
+ "verdict": "PASS",
+ "ok": true,
+ "frames_saved": 4,
+ "frames_total": 4,
+ "map_asserts": {
+  "1_get_current_level_name": "L_ParkNight",
+  "2_editor_world_name": "L_ParkNight",
+  "2b_editor_world_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+  "3_load_map_return_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+  "all_ok": true
+ },
+ "probe": {
+  "AutomationLibrary": true,
+  "take_high_res_screenshot": true,
+  "register_slate_post_tick_callback": true,
+  "EditorPythonScripting": true,
+  "UnrealEditorSubsystem": true,
+  "set_level_viewport_camera_info": true,
+  "get_level_viewport_camera_info": true,
+  "all_required": true
+ },
+ "editor_pid": 16320,
+ "engine_version": "5.9.0-60738873+++UE5+Release-5.9",
+ "command_line": "-unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/w27_capture.py -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -ResX=1280 -ResY=720 -windowed -abslog=E:\\GNight\\_staging\\roadmap\\w27\\capture_run_L_ParkNight.log",
+ "rhi_mode": "rhi",
+ "shot_w": 1600,
+ "shot_h": 900,
+ "settle_requests": 6,
+ "settle_spacing_s": 0.4,
+ "stations": [
+  {
+   "slug": "playerstart",
+   "loc": {
+    "x": 0.0,
+    "y": -1000.0,
+    "z": 243.1
+   },
+   "rot": {
+    "pitch": 0.0,
+    "yaw": 90.0,
+    "roll": 0.0
+   },
+   "basis": "PlayerStart_0 PS_Ignat (0,-1000,103.1) + eye 140, yaw 90 -- same camera as the w19 AFTER frame",
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "camera_readback": {
+    "loc": {
+     "x": 0.0,
+     "y": -1000.0,
+     "z": 243.1
+    },
+    "rot": {
+     "pitch": 0.0,
+     "yaw": 90.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797495659.763783,
+   "requests": [
+    "w27cap_L_ParkNight_20261217_132050_playerstart_f0",
+    "w27cap_L_ParkNight_20261217_132050_playerstart_f1",
+    "w27cap_L_ParkNight_20261217_132050_playerstart_f2",
+    "w27cap_L_ParkNight_20261217_132050_playerstart_f3",
+    "w27cap_L_ParkNight_20261217_132050_playerstart_f4",
+    "w27cap_L_ParkNight_20261217_132050_playerstart_f5"
+   ],
+   "last_req_t": 1797495659.7750056,
+   "give_up_at": 1797495679.7750056,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_ParkNight_playerstart.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27cap_L_ParkNight_20261217_132050_playerstart_f3.png"
+  },
+  {
+   "slug": "carousel_near",
+   "loc": {
+    "x": 700.0,
+    "y": -700.0,
+    "z": 230.0
+   },
+   "rot": {
+    "pitch": -4.0,
+    "yaw": 135.0,
+    "roll": 0.0
+   },
+   "basis": "w23 station: SE quarter, 990 cm from the gazebo/carousel at the origin",
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "camera_readback": {
+    "loc": {
+     "x": 700.0,
+     "y": -700.0,
+     "z": 230.0
+    },
+    "rot": {
+     "pitch": -4.0,
+     "yaw": 135.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797495662.3559835,
+   "requests": [
+    "w27cap_L_ParkNight_20261217_132050_carousel_near_f0",
+    "w27cap_L_ParkNight_20261217_132050_carousel_near_f1",
+    "w27cap_L_ParkNight_20261217_132050_carousel_near_f2",
+    "w27cap_L_ParkNight_20261217_132050_carousel_near_f3",
+    "w27cap_L_ParkNight_20261217_132050_carousel_near_f4",
+    "w27cap_L_ParkNight_20261217_132050_carousel_near_f5"
+   ],
+   "last_req_t": 1797495662.373364,
+   "give_up_at": 1797495682.373364,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_ParkNight_carousel_near.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27cap_L_ParkNight_20261217_132050_carousel_near_f3.png"
+  },
+  {
+   "slug": "plaza_diag",
+   "loc": {
+    "x": -1500.0,
+    "y": 1200.0,
+    "z": 220.0
+   },
+   "rot": {
+    "pitch": -2.0,
+    "yaw": -45.0,
+    "roll": 0.0
+   },
+   "basis": "w23 station: NW corner, diagonal across the walled park",
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "camera_readback": {
+    "loc": {
+     "x": -1500.0,
+     "y": 1200.0,
+     "z": 220.0
+    },
+    "rot": {
+     "pitch": -2.0,
+     "yaw": -45.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797495664.9194334,
+   "requests": [
+    "w27cap_L_ParkNight_20261217_132050_plaza_diag_f0",
+    "w27cap_L_ParkNight_20261217_132050_plaza_diag_f1",
+    "w27cap_L_ParkNight_20261217_132050_plaza_diag_f2",
+    "w27cap_L_ParkNight_20261217_132050_plaza_diag_f3",
+    "w27cap_L_ParkNight_20261217_132050_plaza_diag_f4",
+    "w27cap_L_ParkNight_20261217_132050_plaza_diag_f5"
+   ],
+   "last_req_t": 1797495664.9424806,
+   "give_up_at": 1797495684.9424806,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_ParkNight_plaza_diag.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27cap_L_ParkNight_20261217_132050_plaza_diag_f3.png"
+  },
+  {
+   "slug": "gate_south",
+   "loc": {
+    "x": 300.0,
+    "y": -400.0,
+    "z": 200.0
+   },
+   "rot": {
+    "pitch": -5.0,
+    "yaw": -116.5,
+    "roll": 0.0
+   },
+   "basis": "w23 station: aimed at ParkGate (-147.5,-1297.5) across the south wall",
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "camera_readback": {
+    "loc": {
+     "x": 300.0,
+     "y": -400.0,
+     "z": 200.0
+    },
+    "rot": {
+     "pitch": -5.0,
+     "yaw": -116.5,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797495667.5305777,
+   "requests": [
+    "w27cap_L_ParkNight_20261217_132050_gate_south_f0",
+    "w27cap_L_ParkNight_20261217_132050_gate_south_f1",
+    "w27cap_L_ParkNight_20261217_132050_gate_south_f2",
+    "w27cap_L_ParkNight_20261217_132050_gate_south_f3",
+    "w27cap_L_ParkNight_20261217_132050_gate_south_f4",
+    "w27cap_L_ParkNight_20261217_132050_gate_south_f5"
+   ],
+   "last_req_t": 1797495667.5612342,
+   "give_up_at": 1797495687.5612342,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_ParkNight_gate_south.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27cap_L_ParkNight_20261217_132050_gate_south_f3.png"
+  }
+ ],
+ "shots": [
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_ParkNight_playerstart.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_ParkNight_carousel_near.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_ParkNight_plaza_diag.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_ParkNight_gate_south.png"
+ ],
+ "elapsed_s": 16.76
+}

@@ -1,0 +1,84 @@
+{
+ "ts": "20261217_160352",
+ "map": "L_HomeDawn",
+ "reason": "complete",
+ "verdict": "PASS",
+ "ok": true,
+ "frames_saved": 1,
+ "frames_total": 1,
+ "map_asserts": {
+  "1_get_current_level_name": "L_HomeDawn",
+  "2_editor_world_name": "L_HomeDawn",
+  "2b_editor_world_path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn",
+  "3_load_map_return_path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn",
+  "all_ok": true
+ },
+ "probe": {
+  "AutomationLibrary": true,
+  "take_high_res_screenshot": true,
+  "register_slate_post_tick_callback": true,
+  "EditorPythonScripting": true,
+  "UnrealEditorSubsystem": true,
+  "set_level_viewport_camera_info": true,
+  "get_level_viewport_camera_info": true,
+  "all_required": true
+ },
+ "editor_pid": 22648,
+ "engine_version": "5.9.0-60738873+++UE5+Release-5.9",
+ "command_line": "-unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/w27_capture.py -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -ResX=1280 -ResY=720 -windowed -abslog=E:\\GNight\\_staging\\roadmap\\w27\\capture_run_L_HomeDawn.log",
+ "rhi_mode": "rhi",
+ "shot_w": 1600,
+ "shot_h": 900,
+ "settle_requests": 6,
+ "settle_spacing_s": 0.4,
+ "stations": [
+  {
+   "slug": "playerstart",
+   "loc": {
+    "x": 700.0,
+    "y": 400.0,
+    "z": 482.0
+   },
+   "rot": {
+    "pitch": 0.0,
+    "yaw": -142.1,
+    "roll": 0.0
+   },
+   "basis": "PlayerStart_0 PlayerStart_Home (700,400,342) + eye 140, yaw -142.1 -- same camera as the w19/w25 AFTER frame",
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "camera_readback": {
+    "loc": {
+     "x": 700.0,
+     "y": 400.0,
+     "z": 482.0
+    },
+    "rot": {
+     "pitch": 0.0,
+     "yaw": -142.1,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797505439.0517745,
+   "requests": [
+    "w27cap_L_HomeDawn_20261217_160352_playerstart_f0",
+    "w27cap_L_HomeDawn_20261217_160352_playerstart_f1",
+    "w27cap_L_HomeDawn_20261217_160352_playerstart_f2",
+    "w27cap_L_HomeDawn_20261217_160352_playerstart_f3",
+    "w27cap_L_HomeDawn_20261217_160352_playerstart_f4",
+    "w27cap_L_HomeDawn_20261217_160352_playerstart_f5"
+   ],
+   "last_req_t": 1797505439.0748026,
+   "give_up_at": 1797505459.0748026,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_HomeDawn_playerstart.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27cap_L_HomeDawn_20261217_160352_playerstart_f3.png"
+  }
+ ],
+ "shots": [
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_HomeDawn_playerstart.png"
+ ],
+ "elapsed_s": 6.04
+}

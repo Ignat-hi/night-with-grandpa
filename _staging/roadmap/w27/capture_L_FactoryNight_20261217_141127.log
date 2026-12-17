@@ -1,0 +1,28 @@
+[w27] CAPTURE begin map=L_FactoryNight ts=20261217_141127 engine=5.9.0-60738873+++UE5+Release-5.9 rhi_mode=rhi pid=12300
+[w27] load_map(/Game/GrandpaNight/Maps/L_FactoryNight) -> <Object '/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight' (0x000000022DD4B600) Class 'World'>
+[w27] map assert 1 get_current_level_name = 'L_FactoryNight'
+[w27] map assert 2 editor world name    = 'L_FactoryNight'
+[w27] map assert 2b editor world path   = '/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight'
+[w27] map assert 3 load_map return path = '/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight'
+[w27] map assert ALL = OK
+[w27] capture probe: {"AutomationLibrary": true, "take_high_res_screenshot": true, "register_slate_post_tick_callback": true, "EditorPythonScripting": true, "UnrealEditorSubsystem": true, "set_level_viewport_camera_info": true, "get_level_viewport_camera_info": true, "all_required": true}
+[w27] capture plan: playerstart loc={'x': 2100.0, 'y': -2100.0, 'z': 340.0} | playerstart_down loc={'x': 2100.0, 'y': -2100.0, 'z': 340.0} | playerstart_down_floor_hidden loc={'x': 2100.0, 'y': -2100.0, 'z': 340.0}
+[w27] capture tick callback registered; 3 stations, 6 settle requests 0.40s apart
+[w27] station 'playerstart' camera -> loc={'x': 2100.0, 'y': -2100.0, 'z': 340.0} rot={'pitch': 0.0, 'yaw': 0.0, 'roll': 0.0} (PlayerStart_0 PS_Ignat (2100,-2100,200) + eye 140, yaw 0 -- same camera as the w19/w25 AFTER frame)
+[w27] station 'playerstart' camera read-back delta = 0.00 cm
+[w27] station 'playerstart' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_FactoryNight_playerstart.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_FactoryNight_20261217_141127_playerstart_f3.png
+[w27] station 'playerstart_down' camera -> loc={'x': 2100.0, 'y': -2100.0, 'z': 340.0} rot={'pitch': -25.0, 'yaw': 0.0, 'roll': 0.0} (same position, pitched -25 deg down toward the floor in front of the spawn)
+[w27] station 'playerstart_down' camera read-back delta = 0.00 cm
+[w27] station 'playerstart_down' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_FactoryNight_playerstart_down.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_FactoryNight_20261217_141127_playerstart_down_f3.png
+[w27] station 'playerstart_down_floor_hidden' HIDE {"hide": true, "ok": true, "labels": [{"label": "SM_FactoryFloor", "ok": true, "route": "actor.set_is_temporarily_hidden_in_editor", "found": true, "actor_name": "StaticMeshActor_10", "readback_is_temporarily_hidden_in_editor": true}]}
+[w27] station 'playerstart_down_floor_hidden' camera -> loc={'x': 2100.0, 'y': -2100.0, 'z': 340.0} rot={'pitch': -25.0, 'yaw': 0.0, 'roll': 0.0} (same camera as playerstart_down, actor SM_FactoryFloor temporarily hidden in editor (floor ablation))
+[w27] station 'playerstart_down_floor_hidden' camera read-back delta = 0.00 cm
+[w27] station 'playerstart_down_floor_hidden' RESTORE {"hide": false, "ok": true, "labels": [{"label": "SM_FactoryFloor", "ok": true, "route": "actor.set_is_temporarily_hidden_in_editor", "found": true, "actor_name": "StaticMeshActor_10", "readback_is_temporarily_hidden_in_editor": false}]}
+[w27] station 'playerstart_down_floor_hidden' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_FactoryNight_playerstart_down_floor_hidden.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_FactoryNight_20261217_141127_playerstart_down_floor_hidden_f3.png
+[w27] capture finishing: complete
+[w27] capture ledger -> E:\GNight\_staging\roadmap\w27\capture_L_FactoryNight_20261217_141127.json
+W27 CAPTURE VERDICT: PASS frames=3/3 map=L_FactoryNight reason=complete
+W27 CAPTURE FRAME station=playerstart status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_FactoryNight_playerstart.png
+W27 CAPTURE FRAME station=playerstart_down status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_FactoryNight_playerstart_down.png
+W27 CAPTURE FRAME station=playerstart_down_floor_hidden status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_FactoryNight_playerstart_down_floor_hidden.png
+[w27] W27CAPTURE DONE ok=1 map=L_FactoryNight json=E:\GNight\_staging\roadmap\w27\capture_L_FactoryNight_20261217_141127.json verdict=PASS frames=3/3

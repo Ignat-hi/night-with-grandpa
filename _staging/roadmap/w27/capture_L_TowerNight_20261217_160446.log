@@ -1,0 +1,18 @@
+[w27] CAPTURE begin map=L_TowerNight ts=20261217_160446 engine=5.9.0-60738873+++UE5+Release-5.9 rhi_mode=rhi pid=2616
+[w27] load_map(/Game/GrandpaNight/Maps/L_TowerNight) -> <Object '/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight' (0x0000000253AB8C00) Class 'World'>
+[w27] map assert 1 get_current_level_name = 'L_TowerNight'
+[w27] map assert 2 editor world name    = 'L_TowerNight'
+[w27] map assert 2b editor world path   = '/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight'
+[w27] map assert 3 load_map return path = '/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight'
+[w27] map assert ALL = OK
+[w27] capture probe: {"AutomationLibrary": true, "take_high_res_screenshot": true, "register_slate_post_tick_callback": true, "EditorPythonScripting": true, "UnrealEditorSubsystem": true, "set_level_viewport_camera_info": true, "get_level_viewport_camera_info": true, "all_required": true}
+[w27] capture plan: playerstart loc={'x': 300.0, 'y': 350.0, 'z': 140.0}
+[w27] capture tick callback registered; 1 stations, 6 settle requests 0.40s apart
+[w27] station 'playerstart' camera -> loc={'x': 300.0, 'y': 350.0, 'z': 140.0} rot={'pitch': 0.0, 'yaw': -131.0, 'roll': 0.0} (PlayerStart_0 (300,350,0) + eye 140, yaw -131 -- same camera as the w19 AFTER frame (level_frames_L_TowerNight.json))
+[w27] station 'playerstart' camera read-back delta = 0.00 cm
+[w27] station 'playerstart' FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_TowerNight_playerstart.png src=E:\GNight\Saved\Screenshots\WindowsEditor\w27cap_L_TowerNight_20261217_160446_playerstart_f3.png
+[w27] capture finishing: complete
+[w27] capture ledger -> E:\GNight\_staging\roadmap\w27\capture_L_TowerNight_20261217_160446.json
+W27 CAPTURE VERDICT: PASS frames=1/1 map=L_TowerNight reason=complete
+W27 CAPTURE FRAME station=playerstart status=FRAME-SAVED png=E:\GNight\_staging\roadmap\w27\frames\w27_L_TowerNight_playerstart.png
+[w27] W27CAPTURE DONE ok=1 map=L_TowerNight json=E:\GNight\_staging\roadmap\w27\capture_L_TowerNight_20261217_160446.json verdict=PASS frames=1/1

@@ -1,0 +1,967 @@
+{
+ "ts": "20261217_134413",
+ "map": "L_FactoryNight",
+ "reason": "complete",
+ "verdict": "PASS",
+ "ok": true,
+ "frames_saved": 8,
+ "frames_total": 8,
+ "camera": {
+  "x": 2100.0,
+  "y": -2100.0,
+  "z": 340.0,
+  "pitch": -25.0,
+  "yaw": 0.0
+ },
+ "map_asserts": {
+  "1_get_current_level_name": "L_FactoryNight",
+  "2_editor_world_name": "L_FactoryNight",
+  "2b_editor_world_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+  "3_load_map_return_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+  "all_ok": true
+ },
+ "env": {
+  "actors": [
+   {
+    "class": "DirectionalLight",
+    "label": "Moonlight",
+    "name": "DirectionalLight_0",
+    "location": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 3000.0
+    },
+    "comp_class": "DirectionalLightComponent",
+    "props": {
+     "intensity": {
+      "value": 0.30000001192092896
+     },
+     "light_color": {
+      "value": {
+       "r": 102.0,
+       "g": 128.0,
+       "b": 242.0,
+       "a": 255.0
+      }
+     },
+     "mobility": {
+      "value": "<ComponentMobility.STATIONARY: 1>"
+     },
+     "cast_shadows": {
+      "value": false
+     },
+     "atmosphere_sun_light": {
+      "value": false
+     },
+     "atmosphere_sun_light_index": {
+      "value": 0
+     },
+     "use_temperature": {
+      "value": false
+     },
+     "temperature": {
+      "value": 6500.0
+     },
+     "specular_scale": {
+      "value": 1.0
+     },
+     "diffuse_scale": {
+      "value": 1.0
+     },
+     "indirect_lighting_intensity": {
+      "value": 1.0
+     },
+     "volumetric_scattering_intensity": {
+      "value": 1.0
+     }
+    }
+   },
+   {
+    "class": "SkyAtmosphere",
+    "label": "SkyAtmo",
+    "name": "SkyAtmosphere_0",
+    "location": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "comp_class": "SkyAtmosphereComponent",
+    "props": {
+     "bottom_radius": {
+      "value": 6360.0
+     },
+     "ground_albedo": {
+      "value": {
+       "r": 170.0,
+       "g": 170.0,
+       "b": 170.0,
+       "a": 255.0
+      }
+     },
+     "atmosphere_height": {
+      "value": 60.0
+     },
+     "multi_scattering_factor": {
+      "value": 1.0
+     },
+     "rayleigh_scattering_scale": {
+      "value": 0.03310000151395798
+     },
+     "mie_scattering_scale": {
+      "value": 0.003996000159531832
+     },
+     "mie_absorption_scale": {
+      "value": 0.0004440000047907233
+     },
+     "mie_anisotropy": {
+      "value": 0.800000011920929
+     },
+     "other_absorption_scale": {
+      "value": 0.0018810000037774444
+     },
+     "sky_luminance_factor": {
+      "value": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 1.0
+      }
+     },
+     "sky_and_aerial_perspective_luminance_factor": {
+      "value": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 1.0
+      }
+     },
+     "height_fog_contribution": {
+      "value": 1.0
+     },
+     "transmittance_min_light_elevation_angle": {
+      "value": -90.0
+     }
+    }
+   },
+   {
+    "class": "SkyLight",
+    "label": "Skylight_Weak",
+    "name": "SkyLight_0",
+    "location": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 500.0
+    },
+    "comp_class": "SkyLightComponent",
+    "props": {
+     "intensity": {
+      "value": 2.0
+     },
+     "light_color": {
+      "value": {
+       "r": 255.0,
+       "g": 255.0,
+       "b": 255.0,
+       "a": 255.0
+      }
+     },
+     "source_type": {
+      "value": "<SkyLightSourceType.SLS_CAPTURED_SCENE: 0>"
+     },
+     "real_time_capture": {
+      "value": false
+     },
+     "indirect_lighting_intensity": {
+      "value": 1.0
+     },
+     "cast_shadows": {
+      "value": true
+     },
+     "mobility": {
+      "value": "<ComponentMobility.STATIONARY: 1>"
+     },
+     "volumetric_scattering_intensity": {
+      "value": 1.0
+     },
+     "lower_hemisphere_is_black": {
+      "value": true
+     },
+     "light_source_angle": {
+      "error": "SkyLightComponent: Failed to find property 'light_source_angle' for attribute 'light_source_angle' on 'SkyLightComponent'"
+     }
+    }
+   },
+   {
+    "class": "ExponentialHeightFog",
+    "label": "NightFog",
+    "name": "ExponentialHeightFog_0",
+    "location": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "comp_class": "ExponentialHeightFogComponent",
+    "props": {
+     "fog_density": {
+      "value": 0.012000000104308128
+     },
+     "fog_height_falloff": {
+      "value": 0.3499999940395355
+     },
+     "fog_height": {
+      "error": "ExponentialHeightFogComponent: Failed to find property 'fog_height' for attribute 'fog_height' on 'ExponentialHeightFogComponent'"
+     },
+     "fog_max_opacity": {
+      "value": 0.550000011920929
+     },
+     "start_distance": {
+      "value": 200.0
+     },
+     "fog_cutoff_distance": {
+      "value": 0.0
+     },
+     "second_fog_density": {
+      "error": "ExponentialHeightFogComponent: Failed to find property 'second_fog_density' for attribute 'second_fog_density' on 'ExponentialHeightFogComponent'"
+     },
+     "second_fog_height_offset": {
+      "error": "ExponentialHeightFogComponent: Failed to find property 'second_fog_height_offset' for attribute 'second_fog_height_offset' on 'ExponentialHeightFogComponent'"
+     },
+     "second_fog_height_falloff": {
+      "error": "ExponentialHeightFogComponent: Failed to find property 'second_fog_height_falloff' for attribute 'second_fog_height_falloff' on 'ExponentialHeightFogComponent'"
+     },
+     "fog_inscattering_luminance": {
+      "value": {
+       "r": 0.012,
+       "g": 0.014,
+       "b": 0.02,
+       "a": 1.0
+      }
+     },
+     "directional_inscattering_luminance": {
+      "value": {
+       "r": 0.0,
+       "g": 0.0,
+       "b": 0.0,
+       "a": 1.0
+      }
+     },
+     "directional_inscattering_exponent": {
+      "value": 4.0
+     },
+     "directional_inscattering_start_distance": {
+      "value": 10000.0
+     },
+     "b_enable_volumetric_fog": {
+      "error": "ExponentialHeightFogComponent: Failed to find property 'b_enable_volumetric_fog' for attribute 'b_enable_volumetric_fog' on 'ExponentialHeightFogComponent'"
+     },
+     "volumetric_fog_scattering_distribution": {
+      "value": 0.20000000298023224
+     },
+     "volumetric_fog_albedo": {
+      "value": {
+       "r": 255.0,
+       "g": 255.0,
+       "b": 255.0,
+       "a": 255.0
+      }
+     },
+     "volumetric_fog_emissive": {
+      "value": {
+       "r": 0.0,
+       "g": 0.0,
+       "b": 0.0,
+       "a": 0.0
+      }
+     },
+     "volumetric_fog_extinction_scale": {
+      "value": 1.0
+     },
+     "volumetric_fog_distance": {
+      "value": 6000.0
+     },
+     "volumetric_fog_start_distance": {
+      "value": 0.0
+     },
+     "b_override_light_colors_with_fog_inscattering_colors": {
+      "error": "ExponentialHeightFogComponent: Failed to find property 'b_override_light_colors_with_fog_inscattering_colors' for attribute 'b_override_light_colors_with_fog_in"
+     }
+    }
+   },
+   {
+    "class": "DirectionalLight",
+    "label": "MoonLeak",
+    "name": "DirectionalLight_1",
+    "location": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 4000.0
+    },
+    "comp_class": "DirectionalLightComponent",
+    "props": {
+     "intensity": {
+      "value": 10.0
+     },
+     "light_color": {
+      "value": {
+       "r": 255.0,
+       "g": 255.0,
+       "b": 255.0,
+       "a": 255.0
+      }
+     },
+     "mobility": {
+      "value": "<ComponentMobility.STATIONARY: 1>"
+     },
+     "cast_shadows": {
+      "value": true
+     },
+     "atmosphere_sun_light": {
+      "value": true
+     },
+     "atmosphere_sun_light_index": {
+      "value": 0
+     },
+     "use_temperature": {
+      "value": false
+     },
+     "temperature": {
+      "value": 6500.0
+     },
+     "specular_scale": {
+      "value": 1.0
+     },
+     "diffuse_scale": {
+      "value": 1.0
+     },
+     "indirect_lighting_intensity": {
+      "value": 1.0
+     },
+     "volumetric_scattering_intensity": {
+      "value": 1.0
+     }
+    }
+   },
+   {
+    "class": "PostProcessVolume",
+    "label": "PPV_NightGrade",
+    "name": "PostProcessVolume_0",
+    "location": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "props": {
+     "unbound": {
+      "value": true
+     },
+     "blend_weight": {
+      "value": 1.0
+     },
+     "priority": {
+      "value": 10.0
+     },
+     "enabled": {
+      "value": true
+     }
+    }
+   }
+  ],
+  "errors": []
+ },
+ "editor_pid": 12788,
+ "engine_version": "5.9.0-60738873+++UE5+Release-5.9",
+ "command_line": "-unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/w27_floor_ablate.py -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -ResX=1280 -ResY=720 -windowed -abslog=E:\\GNight\\_staging\\roadmap\\w27\\ablate_run_L_FactoryNight.log",
+ "rhi_mode": "rhi",
+ "shot_w": 1600,
+ "shot_h": 900,
+ "settle_requests": 6,
+ "settle_spacing_s": 0.4,
+ "stations": [
+  {
+   "slug": "ctl",
+   "ops": [],
+   "basis": "down pose, no change (control for all ablations)",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": -25.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": -25.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797497057.8210752,
+   "requests": [
+    "w27abl_L_FactoryNight_20261217_134413_ctl_f0",
+    "w27abl_L_FactoryNight_20261217_134413_ctl_f1",
+    "w27abl_L_FactoryNight_20261217_134413_ctl_f2",
+    "w27abl_L_FactoryNight_20261217_134413_ctl_f3",
+    "w27abl_L_FactoryNight_20261217_134413_ctl_f4",
+    "w27abl_L_FactoryNight_20261217_134413_ctl_f5"
+   ],
+   "last_req_t": 1797497057.8458073,
+   "give_up_at": 1797497077.8458073,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_ctl.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27abl_L_FactoryNight_20261217_134413_ctl_f3.png"
+  },
+  {
+   "slug": "hide_all_sm",
+   "ops": [
+    "hide_all_sm"
+   ],
+   "basis": "every StaticMeshActor temporarily hidden in editor",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": -25.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "apply": [
+    {
+     "op": "hide_all_sm",
+     "apply": true,
+     "count": 196,
+     "set_ok": 196,
+     "errors": [],
+     "readback_hidden_count": 196,
+     "ok": true
+    }
+   ],
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": -25.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797497060.3573527,
+   "requests": [
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_f0",
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_f1",
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_f2",
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_f3",
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_f4",
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_f5"
+   ],
+   "last_req_t": 1797497060.3812654,
+   "give_up_at": 1797497080.3812654,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_hide_all_sm.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27abl_L_FactoryNight_20261217_134413_hide_all_sm_f3.png",
+   "restore": [
+    {
+     "op": "hide_all_sm",
+     "apply": false,
+     "count": 196,
+     "set_ok": 196,
+     "errors": [],
+     "readback_hidden_count": 0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "slug": "fog_zero",
+   "ops": [
+    "fog_zero"
+   ],
+   "basis": "ExponentialHeightFog fog_density -> 0 (volumetric fog off if enabled)",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": -25.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "apply": [
+    {
+     "op": "fog_zero",
+     "apply": true,
+     "fog_found": true,
+     "comp_found": true,
+     "vol_read_error": "Exception(\"ExponentialHeightFogComponent: Failed to find property 'b_enable_volumetric_fog' for attribute 'b_enable_volumetric_fog' on 'ExponentialHeightFogComponent'\")",
+     "old_density": 0.012000000104308128,
+     "new_density": 0.0,
+     "ok": true
+    }
+   ],
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": -25.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797497062.9207394,
+   "requests": [
+    "w27abl_L_FactoryNight_20261217_134413_fog_zero_f0",
+    "w27abl_L_FactoryNight_20261217_134413_fog_zero_f1",
+    "w27abl_L_FactoryNight_20261217_134413_fog_zero_f2",
+    "w27abl_L_FactoryNight_20261217_134413_fog_zero_f3",
+    "w27abl_L_FactoryNight_20261217_134413_fog_zero_f4",
+    "w27abl_L_FactoryNight_20261217_134413_fog_zero_f5"
+   ],
+   "last_req_t": 1797497062.9514453,
+   "give_up_at": 1797497082.9514453,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_fog_zero.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27abl_L_FactoryNight_20261217_134413_fog_zero_f3.png",
+   "restore": [
+    {
+     "op": "fog_zero",
+     "apply": false,
+     "fog_found": true,
+     "comp_found": true,
+     "restored_density": 0.012000000104308128,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "slug": "atmo_ground_green",
+   "ops": [
+    "atmo_ground_green"
+   ],
+   "basis": "SkyAtmosphere ground_albedo -> pure green",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": -25.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "apply": [
+    {
+     "op": "atmo_ground_green",
+     "apply": true,
+     "atmo_found": true,
+     "comp_found": true,
+     "old": {
+      "r": 170,
+      "g": 170,
+      "b": 170,
+      "a": 255
+     },
+     "new": {
+      "r": 0,
+      "g": 255,
+      "b": 0,
+      "a": 255
+     },
+     "ok": true
+    }
+   ],
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": -25.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797497065.414095,
+   "requests": [
+    "w27abl_L_FactoryNight_20261217_134413_atmo_ground_green_f0",
+    "w27abl_L_FactoryNight_20261217_134413_atmo_ground_green_f1",
+    "w27abl_L_FactoryNight_20261217_134413_atmo_ground_green_f2",
+    "w27abl_L_FactoryNight_20261217_134413_atmo_ground_green_f3",
+    "w27abl_L_FactoryNight_20261217_134413_atmo_ground_green_f4",
+    "w27abl_L_FactoryNight_20261217_134413_atmo_ground_green_f5"
+   ],
+   "last_req_t": 1797497065.4303277,
+   "give_up_at": 1797497085.4303277,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_atmo_ground_green.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27abl_L_FactoryNight_20261217_134413_atmo_ground_green_f3.png",
+   "restore": [
+    {
+     "op": "atmo_ground_green",
+     "apply": false,
+     "atmo_found": true,
+     "comp_found": true,
+     "restored": {
+      "r": 0,
+      "g": 255,
+      "b": 0,
+      "a": 255
+     },
+     "ok": true
+    }
+   ]
+  },
+  {
+   "slug": "floor_flip",
+   "ops": [
+    "floor_flip"
+   ],
+   "basis": "SM_FactoryFloor actor rotation roll -90 -> +90",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": -25.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "apply": [
+    {
+     "op": "floor_flip",
+     "apply": true,
+     "found": true,
+     "old": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -90.0
+     },
+     "new": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": 90.0
+     },
+     "ok": true
+    }
+   ],
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": -25.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797497067.9420326,
+   "requests": [
+    "w27abl_L_FactoryNight_20261217_134413_floor_flip_f0",
+    "w27abl_L_FactoryNight_20261217_134413_floor_flip_f1",
+    "w27abl_L_FactoryNight_20261217_134413_floor_flip_f2",
+    "w27abl_L_FactoryNight_20261217_134413_floor_flip_f3",
+    "w27abl_L_FactoryNight_20261217_134413_floor_flip_f4",
+    "w27abl_L_FactoryNight_20261217_134413_floor_flip_f5"
+   ],
+   "last_req_t": 1797497067.957795,
+   "give_up_at": 1797497087.957795,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_floor_flip.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27abl_L_FactoryNight_20261217_134413_floor_flip_f3.png",
+   "restore": [
+    {
+     "op": "floor_flip",
+     "apply": false,
+     "found": true,
+     "restored": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -90.0
+     },
+     "ok": true
+    }
+   ]
+  },
+  {
+   "slug": "floor_moved_down",
+   "ops": [
+    "floor_move_down"
+   ],
+   "basis": "SM_FactoryFloor actor location z -600",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": -25.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "apply": [
+    {
+     "op": "floor_move_down",
+     "apply": true,
+     "found": true,
+     "old": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "new": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -600.0
+     },
+     "ok": true
+    }
+   ],
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": -25.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797497070.5121624,
+   "requests": [
+    "w27abl_L_FactoryNight_20261217_134413_floor_moved_down_f0",
+    "w27abl_L_FactoryNight_20261217_134413_floor_moved_down_f1",
+    "w27abl_L_FactoryNight_20261217_134413_floor_moved_down_f2",
+    "w27abl_L_FactoryNight_20261217_134413_floor_moved_down_f3",
+    "w27abl_L_FactoryNight_20261217_134413_floor_moved_down_f4",
+    "w27abl_L_FactoryNight_20261217_134413_floor_moved_down_f5"
+   ],
+   "last_req_t": 1797497070.5350802,
+   "give_up_at": 1797497090.5350802,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_floor_moved_down.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27abl_L_FactoryNight_20261217_134413_floor_moved_down_f3.png",
+   "restore": [
+    {
+     "op": "floor_move_down",
+     "apply": false,
+     "found": true,
+     "restored": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "ok": true
+    }
+   ]
+  },
+  {
+   "slug": "floor_worldgrid",
+   "ops": [
+    "floor_worldgrid"
+   ],
+   "basis": "SM_FactoryFloor override material slot0 -> /Engine/EngineMaterials/WorldGridMaterial",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": -25.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "apply": [
+    {
+     "op": "floor_worldgrid",
+     "apply": true,
+     "found": true,
+     "old": "/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground",
+     "grid_asset": "/Engine/EngineMaterials/WorldGridMaterial",
+     "now": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+     "ok": true
+    }
+   ],
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": -25.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797497073.0674794,
+   "requests": [
+    "w27abl_L_FactoryNight_20261217_134413_floor_worldgrid_f0",
+    "w27abl_L_FactoryNight_20261217_134413_floor_worldgrid_f1",
+    "w27abl_L_FactoryNight_20261217_134413_floor_worldgrid_f2",
+    "w27abl_L_FactoryNight_20261217_134413_floor_worldgrid_f3",
+    "w27abl_L_FactoryNight_20261217_134413_floor_worldgrid_f4",
+    "w27abl_L_FactoryNight_20261217_134413_floor_worldgrid_f5"
+   ],
+   "last_req_t": 1797497073.0912251,
+   "give_up_at": 1797497093.0912251,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_floor_worldgrid.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27abl_L_FactoryNight_20261217_134413_floor_worldgrid_f3.png",
+   "restore": [
+    {
+     "op": "floor_worldgrid",
+     "ok": false,
+     "error": "KeyError('old')"
+    }
+   ]
+  },
+  {
+   "slug": "hide_all_sm_fog_zero",
+   "ops": [
+    "hide_all_sm",
+    "fog_zero"
+   ],
+   "basis": "all StaticMeshActors hidden AND fog_density 0",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": -25.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "apply": [
+    {
+     "op": "hide_all_sm",
+     "apply": true,
+     "count": 196,
+     "set_ok": 196,
+     "errors": [],
+     "readback_hidden_count": 196,
+     "ok": true
+    },
+    {
+     "op": "fog_zero",
+     "apply": true,
+     "fog_found": true,
+     "comp_found": true,
+     "vol_read_error": "Exception(\"ExponentialHeightFogComponent: Failed to find property 'b_enable_volumetric_fog' for attribute 'b_enable_volumetric_fog' on 'ExponentialHeightFogComponent'\")",
+     "old_density": 0.012000000104308128,
+     "new_density": 0.0,
+     "ok": true
+    }
+   ],
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": -25.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797497075.5960333,
+   "requests": [
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_fog_zero_f0",
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_fog_zero_f1",
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_fog_zero_f2",
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_fog_zero_f3",
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_fog_zero_f4",
+    "w27abl_L_FactoryNight_20261217_134413_hide_all_sm_fog_zero_f5"
+   ],
+   "last_req_t": 1797497075.626314,
+   "give_up_at": 1797497095.626314,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_hide_all_sm_fog_zero.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27abl_L_FactoryNight_20261217_134413_hide_all_sm_fog_zero_f3.png",
+   "restore": [
+    {
+     "op": "fog_zero",
+     "apply": false,
+     "fog_found": true,
+     "comp_found": true,
+     "restored_density": 0.012000000104308128,
+     "ok": true
+    },
+    {
+     "op": "hide_all_sm",
+     "apply": false,
+     "count": 196,
+     "set_ok": 196,
+     "errors": [],
+     "readback_hidden_count": 0,
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "shots": [
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_ctl.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_hide_all_sm.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_fog_zero.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_atmo_ground_green.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_floor_flip.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_floor_moved_down.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_floor_worldgrid.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27ablate_L_FactoryNight_hide_all_sm_fog_zero.png"
+ ],
+ "elapsed_s": 21.98
+}

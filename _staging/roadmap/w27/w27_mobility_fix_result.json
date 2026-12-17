@@ -1,0 +1,821 @@
+{
+  "command_line": "-unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/w27_mobility_fix.py -nullrhi -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -abslog=E:\\GNight\\_staging\\roadmap\\w27\\w27_mobility_fix.log",
+  "editor_pid": 7956,
+  "engine_version": "5.9.0-60738873+++UE5+Release-5.9",
+  "errors": [],
+  "finished_utc": "2026-12-17T10:50:19Z",
+  "fix_version": "w27-mobilityfix-1",
+  "maps": {
+    "L_FactoryNight": {
+      "census": {
+        "actors_total": 227,
+        "route": "EditorActorSubsystem.get_all_level_actors"
+      },
+      "changed": 19,
+      "changed_lights": [
+        {
+          "actor_label": "Lamp_0",
+          "actor_name": "PointLight_0",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_1",
+          "actor_name": "PointLight_1",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_2",
+          "actor_name": "PointLight_2",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_3",
+          "actor_name": "PointLight_3",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Moonlight",
+          "actor_name": "DirectionalLight_0",
+          "component_class": "DirectionalLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "RedLight_0",
+          "actor_name": "PointLight_4",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "RedLight_1",
+          "actor_name": "PointLight_5",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "RedLight_2",
+          "actor_name": "PointLight_6",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "RedLight_3",
+          "actor_name": "PointLight_7",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "WorkLamp_0",
+          "actor_name": "PointLight_8",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "WorkLamp_1",
+          "actor_name": "PointLight_9",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "WorkLamp_2",
+          "actor_name": "PointLight_10",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "MoonLeak",
+          "actor_name": "DirectionalLight_1",
+          "component_class": "DirectionalLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "AAA_Task_00",
+          "actor_name": "SpotLight_0",
+          "component_class": "SpotLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "AAA_Task_01",
+          "actor_name": "SpotLight_1",
+          "component_class": "SpotLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "AAA_Task_02",
+          "actor_name": "SpotLight_2",
+          "component_class": "SpotLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "AAA_Task_03",
+          "actor_name": "SpotLight_3",
+          "component_class": "SpotLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "AAA_Task_04",
+          "actor_name": "SpotLight_4",
+          "component_class": "SpotLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "AAA_Task_05",
+          "actor_name": "SpotLight_5",
+          "component_class": "SpotLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        }
+      ],
+      "direct_total": 19,
+      "errors": [],
+      "identity": {
+        "all_ok": true,
+        "asset_path": "/Game/GrandpaNight/Maps/L_FactoryNight",
+        "checked_utc": "2026-12-17T10:50:16Z",
+        "checks": {
+          "way1_get_current_level": true,
+          "way2_get_current_level_name": true,
+          "way3_world_path": true
+        },
+        "expected": "L_FactoryNight",
+        "load_form": "EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_FactoryNight)",
+        "map_before": "L_ParkNight",
+        "reloaded": true,
+        "way1_short": "L_FactoryNight",
+        "way2_short": "L_FactoryNight",
+        "way3_world_path_short": "L_FactoryNight"
+      },
+      "identity_reload": {
+        "all_ok": true,
+        "asset_path": "/Game/GrandpaNight/Maps/L_FactoryNight",
+        "checked_utc": "2026-12-17T10:50:17Z",
+        "checks": {
+          "way1_get_current_level": true,
+          "way2_get_current_level_name": true,
+          "way3_world_path": true
+        },
+        "expected": "L_FactoryNight",
+        "load_form": "already current -- not reloaded",
+        "map_before": "L_FactoryNight",
+        "reloaded": false,
+        "way1_short": "L_FactoryNight",
+        "way2_short": "L_FactoryNight",
+        "way3_world_path_short": "L_FactoryNight"
+      },
+      "map": "L_FactoryNight",
+      "mobility_after_apply": {
+        "MOVABLE": 19
+      },
+      "mobility_before": {
+        "STATIONARY": 19
+      },
+      "ok": true,
+      "props_changed_by_apply": [],
+      "reload": {
+        "all_movable": true,
+        "census": {
+          "actors_total": 227,
+          "route": "EditorActorSubsystem.get_all_level_actors"
+        },
+        "count_matches": true,
+        "direct_total": 19,
+        "mobility_after_reload": {
+          "MOVABLE": 19
+        },
+        "performed": true,
+        "prop_mismatch": [],
+        "props_preserved": true,
+        "skylights_after": [
+          {
+            "actor_label": "Skylight_Weak",
+            "component_name": "SkyLightComponent0",
+            "mobility": "STATIONARY"
+          }
+        ],
+        "skylights_unchanged": true,
+        "world_ok": true
+      },
+      "save": {
+        "attempts": [
+          {
+            "return": true,
+            "route": "LevelEditorSubsystem.save_current_level"
+          }
+        ],
+        "route": "LevelEditorSubsystem.save_current_level",
+        "saved": true
+      },
+      "skylights_after": [],
+      "skylights_before": [
+        {
+          "actor_label": "Skylight_Weak",
+          "component_name": "SkyLightComponent0",
+          "mobility": "STATIONARY"
+        }
+      ],
+      "unchanged_already_movable": 0
+    },
+    "L_HomeDawn": {
+      "census": {
+        "actors_total": 51,
+        "route": "EditorActorSubsystem.get_all_level_actors"
+      },
+      "changed": 10,
+      "changed_lights": [
+        {
+          "actor_label": "DawnSun_East",
+          "actor_name": "DirectionalLight_0",
+          "component_class": "DirectionalLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Vestibule",
+          "actor_name": "PointLight_0",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Kitchen",
+          "actor_name": "PointLight_1",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Corridor",
+          "actor_name": "PointLight_2",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Bathroom",
+          "actor_name": "PointLight_3",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_MainRoom",
+          "actor_name": "PointLight_4",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_MainRoom2",
+          "actor_name": "PointLight_5",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Window_H6",
+          "actor_name": "PointLight_6",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Stairwell",
+          "actor_name": "PointLight_7",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Rim_CS03_Dawn",
+          "actor_name": "SpotLight_0",
+          "component_class": "SpotLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        }
+      ],
+      "direct_total": 10,
+      "errors": [],
+      "identity": {
+        "all_ok": true,
+        "asset_path": "/Game/GrandpaNight/Maps/L_HomeDawn",
+        "checked_utc": "2026-12-17T10:50:18Z",
+        "checks": {
+          "way1_get_current_level": true,
+          "way2_get_current_level_name": true,
+          "way3_world_path": true
+        },
+        "expected": "L_HomeDawn",
+        "load_form": "EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_HomeDawn)",
+        "map_before": "L_ParkNight",
+        "reloaded": true,
+        "way1_short": "L_HomeDawn",
+        "way2_short": "L_HomeDawn",
+        "way3_world_path_short": "L_HomeDawn"
+      },
+      "identity_reload": {
+        "all_ok": true,
+        "asset_path": "/Game/GrandpaNight/Maps/L_HomeDawn",
+        "checked_utc": "2026-12-17T10:50:18Z",
+        "checks": {
+          "way1_get_current_level": true,
+          "way2_get_current_level_name": true,
+          "way3_world_path": true
+        },
+        "expected": "L_HomeDawn",
+        "load_form": "already current -- not reloaded",
+        "map_before": "L_HomeDawn",
+        "reloaded": false,
+        "way1_short": "L_HomeDawn",
+        "way2_short": "L_HomeDawn",
+        "way3_world_path_short": "L_HomeDawn"
+      },
+      "map": "L_HomeDawn",
+      "mobility_after_apply": {
+        "MOVABLE": 10
+      },
+      "mobility_before": {
+        "STATIONARY": 10
+      },
+      "ok": true,
+      "props_changed_by_apply": [],
+      "reload": {
+        "all_movable": true,
+        "census": {
+          "actors_total": 51,
+          "route": "EditorActorSubsystem.get_all_level_actors"
+        },
+        "count_matches": true,
+        "direct_total": 10,
+        "mobility_after_reload": {
+          "MOVABLE": 10
+        },
+        "performed": true,
+        "prop_mismatch": [],
+        "props_preserved": true,
+        "skylights_after": [
+          {
+            "actor_label": "Skylight_Dawn",
+            "component_name": "SkyLightComponent0",
+            "mobility": "STATIONARY"
+          }
+        ],
+        "skylights_unchanged": true,
+        "world_ok": true
+      },
+      "save": {
+        "attempts": [
+          {
+            "return": true,
+            "route": "LevelEditorSubsystem.save_current_level"
+          }
+        ],
+        "route": "LevelEditorSubsystem.save_current_level",
+        "saved": true
+      },
+      "skylights_after": [],
+      "skylights_before": [
+        {
+          "actor_label": "Skylight_Dawn",
+          "component_name": "SkyLightComponent0",
+          "mobility": "STATIONARY"
+        }
+      ],
+      "unchanged_already_movable": 0
+    },
+    "L_ParkNight": {
+      "census": {
+        "actors_total": 314,
+        "route": "EditorActorSubsystem.get_all_level_actors"
+      },
+      "changed": 12,
+      "changed_lights": [
+        {
+          "actor_label": "Lamp_0",
+          "actor_name": "PointLight_0",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_1",
+          "actor_name": "PointLight_1",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_2",
+          "actor_name": "PointLight_2",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_3",
+          "actor_name": "PointLight_3",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Moonlight",
+          "actor_name": "DirectionalLight_0",
+          "component_class": "DirectionalLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "ParkLamp_N0",
+          "actor_name": "PointLight_4",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "ParkLamp_N1",
+          "actor_name": "PointLight_5",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "ParkLamp_N2",
+          "actor_name": "PointLight_6",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "ParkLamp_S0",
+          "actor_name": "PointLight_7",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "ParkLamp_S1",
+          "actor_name": "PointLight_8",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "ParkLamp_W0",
+          "actor_name": "PointLight_9",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "ParkLamp_E0",
+          "actor_name": "PointLight_10",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        }
+      ],
+      "direct_total": 12,
+      "errors": [],
+      "identity": {
+        "all_ok": true,
+        "asset_path": "/Game/GrandpaNight/Maps/L_ParkNight",
+        "checked_utc": "2026-12-17T10:50:17Z",
+        "checks": {
+          "way1_get_current_level": true,
+          "way2_get_current_level_name": true,
+          "way3_world_path": true
+        },
+        "expected": "L_ParkNight",
+        "load_form": "EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_ParkNight)",
+        "map_before": "L_FactoryNight",
+        "reloaded": true,
+        "way1_short": "L_ParkNight",
+        "way2_short": "L_ParkNight",
+        "way3_world_path_short": "L_ParkNight"
+      },
+      "identity_reload": {
+        "all_ok": true,
+        "asset_path": "/Game/GrandpaNight/Maps/L_ParkNight",
+        "checked_utc": "2026-12-17T10:50:18Z",
+        "checks": {
+          "way1_get_current_level": true,
+          "way2_get_current_level_name": true,
+          "way3_world_path": true
+        },
+        "expected": "L_ParkNight",
+        "load_form": "already current -- not reloaded",
+        "map_before": "L_ParkNight",
+        "reloaded": false,
+        "way1_short": "L_ParkNight",
+        "way2_short": "L_ParkNight",
+        "way3_world_path_short": "L_ParkNight"
+      },
+      "map": "L_ParkNight",
+      "mobility_after_apply": {
+        "MOVABLE": 12
+      },
+      "mobility_before": {
+        "STATIONARY": 12
+      },
+      "ok": true,
+      "props_changed_by_apply": [],
+      "reload": {
+        "all_movable": true,
+        "census": {
+          "actors_total": 314,
+          "route": "EditorActorSubsystem.get_all_level_actors"
+        },
+        "count_matches": true,
+        "direct_total": 12,
+        "mobility_after_reload": {
+          "MOVABLE": 12
+        },
+        "performed": true,
+        "prop_mismatch": [],
+        "props_preserved": true,
+        "skylights_after": [
+          {
+            "actor_label": "Skylight_Night",
+            "component_name": "SkyLightComponent0",
+            "mobility": "STATIONARY"
+          }
+        ],
+        "skylights_unchanged": true,
+        "world_ok": true
+      },
+      "save": {
+        "attempts": [
+          {
+            "return": true,
+            "route": "LevelEditorSubsystem.save_current_level"
+          }
+        ],
+        "route": "LevelEditorSubsystem.save_current_level",
+        "saved": true
+      },
+      "skylights_after": [],
+      "skylights_before": [
+        {
+          "actor_label": "Skylight_Night",
+          "component_name": "SkyLightComponent0",
+          "mobility": "STATIONARY"
+        }
+      ],
+      "unchanged_already_movable": 0
+    },
+    "L_TowerNight": {
+      "census": {
+        "actors_total": 108,
+        "route": "EditorActorSubsystem.get_all_level_actors"
+      },
+      "changed": 11,
+      "changed_lights": [
+        {
+          "actor_label": "Moonlight_Tower",
+          "actor_name": "DirectionalLight_0",
+          "component_class": "DirectionalLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Z0",
+          "actor_name": "PointLight_0",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Z1",
+          "actor_name": "PointLight_1",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Z2",
+          "actor_name": "PointLight_2",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Z3a",
+          "actor_name": "PointLight_3",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Z3b",
+          "actor_name": "PointLight_4",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_Z4",
+          "actor_name": "PointLight_5",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Lamp_LampRoom",
+          "actor_name": "PointLight_6",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Window_Emissive",
+          "actor_name": "PointLight_7",
+          "component_class": "PointLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Spot_Grate_Z3",
+          "actor_name": "SpotLight_0",
+          "component_class": "SpotLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        },
+        {
+          "actor_label": "Spot_Grate_Z1",
+          "actor_name": "SpotLight_1",
+          "component_class": "SpotLightComponent",
+          "component_name": "LightComponent0",
+          "mobility_after": "MOVABLE",
+          "mobility_before": "STATIONARY"
+        }
+      ],
+      "direct_total": 11,
+      "errors": [],
+      "identity": {
+        "all_ok": true,
+        "asset_path": "/Game/GrandpaNight/Maps/L_TowerNight",
+        "checked_utc": "2026-12-17T10:50:18Z",
+        "checks": {
+          "way1_get_current_level": true,
+          "way2_get_current_level_name": true,
+          "way3_world_path": true
+        },
+        "expected": "L_TowerNight",
+        "load_form": "EditorLoadingAndSavingUtils.load_map(/Game/GrandpaNight/Maps/L_TowerNight)",
+        "map_before": "L_HomeDawn",
+        "reloaded": true,
+        "way1_short": "L_TowerNight",
+        "way2_short": "L_TowerNight",
+        "way3_world_path_short": "L_TowerNight"
+      },
+      "identity_reload": {
+        "all_ok": true,
+        "asset_path": "/Game/GrandpaNight/Maps/L_TowerNight",
+        "checked_utc": "2026-12-17T10:50:19Z",
+        "checks": {
+          "way1_get_current_level": true,
+          "way2_get_current_level_name": true,
+          "way3_world_path": true
+        },
+        "expected": "L_TowerNight",
+        "load_form": "already current -- not reloaded",
+        "map_before": "L_TowerNight",
+        "reloaded": false,
+        "way1_short": "L_TowerNight",
+        "way2_short": "L_TowerNight",
+        "way3_world_path_short": "L_TowerNight"
+      },
+      "map": "L_TowerNight",
+      "mobility_after_apply": {
+        "MOVABLE": 11
+      },
+      "mobility_before": {
+        "STATIONARY": 11
+      },
+      "ok": true,
+      "props_changed_by_apply": [],
+      "reload": {
+        "all_movable": true,
+        "census": {
+          "actors_total": 108,
+          "route": "EditorActorSubsystem.get_all_level_actors"
+        },
+        "count_matches": true,
+        "direct_total": 11,
+        "mobility_after_reload": {
+          "MOVABLE": 11
+        },
+        "performed": true,
+        "prop_mismatch": [],
+        "props_preserved": true,
+        "skylights_after": [
+          {
+            "actor_label": "Skylight_Night",
+            "component_name": "SkyLightComponent0",
+            "mobility": "STATIONARY"
+          }
+        ],
+        "skylights_unchanged": true,
+        "world_ok": true
+      },
+      "save": {
+        "attempts": [
+          {
+            "return": true,
+            "route": "LevelEditorSubsystem.save_current_level"
+          }
+        ],
+        "route": "LevelEditorSubsystem.save_current_level",
+        "saved": true
+      },
+      "skylights_after": [],
+      "skylights_before": [
+        {
+          "actor_label": "Skylight_Night",
+          "component_name": "SkyLightComponent0",
+          "mobility": "STATIONARY"
+        }
+      ],
+      "unchanged_already_movable": 0
+    }
+  },
+  "meta_errors": [],
+  "ok": 1,
+  "out_json": "E:\\GNight\\_staging\\roadmap\\w27\\w27_mobility_fix_result.json",
+  "rhi_mode": "nullrhi",
+  "started_utc": "2026-12-17T10:50:16Z",
+  "total_changed": 52,
+  "verdict": "PASS"
+}

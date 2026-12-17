@@ -1,0 +1,205 @@
+{
+ "ts": "20261217_155733",
+ "map": "L_FactoryNight",
+ "reason": "complete",
+ "verdict": "PASS",
+ "ok": true,
+ "frames_saved": 3,
+ "frames_total": 3,
+ "map_asserts": {
+  "1_get_current_level_name": "L_FactoryNight",
+  "2_editor_world_name": "L_FactoryNight",
+  "2b_editor_world_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+  "3_load_map_return_path": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+  "all_ok": true
+ },
+ "probe": {
+  "AutomationLibrary": true,
+  "take_high_res_screenshot": true,
+  "register_slate_post_tick_callback": true,
+  "EditorPythonScripting": true,
+  "UnrealEditorSubsystem": true,
+  "set_level_viewport_camera_info": true,
+  "get_level_viewport_camera_info": true,
+  "all_required": true
+ },
+ "editor_pid": 22992,
+ "engine_version": "5.9.0-60738873+++UE5+Release-5.9",
+ "command_line": "-unattended -nopause -nosplash -log -NoLiveCoding -ForceEnablePython -ExecutePythonScript=E:/GNight/_staging/roadmap/w27/w27_capture.py -DDC=(ProjectPak,InstalledProjectPak,InstalledEnginePak,EnterprisePak,InstalledLocal) -ResX=1280 -ResY=720 -windowed -abslog=E:\\GNight\\_staging\\roadmap\\w27\\capture_run_L_FactoryNight.log",
+ "rhi_mode": "rhi",
+ "shot_w": 1600,
+ "shot_h": 900,
+ "settle_requests": 6,
+ "settle_spacing_s": 0.4,
+ "stations": [
+  {
+   "slug": "playerstart",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": 0.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "basis": "PlayerStart_0 PS_Ignat (2100,-2100,200) + eye 140, yaw 0 -- same camera as the w19/w25 AFTER frame",
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": 0.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797505057.7670093,
+   "requests": [
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_f0",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_f1",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_f2",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_f3",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_f4",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_f5"
+   ],
+   "last_req_t": 1797505057.7907765,
+   "give_up_at": 1797505077.7907765,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_FactoryNight_playerstart.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27cap_L_FactoryNight_20261217_155733_playerstart_f3.png"
+  },
+  {
+   "slug": "playerstart_down",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": -25.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "basis": "same position, pitched -25 deg down toward the floor in front of the spawn",
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": -25.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797505060.3019588,
+   "requests": [
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_f0",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_f1",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_f2",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_f3",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_f4",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_f5"
+   ],
+   "last_req_t": 1797505060.3192766,
+   "give_up_at": 1797505080.3192766,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_FactoryNight_playerstart_down.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27cap_L_FactoryNight_20261217_155733_playerstart_down_f3.png"
+  },
+  {
+   "slug": "playerstart_down_floor_hidden",
+   "loc": {
+    "x": 2100.0,
+    "y": -2100.0,
+    "z": 340.0
+   },
+   "rot": {
+    "pitch": -25.0,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "basis": "same camera as playerstart_down, actor SM_FactoryFloor temporarily hidden in editor (floor ablation)",
+   "status": "FRAME-SAVED",
+   "phase": "done",
+   "hide_labels": [
+    "SM_FactoryFloor"
+   ],
+   "hide": {
+    "hide": true,
+    "ok": true,
+    "labels": [
+     {
+      "label": "SM_FactoryFloor",
+      "ok": true,
+      "route": "actor.set_is_temporarily_hidden_in_editor",
+      "found": true,
+      "actor_name": "StaticMeshActor_10",
+      "readback_is_temporarily_hidden_in_editor": true
+     }
+    ]
+   },
+   "camera_readback": {
+    "loc": {
+     "x": 2100.0,
+     "y": -2100.0,
+     "z": 340.0
+    },
+    "rot": {
+     "pitch": -25.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    }
+   },
+   "camera_delta_cm": 0.0,
+   "warm": 0,
+   "req": 6,
+   "next_t": 1797505062.8803494,
+   "requests": [
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_floor_hidden_f0",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_floor_hidden_f1",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_floor_hidden_f2",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_floor_hidden_f3",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_floor_hidden_f4",
+    "w27cap_L_FactoryNight_20261217_155733_playerstart_down_floor_hidden_f5"
+   ],
+   "last_req_t": 1797505062.910277,
+   "give_up_at": 1797505082.910277,
+   "png": "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_FactoryNight_playerstart_down_floor_hidden.png",
+   "source_png": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\w27cap_L_FactoryNight_20261217_155733_playerstart_down_floor_hidden_f3.png",
+   "restore": {
+    "hide": false,
+    "ok": true,
+    "labels": [
+     {
+      "label": "SM_FactoryFloor",
+      "ok": true,
+      "route": "actor.set_is_temporarily_hidden_in_editor",
+      "found": true,
+      "actor_name": "StaticMeshActor_10",
+      "readback_is_temporarily_hidden_in_editor": false
+     }
+    ]
+   }
+  }
+ ],
+ "shots": [
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_FactoryNight_playerstart.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_FactoryNight_playerstart_down.png",
+  "E:\\GNight\\_staging\\roadmap\\w27\\frames\\w27_L_FactoryNight_playerstart_down_floor_hidden.png"
+ ],
+ "elapsed_s": 9.52
+}
